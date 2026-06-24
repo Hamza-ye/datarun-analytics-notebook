@@ -1,0 +1,165 @@
+post_dis_code,post_dis_name,post_hf_code,match_bucket,rows_count,distinct_periods,pos_rdt,pos_mic,probable_cases,total_addmision,total_death_of_addmision
+1704,Abs,1704014,in_master_hf_code,117,117,5,322,0,0,0
+1704,Abs,1704015,in_master_hf_code,118,118,255,160,86,0,0
+1704,Abs,1704021,in_master_hf_code,39,39,0,5,0,0,0
+1704,Abs,1704024,no_match,73,73,5,0,4,0,0
+1704,Abs,1704028,no_match,38,38,13,0,273,0,0
+1814,Ad Durayhimi,1814020,no_match,108,108,3,0,103,0,0
+1814,Ad Durayhimi,1814021,no_match,73,73,74,0,90,0,0
+2611,Al Abdiyah,2611009,in_master_hf_code,4,4,0,0,0,0,0
+1119,Al Dhihar,1119026,no_match,21,21,0,0,0,0,0
+1602,Al Hamidat,1602004,in_master_hf_code,36,36,0,0,0,0,0
+1821,Al Hawak,1821007,in_master_hf_code,64,64,2,18,0,0,0
+2308,Al Haymah Ad Dakhiliyah,2308022,in_master_hf_code,78,78,0,0,0,0,0
+2309,Al Haymah Al Kharijiyah,2309020,in_master_hf_code,118,118,95,0,0,0,0
+1605,Al Hazm,1605002,in_master_hf_code,3,3,0,0,0,0,0
+1605,Al Hazm,1605009,in_master_hf_code,53,53,20,5,0,0,0
+1605,Al Hazm,1605012,in_master_hf_code_mapped,28,28,0,0,0,0,0
+1605,Al Hazm,1605017,in_master_hf_code,79,79,8,0,0,0,0
+1605,Al Hazm,1605018,no_match,78,78,0,0,0,0,0
+2708,Al Mahwait City,2708009,in_master_hf_code,69,69,5,103,0,0,0
+1813,Al Marawiah,1813009,in_master_hf_code,81,81,34,0,13,0,0
+1813,Al Marawiah,1813020,in_master_hf_code,79,79,27,3,3,0,0
+1607,Al Maslob,1607005,in_master_hf_code,36,36,0,0,0,0,0
+1606,Al Matun,1606007,in_master_hf_code,51,51,17,31,0,0,0
+1606,Al Matun,1606010,in_master_hf_code,36,36,0,0,0,0,0
+1808,Al Mighlaf,1808003,in_master_hf_code,10,10,0,0,0,0,0
+2216,Al Salem,2216001,no_match,9,9,0,0,0,0,0
+2216,Al Salem,2216003,no_match,8,8,0,0,0,0,0
+2216,Al Salem,2216009,no_match,35,35,0,0,0,0,0
+2216,Al Salem,2216014,no_match,48,48,1,0,0,0,0
+1306,Al Wahdah,1306029,no_match,28,28,3,2,0,1,0
+1103,Ar Radmah,1103010,in_master_hf_code,35,35,0,0,0,0,0
+2703,Ar Rujum,2703027,in_master_hf_code,28,28,0,0,0,0,0
+2703,Ar Rujum,2703034,in_master_hf_code,41,41,1,1,0,0,0
+1305,As Sabain,1305012,in_master_hf_code,7,7,0,0,0,0,0
+1305,As Sabain,1305038,in_master_hf_code,7,7,0,0,0,0,0
+1305,As Sabain,1305039,in_master_hf_code,7,7,0,0,0,0,0
+1305,As Sabain,1305043,no_match,28,28,0,0,0,0,0
+1305,As Sabain,1305044,in_master_hf_code,15,15,0,0,0,0,0
+1305,As Sabain,1305045,no_match,6,6,0,0,0,0,0
+1305,As Sabain,1305049,no_match,15,15,0,0,0,0,0
+1305,As Sabain,1305050,in_master_hf_code,78,78,1,0,0,0,0
+1305,As Sabain,1305051,in_master_hf_code,79,79,0,0,0,0,0
+2212,As Safra,2212001,in_master_hf_code,53,53,0,0,0,0,0
+2212,As Safra,2212002,in_master_hf_code,37,37,0,0,0,0,0
+2212,As Safra,2212008,in_master_hf_code,15,15,0,0,0,0,0
+1712,Aslem,1712007,in_master_hf_code,87,87,0,299,23,0,0
+1304,Assafi'yah,1304009,in_master_hf_code,28,28,0,0,0,0,0
+1304,Assafi'yah,1304019,in_master_hf_code,28,28,0,0,0,0,0
+1613,Assail,1613002,no_match,76,76,5,0,0,0,0
+1613,Assail,1613999,no_match,50,50,0,0,0,0,0
+1307,At Tahrir,1307019,no_match,21,21,0,0,0,0,0
+1309,Aththaorah,1309021,in_master_hf_code,28,28,0,0,0,0,0
+1807,Az Zaydiyah,1807011,in_master_hf_code,10,10,0,0,0,0,0
+1303,Az'zal,1303005,in_master_hf_code,78,78,3,15,0,0,0
+1303,Az'zal,1303009,in_master_hf_code,21,21,0,0,0,0,0
+1310,Bani Al Harith,1310020,in_master_hf_code,78,78,0,0,0,0,0
+1310,Bani Al Harith,1310033,in_master_hf_code,78,78,0,0,0,0,0
+2304,Bani Hushaysh,2304024,in_master_hf_code,11,11,0,0,0,0,0
+2304,Bani Hushaysh,2304027,in_master_hf_code,117,117,0,0,41,0,0
+2304,Bani Hushaysh,2304028,no_match,4,4,0,0,0,0,0
+1724,Bani Qais,1724009,in_master_hf_code,31,31,80,0,0,0,0
+1724,Bani Qais,1724016,in_master_hf_code,118,118,49,192,0,0,0
+1724,Bani Qais,1724021,no_match,72,72,62,1,0,0,0
+2201,Baqim,2201003,in_master_hf_code,70,70,9,0,5,0,0
+1817,Bayt Al Faqiah,1817040,in_master_hf_code,108,108,12,1,9,0,0
+1817,Bayt Al Faqiah,1817042,no_match,74,74,15,6,1,0,0
+2306,Bilad Ar Rus,2306001,in_master_hf_code,11,11,0,0,0,0,0
+2306,Bilad Ar Rus,2306008,in_master_hf_code,10,10,0,0,0,0,0
+3101,Bilad At Ta'am,3101015,in_master_hf_code,28,28,0,208,0,0,0
+2011,Dawran Aness,2011020,in_master_hf_code,118,118,92,0,0,0,0
+2008,Dhamar City,2008011,in_master_hf_code,22,22,0,0,0,0,0
+2008,Dhamar City,2008047,no_match,18,18,0,0,0,0,0
+2204,Ghamir,2204004,in_master_hf_code,35,35,18,0,0,0,0
+1728,Hajjah City,1728026,no_match,1,1,0,0,0,0,0
+2901,Harf Sufyan,2901013,in_master_hf_code,76,76,0,158,23,0,0
+2609,Harib,2609999,in_master_hf_code,6,6,0,0,0,0,0
+2003,Jabal Ash sharq,2003028,in_master_hf_code,82,82,39,1472,3,0,0
+2614,Jabal Murad,2614999,no_match,81,81,5,3,3,0,0
+1818,Jabal Ras,1818019,in_master_hf_code,36,36,67,0,0,0,0
+3001,Juban,3001014,in_master_hf_code,78,78,0,0,0,0,0
+3001,Juban,3001015,in_master_hf_code,35,35,0,0,0,0,0
+1513,Khadir,1513014,in_master_hf_code,37,37,0,0,0,0,0
+1513,Khadir,1513015,in_master_hf_code,37,37,0,0,0,0,0
+2919,Khammer,2919043,in_master_hf_code,76,76,11,0,7,2,0
+1612,Kharab Al Marashi,1612006,in_master_hf_code,36,36,16,0,0,0,0
+1612,Kharab Al Marashi,1612007,in_master_hf_code,36,36,0,0,16,0,0
+1711,Khayran Al Muharraq,1711002,in_master_hf_code,63,63,27,2,2,0,0
+2214,Kitaf wa Al Boqee,2214009,in_master_hf_code,3,3,0,0,0,0,0
+2214,Kitaf wa Al Boqee,2214014,in_master_hf_code,3,3,0,0,0,0,0
+3104,Kusmah,3104004,in_master_hf_code,50,50,0,0,0,0,0
+3104,Kusmah,3104021,in_master_hf_code,116,116,92,14,0,0,0
+1308,Maain,1308025,in_master_hf_code,36,36,0,0,0,0,0
+1308,Maain,1308031,no_match,28,28,0,0,0,0,0
+2610,Mahliyah,2610008,no_match,1,1,0,0,0,0,0
+2210,Majz,2202003,in_master_hf_code,2,2,0,0,5,0,0
+2210,Majz,2210004,in_master_hf_code,15,15,22,0,0,0,0
+2210,Majz,2210006,in_master_hf_code,47,47,0,0,0,0,0
+2210,Majz,2210007,in_master_hf_code,77,77,15,0,18,0,0
+2210,Majz,2210008,in_master_hf_code,75,75,29,0,0,0,0
+2210,Majz,2210009,in_master_hf_code,81,81,277,0,0,0,0
+2210,Majz,2210013,in_master_hf_code,68,68,125,0,0,0,0
+2210,Majz,2210014,in_master_hf_code,69,69,204,0,0,0,0
+2210,Majz,2210015,in_master_hf_code,85,85,539,0,0,0,0
+2210,Majz,2210016,in_master_hf_code,1,1,1,0,0,0,0
+1505,Maqbanah,1505024,no_match,96,96,182,517,0,0,0
+1505,Maqbanah,1505031,no_match,7,7,0,0,0,0,0
+3106,Mazhar,3106004,in_master_hf_code,51,51,0,0,2,0,0
+3106,Mazhar,3106021,in_master_hf_code,27,27,0,0,0,0,0
+2705,Milhan,2705009,in_master_hf_code,46,46,0,0,47,0,0
+2705,Milhan,2705027,in_master_hf_code,100,100,18,0,1,0,0
+1726,Najrah,1726002,no_match,57,57,0,0,0,0,0
+1726,Najrah,1726009,in_master_hf_code,49,49,14,234,0,0,0
+2202,Qatabir,2202003,in_master_hf_code,10,10,4,0,2,0,0
+2608,Rahabah,2608009,in_master_hf_code,6,6,0,0,0,0,0
+2608,Rahabah,2608999,no_match,92,92,65,5,2,0,0
+2215,Sa'da,2215003,in_master_hf_code,51,51,20,0,0,0,0
+2215,Sa'da,2215007,in_master_hf_code,81,81,1149,151,0,0,0
+2215,Sa'da,2215008,in_master_hf_code,66,66,166,0,0,0,0
+2215,Sa'da,2215016,in_master_hf_code,47,47,3,4,11,0,0
+2215,Sa'da,2215017,no_match,18,18,0,0,0,0,0
+2215,Sa'da,2215020,no_match,1,1,0,0,0,0,0
+2211,Sahar,2211002,in_master_hf_code,9,9,0,0,0,0,0
+2211,Sahar,2211004,in_master_hf_code,8,8,0,0,0,0,0
+2211,Sahar,2211007,in_master_hf_code,59,59,0,0,0,0,0
+2211,Sahar,2211011,in_master_hf_code,44,44,0,0,0,0,0
+2211,Sahar,2211016,in_master_hf_code,18,18,0,0,0,0,0
+2211,Sahar,2211017,in_master_hf_code,45,45,0,0,9,0,0
+2211,Sahar,2211023,no_match,39,39,3,3,0,0,0
+2211,Sahar,2211024,no_match,13,13,5,0,0,0,0
+1520,Salh,1513014,in_master_hf_code,8,8,0,0,0,0,0
+1520,Salh,1513015,in_master_hf_code,12,12,0,0,0,0,0
+1520,Salh,1520018,in_master_hf_code,51,51,0,0,0,0,0
+1520,Salh,1520022,in_master_hf_code,43,43,8,2,16,0,1
+2317,Sana'a New,2317001,no_match,25,25,0,0,0,0,0
+2317,Sana'a New,2317003,no_match,28,28,0,0,0,0,0
+2317,Sana'a New,2317004,no_match,40,40,0,0,0,0,0
+2317,Sana'a New,2317012,no_match,75,75,0,0,0,0,0
+2317,Sana'a New,2317022,no_match,60,60,0,0,0,0,0
+2317,Sana'a New,2317024,no_match,50,50,0,0,0,0,0
+2317,Sana'a New,2317025,no_match,75,75,0,0,0,0,0
+2317,Sana'a New,2317035,no_match,74,74,12,0,1,0,0
+2317,Sana'a New,2317999,no_match,71,71,0,0,0,0,0
+2305,Sanhan,2305023,in_master_hf_code,60,60,0,0,0,0,0
+2305,Sanhan,2305024,no_match,3,3,0,0,0,0,0
+2305,Sanhan,2305025,no_match,5,5,0,0,0,0,0
+2305,Sanhan,2305026,no_match,9,9,0,0,0,0,0
+2209,Saqayn,2209001,in_master_hf_code,4,4,0,0,3,0,0
+2209,Saqayn,2209002,in_master_hf_code,6,6,0,0,0,0,0
+2209,Saqayn,2209006,in_master_hf_code,4,4,0,0,2,0,0
+2209,Saqayn,2209017,in_master_hf_code,4,4,0,0,0,0,0
+2206,Shada,2206006,in_master_hf_code,72,72,196,0,0,0,0
+2701,Shibam Kawkaban,2701009,in_master_hf_code,3,3,0,0,0,0,0
+2006,Wusab Al Ali,2006047,in_master_hf_code,81,81,408,23,0,0,0
+2006,Wusab Al Ali,2006048,in_master_hf_code,36,36,0,0,0,0,0
+2007,Wusab As Safil,2007040,in_master_hf_code,83,83,137,0,19,0,0
+1102,Yarim,1102010,in_master_hf_code,78,78,0,0,0,0,0
+1102,Yarim,1102013,in_master_hf_code,37,37,0,0,0,0,0
+1824,Zabid,1824030,in_master_hf_code,118,118,0,1,61,0,0
+2217,bani bahr,2217001,no_match,90,90,0,0,73,0,0
+2217,bani bahr,2217002,no_match,69,69,18,0,0,0,0
+2217,bani bahr,2217006,no_match,69,69,0,0,66,0,0
+2217,bani bahr,2217007,no_match,40,40,27,27,3,0,0
+2217,bani bahr,2217017,no_match,48,48,0,0,0,0,0
+1421,bani wahb,1421016,no_match,12,12,0,0,0,0,0

@@ -1,0 +1,146 @@
+# Analytics Repository Session Context (Bootstrapping Notes)
+
+Last updated: 2026-06-25  
+Source: `initial-info.md`
+
+## Goal
+Prepare a reusable project memory for future analytics work so each new session can quickly
+understand:
+
+- Which schemas and tables are in scope.
+- Which tables are likely linked for safe joins.
+- What bootstrap checks must run before building marts (tables, MVs, views).
+- How to verify DB connectivity.
+
+## Environment
+
+- DB name: `datarun_meta`
+- SSH bastion/host for access attempts: `nmcp@postgresql.lab`
+- DB host/IP: `192.168.1.210`
+- DB user: `dbverify`
+- DB role: `dbverify`
+- Read-access schemas: `analytics`, `public`, `gis`, `pivot`, `dims`, `external`
+- Write-access schema: `agent_work`
+- Access status from this environment:
+  - `ssh nmcp@postgresql.lab` failed: hostname could not be resolved.
+  - `ssh nmcp@192.168.1.210` failed: socket operation/network restriction.
+  - Re-run connectivity checks when running from a network-open environment.
+
+## Working Tables (from initial-info)
+
+### dims
+- `dims.dim_calendar`
+- `dims.dim_chv_list`
+- `dims.dim_health_facilities`
+- `dims.district_codes_mapping`
+- `dims.hfs_catchments`
+- `dims.m_villages_locations`
+
+### external
+- `external.m_data_classes`
+- `external.malaria_data_post_2023`
+- `external.malaria_data_pre_2023`
+
+### pivot
+- `pivot.fact_chv_monthly_data_tfc`
+- `pivot.fact_iccm_awarness_sessions`
+- `pivot.fact_iccm_cases_register`
+- `pivot.fact_iccm_stock_consumption`
+- `pivot.fact_iccm_supervision_502`
+- `pivot.fact_iccm_supporting_supervision_501`
+
+### public
+- `public.activity`
+- `public."assignment"`
+- `public.data_template`
+- `public.org_unit`
+- `public.team`
+- `public.team_managed_teams`
+- `public.team_user`
+
+### iccm
+- `iccm.chv_malaria_data`
+- `iccm.dim_chv_list`
+
+## Planned analytics modeling pattern
+
+1. Start each goal with reusable base tables/views in `agent_work` (staging and reusable dimensions).
+2. Build subject-area views from those staging models.
+3. Promote curated marts as tables or materialized views for Superset.
+4. Keep a clear separation:
+   - Raw intake: `external`, `pivot`, `public`, `iccm`
+   - Curated dimensions/facts: analytics schema objects
+   - Delivery objects for BI: `agent_work` initially, then `analytics`.
+
+## Safe-join strategy (to execute in first session with DB access)
+
+Safe joins should be validated in this order:
+
+1. Primary/foreign key constraints (authoritative).
+2. Column-level uniqueness checks:
+   - confirm dimension candidate key is unique or expected cardinality.
+3. Type/format checks (e.g., both keys same type and nullability).
+4. Controlled deduplication in join source before aggregation.
+
+The first source tables do not yet have verified PK/FK metadata in this repo.
+Use `scripts/bootstrap/introspect_db_metadata.sql` as the first run step and then
+document all accepted join keys in a follow-up context note.
+
+## Verified access (runtime check from this runner, 2026-06-24 / 2026-06-25)
+
+- SSH access path that worked:
+  - `ssh -o StrictHostKeyChecking=no nmcp@192.168.1.210`
+- DB checked as `postgres` via SSH + sudo:
+  - `psql -d datarun_meta -U postgres`
+- Role `dbverify` facts:
+  - Exists: yes
+  - `rolsuper`: false
+  - `rolcreatedb`: false
+  - `rolinherit`: false
+- Observed schema privileges for `dbverify` (`USAGE|CREATE`):
+  - `agent_work`: `t|t`
+  - `analytics`: `t|f`
+  - `dims`: `t|f`
+  - `external`: `t|f`
+  - `gis`: `t|f`
+  - `iccm`: `f|f`
+  - `pivot`: `t|f`
+  - `public`: `t|t`
+- Listed working tables status (all exist; all show `dbverify_select=true` except all `iccm.*` rows currently `dbverify_select=false`):
+  - `dims`: all table SELECTs true
+  - `external`: all table SELECTs true
+  - `pivot`: all table SELECTs true
+  - `public`: all table SELECTs true
+  - `iccm`: `chv_malaria_data`, `dim_chv_list` both SELECT false / INSERT false
+  - all listed tables have `dbverify_insert=false`
+- FK graph among listed tables:
+  - No FK constraints were confirmed between only the tables in `initial-info.md` in this verification run.
+- Approximate row counts captured for listed tables were collected in the session.
+
+### Next action before analytics modeling
+
+- Confirm direct `dbverify` network/database authentication from your local terminal (same VM is reachable for you) so we can run as that user and avoid assumptions.
+- Build any fact/dim/metric objects only for keys that are validated by FK-first checks plus uniqueness/nonnull checks on candidate keys.
+
+## First-run checklist (every new session)
+
+- Verify network + SSH/DB access.
+- Run metadata scripts:
+  - `scripts/bootstrap/introspect_db_metadata.sql`
+- Capture outputs and paste to session notes.
+- Add discovered PK/FK + tested join-key matrix to this file before production work.
+- Only then start analytics table/view/MV design for Superset.
+
+## Notes
+
+- `agent_work` is currently the only explicitly writable schema; avoid creating objects
+  in other schemas until write-access is reconfirmed.
+- Treat all join suggestions as provisional until validated against actual constraints and
+  sample row checks.
+
+## New baseline added
+
+- The latest working surface snapshot now includes:
+  - `analytics.mv_malaria_pre_2023_wide` (materialized view)
+  - Full FK/unique/grain diagnostics for that MV and all listed source tables
+- See [surface_context_analytics_mv_pre2023.md](/home/hamza/datarun_analytics/surface_context_analytics_mv_pre2023.md) for session-safe table context.
