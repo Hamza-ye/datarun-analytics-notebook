@@ -3,6 +3,10 @@
 -- - one wide row per period + facility
 -- - post_2023 style schema for BI
 -- - explicit period_type to resolve pre-table split (M/W)
+-- - strict post->HF matching: only source hf_code -> hf_code_eidews
+-- - no fallback mapping for unresolved rows
+-- - unresolved rows are assigned deterministic synthetic facility keys in bridge
+-- - final merge uses district_code_nmcp for post rows where mappable
 --
 -- Period semantics used here:
 -- - pre 2011-2016: month in `month`, weekly fields are blank => period_type='M'
@@ -16,7 +20,87 @@
 
 BEGIN;
 
+DROP MATERIALIZED VIEW IF EXISTS analytics.mv_malaria_post_pre_2023_post_synthetic_facility_surface;
+DROP MATERIALIZED VIEW IF EXISTS analytics.mv_malaria_post_pre_2023_post_unmatched_district_summary;
+DROP MATERIALIZED VIEW IF EXISTS analytics.mv_malaria_post_pre_2023_post_unmatched_rows;
 DROP MATERIALIZED VIEW IF EXISTS analytics.mv_malaria_post_pre_2023_wide;
+DROP MATERIALIZED VIEW IF EXISTS analytics.mv_malaria_post_pre_2023_post_facility_bridge;
+
+CREATE MATERIALIZED VIEW analytics.mv_malaria_post_pre_2023_post_facility_bridge AS
+WITH post_facility_base AS (
+  SELECT
+    p.disease_id,
+    p.year::int AS year,
+    p.week,
+    p.dis_code::text AS dis_code,
+    p.dis_name::text AS dis_name,
+    p.gov_code::text AS gov_code,
+    p.gov_name::text AS gov_name_post,
+    p.hf_code::text AS source_hf_code,
+    p.hf_name::text AS source_hf_name,
+    p.hf_type::text AS source_hf_type,
+    p.hf_owner::text AS source_hf_owner,
+    dm_post.district_code_nmcp::text AS post_district_code_nmcp,
+    dm_post.district_name_en::text AS post_district_name_nmcp,
+    dm_post.gov_name_en::text AS post_gov_name_nmcp,
+    hf.hf_code::text AS hf_code_dim,
+    hf.hf_code_eidews::text AS hf_code_eidews_dim,
+    hf.hf_code_mapped::text AS hf_code_mapped_dim,
+    hf.hf_name AS hf_name_dim,
+    hf.hf_type AS hf_type_dim,
+    hf.hf_owner AS hf_owner_dim,
+    hf.district_code::text AS district_code_dim,
+    hf.district_en::text AS district_name_dim,
+    hf.gov_en::text AS gov_name_dim,
+    concat(
+      'UNRESOLVED_',
+      coalesce(regexp_replace(NULLIF(trim(p.dis_code::text), ''), '[^A-Za-z0-9]+', '_', 'g'), 'NA'),
+      '_',
+      coalesce(regexp_replace(NULLIF(trim(p.hf_code::text), ''), '[^A-Za-z0-9]+', '_', 'g'), 'HF'),
+      '_',
+      coalesce(regexp_replace(NULLIF(trim(p.hf_name::text), ''), '[^A-Za-z0-9]+', '_', 'g'), 'HF_NAME')
+    ) AS synthetic_hf_code
+  FROM external.malaria_data_post_2023 p
+  LEFT JOIN dims.district_codes_mapping dm_post
+    ON dm_post.district_code_heram_who_::text = trim(p.dis_code::text)
+  LEFT JOIN dims.dim_health_facilities hf
+    ON hf.hf_code_eidews::text = p.hf_code::text
+)
+SELECT
+  disease_id,
+  year,
+  week::int AS week,
+  source_hf_code,
+  dis_code,
+  dis_name,
+  gov_code,
+  gov_name_post,
+  CASE WHEN hf_code_eidews_dim IS NOT NULL THEN hf_code_eidews_dim ELSE synthetic_hf_code END AS hf_code_eidews,
+  CASE WHEN hf_code_eidews_dim IS NOT NULL THEN hf_code_dim ELSE synthetic_hf_code END AS hf_code,
+  CASE
+    WHEN hf_code_eidews_dim IS NOT NULL THEN COALESCE(hf_code_mapped_dim, hf_code_dim)
+    ELSE synthetic_hf_code
+  END AS hf_code_mapped,
+  CASE WHEN hf_code_eidews_dim IS NOT NULL THEN COALESCE(hf_name_dim, source_hf_name) ELSE source_hf_name END AS hf_name,
+  CASE WHEN hf_code_eidews_dim IS NOT NULL THEN COALESCE(hf_type_dim, source_hf_type) ELSE source_hf_type END AS hf_type,
+  CASE WHEN hf_code_eidews_dim IS NOT NULL THEN COALESCE(hf_owner_dim, source_hf_owner) ELSE source_hf_owner END AS hf_owner,
+  CASE
+    WHEN post_district_code_nmcp IS NOT NULL THEN post_district_code_nmcp
+    ELSE concat('UNRESOLVED_DH_', coalesce(regexp_replace(NULLIF(trim(dis_code), ''), '[^A-Za-z0-9]+', '_', 'g'), 'NA'))
+  END AS district_code,
+  CASE
+    WHEN post_district_code_nmcp IS NOT NULL THEN post_gov_name_nmcp
+    ELSE gov_name_post
+  END AS gov_name,
+  CASE
+    WHEN post_district_code_nmcp IS NOT NULL THEN post_district_name_nmcp
+    ELSE dis_name
+  END AS district_name,
+  (hf_code_eidews_dim IS NULL) AS is_synthetic
+FROM post_facility_base;
+
+CREATE UNIQUE INDEX mv_malaria_post_pre_2023_post_facility_bridge_uniq
+  ON analytics.mv_malaria_post_pre_2023_post_facility_bridge (disease_id);
 
 CREATE MATERIALIZED VIEW analytics.mv_malaria_post_pre_2023_wide AS
 WITH
@@ -31,7 +115,7 @@ pre_raw AS (
     END AS week,
     CASE
       WHEN n.year <= 2016 THEN make_date(n.year, n.month, 1)
-      WHEN NULLIF(trim(n.week), '') ~ '^[0-9]+$' THEN to_date((n.year::text || '-W' || lpad(NULLIF(trim(n.week), ''), 2, '0')), 'IYYY-WIW')
+      WHEN NULLIF(trim(n.week), '') ~ '^[0-9]+$' THEN to_date((n.year::text || '-' || lpad(NULLIF(trim(n.week), ''), 2, '0')), 'IYYY-IW')
       ELSE NULL::date
     END AS period_start_date,
     dm.nmcp_unit_en AS nmcp_unit_name,
@@ -198,15 +282,15 @@ post_norm AS (
     p.week::int AS week,
     p.period_start_date::date AS period_start_date,
     NULL::text AS nmcp_unit_name,
-    hf.district_code::text AS district_code,
-    hf.gov_en AS gov_name,
-    hf.district_en AS district_name,
-    p.hf_code::text AS hf_code,
-    hf.hf_name,
-    hf.hf_type,
-    hf.hf_owner,
-    hf.hf_code_eidews,
-    hf.hf_code_mapped,
+    b.district_code,
+    b.gov_name,
+    b.district_name,
+    b.hf_code,
+    b.hf_name,
+    b.hf_type,
+    b.hf_owner,
+    b.hf_code_eidews,
+    b.hf_code_mapped,
     p.pos_rdt::bigint AS pos_rdt,
     p.pos_mic::bigint AS pos_mic,
     p.probable_cases::bigint AS probable_cases,
@@ -298,8 +382,8 @@ post_norm AS (
     p.pf_ta::bigint AS pf_ta,
     p.pf_da::bigint AS pf_da
   FROM external.malaria_data_post_2023 p
-  LEFT JOIN dims.dim_health_facilities hf
-    ON hf.hf_code_eidews::text = p.hf_code::text
+  JOIN analytics.mv_malaria_post_pre_2023_post_facility_bridge b
+    ON b.disease_id = p.disease_id
 ),
 merged_rows AS (
   SELECT * FROM pre_wide
@@ -431,5 +515,82 @@ WITH DATA;
 
 CREATE UNIQUE INDEX mv_malaria_post_pre_2023_wide_uniq
   ON analytics.mv_malaria_post_pre_2023_wide (period_type, year, week, hf_code);
+
+CREATE MATERIALIZED VIEW analytics.mv_malaria_post_pre_2023_post_unmatched_rows AS
+SELECT
+  p.*,
+  b.source_hf_code,
+  b.hf_code AS synthetic_hf_code,
+  b.hf_code_eidews AS synthetic_hf_code_eidews,
+  b.is_synthetic
+FROM external.malaria_data_post_2023 p
+JOIN analytics.mv_malaria_post_pre_2023_post_facility_bridge b
+  ON b.disease_id = p.disease_id
+WHERE b.is_synthetic
+WITH DATA;
+
+CREATE INDEX mv_malaria_post_pre_2023_post_unmatched_rows_uniq
+  ON analytics.mv_malaria_post_pre_2023_post_unmatched_rows (year, dis_code, week, hf_code);
+
+CREATE MATERIALIZED VIEW analytics.mv_malaria_post_pre_2023_post_unmatched_district_summary AS
+SELECT
+  p.dis_code::text AS dis_code,
+  p.dis_name::text AS dis_name,
+  COUNT(*)::bigint AS unmatched_rows,
+  SUM(pos_rdt::bigint) AS unmatched_pos_rdt,
+  SUM(pos_mic::bigint) AS unmatched_pos_mic,
+  SUM(probable_cases::bigint) AS unmatched_probable_cases,
+  SUM(total_addmision::bigint) AS unmatched_total_addmision,
+  SUM(total_death_of_addmision::bigint) AS unmatched_total_death_of_addmision
+FROM external.malaria_data_post_2023 p
+JOIN analytics.mv_malaria_post_pre_2023_post_facility_bridge b
+  ON b.disease_id = p.disease_id
+WHERE b.is_synthetic
+GROUP BY p.dis_code, p.dis_name
+ORDER BY p.dis_code
+WITH DATA;
+
+CREATE UNIQUE INDEX mv_malaria_post_pre_2023_post_unmatched_district_summary_uniq
+  ON analytics.mv_malaria_post_pre_2023_post_unmatched_district_summary (dis_code, dis_name);
+
+CREATE MATERIALIZED VIEW analytics.mv_malaria_post_pre_2023_post_synthetic_facility_surface AS
+SELECT
+  b.hf_code AS hf_code,
+  b.hf_code_eidews AS hf_code_eidews,
+  b.hf_code_mapped AS hf_code_mapped,
+  b.hf_name,
+  b.hf_type,
+  b.hf_owner,
+  b.dis_code AS dis_code,
+  b.dis_name AS dis_name,
+  b.gov_name,
+  b.district_code,
+  b.district_name,
+  COUNT(*)::bigint AS row_count,
+  SUM(p.pos_rdt::bigint) AS pos_rdt,
+  SUM(p.pos_mic::bigint) AS pos_mic,
+  SUM(p.probable_cases::bigint) AS probable_cases,
+  SUM(p.total_addmision::bigint) AS total_addmision,
+  SUM(p.total_death_of_addmision::bigint) AS total_death_of_addmision
+FROM analytics.mv_malaria_post_pre_2023_post_facility_bridge b
+JOIN external.malaria_data_post_2023 p
+  ON p.disease_id = b.disease_id
+WHERE b.is_synthetic
+GROUP BY
+  b.hf_code,
+  b.hf_code_eidews,
+  b.hf_code_mapped,
+  b.hf_name,
+  b.hf_type,
+  b.hf_owner,
+  b.dis_code,
+  b.dis_name,
+  b.gov_name,
+  b.district_code,
+  b.district_name
+WITH DATA;
+
+CREATE INDEX mv_malaria_post_pre_2023_post_synthetic_facility_surface_uniq
+  ON analytics.mv_malaria_post_pre_2023_post_synthetic_facility_surface (hf_code_eidews);
 
 COMMIT;

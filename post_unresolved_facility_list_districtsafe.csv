@@ -1,0 +1,165 @@
+post_dis_code,post_dis_name,post_hf_code,post_hf_names,match_bucket,rows_count,distinct_periods,pos_rdt,pos_mic,probable_cases,total_addmision,total_death_of_addmision,candidate_district_codes,candidate_hf_names
+1704,Abs,1704014,Dr.Abdalh Assar Center,district_hf_only,117,117,5,322,0,0,0,1704,Dr.Abdalh Assar Center
+1704,Abs,1704015,Hajar center,district_hf_only,118,118,255,160,86,0,0,1704,Hajar center
+1704,Abs,1704021,alhayah center,district_hf_only,39,39,0,5,0,0,0,1704,وحدة مكافحة الملاريا
+1704,Abs,1704024,Bani Arjan Health Unit,no_match,73,73,5,0,4,0,0,,
+1704,Abs,1704028,Alkharazah HU,no_match,38,38,13,0,273,0,0,,
+1814,Ad Durayhimi,1814020,Al-Juraibah HU;Al-Qarn HU,no_match,108,108,3,0,103,0,0,,
+1814,Ad Durayhimi,1814021,Alqarn HU,no_match,73,73,74,0,90,0,0,,
+2611,Al Abdiyah,2611009,Makhlaq Health center,district_hf_only,4,4,0,0,0,0,0,2611,ومخلق
+1119,Al Dhihar,1119026,Central Lab,no_match,21,21,0,0,0,0,0,,
+1602,Al Hamidat,1602004,adil  health center,district_hf_only,36,36,0,0,0,0,0,1602,الوحدة صحية نعمان
+1821,Al Hawak,1821007,Alrasheed specialized H,district_hf_only,64,64,2,18,0,0,0,1821,Alrasheed specialized H
+2308,Al Haymah Ad Dakhiliyah,2308022,Bauat Rafie Health Center,district_hf_only,78,78,0,0,0,0,0,2308,الوحدة  الصحية العساكرة
+2309,Al Haymah Al Kharijiyah,2309020,Alfawaz center,district_hf_only,118,118,95,0,0,0,0,2309,Alfawaz center
+1605,Al Hazm,1605002,NULL,district_hf_only,3,3,0,0,0,0,0,1605,Al Sail Health Unit
+1605,Al Hazm,1605009,Al Marqaah Health Unit,district_hf_only,53,53,20,5,0,0,0,1605,وحدة المرقعة الصحية
+1605,Al Hazm,1605012,Inab HU,district_mapped_only,28,28,0,0,0,0,0,1605,Al Hazm Health Center
+1605,Al Hazm,1605017,Alhayat Center,district_hf_only,79,79,8,0,0,0,0,1605,Alhayat Center
+1605,Al Hazm,1605018,Nabdh Alhayat Center;nabdh alhayat center,no_match,78,78,0,0,0,0,0,,
+2708,Al Mahwait City,2708009,Alsanhani Clinic,district_hf_only,69,69,5,103,0,0,0,2708,وحدة دار رعاية الايتام
+1813,Al Marawiah,1813009,Alkard HU,district_hf_only,81,81,34,0,13,0,0,1813,ديرقطميل
+1813,Al Marawiah,1813020,Al-Zubairiah HU,district_hf_only,79,79,27,3,3,0,0,1813,الشراقي
+1607,Al Maslob,1607005,hilal clinic,district_hf_only,36,36,0,0,0,0,0,1607,وحدة القنتوب الصحية
+1606,Al Matun,1606007,ALhussin Center,district_hf_only,51,51,17,31,0,0,0,1606,وحدة معيمرة
+1606,Al Matun,1606010,turkish center,district_both,36,36,0,0,0,0,0,1606,Ard Alganateen Clinic
+1808,Al Mighlaf,1808003,Almahjam HU,district_hf_only,10,10,0,0,0,0,0,1808,وحدة المهجم الصحية
+2216,Al Salem,2216001,Al Swad Unit,no_match,9,9,0,0,0,0,0,,
+2216,Al Salem,2216003,Alaqleen Unit,no_match,8,8,0,0,0,0,0,,
+2216,Al Salem,2216009,gaweer center,no_match,35,35,0,0,0,0,0,,
+2216,Al Salem,2216014,Al-sahlayn center,no_match,48,48,1,0,0,0,0,,
+1306,Al Wahdah,1306029,Alwessam Hospital,no_match,28,28,3,2,0,1,0,,
+1103,Ar Radmah,1103010,Al Nukhbah dispensary,district_hf_only,35,35,0,0,0,0,0,1103,Al Nukhbah dispensary
+2703,Ar Rujum,2703027,Al magharebah HU,district_hf_only,28,28,0,0,0,0,0,2703,Al magharebah HU
+2703,Ar Rujum,2703034,Ebin Alhaitam Dispensary,district_hf_only,41,41,1,1,0,0,0,2703,Ebin Alhaitam Dispensary
+1305,As Sabain,1305012,NULL,district_both,7,7,0,0,0,0,0,1305,Thi - Yzan for mother and child center
+1305,As Sabain,1305038,NULL,district_both,7,7,0,0,0,0,0,1305,المجمع الطبي بيت بوس (الشهيده جميله البحم سابقا )
+1305,As Sabain,1305039,NULL,district_hf_only,7,7,0,0,0,0,0,1305,المجمع الطبي الشهيد احمد القوبري
+1305,As Sabain,1305043,ALZOMANY HOSPITAL,no_match,28,28,0,0,0,0,0,,
+1305,As Sabain,1305044,NBTH AL HYAH HOSPITAL,district_hf_only,15,15,0,0,0,0,0,1305,NBTH AL HYAH HOSPITAL
+1305,As Sabain,1305045,NULL,no_match,6,6,0,0,0,0,0,,
+1305,As Sabain,1305049,Annas Hospital,no_match,15,15,0,0,0,0,0,,
+1305,As Sabain,1305050,Yemeni Jurdan hospital,district_hf_only,78,78,1,0,0,0,0,1305,مختبرات المامون  (خاص)
+1305,As Sabain,1305051,Altawfeeq hospital,district_hf_only,79,79,0,0,0,0,0,1305,مجمع حزيز الصحية
+2212,As Safra,2212001,Neshoor Health Center,district_hf_only,53,53,0,0,0,0,0,2212,Neshoor Health Center
+2212,As Safra,2212002,Mathab Health Unit,district_hf_only,37,37,0,0,0,0,0,2212,Mathab Health Unit
+2212,As Safra,2212008,Shramat HU,district_hf_only,15,15,0,0,0,0,0,2212,وحدة اشرمات الصحية
+1712,Aslem,1712007,Al Matlai Center,district_both,87,87,0,299,23,0,0,1712,الوحدة الصحية بني هديا
+1304,Assafi'yah,1304009,Mother and Child H,district_both,28,28,0,0,0,0,0,1304,الرحبي
+1304,Assafi'yah,1304019,Al Rasheed Center,district_hf_only,28,28,0,0,0,0,0,1304,Al Rasheed Center
+1613,Assail,1613002,Al Sail Health Unit,no_match,76,76,5,0,0,0,0,,
+1613,Assail,1613999,Other,no_match,50,50,0,0,0,0,0,,
+1307,At Tahrir,1307019,Central Lab,no_match,21,21,0,0,0,0,0,,
+1309,Aththaorah,1309021,Yemen Pharma Center,district_hf_only,28,28,0,0,0,0,0,1309,Yemen Pharma Center
+1807,Az Zaydiyah,1807011,Almuhal HU,district_hf_only,10,10,0,0,0,0,0,1807,الوحدة الصحية بالمحال
+1303,Az'zal,1303005,AL Rabeiy center;ALMALARYA ALHADITH HC,district_both,78,78,3,15,0,0,0,1303,ALMALARYA ALHADITH HC
+1303,Az'zal,1303009,MOSEEK CENTER,district_hf_only,21,21,0,0,0,0,0,1303,MOSEEK CENTER
+1310,Bani Al Harith,1310020,Al Fateeh Center,district_both,78,78,0,0,0,0,0,1310,وحدة لبدة
+1310,Bani Al Harith,1310033,Mujali hospital,district_hf_only,78,78,0,0,0,0,0,1310,Alhilal Alhadith Hospital
+2304,Bani Hushaysh,2304024,Yemen modern hospital,district_hf_only,11,11,0,0,0,0,0,2304,و.ص/ الحيوف
+2304,Bani Hushaysh,2304027,nobels modern center,district_hf_only,117,117,0,0,41,0,0,2304,م.ص/ الشرفة
+2304,Bani Hushaysh,2304028,SARAF H C,no_match,4,4,0,0,0,0,0,,
+1724,Bani Qais,1724009,Alkalous HU,district_hf_only,31,31,80,0,0,0,0,1724,Alkalous HU
+1724,Bani Qais,1724016,Al Masray Center,district_hf_only,118,118,49,192,0,0,0,1724,Al Masray Center
+1724,Bani Qais,1724021,Al-Mushtarrak Health Unit,no_match,72,72,62,1,0,0,0,,
+2201,Baqim,2201003,Aal Qarad Health Unit,district_hf_only,70,70,9,0,5,0,0,2201,Aal Qarad Health Unit
+1817,Bayt Al Faqiah,1817040,Almassodi HU;Bani Maqbol HU,district_hf_only,108,108,12,1,9,0,0,1817,وحدة المسعودي الصحية
+1817,Bayt Al Faqiah,1817042,ALmakbol HU,no_match,74,74,15,6,1,0,0,,
+2306,Bilad Ar Rus,2306001,Wa'alan H.Clinic,district_hf_only,11,11,0,0,0,0,0,2306,Wa'alan H.Clinic
+2306,Bilad Ar Rus,2306008,alabes clinic,district_both,10,10,0,0,0,0,0,2306,و.ص/ الخربة
+3101,Bilad At Ta'am,3101015,Alnour Clinic,district_both,28,28,0,208,0,0,0,3101,الصديق
+2011,Dawran Aness,2011020,alfadly Clinic,district_both,118,118,92,0,0,0,0,2011,Aathin Center
+2008,Dhamar City,2008011,Alsoufi specialized H,district_hf_only,22,22,0,0,0,0,0,2008,الوحدة الصحية الغبراء
+2008,Dhamar City,2008047,Oman center,no_match,18,18,0,0,0,0,0,,
+2204,Ghamir,2204004,Tashadan HU,district_hf_only,35,35,18,0,0,0,0,2204,Tashadan HU
+1728,Hajjah City,1728026,Central Lab,no_match,1,1,0,0,0,0,0,,
+2901,Harf Sufyan,2901013,Al siddiq HC,district_hf_only,76,76,0,158,23,0,0,2901,الوحدة الصحية  السرة وادي بركان
+2609,Harib,2609999,Other,district_hf_only,6,6,0,0,0,0,0,2609,Other
+2003,Jabal Ash sharq,2003028,Alata SC,district_hf_only,82,82,39,1472,3,0,0,2003,الوحدة الصحية المبروقه
+2614,Jabal Murad,2614999,Other,no_match,81,81,5,3,3,0,0,,
+1818,Jabal Ras,1818019,Part of Matawifah As Sufla HU;Part of Mutawafah S,district_hf_only,36,36,67,0,0,0,0,1818,وحدة الشهيد الصماد
+3001,Juban,3001014,Dar Ashefa hospital,district_hf_only,78,78,0,0,0,0,0,3001,الوحدة الصحية الحمَه
+3001,Juban,3001015,Alamrya Clinic,district_hf_only,35,35,0,0,0,0,0,3001,الوحدة الصحية شرقي المدينة
+1513,Khadir,1513014,Emergency hospital,district_hf_only,37,37,0,0,0,0,0,1513,و.الاشعوب
+1513,Khadir,1513015,Al Badr Center,district_hf_only,37,37,0,0,0,0,0,1513,الوحدة الصحية  الحقيب الصحية
+2919,Khammer,2919043,alehsan center,district_hf_only,76,76,11,0,7,2,0,2919,الوحدة الصحية العبر
+1612,Kharab Al Marashi,1612006,ali balet center,district_hf_only,36,36,16,0,0,0,0,1612,وحدة هيجان
+1612,Kharab Al Marashi,1612007,peace laboratories,district_hf_only,36,36,0,0,16,0,0,1612,وحدة الجلجلة الصحية
+1711,Khayran Al Muharraq,1711002,Sharq Al-Khamisin Health Unit,district_both,63,63,27,2,2,0,0,1711,Ibn Roshd Dispensary
+2214,Kitaf wa Al Boqee,2214009,NULL,district_hf_only,3,3,0,0,0,0,0,2214,gaweer center
+2214,Kitaf wa Al Boqee,2214014,NULL,district_hf_only,3,3,0,0,0,0,0,2214,وحدة جربة مطر الصحية
+3104,Kusmah,3104004,As Said Bni Abdulaziz HU;As shaeir Bni Abdulaziz HU,district_hf_only,50,50,0,0,0,0,0,3104,Mhidh HU
+3104,Kusmah,3104021,Al Aasor HC;Dhubarah Dar alsaalam HC,district_both,116,116,92,14,0,0,0,3104,مركز جبير الصحي
+1308,Maain,1308025,Al- Qram Medical Center,district_hf_only,36,36,0,0,0,0,0,1308,Al- Qram Medical Center
+1308,Maain,1308031,ALIRAQ HEALTH CENTER,no_match,28,28,0,0,0,0,0,,
+2610,Mahliyah,2610008,medical alaw dispensary,no_match,1,1,0,0,0,0,0,,
+2210,Majz,2202003,Hanbah Health Unit,cross_district_hf_only,2,2,0,0,5,0,0,2202,وحدة حنبه الصحية
+2210,Majz,2210004,Aal Jaber Health Unit,district_hf_only,15,15,22,0,0,0,0,2210,وحدة آل جابر
+2210,Majz,2210006,Sarah Health Unit,district_hf_only,47,47,0,0,0,0,0,2210,Sarah Health Unit
+2210,Majz,2210007,Dhian HC,district_hf_only,77,77,15,0,18,0,0,2210,Dhian HC
+2210,Majz,2210008,bany saweed unit,district_hf_only,75,75,29,0,0,0,0,2210,وحدة العرضية
+2210,Majz,2210009,Dakiah HU,district_hf_only,81,81,277,0,0,0,0,2210,Dakiah HU
+2210,Majz,2210013,Al-Khawramah HU,district_hf_only,68,68,125,0,0,0,0,2210,Jawi city HU
+2210,Majz,2210014,Jawi city HU,district_hf_only,69,69,204,0,0,0,0,2210,الوحده الصحيه بالساحه
+2210,Majz,2210015,alearish unit,district_hf_only,85,85,539,0,0,0,0,2210,الوحده الصحيه بالدربين
+2210,Majz,2210016,Fallah HU,district_hf_only,1,1,1,0,0,0,0,2210,مستشفي جماعة المحوري
+1505,Maqbanah,1505024,Alnssr Shmeer H,no_match,96,96,182,517,0,0,0,,
+1505,Maqbanah,1505031,Hameer Aljpal HC,no_match,7,7,0,0,0,0,0,,
+3106,Mazhar,3106004,Mhidh HU,district_both,51,51,0,0,2,0,0,3106,Mntrh Bni Alhrazi HU
+3106,Mazhar,3106021,Alameen Clinic,district_both,27,27,0,0,0,0,0,3106,Al hawdal HU
+2705,Milhan,2705009,Hbat HU,district_hf_only,46,46,0,0,47,0,0,2705,Hbat HU
+2705,Milhan,2705027,Bni Hajaj HC;Mlhan Health Center;NULL,district_hf_only,100,100,18,0,1,0,0,2705,الوحدة الصحية كنانة
+1726,Najrah,1726002,Alhuda Dispensary,no_match,57,57,0,0,0,0,0,,
+1726,Najrah,1726009,Hassan Medical Center,district_hf_only,49,49,14,234,0,0,0,1726,دواس
+2202,Qatabir,2202003,Hanbah Health Unit,district_hf_only,10,10,4,0,2,0,0,2202,وحدة حنبه الصحية
+2608,Rahabah,2608009,Wadi Al Lub Health Unit,district_hf_only,6,6,0,0,0,0,0,2608,الوحذة الصحيه وادي اللب
+2608,Rahabah,2608999,Other,no_match,92,92,65,5,2,0,0,,
+2215,Sa'da,2215003,Al Rahmah Specialized Hospital,district_hf_only,51,51,20,0,0,0,0,2215,مستشفى الرحمة التخصصي
+2215,Sa'da,2215007,altakhasasy hospital,district_hf_only,81,81,1149,151,0,0,0,2215,و-رحبان
+2215,Sa'da,2215008,DR .Ali Mawad Hospital,district_hf_only,66,66,166,0,0,0,0,2215,و-احفاد بلال
+2215,Sa'da,2215016,Mother and chiled Hood,district_both,47,47,3,4,11,0,0,2215,Mother and chiled Hood
+2215,Sa'da,2215017,Central Lab,no_match,18,18,0,0,0,0,0,,
+2215,Sa'da,2215020,Aldobie Clinic,no_match,1,1,0,0,0,0,0,,
+2211,Sahar,2211002,Western Bani Ewair Health Center,district_hf_only,9,9,0,0,0,0,0,2211,وحدة بنى عوير الغربي
+2211,Sahar,2211004,Al Azqool Health Unit,district_hf_only,8,8,0,0,0,0,0,2211,وحدة صحية بالازقول
+2211,Sahar,2211007,Al Barakat Health Unit,district_hf_only,59,59,0,0,0,0,0,2211,Al Barakat Health Unit
+2211,Sahar,2211011,Al Abqoor Health Unit,district_hf_only,44,44,0,0,0,0,0,2211,Al Abqoor Health Unit
+2211,Sahar,2211016,Rabee HC,district_hf_only,18,18,0,0,0,0,0,2211,المركز الصحي ربيع
+2211,Sahar,2211017,Al AlAmri HU,district_both,45,45,0,0,9,0,0,2211,alhamazat center
+2211,Sahar,2211023,nabdh alhayat center,no_match,39,39,3,3,0,0,0,,
+2211,Sahar,2211024,Ezz AL.din Alshebani,no_match,13,13,5,0,0,0,0,,
+1520,Salh,1513014,Emergency hospital,cross_district_hf_only,8,8,0,0,0,0,0,1513,و.الاشعوب
+1520,Salh,1513015,Al Badr Center,cross_district_hf_only,12,12,0,0,0,0,0,1513,الوحدة الصحية  الحقيب الصحية
+1520,Salh,1520018,Ibn Seena,district_hf_only,51,51,0,0,0,0,0,1520,الوحدة الصحية بيت الشباب
+1520,Salh,1520022,Al Jawhara Centre,district_hf_only,43,43,8,2,16,0,1,1520,و/الشحنه
+2317,Sana'a New,2317001,Alshaheed abu alez,no_match,25,25,0,0,0,0,0,,
+2317,Sana'a New,2317003,Hai alandalos HC,no_match,28,28,0,0,0,0,0,,
+2317,Sana'a New,2317004,alhelal alahmer Alyamani,no_match,40,40,0,0,0,0,0,,
+2317,Sana'a New,2317012,Artel HC,no_match,75,75,0,0,0,0,0,,
+2317,Sana'a New,2317022,Al-Malakiy Hospital,no_match,60,60,0,0,0,0,0,,
+2317,Sana'a New,2317024,Nile Medical Center,no_match,50,50,0,0,0,0,0,,
+2317,Sana'a New,2317025,Raham Center,no_match,75,75,0,0,0,0,0,,
+2317,Sana'a New,2317035,48 MILITARY HOSPITAL,no_match,74,74,12,0,1,0,0,,
+2317,Sana'a New,2317999,Other,no_match,71,71,0,0,0,0,0,,
+2305,Sanhan,2305023,July 17 Hospital,district_hf_only,60,60,0,0,0,0,0,2305,مستشفى الشهيد حسن الملصي
+2305,Sanhan,2305024,NULL,no_match,3,3,0,0,0,0,0,,
+2305,Sanhan,2305025,NULL,no_match,5,5,0,0,0,0,0,,
+2305,Sanhan,2305026,Sahatak Center,no_match,9,9,0,0,0,0,0,,
+2209,Saqayn,2209001,NULL,district_hf_only,4,4,0,0,3,0,0,2209,Al Mamjaa Health Unit
+2209,Saqayn,2209002,NULL,district_hf_only,6,6,0,0,0,0,0,2209,Aal Al Waqeesh Health Unit
+2209,Saqayn,2209006,NULL,district_hf_only,4,4,0,0,2,0,0,2209,Al Ghajar Health Unit
+2209,Saqayn,2209017,NULL,district_hf_only,4,4,0,0,0,0,0,2209,وحدة الشره  الصحية(صفر)
+2206,Shada,2206006,Al-Ghwriah HU,district_hf_only,72,72,196,0,0,0,0,2206,وحدة المعاتق
+2701,Shibam Kawkaban,2701009,Shbam policlinic,district_hf_only,3,3,0,0,0,0,0,2701,Shbam policlinic
+2006,Wusab Al Ali,2006047,Al thuhrah HU,district_hf_only,81,81,408,23,0,0,0,2006,وحدة المحجر الصحية
+2006,Wusab Al Ali,2006048,Al-Amal Dispensary,district_hf_only,36,36,0,0,0,0,0,2006,وحده بني حفص
+2007,Wusab As Safil,2007040,Faisali Medical Center,district_hf_only,83,83,137,0,19,0,0,2007,وحدة الاثبوت الصحية
+1102,Yarim,1102010,Al Sabahi Dispensary,district_hf_only,78,78,0,0,0,0,0,1102,المركز الصحي  ارياب
+1102,Yarim,1102013,Dr. Waheeb Ata Dispensary,district_hf_only,37,37,0,0,0,0,0,1102,Dr. Waheeb Ata Dispensary
+1824,Zabid,1824030,Alsalam Specialized HC;alsalam center belmadan,district_hf_only,118,118,0,1,61,0,0,1824,وحدة مكافحة الملاريا
+2217,bani bahr,2217001,Al Mamjaa Health Unit,no_match,90,90,0,0,73,0,0,,
+2217,bani bahr,2217002,Aal Al Waqeesh Health Unit,no_match,69,69,18,0,0,0,0,,
+2217,bani bahr,2217006,Al Ghajar Health Unit,no_match,69,69,0,0,66,0,0,,
+2217,bani bahr,2217007,Al amla,no_match,40,40,27,27,3,0,0,,
+2217,bani bahr,2217017,Khamees Benaw HU,no_match,48,48,0,0,0,0,0,,
+1421,bani wahb,1421016,Alwahbiah Hospital,no_match,12,12,0,0,0,0,0,,

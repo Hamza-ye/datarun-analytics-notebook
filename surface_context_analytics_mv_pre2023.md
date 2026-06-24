@@ -108,11 +108,19 @@ Scope: only tables from `initial-info.md` plus `analytics.mv_malaria_pre_2023_wi
   - `external.malaria_data_post_2023` rows without matching `dims.dim_health_facilities` `hf_code_eidews` (using `p.hf_code -> hf.hf_code_eidews`): `7,519`
 - Merge semantics in script:
   - pre: join `external.malaria_data_pre_2023` -> `dims.district_codes_mapping`, `dims.dim_health_facilities`, `external.m_data_classes` then pivot classes
-  - post: map `external.malaria_data_post_2023` directly to `dims.dim_health_facilities`, keep wide columns as-is
+  - post: strict map `external.malaria_data_post_2023` -> `dims.dim_health_facilities` by `hf_code -> hf_code_eidews`
+  - unresolved post rows are assigned synthetic keys in `analytics.mv_malaria_post_pre_2023_post_facility_bridge` and still land in the merged MV (single surface) as synthetic facilities.
   - `UNION ALL` pre + post and one final `GROUP BY` for dedupe/unique output
-  - current script uses `LEFT JOIN` on post->`dims.dim_health_facilities`; switch to `INNER JOIN` only if you want strict enrichment and are okay dropping unmatched rows.
+  - post matching is intentionally strict: only `post.hf_code -> hf.hf_code_eidews`, no mapped/name/district fallback.
+  - `post_facility_bridge` assigns synthetic facility keys deterministically for unmatched rows (e.g., `UNRESOLVED_<dis_code>_<hf_code>_<hf_name>`-sanitised), so merged MV remains fully populated.
 - Output constraint:
   - `CREATE UNIQUE INDEX mv_malaria_post_pre_2023_wide_uniq (period_type, year, week, hf_code)`
+  - unmatched surface artifacts:
+    - `analytics.mv_malaria_post_pre_2023_post_unmatched_rows`
+    - `analytics.mv_malaria_post_pre_2023_post_unmatched_district_summary`
+  - synthetic facility artifacts:
+    - `analytics.mv_malaria_post_pre_2023_post_facility_bridge`
+    - `analytics.mv_malaria_post_pre_2023_post_synthetic_facility_surface`
 - Build command:
   - `cat scripts/bootstrap/merge_malaria_post_pre_2023.sql | ssh -o StrictHostKeyChecking=no nmcp@192.168.1.210 "sudo -u postgres psql -d datarun_meta"`
 
@@ -126,40 +134,73 @@ Use these checks in order.
 4. Full parity check: recompute the MV CTE from source joins/pivots and compare with `src EXCEPT mv` plus `mv EXCEPT src`; both should be empty.
 5. Sum parity: `SELECT SUM(pos_rdt), SUM(pos_mic), SUM(probable_cases), SUM(total_addmision), SUM(total_death_of_addmision) ...` in source aggregate and MV by year, plus wide buckets (`mls5_*`, `mgt5_*`, `fls5_*`, `fgt5_*`, `tf_*`, `pf_*`), must match year by year.
 
-## 8) Unresolved `external.malaria_data_post_2023` by facility code (using `hf_code -> hf_code_eidews`)
+## 8) Unresolved `external.malaria_data_post_2023` by facility code (strict match surface)
 
-Current snapshot of post rows not resolved by `hf_code_eidews` (with `hf_code` null-safe-trimmed matching):
+Primary match is strictly `hf_code -> hf_code_eidews` only (`7,519` unmatched rows at snapshot time).
+No secondary/fallback matching is applied because verified code collisions are considered unsafe for analytics quality.
 
-- Total unmatched rows: `7,519`
-- Total unique source hf codes: `161`
-- Unique district+hf_code combinations: `164`
-- Category by source code behavior (among the 7,519 unmatched rows):
-  - `in_master_hf_code_only`: `4,505`
-  - `in_master_hf_code_and_mapped`: `826`
-  - `in_master_hf_code` combined total: `5,331`
-  - `in_master_hf_code_mapped_only`: `28`
-  - `no_match` (not found in either): `2,160`
-- Case totals from unmatched set:
-  - `pos_rdt = 4,818`
-  - `pos_mic = 3,988`
-  - `probable_cases = 1,046`
-  - `total_addmision = 3`
-  - `total_death_of_addmision = 1`
-- Case totals for pure `no_match` rows (`not in hf_code` and `not in hf_code_mapped`):
-  - `pos_rdt = 498`
-  - `pos_mic = 564`
-  - `probable_cases = 619`
-  - `total_addmision = 1`
-  - `total_death_of_addmision = 0`
+Surface query artifacts now are the source of truth for unresolved rows:
+- `analytics.mv_malaria_post_pre_2023_post_facility_bridge` (one row per post row; includes `hf_code`/`hf_code_eidews` synthetic assignment, `is_synthetic`)
+- `analytics.mv_malaria_post_pre_2023_post_unmatched_rows` (all unmatched source rows, one row each, including `dis_name`, `hf_code`, `hf_name`, full post metrics)
+- `analytics.mv_malaria_post_pre_2023_post_unmatched_district_summary` (per-district row/case totals for unresolved rows)
+- `analytics.mv_malaria_post_pre_2023_post_synthetic_facility_surface` (one row per synthetic facility with surface metrics/metadata)
 
-Artifacts generated for reuse (single source of truth for these sessions):
+Artifacts generated from prior explorations are kept for history only:
 
+- [post_unresolved_district_summary_districtsafe.csv](/home/hamza/datarun_analytics/post_unresolved_district_summary_districtsafe.csv)
+- [post_unresolved_facility_list_districtsafe.csv](/home/hamza/datarun_analytics/post_unresolved_facility_list_districtsafe.csv)
 - [post_unresolved_district_summary.csv](/home/hamza/datarun_analytics/post_unresolved_district_summary.csv)
 - [post_unresolved_facility_list.csv](/home/hamza/datarun_analytics/post_unresolved_facility_list.csv)
 
 Suggested next curation flow:
 
-- Keep `hf_code -> hf_code_eidews` as primary match for inner-join-safe MV output.
-- Auto-resolve rows in `hf_code`/`hf_code_mapped` buckets.
-- Quarantine `no_match` rows in a side table/view with a synthetic facility key.
-- Union strict + quarantined sets so BI can still use strict keys while preserving district-level and total-case completeness.
+- Keep strict `hf_code -> hf_code_eidews` forever in the production MV logic.
+- Resolve unmatched rows only through governed dimension maintenance (add/repair dim entries), never via heuristic/secondary joins.
+- Use `analytics.mv_malaria_post_pre_2023_post_unmatched_rows` + `..._district_summary` to manage and track outstanding misses.
+
+## 9) Sanity run (2026-06-25) — merge integrity after script refresh
+
+Executed `scripts/bootstrap/merge_malaria_post_pre_2023.sql` and ran parity checks against source tables.
+
+- Base counts:
+  - `external.malaria_data_pre_2023`: `780,471`
+  - `external.malaria_data_post_2023`: `196,562`
+  - `analytics.mv_malaria_post_pre_2023_wide`: `468,789`
+  - `analytics.mv_malaria_post_pre_2023_wide` pre slice (`year <= 2022`): `272,227`
+  - `analytics.mv_malaria_post_pre_2023_wide` post slice (`year >= 2024`): `196,562`
+  - `analytics.mv_malaria_post_pre_2023_post_facility_bridge`: `196,562`
+  - `analytics.mv_malaria_post_pre_2023_post_facility_bridge` distinct `disease_id`: `196,562`
+  - `analytics.mv_malaria_post_pre_2023_post_unmatched_rows`: `7,519`
+  - `analytics.mv_malaria_post_pre_2023_post_synthetic_facility_surface`: `215`
+- Bridge integrity:
+  - `bridge` coverage gap (`source left join bridge on disease_id`): `0`
+  - unmatched source rows preserved in `post_unmatched_rows`: `7,519` vs source unmatched (`7,519`)
+  - synthetic unmatched totals in bridge and merged wide match:
+    - `pos_rdt` diff `0`
+    - `pos_mic` diff `0`
+- Pre parity (aggregated source reconstruction -> mv, years 2011-2022):
+  - group row count match: `272,227` vs `272,227`
+  - row-set parity diff: `0`
+  - metric diffs:
+    - `pos_rdt`: `0`
+    - `pos_mic`: `0`
+    - `probable_cases`: `0`
+    - `total_addmision`: `0`
+    - `total_death_of_addmision`: `0`
+- Post parity (source rows via bridge-normalized keys -> mv, years from post table range 2024-2026):
+  - group row count match: `196,562` vs `196,562`
+  - row-set parity diff: `0`
+  - metric diffs:
+    - `pos_rdt`: `0`
+    - `pos_mic`: `0`
+    - `probable_cases`: `0`
+    - `total_addmision`: `0`
+    - `total_death_of_addmision`: `0`
+
+District-key note (critical for cross-slice joins):
+- `external.malaria_data_pre_2023` uses `dims.district_codes_mapping.district_code_nmcp` (NMCP domain).
+- `external.malaria_data_post_2023` uses `dims.district_codes_mapping.district_code_heram_who_` (HERAM domain).
+- In `analytics.mv_malaria_post_pre_2023_wide`, post rows now normalize `district_code` to `district_code_nmcp` when a row-level mapping exists.
+- Unresolved post rows are preserved as `district_code = UNRESOLVED_DH_<dis_code>` (sanitised), so they stay in the single merged surface and are still trackable.
+- `gov_name` and `district_name` in post rows use mapped NMCP names when available; otherwise they fall back to source names.
+- `112` `post` rows still have unmatched HERAMS `dis_code` values in this snapshot (sample: `1421`, `2216`); these are data-quality gaps in `dims.district_codes_mapping`, not merge arithmetic.
