@@ -73,11 +73,13 @@ Scope: only tables from `initial-info.md` plus `analytics.mv_malaria_pre_2023_wi
 ## 4) Join key cardinality checks (raw)
 
 `external.malaria_data_pre_2023`
+
 - `district_id_nmcp`: rows `780,471`, distinct `328`, duplicates `780,143`
 - `hf_code_link`: rows `780,471`, distinct `4,269`, duplicates `776,202`
 - `class_name_short`: rows `780,471`, distinct `9`, duplicates `780,462`
 
 `lookup/reference`
+
 - `dims.district_codes_mapping.district_code_nmcp`: rows `336`, distinct `336`, duplicates `0`
 - `dims.dim_health_facilities.hf_code`: rows `6,927`, distinct `6,927`, duplicates `0`
 - `external.m_data_classes.data_class_category`: rows `9`, distinct `9`, duplicates `0`
@@ -140,6 +142,7 @@ Primary match is strictly `hf_code -> hf_code_eidews` only (`7,519` unmatched ro
 No secondary/fallback matching is applied because verified code collisions are considered unsafe for analytics quality.
 
 Surface query artifacts now are the source of truth for unresolved rows:
+
 - `analytics.mv_malaria_post_pre_2023_post_facility_bridge` (one row per post row; includes `hf_code`/`hf_code_eidews` synthetic assignment, `is_synthetic`)
 - `analytics.mv_malaria_post_pre_2023_post_unmatched_rows` (all unmatched source rows, one row each, including `dis_name`, `hf_code`, `hf_name`, full post metrics)
 - `analytics.mv_malaria_post_pre_2023_post_unmatched_district_summary` (per-district row/case totals for unresolved rows)
@@ -198,6 +201,7 @@ Executed `scripts/bootstrap/merge_malaria_post_pre_2023.sql` and ran parity chec
     - `total_death_of_addmision`: `0`
 
 District-key note (critical for cross-slice joins):
+
 - `external.malaria_data_pre_2023` uses `dims.district_codes_mapping.district_code_nmcp` (NMCP domain).
 - `external.malaria_data_post_2023` uses `dims.district_codes_mapping.district_code_heram_who_` (HERAM domain).
 - In `analytics.mv_malaria_post_pre_2023_wide`, post rows now normalize `district_code` to `district_code_nmcp` when a row-level mapping exists.
@@ -208,6 +212,7 @@ District-key note (critical for cross-slice joins):
 ## 10) Surface checkpoint: hfs_catchments / villages / GIS (scope for next phase)
 
 Scope table set:
+
 - `dims.dim_health_facilities`
 - `dims.district_codes_mapping`
 - `dims.hfs_catchments`
@@ -215,6 +220,7 @@ Scope table set:
 - `gis.yem_geo_hf_catchments`
 
 Observed snapshot (2026-06-25):
+
 - `dims.hfs_catchments`: `120,982` rows, `catchment_id` is unique (`120,982` distinct), no duplicate catchment IDs.
 - `dims.hfs_catchments`:
   - `hf_code` rows: `120,908` non-null (`74` null)
@@ -223,6 +229,7 @@ Observed snapshot (2026-06-25):
 - `gis.yem_geo_hf_catchments`: `4,324` rows; `25` rows have null/blank `hfid`.
 
 Join evidence and key choice:
+
 - `hfs_catchments.hf_code -> dim_health_facilities.hf_code`:
   - matched: `110,333` (`91.2537%` of rows with non-null `hf_code`).
 - `hfs_catchments.hf_code_link -> dim_health_facilities.hf_code`:
@@ -240,18 +247,22 @@ Join evidence and key choice:
 - `health_facility_uid` does **not** match `dim_health_facilities` in current tests.
 
 District/province lineage:
+
 - In `hfs_catchments`, all `district_id_nmcp`, `district_id_herams`, `district_id_who` values resolve via `district_codes_mapping` in this snapshot.
 - `yem_geo_hf_catchments.adm2code` matches NMCP district in `4,281` non-null rows (`4,299` non-null total); mostly misses are `NULL` or code `1927`.
 
 Population/settlement enrichment:
+
 - `hfs_catchments.ppc_code -> m_villages_locations.location_ppc_code`: `120,977` matches (`99.9959%`), only `5` misses.
 - `m_villages_locations.location_pop2022` non-null: `103,409` (`95.7571%`), so 2022 population is largely usable as a default pop metric.
 
 GIS/stratification surface quality:
+
 - `gis.hfid -> dim_health_facilities.hf_code` matches `4,201` rows out of `4,299` non-null hfid (`97.7204%`).
 - unmatched non-null `hfid` should be surfaced for cleanup rather than dropped.
 
 Minimal analytics contract (implemented):
+
 - One MV only: `analytics.mv_hf_catchments_surface`
   - built by: `scripts/bootstrap/hf_catchments_analytics_surface.sql`
   - one row per `catchment_id` (keeps source row grain)
@@ -305,10 +316,117 @@ Minimal analytics contract (implemented):
 - Script used:
   - [`scripts/bootstrap/check_catchment_surface_integrity.sql`](/home/hamza/datarun_analytics/scripts/bootstrap/check_catchment_surface_integrity.sql)
 - Run result snapshot:
-  - [catchment_integrity_check_2026-06-25.md](/home/hamza/datarun_analytics/scripts/bootstrap/catchment_integrity_check_2026-06-25.md)
+  - [catchment_integrity_check_2026-06-25.md](/home/hamza/datarun_analytics/scripts/bootstrap/catchment_integrity_check_2026-06-25.md) (historical run before MV build)
+  - [catchment_integrity_check_2026-06-25_mv-present.md](/home/hamza/datarun_analytics/scripts/bootstrap/catchment_integrity_check_2026-06-25_mv-present.md)
 - Latest run highlights:
   - `C02 catchment_id_unique`: PASS (`120,982` rows, unique catchment_id).
   - `C10 source_resolved_deterministic`: PASS (`110,898` resolved).
   - `C11 source_unresolved_deterministic`: PASS (`10,084` unresolved under strict rule).
   - `C09 hf_code_and_link_diff_count`: INFO (`4,264`) — keep collision-aware resolution policy.
-  - `C18 mv_surface_present`: WARN (`analytics.mv_hf_catchments_surface` is absent in this snapshot; MV checks are skipped with `SKIP`).
+  - `C18 mv_surface_present`: PASS (`YES`).
+  - `C19 mv_surface_estimated_rows`: `120,982` (matches source row count).
+
+## 13) First BI metric surface (malaria + catchments)
+
+- Script used:
+  - [`scripts/bootstrap/build_malaria_analytics_fact_surface.sql`](/home/hamza/datarun_analytics/scripts/bootstrap/build_malaria_analytics_fact_surface.sql)
+- Run snapshot:
+  - [malaria_analytics_fact_surface_build_2026-06-25.md](/home/hamza/datarun_analytics/scripts/bootstrap/malaria_analytics_fact_surface_build_2026-06-25.md)
+- New production MVs:
+  - `analytics.mv_hf_facility_surface`
+    - one row per resolved facility code from catchments surface
+    - columns for catchment coverage and population (for per-capita rates)
+  - `analytics.mv_malaria_case_facts_enriched`
+    - one-to-one with `analytics.mv_malaria_post_pre_2023_wide`
+    - adds quality flags (`facility_is_synthetic`, `facility_has_catchment_surface`, `district_source_is_single`, `district_code_mismatch`) and computed rates
+  - `analytics.mv_malaria_case_quantiles`
+    - precomputed quartiles/median for `pos_rdt`, `pos_mic`, and `total_addmision`
+    - includes both `facility_scope='all_rows'` and `facility_scope='matched_facilities_only'`
+- Coherent Superset defaults this enables:
+  - Dashboard-level KPIs: totals and trend lines from `mv_malaria_case_facts_enriched`
+  - Distribution diagnostics: quartiles from `mv_malaria_case_quantiles`
+  - Quality-safe views: add filters on `facility_is_synthetic = false` and `facility_pop2022 IS NOT NULL` before rate-like calculations
+- Trust risk to monitor:
+  - Many malaria rows have no catchment match yet (`facility_has_catchment_surface = false`), and therefore no stable population denominator.
+  - Synthetic facility rows are kept (for case completeness) but should be surfaced as an explicit segment unless intentionally included.
+
+## 14) BI readiness gate (Superset first cut) — what is safe vs. what is risky
+
+Current production surface for dashboards:
+
+- Fact: `analytics.mv_malaria_case_facts_enriched` (1:1 with `analytics.mv_malaria_post_pre_2023_wide`)
+- Catchment bridge: `analytics.mv_hf_facility_surface`
+- Precomputed distribution: `analytics.mv_malaria_case_quantiles`
+
+Mandatory canonical keys for all BI joins:
+
+- District key: `district_code_nmcp`
+- Facility key for malaria facts: `hf_code`
+- Period key: `period_start_date` (derived from `period_type` + `week`/`month`)
+
+Trust signals already available on the fact surface:
+
+- `facility_is_synthetic` (true only for unmatched post-2023 HF codes)
+- `facility_has_catchment_surface` (true when `hf_code` exists in `mv_hf_facility_surface`)
+- `district_code_mismatch` (source district normalized key vs normalized dimension key)
+- `facility_pop2022 IS NOT NULL` (required for per-capita rates)
+- `district_source_is_single` (from facility surface; true means single NMCP district lineage)
+
+Current hard risks to flag before user-facing dashboards:
+
+- Incomplete facility/catchment context:
+  - `facility_has_catchment_surface = false`: `162,376` rows (34.63% of the full fact surface)
+  - All synthetic rows are currently unmatched to catchments: `7,519` rows (`facility_is_synthetic = true`)
+- Low/no-pop context:
+  - `facility_pop2022 IS NULL`: `163,752` rows
+- District normalization hygiene:
+  - `district_code_mismatch = true`: `12,551` rows (all non-synthetic)
+  - These are valid rows but must be treated as quality-suspect in trend comparisons.
+- Catchment ambiguity:
+  - `district_source_is_single = false` in facility surface: `16` facility keys
+  - This is the known collision list you should monitor before aggregating by facility or facility-anchored rates.
+- Source data math anomaly:
+  - `rdt_examined_total = 0` with positive `rdt_positive_total` occurs in `270` rows.
+  - This is a source-level consistency issue; it does not break sums, but it breaks interpretation of positivity rates.
+- Unmapped post district codes:
+  - `112` post rows map to district codes not present in `district_codes_mapping.district_code_heram_who_` (codes `2216`, `1421`).
+
+Recommended first-layer dashboard defaults (for trust-first analytics):
+
+- KPI + trend layer:
+  - Use `facility_has_catchment_surface = true`
+  - Use `facility_is_synthetic = false`
+  - Use `facility_pop2022 IS NOT NULL` for per-capita style KPIs.
+- Completeness layer:
+  - Show an explicit “Unmatched / synthetic” segment:
+    - `facility_is_synthetic = true`
+    - or `facility_has_catchment_surface = false`
+- Always filter/label district on `district_code_nmcp` (not raw district text) so pre/post and all future joins use one domain.
+- Keep `period_type` in charts:
+  - `M` pre 2011-2016
+  - `W` pre 2017 onward + post-2023
+
+Small SQL entry points for Superset dataset creation:
+
+- Trusted (default) case set:
+  - `SELECT * FROM analytics.mv_malaria_case_facts_enriched WHERE facility_is_synthetic = false AND facility_has_catchment_surface = true;`
+- Completeness-inclusive set:
+  - `SELECT * FROM analytics.mv_malaria_case_facts_enriched;` with explicit quality legends.
+- District-level completeness view:
+  - `SELECT district_code_nmcp, district_name, COUNT(*) AS rows, COUNT(*) FILTER (WHERE facility_has_catchment_surface) AS matched_rows FROM analytics.mv_malaria_case_facts_enriched GROUP BY 1,2;`
+
+What to fix first before adding additional metric surfaces:
+
+1. Resolve `district_codes_mapping` for HERAMS codes `2216` and `1421`.
+2. Decide policy for districts with very high unmatched rates (catchment miss) and either:
+   - fill catchment joins from controlled updates, or
+   - mark all derived facility-pop metrics as `trust_gated`.
+3. Add district conflict governance around the 16 ambiguous facilities in `analytics.mv_hf_facility_surface` before facility-level KPI cards.
+
+## 15) What is already decided vs. deferred
+
+- Done now:
+  - Minimal catchment + case fact surfaces are in place and parity-checked.
+  - Synthetic handling is completeness-first and safe (no hidden row drops).
+- Deferred:
+  - CHV/public/iccm modeling in `pivot`, `public`, and `iccm` schemas, kept out of this first analytics pass as requested.
