@@ -283,12 +283,12 @@ Minimal analytics contract (implemented):
 ## 11) CHV/public/iccm scan pass (no-MV pass artifact)
 
 - Scope used for later CHV work (captured from DB metadata scan):
-  - `pivot.fact_chv_monthly_data_tfc` (~1,154 rows)
-  - `pivot.fact_iccm_awarness_sessions` (~584 rows)
-  - `pivot.fact_iccm_cases_register` (~3,110 rows)
-  - `pivot.fact_iccm_stock_consumption` (~1,271 rows)
-  - `pivot.fact_iccm_supervision_502` (~6,729 rows)
-  - `pivot.fact_iccm_supporting_supervision_501` (~811 rows)
+- `pivot.fact_chv_monthly_data_tfc` (~1,154 rows)
+- `pivot.fact_iccm_awarness_sessions` (~584 rows)
+- `pivot.fact_iccm_cases_register` (~3,110 rows)
+- `pivot.fact_iccm_stock_consumption` (~1,271 rows)
+- `pivot.fact_iccm_supervision_502` (~6,729 rows)
+- `pivot.fact_iccm_supporting_supervision_501` (~811 rows)
   - `public.activity` (~59 rows)
   - `public.assignment` (~209,031 rows)
   - `public.data_template` (~49 rows)
@@ -297,19 +297,22 @@ Minimal analytics contract (implemented):
   - `public.team_managed_teams` (~1,807 rows)
   - `public.team_user` (~6,709 rows)
   - `iccm.chv_malaria_data` (~105,056 rows)
-  - `iccm.dim_chv_list` (~200 rows)
+  - `iccm.dim_chv_list` (~200 rows): a legacy CHV directory from the 2018-2025 period.
+    CHV operational identity in ICCM is now expressed through `public.team.code` and
+    `public.org_unit.code` (often `9<chv_code>`), with the numeric suffix as the
+    working CHV code.
 - Core fact/lookup join intent:
   - `pivot.fact_*` rows expose `activity_uid`, `template_uid`, `assigned_team_uid`, `assigned_assignment_uid`, `activity_name`, plus denormalized org-unit/team metadata.
-  - `public.activity` is small and shared, with likely shared keys (`uid` and `id` variants).
+  - `public.activity` is small and shared, with likely shared keys (`uid` and `id` variants).c
   - `public.assignment` appears to be the principal bridge via `team_id`, `activity_id`, and `org_unit_id`.
-  - `iccm.dim_chv_list.chv_code` is the main CHV key (`PRIMARY KEY`).
+  - `iccm.dim_chv_list.chv_code` is a useful historical key but not the only CHV anchor in current ICCM pivot work.
 - Integrity reality for this phase:
   - Mostly metadata-heavy tables with limited enforced FK constraints in this scope.
   - Potentially non-matching key domains (`uid` vs `code` vs numeric `id`) mean join safety must be validated by coverage/duplicate checks.
   - This pass is intentionally **not materialized**; context is persisted as documentation only.
 - Immediate reuse rule:
-  - Keep CHV surface deferred to keep focus on malaria/catchments analytics for Superset.
-  - Reuse this section instead of re-running metadata scans before later CHV modeling.
+  - CHV modeling context is now routed through `initial-info.md` + `iccm_project_context.md`, but this section remains as source-structure fallback.
+  - Reuse this section instead of re-running metadata scans before operational/supervision split modeling.
 
 ## 12) Catchment integrity pass artifact (no-MV)
 
