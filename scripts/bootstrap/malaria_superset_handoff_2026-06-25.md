@@ -99,6 +99,21 @@ Source periodicity:
 - pre-2023: 2011-2016 monthly + 2017-2022 weekly
 - post-2023: currently weekly
 
+Automated refresh entrypoint:
+- `scripts/bootstrap/refresh_malaria_superset_surface.sh`
+- optional environment overrides:
+  - `SSH_HOST` (default `nmcp@192.168.1.210`)
+  - `DB_NAME` (default `datarun_meta`)
+  - `REMOTE_PSQL_USER` (default `postgres`)
+  - `SSH_OPTS` (default `-o StrictHostKeyChecking=no`)
+  - `LOG_DIR` (default `/tmp/datarun_analytics_refresh_logs`)
+- run:
+  - `./scripts/bootstrap/refresh_malaria_superset_surface.sh`
+- output:
+  - step-by-step logs with start/complete checkpoints
+  - per-step duration
+  - post-step row-count checks for source + fact + BI views
+
 Refresh chain (minimal and safe):
 1) Re-run `scripts/bootstrap/merge_malaria_post_pre_2023.sql` when raw source tables change.
 2) Re-run `scripts/bootstrap/build_malaria_analytics_fact_surface.sql` to rebuild

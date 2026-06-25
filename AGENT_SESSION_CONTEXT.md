@@ -170,3 +170,7 @@ document all accepted join keys in a follow-up context note.
   - used to create:
     - `analytics.vw_malaria_case_facts_bi`
     - `analytics.vw_malaria_facility_surface_bi`
+
+- Orchestrated refresh script:
+  - [scripts/bootstrap/refresh_malaria_superset_surface.sh](/home/hamza/datarun_analytics/scripts/bootstrap/refresh_malaria_superset_surface.sh)
+  - runs merge -> surface build -> BI view create, with checkpoint logging and row-count validation.
