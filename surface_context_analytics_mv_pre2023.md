@@ -204,3 +204,67 @@ District-key note (critical for cross-slice joins):
 - Unresolved post rows are preserved as `district_code = UNRESOLVED_DH_<dis_code>` (sanitised), so they stay in the single merged surface and are still trackable.
 - `gov_name` and `district_name` in post rows use mapped NMCP names when available; otherwise they fall back to source names.
 - `112` `post` rows still have unmatched HERAMS `dis_code` values in this snapshot (sample: `1421`, `2216`); these are data-quality gaps in `dims.district_codes_mapping`, not merge arithmetic.
+
+## 10) Surface checkpoint: hfs_catchments / villages / GIS (scope for next phase)
+
+Scope table set:
+- `dims.dim_health_facilities`
+- `dims.district_codes_mapping`
+- `dims.hfs_catchments`
+- `dims.m_villages_locations`
+- `gis.yem_geo_hf_catchments`
+
+Observed snapshot (2026-06-25):
+- `dims.hfs_catchments`: `120,982` rows, `catchment_id` is unique (`120,982` distinct), no duplicate catchment IDs.
+- `dims.hfs_catchments`:
+  - `hf_code` rows: `120,908` non-null (`74` null)
+  - `hf_code_link` rows: `120,982` non-null
+- `dims.m_villages_locations`: `107,991` rows, `location_ppc_code` unique.
+- `gis.yem_geo_hf_catchments`: `4,324` rows; `25` rows have null/blank `hfid`.
+
+Join evidence and key choice:
+- `hfs_catchments.hf_code -> dim_health_facilities.hf_code`:
+  - matched: `110,333` (`91.2537%` of rows with non-null `hf_code`).
+- `hfs_catchments.hf_code_link -> dim_health_facilities.hf_code`:
+  - matched: `110,898` (`91.6649%`).
+- Unresolved after deterministic rule (`hf_code` then `hf_code_link`): `10,084` rows (`120,982 - 110,898`).
+- `hfs_catchments.hf_code_link -> dim_health_facilities.hf_code_mapped`:
+  - matched: `63,202` (`52.2408%`) — lower than `hf_code`.
+- Deterministic fallback rule (`hf_code` primary, `hf_code_link` secondary) reaches `110,898` matches:
+  - `110,333` via primary `hf_code`
+  - `74` where `hf_code` is null and `hf_code_link` matches
+  - `491` where `hf_code` is present but doesn't map and `hf_code_link` does
+- `hf_code` vs `hf_code_link` alignment:
+  - `4,264` rows have both columns present but different values.
+  - The majority of mismatches are in rows where `hf_code_link` is the only value that maps.
+- `health_facility_uid` does **not** match `dim_health_facilities` in current tests.
+
+District/province lineage:
+- In `hfs_catchments`, all `district_id_nmcp`, `district_id_herams`, `district_id_who` values resolve via `district_codes_mapping` in this snapshot.
+- `yem_geo_hf_catchments.adm2code` matches NMCP district in `4,281` non-null rows (`4,299` non-null total); mostly misses are `NULL` or code `1927`.
+
+Population/settlement enrichment:
+- `hfs_catchments.ppc_code -> m_villages_locations.location_ppc_code`: `120,977` matches (`99.9959%`), only `5` misses.
+- `m_villages_locations.location_pop2022` non-null: `103,409` (`95.7571%`), so 2022 population is largely usable as a default pop metric.
+
+GIS/stratification surface quality:
+- `gis.hfid -> dim_health_facilities.hf_code` matches `4,201` rows out of `4,299` non-null hfid (`97.7204%`).
+- unmatched non-null `hfid` should be surfaced for cleanup rather than dropped.
+
+Minimal analytics contract (implemented):
+- One MV only: `analytics.mv_hf_catchments_surface`
+  - built by: `scripts/bootstrap/hf_catchments_analytics_surface.sql`
+  - one row per `catchment_id` (keeps source row grain)
+  - deterministic facility resolution:
+    - primary: `hf_code`
+    - fallback: `hf_code_link`
+    - unresolved: `UNRESOLVED_HF_<catchment_id>` marker
+  - canonical district key: `district_code_nmcp`
+  - adds minimal BI attributes only:
+    - resolved facility fields + source of resolution + match flag
+    - district/gov names
+    - `ppc_code` and population (`location_pop2004`, `location_pop2022`)
+- Why this shape:
+  - tables are mostly stable
+  - unmatched HFs are known and controlled
+  - avoids extra bridging/unresolved artifact tables until CHV workstream is started
