@@ -3,6 +3,7 @@
 Date: 2026-06-25
 
 Command:
+
 - `cat scripts/bootstrap/check_catchment_surface_integrity.sql | ssh -o StrictHostKeyChecking=no nmcp@192.168.1.210 "sudo -u postgres psql -d datarun_meta -P null='NULL' -A -F',' -P pager=off -f -"`
 
 Status legend: `PASS` / `WARN` / `INFO` / `SKIP` / `FAIL`
@@ -31,6 +32,7 @@ Status legend: `PASS` / `WARN` / `INFO` / `SKIP` / `FAIL`
 | C20 | mv_surface_checks | SKIP | N/A | SKIP | Run dedicated MV-surface checks only when MV exists |
 
 ## Interpretation
+
 - Core source and lookup integrity looks stable for this snapshot.
 - `C09` confirms a meaningful number of rows have `hf_code` and `hf_code_link` mismatch; keep deterministic priority rules and synthetic handling for unresolved rows in BI surface logic.
 - `C10` and `C11` confirm deterministic matching hits expected coverage (~91.7% resolved, 8.3% unresolved).

@@ -1,6 +1,7 @@
 # DB bootstrap scripts
 
 ## Purpose
+
 These files are for first-pass metadata discovery before building analytics objects.
 
 ## Run order
