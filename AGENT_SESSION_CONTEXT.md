@@ -164,3 +164,9 @@ document all accepted join keys in a follow-up context note.
   - Superset ingestion order
   - core BI-safe flags and filters
   - per-MV purpose/importance ranking for future sessions
+
+- Reproducible BI view build artifact:
+  - [scripts/bootstrap/create_superset_views.sql](/home/hamza/datarun_analytics/scripts/bootstrap/create_superset_views.sql)
+  - used to create:
+    - `analytics.vw_malaria_case_facts_bi`
+    - `analytics.vw_malaria_facility_surface_bi`

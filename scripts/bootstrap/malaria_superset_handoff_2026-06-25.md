@@ -14,106 +14,15 @@ Do not drop unmatched/synthetic facility rows in joins. Keep them in the primary
 
 ## 2) Create BI-safe views (recommended first step before Superset import)
 
-```sql
-CREATE OR REPLACE VIEW analytics.vw_malaria_case_facts_bi AS
-SELECT
-  year,
-  period_type,
-  week,
-  period_start_date,
-  CASE
-    WHEN district_code_nmcp = 'UNRESOLVED_DH_UNRESOLVED' THEN NULL
-    ELSE district_code_nmcp
-  END AS district_code_nmcp,
-  gov_name,
-  district_name,
-  hf_code,
-  COALESCE(facility_name, hf_name) AS facility_name,
-  COALESCE(facility_type, hf_type) AS facility_type,
-  COALESCE(facility_owner, hf_owner) AS facility_owner,
-  hf_code_eidews,
-  hf_code_mapped,
-  pos_rdt,
-  pos_mic,
-  probable_cases,
-  total_addmision,
-  total_death_of_addmision,
-  total_caes,
-  mls5_rpt_tt,
-  mls5_rpt_pos,
-  mls5_mic_tt,
-  mls5_mic_pos,
-  mgt5_rpt_tt,
-  mgt5_rpt_pos,
-  mgt5_mic_tt,
-  mgt5_mic_pos,
-  fls5_rpt_tt,
-  fls5_rpt_pos,
-  fls5_mic_tt,
-  fls5_mic_pos,
-  fgt5_rpt_tt,
-  fgt5_rpt_pos,
-  fgt5_mic_tt,
-  fgt5_mic_pos,
-  tf_rpt_tt,
-  tf_rpt_pos,
-  tf_mic_tt,
-  tf_mic_pos,
-  pf_rpt_tt,
-  pf_rpt_pos,
-  pf_mic_tt,
-  pf_mic_pos,
-  facility_pop2004,
-  facility_pop2022,
-  facility_pop_2004_to_2022_growth_ratio,
-  facility_pop_year,
-  facility_pop_year_method,
-  catchment_count,
-  catchment_match_count,
-  catchment_unresolved_count,
-  unresolved_rate,
-  district_source_is_single,
-  facility_has_catchment_surface,
-  facility_is_synthetic,
-  district_code_mismatch,
-  rdt_positivity_ratio,
-  mic_positivity_ratio,
-  case_fatality_ratio,
-  pos_rdt_per_capita,
-  admissions_per_capita,
-  deaths_per_capita,
-  pos_rdt_per_100k_pop_year,
-  admissions_per_100k_pop_year,
-  deaths_per_100k_pop_year,
-  pos_rdt_per_100k_pop_2022,
-  admissions_per_100k_pop_2022,
-  deaths_per_100k_pop_2022
-FROM analytics.mv_malaria_case_facts_enriched;
-```
+Use the scripted build so it is reproducible:
 
-```sql
-CREATE OR REPLACE VIEW analytics.vw_malaria_facility_surface_bi AS
-SELECT
-  facility_code_resolved,
-  facility_code_source,
-  facility_code_source = 'hf_code_link' AS facility_code_link_is_primary,
-  facility_name,
-  facility_type,
-  facility_owner,
-  district_source_is_single,
-  district_code_nmcp,
-  district_name,
-  gov_name,
-  urban_rural_name,
-  catchment_count,
-  catchment_match_count,
-  catchment_unresolved_count,
-  facility_pop2004,
-  facility_pop2022,
-  facility_pop_2004_to_2022_growth_ratio,
-  unresolved_rate
-FROM analytics.mv_hf_facility_surface;
-```
+- [scripts/bootstrap/create_superset_views.sql](/home/hamza/datarun_analytics/scripts/bootstrap/create_superset_views.sql)
+- run:
+  - `cat scripts/bootstrap/create_superset_views.sql | ssh -o StrictHostKeyChecking=no nmcp@192.168.1.210 "sudo -u postgres psql -d datarun_meta -v ON_ERROR_STOP=1"`
+
+The script creates:
+- `analytics.vw_malaria_case_facts_bi` (468,789 rows at last run)
+- `analytics.vw_malaria_facility_surface_bi` (13,081 rows at last run)
 
 ## 3) Superset dataset setup
 
@@ -184,4 +93,24 @@ Most important three for BI launch:
 - no additional synthetic dimensions beyond existing deterministic bridges
 - no long-lived yearly hard-coding in rate math
 
-All population scaling is done through per-capita columns so dashboard preference can switch between 10k/100k/1M without model rewrites.
+## 8) Refresh strategy and surface-minimal refactor path
+
+Source periodicity:
+- pre-2023: 2011-2016 monthly + 2017-2022 weekly
+- post-2023: currently weekly
+
+Refresh chain (minimal and safe):
+1) Re-run `scripts/bootstrap/merge_malaria_post_pre_2023.sql` when raw source tables change.
+2) Re-run `scripts/bootstrap/build_malaria_analytics_fact_surface.sql` to rebuild
+   `mv_malaria_case_facts_enriched` and facility surface dependents.
+3) Re-run `scripts/bootstrap/create_superset_views.sql` (cheap and repeatable) to refresh BI view schema.
+
+Notes for minimizing model drift:
+- Keep only these required production MVs:
+  - `analytics.mv_malaria_case_facts_enriched`
+  - `analytics.mv_hf_facility_surface`
+  - `analytics.mv_hf_catchments_surface`
+- Keep derived dashboards metrics in Superset (`pos_per_capita`, per-10k/per-100k/per-1M, rolling rates) unless a metric is used by multiple downstream marts.
+- `analytics.mv_malaria_case_quantiles` remains optional QA/analytics helper until there is a hard requirement for persisted quantiles.
+
+All population scaling can be switched at BI-level (10k/100k/1M) without model rewrites by changing only metric expressions.
