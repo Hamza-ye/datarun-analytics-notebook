@@ -299,3 +299,16 @@ Minimal analytics contract (implemented):
 - Immediate reuse rule:
   - Keep CHV surface deferred to keep focus on malaria/catchments analytics for Superset.
   - Reuse this section instead of re-running metadata scans before later CHV modeling.
+
+## 12) Catchment integrity pass artifact (no-MV)
+
+- Script used:
+  - [`scripts/bootstrap/check_catchment_surface_integrity.sql`](/home/hamza/datarun_analytics/scripts/bootstrap/check_catchment_surface_integrity.sql)
+- Run result snapshot:
+  - [catchment_integrity_check_2026-06-25.md](/home/hamza/datarun_analytics/scripts/bootstrap/catchment_integrity_check_2026-06-25.md)
+- Latest run highlights:
+  - `C02 catchment_id_unique`: PASS (`120,982` rows, unique catchment_id).
+  - `C10 source_resolved_deterministic`: PASS (`110,898` resolved).
+  - `C11 source_unresolved_deterministic`: PASS (`10,084` unresolved under strict rule).
+  - `C09 hf_code_and_link_diff_count`: INFO (`4,264`) — keep collision-aware resolution policy.
+  - `C18 mv_surface_present`: WARN (`analytics.mv_hf_catchments_surface` is absent in this snapshot; MV checks are skipped with `SKIP`).

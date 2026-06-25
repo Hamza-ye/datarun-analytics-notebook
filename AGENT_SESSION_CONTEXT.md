@@ -147,3 +147,6 @@ document all accepted join keys in a follow-up context note.
 - This pass rule:
   - No new tables/views/MVs should be created during the CHV context pass.
   - All findings from this phase are persisted as markdown artifacts for reuse by future sessions.
+- Catchment integrity validation artifact:
+  - [`scripts/bootstrap/check_catchment_surface_integrity.sql`](/home/hamza/datarun_analytics/scripts/bootstrap/check_catchment_surface_integrity.sql)
+  - [`scripts/bootstrap/catchment_integrity_check_2026-06-25.md`](/home/hamza/datarun_analytics/scripts/bootstrap/catchment_integrity_check_2026-06-25.md)
