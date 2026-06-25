@@ -144,3 +144,6 @@ document all accepted join keys in a follow-up context note.
   - `analytics.mv_malaria_pre_2023_wide` (materialized view)
   - Full FK/unique/grain diagnostics for that MV and all listed source tables
 - See [surface_context_analytics_mv_pre2023.md](/home/hamza/datarun_analytics/surface_context_analytics_mv_pre2023.md) for session-safe table context.
+- This pass rule:
+  - No new tables/views/MVs should be created during the CHV context pass.
+  - All findings from this phase are persisted as markdown artifacts for reuse by future sessions.
