@@ -174,3 +174,10 @@ document all accepted join keys in a follow-up context note.
 - Orchestrated refresh script:
   - [scripts/bootstrap/refresh_malaria_superset_surface.sh](/home/hamza/datarun_analytics/scripts/bootstrap/refresh_malaria_superset_surface.sh)
   - runs merge -> surface build -> BI view create, with checkpoint logging and row-count validation.
+
+## Durable malaria canonical plan
+
+- [Durable malaria analytics canonical fact plan](/home/hamza/datarun_analytics/scripts/bootstrap/malaria_durable_canonical_fact_plan.md)
+  - Treats the customer Excel as a requirements hint, not the final model.
+  - Defines durable population-year spine, HF/district canonical fact shapes, annual/weekly/YTD EPI status layers, Superset dataset strategy, quality flags, refresh order, validation checklist, and decisions still required from the program/data owner.
+  - Critical next discovery item: identify and validate the source table/columns for catchment yearly growth ratios before replacing the interim 2004/2022 CAGR population fallback.
