@@ -11,7 +11,7 @@ Rules:
 
 - Filter `facility_is_synthetic = false`
 - Filter `facility_has_catchment_surface = true`
-- For per-capita/rate metrics, require `facility_pop2022 IS NOT NULL`
+- For per-capita/rate metrics, require `facility_pop_year IS NOT NULL`
 - Optional strict geography filter: `district_source_is_single = true`
 
 Join logic:
@@ -36,7 +36,15 @@ Useful QA ratios:
 
 - `% synthetic = 100 * count(*) FILTER (facility_is_synthetic) / count(*)`
 - `% facility not matched = 100 * count(*) FILTER (NOT facility_has_catchment_surface) / count(*)`
-- `% pop missing for per-capita = 100 * count(*) FILTER (facility_pop2022 IS NULL) / count(*)`
+- `% pop missing for per-capita = 100 * count(*) FILTER (facility_pop_year IS NULL) / count(*)`
+
+Population methodology for continuity:
+
+- `facility_pop_year` is computed per fact year from `facility_pop2004` and `facility_pop2022` using `facility_pop_2004_to_2022_growth_ratio`.
+- `facility_pop_year_method` exposes provenance:
+  - `cagr_2004_2022`: interpolated in-range by year,
+  - `clamped_to_2004` / `clamped_to_2022`: year outside anchor range,
+  - `anchor_2022` / `anchor_2004`: only one anchor available.
 
 ## 3) Integrity guardrails (expose as dashboard quality banners)
 
@@ -59,3 +67,26 @@ Useful QA ratios:
 - Persist district normalization as `district_code_nmcp` for cross-source analytics.
 - Keep post-2023 and pre-2023 source differences resolved before any downstream model rebuild.
 - Do not switch primary BI key from `hf_code_link` without explicit reconciliation pass.
+
+## 6) Superset handoff reference
+
+Use [`scripts/bootstrap/malaria_superset_handoff_2026-06-25.md`](/home/hamza/datarun_analytics/scripts/bootstrap/malaria_superset_handoff_2026-06-25.md) as the execution playbook for moving this surface into Superset.
+
+- Build order:
+  - create BI-safe views
+  - register `analytics.vw_malaria_case_facts_bi`
+  - register `analytics.vw_malaria_facility_surface_bi`
+  - wire filters for quality fields before hiding synthetic/unresolved rows
+- Dashboard baseline checks:
+  - total fact rows
+  - `% synthetic`
+  - `% unmatched to catchment surface`
+  - `% facility_pop_year is null`
+
+## 7) Per-MV summary for model trust (top 3 for launch)
+
+| MV | Summary | Production importance |
+| --- | --- | --- |
+| `analytics.mv_hf_catchments_surface` | catchment-source facility resolution with deterministic `hf_code_link` path | absolutely required for trusted joins |
+| `analytics.mv_hf_facility_surface` | facility-level envelope with catchment match flags and population context | required for facility and district QA in BI |
+| `analytics.mv_malaria_case_facts_enriched` | full fact grain with normalized districts, quality flags, and rates | required for KPI charting |

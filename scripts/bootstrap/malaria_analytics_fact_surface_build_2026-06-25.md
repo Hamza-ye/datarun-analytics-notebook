@@ -32,12 +32,14 @@ Important data-quality notes:
 - The metric surface is usable now for dashboards, but some outputs are intentionally tagged by quality fields:
 - `facility_is_synthetic`
   - `facility_has_catchment_surface`
-  - `facility_pop2022` (nullable)
+- `facility_pop2004`
+- `facility_pop2022`
+- `facility_pop_year` (computed per fact year)
   - `district_source_is_single`
   - `district_code_mismatch`
 - For trusted rate metrics (per-capita/coverage), filter to:
   - `facility_has_catchment_surface = true`
-  - `facility_pop2022 is not null`
+- `facility_pop_year is not null`
   - and preferably `facility_is_synthetic = false` unless you explicitly want the unresolved synthetic facility stream for completeness.
 - Additional merge integrity snapshot for this policy:
   - total fact rows: `468,789`

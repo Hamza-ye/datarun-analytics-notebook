@@ -157,3 +157,10 @@ document all accepted join keys in a follow-up context note.
   - [`scripts/bootstrap/check_catchment_surface_integrity.sql`](/home/hamza/datarun_analytics/scripts/bootstrap/check_catchment_surface_integrity.sql)
   - [`scripts/bootstrap/catchment_integrity_check_2026-06-25.md`](/home/hamza/datarun_analytics/scripts/bootstrap/catchment_integrity_check_2026-06-25.md) (historical, before MV exists)
   - [`scripts/bootstrap/catchment_integrity_check_2026-06-25_mv-present.md`](/home/hamza/datarun_analytics/scripts/bootstrap/catchment_integrity_check_2026-06-25_mv-present.md)
+
+## BI handoff artifact added
+
+- [Superset handoff + dashboard playbook](/home/hamza/datarun_analytics/scripts/bootstrap/malaria_superset_handoff_2026-06-25.md)
+  - Superset ingestion order
+  - core BI-safe flags and filters
+  - per-MV purpose/importance ranking for future sessions

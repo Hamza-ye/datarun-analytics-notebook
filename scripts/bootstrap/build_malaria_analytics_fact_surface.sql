@@ -67,6 +67,15 @@ facility_population AS (
     pp.facility_code_resolved,
     SUM(pp.village_pop2004) FILTER (WHERE pp.village_pop2004 IS NOT NULL) AS facility_pop2004,
     SUM(pp.village_pop2022) FILTER (WHERE pp.village_pop2022 IS NOT NULL) AS facility_pop2022,
+    CASE
+      WHEN SUM(pp.village_pop2004) FILTER (WHERE pp.village_pop2004 IS NOT NULL) IS NOT NULL
+        AND SUM(pp.village_pop2022) FILTER (WHERE pp.village_pop2022 IS NOT NULL) IS NOT NULL
+        AND SUM(pp.village_pop2004) FILTER (WHERE pp.village_pop2004 IS NOT NULL) > 0
+      THEN
+        SUM(pp.village_pop2022) FILTER (WHERE pp.village_pop2022 IS NOT NULL)::numeric /
+        NULLIF(SUM(pp.village_pop2004) FILTER (WHERE pp.village_pop2004 IS NOT NULL), 0)
+      ELSE NULL
+    END AS facility_pop_2004_to_2022_growth_ratio,
     COUNT(*) FILTER (WHERE pp.village_pop2022 IS NOT NULL) AS villages_with_pop2022_count,
     COUNT(*) FILTER (WHERE pp.village_pop2004 IS NOT NULL) AS villages_with_pop2004_count
   FROM ppc_population pp
@@ -89,6 +98,7 @@ SELECT
   fb.urban_rural_id_count,
   fp.facility_pop2004,
   fp.facility_pop2022,
+  fp.facility_pop_2004_to_2022_growth_ratio,
   fp.villages_with_pop2022_count,
   fp.villages_with_pop2004_count,
   CASE
@@ -170,6 +180,35 @@ typed AS (
     f.gov_name AS facility_gov_name,
     f.facility_pop2004,
     f.facility_pop2022,
+    f.facility_pop_2004_to_2022_growth_ratio,
+    CASE
+      WHEN b.year IS NULL THEN NULL
+      WHEN f.facility_pop2004 IS NOT NULL
+        AND f.facility_pop_2004_to_2022_growth_ratio IS NOT NULL
+        AND b.year::numeric BETWEEN 2004 AND 2022
+      THEN ROUND(
+        f.facility_pop2004::numeric *
+        POWER(f.facility_pop_2004_to_2022_growth_ratio, (b.year - 2004)::numeric / 18.0),
+        2
+      )
+      WHEN b.year < 2004 AND f.facility_pop2004 IS NOT NULL THEN f.facility_pop2004
+      WHEN b.year > 2022 AND f.facility_pop2022 IS NOT NULL THEN f.facility_pop2022
+      WHEN f.facility_pop2022 IS NOT NULL THEN f.facility_pop2022
+      WHEN f.facility_pop2004 IS NOT NULL THEN f.facility_pop2004
+      ELSE NULL
+    END AS facility_pop_year,
+    CASE
+      WHEN b.year IS NULL THEN NULL
+      WHEN f.facility_pop2004 IS NOT NULL
+        AND f.facility_pop_2004_to_2022_growth_ratio IS NOT NULL
+        AND b.year::numeric BETWEEN 2004 AND 2022
+      THEN 'cagr_2004_2022'
+      WHEN b.year < 2004 AND f.facility_pop2004 IS NOT NULL THEN 'clamped_to_2004'
+      WHEN b.year > 2022 AND f.facility_pop2022 IS NOT NULL THEN 'clamped_to_2022'
+      WHEN f.facility_pop2022 IS NOT NULL THEN 'anchor_2022'
+      WHEN f.facility_pop2004 IS NOT NULL THEN 'anchor_2004'
+      ELSE NULL
+    END AS facility_pop_year_method,
     f.catchment_count,
     f.catchment_unresolved_count,
     f.catchment_match_count,
@@ -213,15 +252,45 @@ rates AS (
       ELSE NULL
     END AS case_fatality_ratio,
     CASE
+      WHEN t.facility_pop_year IS NOT NULL AND t.facility_pop_year > 0
+      THEN (COALESCE(t.pos_rdt, 0)::numeric / t.facility_pop_year) * 100000
+      ELSE NULL
+    END AS pos_rdt_per_100k_pop_year,
+    CASE
+      WHEN t.facility_pop_year IS NOT NULL AND t.facility_pop_year > 0
+      THEN (COALESCE(t.pos_rdt, 0)::numeric / t.facility_pop_year)
+      ELSE NULL
+    END AS pos_rdt_per_capita,
+    CASE
       WHEN t.facility_pop2022 IS NOT NULL AND t.facility_pop2022 > 0
       THEN (COALESCE(t.pos_rdt, 0)::numeric / t.facility_pop2022) * 100000
       ELSE NULL
     END AS pos_rdt_per_100k_pop_2022,
     CASE
+      WHEN t.facility_pop_year IS NOT NULL AND t.facility_pop_year > 0
+      THEN (COALESCE(t.total_addmision, 0)::numeric / t.facility_pop_year) * 100000
+      ELSE NULL
+    END AS admissions_per_100k_pop_year,
+    CASE
+      WHEN t.facility_pop_year IS NOT NULL AND t.facility_pop_year > 0
+      THEN (COALESCE(t.total_addmision, 0)::numeric / t.facility_pop_year)
+      ELSE NULL
+    END AS admissions_per_capita,
+    CASE
       WHEN t.facility_pop2022 IS NOT NULL AND t.facility_pop2022 > 0
       THEN (COALESCE(t.total_addmision, 0)::numeric / t.facility_pop2022) * 100000
       ELSE NULL
     END AS admissions_per_100k_pop_2022,
+    CASE
+      WHEN t.facility_pop_year IS NOT NULL AND t.facility_pop_year > 0
+      THEN (COALESCE(t.total_death_of_addmision, 0)::numeric / t.facility_pop_year) * 100000
+      ELSE NULL
+    END AS deaths_per_100k_pop_year,
+    CASE
+      WHEN t.facility_pop_year IS NOT NULL AND t.facility_pop_year > 0
+      THEN (COALESCE(t.total_death_of_addmision, 0)::numeric / t.facility_pop_year)
+      ELSE NULL
+    END AS deaths_per_capita,
     CASE
       WHEN t.facility_pop2022 IS NOT NULL AND t.facility_pop2022 > 0
       THEN (COALESCE(t.total_death_of_addmision, 0)::numeric / t.facility_pop2022) * 100000
@@ -287,11 +356,17 @@ SELECT
   rdt_positivity_ratio,
   mic_positivity_ratio,
   case_fatality_ratio,
+  pos_rdt_per_100k_pop_year,
   pos_rdt_per_100k_pop_2022,
+  admissions_per_100k_pop_year,
   admissions_per_100k_pop_2022,
+  deaths_per_100k_pop_year,
   deaths_per_100k_pop_2022,
   facility_pop2004,
   facility_pop2022,
+  facility_pop_2004_to_2022_growth_ratio,
+  facility_pop_year,
+  facility_pop_year_method,
   catchment_count,
   catchment_match_count,
   catchment_unresolved_count,
@@ -343,7 +418,7 @@ SELECT
   district_code_nmcp,
   district_name,
   COUNT(*) AS facility_rows,
-  COUNT(*) FILTER (WHERE facility_pop2022 IS NOT NULL) AS facility_rows_with_pop,
+  COUNT(*) FILTER (WHERE facility_pop_year IS NOT NULL) AS facility_rows_with_pop,
   COUNT(*) FILTER (WHERE facility_has_catchment_surface) AS rows_with_catchment_surface,
   PERCENTILE_CONT(0.25) WITHIN GROUP (ORDER BY COALESCE(pos_rdt, 0)::numeric) AS pos_rdt_q1,
   PERCENTILE_CONT(0.50) WITHIN GROUP (ORDER BY COALESCE(pos_rdt, 0)::numeric) AS pos_rdt_q2_median,
