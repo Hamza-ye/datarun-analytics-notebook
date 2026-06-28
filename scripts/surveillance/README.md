@@ -14,42 +14,47 @@ start here:
 
 ## Schema
 
-Canonical DB schema:
+BI-facing DB schema:
 
 ```text
 surveillance
 ```
 
-The schema name is intentionally spelled `surveillance`.
+Audit/rebuild DB schema:
+
+```text
+surveillance_audit
+```
 
 ## Active Objects
 
-Raw and patch tables:
+BI-facing surface tables in `surveillance`:
 
-- `surveillance.population_villages_2026_raw`
-- `surveillance.population_village_year_patch`
-
-Refresh-built tables:
-
-- `surveillance.hf_catchment_bridge`
-- `surveillance.malaria_post_facility_bridge`
-- `surveillance.malaria_period_source`
-- `surveillance.malaria_post_unmatched_rows`
-- `surveillance.malaria_post_unmatched_district_summary`
-- `surveillance.malaria_post_synthetic_facility_surface`
-- `surveillance.population_village_year_base`
-- `surveillance.population_village_year`
-- `surveillance.population_ppc_hf_year`
-- `surveillance.population_hf_year`
-- `surveillance.population_district_year`
 - `surveillance.malaria_hf_period_fact`
 - `surveillance.malaria_district_period_fact`
 - `surveillance.malaria_district_year_fact`
 - `surveillance.malaria_epi_district_year`
 - `surveillance.malaria_epi_district_period`
 
+Audit, rebuild, denominator, and QA tables in `surveillance_audit`:
+
+- `surveillance_audit.population_villages_2026_raw`
+- `surveillance_audit.population_village_year_patch`
+- `surveillance_audit.hf_catchment_bridge`
+- `surveillance_audit.malaria_post_facility_bridge`
+- `surveillance_audit.malaria_period_source`
+- `surveillance_audit.malaria_post_unmatched_rows`
+- `surveillance_audit.malaria_post_unmatched_district_summary`
+- `surveillance_audit.malaria_post_synthetic_facility_surface`
+- `surveillance_audit.population_village_year_base`
+- `surveillance_audit.population_village_year`
+- `surveillance_audit.population_ppc_hf_year`
+- `surveillance_audit.population_hf_year`
+- `surveillance_audit.population_district_year`
+
 These are tables, not materialized views. Refresh order is explicit in one
-script, avoiding chains of MV dependencies.
+script, avoiding chains of MV dependencies. The refresh ends by enforcing the
+schema split so `surveillance` contains only the five BI-facing surface tables.
 
 ## Run Order
 
@@ -82,9 +87,11 @@ psql -d datarun_meta -v ON_ERROR_STOP=1 -f scripts/surveillance/11_build_malaria
 psql -d datarun_meta -v ON_ERROR_STOP=1 -f scripts/surveillance/12_check_malaria_district_year_fact.sql
 psql -d datarun_meta -v ON_ERROR_STOP=1 -f scripts/surveillance/13_build_malaria_epi_status.sql
 psql -d datarun_meta -v ON_ERROR_STOP=1 -f scripts/surveillance/14_check_malaria_epi_status.sql
+psql -d datarun_meta -v ON_ERROR_STOP=1 -f scripts/surveillance/15_cleanup_surveillance_schema_split.sql
+psql -d datarun_meta -v ON_ERROR_STOP=1 -f scripts/surveillance/16_check_surveillance_schema_split.sql
 ```
 
-Denominator/fact refresh only, when `surveillance.malaria_period_source` is
+Denominator/fact refresh only, when `surveillance_audit.malaria_period_source` is
 already current:
 
 ```bash

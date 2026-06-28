@@ -4,9 +4,9 @@ WITH checks AS (
   SELECT
     'base' AS section,
     'raw_row_count' AS metric,
-    (SELECT count(*)::text FROM surveillance.population_villages_2026_raw) AS actual,
+    (SELECT count(*)::text FROM surveillance_audit.population_villages_2026_raw) AS actual,
     CASE
-      WHEN (SELECT count(*) FROM surveillance.population_villages_2026_raw) = 153725 THEN 'PASS'
+      WHEN (SELECT count(*) FROM surveillance_audit.population_villages_2026_raw) = 153725 THEN 'PASS'
       ELSE 'WARN'
     END AS status,
     'Customer CSV raw rows adopted into surveillance' AS notes
@@ -14,9 +14,9 @@ WITH checks AS (
   SELECT
     'base',
     'hf_catchment_bridge_rows',
-    (SELECT count(*)::text FROM surveillance.hf_catchment_bridge),
+    (SELECT count(*)::text FROM surveillance_audit.hf_catchment_bridge),
     CASE
-      WHEN (SELECT count(*) FROM surveillance.hf_catchment_bridge) = (SELECT count(*) FROM analytics.mv_hf_catchments_surface) THEN 'PASS'
+      WHEN (SELECT count(*) FROM surveillance_audit.hf_catchment_bridge) = (SELECT count(*) FROM analytics.mv_hf_catchments_surface) THEN 'PASS'
       ELSE 'FAIL'
     END,
     'Bridge rows vs historical analytics catchment MV'
@@ -24,36 +24,36 @@ WITH checks AS (
   SELECT
     'base',
     'population_village_year_rows',
-    (SELECT count(*)::text FROM surveillance.population_village_year),
-    CASE WHEN (SELECT count(*) FROM surveillance.population_village_year) = 755937 THEN 'PASS' ELSE 'WARN' END,
+    (SELECT count(*)::text FROM surveillance_audit.population_village_year),
+    CASE WHEN (SELECT count(*) FROM surveillance_audit.population_village_year) = 755937 THEN 'PASS' ELSE 'WARN' END,
     'Expected from current 107,991 PPCs * 7 years'
   UNION ALL
   SELECT
     'base',
     'population_ppc_hf_year_rows',
-    (SELECT count(*)::text FROM surveillance.population_ppc_hf_year),
-    CASE WHEN (SELECT count(*) FROM surveillance.population_ppc_hf_year) = 759052 THEN 'PASS' ELSE 'WARN' END,
+    (SELECT count(*)::text FROM surveillance_audit.population_ppc_hf_year),
+    CASE WHEN (SELECT count(*) FROM surveillance_audit.population_ppc_hf_year) = 759052 THEN 'PASS' ELSE 'WARN' END,
     'PPC-HF-year allocation rows'
   UNION ALL
   SELECT
     'base',
     'population_hf_year_rows',
-    (SELECT count(*)::text FROM surveillance.population_hf_year),
-    CASE WHEN (SELECT count(*) FROM surveillance.population_hf_year) = 91567 THEN 'PASS' ELSE 'WARN' END,
+    (SELECT count(*)::text FROM surveillance_audit.population_hf_year),
+    CASE WHEN (SELECT count(*) FROM surveillance_audit.population_hf_year) = 91567 THEN 'PASS' ELSE 'WARN' END,
     'HF-year population rows'
   UNION ALL
   SELECT
     'base',
     'population_district_year_rows',
-    (SELECT count(*)::text FROM surveillance.population_district_year),
-    CASE WHEN (SELECT count(*) FROM surveillance.population_district_year) = 1610 THEN 'PASS' ELSE 'WARN' END,
+    (SELECT count(*)::text FROM surveillance_audit.population_district_year),
+    CASE WHEN (SELECT count(*) FROM surveillance_audit.population_district_year) = 1610 THEN 'PASS' ELSE 'WARN' END,
     'District-year population rows'
   UNION ALL
   SELECT
     'base',
     'malaria_period_source_rows',
-    (SELECT count(*)::text FROM surveillance.malaria_period_source),
-    CASE WHEN (SELECT count(*) FROM surveillance.malaria_period_source) > 0 THEN 'PASS' ELSE 'FAIL' END,
+    (SELECT count(*)::text FROM surveillance_audit.malaria_period_source),
+    CASE WHEN (SELECT count(*) FROM surveillance_audit.malaria_period_source) > 0 THEN 'PASS' ELSE 'FAIL' END,
     'Canonical source-normalized malaria rows'
   UNION ALL
   SELECT
@@ -61,7 +61,7 @@ WITH checks AS (
     'malaria_hf_period_fact_rows',
     (SELECT count(*)::text FROM surveillance.malaria_hf_period_fact),
     CASE
-      WHEN (SELECT count(*) FROM surveillance.malaria_hf_period_fact) = (SELECT count(*) FROM surveillance.malaria_period_source) THEN 'PASS'
+      WHEN (SELECT count(*) FROM surveillance.malaria_hf_period_fact) = (SELECT count(*) FROM surveillance_audit.malaria_period_source) THEN 'PASS'
       ELSE 'FAIL'
     END,
     'Fact rows vs canonical source-normalized malaria rows'
@@ -104,7 +104,7 @@ WITH checks AS (
     'Duplicate catchment_id rows'
   FROM (
     SELECT catchment_id
-    FROM surveillance.hf_catchment_bridge
+    FROM surveillance_audit.hf_catchment_bridge
     GROUP BY catchment_id
     HAVING count(*) > 1
   ) d
@@ -117,7 +117,7 @@ WITH checks AS (
     'Duplicate ppc_code/year rows'
   FROM (
     SELECT ppc_code, year
-    FROM surveillance.population_village_year
+    FROM surveillance_audit.population_village_year
     GROUP BY ppc_code, year
     HAVING count(*) > 1
   ) d
@@ -130,7 +130,7 @@ WITH checks AS (
     'Duplicate ppc_code/hf_code/year rows'
   FROM (
     SELECT ppc_code, hf_code, year
-    FROM surveillance.population_ppc_hf_year
+    FROM surveillance_audit.population_ppc_hf_year
     GROUP BY ppc_code, hf_code, year
     HAVING count(*) > 1
   ) d
@@ -143,7 +143,7 @@ WITH checks AS (
     'Duplicate hf_code/year rows'
   FROM (
     SELECT hf_code, year
-    FROM surveillance.population_hf_year
+    FROM surveillance_audit.population_hf_year
     GROUP BY hf_code, year
     HAVING count(*) > 1
   ) d
@@ -156,7 +156,7 @@ WITH checks AS (
     'Duplicate district_code/year rows'
   FROM (
     SELECT district_code_nmcp, year
-    FROM surveillance.population_district_year
+    FROM surveillance_audit.population_district_year
     GROUP BY district_code_nmcp, year
     HAVING count(*) > 1
   ) d
@@ -214,7 +214,7 @@ catchment_new_bridge AS (
     urban_rural_name,
     source_hf_code,
     source_hf_code_link
-  FROM surveillance.hf_catchment_bridge
+  FROM surveillance_audit.hf_catchment_bridge
 ),
 catchment_old_minus_new AS (
   SELECT * FROM catchment_old_surface
@@ -247,7 +247,7 @@ sum_parity AS (
       sum(probable_cases) AS probable_cases,
       sum(total_addmision) AS total_addmision,
       sum(total_death_of_addmision) AS total_death_of_addmision
-    FROM surveillance.malaria_period_source
+    FROM surveillance_audit.malaria_period_source
     GROUP BY year
   ) s
   FULL JOIN (
@@ -269,16 +269,16 @@ allocation_reconciliation AS (
     round(sum(p.allocated_population_value), 6) AS ppc_allocated,
     round(h.hf_total, 6) AS hf_total,
     round(d.district_total, 6) AS district_total
-  FROM surveillance.population_ppc_hf_year p
+  FROM surveillance_audit.population_ppc_hf_year p
   JOIN (
     SELECT year, sum(hf_population_year) AS hf_total
-    FROM surveillance.population_hf_year
+    FROM surveillance_audit.population_hf_year
     GROUP BY year
   ) h
     ON h.year = p.year
   JOIN (
     SELECT year, sum(district_population_year) AS district_total
-    FROM surveillance.population_district_year
+    FROM surveillance_audit.population_district_year
     GROUP BY year
   ) d
     ON d.year = p.year
@@ -331,7 +331,7 @@ SELECT
     THEN 'PASS'
     ELSE 'FAIL'
   END,
-  'Metric sum parity against surveillance.malaria_period_source'
+  'Metric sum parity against surveillance_audit.malaria_period_source'
 FROM sum_parity
 UNION ALL
 SELECT

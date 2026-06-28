@@ -20,12 +20,23 @@ These are the tables closest to analysis and future dashboard use.
 | `surveillance.malaria_district_year_fact` | `year + district_code` | `district_code`, `year` | Annual district aggregate mart for summaries and EPI/status input. |
 | `surveillance.malaria_epi_district_year` | `year + district_code` | `district_code`, `year` | Annual district EPI status from district-year fact. |
 | `surveillance.malaria_epi_district_period` | `period_type + year + period_number + district_code` | `district_code`, `year`, `period_type`, `period_number` | Period district EPI status from district-period fact. |
-| `surveillance.population_hf_year` | `hf_code + year` | `hf_code`, `year` | HF denominator table used by HF-period fact. |
-| `surveillance.population_district_year` | `district_code_nmcp + year` | `district_code_nmcp`, `year` | District denominator table for future district facts. |
 
 Not built yet:
 
 - final thin BI views/datasets
+
+### Denominator Support Layer
+
+These are rebuild support tables in `surveillance_audit`. They feed facts and
+support denominator QA; they are not primary BI-facing surfaces.
+
+| table | grain | purpose |
+| --- | --- | --- |
+| `surveillance_audit.population_village_year_base` | `ppc_code + year` | unpatched PPC/year population candidate. |
+| `surveillance_audit.population_village_year` | `ppc_code + year` | effective PPC/year population after active patches. |
+| `surveillance_audit.population_ppc_hf_year` | `ppc_code + hf_code + year` | allocated PPC population to HF/year. |
+| `surveillance_audit.population_hf_year` | `hf_code + year` | HF denominator table used by HF-period fact. |
+| `surveillance_audit.population_district_year` | `district_code_nmcp + year` | district denominator table used by district facts. |
 
 ### Source-Normalized Transformation Layer
 
@@ -34,12 +45,9 @@ inputs to facts, but they are not final dashboard tables.
 
 | table | grain | purpose |
 | --- | --- | --- |
-| `surveillance.hf_catchment_bridge` | `catchment_id` | HF/PPC catchment bridge from `dims.hfs_catchments`. |
-| `surveillance.malaria_period_source` | `period_type + year + week + hf_code` | normalized malaria case source from external pre/post tables. |
-| `surveillance.malaria_post_facility_bridge` | `disease_id` | post-2023 facility/district resolver. |
-| `surveillance.population_village_year_base` | `ppc_code + year` | unpatched PPC/year population candidate. |
-| `surveillance.population_village_year` | `ppc_code + year` | effective PPC/year population after active patches. |
-| `surveillance.population_ppc_hf_year` | `ppc_code + hf_code + year` | allocated PPC population to HF/year. |
+| `surveillance_audit.hf_catchment_bridge` | `catchment_id` | HF/PPC catchment bridge from `dims.hfs_catchments`. |
+| `surveillance_audit.malaria_period_source` | `period_type + year + week + hf_code` | normalized malaria case source from external pre/post tables. |
+| `surveillance_audit.malaria_post_facility_bridge` | `disease_id` | post-2023 facility/district resolver. |
 
 ### Raw, Patch, Audit, And QA Layer
 
@@ -47,11 +55,11 @@ These should not be used as final dashboard facts.
 
 | table | role |
 | --- | --- |
-| `surveillance.population_villages_2026_raw` | raw customer CSV landing table; source values intentionally kept as text. |
-| `surveillance.population_village_year_patch` | approved manual PPC/year population overrides. |
-| `surveillance.malaria_post_unmatched_rows` | post rows assigned synthetic facility keys. |
-| `surveillance.malaria_post_unmatched_district_summary` | unmatched post rows by source district. |
-| `surveillance.malaria_post_synthetic_facility_surface` | synthetic post facility summary and case burden. |
+| `surveillance_audit.population_villages_2026_raw` | raw customer CSV landing table; source values intentionally kept as text. |
+| `surveillance_audit.population_village_year_patch` | approved manual PPC/year population overrides. |
+| `surveillance_audit.malaria_post_unmatched_rows` | post rows assigned synthetic facility keys. |
+| `surveillance_audit.malaria_post_unmatched_district_summary` | unmatched post rows by source district. |
+| `surveillance_audit.malaria_post_synthetic_facility_surface` | synthetic post facility summary and case burden. |
 
 ## Current Shape
 
@@ -64,21 +72,21 @@ flowchart LR
     DIST[dims.district_codes_mapping]
     CATCH[dims.hfs_catchments]
     VILL[dims.m_villages_locations]
-    CSV[surveillance.population_villages_2026_raw]
+    CSV[surveillance_audit.population_villages_2026_raw]
   end
 
   subgraph Canonical_Transforms
-    POST_BRIDGE[surveillance.malaria_post_facility_bridge]
-    MAL_SRC[surveillance.malaria_period_source]
-    CATCH_BRIDGE[surveillance.hf_catchment_bridge]
-    POP_BASE[surveillance.population_village_year_base]
-    POP_YEAR[surveillance.population_village_year]
-    PPC_HF[surveillance.population_ppc_hf_year]
+    POST_BRIDGE[surveillance_audit.malaria_post_facility_bridge]
+    MAL_SRC[surveillance_audit.malaria_period_source]
+    CATCH_BRIDGE[surveillance_audit.hf_catchment_bridge]
+    POP_BASE[surveillance_audit.population_village_year_base]
+    POP_YEAR[surveillance_audit.population_village_year]
+    PPC_HF[surveillance_audit.population_ppc_hf_year]
   end
 
   subgraph Analytical
-    HF_POP[surveillance.population_hf_year]
-    DIST_POP[surveillance.population_district_year]
+    HF_POP[surveillance_audit.population_hf_year]
+    DIST_POP[surveillance_audit.population_district_year]
     HF_FACT[surveillance.malaria_hf_period_fact]
     DIST_FACT[surveillance.malaria_district_period_fact]
     DIST_YEAR[surveillance.malaria_district_year_fact]
@@ -133,7 +141,7 @@ Use these joins:
 
 | from | to | join |
 | --- | --- | --- |
-| `dims.hfs_catchments` | `surveillance.hf_catchment_bridge` | `catchment_id` |
+| `dims.hfs_catchments` | `surveillance_audit.hf_catchment_bridge` | `catchment_id` |
 | `dims.hfs_catchments` | `dims.dim_health_facilities` | `hf_code_link::text = hf_code::text` |
 | `dims.hfs_catchments` | `dims.district_codes_mapping` | `district_id_nmcp::text = district_code_nmcp::text` |
 | `dims.hfs_catchments` | `dims.m_villages_locations` | `ppc_code::text = location_ppc_code::text` |
@@ -165,7 +173,7 @@ erDiagram
 
 Population source priority:
 
-1. Active manual patch in `surveillance.population_village_year_patch`.
+1. Active manual patch in `surveillance_audit.population_village_year_patch`.
 2. Valid customer CSV population for `ppc_code + year`.
 3. Fallback to 2004/2022 anchor population from dimensions using CAGR.
 4. Missing/unusable denominator if no source qualifies.
@@ -209,7 +217,7 @@ Use these joins:
 | `external.malaria_data_pre_2023` | `external.m_data_classes` | `class_name_short = data_class_category` | inner join |
 | `external.malaria_data_post_2023` | `dims.dim_health_facilities` | `hf_code::text = hf_code_eidews::text` | left join |
 | `external.malaria_data_post_2023` | `dims.district_codes_mapping` | `dis_code::text = district_code_heram_who_::text` | left join |
-| `external.malaria_data_post_2023` | `surveillance.malaria_post_facility_bridge` | `disease_id` | one row per source row |
+| `external.malaria_data_post_2023` | `surveillance_audit.malaria_post_facility_bridge` | `disease_id` | one row per source row |
 
 Important policy:
 
@@ -233,8 +241,8 @@ Qualified joins:
 
 | from | to | join |
 | --- | --- | --- |
-| `surveillance.malaria_period_source` | `surveillance.malaria_hf_period_fact` | same grain carried forward |
-| `surveillance.population_hf_year` | `surveillance.malaria_hf_period_fact` | `hf_code + year` |
+| `surveillance_audit.malaria_period_source` | `surveillance.malaria_hf_period_fact` | same grain carried forward |
+| `surveillance_audit.population_hf_year` | `surveillance.malaria_hf_period_fact` | `hf_code + year` |
 
 Policy:
 
@@ -262,7 +270,7 @@ Qualified joins:
 | from | to | join |
 | --- | --- | --- |
 | `surveillance.malaria_hf_period_fact` | `surveillance.malaria_district_period_fact` | aggregate by `period_type + year + week + district_code` |
-| `surveillance.population_district_year` | `surveillance.malaria_district_period_fact` | `district_code_nmcp = district_code` and `year` |
+| `surveillance_audit.population_district_year` | `surveillance.malaria_district_period_fact` | `district_code_nmcp = district_code` and `year` |
 
 Policy:
 

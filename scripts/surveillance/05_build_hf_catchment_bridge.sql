@@ -7,10 +7,11 @@
 BEGIN;
 
 CREATE SCHEMA IF NOT EXISTS surveillance;
+CREATE SCHEMA IF NOT EXISTS surveillance_audit;
 
-DROP TABLE IF EXISTS surveillance.hf_catchment_bridge;
+DROP TABLE IF EXISTS surveillance_audit.hf_catchment_bridge;
 
-CREATE TABLE surveillance.hf_catchment_bridge AS
+CREATE TABLE surveillance_audit.hf_catchment_bridge AS
 WITH source AS (
   SELECT
     c.catchment_id,
@@ -108,17 +109,16 @@ SELECT
   source_hf_code_link
 FROM resolved;
 
-ALTER TABLE surveillance.hf_catchment_bridge
+ALTER TABLE surveillance_audit.hf_catchment_bridge
   ADD CONSTRAINT hf_catchment_bridge_pk PRIMARY KEY (catchment_id);
 
 CREATE INDEX hf_catchment_bridge_analytics_key_idx
-  ON surveillance.hf_catchment_bridge (district_code_nmcp, facility_code_resolved);
+  ON surveillance_audit.hf_catchment_bridge (district_code_nmcp, facility_code_resolved);
 
 CREATE INDEX hf_catchment_bridge_facility_idx
-  ON surveillance.hf_catchment_bridge (facility_code_resolved);
+  ON surveillance_audit.hf_catchment_bridge (facility_code_resolved);
 
 CREATE INDEX hf_catchment_bridge_ppc_idx
-  ON surveillance.hf_catchment_bridge (ppc_code);
+  ON surveillance_audit.hf_catchment_bridge (ppc_code);
 
 COMMIT;
-

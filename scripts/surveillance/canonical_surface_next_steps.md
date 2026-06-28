@@ -4,9 +4,13 @@ Date: 2026-06-29
 
 ## Start Here
 
-Active schema:
+BI-facing schema:
 
 - `surveillance`
+
+Audit/rebuild schema:
+
+- `surveillance_audit`
 
 Active repo folder:
 
@@ -18,29 +22,22 @@ Bootstrap context folder:
 
 ## Current Closure Point
 
-The canonical population and HF-period malaria layers now exist in
-`surveillance` as refresh-built tables, not chained materialized views.
+The BI-facing malaria surface now exists in `surveillance` as refresh-built
+tables, not chained materialized views. Rebuild internals and audit tables live
+in `surveillance_audit`.
 
-Current active table set:
+Current BI-facing surface:
 
-- `surveillance.population_villages_2026_raw`
-- `surveillance.population_village_year_patch`
-- `surveillance.hf_catchment_bridge`
-- `surveillance.malaria_post_facility_bridge`
-- `surveillance.malaria_period_source`
-- `surveillance.malaria_post_unmatched_rows`
-- `surveillance.malaria_post_unmatched_district_summary`
-- `surveillance.malaria_post_synthetic_facility_surface`
-- `surveillance.population_village_year_base`
-- `surveillance.population_village_year`
-- `surveillance.population_ppc_hf_year`
-- `surveillance.population_hf_year`
-- `surveillance.population_district_year`
 - `surveillance.malaria_hf_period_fact`
 - `surveillance.malaria_district_period_fact`
 - `surveillance.malaria_district_year_fact`
 - `surveillance.malaria_epi_district_year`
 - `surveillance.malaria_epi_district_period`
+
+Current audit/rebuild support:
+
+- 13 tables in `surveillance_audit`, validated by
+  `scripts/surveillance/16_check_surveillance_schema_split.sql`.
 
 ## Ordered Tasks
 

@@ -7,11 +7,15 @@
 BEGIN;
 
 CREATE SCHEMA IF NOT EXISTS surveillance;
+CREATE SCHEMA IF NOT EXISTS surveillance_audit;
 
 COMMENT ON SCHEMA surveillance IS
-  'Canonical malaria surveillance analytics surfaces. Active refresh path; old bootstrap analytics objects are parity/history only.';
+  'Canonical malaria surveillance BI-facing analytical surfaces.';
 
-CREATE TABLE IF NOT EXISTS surveillance.population_villages_2026_raw (
+COMMENT ON SCHEMA surveillance_audit IS
+  'Surveillance source-normalized, denominator, patch, and QA rebuild tables.';
+
+CREATE TABLE IF NOT EXISTS surveillance_audit.population_villages_2026_raw (
   raw_row_id bigint PRIMARY KEY,
   source_file text NOT NULL DEFAULT 'Population_village_2026.csv',
   source_file_sha256 text NOT NULL DEFAULT '8445cdcafaed07477866e5b11093b9c7d353b2f66f67e24497a41e80ee1340fe',
@@ -55,9 +59,9 @@ CREATE TABLE IF NOT EXISTS surveillance.population_villages_2026_raw (
   pop_2026 text
 );
 
-TRUNCATE TABLE surveillance.population_villages_2026_raw;
+TRUNCATE TABLE surveillance_audit.population_villages_2026_raw;
 
-INSERT INTO surveillance.population_villages_2026_raw
+INSERT INTO surveillance_audit.population_villages_2026_raw
 SELECT
   raw_row_id,
   source_file,
@@ -102,16 +106,16 @@ SELECT
   pop_2026
 FROM gis.population_villages_2026_raw;
 
-COMMENT ON TABLE surveillance.population_villages_2026_raw IS
+COMMENT ON TABLE surveillance_audit.population_villages_2026_raw IS
   'Raw import of customer Population_village_2026.csv. Values intentionally text; validate and curate before analytics use.';
 
 CREATE INDEX IF NOT EXISTS population_villages_2026_raw_ppc_norm_idx
-  ON surveillance.population_villages_2026_raw ((NULLIF(trim(ppc_code), '')));
+  ON surveillance_audit.population_villages_2026_raw ((NULLIF(trim(ppc_code), '')));
 
 CREATE INDEX IF NOT EXISTS population_villages_2026_raw_id_norm_idx
-  ON surveillance.population_villages_2026_raw ((NULLIF(trim(id_code), '')));
+  ON surveillance_audit.population_villages_2026_raw ((NULLIF(trim(id_code), '')));
 
-CREATE TABLE IF NOT EXISTS surveillance.population_village_year_patch (
+CREATE TABLE IF NOT EXISTS surveillance_audit.population_village_year_patch (
   patch_id bigserial PRIMARY KEY,
   ppc_code text NOT NULL,
   year integer NOT NULL,
@@ -125,7 +129,7 @@ CREATE TABLE IF NOT EXISTS surveillance.population_village_year_patch (
   CHECK (patched_population_value > 0)
 );
 
-INSERT INTO surveillance.population_village_year_patch (
+INSERT INTO surveillance_audit.population_village_year_patch (
   patch_id,
   ppc_code,
   year,
@@ -150,13 +154,12 @@ FROM analytics.population_village_year_patch
 ON CONFLICT (patch_id) DO NOTHING;
 
 SELECT setval(
-  pg_get_serial_sequence('surveillance.population_village_year_patch', 'patch_id'),
-  COALESCE((SELECT max(patch_id) FROM surveillance.population_village_year_patch), 1),
-  (SELECT count(*) > 0 FROM surveillance.population_village_year_patch)
+  pg_get_serial_sequence('surveillance_audit.population_village_year_patch', 'patch_id'),
+  COALESCE((SELECT max(patch_id) FROM surveillance_audit.population_village_year_patch), 1),
+  (SELECT count(*) > 0 FROM surveillance_audit.population_village_year_patch)
 );
 
 CREATE INDEX IF NOT EXISTS population_village_year_patch_active_idx
-  ON surveillance.population_village_year_patch (ppc_code, year, active, created_at DESC);
+  ON surveillance_audit.population_village_year_patch (ppc_code, year, active, created_at DESC);
 
 COMMIT;
-

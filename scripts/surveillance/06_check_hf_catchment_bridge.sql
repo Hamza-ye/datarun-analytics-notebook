@@ -1,4 +1,4 @@
--- Validate surveillance.hf_catchment_bridge against the historical analytics
+-- Validate surveillance_audit.hf_catchment_bridge against the historical analytics
 -- catchment MV before and after repointing downstream refresh logic.
 
 WITH old_surface AS (
@@ -41,7 +41,7 @@ new_bridge AS (
     urban_rural_name,
     source_hf_code,
     source_hf_code_link
-  FROM surveillance.hf_catchment_bridge
+  FROM surveillance_audit.hf_catchment_bridge
 ),
 old_minus_new AS (
   SELECT * FROM old_surface

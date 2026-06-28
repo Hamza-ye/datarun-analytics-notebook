@@ -14,27 +14,27 @@ Case source tables remain:
 
 Canonical normalized table:
 
-- `surveillance.malaria_period_source`
+- `surveillance_audit.malaria_period_source`
 
 Post-2023 QA/support tables:
 
-- `surveillance.malaria_post_facility_bridge`
-- `surveillance.malaria_post_unmatched_rows`
-- `surveillance.malaria_post_unmatched_district_summary`
-- `surveillance.malaria_post_synthetic_facility_surface`
+- `surveillance_audit.malaria_post_facility_bridge`
+- `surveillance_audit.malaria_post_unmatched_rows`
+- `surveillance_audit.malaria_post_unmatched_district_summary`
+- `surveillance_audit.malaria_post_synthetic_facility_surface`
 
 ## Build Result
 
 | object | rows |
 | --- | ---: |
-| `surveillance.malaria_post_facility_bridge` | 207,524 |
-| `surveillance.malaria_period_source` | 479,751 |
-| `surveillance.malaria_post_unmatched_rows` | 7,863 |
-| `surveillance.malaria_post_unmatched_district_summary` | 81 |
-| `surveillance.malaria_post_synthetic_facility_surface` | 219 |
+| `surveillance_audit.malaria_post_facility_bridge` | 207,524 |
+| `surveillance_audit.malaria_period_source` | 479,751 |
+| `surveillance_audit.malaria_post_unmatched_rows` | 7,863 |
+| `surveillance_audit.malaria_post_unmatched_district_summary` | 81 |
+| `surveillance_audit.malaria_post_synthetic_facility_surface` | 219 |
 
 The downstream `surveillance.malaria_hf_period_fact` was rebuilt from
-`surveillance.malaria_period_source` and now also has `479,751` rows.
+`surveillance_audit.malaria_period_source` and now also has `479,751` rows.
 
 ## Validation
 
@@ -50,7 +50,7 @@ The downstream `surveillance.malaria_hf_period_fact` was rebuilt from
 
 `03_check_surveillance_canonical.sql`:
 
-- `surveillance.malaria_period_source`: `479,751` rows.
+- `surveillance_audit.malaria_period_source`: `479,751` rows.
 - `surveillance.malaria_hf_period_fact`: `479,751` rows.
 - fact/source yearly metric parity: PASS for all years.
 - population allocation reconciliation: PASS for `2020..2026`.

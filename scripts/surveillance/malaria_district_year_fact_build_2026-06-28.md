@@ -87,7 +87,7 @@ Checks performed:
 - no duplicate `year + district_code` grain.
 - annual row count matches distinct `year + district_code` from
   `surveillance.malaria_district_period_fact`.
-- denominator values match `surveillance.population_district_year` where a
+- denominator values match `surveillance_audit.population_district_year` where a
   denominator row exists.
 - additive yearly metric parity against
   `surveillance.malaria_district_period_fact`.

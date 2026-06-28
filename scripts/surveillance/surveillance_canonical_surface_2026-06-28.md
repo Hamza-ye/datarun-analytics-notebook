@@ -4,9 +4,10 @@ Date: 2026-06-28
 
 ## Decision
 
-Move the active malaria surveillance work into one schema and one repo folder:
+Move the active malaria surveillance work into one repo folder and two schemas:
 
-- DB schema: `surveillance`
+- BI-facing DB schema: `surveillance`
+- audit/rebuild DB schema: `surveillance_audit`
 - Repo folder: `scripts/surveillance`
 
 The previous bootstrap files in `scripts/bootstrap` remain historical context and
@@ -18,15 +19,15 @@ Use refresh-built tables rather than chained materialized views.
 
 Active refresh path:
 
-1. `surveillance.population_villages_2026_raw`
-2. `surveillance.hf_catchment_bridge`
-3. `surveillance.malaria_post_facility_bridge`
-4. `surveillance.malaria_period_source`
-5. `surveillance.population_village_year_base`
-6. `surveillance.population_village_year`
-7. `surveillance.population_ppc_hf_year`
-8. `surveillance.population_hf_year`
-9. `surveillance.population_district_year`
+1. `surveillance_audit.population_villages_2026_raw`
+2. `surveillance_audit.hf_catchment_bridge`
+3. `surveillance_audit.malaria_post_facility_bridge`
+4. `surveillance_audit.malaria_period_source`
+5. `surveillance_audit.population_village_year_base`
+6. `surveillance_audit.population_village_year`
+7. `surveillance_audit.population_ppc_hf_year`
+8. `surveillance_audit.population_hf_year`
+9. `surveillance_audit.population_district_year`
 10. `surveillance.malaria_hf_period_fact`
 11. `surveillance.malaria_district_period_fact`
 12. `surveillance.malaria_district_year_fact`
@@ -35,16 +36,16 @@ Active refresh path:
 
 Patch table:
 
-- `surveillance.population_village_year_patch`
+- `surveillance_audit.population_village_year_patch`
 
 ## Current Upstream Dependencies
 
 `analytics.mv_hf_catchments_surface` has been replaced in the active refresh by
-`surveillance.hf_catchment_bridge`. It remains only as a historical/parity
+`surveillance_audit.hf_catchment_bridge`. It remains only as a historical/parity
 reference while old analytics dependents exist.
 
 `analytics.mv_malaria_post_pre_2023_wide` has been replaced in the active
-refresh by `surveillance.malaria_period_source`. It remains only as a
+refresh by `surveillance_audit.malaria_period_source`. It remains only as a
 historical/parity reference.
 
 ## Cleanup Boundary
@@ -67,35 +68,35 @@ Do not drop the current upstream staging MVs yet.
 
 The migration was executed and validated on 2026-06-28.
 
-Built in `surveillance`:
+Built across `surveillance` and `surveillance_audit`:
 
 | object | type | rows |
 | --- | --- | ---: |
-| `population_villages_2026_raw` | table | 153,725 |
-| `hf_catchment_bridge` | table | 120,982 |
-| `malaria_post_facility_bridge` | table | 207,524 |
-| `malaria_period_source` | table | 479,751 |
-| `population_village_year_base` | table | 755,937 |
-| `population_village_year` | table | 755,937 |
-| `population_ppc_hf_year` | table | 759,052 |
-| `population_hf_year` | table | 91,567 |
-| `population_district_year` | table | 1,610 |
-| `malaria_hf_period_fact` | table | 479,751 |
-| `malaria_district_period_fact` | table | 87,977 |
-| `malaria_district_year_fact` | table | 3,684 |
-| `malaria_epi_district_year` | table | 3,684 |
-| `malaria_epi_district_period` | table | 87,977 |
+| `surveillance_audit.population_villages_2026_raw` | table | 153,725 |
+| `surveillance_audit.hf_catchment_bridge` | table | 120,982 |
+| `surveillance_audit.malaria_post_facility_bridge` | table | 207,524 |
+| `surveillance_audit.malaria_period_source` | table | 479,751 |
+| `surveillance_audit.population_village_year_base` | table | 755,937 |
+| `surveillance_audit.population_village_year` | table | 755,937 |
+| `surveillance_audit.population_ppc_hf_year` | table | 759,052 |
+| `surveillance_audit.population_hf_year` | table | 91,567 |
+| `surveillance_audit.population_district_year` | table | 1,610 |
+| `surveillance.malaria_hf_period_fact` | table | 479,751 |
+| `surveillance.malaria_district_period_fact` | table | 87,977 |
+| `surveillance.malaria_district_year_fact` | table | 3,684 |
+| `surveillance.malaria_epi_district_year` | table | 3,684 |
+| `surveillance.malaria_epi_district_period` | table | 87,977 |
 
 Validation passed:
 
-- raw row count adopted into `surveillance`.
+- raw row count adopted into `surveillance_audit`.
 - `hf_catchment_bridge` row parity passed against
   `analytics.mv_hf_catchments_surface`.
 - `malaria_period_source` matches current post rows/totals in
   `external.malaria_data_post_2023` for 2024-2026.
 - no duplicate grain keys in village-year, PPC-HF-year, HF-year,
   district-year, catchment bridge, or malaria HF-period fact.
-- malaria fact row count matches `surveillance.malaria_period_source`.
+- malaria fact row count matches `surveillance_audit.malaria_period_source`.
 - district-period fact additive metrics reconcile to
   `surveillance.malaria_hf_period_fact`.
 - district-year fact additive metrics reconcile to

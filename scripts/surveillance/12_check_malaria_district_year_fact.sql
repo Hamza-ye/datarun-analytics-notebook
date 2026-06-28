@@ -63,7 +63,7 @@ period_grain AS (
 denominator_mismatch AS (
   SELECT y.year, y.district_code
   FROM district_year y
-  LEFT JOIN surveillance.population_district_year p
+  LEFT JOIN surveillance_audit.population_district_year p
     ON p.year = y.year
    AND p.district_code_nmcp = y.district_code
   WHERE p.district_code_nmcp IS NOT NULL
@@ -122,7 +122,7 @@ FROM (
     'population_district_year_mismatch',
     count(*)::text,
     CASE WHEN count(*) = 0 THEN 'PASS' ELSE 'FAIL' END,
-    'District-year denominator differs from surveillance.population_district_year where a denominator row exists'
+    'District-year denominator differs from surveillance_audit.population_district_year where a denominator row exists'
   FROM denominator_mismatch
   UNION ALL
   SELECT

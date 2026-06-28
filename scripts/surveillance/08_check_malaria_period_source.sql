@@ -1,4 +1,4 @@
--- Validate surveillance.malaria_period_source.
+-- Validate surveillance_audit.malaria_period_source.
 --
 -- The old analytics MV is only a historical reference. Current-year post-2023
 -- data can be partially imported and will change as external rows are loaded.
@@ -9,7 +9,7 @@ WITH old_source AS (
   SELECT * FROM analytics.mv_malaria_post_pre_2023_wide
 ),
 new_source AS (
-  SELECT * FROM surveillance.malaria_period_source
+  SELECT * FROM surveillance_audit.malaria_period_source
 ),
 old_minus_new AS (
   SELECT * FROM old_source
@@ -115,7 +115,7 @@ post_quality AS (
     count(*) AS bridge_rows,
     count(*) FILTER (WHERE is_synthetic) AS synthetic_rows,
     count(*) FILTER (WHERE NOT is_synthetic) AS matched_rows
-  FROM surveillance.malaria_post_facility_bridge
+  FROM surveillance_audit.malaria_post_facility_bridge
 )
 SELECT section, metric, actual, status, notes
 FROM (
@@ -170,14 +170,14 @@ FROM (
   SELECT
     'post_facility_bridge',
     'unmatched_rows',
-    (SELECT count(*)::text FROM surveillance.malaria_post_unmatched_rows),
+    (SELECT count(*)::text FROM surveillance_audit.malaria_post_unmatched_rows),
     'INFO',
     'Post-2023 rows using synthetic facility keys'
   UNION ALL
   SELECT
     'post_facility_bridge',
     'synthetic_facilities',
-    (SELECT count(*)::text FROM surveillance.malaria_post_synthetic_facility_surface),
+    (SELECT count(*)::text FROM surveillance_audit.malaria_post_synthetic_facility_surface),
     'INFO',
     'Synthetic post facility surface rows'
   UNION ALL

@@ -12,8 +12,9 @@ fallback/synthetic/allocation rules, use:
 
 ## Short Answer
 
-For new dashboard and analytical work, use the `surveillance` schema and the
-files in `scripts/surveillance`.
+For new dashboard and analytical work, use the five surface tables in the
+`surveillance` schema. Rebuild internals, denominator spine tables, source
+normalization tables, and QA tables live in `surveillance_audit`.
 
 ## Canonical Grain Principle
 
@@ -33,8 +34,8 @@ the actual source relationships:
 We have completed the first durable closure point:
 
 - population CSV imported and qualified.
-- HF catchment bridge promoted into `surveillance`.
-- malaria pre/post source normalization promoted into `surveillance`.
+- HF catchment bridge promoted into `surveillance_audit`.
+- malaria pre/post source normalization promoted into `surveillance_audit`.
 - HF-period analytical fact created with readable metric names.
 - district-period analytical fact aggregates from the HF-period fact.
 - district-year analytical fact created with annual denominators and coverage
@@ -42,7 +43,8 @@ We have completed the first durable closure point:
 - village/PPC-year population table built.
 - PPC population allocated to HF/year and district/year.
 - malaria HF-period fact built with population denominator flags.
-- active canonical objects moved into `surveillance`.
+- BI-facing surface tables kept in `surveillance`; rebuild/audit tables kept in
+  `surveillance_audit`.
 
 We are not finished with the final dashboard model yet.
 
@@ -61,30 +63,37 @@ Current state:
 - Step 7: EPI status layers: complete.
 - Step 8: final BI views/datasets: remaining.
 
-## Active Canonical Tables
+## BI-Facing Surface Tables
 
-These are the objects we own now.
+These are the tables to expose first for dashboards and analytical datasets.
 
 | object | role | use in dashboard now? | notes |
 | --- | --- | --- | --- |
-| `surveillance.population_villages_2026_raw` | raw landing table for customer population CSV | no | Keep for audit and rebuilds. Text columns preserve malformed source values. |
-| `surveillance.population_village_year_patch` | manual patch table | no | Use only to override known bad PPC/year population values after approval. |
-| `surveillance.hf_catchment_bridge` | canonical HF/PPC catchment bridge | maybe, for QA only | Replaces active dependency on `analytics.mv_hf_catchments_surface`. Useful for denominator and facility-resolution QA. |
-| `surveillance.malaria_post_facility_bridge` | post-2023 facility resolver | no | Support table for normalized source build and unmatched facility QA. |
-| `surveillance.malaria_period_source` | canonical normalized malaria case source | maybe, for QA only | Built from `external.malaria_data_pre_2023` and `external.malaria_data_post_2023`; feeds HF-period fact. |
-| `surveillance.malaria_post_unmatched_rows` | post-2023 unmatched source rows | no | QA table for rows assigned synthetic facility keys. |
-| `surveillance.malaria_post_unmatched_district_summary` | unmatched post rows by district | maybe, for QA only | Good for data-quality follow-up, not dashboard KPI layer. |
-| `surveillance.malaria_post_synthetic_facility_surface` | synthetic post facility summary | maybe, for QA only | Explains synthetic facility keys and their case burden. |
-| `surveillance.population_village_year_base` | unpatched canonical PPC/year population candidate | no | Rebuilt table. QA/source-trace layer, not dashboard-facing. |
-| `surveillance.population_village_year` | effective PPC/year population after patches | maybe, for QA only | Use for population quality drilldowns, not primary dashboard KPIs. |
-| `surveillance.population_ppc_hf_year` | allocated PPC population to HF/year | maybe, for QA only | Useful to inspect shared PPC allocations and missing denominator causes. |
-| `surveillance.population_hf_year` | HF/year denominator | maybe, for QA only | Feeds HF-period malaria fact. Good for denominator audit panels. |
-| `surveillance.population_district_year` | district/year denominator | yes, as denominator | Feeds district facts and final district-level dashboard metrics. |
 | `surveillance.malaria_hf_period_fact` | HF-period malaria fact | yes, low-grain analytical base | Durable readable HF-period/catchment-aware base. Keeps additive numerators and denominators; does not expose source-abbreviation or hardcoded scaled rate columns. |
 | `surveillance.malaria_district_period_fact` | district-period aggregate mart | yes | District-period totals, denominator fields, and quality rollups for maps/trends/drilldowns. |
 | `surveillance.malaria_district_year_fact` | district-year aggregate mart | yes | Annual district totals, one annual denominator, and period coverage fields for summaries and EPI/status inputs. |
 | `surveillance.malaria_epi_district_year` | annual district EPI status | yes | Annual status from district-year fact. Uses rolling prior 5-year district baselines and does not classify incomplete annual coverage as normal/alert/epidemic. |
 | `surveillance.malaria_epi_district_period` | period district EPI status | yes | Operational period status from district-period fact. `period_number` is month number for `period_type = 'M'` and week number for `period_type = 'W'`. |
+
+## Audit And Rebuild Tables
+
+These tables are real and needed, but they are not BI-facing surfaces.
+
+| object | role | normal dashboard use |
+| --- | --- | --- |
+| `surveillance_audit.population_villages_2026_raw` | raw customer population CSV landing table | no |
+| `surveillance_audit.population_village_year_patch` | approved manual population corrections | no |
+| `surveillance_audit.hf_catchment_bridge` | HF/PPC/district bridge | QA/drilldown only |
+| `surveillance_audit.malaria_post_facility_bridge` | post-2023 facility resolver | no |
+| `surveillance_audit.malaria_period_source` | source-normalized pre/post case substrate | QA only |
+| `surveillance_audit.population_village_year_base` | unpatched PPC-year population candidate | no |
+| `surveillance_audit.population_village_year` | effective patched PPC-year population | QA only |
+| `surveillance_audit.population_ppc_hf_year` | PPC-to-HF population allocation | QA only |
+| `surveillance_audit.population_hf_year` | HF-year denominator | QA/drilldown only |
+| `surveillance_audit.population_district_year` | district-year denominator feeding district facts | denominator QA only |
+| `surveillance_audit.malaria_post_unmatched_rows` | unresolved post rows | QA only |
+| `surveillance_audit.malaria_post_unmatched_district_summary` | unresolved post rows by district | QA only |
+| `surveillance_audit.malaria_post_synthetic_facility_surface` | synthetic facility burden summary | QA only |
 
 ## BI Inputs
 

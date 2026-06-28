@@ -53,7 +53,7 @@ or BI views.
 Current `surveillance` objects do not contain another permanent same-grain
 analytical duplicate like the removed HF semantic table.
 
-- `surveillance.malaria_period_source` is allowed: it is the source-normalized
+- `surveillance_audit.malaria_period_source` is allowed: it is the source-normalized
   substrate built from `external` cases, not a dashboard fact.
 - `surveillance.malaria_hf_period_fact` is the single low-grain analytical
   fact.

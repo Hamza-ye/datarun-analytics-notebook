@@ -21,14 +21,18 @@
 BEGIN;
 
 CREATE SCHEMA IF NOT EXISTS surveillance;
+CREATE SCHEMA IF NOT EXISTS surveillance_audit;
 
-DROP TABLE IF EXISTS surveillance.malaria_post_synthetic_facility_surface;
-DROP TABLE IF EXISTS surveillance.malaria_post_unmatched_district_summary;
-DROP TABLE IF EXISTS surveillance.malaria_post_unmatched_rows;
-DROP TABLE IF EXISTS surveillance.malaria_period_source;
-DROP TABLE IF EXISTS surveillance.malaria_post_facility_bridge;
+COMMENT ON SCHEMA surveillance_audit IS
+  'Surveillance source-normalized, denominator, patch, and QA rebuild tables.';
 
-CREATE TABLE surveillance.malaria_post_facility_bridge AS
+DROP TABLE IF EXISTS surveillance_audit.malaria_post_synthetic_facility_surface;
+DROP TABLE IF EXISTS surveillance_audit.malaria_post_unmatched_district_summary;
+DROP TABLE IF EXISTS surveillance_audit.malaria_post_unmatched_rows;
+DROP TABLE IF EXISTS surveillance_audit.malaria_period_source;
+DROP TABLE IF EXISTS surveillance_audit.malaria_post_facility_bridge;
+
+CREATE TABLE surveillance_audit.malaria_post_facility_bridge AS
 WITH post_facility_base AS (
   SELECT
     p.disease_id,
@@ -102,9 +106,9 @@ SELECT
 FROM post_facility_base;
 
 CREATE UNIQUE INDEX malaria_post_facility_bridge_uniq
-  ON surveillance.malaria_post_facility_bridge (disease_id);
+  ON surveillance_audit.malaria_post_facility_bridge (disease_id);
 
-CREATE TABLE surveillance.malaria_period_source AS
+CREATE TABLE surveillance_audit.malaria_period_source AS
 WITH
 pre_raw AS (
   SELECT
@@ -384,7 +388,7 @@ post_norm AS (
     p.pf_ta::bigint AS pf_ta,
     p.pf_da::bigint AS pf_da
   FROM external.malaria_data_post_2023 p
-  JOIN surveillance.malaria_post_facility_bridge b
+  JOIN surveillance_audit.malaria_post_facility_bridge b
     ON b.disease_id = p.disease_id
 ),
 merged_rows AS (
@@ -516,9 +520,9 @@ GROUP BY
 
 
 CREATE UNIQUE INDEX malaria_period_source_uniq
-  ON surveillance.malaria_period_source (period_type, year, week, hf_code);
+  ON surveillance_audit.malaria_period_source (period_type, year, week, hf_code);
 
-CREATE TABLE surveillance.malaria_post_unmatched_rows AS
+CREATE TABLE surveillance_audit.malaria_post_unmatched_rows AS
 SELECT
   p.*,
   b.source_hf_code,
@@ -526,16 +530,16 @@ SELECT
   b.hf_code_eidews AS synthetic_hf_code_eidews,
   b.is_synthetic
 FROM external.malaria_data_post_2023 p
-JOIN surveillance.malaria_post_facility_bridge b
+JOIN surveillance_audit.malaria_post_facility_bridge b
   ON b.disease_id = p.disease_id
 WHERE b.is_synthetic
 ;
 
 
 CREATE INDEX malaria_post_unmatched_rows_idx
-  ON surveillance.malaria_post_unmatched_rows (year, dis_code, week, hf_code);
+  ON surveillance_audit.malaria_post_unmatched_rows (year, dis_code, week, hf_code);
 
-CREATE TABLE surveillance.malaria_post_unmatched_district_summary AS
+CREATE TABLE surveillance_audit.malaria_post_unmatched_district_summary AS
 SELECT
   p.dis_code::text AS dis_code,
   p.dis_name::text AS dis_name,
@@ -546,7 +550,7 @@ SELECT
   SUM(total_addmision::bigint) AS unmatched_total_addmision,
   SUM(total_death_of_addmision::bigint) AS unmatched_total_death_of_addmision
 FROM external.malaria_data_post_2023 p
-JOIN surveillance.malaria_post_facility_bridge b
+JOIN surveillance_audit.malaria_post_facility_bridge b
   ON b.disease_id = p.disease_id
 WHERE b.is_synthetic
 GROUP BY p.dis_code, p.dis_name
@@ -555,9 +559,9 @@ ORDER BY p.dis_code
 
 
 CREATE UNIQUE INDEX malaria_post_unmatched_district_summary_uniq
-  ON surveillance.malaria_post_unmatched_district_summary (dis_code, dis_name);
+  ON surveillance_audit.malaria_post_unmatched_district_summary (dis_code, dis_name);
 
-CREATE TABLE surveillance.malaria_post_synthetic_facility_surface AS
+CREATE TABLE surveillance_audit.malaria_post_synthetic_facility_surface AS
 SELECT
   b.hf_code AS hf_code,
   b.hf_code_eidews AS hf_code_eidews,
@@ -576,7 +580,7 @@ SELECT
   SUM(p.probable_cases::bigint) AS probable_cases,
   SUM(p.total_addmision::bigint) AS total_addmision,
   SUM(p.total_death_of_addmision::bigint) AS total_death_of_addmision
-FROM surveillance.malaria_post_facility_bridge b
+FROM surveillance_audit.malaria_post_facility_bridge b
 JOIN external.malaria_data_post_2023 p
   ON p.disease_id = b.disease_id
 WHERE b.is_synthetic
@@ -596,6 +600,6 @@ GROUP BY
 
 
 CREATE INDEX malaria_post_synthetic_facility_surface_idx
-  ON surveillance.malaria_post_synthetic_facility_surface (hf_code_eidews);
+  ON surveillance_audit.malaria_post_synthetic_facility_surface (hf_code_eidews);
 
 COMMIT;

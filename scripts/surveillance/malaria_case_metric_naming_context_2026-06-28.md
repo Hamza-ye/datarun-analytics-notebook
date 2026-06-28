@@ -87,7 +87,7 @@ Examples:
 
 Keep raw labels such as `mls5_rpt_tt` only in the source-normalized table:
 
-- `surveillance.malaria_period_source`
+- `surveillance_audit.malaria_period_source`
 
 Do not expose those raw labels as the final analytical/dashboard contract.
 

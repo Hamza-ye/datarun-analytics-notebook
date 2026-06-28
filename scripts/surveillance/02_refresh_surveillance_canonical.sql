@@ -10,8 +10,15 @@
 BEGIN;
 
 CREATE SCHEMA IF NOT EXISTS surveillance;
+CREATE SCHEMA IF NOT EXISTS surveillance_audit;
 
-CREATE TABLE IF NOT EXISTS surveillance.population_village_year_patch (
+COMMENT ON SCHEMA surveillance IS
+  'Canonical malaria surveillance BI-facing analytical surfaces.';
+
+COMMENT ON SCHEMA surveillance_audit IS
+  'Surveillance source-normalized, denominator, patch, and QA rebuild tables.';
+
+CREATE TABLE IF NOT EXISTS surveillance_audit.population_village_year_patch (
   patch_id bigserial PRIMARY KEY,
   ppc_code text NOT NULL,
   year integer NOT NULL,
@@ -26,18 +33,63 @@ CREATE TABLE IF NOT EXISTS surveillance.population_village_year_patch (
 );
 
 CREATE INDEX IF NOT EXISTS population_village_year_patch_active_idx
-  ON surveillance.population_village_year_patch (ppc_code, year, active, created_at DESC);
+  ON surveillance_audit.population_village_year_patch (ppc_code, year, active, created_at DESC);
+
+DO $$
+BEGIN
+  IF to_regclass('surveillance_audit.population_villages_2026_raw') IS NULL
+    AND to_regclass('surveillance.population_villages_2026_raw') IS NOT NULL
+  THEN
+    EXECUTE 'CREATE TABLE surveillance_audit.population_villages_2026_raw (LIKE surveillance.population_villages_2026_raw INCLUDING ALL)';
+    EXECUTE 'INSERT INTO surveillance_audit.population_villages_2026_raw SELECT * FROM surveillance.population_villages_2026_raw';
+  END IF;
+
+  IF to_regclass('surveillance.population_village_year_patch') IS NOT NULL
+  THEN
+    EXECUTE $migrate_patch$
+      INSERT INTO surveillance_audit.population_village_year_patch (
+        patch_id,
+        ppc_code,
+        year,
+        patched_population_value,
+        patch_reason,
+        approved_by,
+        approved_at,
+        active,
+        created_at
+      )
+      SELECT
+        patch_id,
+        ppc_code,
+        year,
+        patched_population_value,
+        patch_reason,
+        approved_by,
+        approved_at,
+        active,
+        created_at
+      FROM surveillance.population_village_year_patch
+      ON CONFLICT (patch_id) DO NOTHING
+    $migrate_patch$;
+
+    PERFORM setval(
+      pg_get_serial_sequence('surveillance_audit.population_village_year_patch', 'patch_id'),
+      COALESCE((SELECT max(patch_id) FROM surveillance_audit.population_village_year_patch), 1),
+      (SELECT count(*) > 0 FROM surveillance_audit.population_village_year_patch)
+    );
+  END IF;
+END $$;
 
 DROP TABLE IF EXISTS surveillance.malaria_hf_period_semantic_fact;
 DROP TABLE IF EXISTS surveillance.malaria_hf_period_fact;
-DROP TABLE IF EXISTS surveillance.population_district_year;
-DROP TABLE IF EXISTS surveillance.population_hf_year;
-DROP TABLE IF EXISTS surveillance.population_ppc_hf_year;
-DROP TABLE IF EXISTS surveillance.population_village_year;
-DROP TABLE IF EXISTS surveillance.population_village_year_base;
-DROP TABLE IF EXISTS surveillance.hf_catchment_bridge;
+DROP TABLE IF EXISTS surveillance_audit.population_district_year;
+DROP TABLE IF EXISTS surveillance_audit.population_hf_year;
+DROP TABLE IF EXISTS surveillance_audit.population_ppc_hf_year;
+DROP TABLE IF EXISTS surveillance_audit.population_village_year;
+DROP TABLE IF EXISTS surveillance_audit.population_village_year_base;
+DROP TABLE IF EXISTS surveillance_audit.hf_catchment_bridge;
 
-CREATE TABLE surveillance.hf_catchment_bridge AS
+CREATE TABLE surveillance_audit.hf_catchment_bridge AS
 WITH source AS (
   SELECT
     c.catchment_id,
@@ -135,19 +187,19 @@ SELECT
   source_hf_code_link
 FROM resolved;
 
-ALTER TABLE surveillance.hf_catchment_bridge
+ALTER TABLE surveillance_audit.hf_catchment_bridge
   ADD CONSTRAINT hf_catchment_bridge_pk PRIMARY KEY (catchment_id);
 
 CREATE INDEX hf_catchment_bridge_analytics_key_idx
-  ON surveillance.hf_catchment_bridge (district_code_nmcp, facility_code_resolved);
+  ON surveillance_audit.hf_catchment_bridge (district_code_nmcp, facility_code_resolved);
 
 CREATE INDEX hf_catchment_bridge_facility_idx
-  ON surveillance.hf_catchment_bridge (facility_code_resolved);
+  ON surveillance_audit.hf_catchment_bridge (facility_code_resolved);
 
 CREATE INDEX hf_catchment_bridge_ppc_idx
-  ON surveillance.hf_catchment_bridge (ppc_code);
+  ON surveillance_audit.hf_catchment_bridge (ppc_code);
 
-CREATE TABLE surveillance.population_village_year_base AS
+CREATE TABLE surveillance_audit.population_village_year_base AS
 WITH years AS (
   SELECT generate_series(2020, 2026)::int AS year
 ),
@@ -211,7 +263,7 @@ raw_valid_ppc AS (
     pop_2025,
     pop_2026,
     source_file_sha256
-  FROM surveillance.population_villages_2026_raw
+  FROM surveillance_audit.population_villages_2026_raw
   WHERE NULLIF(trim(ppc_code), '') IS NOT NULL
     AND NULLIF(trim(ppc_code), '') <> '0'
 ),
@@ -385,16 +437,16 @@ SELECT
   now() AS built_at
 FROM selected;
 
-ALTER TABLE surveillance.population_village_year_base
+ALTER TABLE surveillance_audit.population_village_year_base
   ADD CONSTRAINT population_village_year_base_pk PRIMARY KEY (ppc_code, year);
 
 CREATE INDEX population_village_year_base_year_idx
-  ON surveillance.population_village_year_base (year);
+  ON surveillance_audit.population_village_year_base (year);
 
 CREATE INDEX population_village_year_base_quality_idx
-  ON surveillance.population_village_year_base (quality_flag, use_in_denominator);
+  ON surveillance_audit.population_village_year_base (quality_flag, use_in_denominator);
 
-CREATE TABLE surveillance.population_village_year AS
+CREATE TABLE surveillance_audit.population_village_year AS
 WITH active_patch AS (
   SELECT DISTINCT ON (ppc_code, year)
     ppc_code,
@@ -404,7 +456,7 @@ WITH active_patch AS (
     approved_by,
     approved_at,
     created_at AS patch_created_at
-  FROM surveillance.population_village_year_patch
+  FROM surveillance_audit.population_village_year_patch
   WHERE active
   ORDER BY ppc_code, year, created_at DESC, patch_id DESC
 )
@@ -434,21 +486,21 @@ SELECT
   b.in_hfs,
   b.built_at AS base_built_at,
   now() AS built_at
-FROM surveillance.population_village_year_base b
+FROM surveillance_audit.population_village_year_base b
 LEFT JOIN active_patch p
   ON p.ppc_code = b.ppc_code
  AND p.year = b.year;
 
-ALTER TABLE surveillance.population_village_year
+ALTER TABLE surveillance_audit.population_village_year
   ADD CONSTRAINT population_village_year_pk PRIMARY KEY (ppc_code, year);
 
 CREATE INDEX population_village_year_year_idx
-  ON surveillance.population_village_year (year);
+  ON surveillance_audit.population_village_year (year);
 
 CREATE INDEX population_village_year_quality_idx
-  ON surveillance.population_village_year (quality_flag, use_in_denominator);
+  ON surveillance_audit.population_village_year (quality_flag, use_in_denominator);
 
-CREATE TABLE surveillance.population_ppc_hf_year AS
+CREATE TABLE surveillance_audit.population_ppc_hf_year AS
 WITH ppc_hf_pairs AS (
   SELECT
     c.ppc_code::text AS ppc_code,
@@ -458,7 +510,7 @@ WITH ppc_hf_pairs AS (
     min(c.district_code_nmcp::text) FILTER (WHERE c.district_code_nmcp IS NOT NULL) AS district_code_nmcp,
     min(c.district_name) FILTER (WHERE c.district_name IS NOT NULL) AS district_name,
     min(c.gov_name) FILTER (WHERE c.gov_name IS NOT NULL) AS gov_name
-  FROM surveillance.hf_catchment_bridge c
+  FROM surveillance_audit.hf_catchment_bridge c
   WHERE c.ppc_code IS NOT NULL
     AND c.facility_code_resolved IS NOT NULL
   GROUP BY c.ppc_code::text, c.facility_code_resolved
@@ -499,7 +551,7 @@ allocated AS (
   FROM ppc_hf_pairs p
   JOIN ppc_hf_cardinality card
     ON card.ppc_code = p.ppc_code
-  JOIN surveillance.population_village_year pop
+  JOIN surveillance_audit.population_village_year pop
     ON pop.ppc_code = p.ppc_code
 )
 SELECT
@@ -527,16 +579,16 @@ SELECT
   now() AS built_at
 FROM allocated;
 
-ALTER TABLE surveillance.population_ppc_hf_year
+ALTER TABLE surveillance_audit.population_ppc_hf_year
   ADD CONSTRAINT population_ppc_hf_year_pk PRIMARY KEY (ppc_code, hf_code, year);
 
 CREATE INDEX population_ppc_hf_year_hf_year_idx
-  ON surveillance.population_ppc_hf_year (hf_code, year);
+  ON surveillance_audit.population_ppc_hf_year (hf_code, year);
 
 CREATE INDEX population_ppc_hf_year_quality_idx
-  ON surveillance.population_ppc_hf_year (allocation_method, population_quality_flag, use_in_denominator);
+  ON surveillance_audit.population_ppc_hf_year (allocation_method, population_quality_flag, use_in_denominator);
 
-CREATE TABLE surveillance.population_hf_year AS
+CREATE TABLE surveillance_audit.population_hf_year AS
 SELECT
   hf_code,
   year,
@@ -561,19 +613,19 @@ SELECT
     ELSE 'OK'
   END AS population_quality_flag,
   now() AS built_at
-FROM surveillance.population_ppc_hf_year
+FROM surveillance_audit.population_ppc_hf_year
 GROUP BY hf_code, year;
 
-ALTER TABLE surveillance.population_hf_year
+ALTER TABLE surveillance_audit.population_hf_year
   ADD CONSTRAINT population_hf_year_pk PRIMARY KEY (hf_code, year);
 
 CREATE INDEX population_hf_year_district_idx
-  ON surveillance.population_hf_year (district_code_nmcp, year);
+  ON surveillance_audit.population_hf_year (district_code_nmcp, year);
 
 CREATE INDEX population_hf_year_quality_idx
-  ON surveillance.population_hf_year (population_quality_flag);
+  ON surveillance_audit.population_hf_year (population_quality_flag);
 
-CREATE TABLE surveillance.population_district_year AS
+CREATE TABLE surveillance_audit.population_district_year AS
 SELECT
   district_code_nmcp,
   year,
@@ -596,14 +648,14 @@ SELECT
     ELSE 'OK'
   END AS population_quality_flag,
   now() AS built_at
-FROM surveillance.population_hf_year
+FROM surveillance_audit.population_hf_year
 GROUP BY district_code_nmcp, year;
 
 CREATE UNIQUE INDEX population_district_year_pk
-  ON surveillance.population_district_year (district_code_nmcp, year);
+  ON surveillance_audit.population_district_year (district_code_nmcp, year);
 
 CREATE INDEX population_district_year_quality_idx
-  ON surveillance.population_district_year (population_quality_flag);
+  ON surveillance_audit.population_district_year (population_quality_flag);
 
 CREATE TEMP TABLE malaria_hf_period_fact_enriched AS
 WITH base AS (
@@ -614,7 +666,7 @@ WITH base AS (
     COALESCE(m.mls5_mic_tt, 0) + COALESCE(m.mgt5_mic_tt, 0) + COALESCE(m.fls5_mic_tt, 0) + COALESCE(m.fgt5_mic_tt, 0) + COALESCE(m.tf_mic_tt, 0) + COALESCE(m.pf_mic_tt, 0) AS mic_examined_total,
     COALESCE(m.mls5_rpt_pos, 0) + COALESCE(m.mgt5_rpt_pos, 0) + COALESCE(m.fls5_rpt_pos, 0) + COALESCE(m.fgt5_rpt_pos, 0) + COALESCE(m.tf_rpt_pos, 0) + COALESCE(m.pf_rpt_pos, 0) AS rdt_positive_total,
     COALESCE(m.mls5_mic_pos, 0) + COALESCE(m.mgt5_mic_pos, 0) + COALESCE(m.fls5_mic_pos, 0) + COALESCE(m.fgt5_mic_pos, 0) + COALESCE(m.tf_mic_pos, 0) + COALESCE(m.pf_mic_pos, 0) AS mic_positive_total
-  FROM surveillance.malaria_period_source m
+  FROM surveillance_audit.malaria_period_source m
 ),
 joined AS (
   SELECT
@@ -647,7 +699,7 @@ joined AS (
       ELSE false
     END AS case_population_district_mismatch
   FROM base b
-  LEFT JOIN surveillance.population_hf_year hp
+  LEFT JOIN surveillance_audit.population_hf_year hp
     ON hp.hf_code = b.hf_code
    AND hp.year = b.year
 )

@@ -9,7 +9,7 @@ Create the first district-facing analytical fact with readable metric names.
 Source:
 
 - `surveillance.malaria_hf_period_fact`
-- `surveillance.population_district_year`
+- `surveillance_audit.population_district_year`
 
 Output:
 
@@ -27,7 +27,7 @@ For `period_type = 'M'`, `week` is the source month number. For
 ## Naming Policy
 
 Raw source labels such as `mls5_rpt_tt`, `mgt5_mic_pos`, `tf_rpt_pos`, and
-`pf_mic_tt` stay in `surveillance.malaria_period_source` and
+`pf_mic_tt` stay in `surveillance_audit.malaria_period_source` and
 `surveillance.malaria_hf_period_fact`.
 
 The HF-period fact and the district-period aggregate expose readable names, for

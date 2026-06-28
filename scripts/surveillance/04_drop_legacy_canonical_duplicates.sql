@@ -7,7 +7,7 @@
 --   Historical/parity reference; old analytics objects still depend on it.
 -- - analytics.mv_malaria_post_pre_2023_wide
 --   Historical/parity reference; replaced in active refresh by
---   surveillance.malaria_period_source.
+--   surveillance_audit.malaria_period_source.
 
 BEGIN;
 

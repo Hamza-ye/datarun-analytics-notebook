@@ -2,13 +2,13 @@
 --
 -- Source:
 -- - surveillance.malaria_hf_period_fact
--- - surveillance.population_district_year
+-- - surveillance_audit.population_district_year
 --
 -- Grain:
 -- - period_type + year + week + district_code
 --
 -- Metric naming policy:
--- - Keep raw source labels in surveillance.malaria_period_source.
+-- - Keep raw source labels in surveillance_audit.malaria_period_source.
 -- - Expose readable metric names in analytical facts.
 
 BEGIN;
@@ -136,7 +136,7 @@ SELECT
   END AS district_fact_population_quality_flag,
   now() AS built_at
 FROM district_period dp
-LEFT JOIN surveillance.population_district_year pop
+LEFT JOIN surveillance_audit.population_district_year pop
   ON pop.district_code_nmcp = dp.district_code
  AND pop.year = dp.year;
 
