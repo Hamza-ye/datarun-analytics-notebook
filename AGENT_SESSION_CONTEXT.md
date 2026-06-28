@@ -208,3 +208,16 @@ document all accepted join keys in a follow-up context note.
 - Build snapshot:
   - [population_village_year_canonical_build_2026-06-28.md](/home/hamza/datarun_analytics/scripts/bootstrap/population_village_year_canonical_build_2026-06-28.md)
 - Key result: `755,937` canonical rows (`107,991` PPCs for years `2020..2026`), `729,472` usable denominator rows, `26,465` unusable rows retained as quality gaps, and no active patches yet.
+
+## HF/district population-year layer
+
+- Built on 2026-06-28:
+  - `analytics.mv_ppc_hf_population_year`
+  - `analytics.mv_hf_population_year`
+  - `analytics.mv_district_population_year`
+- Build/check scripts:
+  - [build_population_hf_district_year.sql](/home/hamza/datarun_analytics/scripts/bootstrap/build_population_hf_district_year.sql)
+  - [check_population_hf_district_year.sql](/home/hamza/datarun_analytics/scripts/bootstrap/check_population_hf_district_year.sql)
+- Build snapshot:
+  - [population_hf_district_year_build_2026-06-28.md](/home/hamza/datarun_analytics/scripts/bootstrap/population_hf_district_year_build_2026-06-28.md)
+- Key result: shared PPCs are handled with equal-split allocation instead of full double-counting. `438` PPCs map to multiple HFs in the catchment surface; allocated PPC totals reconcile exactly to HF and district totals for every year 2020-2026.

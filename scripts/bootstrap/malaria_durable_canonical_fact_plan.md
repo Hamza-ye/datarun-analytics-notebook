@@ -633,6 +633,11 @@ Phase 2: Population spine
   - `analytics.population_village_year_patch`
   - `analytics.mv_population_village_year_effective`
   - see [population_village_year_canonical_build_2026-06-28.md](/home/hamza/datarun_analytics/scripts/bootstrap/population_village_year_canonical_build_2026-06-28.md)
+- HF/year and district/year denominator closure is now implemented by:
+  - `analytics.mv_ppc_hf_population_year`
+  - `analytics.mv_hf_population_year`
+  - `analytics.mv_district_population_year`
+  - see [population_hf_district_year_build_2026-06-28.md](/home/hamza/datarun_analytics/scripts/bootstrap/population_hf_district_year_build_2026-06-28.md)
 
 Phase 3: Canonical facts
 
