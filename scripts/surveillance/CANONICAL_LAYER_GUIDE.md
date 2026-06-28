@@ -1,6 +1,6 @@
 # Canonical Layer Guide
 
-Date: 2026-06-28
+Date: 2026-06-29
 
 Purpose: separate clean analytical tables from intermediate transformations,
 audit/helper tables, and quality flags. This guide also shows the qualified join
@@ -18,13 +18,13 @@ These are the tables closest to analysis and future dashboard use.
 | `surveillance.malaria_hf_period_fact` | `period_type + year + week + hf_code` | `hf_code`, `year` | Durable readable HF-period analytical base. Source for district aggregate marts. |
 | `surveillance.malaria_district_period_fact` | `period_type + year + week + district_code` | `district_code`, `year` | District-period aggregate mart with readable metric names. |
 | `surveillance.malaria_district_year_fact` | `year + district_code` | `district_code`, `year` | Annual district aggregate mart for summaries and EPI/status input. |
+| `surveillance.malaria_epi_district_year` | `year + district_code` | `district_code`, `year` | Annual district EPI status from district-year fact. |
+| `surveillance.malaria_epi_district_period` | `period_type + year + period_number + district_code` | `district_code`, `year`, `period_type`, `period_number` | Period district EPI status from district-period fact. |
 | `surveillance.population_hf_year` | `hf_code + year` | `hf_code`, `year` | HF denominator table used by HF-period fact. |
 | `surveillance.population_district_year` | `district_code_nmcp + year` | `district_code_nmcp`, `year` | District denominator table for future district facts. |
 
 Not built yet:
 
-- `surveillance.malaria_epi_district_year`
-- `surveillance.malaria_epi_district_period`
 - final thin BI views/datasets
 
 ### Source-Normalized Transformation Layer
@@ -82,7 +82,8 @@ flowchart LR
     HF_FACT[surveillance.malaria_hf_period_fact]
     DIST_FACT[surveillance.malaria_district_period_fact]
     DIST_YEAR[surveillance.malaria_district_year_fact]
-    EPI[EPI status tables]
+    EPI_YEAR[surveillance.malaria_epi_district_year]
+    EPI_PERIOD[surveillance.malaria_epi_district_period]
   end
 
   POST --> POST_BRIDGE
@@ -111,7 +112,8 @@ flowchart LR
   HF_FACT --> DIST_FACT
   DIST_POP --> DIST_FACT
   DIST_FACT --> DIST_YEAR
-  DIST_YEAR --> EPI
+  DIST_YEAR --> EPI_YEAR
+  DIST_FACT --> EPI_PERIOD
 ```
 
 ## Qualified Joins And Cardinality
@@ -292,6 +294,41 @@ Policy:
 - Keeps period coverage fields such as first/last week or month so incomplete
   years remain visible.
 - This is an aggregate mart, not the source of truth.
+
+### EPI Status Tables
+
+```mermaid
+erDiagram
+  MALARIA_DISTRICT_YEAR_FACT ||--|| MALARIA_EPI_DISTRICT_YEAR : "year + district_code"
+  MALARIA_DISTRICT_PERIOD_FACT ||--|| MALARIA_EPI_DISTRICT_PERIOD : "period_type + year + period_number + district_code"
+```
+
+Qualified joins:
+
+| from | to | join |
+| --- | --- | --- |
+| `surveillance.malaria_district_year_fact` | `surveillance.malaria_epi_district_year` | `year + district_code` |
+| `surveillance.malaria_district_period_fact` | `surveillance.malaria_epi_district_period` | `period_type + year + week = period_number + district_code` |
+
+Period policy:
+
+- In the malaria source, 2011-2016 records are monthly and post-2016 records
+  are weekly.
+- `surveillance.malaria_district_period_fact.week` is the inherited source
+  period number. For `period_type = 'M'`, it is month number. For
+  `period_type = 'W'`, it is week number.
+- `surveillance.malaria_epi_district_period` exposes this as `period_number`
+  to avoid implying that monthly rows are weekly rows.
+- Annual EPI status uses `monthly_period_count` and `weekly_period_count` only
+  as coverage fields. They do not change weekly rows into monthly rows.
+
+Status policy:
+
+- Annual and period status tables use rolling prior 5-year district baselines.
+- A status needs at least 3 usable historical observations.
+- Annual status does not classify incomplete annual coverage as normal, alert,
+  or epidemic.
+- YTD/current-year status is not a physical canonical table now.
 
 ## Quality And Classification Columns
 

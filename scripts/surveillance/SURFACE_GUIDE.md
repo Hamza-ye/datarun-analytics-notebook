@@ -1,6 +1,6 @@
 # Surveillance Surface Guide
 
-Date: 2026-06-28
+Date: 2026-06-29
 
 This is the guide for the current canonical surveillance surface and the
 remaining work before the final Superset dashboard.
@@ -58,7 +58,7 @@ Current state:
 - Step 5a: district-period fact: complete.
 - Step 5b: district-year fact: complete.
 - Step 6: HF-period analytical fact readable naming: complete.
-- Step 7: EPI status layers: remaining.
+- Step 7: EPI status layers: complete.
 - Step 8: final BI views/datasets: remaining.
 
 ## Active Canonical Tables
@@ -83,6 +83,8 @@ These are the objects we own now.
 | `surveillance.malaria_hf_period_fact` | HF-period malaria fact | yes, low-grain analytical base | Durable readable HF-period/catchment-aware base. Keeps additive numerators and denominators; does not expose source-abbreviation or hardcoded scaled rate columns. |
 | `surveillance.malaria_district_period_fact` | district-period aggregate mart | yes | District-period totals, denominator fields, and quality rollups for maps/trends/drilldowns. |
 | `surveillance.malaria_district_year_fact` | district-year aggregate mart | yes | Annual district totals, one annual denominator, and period coverage fields for summaries and EPI/status inputs. |
+| `surveillance.malaria_epi_district_year` | annual district EPI status | yes | Annual status from district-year fact. Uses rolling prior 5-year district baselines and does not classify incomplete annual coverage as normal/alert/epidemic. |
+| `surveillance.malaria_epi_district_period` | period district EPI status | yes | Operational period status from district-period fact. `period_number` is month number for `period_type = 'M'` and week number for `period_type = 'W'`. |
 
 ## BI Inputs
 
@@ -91,14 +93,15 @@ Use these current canonical facts as BI inputs:
 - `surveillance.malaria_hf_period_fact` for HF-period exploration.
 - `surveillance.malaria_district_period_fact` for district-period exploration.
 - `surveillance.malaria_district_year_fact` for annual district summaries.
+- `surveillance.malaria_epi_district_year` for annual district EPI status.
+- `surveillance.malaria_epi_district_period` for weekly/monthly district EPI status.
 
 For the final customer-facing dashboard:
 
 - Keep `surveillance.malaria_hf_period_fact` as the durable low-grain base.
   District facts are aggregate marts for reporting, performance, and EPI/status
   logic.
-- The final dashboard should use district facts and the planned EPI status
-  tables:
+- The final dashboard should use district facts and EPI status tables:
   - `surveillance.malaria_district_year_fact`
   - `surveillance.malaria_district_period_fact`
   - `surveillance.malaria_epi_district_year`
@@ -129,23 +132,19 @@ legacy duplicate objects and need to clean them again.
 
 ## Next Ordered Work
 
-1. Build EPI status tables.
-   - `surveillance.malaria_epi_district_year`
-   - `surveillance.malaria_epi_district_period`
-   - Keep YTD/current-year monitoring out of the physical model for now; add it
-     later only if it becomes a proven dashboard requirement.
-
-2. Build final BI views/datasets.
+1. Build final BI views/datasets.
    - Thin views over canonical facts.
    - Hide staging/QA-only fields where they would confuse dashboard users.
    - Keep quality flags filterable.
+   - Keep YTD/current-year monitoring out of the physical model for now; add it
+     later only if it becomes a proven dashboard requirement.
 
 ## Current Best Closure Point
 
-The safest next session should start with EPI status:
+The safest next session should start with the BI-facing layer:
 
 ```text
-Build annual and period EPI status layers from the canonical facts.
+Build thin BI views/datasets over the canonical facts and EPI status tables.
 ```
 
 Before final dashboard lock, define the named BI metrics and their scale choices.

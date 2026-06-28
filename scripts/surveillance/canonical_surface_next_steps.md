@@ -1,6 +1,6 @@
 # Canonical Surface Next Steps
 
-Date: 2026-06-28
+Date: 2026-06-29
 
 ## Start Here
 
@@ -39,17 +39,15 @@ Current active table set:
 - `surveillance.malaria_hf_period_fact`
 - `surveillance.malaria_district_period_fact`
 - `surveillance.malaria_district_year_fact`
+- `surveillance.malaria_epi_district_year`
+- `surveillance.malaria_epi_district_period`
 
 ## Ordered Tasks
 
-1. Build EPI status tables.
-   - `surveillance.malaria_epi_district_year`
-   - `surveillance.malaria_epi_district_period`
-   - Keep YTD/current-year monitoring out of the physical model for now; add it
-     later only if it becomes a proven dashboard requirement.
-
-2. Build final thin BI views/datasets.
+1. Build final thin BI views/datasets.
    - Annual district view.
    - District-period drilldown view.
    - EPI status views.
    - Expose additive numerators, denominators, and quality flags.
+   - Keep YTD/current-year monitoring out of the physical model for now; add it
+     later only if it becomes a proven dashboard requirement.

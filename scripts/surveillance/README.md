@@ -45,6 +45,8 @@ Refresh-built tables:
 - `surveillance.malaria_hf_period_fact`
 - `surveillance.malaria_district_period_fact`
 - `surveillance.malaria_district_year_fact`
+- `surveillance.malaria_epi_district_year`
+- `surveillance.malaria_epi_district_period`
 
 These are tables, not materialized views. Refresh order is explicit in one
 script, avoiding chains of MV dependencies.
@@ -78,6 +80,8 @@ psql -d datarun_meta -v ON_ERROR_STOP=1 -f scripts/surveillance/09_build_malaria
 psql -d datarun_meta -v ON_ERROR_STOP=1 -f scripts/surveillance/10_check_malaria_district_period_fact.sql
 psql -d datarun_meta -v ON_ERROR_STOP=1 -f scripts/surveillance/11_build_malaria_district_year_fact.sql
 psql -d datarun_meta -v ON_ERROR_STOP=1 -f scripts/surveillance/12_check_malaria_district_year_fact.sql
+psql -d datarun_meta -v ON_ERROR_STOP=1 -f scripts/surveillance/13_build_malaria_epi_status.sql
+psql -d datarun_meta -v ON_ERROR_STOP=1 -f scripts/surveillance/14_check_malaria_epi_status.sql
 ```
 
 Denominator/fact refresh only, when `surveillance.malaria_period_source` is

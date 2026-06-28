@@ -30,6 +30,8 @@ Active refresh path:
 10. `surveillance.malaria_hf_period_fact`
 11. `surveillance.malaria_district_period_fact`
 12. `surveillance.malaria_district_year_fact`
+13. `surveillance.malaria_epi_district_year`
+14. `surveillance.malaria_epi_district_period`
 
 Patch table:
 
@@ -81,6 +83,8 @@ Built in `surveillance`:
 | `malaria_hf_period_fact` | table | 479,751 |
 | `malaria_district_period_fact` | table | 87,977 |
 | `malaria_district_year_fact` | table | 3,684 |
+| `malaria_epi_district_year` | table | 3,684 |
+| `malaria_epi_district_period` | table | 87,977 |
 
 Validation passed:
 
@@ -96,6 +100,8 @@ Validation passed:
   `surveillance.malaria_hf_period_fact`.
 - district-year fact additive metrics reconcile to
   `surveillance.malaria_district_period_fact`.
+- EPI status tables have one row per source district-year and district-period
+  fact row.
 - yearly core metric parity passed for `pos_rdt`, `pos_mic`,
   `probable_cases`, admissions, and deaths.
 - population allocation reconciles exactly from PPC-HF to HF to district for
@@ -115,6 +121,6 @@ Duplicate bootstrap objects removed from `analytics/gis`:
 
 ## Next Work
 
-1. Build annual and weekly EPI status tables on top of the canonical facts.
-2. Build final thin Superset views over the canonical facts and EPI tables.
-3. Review hardcoded rate columns before final dashboard lock.
+1. Build final thin BI views/datasets over the canonical facts and EPI tables.
+2. Define named dashboard metrics and display scale choices before dashboard
+   lock.
