@@ -645,6 +645,9 @@ Phase 3: Canonical facts
 - build HF-period, district-period, and district-year facts.
 - keep old MVs until parity checks pass.
 - use existing MVs only as parity references during migration, not as permanent upstream dependencies unless explicitly accepted.
+- first HF-period canonical fact is now implemented by:
+  - `analytics.mv_malaria_hf_period_facts`
+  - see [malaria_hf_period_facts_build_2026-06-28.md](/home/hamza/datarun_analytics/scripts/bootstrap/malaria_hf_period_facts_build_2026-06-28.md)
 
 Phase 4: EPI status
 

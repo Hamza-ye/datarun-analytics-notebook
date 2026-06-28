@@ -221,3 +221,14 @@ document all accepted join keys in a follow-up context note.
 - Build snapshot:
   - [population_hf_district_year_build_2026-06-28.md](/home/hamza/datarun_analytics/scripts/bootstrap/population_hf_district_year_build_2026-06-28.md)
 - Key result: shared PPCs are handled with equal-split allocation instead of full double-counting. `438` PPCs map to multiple HFs in the catchment surface; allocated PPC totals reconcile exactly to HF and district totals for every year 2020-2026.
+
+## Canonical malaria HF-period fact
+
+- Built on 2026-06-28:
+  - `analytics.mv_malaria_hf_period_facts`
+- Build/check scripts:
+  - [build_malaria_hf_period_facts.sql](/home/hamza/datarun_analytics/scripts/bootstrap/build_malaria_hf_period_facts.sql)
+  - [check_malaria_hf_period_facts.sql](/home/hamza/datarun_analytics/scripts/bootstrap/check_malaria_hf_period_facts.sql)
+- Build snapshot:
+  - [malaria_hf_period_facts_build_2026-06-28.md](/home/hamza/datarun_analytics/scripts/bootstrap/malaria_hf_period_facts_build_2026-06-28.md)
+- Key result: `468,789` rows, row-count parity with `analytics.mv_malaria_post_pre_2023_wide`, no duplicate grain keys, and yearly core metric parity all pass. Population denominators are now joined from `analytics.mv_hf_population_year` with explicit quality flags.
