@@ -177,6 +177,12 @@ document all accepted join keys in a follow-up context note.
 
 ## Durable malaria canonical plan
 
+- Current active canonical folder:
+  - [scripts/surveillance/README.md](/home/hamza/datarun_analytics/scripts/surveillance/README.md)
+- Current active DB schema:
+  - `surveillance`
+- Bootstrap files under `scripts/bootstrap` are now historical/parity context unless explicitly noted.
+
 - [Durable malaria analytics canonical fact plan](/home/hamza/datarun_analytics/scripts/bootstrap/malaria_durable_canonical_fact_plan.md)
   - Treats the customer Excel as a requirements hint, not the final model.
   - Defines durable population-year spine, HF/district canonical fact shapes, annual/weekly/YTD EPI status layers, Superset dataset strategy, quality flags, refresh order, validation checklist, and decisions still required from the program/data owner.
@@ -184,7 +190,8 @@ document all accepted join keys in a follow-up context note.
 
 ## Population 2026 raw import
 
-- Customer CSV `Population_village_2026.csv` was imported into `gis.population_villages_2026_raw` on 2026-06-28.
+- Customer CSV `Population_village_2026.csv` was imported into `gis.population_villages_2026_raw` on 2026-06-28, then adopted into `surveillance.population_villages_2026_raw`.
+- The duplicate `gis.population_villages_2026_raw` bootstrap table was removed after `surveillance` validation passed.
 - Raw import/validation scripts:
   - [create_population_villages_2026_raw.sql](/home/hamza/datarun_analytics/scripts/bootstrap/create_population_villages_2026_raw.sql)
   - [validate_population_villages_2026_raw.sql](/home/hamza/datarun_analytics/scripts/bootstrap/validate_population_villages_2026_raw.sql)
@@ -198,37 +205,65 @@ document all accepted join keys in a follow-up context note.
 
 ## Canonical population-year layer
 
-- Built on 2026-06-28:
+- Historical bootstrap build on 2026-06-28:
   - `analytics.population_village_year_canonical`
   - `analytics.population_village_year_patch`
   - `analytics.mv_population_village_year_effective`
+- Active replacement:
+  - `surveillance.population_village_year_base`
+  - `surveillance.population_village_year_patch`
+  - `surveillance.population_village_year`
 - Build/check scripts:
   - [build_population_village_year_canonical.sql](/home/hamza/datarun_analytics/scripts/bootstrap/build_population_village_year_canonical.sql)
   - [check_population_village_year_canonical.sql](/home/hamza/datarun_analytics/scripts/bootstrap/check_population_village_year_canonical.sql)
 - Build snapshot:
   - [population_village_year_canonical_build_2026-06-28.md](/home/hamza/datarun_analytics/scripts/bootstrap/population_village_year_canonical_build_2026-06-28.md)
 - Key result: `755,937` canonical rows (`107,991` PPCs for years `2020..2026`), `729,472` usable denominator rows, `26,465` unusable rows retained as quality gaps, and no active patches yet.
+- The duplicate `analytics` bootstrap objects were removed after `surveillance` validation passed.
 
 ## HF/district population-year layer
 
-- Built on 2026-06-28:
+- Historical bootstrap build on 2026-06-28:
   - `analytics.mv_ppc_hf_population_year`
   - `analytics.mv_hf_population_year`
   - `analytics.mv_district_population_year`
+- Active replacement:
+  - `surveillance.population_ppc_hf_year`
+  - `surveillance.population_hf_year`
+  - `surveillance.population_district_year`
 - Build/check scripts:
   - [build_population_hf_district_year.sql](/home/hamza/datarun_analytics/scripts/bootstrap/build_population_hf_district_year.sql)
   - [check_population_hf_district_year.sql](/home/hamza/datarun_analytics/scripts/bootstrap/check_population_hf_district_year.sql)
 - Build snapshot:
   - [population_hf_district_year_build_2026-06-28.md](/home/hamza/datarun_analytics/scripts/bootstrap/population_hf_district_year_build_2026-06-28.md)
 - Key result: shared PPCs are handled with equal-split allocation instead of full double-counting. `438` PPCs map to multiple HFs in the catchment surface; allocated PPC totals reconcile exactly to HF and district totals for every year 2020-2026.
+- The duplicate `analytics` bootstrap MVs were removed after `surveillance` validation passed.
 
 ## Canonical malaria HF-period fact
 
-- Built on 2026-06-28:
+- Historical bootstrap build on 2026-06-28:
   - `analytics.mv_malaria_hf_period_facts`
+- Active replacement:
+  - `surveillance.malaria_hf_period_fact`
 - Build/check scripts:
   - [build_malaria_hf_period_facts.sql](/home/hamza/datarun_analytics/scripts/bootstrap/build_malaria_hf_period_facts.sql)
   - [check_malaria_hf_period_facts.sql](/home/hamza/datarun_analytics/scripts/bootstrap/check_malaria_hf_period_facts.sql)
 - Build snapshot:
   - [malaria_hf_period_facts_build_2026-06-28.md](/home/hamza/datarun_analytics/scripts/bootstrap/malaria_hf_period_facts_build_2026-06-28.md)
-- Key result: `468,789` rows, row-count parity with `analytics.mv_malaria_post_pre_2023_wide`, no duplicate grain keys, and yearly core metric parity all pass. Population denominators are now joined from `analytics.mv_hf_population_year` with explicit quality flags.
+- Key result: `468,789` rows, row-count parity with `analytics.mv_malaria_post_pre_2023_wide`, no duplicate grain keys, and yearly core metric parity all pass. Population denominators are now joined from `surveillance.population_hf_year` with explicit quality flags.
+- The duplicate `analytics.mv_malaria_hf_period_facts` bootstrap MV was removed after `surveillance` validation passed.
+
+## Surveillance schema consolidation
+
+- Completed on 2026-06-28.
+- Canonical repo folder:
+  - [scripts/surveillance](/home/hamza/datarun_analytics/scripts/surveillance)
+- Primary docs:
+  - [surveillance_canonical_surface_2026-06-28.md](/home/hamza/datarun_analytics/scripts/surveillance/surveillance_canonical_surface_2026-06-28.md)
+  - [canonical_surface_next_steps.md](/home/hamza/datarun_analytics/scripts/surveillance/canonical_surface_next_steps.md)
+- Active scripts:
+  - [01_adopt_population_raw.sql](/home/hamza/datarun_analytics/scripts/surveillance/01_adopt_population_raw.sql)
+  - [02_refresh_surveillance_canonical.sql](/home/hamza/datarun_analytics/scripts/surveillance/02_refresh_surveillance_canonical.sql)
+  - [03_check_surveillance_canonical.sql](/home/hamza/datarun_analytics/scripts/surveillance/03_check_surveillance_canonical.sql)
+  - [04_drop_legacy_canonical_duplicates.sql](/home/hamza/datarun_analytics/scripts/surveillance/04_drop_legacy_canonical_duplicates.sql)
+- Validation result: raw adoption, row counts, duplicate checks, yearly malaria parity, and population allocation reconciliation all passed.

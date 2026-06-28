@@ -1,0 +1,596 @@
+-- Refresh the canonical malaria surveillance surfaces.
+--
+-- The active canonical layer uses refresh-built tables instead of materialized
+-- views to keep dependencies explicit and avoid MV-on-MV cascades.
+
+BEGIN;
+
+CREATE SCHEMA IF NOT EXISTS surveillance;
+
+CREATE TABLE IF NOT EXISTS surveillance.population_village_year_patch (
+  patch_id bigserial PRIMARY KEY,
+  ppc_code text NOT NULL,
+  year integer NOT NULL,
+  patched_population_value numeric NOT NULL,
+  patch_reason text NOT NULL,
+  approved_by text,
+  approved_at timestamptz,
+  active boolean NOT NULL DEFAULT true,
+  created_at timestamptz NOT NULL DEFAULT now(),
+  CHECK (year BETWEEN 1900 AND 2100),
+  CHECK (patched_population_value > 0)
+);
+
+CREATE INDEX IF NOT EXISTS population_village_year_patch_active_idx
+  ON surveillance.population_village_year_patch (ppc_code, year, active, created_at DESC);
+
+DROP TABLE IF EXISTS surveillance.malaria_hf_period_fact;
+DROP TABLE IF EXISTS surveillance.population_district_year;
+DROP TABLE IF EXISTS surveillance.population_hf_year;
+DROP TABLE IF EXISTS surveillance.population_ppc_hf_year;
+DROP TABLE IF EXISTS surveillance.population_village_year;
+DROP TABLE IF EXISTS surveillance.population_village_year_base;
+
+CREATE TABLE surveillance.population_village_year_base AS
+WITH years AS (
+  SELECT generate_series(2020, 2026)::int AS year
+),
+reference_ppc AS (
+  SELECT
+    ppc_code,
+    max(location_pop2004)::numeric AS village_pop2004,
+    max(location_pop2022)::numeric AS village_pop2022,
+    max(hfs_pop2004)::numeric AS hfs_pop2004,
+    max(hfs_pop2022)::numeric AS hfs_pop2022,
+    bool_or(in_villages) AS in_villages,
+    bool_or(in_hfs) AS in_hfs
+  FROM (
+    SELECT
+      NULLIF(trim(location_ppc_code::text), '') AS ppc_code,
+      location_pop2004,
+      location_pop2022,
+      NULL::integer AS hfs_pop2004,
+      NULL::integer AS hfs_pop2022,
+      true AS in_villages,
+      false AS in_hfs
+    FROM dims.m_villages_locations
+    WHERE NULLIF(trim(location_ppc_code::text), '') IS NOT NULL
+    UNION ALL
+    SELECT
+      NULLIF(trim(ppc_code::text), '') AS ppc_code,
+      NULL::integer AS location_pop2004,
+      NULL::integer AS location_pop2022,
+      pop2004 AS hfs_pop2004,
+      pop2022 AS hfs_pop2022,
+      false AS in_villages,
+      true AS in_hfs
+    FROM dims.hfs_catchments
+    WHERE NULLIF(trim(ppc_code::text), '') IS NOT NULL
+  ) r
+  WHERE ppc_code <> '0'
+  GROUP BY ppc_code
+),
+reference_years AS (
+  SELECT
+    r.ppc_code,
+    y.year,
+    COALESCE(r.village_pop2004, r.hfs_pop2004) AS ref_pop2004,
+    COALESCE(r.village_pop2022, r.hfs_pop2022) AS ref_pop2022,
+    r.in_villages,
+    r.in_hfs
+  FROM reference_ppc r
+  CROSS JOIN years y
+),
+raw_valid_ppc AS (
+  SELECT
+    raw_row_id,
+    NULLIF(trim(ppc_code), '') AS ppc_code,
+    NULLIF(trim(id_code), '') AS id_code,
+    NULLIF(trim(grwoth_rate), '') AS growth_rate_text,
+    pop_2020,
+    pop_2021,
+    pop_2022,
+    pop_2023,
+    pop_2024,
+    pop_2025,
+    pop_2026,
+    source_file_sha256
+  FROM surveillance.population_villages_2026_raw
+  WHERE NULLIF(trim(ppc_code), '') IS NOT NULL
+    AND NULLIF(trim(ppc_code), '') <> '0'
+),
+raw_long AS (
+  SELECT
+    r.raw_row_id,
+    r.ppc_code,
+    r.id_code,
+    r.source_file_sha256,
+    y.year,
+    y.population_text,
+    CASE
+      WHEN NULLIF(trim(y.population_text), '') ~ '^-?([0-9]+([.][0-9]*)?|[.][0-9]+)([eE][+-]?[0-9]+)?$'
+      THEN trim(y.population_text)::numeric
+      ELSE NULL
+    END AS population_value,
+    CASE
+      WHEN NULLIF(trim(r.growth_rate_text), '') ~ '^-?([0-9]+([.][0-9]*)?|[.][0-9]+)([eE][+-]?[0-9]+)?$'
+      THEN trim(r.growth_rate_text)::numeric
+      ELSE NULL
+    END AS growth_rate_value
+  FROM raw_valid_ppc r
+  CROSS JOIN LATERAL (
+    VALUES
+      (2020, r.pop_2020),
+      (2021, r.pop_2021),
+      (2022, r.pop_2022),
+      (2023, r.pop_2023),
+      (2024, r.pop_2024),
+      (2025, r.pop_2025),
+      (2026, r.pop_2026)
+  ) AS y(year, population_text)
+),
+raw_ppc_year AS (
+  SELECT
+    ppc_code,
+    year,
+    count(*) AS source_rows,
+    count(*) FILTER (WHERE population_value IS NOT NULL) AS numeric_rows,
+    count(*) FILTER (
+      WHERE NULLIF(trim(population_text), '') IS NOT NULL
+        AND population_value IS NULL
+    ) AS nonnumeric_rows,
+    count(*) FILTER (WHERE population_value <= 0) AS nonpositive_rows,
+    count(*) FILTER (WHERE growth_rate_value = -1) AS sentinel_growth_rows,
+    count(DISTINCT id_code) FILTER (WHERE id_code IS NOT NULL AND id_code <> '0') AS distinct_nonzero_id_codes,
+    sum(population_value) FILTER (WHERE population_value > 0) AS population_sum_positive,
+    max(source_file_sha256) AS source_file_sha256
+  FROM raw_long
+  GROUP BY ppc_code, year
+),
+selected AS (
+  SELECT
+    ry.ppc_code,
+    ry.year,
+    CASE
+      WHEN raw.ppc_code IS NOT NULL
+        AND raw.nonnumeric_rows = 0
+        AND raw.sentinel_growth_rows = 0
+        AND COALESCE(raw.population_sum_positive, 0) > 0
+      THEN raw.population_sum_positive
+      WHEN ry.ref_pop2004 IS NOT NULL
+        AND ry.ref_pop2022 IS NOT NULL
+        AND ry.ref_pop2004 > 0
+        AND ry.ref_pop2022 > 0
+      THEN round(
+        ry.ref_pop2004 *
+        power(ry.ref_pop2022 / NULLIF(ry.ref_pop2004, 0), (ry.year - 2004)::numeric / 18.0),
+        6
+      )
+      ELSE NULL
+    END AS population_value,
+    CASE
+      WHEN raw.ppc_code IS NOT NULL
+        AND raw.nonnumeric_rows = 0
+        AND raw.sentinel_growth_rows = 0
+        AND COALESCE(raw.population_sum_positive, 0) > 0
+      THEN 'customer_csv_2026'
+      WHEN ry.ref_pop2004 IS NOT NULL
+        AND ry.ref_pop2022 IS NOT NULL
+        AND ry.ref_pop2004 > 0
+        AND ry.ref_pop2022 > 0
+      THEN 'dims_population_anchor'
+      ELSE 'missing'
+    END AS population_source,
+    CASE
+      WHEN raw.ppc_code IS NOT NULL
+        AND raw.nonnumeric_rows = 0
+        AND raw.sentinel_growth_rows = 0
+        AND COALESCE(raw.population_sum_positive, 0) > 0
+        AND raw.source_rows = 1
+      THEN 'csv_2020_2026_single_ppc'
+      WHEN raw.ppc_code IS NOT NULL
+        AND raw.nonnumeric_rows = 0
+        AND raw.sentinel_growth_rows = 0
+        AND COALESCE(raw.population_sum_positive, 0) > 0
+        AND raw.source_rows > 1
+      THEN 'csv_2020_2026_ppc_sum'
+      WHEN ry.ref_pop2004 IS NOT NULL
+        AND ry.ref_pop2022 IS NOT NULL
+        AND ry.ref_pop2004 > 0
+        AND ry.ref_pop2022 > 0
+        AND ry.year <= 2022
+      THEN 'fallback_interpolated_2004_2022_cagr'
+      WHEN ry.ref_pop2004 IS NOT NULL
+        AND ry.ref_pop2022 IS NOT NULL
+        AND ry.ref_pop2004 > 0
+        AND ry.ref_pop2022 > 0
+        AND ry.year > 2022
+      THEN 'fallback_projected_2004_2022_cagr'
+      ELSE 'missing_no_valid_population'
+    END AS population_method,
+    CASE
+      WHEN raw.ppc_code IS NOT NULL
+        AND raw.nonnumeric_rows = 0
+        AND raw.sentinel_growth_rows = 0
+        AND COALESCE(raw.population_sum_positive, 0) > 0
+        AND raw.source_rows = 1
+      THEN 'CSV_CLEAN_SINGLE_PPC'
+      WHEN raw.ppc_code IS NOT NULL
+        AND raw.nonnumeric_rows = 0
+        AND raw.sentinel_growth_rows = 0
+        AND COALESCE(raw.population_sum_positive, 0) > 0
+        AND raw.source_rows > 1
+      THEN 'CSV_DUPLICATE_PPC_AGGREGATED'
+      WHEN raw.ppc_code IS NULL
+      THEN 'FALLBACK_NO_CSV_MATCH'
+      WHEN raw.nonnumeric_rows > 0
+      THEN 'FALLBACK_CSV_NONNUMERIC'
+      WHEN raw.sentinel_growth_rows > 0
+      THEN 'FALLBACK_CSV_SENTINEL_GROWTH'
+      WHEN COALESCE(raw.population_sum_positive, 0) <= 0
+      THEN 'FALLBACK_CSV_NONPOSITIVE_POPULATION'
+      ELSE 'FALLBACK_OTHER'
+    END AS quality_flag,
+    raw.source_rows,
+    raw.numeric_rows,
+    raw.nonnumeric_rows,
+    raw.nonpositive_rows,
+    raw.sentinel_growth_rows,
+    raw.distinct_nonzero_id_codes,
+    raw.source_file_sha256,
+    ry.ref_pop2004,
+    ry.ref_pop2022,
+    ry.in_villages,
+    ry.in_hfs
+  FROM reference_years ry
+  LEFT JOIN raw_ppc_year raw
+    ON raw.ppc_code = ry.ppc_code
+   AND raw.year = ry.year
+)
+SELECT
+  ppc_code,
+  year,
+  population_value,
+  population_source,
+  population_method,
+  quality_flag,
+  population_value IS NOT NULL AND population_value > 0 AS use_in_denominator,
+  source_rows,
+  numeric_rows,
+  nonnumeric_rows,
+  nonpositive_rows,
+  sentinel_growth_rows,
+  distinct_nonzero_id_codes,
+  source_file_sha256,
+  ref_pop2004,
+  ref_pop2022,
+  in_villages,
+  in_hfs,
+  now() AS built_at
+FROM selected;
+
+ALTER TABLE surveillance.population_village_year_base
+  ADD CONSTRAINT population_village_year_base_pk PRIMARY KEY (ppc_code, year);
+
+CREATE INDEX population_village_year_base_year_idx
+  ON surveillance.population_village_year_base (year);
+
+CREATE INDEX population_village_year_base_quality_idx
+  ON surveillance.population_village_year_base (quality_flag, use_in_denominator);
+
+CREATE TABLE surveillance.population_village_year AS
+WITH active_patch AS (
+  SELECT DISTINCT ON (ppc_code, year)
+    ppc_code,
+    year,
+    patched_population_value,
+    patch_reason,
+    approved_by,
+    approved_at,
+    created_at AS patch_created_at
+  FROM surveillance.population_village_year_patch
+  WHERE active
+  ORDER BY ppc_code, year, created_at DESC, patch_id DESC
+)
+SELECT
+  b.ppc_code,
+  b.year,
+  COALESCE(p.patched_population_value, b.population_value) AS population_value,
+  CASE WHEN p.ppc_code IS NOT NULL THEN 'patch' ELSE b.population_source END AS population_source,
+  CASE WHEN p.ppc_code IS NOT NULL THEN 'manual_patch' ELSE b.population_method END AS population_method,
+  CASE WHEN p.ppc_code IS NOT NULL THEN 'PATCHED' ELSE b.quality_flag END AS quality_flag,
+  COALESCE(p.patched_population_value, b.population_value) IS NOT NULL
+    AND COALESCE(p.patched_population_value, b.population_value) > 0 AS use_in_denominator,
+  p.ppc_code IS NOT NULL AS is_patched,
+  p.patch_reason,
+  p.approved_by,
+  p.approved_at,
+  b.source_rows,
+  b.numeric_rows,
+  b.nonnumeric_rows,
+  b.nonpositive_rows,
+  b.sentinel_growth_rows,
+  b.distinct_nonzero_id_codes,
+  b.source_file_sha256,
+  b.ref_pop2004,
+  b.ref_pop2022,
+  b.in_villages,
+  b.in_hfs,
+  b.built_at AS base_built_at,
+  now() AS built_at
+FROM surveillance.population_village_year_base b
+LEFT JOIN active_patch p
+  ON p.ppc_code = b.ppc_code
+ AND p.year = b.year;
+
+ALTER TABLE surveillance.population_village_year
+  ADD CONSTRAINT population_village_year_pk PRIMARY KEY (ppc_code, year);
+
+CREATE INDEX population_village_year_year_idx
+  ON surveillance.population_village_year (year);
+
+CREATE INDEX population_village_year_quality_idx
+  ON surveillance.population_village_year (quality_flag, use_in_denominator);
+
+CREATE TABLE surveillance.population_ppc_hf_year AS
+WITH ppc_hf_pairs AS (
+  SELECT
+    c.ppc_code::text AS ppc_code,
+    c.facility_code_resolved AS hf_code,
+    bool_or(c.facility_match_ok) AS facility_match_ok,
+    count(*) AS catchment_rows,
+    min(c.district_code_nmcp::text) FILTER (WHERE c.district_code_nmcp IS NOT NULL) AS district_code_nmcp,
+    min(c.district_name) FILTER (WHERE c.district_name IS NOT NULL) AS district_name,
+    min(c.gov_name) FILTER (WHERE c.gov_name IS NOT NULL) AS gov_name
+  FROM analytics.mv_hf_catchments_surface c
+  WHERE c.ppc_code IS NOT NULL
+    AND c.facility_code_resolved IS NOT NULL
+  GROUP BY c.ppc_code::text, c.facility_code_resolved
+),
+ppc_hf_cardinality AS (
+  SELECT
+    ppc_code,
+    count(*) AS hf_count_for_ppc,
+    sum(catchment_rows) AS catchment_rows_for_ppc
+  FROM ppc_hf_pairs
+  GROUP BY ppc_code
+),
+allocated AS (
+  SELECT
+    p.ppc_code,
+    p.hf_code,
+    pop.year,
+    p.district_code_nmcp,
+    p.district_name,
+    p.gov_name,
+    p.facility_match_ok,
+    p.catchment_rows,
+    card.hf_count_for_ppc,
+    card.catchment_rows_for_ppc,
+    pop.population_value AS ppc_population_value,
+    pop.population_source,
+    pop.population_method,
+    pop.quality_flag AS population_quality_flag,
+    pop.use_in_denominator,
+    CASE
+      WHEN card.hf_count_for_ppc = 1 THEN 1::numeric
+      ELSE 1::numeric / card.hf_count_for_ppc
+    END AS allocation_weight,
+    CASE
+      WHEN card.hf_count_for_ppc = 1 THEN 'single_hf_ppc'
+      ELSE 'equal_split_shared_ppc'
+    END AS allocation_method
+  FROM ppc_hf_pairs p
+  JOIN ppc_hf_cardinality card
+    ON card.ppc_code = p.ppc_code
+  JOIN surveillance.population_village_year pop
+    ON pop.ppc_code = p.ppc_code
+)
+SELECT
+  ppc_code,
+  hf_code,
+  year,
+  district_code_nmcp,
+  district_name,
+  gov_name,
+  facility_match_ok,
+  catchment_rows,
+  hf_count_for_ppc,
+  catchment_rows_for_ppc,
+  ppc_population_value,
+  CASE
+    WHEN use_in_denominator AND ppc_population_value > 0 THEN ppc_population_value * allocation_weight
+    ELSE NULL
+  END AS allocated_population_value,
+  allocation_weight,
+  allocation_method,
+  population_source,
+  population_method,
+  population_quality_flag,
+  use_in_denominator,
+  now() AS built_at
+FROM allocated;
+
+ALTER TABLE surveillance.population_ppc_hf_year
+  ADD CONSTRAINT population_ppc_hf_year_pk PRIMARY KEY (ppc_code, hf_code, year);
+
+CREATE INDEX population_ppc_hf_year_hf_year_idx
+  ON surveillance.population_ppc_hf_year (hf_code, year);
+
+CREATE INDEX population_ppc_hf_year_quality_idx
+  ON surveillance.population_ppc_hf_year (allocation_method, population_quality_flag, use_in_denominator);
+
+CREATE TABLE surveillance.population_hf_year AS
+SELECT
+  hf_code,
+  year,
+  min(district_code_nmcp) FILTER (WHERE district_code_nmcp IS NOT NULL) AS district_code_nmcp,
+  min(district_name) FILTER (WHERE district_name IS NOT NULL) AS district_name,
+  min(gov_name) FILTER (WHERE gov_name IS NOT NULL) AS gov_name,
+  count(*) AS ppc_hf_rows,
+  count(DISTINCT ppc_code) AS ppc_count,
+  count(DISTINCT ppc_code) FILTER (WHERE use_in_denominator) AS ppc_with_population_count,
+  count(DISTINCT ppc_code) FILTER (WHERE NOT use_in_denominator) AS ppc_without_population_count,
+  count(DISTINCT ppc_code) FILTER (WHERE allocation_method = 'equal_split_shared_ppc') AS shared_ppc_count,
+  sum(catchment_rows) AS catchment_pair_rows,
+  sum(allocated_population_value) AS hf_population_year,
+  count(*) FILTER (WHERE population_quality_flag = 'CSV_CLEAN_SINGLE_PPC') AS csv_clean_ppc_rows,
+  count(*) FILTER (WHERE population_quality_flag = 'CSV_DUPLICATE_PPC_AGGREGATED') AS csv_duplicate_ppc_rows,
+  count(*) FILTER (WHERE population_quality_flag LIKE 'FALLBACK_%') AS fallback_ppc_rows,
+  bool_or(allocation_method = 'equal_split_shared_ppc') AS has_shared_ppc_allocation,
+  bool_or(NOT use_in_denominator) AS has_missing_population,
+  CASE
+    WHEN bool_or(NOT use_in_denominator) THEN 'HAS_MISSING_PPC_POPULATION'
+    WHEN bool_or(allocation_method = 'equal_split_shared_ppc') THEN 'HAS_SHARED_PPC_ALLOCATION'
+    ELSE 'OK'
+  END AS population_quality_flag,
+  now() AS built_at
+FROM surveillance.population_ppc_hf_year
+GROUP BY hf_code, year;
+
+ALTER TABLE surveillance.population_hf_year
+  ADD CONSTRAINT population_hf_year_pk PRIMARY KEY (hf_code, year);
+
+CREATE INDEX population_hf_year_district_idx
+  ON surveillance.population_hf_year (district_code_nmcp, year);
+
+CREATE INDEX population_hf_year_quality_idx
+  ON surveillance.population_hf_year (population_quality_flag);
+
+CREATE TABLE surveillance.population_district_year AS
+SELECT
+  district_code_nmcp,
+  year,
+  min(district_name) FILTER (WHERE district_name IS NOT NULL) AS district_name,
+  min(gov_name) FILTER (WHERE gov_name IS NOT NULL) AS gov_name,
+  count(*) AS hf_rows,
+  count(DISTINCT hf_code) AS hf_count,
+  count(DISTINCT hf_code) FILTER (WHERE hf_population_year IS NOT NULL AND hf_population_year > 0) AS hf_with_population_count,
+  count(DISTINCT hf_code) FILTER (WHERE hf_population_year IS NULL OR hf_population_year <= 0) AS hf_without_population_count,
+  sum(ppc_count) AS ppc_hf_memberships,
+  sum(ppc_with_population_count) AS ppc_hf_memberships_with_population,
+  sum(ppc_without_population_count) AS ppc_hf_memberships_without_population,
+  sum(shared_ppc_count) AS shared_ppc_hf_memberships,
+  sum(hf_population_year) AS district_population_year,
+  bool_or(has_shared_ppc_allocation) AS has_shared_ppc_allocation,
+  bool_or(has_missing_population) AS has_missing_population,
+  CASE
+    WHEN bool_or(has_missing_population) THEN 'HAS_MISSING_HF_POPULATION'
+    WHEN bool_or(has_shared_ppc_allocation) THEN 'HAS_SHARED_PPC_ALLOCATION'
+    ELSE 'OK'
+  END AS population_quality_flag,
+  now() AS built_at
+FROM surveillance.population_hf_year
+GROUP BY district_code_nmcp, year;
+
+CREATE UNIQUE INDEX population_district_year_pk
+  ON surveillance.population_district_year (district_code_nmcp, year);
+
+CREATE INDEX population_district_year_quality_idx
+  ON surveillance.population_district_year (population_quality_flag);
+
+CREATE TABLE surveillance.malaria_hf_period_fact AS
+WITH base AS (
+  SELECT
+    m.*,
+    COALESCE(m.pos_rdt, 0) + COALESCE(m.pos_mic, 0) AS total_confirmed_cases,
+    COALESCE(m.mls5_rpt_tt, 0) + COALESCE(m.mgt5_rpt_tt, 0) + COALESCE(m.fls5_rpt_tt, 0) + COALESCE(m.fgt5_rpt_tt, 0) + COALESCE(m.tf_rpt_tt, 0) + COALESCE(m.pf_rpt_tt, 0) AS rdt_examined_total,
+    COALESCE(m.mls5_mic_tt, 0) + COALESCE(m.mgt5_mic_tt, 0) + COALESCE(m.fls5_mic_tt, 0) + COALESCE(m.fgt5_mic_tt, 0) + COALESCE(m.tf_mic_tt, 0) + COALESCE(m.pf_mic_tt, 0) AS mic_examined_total,
+    COALESCE(m.mls5_rpt_pos, 0) + COALESCE(m.mgt5_rpt_pos, 0) + COALESCE(m.fls5_rpt_pos, 0) + COALESCE(m.fgt5_rpt_pos, 0) + COALESCE(m.tf_rpt_pos, 0) + COALESCE(m.pf_rpt_pos, 0) AS rdt_positive_total,
+    COALESCE(m.mls5_mic_pos, 0) + COALESCE(m.mgt5_mic_pos, 0) + COALESCE(m.fls5_mic_pos, 0) + COALESCE(m.fgt5_mic_pos, 0) + COALESCE(m.tf_mic_pos, 0) + COALESCE(m.pf_mic_pos, 0) AS mic_positive_total
+  FROM analytics.mv_malaria_post_pre_2023_wide m
+),
+joined AS (
+  SELECT
+    b.*,
+    b.district_code AS case_district_code_nmcp,
+    b.district_name AS case_district_name,
+    b.gov_name AS case_gov_name,
+    hp.district_code_nmcp AS population_district_code_nmcp,
+    hp.district_name AS population_district_name,
+    hp.gov_name AS population_gov_name,
+    hp.hf_population_year,
+    hp.ppc_count AS population_ppc_count,
+    hp.ppc_with_population_count,
+    hp.ppc_without_population_count,
+    hp.shared_ppc_count,
+    hp.catchment_pair_rows,
+    hp.csv_clean_ppc_rows,
+    hp.csv_duplicate_ppc_rows,
+    hp.fallback_ppc_rows,
+    hp.has_shared_ppc_allocation,
+    hp.has_missing_population,
+    hp.population_quality_flag AS hf_population_quality_flag,
+    hp.hf_code IS NOT NULL AS facility_has_population_surface,
+    b.hf_code LIKE 'UNRESOLVED\_%' AS facility_is_synthetic,
+    CASE
+      WHEN hp.district_code_nmcp IS NOT NULL
+        AND b.district_code IS NOT NULL
+        AND hp.district_code_nmcp <> b.district_code
+      THEN true
+      ELSE false
+    END AS case_population_district_mismatch
+  FROM base b
+  LEFT JOIN surveillance.population_hf_year hp
+    ON hp.hf_code = b.hf_code
+   AND hp.year = b.year
+)
+SELECT
+  *,
+  hf_population_year IS NOT NULL AND hf_population_year > 0 AS has_hf_population_denominator,
+  CASE
+    WHEN rdt_examined_total > 0 THEN pos_rdt::numeric / NULLIF(rdt_examined_total, 0)
+    ELSE NULL
+  END AS rdt_positivity_ratio,
+  CASE
+    WHEN mic_examined_total > 0 THEN pos_mic::numeric / NULLIF(mic_examined_total, 0)
+    ELSE NULL
+  END AS mic_positivity_ratio,
+  CASE
+    WHEN total_addmision > 0 THEN total_death_of_addmision::numeric / NULLIF(total_addmision, 0)
+    ELSE NULL
+  END AS case_fatality_ratio,
+  CASE
+    WHEN hf_population_year IS NOT NULL AND hf_population_year > 0
+    THEN total_confirmed_cases::numeric / hf_population_year
+    ELSE NULL
+  END AS confirmed_per_capita_hf_pop_year,
+  CASE
+    WHEN hf_population_year IS NOT NULL AND hf_population_year > 0
+    THEN (total_confirmed_cases::numeric / hf_population_year) * 100000
+    ELSE NULL
+  END AS confirmed_per_100k_hf_pop_year,
+  CASE
+    WHEN hf_population_year IS NOT NULL AND hf_population_year > 0
+    THEN (COALESCE(total_addmision, 0)::numeric / hf_population_year) * 100000
+    ELSE NULL
+  END AS admissions_per_100k_hf_pop_year,
+  CASE
+    WHEN hf_population_year IS NOT NULL AND hf_population_year > 0
+    THEN (COALESCE(total_death_of_addmision, 0)::numeric / hf_population_year) * 100000
+    ELSE NULL
+  END AS deaths_per_100k_hf_pop_year,
+  CASE
+    WHEN facility_is_synthetic THEN 'SYNTHETIC_FACILITY'
+    WHEN NOT facility_has_population_surface THEN 'NO_HF_POPULATION_SURFACE'
+    WHEN NOT (hf_population_year IS NOT NULL AND hf_population_year > 0) THEN 'NO_HF_POPULATION_DENOMINATOR'
+    WHEN has_missing_population THEN 'HF_HAS_MISSING_PPC_POPULATION'
+    WHEN has_shared_ppc_allocation THEN 'HF_HAS_SHARED_PPC_ALLOCATION'
+    ELSE 'OK'
+  END AS fact_population_quality_flag,
+  now() AS built_at
+FROM joined;
+
+CREATE UNIQUE INDEX malaria_hf_period_fact_pk
+  ON surveillance.malaria_hf_period_fact (period_type, year, week, hf_code);
+
+CREATE INDEX malaria_hf_period_fact_district_period_idx
+  ON surveillance.malaria_hf_period_fact (district_code, period_start_date);
+
+CREATE INDEX malaria_hf_period_fact_hf_idx
+  ON surveillance.malaria_hf_period_fact (hf_code);
+
+CREATE INDEX malaria_hf_period_fact_population_quality_idx
+  ON surveillance.malaria_hf_period_fact (fact_population_quality_flag, has_hf_population_denominator);
+
+COMMIT;

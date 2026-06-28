@@ -1,5 +1,16 @@
 # DB bootstrap scripts
 
+## Current status
+
+This folder is historical/bootstrap context.
+
+Active malaria surveillance work now lives in:
+
+- [../surveillance/README.md](/home/hamza/datarun_analytics/scripts/surveillance/README.md)
+
+Do not add new canonical malaria surveillance surfaces here unless the work is
+strictly bootstrap discovery or historical parity documentation.
+
 ## Purpose
 
 These files are for first-pass metadata discovery before building analytics objects.

@@ -1,0 +1,75 @@
+# Surveillance Canonical Surfaces
+
+This folder is the canonical working place for the durable malaria surveillance
+analytics surface.
+
+Older files under `scripts/bootstrap/` are historical/bootstrap context. Use
+them for audit trail and parity references only.
+
+## Schema
+
+Canonical DB schema:
+
+```text
+surveillance
+```
+
+The schema name is intentionally spelled `surveillance`.
+
+## Active Objects
+
+Raw and patch tables:
+
+- `surveillance.population_villages_2026_raw`
+- `surveillance.population_village_year_patch`
+
+Refresh-built tables:
+
+- `surveillance.population_village_year_base`
+- `surveillance.population_village_year`
+- `surveillance.population_ppc_hf_year`
+- `surveillance.population_hf_year`
+- `surveillance.population_district_year`
+- `surveillance.malaria_hf_period_fact`
+
+These are tables, not materialized views. Refresh order is explicit in one
+script, avoiding chains of MV dependencies.
+
+## Run Order
+
+One-time adoption from the old bootstrap location:
+
+```bash
+psql -d datarun_meta -v ON_ERROR_STOP=1 -f scripts/surveillance/01_adopt_population_raw.sql
+```
+
+This was already executed on 2026-06-28. Do not use it as the normal refresh
+entry point after legacy cleanup, because the old `gis.population_villages_2026_raw`
+table was intentionally removed.
+
+Refresh canonical surfaces:
+
+```bash
+psql -d datarun_meta -v ON_ERROR_STOP=1 -f scripts/surveillance/02_refresh_surveillance_canonical.sql
+```
+
+Validate:
+
+```bash
+psql -d datarun_meta -v ON_ERROR_STOP=1 -f scripts/surveillance/03_check_surveillance_canonical.sql
+```
+
+After validation succeeds, remove only the duplicate canonical objects that were
+created earlier in `analytics`/`gis`:
+
+```bash
+psql -d datarun_meta -v ON_ERROR_STOP=1 -f scripts/surveillance/04_drop_legacy_canonical_duplicates.sql
+```
+
+Do not drop the current upstream staging surfaces yet:
+
+- `analytics.mv_hf_catchments_surface`
+- `analytics.mv_malaria_post_pre_2023_wide`
+
+They are still used as source-normalized inputs until a later task promotes
+their logic into `surveillance` from base source tables.
