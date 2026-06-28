@@ -228,6 +228,7 @@ document all accepted join keys in a follow-up context note.
   - `analytics.mv_hf_population_year`
   - `analytics.mv_district_population_year`
 - Active replacement:
+  - `surveillance.hf_catchment_bridge`
   - `surveillance.population_ppc_hf_year`
   - `surveillance.population_hf_year`
   - `surveillance.population_district_year`
@@ -268,3 +269,13 @@ document all accepted join keys in a follow-up context note.
   - [03_check_surveillance_canonical.sql](/home/hamza/datarun_analytics/scripts/surveillance/03_check_surveillance_canonical.sql)
   - [04_drop_legacy_canonical_duplicates.sql](/home/hamza/datarun_analytics/scripts/surveillance/04_drop_legacy_canonical_duplicates.sql)
 - Validation result: raw adoption, row counts, duplicate checks, yearly malaria parity, and population allocation reconciliation all passed.
+
+## Surveillance catchment bridge
+
+- Completed on 2026-06-28:
+  - `surveillance.hf_catchment_bridge`
+- Active scripts:
+  - [05_build_hf_catchment_bridge.sql](/home/hamza/datarun_analytics/scripts/surveillance/05_build_hf_catchment_bridge.sql)
+  - [06_check_hf_catchment_bridge.sql](/home/hamza/datarun_analytics/scripts/surveillance/06_check_hf_catchment_bridge.sql)
+- Key result: `120,982` rows, no duplicate `catchment_id`, zero row differences versus `analytics.mv_hf_catchments_surface`, `110,898` resolved facility rows, `10,084` unresolved synthetic rows, and shared PPC count remains `438`.
+- `02_refresh_surveillance_canonical.sql` now builds and uses `surveillance.hf_catchment_bridge`; `analytics.mv_hf_catchments_surface` is no longer in the active canonical refresh path.

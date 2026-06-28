@@ -13,6 +13,16 @@ WITH checks AS (
   UNION ALL
   SELECT
     'base',
+    'hf_catchment_bridge_rows',
+    (SELECT count(*)::text FROM surveillance.hf_catchment_bridge),
+    CASE
+      WHEN (SELECT count(*) FROM surveillance.hf_catchment_bridge) = (SELECT count(*) FROM analytics.mv_hf_catchments_surface) THEN 'PASS'
+      ELSE 'FAIL'
+    END,
+    'Bridge rows vs historical analytics catchment MV'
+  UNION ALL
+  SELECT
+    'base',
     'population_village_year_rows',
     (SELECT count(*)::text FROM surveillance.population_village_year),
     CASE WHEN (SELECT count(*) FROM surveillance.population_village_year) = 755937 THEN 'PASS' ELSE 'WARN' END,
@@ -48,6 +58,19 @@ WITH checks AS (
       ELSE 'FAIL'
     END,
     'Fact rows vs current source-normalized malaria staging'
+  UNION ALL
+  SELECT
+    'duplicates',
+    'hf_catchment_bridge',
+    count(*)::text,
+    CASE WHEN count(*) = 0 THEN 'PASS' ELSE 'FAIL' END,
+    'Duplicate catchment_id rows'
+  FROM (
+    SELECT catchment_id
+    FROM surveillance.hf_catchment_bridge
+    GROUP BY catchment_id
+    HAVING count(*) > 1
+  ) d
   UNION ALL
   SELECT
     'duplicates',
@@ -113,6 +136,58 @@ WITH checks AS (
     GROUP BY period_type, year, week, hf_code
     HAVING count(*) > 1
   ) d
+),
+catchment_old_surface AS (
+  SELECT
+    catchment_id,
+    facility_code_resolved,
+    facility_code_source,
+    facility_match_ok,
+    facility_name,
+    facility_type,
+    facility_owner,
+    district_code_nmcp,
+    district_name,
+    gov_name,
+    ppc_code,
+    location_pop2004,
+    location_pop2022,
+    urban_rural_id,
+    urban_rural_name,
+    source_hf_code,
+    source_hf_code_link
+  FROM analytics.mv_hf_catchments_surface
+),
+catchment_new_bridge AS (
+  SELECT
+    catchment_id,
+    facility_code_resolved,
+    facility_code_source,
+    facility_match_ok,
+    facility_name,
+    facility_type,
+    facility_owner,
+    district_code_nmcp,
+    district_name,
+    gov_name,
+    ppc_code,
+    location_pop2004,
+    location_pop2022,
+    urban_rural_id,
+    urban_rural_name,
+    source_hf_code,
+    source_hf_code_link
+  FROM surveillance.hf_catchment_bridge
+),
+catchment_old_minus_new AS (
+  SELECT * FROM catchment_old_surface
+  EXCEPT
+  SELECT * FROM catchment_new_bridge
+),
+catchment_new_minus_old AS (
+  SELECT * FROM catchment_new_bridge
+  EXCEPT
+  SELECT * FROM catchment_old_surface
 ),
 sum_parity AS (
   SELECT
@@ -185,6 +260,22 @@ SELECT section, metric, actual, status, notes
 FROM checks
 UNION ALL
 SELECT
+  'catchment_bridge_parity',
+  'old_minus_new',
+  count(*)::text,
+  CASE WHEN count(*) = 0 THEN 'PASS' ELSE 'FAIL' END,
+  'Rows in old analytics catchment MV absent or different in surveillance bridge'
+FROM catchment_old_minus_new
+UNION ALL
+SELECT
+  'catchment_bridge_parity',
+  'new_minus_old',
+  count(*)::text,
+  CASE WHEN count(*) = 0 THEN 'PASS' ELSE 'FAIL' END,
+  'Rows in surveillance bridge absent or different in old analytics catchment MV'
+FROM catchment_new_minus_old
+UNION ALL
+SELECT
   'sum_parity',
   year::text,
   jsonb_build_object(
@@ -230,4 +321,3 @@ SELECT
   'Malaria HF-period rows by population quality flag'
 FROM quality_profile
 ORDER BY section, metric;
-

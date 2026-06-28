@@ -30,6 +30,7 @@ Raw and patch tables:
 
 Refresh-built tables:
 
+- `surveillance.hf_catchment_bridge`
 - `surveillance.population_village_year_base`
 - `surveillance.population_village_year`
 - `surveillance.population_ppc_hf_year`
@@ -73,8 +74,12 @@ psql -d datarun_meta -v ON_ERROR_STOP=1 -f scripts/surveillance/04_drop_legacy_c
 
 Do not drop the current upstream staging surfaces yet:
 
-- `analytics.mv_hf_catchments_surface`
 - `analytics.mv_malaria_post_pre_2023_wide`
 
-They are still used as source-normalized inputs until a later task promotes
-their logic into `surveillance` from base source tables.
+`analytics.mv_hf_catchments_surface` is no longer in the active refresh path;
+it remains only as a historical/parity reference because old analytics objects
+still depend on it.
+
+`analytics.mv_malaria_post_pre_2023_wide` is still used as the malaria
+source-normalized input until a later task promotes its logic into
+`surveillance` from base source tables.

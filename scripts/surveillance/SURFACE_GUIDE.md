@@ -19,6 +19,7 @@ dependencies that are still feeding the canonical refresh.
 We have completed the first durable closure point:
 
 - population CSV imported and qualified.
+- HF catchment bridge promoted into `surveillance`.
 - village/PPC-year population table built.
 - PPC population allocated to HF/year and district/year.
 - malaria HF-period fact built with population denominator flags.
@@ -32,8 +33,10 @@ Current state:
 - Step 1: population import and validation: complete.
 - Step 2: canonical population denominator layers: complete.
 - Step 3: HF-period malaria fact with denominator flags: complete.
-- Step 4: move source-normalized catchment and malaria staging into
-  `surveillance`: remaining.
+- Step 4a: move source-normalized catchment bridge into `surveillance`:
+  complete.
+- Step 4b: move source-normalized malaria staging into `surveillance`:
+  remaining.
 - Step 5: district-period and district-year facts: remaining.
 - Step 6: EPI status layers: remaining.
 - Step 7: final Superset BI views/datasets: remaining.
@@ -46,6 +49,7 @@ These are the objects we own now.
 | --- | --- | --- | --- |
 | `surveillance.population_villages_2026_raw` | raw landing table for customer population CSV | no | Keep for audit and rebuilds. Text columns preserve malformed source values. |
 | `surveillance.population_village_year_patch` | manual patch table | no | Use only to override known bad PPC/year population values after approval. |
+| `surveillance.hf_catchment_bridge` | canonical HF/PPC catchment bridge | maybe, for QA only | Replaces active dependency on `analytics.mv_hf_catchments_surface`. Useful for denominator and facility-resolution QA. |
 | `surveillance.population_village_year_base` | unpatched canonical PPC/year population candidate | no | Rebuilt table. QA/source-trace layer, not dashboard-facing. |
 | `surveillance.population_village_year` | effective PPC/year population after patches | maybe, for QA only | Use for population quality drilldowns, not primary dashboard KPIs. |
 | `surveillance.population_ppc_hf_year` | allocated PPC population to HF/year | maybe, for QA only | Useful to inspect shared PPC allocations and missing denominator causes. |
@@ -55,15 +59,17 @@ These are the objects we own now.
 
 ## Temporary Upstream Dependencies
 
-These old `analytics` MVs still exist because the canonical refresh currently
-uses them as source-normalized staging inputs.
+These old `analytics` MVs still exist for parity or temporary source-normalized
+staging.
 
 | object | current role | dashboard use | replacement task |
 | --- | --- | --- | --- |
-| `analytics.mv_hf_catchments_surface` | source for HF/PPC catchment bridge | no final dashboard use | Build `surveillance.hf_catchment_bridge` from base `dims` tables. |
+| `analytics.mv_hf_catchments_surface` | historical/parity reference; old analytics objects still depend on it | no final dashboard use | Replacement complete: `surveillance.hf_catchment_bridge`. |
 | `analytics.mv_malaria_post_pre_2023_wide` | source-normalized malaria input | no final dashboard use | Build `surveillance.malaria_period_source` from base `external` malaria tables. |
 
-Keep them until their `surveillance` replacements pass parity checks.
+Keep `analytics.mv_hf_catchments_surface` until historical analytics dependents
+are retired. Keep `analytics.mv_malaria_post_pre_2023_wide` until its
+`surveillance` replacement passes parity checks.
 
 ## Historical / Do Not Use For New Dashboard Work
 
@@ -88,6 +94,7 @@ unless explicitly used for parity while replacing them.
 
 For temporary exploration:
 
+- Use `surveillance.hf_catchment_bridge` for catchment/facility-resolution QA.
 - Use `surveillance.malaria_hf_period_fact` for HF-period exploration.
 - Use `surveillance.population_hf_year` for denominator QA.
 - Use `surveillance.population_district_year` for district denominator QA.
@@ -124,35 +131,30 @@ recreate legacy duplicate objects and need to clean them again.
 
 ## Next Ordered Work
 
-1. Build `surveillance.hf_catchment_bridge`.
-   - Replace dependency on `analytics.mv_hf_catchments_surface`.
-   - Validate row counts, PPC/HF cardinality, shared PPC count, unmatched HF
-     count, and district fields.
-
-2. Build `surveillance.malaria_period_source`.
+1. Build `surveillance.malaria_period_source`.
    - Replace dependency on `analytics.mv_malaria_post_pre_2023_wide`.
    - Validate row count and yearly metric parity before switching downstream
      facts.
 
-3. Repoint `02_refresh_surveillance_canonical.sql` to only read from
-   `surveillance` source-normalized tables plus base source schemas.
+2. Repoint `02_refresh_surveillance_canonical.sql` to read malaria rows from
+   `surveillance.malaria_period_source`.
 
-4. Build `surveillance.malaria_district_period_fact`.
+3. Build `surveillance.malaria_district_period_fact`.
    - Aggregate from HF fact.
    - Join `surveillance.population_district_year`.
    - Materialize additive counts and denominator totals.
    - Keep dynamic ratios available for Superset as ratio-of-sums metrics.
 
-5. Build `surveillance.malaria_district_year_fact`.
+4. Build `surveillance.malaria_district_year_fact`.
    - Annual district layer matching the customer workbook grain.
    - Keep quality flags and denominator coverage fields.
 
-6. Build EPI status tables.
+5. Build EPI status tables.
    - Annual status.
    - Weekly status.
    - YTD/current-year status.
 
-7. Build final Superset views.
+6. Build final Superset views.
    - Thin views over canonical facts.
    - Hide staging/QA-only fields where they would confuse dashboard users.
    - Keep quality flags filterable.
@@ -162,10 +164,9 @@ recreate legacy duplicate objects and need to clean them again.
 The safest next session should start with task 1:
 
 ```text
-Build surveillance.hf_catchment_bridge from base dims sources and validate it
-against analytics.mv_hf_catchments_surface.
+Build surveillance.malaria_period_source from base external malaria sources and
+validate it against analytics.mv_malaria_post_pre_2023_wide.
 ```
 
-That removes one of the two remaining old-MV dependencies and moves us closer
-to a fully self-contained `surveillance` schema.
-
+That removes the last old MV dependency from the active refresh path and makes
+the canonical refresh fully owned by `surveillance` plus base source schemas.
