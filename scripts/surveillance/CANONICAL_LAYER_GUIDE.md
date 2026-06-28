@@ -17,12 +17,12 @@ These are the tables closest to analysis and future dashboard use.
 | --- | --- | --- | --- |
 | `surveillance.malaria_hf_period_fact` | `period_type + year + week + hf_code` | `hf_code`, `year` | Current lowest-grain analytical malaria fact. Source for future district facts. |
 | `surveillance.malaria_district_period_fact` | `period_type + year + week + district_code` | `district_code`, `year` | First district-facing analytical fact with readable metric names. |
+| `surveillance.malaria_district_year_fact` | `year + district_code` | `district_code`, `year` | Annual district analytical fact for annual dashboards and EPI status input. |
 | `surveillance.population_hf_year` | `hf_code + year` | `hf_code`, `year` | HF denominator table used by HF-period fact. |
 | `surveillance.population_district_year` | `district_code_nmcp + year` | `district_code_nmcp`, `year` | District denominator table for future district facts. |
 
 Not built yet:
 
-- `surveillance.malaria_district_year_fact`
 - `surveillance.malaria_epi_*`
 - final thin Superset views
 
@@ -80,6 +80,7 @@ flowchart LR
     DIST_POP[surveillance.population_district_year]
     HF_FACT[surveillance.malaria_hf_period_fact]
     DIST_FACT[surveillance.malaria_district_period_fact]
+    DIST_YEAR[surveillance.malaria_district_year_fact]
     EPI[future EPI status tables]
   end
 
@@ -108,7 +109,8 @@ flowchart LR
   HF_POP --> HF_FACT
   HF_FACT --> DIST_FACT
   DIST_POP --> DIST_FACT
-  DIST_FACT --> EPI
+  DIST_FACT --> DIST_YEAR
+  DIST_YEAR --> EPI
 ```
 
 ## Qualified Joins And Cardinality
@@ -260,6 +262,29 @@ Policy:
 - Carries additive numerators and denominators.
 - Keeps denominator quality rollups visible at district-period grain.
 
+### District-Year Fact
+
+```mermaid
+erDiagram
+  MALARIA_DISTRICT_PERIOD_FACT }o--|| MALARIA_DISTRICT_YEAR_FACT : "year + district_code"
+```
+
+Qualified joins:
+
+| from | to | join |
+| --- | --- | --- |
+| `surveillance.malaria_district_period_fact` | `surveillance.malaria_district_year_fact` | aggregate by `year + district_code` |
+
+Policy:
+
+- Aggregates additive case/testing numerators across all periods in a
+  district-year.
+- Carries one annual district population denominator; it does not sum
+  population across periods.
+- Recalculates annual rates from annual totals.
+- Keeps period coverage fields such as first/last week or month so incomplete
+  years remain visible.
+
 ## Quality And Classification Columns
 
 ### Facility / Mapping Quality
@@ -306,6 +331,7 @@ Policy:
 | --- | --- |
 | Case fact to HF population | `hf_code + year` |
 | Future district fact to district population | `district_code + year` to `district_code_nmcp + year` |
+| Annual district fact to period drilldown | `year + district_code` |
 | PPC population to HF allocation | `ppc_code + year`, then `ppc_code + hf_code` |
 | Post source row to facility bridge | `disease_id` |
 | Catchment bridge to facility/cases | `facility_code_resolved = hf_code` |

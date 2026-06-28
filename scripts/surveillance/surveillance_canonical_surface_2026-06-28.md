@@ -29,6 +29,7 @@ Active refresh path:
 9. `surveillance.population_district_year`
 10. `surveillance.malaria_hf_period_fact`
 11. `surveillance.malaria_district_period_fact`
+12. `surveillance.malaria_district_year_fact`
 
 Patch table:
 
@@ -79,6 +80,7 @@ Built in `surveillance`:
 | `population_district_year` | table | 1,610 |
 | `malaria_hf_period_fact` | table | 479,751 |
 | `malaria_district_period_fact` | table | 87,977 |
+| `malaria_district_year_fact` | table | 3,684 |
 
 Validation passed:
 
@@ -92,6 +94,8 @@ Validation passed:
 - malaria fact row count matches `surveillance.malaria_period_source`.
 - district-period fact additive metrics reconcile to
   `surveillance.malaria_hf_period_fact`.
+- district-year fact additive metrics reconcile to
+  `surveillance.malaria_district_period_fact`.
 - yearly core metric parity passed for `pos_rdt`, `pos_mic`,
   `probable_cases`, admissions, and deaths.
 - population allocation reconciles exactly from PPC-HF to HF to district for
@@ -111,6 +115,5 @@ Duplicate bootstrap objects removed from `analytics/gis`:
 
 ## Next Work
 
-1. Build district-year malaria fact from
-   `surveillance.malaria_district_period_fact`.
-2. Build annual and weekly EPI status tables on top of the canonical facts.
+1. Build annual and weekly EPI status tables on top of the canonical facts.
+2. Build final thin Superset views over the canonical facts and EPI tables.

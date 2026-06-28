@@ -38,6 +38,7 @@ Current active table set:
 - `surveillance.population_district_year`
 - `surveillance.malaria_hf_period_fact`
 - `surveillance.malaria_district_period_fact`
+- `surveillance.malaria_district_year_fact`
 
 ## Still Historical
 
@@ -49,11 +50,12 @@ references because old analytics objects can still depend on them.
 
 ## Ordered Tasks
 
-1. Build `surveillance.malaria_district_year_fact`.
-   - Source: district-period fact.
-   - Purpose: stable annual dashboard layer and EPI status input.
-
-2. Build EPI status tables.
+1. Build EPI status tables.
    - Annual baseline status.
    - Weekly status.
    - YTD status if the program wants current-year monitoring.
+
+2. Build final thin Superset views.
+   - Annual district view.
+   - District-period drilldown view.
+   - EPI status views.

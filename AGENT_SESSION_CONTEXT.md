@@ -267,6 +267,7 @@ document all accepted join keys in a follow-up context note.
   - [malaria_period_source_build_2026-06-28.md](/home/hamza/datarun_analytics/scripts/surveillance/malaria_period_source_build_2026-06-28.md)
   - [malaria_case_metric_naming_context_2026-06-28.md](/home/hamza/datarun_analytics/scripts/surveillance/malaria_case_metric_naming_context_2026-06-28.md)
   - [malaria_district_period_fact_build_2026-06-28.md](/home/hamza/datarun_analytics/scripts/surveillance/malaria_district_period_fact_build_2026-06-28.md)
+  - [malaria_district_year_fact_build_2026-06-28.md](/home/hamza/datarun_analytics/scripts/surveillance/malaria_district_year_fact_build_2026-06-28.md)
 - Active scripts:
   - [refresh_surveillance_canonical.sh](/home/hamza/datarun_analytics/scripts/surveillance/refresh_surveillance_canonical.sh)
   - [01_adopt_population_raw.sql](/home/hamza/datarun_analytics/scripts/surveillance/01_adopt_population_raw.sql)
@@ -314,3 +315,13 @@ document all accepted join keys in a follow-up context note.
 - Metric naming context:
   - [malaria_case_metric_naming_context_2026-06-28.md](/home/hamza/datarun_analytics/scripts/surveillance/malaria_case_metric_naming_context_2026-06-28.md)
 - Important naming decision: raw source abbreviations remain in `surveillance.malaria_period_source` and `surveillance.malaria_hf_period_fact`; district-period analytical fact uses readable names such as `male_under_5_rdt_examined`, `female_over_5_microscopy_positive`, `female_total_rdt_positive`, and `pregnant_microscopy_positive`.
+
+## Surveillance district-year fact
+
+- Completed on 2026-06-28:
+  - `surveillance.malaria_district_year_fact`
+- Active scripts:
+  - [11_build_malaria_district_year_fact.sql](/home/hamza/datarun_analytics/scripts/surveillance/11_build_malaria_district_year_fact.sql)
+  - [12_check_malaria_district_year_fact.sql](/home/hamza/datarun_analytics/scripts/surveillance/12_check_malaria_district_year_fact.sql)
+- Key result: `3,684` district-year rows, no duplicate `year/district_code`, zero denominator mismatches against `surveillance.population_district_year`, and yearly additive metric parity vs `surveillance.malaria_district_period_fact` passes.
+- Population rule: district-year population is carried once per district-year and is not summed across weeks or months. Annual rates are recalculated from annual totals.

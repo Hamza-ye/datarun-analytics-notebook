@@ -17,6 +17,8 @@ CANONICAL_REFRESH_SQL="${SCRIPT_DIR}/02_refresh_surveillance_canonical.sql"
 CANONICAL_CHECK_SQL="${SCRIPT_DIR}/03_check_surveillance_canonical.sql"
 DISTRICT_PERIOD_SQL="${SCRIPT_DIR}/09_build_malaria_district_period_fact.sql"
 DISTRICT_PERIOD_CHECK_SQL="${SCRIPT_DIR}/10_check_malaria_district_period_fact.sql"
+DISTRICT_YEAR_SQL="${SCRIPT_DIR}/11_build_malaria_district_year_fact.sql"
+DISTRICT_YEAR_CHECK_SQL="${SCRIPT_DIR}/12_check_malaria_district_year_fact.sql"
 
 timestamp() {
   date '+%Y-%m-%d %H:%M:%S'
@@ -64,11 +66,13 @@ log "Starting surveillance canonical refresh"
 log "Host=${SSH_HOST}, DB=${DB_NAME}, User=${REMOTE_PSQL_USER}"
 log "Log file: ${LOG_FILE}"
 
-run_remote_sql_file "1/6 build malaria period source from external pre/post" "$MALARIA_SOURCE_SQL"
-run_remote_sql_file "2/6 validate malaria period source" "$MALARIA_SOURCE_CHECK_SQL"
-run_remote_sql_file "3/6 refresh canonical surveillance facts" "$CANONICAL_REFRESH_SQL"
-run_remote_sql_file "4/6 validate canonical surveillance facts" "$CANONICAL_CHECK_SQL"
-run_remote_sql_file "5/6 build district-period analytical fact" "$DISTRICT_PERIOD_SQL"
-run_remote_sql_file "6/6 validate district-period analytical fact" "$DISTRICT_PERIOD_CHECK_SQL"
+run_remote_sql_file "1/8 build malaria period source from external pre/post" "$MALARIA_SOURCE_SQL"
+run_remote_sql_file "2/8 validate malaria period source" "$MALARIA_SOURCE_CHECK_SQL"
+run_remote_sql_file "3/8 refresh canonical surveillance facts" "$CANONICAL_REFRESH_SQL"
+run_remote_sql_file "4/8 validate canonical surveillance facts" "$CANONICAL_CHECK_SQL"
+run_remote_sql_file "5/8 build district-period analytical fact" "$DISTRICT_PERIOD_SQL"
+run_remote_sql_file "6/8 validate district-period analytical fact" "$DISTRICT_PERIOD_CHECK_SQL"
+run_remote_sql_file "7/8 build district-year analytical fact" "$DISTRICT_YEAR_SQL"
+run_remote_sql_file "8/8 validate district-year analytical fact" "$DISTRICT_YEAR_CHECK_SQL"
 
 log "Surveillance canonical refresh completed successfully"
