@@ -10,6 +10,7 @@ For object-by-object usage guidance, dashboard readiness, and remaining work,
 start here:
 
 - [SURFACE_GUIDE.md](/home/hamza/datarun_analytics/scripts/surveillance/SURFACE_GUIDE.md)
+- [CANONICAL_LAYER_GUIDE.md](/home/hamza/datarun_analytics/scripts/surveillance/CANONICAL_LAYER_GUIDE.md)
 
 ## Schema
 

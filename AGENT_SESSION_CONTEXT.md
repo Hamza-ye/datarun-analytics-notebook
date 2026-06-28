@@ -261,6 +261,7 @@ document all accepted join keys in a follow-up context note.
   - [scripts/surveillance](/home/hamza/datarun_analytics/scripts/surveillance)
 - Primary docs:
   - [SURFACE_GUIDE.md](/home/hamza/datarun_analytics/scripts/surveillance/SURFACE_GUIDE.md)
+  - [CANONICAL_LAYER_GUIDE.md](/home/hamza/datarun_analytics/scripts/surveillance/CANONICAL_LAYER_GUIDE.md)
   - [surveillance_canonical_surface_2026-06-28.md](/home/hamza/datarun_analytics/scripts/surveillance/surveillance_canonical_surface_2026-06-28.md)
   - [canonical_surface_next_steps.md](/home/hamza/datarun_analytics/scripts/surveillance/canonical_surface_next_steps.md)
   - [malaria_period_source_build_2026-06-28.md](/home/hamza/datarun_analytics/scripts/surveillance/malaria_period_source_build_2026-06-28.md)

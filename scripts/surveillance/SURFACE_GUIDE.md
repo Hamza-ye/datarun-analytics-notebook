@@ -5,6 +5,11 @@ Date: 2026-06-28
 This is the guide for what to use, what not to use, where we are, and what is
 still remaining before the final Superset dashboard.
 
+For layer separation, diagrams, cardinality, qualified join keys, and exact
+fallback/synthetic/allocation rules, use:
+
+- [CANONICAL_LAYER_GUIDE.md](/home/hamza/datarun_analytics/scripts/surveillance/CANONICAL_LAYER_GUIDE.md)
+
 ## Short Answer
 
 For new work, use the `surveillance` schema and the files in
