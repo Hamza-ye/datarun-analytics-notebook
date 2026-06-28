@@ -2,6 +2,14 @@
 
 Date: 2026-06-25
 
+Status note, 2026-06-29: this file is historical bootstrap context. The active
+ICCM/CHV working context is now under
+[scripts/iccm](/home/hamza/datarun_analytics/scripts/iccm/README.md). Use
+[CHV_CONTEXT.md](/home/hamza/datarun_analytics/scripts/iccm/CHV_CONTEXT.md) for
+the current modeling stance: CHV-submitted awareness, case register, and stock
+consumption work are the canonical source lane; supervision and district/monthly
+reports are supporting lanes.
+
 Goal: establish the pivot model lineage for CHV/ICCM work starting from project
 `مدخلات متطوعات صحة المجتمع` (`H3aZm36ZGMF`) and document the reliable
 relationships before modeling.

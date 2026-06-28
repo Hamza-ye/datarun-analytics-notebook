@@ -137,6 +137,24 @@ document all accepted join keys in a follow-up context note.
 - Add discovered PK/FK + tested join-key matrix to this file before production work.
 - Only then start analytics table/view/MV design for Superset.
 
+## ICCM / CHV Current Work Context
+
+- Active folder for ICCM/CHV work:
+  - [scripts/iccm/README.md](/home/hamza/datarun_analytics/scripts/iccm/README.md)
+  - [scripts/iccm/CHV_CONTEXT.md](/home/hamza/datarun_analytics/scripts/iccm/CHV_CONTEXT.md)
+  - [scripts/iccm/01_profile_iccm_context.sql](/home/hamza/datarun_analytics/scripts/iccm/01_profile_iccm_context.sql)
+- Current modeling stance:
+  - CHV-submitted work is the canonical grain source.
+  - Canonical submitted-work lane includes awareness sessions, case register,
+    and stock consumption.
+  - Supervision visits and district/monthly TFC reports are supporting lanes.
+  - Configured CHV teams/catchments without submissions are a completeness
+    issue, not zero fact rows unless a later completeness report explicitly
+    requires a roster/date spine.
+  - Use current system entities from `public` plus pivoted business columns from
+    `pivot`; check `public.events` freshness against pivot facts before a final
+    build.
+
 ## Notes
 
 - `agent_work` is currently the only explicitly writable schema; avoid creating objects

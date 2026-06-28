@@ -1,0 +1,38 @@
+# ICCM / CHV Work Area
+
+Date started: 2026-06-29
+
+This folder is the working place for ICCM/CHV source understanding, ETL context,
+and future canonical-surface work.
+
+It is intentionally not copied from the surveillance model. The CHV model starts
+from the ICCM workflow:
+
+- CHV-submitted work is the canonical grain source.
+- Supervision visits are supporting work where the CHV is the target.
+- District/monthly TFC reports are supporting summary/reconciliation work.
+- Legacy `iccm` tables are pre-2026 history and enrichment context, not the
+  current source of operational identity.
+
+## Start Here
+
+- [CHV_CONTEXT.md](/home/hamza/datarun_analytics/scripts/iccm/CHV_CONTEXT.md)
+  contains the reusable background, relationship charts, current findings, and
+  ETL modeling rules.
+- [01_profile_iccm_context.sql](/home/hamza/datarun_analytics/scripts/iccm/01_profile_iccm_context.sql)
+  is a read-only profiling script to refresh the key counts and consistency
+  checks before implementation work.
+
+## Current Source Stance
+
+Use the current system entities from `public` and the pivoted facts from
+`pivot` together:
+
+- `public` is the system-table sync and is fresher.
+- `pivot` is the pivoted form used for business columns, but it can lag because
+  the source pivot still needs manual runs/sync.
+- Before final ETL builds, compare `public.events` to the relevant pivot fact
+  by `event_id`.
+
+No database objects have been created for this context pass.
+
