@@ -265,6 +265,8 @@ document all accepted join keys in a follow-up context note.
   - [surveillance_canonical_surface_2026-06-28.md](/home/hamza/datarun_analytics/scripts/surveillance/surveillance_canonical_surface_2026-06-28.md)
   - [canonical_surface_next_steps.md](/home/hamza/datarun_analytics/scripts/surveillance/canonical_surface_next_steps.md)
   - [malaria_period_source_build_2026-06-28.md](/home/hamza/datarun_analytics/scripts/surveillance/malaria_period_source_build_2026-06-28.md)
+  - [malaria_case_metric_naming_context_2026-06-28.md](/home/hamza/datarun_analytics/scripts/surveillance/malaria_case_metric_naming_context_2026-06-28.md)
+  - [malaria_district_period_fact_build_2026-06-28.md](/home/hamza/datarun_analytics/scripts/surveillance/malaria_district_period_fact_build_2026-06-28.md)
 - Active scripts:
   - [refresh_surveillance_canonical.sh](/home/hamza/datarun_analytics/scripts/surveillance/refresh_surveillance_canonical.sh)
   - [01_adopt_population_raw.sql](/home/hamza/datarun_analytics/scripts/surveillance/01_adopt_population_raw.sql)
@@ -300,3 +302,15 @@ document all accepted join keys in a follow-up context note.
 - Key result: `surveillance.malaria_period_source` has `479,751` rows and matches current post rows/totals in `external.malaria_data_post_2023` for 2024-2026. Current imported 2026 coverage is weeks `1..24`; this is a current imported snapshot, not a completed year assumption.
 - `surveillance.malaria_hf_period_fact` now rebuilds from `surveillance.malaria_period_source` and has `479,751` rows. Yearly metric parity vs the source passes.
 - `analytics.mv_malaria_post_pre_2023_wide` is no longer in the active canonical refresh path; it remains historical/parity context.
+
+## Surveillance district-period fact
+
+- Completed on 2026-06-28:
+  - `surveillance.malaria_district_period_fact`
+- Active scripts:
+  - [09_build_malaria_district_period_fact.sql](/home/hamza/datarun_analytics/scripts/surveillance/09_build_malaria_district_period_fact.sql)
+  - [10_check_malaria_district_period_fact.sql](/home/hamza/datarun_analytics/scripts/surveillance/10_check_malaria_district_period_fact.sql)
+- Key result: `87,977` district-period rows, no duplicate `period_type/year/week/district_code`, and yearly additive metric parity vs `surveillance.malaria_hf_period_fact` passes.
+- Metric naming context:
+  - [malaria_case_metric_naming_context_2026-06-28.md](/home/hamza/datarun_analytics/scripts/surveillance/malaria_case_metric_naming_context_2026-06-28.md)
+- Important naming decision: raw source abbreviations remain in `surveillance.malaria_period_source` and `surveillance.malaria_hf_period_fact`; district-period analytical fact uses readable names such as `male_under_5_rdt_examined`, `female_over_5_microscopy_positive`, `female_total_rdt_positive`, and `pregnant_microscopy_positive`.

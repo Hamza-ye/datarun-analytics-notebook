@@ -26,6 +26,7 @@ We have completed the first durable closure point:
 - population CSV imported and qualified.
 - HF catchment bridge promoted into `surveillance`.
 - malaria pre/post source normalization promoted into `surveillance`.
+- district-period analytical fact created with readable metric names.
 - village/PPC-year population table built.
 - PPC population allocated to HF/year and district/year.
 - malaria HF-period fact built with population denominator flags.
@@ -43,7 +44,8 @@ Current state:
   complete.
 - Step 4b: move source-normalized malaria staging into `surveillance`:
   complete.
-- Step 5: district-period and district-year facts: remaining.
+- Step 5a: district-period fact: complete.
+- Step 5b: district-year fact: remaining.
 - Step 6: EPI status layers: remaining.
 - Step 7: final Superset BI views/datasets: remaining.
 
@@ -67,6 +69,7 @@ These are the objects we own now.
 | `surveillance.population_hf_year` | HF/year denominator | maybe, for QA only | Feeds HF-period malaria fact. Good for denominator audit panels. |
 | `surveillance.population_district_year` | district/year denominator | soon | Will feed district facts and final district-level dashboard metrics. |
 | `surveillance.malaria_hf_period_fact` | canonical HF-period malaria fact | limited | Safe for HF-level exploration and as the source for district facts. Not yet the final district dashboard dataset. |
+| `surveillance.malaria_district_period_fact` | district-period analytical fact | yes, first district-facing fact | Uses readable case metric names and district-year denominators. |
 
 ## Historical References
 
@@ -107,6 +110,7 @@ For temporary exploration:
 - Use `surveillance.hf_catchment_bridge` for catchment/facility-resolution QA.
 - Use `surveillance.malaria_period_source` for source normalization QA.
 - Use `surveillance.malaria_hf_period_fact` for HF-period exploration.
+- Use `surveillance.malaria_district_period_fact` for district-period exploration.
 - Use `surveillance.population_hf_year` for denominator QA.
 - Use `surveillance.population_district_year` for district denominator QA.
 
@@ -116,7 +120,6 @@ For the final customer-facing dashboard:
   dataset, because the customer Excel is district-level and the dashboard needs
   district/year and EPI status layers.
 - The final dashboard should use future district facts and EPI status tables:
-  - `surveillance.malaria_district_period_fact`
   - `surveillance.malaria_district_year_fact`
   - `surveillance.malaria_epi_*`
 
@@ -145,22 +148,16 @@ legacy duplicate objects and need to clean them again.
 
 ## Next Ordered Work
 
-1. Build `surveillance.malaria_district_period_fact`.
-   - Aggregate from HF fact.
-   - Join `surveillance.population_district_year`.
-   - Materialize additive counts and denominator totals.
-   - Keep dynamic ratios available for Superset as ratio-of-sums metrics.
-
-2. Build `surveillance.malaria_district_year_fact`.
+1. Build `surveillance.malaria_district_year_fact`.
    - Annual district layer matching the customer workbook grain.
    - Keep quality flags and denominator coverage fields.
 
-3. Build EPI status tables.
+2. Build EPI status tables.
    - Annual status.
    - Weekly status.
    - YTD/current-year status.
 
-4. Build final Superset views.
+3. Build final Superset views.
    - Thin views over canonical facts.
    - Hide staging/QA-only fields where they would confuse dashboard users.
    - Keep quality flags filterable.
@@ -170,9 +167,9 @@ legacy duplicate objects and need to clean them again.
 The safest next session should start with task 1:
 
 ```text
-Build surveillance.malaria_district_period_fact from
-surveillance.malaria_hf_period_fact and surveillance.population_district_year.
+Build surveillance.malaria_district_year_fact from
+surveillance.malaria_district_period_fact.
 ```
 
-That creates the first district-facing fact table for the final Superset
-dashboard.
+That creates the annual district layer needed for annual dashboard summaries
+and later EPI status.

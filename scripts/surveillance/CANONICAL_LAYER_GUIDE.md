@@ -16,12 +16,12 @@ These are the tables closest to analysis and future dashboard use.
 | table | grain | primary keys for joins | role |
 | --- | --- | --- | --- |
 | `surveillance.malaria_hf_period_fact` | `period_type + year + week + hf_code` | `hf_code`, `year` | Current lowest-grain analytical malaria fact. Source for future district facts. |
+| `surveillance.malaria_district_period_fact` | `period_type + year + week + district_code` | `district_code`, `year` | First district-facing analytical fact with readable metric names. |
 | `surveillance.population_hf_year` | `hf_code + year` | `hf_code`, `year` | HF denominator table used by HF-period fact. |
 | `surveillance.population_district_year` | `district_code_nmcp + year` | `district_code_nmcp`, `year` | District denominator table for future district facts. |
 
 Not built yet:
 
-- `surveillance.malaria_district_period_fact`
 - `surveillance.malaria_district_year_fact`
 - `surveillance.malaria_epi_*`
 - final thin Superset views
@@ -79,7 +79,7 @@ flowchart LR
     HF_POP[surveillance.population_hf_year]
     DIST_POP[surveillance.population_district_year]
     HF_FACT[surveillance.malaria_hf_period_fact]
-    DIST_FACT[future district-period fact]
+    DIST_FACT[surveillance.malaria_district_period_fact]
     EPI[future EPI status tables]
   end
 
@@ -239,6 +239,27 @@ Policy:
 - Final dashboard metrics should use additive numerators and denominators, then
   calculate ratio-of-sums metrics.
 
+### District-Period Fact
+
+```mermaid
+erDiagram
+  MALARIA_HF_PERIOD_FACT }o--|| MALARIA_DISTRICT_PERIOD_FACT : "period_type + year + week + district_code"
+  POPULATION_DISTRICT_YEAR ||--o{ MALARIA_DISTRICT_PERIOD_FACT : "district_code_nmcp + year"
+```
+
+Qualified joins:
+
+| from | to | join |
+| --- | --- | --- |
+| `surveillance.malaria_hf_period_fact` | `surveillance.malaria_district_period_fact` | aggregate by `period_type + year + week + district_code` |
+| `surveillance.population_district_year` | `surveillance.malaria_district_period_fact` | `district_code_nmcp = district_code` and `year` |
+
+Policy:
+
+- Uses readable metric names, not raw source abbreviations.
+- Carries additive numerators and denominators.
+- Keeps denominator quality rollups visible at district-period grain.
+
 ## Quality And Classification Columns
 
 ### Facility / Mapping Quality
@@ -295,4 +316,3 @@ Avoid in new canonical work:
 - post `hf_code -> hf_code_mapped` fallback.
 - catchment `hf_code` as fallback when `hf_code_link` fails.
 - summing or averaging row-level rates for final dashboard KPIs.
-

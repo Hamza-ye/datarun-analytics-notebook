@@ -37,6 +37,7 @@ Current active table set:
 - `surveillance.population_hf_year`
 - `surveillance.population_district_year`
 - `surveillance.malaria_hf_period_fact`
+- `surveillance.malaria_district_period_fact`
 
 ## Still Historical
 
@@ -48,18 +49,11 @@ references because old analytics objects can still depend on them.
 
 ## Ordered Tasks
 
-1. Build `surveillance.malaria_district_period_fact`.
-   - Source: `surveillance.malaria_hf_period_fact`.
-   - Denominator: `surveillance.population_district_year`.
-   - Keep additive counts and denominator totals materialized.
-   - Leave ratio calculations available for Superset where filtering should
-     remain dynamic.
-
-2. Build `surveillance.malaria_district_year_fact`.
+1. Build `surveillance.malaria_district_year_fact`.
    - Source: district-period fact.
    - Purpose: stable annual dashboard layer and EPI status input.
 
-3. Build EPI status tables.
+2. Build EPI status tables.
    - Annual baseline status.
    - Weekly status.
    - YTD status if the program wants current-year monitoring.

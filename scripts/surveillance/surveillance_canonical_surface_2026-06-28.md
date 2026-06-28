@@ -28,6 +28,7 @@ Active refresh path:
 8. `surveillance.population_hf_year`
 9. `surveillance.population_district_year`
 10. `surveillance.malaria_hf_period_fact`
+11. `surveillance.malaria_district_period_fact`
 
 Patch table:
 
@@ -77,6 +78,7 @@ Built in `surveillance`:
 | `population_hf_year` | table | 91,567 |
 | `population_district_year` | table | 1,610 |
 | `malaria_hf_period_fact` | table | 479,751 |
+| `malaria_district_period_fact` | table | 87,977 |
 
 Validation passed:
 
@@ -88,6 +90,8 @@ Validation passed:
 - no duplicate grain keys in village-year, PPC-HF-year, HF-year,
   district-year, catchment bridge, or malaria HF-period fact.
 - malaria fact row count matches `surveillance.malaria_period_source`.
+- district-period fact additive metrics reconcile to
+  `surveillance.malaria_hf_period_fact`.
 - yearly core metric parity passed for `pos_rdt`, `pos_mic`,
   `probable_cases`, admissions, and deaths.
 - population allocation reconciles exactly from PPC-HF to HF to district for
@@ -107,7 +111,6 @@ Duplicate bootstrap objects removed from `analytics/gis`:
 
 ## Next Work
 
-1. Build district-period and district-year malaria facts from
-   `surveillance.malaria_hf_period_fact` and
-   `surveillance.population_district_year`.
+1. Build district-year malaria fact from
+   `surveillance.malaria_district_period_fact`.
 2. Build annual and weekly EPI status tables on top of the canonical facts.
