@@ -2,8 +2,8 @@
 
 Date: 2026-06-28
 
-This is the guide for what to use, what not to use, where we are, and what is
-still remaining before the final Superset dashboard.
+This is the guide for the current canonical surveillance surface and the
+remaining work before the final Superset dashboard.
 
 For layer separation, diagrams, cardinality, qualified join keys, and exact
 fallback/synthetic/allocation rules, use:
@@ -12,12 +12,8 @@ fallback/synthetic/allocation rules, use:
 
 ## Short Answer
 
-For new work, use the `surveillance` schema and the files in
-`scripts/surveillance`.
-
-Do not build the final dashboard directly on old `analytics` bootstrap MVs.
-Those are now historical/parity inputs only; they are not active dependencies
-of the canonical refresh.
+For new dashboard and analytical work, use the `surveillance` schema and the
+files in `scripts/surveillance`.
 
 ## Canonical Grain Principle
 
@@ -31,8 +27,6 @@ the actual source relationships:
 - Raw source abbreviations belong in source-normalized or audit layers.
 - Analytical and BI-facing layers should expose readable metric names.
 - Canonical facts should prioritize additive numerators and denominators.
-  Dashboard display rates belong in Superset metrics or thin BI views unless a
-  rate column is explicitly retained for QA/parity.
 
 ## Current Status
 
@@ -48,7 +42,6 @@ We have completed the first durable closure point:
 - village/PPC-year population table built.
 - PPC population allocated to HF/year and district/year.
 - malaria HF-period fact built with population denominator flags.
-- duplicate canonical bootstrap objects removed from `analytics/gis`.
 - active canonical objects moved into `surveillance`.
 
 We are not finished with the final dashboard model yet.
@@ -66,7 +59,7 @@ Current state:
 - Step 5b: district-year fact: complete.
 - Step 6: HF-period analytical fact readable naming: complete.
 - Step 7: EPI status layers: remaining.
-- Step 8: final Superset BI views/datasets: remaining.
+- Step 8: final BI views/datasets: remaining.
 
 ## Active Canonical Tables
 
@@ -88,61 +81,28 @@ These are the objects we own now.
 | `surveillance.population_hf_year` | HF/year denominator | maybe, for QA only | Feeds HF-period malaria fact. Good for denominator audit panels. |
 | `surveillance.population_district_year` | district/year denominator | yes, as denominator | Feeds district facts and final district-level dashboard metrics. |
 | `surveillance.malaria_hf_period_fact` | HF-period malaria fact | yes, low-grain analytical base | Durable readable HF-period/catchment-aware base. Keeps additive numerators and denominators; does not expose source-abbreviation or hardcoded scaled rate columns. |
-| `surveillance.malaria_district_period_fact` | district-period analytical fact | yes, first district-facing fact | Uses readable case metric names and district-year denominators. |
-| `surveillance.malaria_district_year_fact` | district-year analytical fact | yes, annual dashboard layer | Annual district totals, one annual denominator, recalculated annual ratios, and period coverage fields. |
+| `surveillance.malaria_district_period_fact` | district-period aggregate mart | yes | District-period totals, denominator fields, and quality rollups for maps/trends/drilldowns. |
+| `surveillance.malaria_district_year_fact` | district-year aggregate mart | yes | Annual district totals, one annual denominator, and period coverage fields for summaries and EPI/status inputs. |
 
-## Historical References
+## BI Inputs
 
-These old `analytics` MVs still exist for historical/parity context or because
-older analytics objects depend on them.
+Use these current canonical facts as BI inputs:
 
-| object | current role | dashboard use | replacement task |
-| --- | --- | --- | --- |
-| `analytics.mv_hf_catchments_surface` | historical/parity reference; old analytics objects still depend on it | no final dashboard use | Replacement complete: `surveillance.hf_catchment_bridge`. |
-| `analytics.mv_malaria_post_pre_2023_wide` | historical/parity reference | no final dashboard use | Replacement complete: `surveillance.malaria_period_source`. |
-
-Keep these old objects until historical analytics dependents are retired. They
-are not active dependencies of the canonical refresh.
-
-## Historical / Do Not Use For New Dashboard Work
-
-These were created during bootstrap/parity work and are either removed or
-historical. Do not point new dashboard datasets at them.
-
-Removed duplicate canonical objects:
-
-- `gis.population_villages_2026_raw`
-- `analytics.population_village_year_patch`
-- `analytics.population_village_year_canonical`
-- `analytics.mv_population_village_year_effective`
-- `analytics.mv_ppc_hf_population_year`
-- `analytics.mv_hf_population_year`
-- `analytics.mv_district_population_year`
-- `analytics.mv_malaria_hf_period_facts`
-
-Older analytics/Superset surfaces still present should be treated as historical
-unless explicitly used for parity while replacing them.
-
-## What To Use In Superset Today
-
-For temporary exploration:
-
-- Use `surveillance.hf_catchment_bridge` for catchment/facility-resolution QA.
-- Use `surveillance.malaria_period_source` for source normalization QA.
-- Use `surveillance.malaria_hf_period_fact` for HF-period exploration.
-- Use `surveillance.malaria_district_period_fact` for district-period exploration.
-- Use `surveillance.malaria_district_year_fact` for annual district summaries.
-- Use `surveillance.population_hf_year` for denominator QA.
-- Use `surveillance.population_district_year` for district denominator QA.
+- `surveillance.malaria_hf_period_fact` for HF-period exploration.
+- `surveillance.malaria_district_period_fact` for district-period exploration.
+- `surveillance.malaria_district_year_fact` for annual district summaries.
 
 For the final customer-facing dashboard:
 
 - Keep `surveillance.malaria_hf_period_fact` as the durable low-grain base.
   District facts are aggregate marts for reporting, performance, and EPI/status
   logic.
-- The final dashboard should use district facts and future EPI status tables:
+- The final dashboard should use district facts and the planned EPI status
+  tables:
   - `surveillance.malaria_district_year_fact`
-  - `surveillance.malaria_epi_*`
+  - `surveillance.malaria_district_period_fact`
+  - `surveillance.malaria_epi_district_year`
+  - `surveillance.malaria_epi_district_period`
 
 ## Refresh Entry Points
 
@@ -170,23 +130,22 @@ legacy duplicate objects and need to clean them again.
 ## Next Ordered Work
 
 1. Build EPI status tables.
-   - Annual status.
-   - Weekly status.
-   - YTD/current-year status.
+   - `surveillance.malaria_epi_district_year`
+   - `surveillance.malaria_epi_district_period`
+   - Keep YTD/current-year monitoring out of the physical model for now; add it
+     later only if it becomes a proven dashboard requirement.
 
-2. Build final Superset views.
+2. Build final BI views/datasets.
    - Thin views over canonical facts.
    - Hide staging/QA-only fields where they would confuse dashboard users.
    - Keep quality flags filterable.
-   - Define scaled rates with ratio-of-sums metrics/views.
 
 ## Current Best Closure Point
 
 The safest next session should start with EPI status:
 
 ```text
-Build annual, weekly, and YTD EPI status layers from the canonical facts.
+Build annual and period EPI status layers from the canonical facts.
 ```
 
-Before final dashboard lock, review hardcoded rate columns listed in
-`canonical_surface_review_register_2026-06-28.md`.
+Before final dashboard lock, define the named BI metrics and their scale choices.

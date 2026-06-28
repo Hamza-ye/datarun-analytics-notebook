@@ -17,14 +17,15 @@ These are the tables closest to analysis and future dashboard use.
 | --- | --- | --- | --- |
 | `surveillance.malaria_hf_period_fact` | `period_type + year + week + hf_code` | `hf_code`, `year` | Durable readable HF-period analytical base. Source for district aggregate marts. |
 | `surveillance.malaria_district_period_fact` | `period_type + year + week + district_code` | `district_code`, `year` | District-period aggregate mart with readable metric names. |
-| `surveillance.malaria_district_year_fact` | `year + district_code` | `district_code`, `year` | Annual district analytical fact for annual dashboards and EPI status input. |
+| `surveillance.malaria_district_year_fact` | `year + district_code` | `district_code`, `year` | Annual district aggregate mart for summaries and EPI/status input. |
 | `surveillance.population_hf_year` | `hf_code + year` | `hf_code`, `year` | HF denominator table used by HF-period fact. |
 | `surveillance.population_district_year` | `district_code_nmcp + year` | `district_code_nmcp`, `year` | District denominator table for future district facts. |
 
 Not built yet:
 
-- `surveillance.malaria_epi_*`
-- final thin Superset views
+- `surveillance.malaria_epi_district_year`
+- `surveillance.malaria_epi_district_period`
+- final thin BI views/datasets
 
 ### Source-Normalized Transformation Layer
 
@@ -81,7 +82,7 @@ flowchart LR
     HF_FACT[surveillance.malaria_hf_period_fact]
     DIST_FACT[surveillance.malaria_district_period_fact]
     DIST_YEAR[surveillance.malaria_district_year_fact]
-    EPI[future EPI status tables]
+    EPI[EPI status tables]
   end
 
   POST --> POST_BRIDGE
@@ -330,7 +331,7 @@ Policy:
 | Population missing/invalid CSV | fallback to 2004/2022 anchor population with CAGR. |
 | Manual population correction | active patch overrides canonical value. |
 | Shared PPC to multiple HFs | PPC population is split equally across distinct HFs. |
-| Missing denominator | case row retained; denominator fields/quality flags explain issue. Existing hardcoded rate fields are review items, not the preferred final BI contract. |
+| Missing denominator | case row retained; denominator fields/quality flags explain issue. |
 
 ## What To Use For New Joins
 

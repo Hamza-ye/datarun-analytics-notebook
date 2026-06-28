@@ -12,7 +12,7 @@ Active repo folder:
 
 - `scripts/surveillance`
 
-Historical/bootstrap folder:
+Bootstrap context folder:
 
 - `scripts/bootstrap`
 
@@ -40,26 +40,16 @@ Current active table set:
 - `surveillance.malaria_district_period_fact`
 - `surveillance.malaria_district_year_fact`
 
-## Still Historical
-
-No old `analytics` MV is in the active canonical refresh path now.
-
-The old `analytics.mv_hf_catchments_surface` and
-`analytics.mv_malaria_post_pre_2023_wide` objects remain historical/parity
-references because old analytics objects can still depend on them.
-
 ## Ordered Tasks
 
 1. Build EPI status tables.
-   - Annual baseline status.
-   - Weekly status.
-   - YTD status if the program wants current-year monitoring.
+   - `surveillance.malaria_epi_district_year`
+   - `surveillance.malaria_epi_district_period`
+   - Keep YTD/current-year monitoring out of the physical model for now; add it
+     later only if it becomes a proven dashboard requirement.
 
-2. Build final thin Superset views.
+2. Build final thin BI views/datasets.
    - Annual district view.
    - District-period drilldown view.
    - EPI status views.
-   - Scaled rates as ratio-of-sums metrics/views.
-
-3. Review hardcoded rate columns before dashboard lock.
-   - See `canonical_surface_review_register_2026-06-28.md`.
+   - Expose additive numerators, denominators, and quality flags.
