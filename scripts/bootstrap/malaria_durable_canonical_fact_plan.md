@@ -6,7 +6,7 @@ The customer Excel is a useful requirement signal, not the target model. It desc
 
 ## 1) Current State To Preserve
 
-Existing useful surfaces:
+Existing useful surfaces, to use as guidance and context:
 
 - `analytics.mv_malaria_post_pre_2023_wide`
   - merged pre/post malaria case surface.
@@ -23,6 +23,12 @@ Existing useful surfaces:
   - current facility-period fact with quality flags and first-pass population rates.
 - `analytics.vw_malaria_case_facts_bi`
   - lightweight BI view for Superset.
+
+Important modeling rule:
+
+- The existing MVs are valuable evidence for joins, naming, parity checks, quality flags, and dashboard needs.
+- They should not become an unlimited dependency stack where new production MVs are built from MVs that are themselves built from other MVs.
+- The durable build should use current MVs as reference outputs during migration, then consolidate repeatable logic into source-to-curated build scripts with clear contracts.
 
 Key current join rules:
 
@@ -454,11 +460,44 @@ Recommended dashboard quality banners:
 
 ## 8) Refresh And Durability
 
+The durable design must avoid unmanaged MV cascades.
+
+Bad pattern to avoid:
+
+```text
+raw tables
+  -> exploratory MV
+    -> enriched MV
+      -> aggregate MV
+        -> dashboard MV
+          -> another dashboard MV
+```
+
+This becomes hard to refresh, hard to validate, and hard to reason about when one upstream assumption changes.
+
+Preferred pattern:
+
+```text
+raw/source tables
+  -> stable staging CTEs or staging views inside one build script
+  -> canonical materialized facts/dimensions
+  -> thin BI views for Superset
+```
+
+Materialize only durable contracts:
+
+- canonical dimensions, such as population-year and facility/catchment identity.
+- canonical additive facts, such as HF-period and district-period malaria facts.
+- certified status layers, such as annual and weekly EPI status.
+
+Keep intermediate transformations as CTEs inside build scripts unless they are independently useful, large enough to justify materialization, or needed by multiple canonical outputs with clear ownership.
+
 Target refresh chain:
 
-1. Rebuild merge surface:
-   - `analytics.mv_malaria_post_pre_2023_wide`
-2. Rebuild catchment surface:
+1. Rebuild or validate source-normalization layer:
+   - current reference: `analytics.mv_malaria_post_pre_2023_wide`
+   - durable target: one source-normalization build script that produces the canonical HF-period fact directly from `external.malaria_data_pre_2023`, `external.malaria_data_post_2023`, `dims.dim_health_facilities`, `dims.district_codes_mapping`, and `external.m_data_classes`.
+2. Rebuild canonical catchment identity surface:
    - `analytics.mv_hf_catchments_surface`
 3. Rebuild population spine:
    - `analytics.mv_catchment_population_year`
@@ -480,6 +519,47 @@ Longer-term production improvement:
 - use `REFRESH MATERIALIZED VIEW CONCURRENTLY` where unique indexes support it.
 - keep stable view names for Superset.
 - keep raw additive fact columns available even when derived status layers change.
+- create explicit unique indexes on every concurrently refreshed MV.
+- refresh in a single orchestrated script with checkpoints, row counts, and failure stop.
+- publish run metadata, including refresh started/finished timestamps and source row counts.
+- avoid hidden dependencies by documenting each materialized object's direct source tables or canonical parents.
+
+Allowed dependency rule:
+
+- Canonical dimensions may depend on raw dimensions and source lookup tables.
+- Canonical facts may depend on raw facts plus canonical dimensions.
+- Certified aggregate/status MVs may depend on canonical facts and canonical dimensions.
+- BI views may depend on canonical facts/status MVs.
+- Avoid building canonical facts from BI views or dashboard-specific MVs.
+- Avoid adding a new MV if a thin view or Superset metric can do the job safely.
+
+Recommended durable object tiers:
+
+```text
+Tier 0: raw/source tables
+  external.*, dims.*, gis.*
+
+Tier 1: canonical dimensions / identity bridges
+  analytics.mv_hf_catchments_surface
+  analytics.mv_catchment_population_year
+  analytics.mv_hf_population_year
+  analytics.mv_district_population_year
+
+Tier 2: canonical additive facts
+  analytics.mv_malaria_hf_period_facts
+  analytics.mv_malaria_district_period_facts
+  analytics.mv_malaria_district_year_facts
+
+Tier 3: certified analytic/status layers
+  analytics.mv_malaria_district_year_epi_status
+  analytics.mv_malaria_district_week_epi_status
+  analytics.mv_malaria_district_ytd_epi_status
+
+Tier 4: thin BI views
+  analytics.vw_malaria_*_bi
+```
+
+Do not add Tier 5 unless there is a hard production reason.
 
 ## 9) Validation Checklist
 
@@ -554,6 +634,7 @@ Phase 3: Canonical facts
 - create `build_malaria_canonical_facts.sql`.
 - build HF-period, district-period, and district-year facts.
 - keep old MVs until parity checks pass.
+- use existing MVs only as parity references during migration, not as permanent upstream dependencies unless explicitly accepted.
 
 Phase 4: EPI status
 
@@ -571,3 +652,247 @@ Phase 6: Customer review
 
 - show Excel-compatible district-year view first.
 - then show district-to-HF/catchment drilldown and quality/confidence panels.
+
+## 12) Near-Term Ordered Backlog
+
+This is the recommended working order for the next sessions. Keep the work narrow and validate each layer before moving to the next one.
+
+### Task 1: Freeze The Current Surface As Reference, Not Architecture
+
+Goal:
+
+- capture the current live MV graph, row counts, direct dependencies, and known quality counts as a reference snapshot.
+- use this as a regression target while building durable canonical objects.
+
+Why first:
+
+- the current surface works as evidence, but it already has MV-on-MV chains:
+  - `mv_malaria_post_pre_2023_wide -> mv_malaria_case_facts_enriched -> mv_malaria_case_quantiles`
+  - `mv_hf_catchments_surface -> mv_hf_facility_surface -> mv_malaria_case_facts_enriched`
+- before refactoring, lock down what "same totals" means.
+
+Deliverables:
+
+- `scripts/bootstrap/malaria_current_surface_snapshot_<date>.md`
+- a read-only SQL check script for:
+  - row counts,
+  - source totals,
+  - dependency graph,
+  - unmatched/synthetic counts,
+  - denominator coverage.
+
+Do not:
+
+- redesign the dashboard in this task.
+- change production MVs in this task.
+
+### Task 2: Resolve Population Source Semantics
+
+Goal:
+
+- determine the authoritative source for yearly population at catchment or village level.
+
+Known candidates from live metadata:
+
+- `dims.hfs_catchments.pop2004`, `dims.hfs_catchments.pop2022`
+- `dims.m_villages_locations.location_pop2004`, `dims.m_villages_locations.location_pop2022`
+- `gis.villages_locations.pop2004`, `gis.villages_locations.pop2022`
+- `gis.adm_villages.estpop2004`, `estpop20_1` ... `estpop20_9`, `estvillpop`
+- customer CSV: `Population_village_2026.csv`, with `ppc_code`, `id_code`, `pop_2020` ... `pop_2026`, and `grwoth_rate`.
+
+Open question:
+
+- the `gis.adm_villages.estpop20_*` fields look like multiple population components or estimates, not obviously annual year values. Confirm their meaning before using them as yearly denominators.
+
+Deliverables:
+
+- `scripts/bootstrap/malaria_population_source_assessment_<date>.md`
+- a SQL assessment script showing:
+  - grain,
+  - uniqueness,
+  - coverage,
+  - mapping to `ppc_code`,
+  - whether fields are annual populations, annual growth ratios, cumulative ratios, or category splits.
+
+Do not:
+
+- infer yearly population from ambiguous `estpop20_*` columns until semantics are confirmed.
+- use `Population_village_2026.csv` directly as canonical without raw import, validation, and qualification.
+
+Current assessment artifact:
+
+- [malaria_population_2026_import_assessment.md](/home/hamza/datarun_analytics/scripts/bootstrap/malaria_population_2026_import_assessment.md)
+
+### Task 3: Build The Population-Year Spine
+
+Goal:
+
+- create the durable denominator layer before rebuilding malaria rates.
+
+Objects:
+
+- `analytics.mv_catchment_population_year`
+- `analytics.mv_hf_population_year`
+- `analytics.mv_district_population_year`
+
+Implementation rule:
+
+- build from raw `dims`/`gis` source tables and canonical catchment identity logic.
+- do not build population-year MVs from `mv_malaria_case_facts_enriched`.
+
+Deliverables:
+
+- `scripts/bootstrap/build_malaria_population_spine.sql`
+- `scripts/bootstrap/check_malaria_population_spine.sql`
+- unique indexes for concurrent refresh readiness:
+  - `(catchment_id, year)`
+  - `(hf_code, year)`
+  - `(district_code_nmcp, year)`
+
+Fallback policy:
+
+- if only 2004 and 2022 anchors are authoritative, generate yearly population by explicit CAGR with `population_method='interpolated_2004_2022_cagr'`.
+- for years after 2022, do not silently clamp without a visible method flag such as `projected_from_2004_2022_cagr` or `anchor_2022`.
+
+### Task 4: Build Canonical HF-Period Malaria Fact
+
+Goal:
+
+- replace the current enriched facility fact with a durable additive fact that can stand on its own.
+
+Object:
+
+- `analytics.mv_malaria_hf_period_facts`
+
+Build strategy:
+
+- use raw malaria source tables and dimensions in one source-to-fact build script.
+- current `mv_malaria_post_pre_2023_wide` can be used as a parity reference, not as the final permanent parent unless explicitly accepted.
+- join to `mv_hf_population_year` for denominator fields.
+
+Deliverables:
+
+- `scripts/bootstrap/build_malaria_canonical_facts.sql`
+- parity checks against current `mv_malaria_post_pre_2023_wide` and `mv_malaria_case_facts_enriched`.
+
+Do not:
+
+- store dashboard-only metrics here.
+- sum row-level rates.
+
+### Task 5: Build District Period And District Year Facts
+
+Goal:
+
+- create the default fact surfaces for maps, trends, executive summaries, and EPI status.
+
+Objects:
+
+- `analytics.mv_malaria_district_period_facts`
+- `analytics.mv_malaria_district_year_facts`
+
+Build strategy:
+
+- aggregate from `mv_malaria_hf_period_facts`.
+- use district-year population from `mv_district_population_year`.
+- carry quality counts upward.
+
+Deliverables:
+
+- district-period and district-year MVs.
+- checks proving district totals reconcile to HF totals.
+
+### Task 6: Build Annual And Weekly EPI Status Layers
+
+Goal:
+
+- give the customer Excel-compatible district-year status and a better weekly surveillance status.
+
+Objects:
+
+- `analytics.mv_malaria_district_year_epi_status`
+- `analytics.mv_malaria_district_week_epi_status`
+- optional `analytics.mv_malaria_district_ytd_epi_status`
+
+Build strategy:
+
+- annual status comes from district-year facts.
+- weekly status comes from district-period facts.
+- YTD status compares current YTD through week N to historical YTD through week N.
+
+Decision needed before finalizing:
+
+- baseline window and threshold policy:
+  - Excel-compatible 2018-2022,
+  - rolling prior 5 years,
+  - or program-defined fixed baseline.
+
+### Task 7: Build Refresh Orchestrator V2
+
+Goal:
+
+- make refresh understandable, restartable, and testable.
+
+Deliverables:
+
+- `scripts/bootstrap/refresh_malaria_canonical_surface.sh`
+- refresh order:
+  1. current/reference snapshot checks,
+  2. catchment identity,
+  3. population spine,
+  4. canonical HF fact,
+  5. district facts,
+  6. EPI status layers,
+  7. BI views,
+  8. validation snapshot.
+
+Requirements:
+
+- `ON_ERROR_STOP=1`
+- row-count checkpoints after each step.
+- dependency checks before refresh.
+- output run snapshot markdown or CSV.
+- stable object names for Superset.
+
+### Task 8: Build Thin Superset Views And Certified Metrics
+
+Goal:
+
+- keep Superset clean and prevent bad aggregations.
+
+Views:
+
+- `analytics.vw_malaria_hf_period_bi`
+- `analytics.vw_malaria_district_period_bi`
+- `analytics.vw_malaria_district_year_bi`
+- `analytics.vw_malaria_district_year_epi_bi`
+- `analytics.vw_malaria_district_week_epi_bi`
+- `analytics.vw_malaria_quality_bi`
+
+Rules:
+
+- expose additive numerators and denominators.
+- expose status code/rank and quality flags.
+- compute display rates in Superset as ratio-of-sums.
+- do not expose row-level rates as default metrics unless clearly marked.
+
+### What Not To Do Yet
+
+- Do not rebuild every historical MV just because it exists.
+- Do not start with the EPI status before population denominators are settled.
+- Do not make the district dashboard depend directly on facility row-level rates.
+- Do not solve all unmatched facility/catchment issues before building facts; preserve them with flags and quality counts.
+- Do not replace the existing BI surface until parity checks pass.
+
+### Current Inputs Needed From Program/Data Owner
+
+Minimum required:
+
+- meaning of `gis.adm_villages.estpop20_1` ... `estpop20_9`.
+- whether population after 2022 should be projected, clamped, or sourced elsewhere.
+- preferred EPI baseline policy.
+
+If those answers are delayed:
+
+- proceed with Tasks 1 and 2.
+- build Task 3 with visible fallback method flags only after documenting the uncertainty.

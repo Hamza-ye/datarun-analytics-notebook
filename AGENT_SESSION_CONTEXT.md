@@ -181,3 +181,17 @@ document all accepted join keys in a follow-up context note.
   - Treats the customer Excel as a requirements hint, not the final model.
   - Defines durable population-year spine, HF/district canonical fact shapes, annual/weekly/YTD EPI status layers, Superset dataset strategy, quality flags, refresh order, validation checklist, and decisions still required from the program/data owner.
   - Critical next discovery item: identify and validate the source table/columns for catchment yearly growth ratios before replacing the interim 2004/2022 CAGR population fallback.
+
+## Population 2026 raw import
+
+- Customer CSV `Population_village_2026.csv` was imported into `gis.population_villages_2026_raw` on 2026-06-28.
+- Raw import/validation scripts:
+  - [create_population_villages_2026_raw.sql](/home/hamza/datarun_analytics/scripts/bootstrap/create_population_villages_2026_raw.sql)
+  - [validate_population_villages_2026_raw.sql](/home/hamza/datarun_analytics/scripts/bootstrap/validate_population_villages_2026_raw.sql)
+- Validation snapshot:
+  - [population_villages_2026_raw_validation_2026-06-28.md](/home/hamza/datarun_analytics/scripts/bootstrap/population_villages_2026_raw_validation_2026-06-28.md)
+- Key result: load completed (`153,725` rows), but raw data has blank/zero PPCs, duplicate PPCs, `#VALUE!` population cells, zero populations, and `grwoth_rate=-1` sentinel rows. Do not use directly as canonical denominator; qualify into a canonical population-year layer first.
+- PPC-level candidate assessment:
+  - [assess_population_villages_2026_candidates.sql](/home/hamza/datarun_analytics/scripts/bootstrap/assess_population_villages_2026_candidates.sql)
+  - [population_villages_2026_candidate_assessment_2026-06-28.md](/home/hamza/datarun_analytics/scripts/bootstrap/population_villages_2026_candidate_assessment_2026-06-28.md)
+- Candidate assessment result: `97,361` clean single PPCs, `1,943` duplicate PPCs needing aggregation, and `19,753` PPCs unmatched to current village/catchment references. Use CSV as a qualified candidate source, with existing dims population as fallback for invalid/unmatched cases.
