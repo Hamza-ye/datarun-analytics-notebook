@@ -31,6 +31,11 @@ Raw and patch tables:
 Refresh-built tables:
 
 - `surveillance.hf_catchment_bridge`
+- `surveillance.malaria_post_facility_bridge`
+- `surveillance.malaria_period_source`
+- `surveillance.malaria_post_unmatched_rows`
+- `surveillance.malaria_post_unmatched_district_summary`
+- `surveillance.malaria_post_synthetic_facility_surface`
 - `surveillance.population_village_year_base`
 - `surveillance.population_village_year`
 - `surveillance.population_ppc_hf_year`
@@ -53,7 +58,23 @@ This was already executed on 2026-06-28. Do not use it as the normal refresh
 entry point after legacy cleanup, because the old `gis.population_villages_2026_raw`
 table was intentionally removed.
 
-Refresh canonical surfaces:
+Refresh canonical surfaces with one command:
+
+```bash
+scripts/surveillance/refresh_surveillance_canonical.sh
+```
+
+Manual SQL refresh order:
+
+```bash
+psql -d datarun_meta -v ON_ERROR_STOP=1 -f scripts/surveillance/07_build_malaria_period_source.sql
+psql -d datarun_meta -v ON_ERROR_STOP=1 -f scripts/surveillance/08_check_malaria_period_source.sql
+psql -d datarun_meta -v ON_ERROR_STOP=1 -f scripts/surveillance/02_refresh_surveillance_canonical.sql
+psql -d datarun_meta -v ON_ERROR_STOP=1 -f scripts/surveillance/03_check_surveillance_canonical.sql
+```
+
+Denominator/fact refresh only, when `surveillance.malaria_period_source` is
+already current:
 
 ```bash
 psql -d datarun_meta -v ON_ERROR_STOP=1 -f scripts/surveillance/02_refresh_surveillance_canonical.sql
@@ -72,14 +93,13 @@ created earlier in `analytics`/`gis`:
 psql -d datarun_meta -v ON_ERROR_STOP=1 -f scripts/surveillance/04_drop_legacy_canonical_duplicates.sql
 ```
 
-Do not drop the current upstream staging surfaces yet:
-
-- `analytics.mv_malaria_post_pre_2023_wide`
-
 `analytics.mv_hf_catchments_surface` is no longer in the active refresh path;
 it remains only as a historical/parity reference because old analytics objects
 still depend on it.
 
-`analytics.mv_malaria_post_pre_2023_wide` is still used as the malaria
-source-normalized input until a later task promotes its logic into
-`surveillance` from base source tables.
+`analytics.mv_malaria_post_pre_2023_wide` is no longer in the active refresh
+path; it remains only as a historical/parity reference. The case sources of
+truth remain:
+
+- `external.malaria_data_pre_2023`
+- `external.malaria_data_post_2023`

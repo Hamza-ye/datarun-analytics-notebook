@@ -251,7 +251,7 @@ document all accepted join keys in a follow-up context note.
   - [check_malaria_hf_period_facts.sql](/home/hamza/datarun_analytics/scripts/bootstrap/check_malaria_hf_period_facts.sql)
 - Build snapshot:
   - [malaria_hf_period_facts_build_2026-06-28.md](/home/hamza/datarun_analytics/scripts/bootstrap/malaria_hf_period_facts_build_2026-06-28.md)
-- Key result: `468,789` rows, row-count parity with `analytics.mv_malaria_post_pre_2023_wide`, no duplicate grain keys, and yearly core metric parity all pass. Population denominators are now joined from `surveillance.population_hf_year` with explicit quality flags.
+- Historical key result: `468,789` rows, row-count parity with `analytics.mv_malaria_post_pre_2023_wide`, no duplicate grain keys, and yearly core metric parity all passed. This has been superseded by the active `surveillance.malaria_period_source` build, which reflects current external post imports and produces `479,751` HF-period fact rows.
 - The duplicate `analytics.mv_malaria_hf_period_facts` bootstrap MV was removed after `surveillance` validation passed.
 
 ## Surveillance schema consolidation
@@ -263,7 +263,9 @@ document all accepted join keys in a follow-up context note.
   - [SURFACE_GUIDE.md](/home/hamza/datarun_analytics/scripts/surveillance/SURFACE_GUIDE.md)
   - [surveillance_canonical_surface_2026-06-28.md](/home/hamza/datarun_analytics/scripts/surveillance/surveillance_canonical_surface_2026-06-28.md)
   - [canonical_surface_next_steps.md](/home/hamza/datarun_analytics/scripts/surveillance/canonical_surface_next_steps.md)
+  - [malaria_period_source_build_2026-06-28.md](/home/hamza/datarun_analytics/scripts/surveillance/malaria_period_source_build_2026-06-28.md)
 - Active scripts:
+  - [refresh_surveillance_canonical.sh](/home/hamza/datarun_analytics/scripts/surveillance/refresh_surveillance_canonical.sh)
   - [01_adopt_population_raw.sql](/home/hamza/datarun_analytics/scripts/surveillance/01_adopt_population_raw.sql)
   - [02_refresh_surveillance_canonical.sql](/home/hamza/datarun_analytics/scripts/surveillance/02_refresh_surveillance_canonical.sql)
   - [03_check_surveillance_canonical.sql](/home/hamza/datarun_analytics/scripts/surveillance/03_check_surveillance_canonical.sql)
@@ -279,3 +281,21 @@ document all accepted join keys in a follow-up context note.
   - [06_check_hf_catchment_bridge.sql](/home/hamza/datarun_analytics/scripts/surveillance/06_check_hf_catchment_bridge.sql)
 - Key result: `120,982` rows, no duplicate `catchment_id`, zero row differences versus `analytics.mv_hf_catchments_surface`, `110,898` resolved facility rows, `10,084` unresolved synthetic rows, and shared PPC count remains `438`.
 - `02_refresh_surveillance_canonical.sql` now builds and uses `surveillance.hf_catchment_bridge`; `analytics.mv_hf_catchments_surface` is no longer in the active canonical refresh path.
+
+## Surveillance malaria period source
+
+- Completed on 2026-06-28:
+  - `surveillance.malaria_period_source`
+  - `surveillance.malaria_post_facility_bridge`
+  - `surveillance.malaria_post_unmatched_rows`
+  - `surveillance.malaria_post_unmatched_district_summary`
+  - `surveillance.malaria_post_synthetic_facility_surface`
+- Case source tables remain:
+  - `external.malaria_data_pre_2023`
+  - `external.malaria_data_post_2023`
+- Active scripts:
+  - [07_build_malaria_period_source.sql](/home/hamza/datarun_analytics/scripts/surveillance/07_build_malaria_period_source.sql)
+  - [08_check_malaria_period_source.sql](/home/hamza/datarun_analytics/scripts/surveillance/08_check_malaria_period_source.sql)
+- Key result: `surveillance.malaria_period_source` has `479,751` rows and matches current post rows/totals in `external.malaria_data_post_2023` for 2024-2026. Current imported 2026 coverage is weeks `1..24`; this is a current imported snapshot, not a completed year assumption.
+- `surveillance.malaria_hf_period_fact` now rebuilds from `surveillance.malaria_period_source` and has `479,751` rows. Yearly metric parity vs the source passes.
+- `analytics.mv_malaria_post_pre_2023_wide` is no longer in the active canonical refresh path; it remains historical/parity context.

@@ -51,13 +51,20 @@ WITH checks AS (
   UNION ALL
   SELECT
     'base',
+    'malaria_period_source_rows',
+    (SELECT count(*)::text FROM surveillance.malaria_period_source),
+    CASE WHEN (SELECT count(*) FROM surveillance.malaria_period_source) > 0 THEN 'PASS' ELSE 'FAIL' END,
+    'Canonical source-normalized malaria rows'
+  UNION ALL
+  SELECT
+    'base',
     'malaria_hf_period_fact_rows',
     (SELECT count(*)::text FROM surveillance.malaria_hf_period_fact),
     CASE
-      WHEN (SELECT count(*) FROM surveillance.malaria_hf_period_fact) = (SELECT count(*) FROM analytics.mv_malaria_post_pre_2023_wide) THEN 'PASS'
+      WHEN (SELECT count(*) FROM surveillance.malaria_hf_period_fact) = (SELECT count(*) FROM surveillance.malaria_period_source) THEN 'PASS'
       ELSE 'FAIL'
     END,
-    'Fact rows vs current source-normalized malaria staging'
+    'Fact rows vs canonical source-normalized malaria rows'
   UNION ALL
   SELECT
     'duplicates',
@@ -210,7 +217,7 @@ sum_parity AS (
       sum(probable_cases) AS probable_cases,
       sum(total_addmision) AS total_addmision,
       sum(total_death_of_addmision) AS total_death_of_addmision
-    FROM analytics.mv_malaria_post_pre_2023_wide
+    FROM surveillance.malaria_period_source
     GROUP BY year
   ) s
   FULL JOIN (
@@ -294,7 +301,7 @@ SELECT
     THEN 'PASS'
     ELSE 'FAIL'
   END,
-  'Metric sum parity against analytics.mv_malaria_post_pre_2023_wide'
+  'Metric sum parity against surveillance.malaria_period_source'
 FROM sum_parity
 UNION ALL
 SELECT

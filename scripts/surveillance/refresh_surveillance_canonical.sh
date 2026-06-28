@@ -1,0 +1,71 @@
+#!/usr/bin/env bash
+
+set -euo pipefail
+
+SSH_HOST=${SSH_HOST:-"nmcp@192.168.1.210"}
+DB_NAME=${DB_NAME:-"datarun_meta"}
+REMOTE_PSQL_USER=${REMOTE_PSQL_USER:-"postgres"}
+SSH_OPTS=${SSH_OPTS:-"-o StrictHostKeyChecking=no"}
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+LOG_DIR=${LOG_DIR:-"/tmp/datarun_analytics_refresh_logs"}
+START_TS=$(date '+%Y%m%d_%H%M%S')
+LOG_FILE="${LOG_DIR}/refresh_surveillance_canonical_${START_TS}.log"
+
+MALARIA_SOURCE_SQL="${SCRIPT_DIR}/07_build_malaria_period_source.sql"
+MALARIA_SOURCE_CHECK_SQL="${SCRIPT_DIR}/08_check_malaria_period_source.sql"
+CANONICAL_REFRESH_SQL="${SCRIPT_DIR}/02_refresh_surveillance_canonical.sql"
+CANONICAL_CHECK_SQL="${SCRIPT_DIR}/03_check_surveillance_canonical.sql"
+
+timestamp() {
+  date '+%Y-%m-%d %H:%M:%S'
+}
+
+log() {
+  echo "[$(timestamp)] $1" | tee -a "$LOG_FILE"
+}
+
+run_remote_sql_file() {
+  local step_name="$1"
+  local script_file="$2"
+
+  if [[ ! -f "$script_file" ]]; then
+    log "[FAIL] Step '${step_name}' - SQL file missing: ${script_file}"
+    return 1
+  fi
+
+  local start_epoch
+  start_epoch=$(date +%s)
+  log "[START] ${step_name}"
+  log "[INFO] Script: ${script_file}"
+
+  ssh ${SSH_OPTS} "${SSH_HOST}" \
+    "sudo -u ${REMOTE_PSQL_USER} psql -d ${DB_NAME} -v ON_ERROR_STOP=1" \
+    <"${script_file}" >>"${LOG_FILE}" 2>&1
+
+  local rc=$?
+  local end_epoch
+  end_epoch=$(date +%s)
+  local duration=$((end_epoch - start_epoch))
+
+  if [[ $rc -ne 0 ]]; then
+    log "[FAIL] ${step_name} failed after ${duration}s (exit ${rc})"
+    return $rc
+  fi
+
+  log "[DONE] ${step_name} completed in ${duration}s"
+}
+
+mkdir -p "$LOG_DIR"
+: >"$LOG_FILE"
+
+log "Starting surveillance canonical refresh"
+log "Host=${SSH_HOST}, DB=${DB_NAME}, User=${REMOTE_PSQL_USER}"
+log "Log file: ${LOG_FILE}"
+
+run_remote_sql_file "1/4 build malaria period source from external pre/post" "$MALARIA_SOURCE_SQL"
+run_remote_sql_file "2/4 validate malaria period source" "$MALARIA_SOURCE_CHECK_SQL"
+run_remote_sql_file "3/4 refresh canonical surveillance facts" "$CANONICAL_REFRESH_SQL"
+run_remote_sql_file "4/4 validate canonical surveillance facts" "$CANONICAL_CHECK_SQL"
+
+log "Surveillance canonical refresh completed successfully"
+

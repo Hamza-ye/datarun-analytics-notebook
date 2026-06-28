@@ -1,0 +1,71 @@
+# Malaria Period Source Build
+
+Date: 2026-06-28
+
+## Purpose
+
+Move the active malaria source-normalization logic from the old analytics MV
+into the canonical `surveillance` schema.
+
+Case source tables remain:
+
+- `external.malaria_data_pre_2023`
+- `external.malaria_data_post_2023`
+
+Canonical normalized table:
+
+- `surveillance.malaria_period_source`
+
+Post-2023 QA/support tables:
+
+- `surveillance.malaria_post_facility_bridge`
+- `surveillance.malaria_post_unmatched_rows`
+- `surveillance.malaria_post_unmatched_district_summary`
+- `surveillance.malaria_post_synthetic_facility_surface`
+
+## Build Result
+
+| object | rows |
+| --- | ---: |
+| `surveillance.malaria_post_facility_bridge` | 207,524 |
+| `surveillance.malaria_period_source` | 479,751 |
+| `surveillance.malaria_post_unmatched_rows` | 7,863 |
+| `surveillance.malaria_post_unmatched_district_summary` | 81 |
+| `surveillance.malaria_post_synthetic_facility_surface` | 219 |
+
+The downstream `surveillance.malaria_hf_period_fact` was rebuilt from
+`surveillance.malaria_period_source` and now also has `479,751` rows.
+
+## Validation
+
+`08_check_malaria_period_source.sql`:
+
+- duplicate source grain: PASS, `0`.
+- post external parity for 2024, 2025, and 2026: PASS.
+- post facility bridge profile:
+  - `207,524` bridge rows.
+  - `199,661` matched rows.
+  - `7,863` synthetic rows.
+- current 2026 imported coverage: weeks `1..24`, `40,209` rows.
+
+`03_check_surveillance_canonical.sql`:
+
+- `surveillance.malaria_period_source`: `479,751` rows.
+- `surveillance.malaria_hf_period_fact`: `479,751` rows.
+- fact/source yearly metric parity: PASS for all years.
+- population allocation reconciliation: PASS for `2020..2026`.
+
+## Important Interpretation
+
+The old `analytics.mv_malaria_post_pre_2023_wide` had `468,789` rows and stops
+earlier in 2026. It is now treated as historical/parity context, not an active
+source.
+
+The 2026 post data is not assumed complete. The canonical source reflects the
+current imported snapshot in `external.malaria_data_post_2023`; future imports
+will be picked up by rerunning:
+
+```bash
+scripts/surveillance/refresh_surveillance_canonical.sh
+```
+

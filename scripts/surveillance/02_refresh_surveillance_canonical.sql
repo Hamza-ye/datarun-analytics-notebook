@@ -1,7 +1,11 @@
--- Refresh the canonical malaria surveillance surfaces.
+-- Refresh the canonical malaria surveillance denominator and fact surfaces.
 --
 -- The active canonical layer uses refresh-built tables instead of materialized
 -- views to keep dependencies explicit and avoid MV-on-MV cascades.
+--
+-- Prerequisite:
+-- - run 07_build_malaria_period_source.sql first, or use
+--   refresh_surveillance_canonical.sh.
 
 BEGIN;
 
@@ -609,7 +613,7 @@ WITH base AS (
     COALESCE(m.mls5_mic_tt, 0) + COALESCE(m.mgt5_mic_tt, 0) + COALESCE(m.fls5_mic_tt, 0) + COALESCE(m.fgt5_mic_tt, 0) + COALESCE(m.tf_mic_tt, 0) + COALESCE(m.pf_mic_tt, 0) AS mic_examined_total,
     COALESCE(m.mls5_rpt_pos, 0) + COALESCE(m.mgt5_rpt_pos, 0) + COALESCE(m.fls5_rpt_pos, 0) + COALESCE(m.fgt5_rpt_pos, 0) + COALESCE(m.tf_rpt_pos, 0) + COALESCE(m.pf_rpt_pos, 0) AS rdt_positive_total,
     COALESCE(m.mls5_mic_pos, 0) + COALESCE(m.mgt5_mic_pos, 0) + COALESCE(m.fls5_mic_pos, 0) + COALESCE(m.fgt5_mic_pos, 0) + COALESCE(m.tf_mic_pos, 0) + COALESCE(m.pf_mic_pos, 0) AS mic_positive_total
-  FROM analytics.mv_malaria_post_pre_2023_wide m
+  FROM surveillance.malaria_period_source m
 ),
 joined AS (
   SELECT

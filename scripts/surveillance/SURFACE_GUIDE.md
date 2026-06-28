@@ -11,8 +11,8 @@ For new work, use the `surveillance` schema and the files in
 `scripts/surveillance`.
 
 Do not build the final dashboard directly on old `analytics` bootstrap MVs.
-Those are now historical/parity inputs, except for two temporary upstream
-dependencies that are still feeding the canonical refresh.
+Those are now historical/parity inputs only; they are not active dependencies
+of the canonical refresh.
 
 ## Current Status
 
@@ -20,6 +20,7 @@ We have completed the first durable closure point:
 
 - population CSV imported and qualified.
 - HF catchment bridge promoted into `surveillance`.
+- malaria pre/post source normalization promoted into `surveillance`.
 - village/PPC-year population table built.
 - PPC population allocated to HF/year and district/year.
 - malaria HF-period fact built with population denominator flags.
@@ -36,7 +37,7 @@ Current state:
 - Step 4a: move source-normalized catchment bridge into `surveillance`:
   complete.
 - Step 4b: move source-normalized malaria staging into `surveillance`:
-  remaining.
+  complete.
 - Step 5: district-period and district-year facts: remaining.
 - Step 6: EPI status layers: remaining.
 - Step 7: final Superset BI views/datasets: remaining.
@@ -50,6 +51,11 @@ These are the objects we own now.
 | `surveillance.population_villages_2026_raw` | raw landing table for customer population CSV | no | Keep for audit and rebuilds. Text columns preserve malformed source values. |
 | `surveillance.population_village_year_patch` | manual patch table | no | Use only to override known bad PPC/year population values after approval. |
 | `surveillance.hf_catchment_bridge` | canonical HF/PPC catchment bridge | maybe, for QA only | Replaces active dependency on `analytics.mv_hf_catchments_surface`. Useful for denominator and facility-resolution QA. |
+| `surveillance.malaria_post_facility_bridge` | post-2023 facility resolver | no | Support table for normalized source build and unmatched facility QA. |
+| `surveillance.malaria_period_source` | canonical normalized malaria case source | maybe, for QA only | Built from `external.malaria_data_pre_2023` and `external.malaria_data_post_2023`; feeds HF-period fact. |
+| `surveillance.malaria_post_unmatched_rows` | post-2023 unmatched source rows | no | QA table for rows assigned synthetic facility keys. |
+| `surveillance.malaria_post_unmatched_district_summary` | unmatched post rows by district | maybe, for QA only | Good for data-quality follow-up, not dashboard KPI layer. |
+| `surveillance.malaria_post_synthetic_facility_surface` | synthetic post facility summary | maybe, for QA only | Explains synthetic facility keys and their case burden. |
 | `surveillance.population_village_year_base` | unpatched canonical PPC/year population candidate | no | Rebuilt table. QA/source-trace layer, not dashboard-facing. |
 | `surveillance.population_village_year` | effective PPC/year population after patches | maybe, for QA only | Use for population quality drilldowns, not primary dashboard KPIs. |
 | `surveillance.population_ppc_hf_year` | allocated PPC population to HF/year | maybe, for QA only | Useful to inspect shared PPC allocations and missing denominator causes. |
@@ -57,19 +63,18 @@ These are the objects we own now.
 | `surveillance.population_district_year` | district/year denominator | soon | Will feed district facts and final district-level dashboard metrics. |
 | `surveillance.malaria_hf_period_fact` | canonical HF-period malaria fact | limited | Safe for HF-level exploration and as the source for district facts. Not yet the final district dashboard dataset. |
 
-## Temporary Upstream Dependencies
+## Historical References
 
-These old `analytics` MVs still exist for parity or temporary source-normalized
-staging.
+These old `analytics` MVs still exist for historical/parity context or because
+older analytics objects depend on them.
 
 | object | current role | dashboard use | replacement task |
 | --- | --- | --- | --- |
 | `analytics.mv_hf_catchments_surface` | historical/parity reference; old analytics objects still depend on it | no final dashboard use | Replacement complete: `surveillance.hf_catchment_bridge`. |
-| `analytics.mv_malaria_post_pre_2023_wide` | source-normalized malaria input | no final dashboard use | Build `surveillance.malaria_period_source` from base `external` malaria tables. |
+| `analytics.mv_malaria_post_pre_2023_wide` | historical/parity reference | no final dashboard use | Replacement complete: `surveillance.malaria_period_source`. |
 
-Keep `analytics.mv_hf_catchments_surface` until historical analytics dependents
-are retired. Keep `analytics.mv_malaria_post_pre_2023_wide` until its
-`surveillance` replacement passes parity checks.
+Keep these old objects until historical analytics dependents are retired. They
+are not active dependencies of the canonical refresh.
 
 ## Historical / Do Not Use For New Dashboard Work
 
@@ -95,6 +100,7 @@ unless explicitly used for parity while replacing them.
 For temporary exploration:
 
 - Use `surveillance.hf_catchment_bridge` for catchment/facility-resolution QA.
+- Use `surveillance.malaria_period_source` for source normalization QA.
 - Use `surveillance.malaria_hf_period_fact` for HF-period exploration.
 - Use `surveillance.population_hf_year` for denominator QA.
 - Use `surveillance.population_district_year` for district denominator QA.
@@ -114,7 +120,7 @@ For the final customer-facing dashboard:
 Normal refresh:
 
 ```bash
-psql -d datarun_meta -v ON_ERROR_STOP=1 -f scripts/surveillance/02_refresh_surveillance_canonical.sql
+scripts/surveillance/refresh_surveillance_canonical.sh
 ```
 
 Validation:
@@ -123,38 +129,33 @@ Validation:
 psql -d datarun_meta -v ON_ERROR_STOP=1 -f scripts/surveillance/03_check_surveillance_canonical.sql
 ```
 
-Do not rerun `01_adopt_population_raw.sql` as normal refresh. It was a one-time
-migration from `gis` into `surveillance`.
+The refresh wrapper rebuilds the malaria period source from current
+`external.malaria_data_pre_2023` and `external.malaria_data_post_2023`, validates
+it, rebuilds canonical facts, and validates the final surface.
 
-Do not rerun `04_drop_legacy_canonical_duplicates.sql` unless we intentionally
-recreate legacy duplicate objects and need to clean them again.
+Do not rerun `01_adopt_population_raw.sql` as normal refresh. It was a one-time
+migration from `gis` into `surveillance`. Do not rerun
+`04_drop_legacy_canonical_duplicates.sql` unless we intentionally recreate
+legacy duplicate objects and need to clean them again.
 
 ## Next Ordered Work
 
-1. Build `surveillance.malaria_period_source`.
-   - Replace dependency on `analytics.mv_malaria_post_pre_2023_wide`.
-   - Validate row count and yearly metric parity before switching downstream
-     facts.
-
-2. Repoint `02_refresh_surveillance_canonical.sql` to read malaria rows from
-   `surveillance.malaria_period_source`.
-
-3. Build `surveillance.malaria_district_period_fact`.
+1. Build `surveillance.malaria_district_period_fact`.
    - Aggregate from HF fact.
    - Join `surveillance.population_district_year`.
    - Materialize additive counts and denominator totals.
    - Keep dynamic ratios available for Superset as ratio-of-sums metrics.
 
-4. Build `surveillance.malaria_district_year_fact`.
+2. Build `surveillance.malaria_district_year_fact`.
    - Annual district layer matching the customer workbook grain.
    - Keep quality flags and denominator coverage fields.
 
-5. Build EPI status tables.
+3. Build EPI status tables.
    - Annual status.
    - Weekly status.
    - YTD/current-year status.
 
-6. Build final Superset views.
+4. Build final Superset views.
    - Thin views over canonical facts.
    - Hide staging/QA-only fields where they would confuse dashboard users.
    - Keep quality flags filterable.
@@ -164,9 +165,9 @@ recreate legacy duplicate objects and need to clean them again.
 The safest next session should start with task 1:
 
 ```text
-Build surveillance.malaria_period_source from base external malaria sources and
-validate it against analytics.mv_malaria_post_pre_2023_wide.
+Build surveillance.malaria_district_period_fact from
+surveillance.malaria_hf_period_fact and surveillance.population_district_year.
 ```
 
-That removes the last old MV dependency from the active refresh path and makes
-the canonical refresh fully owned by `surveillance` plus base source schemas.
+That creates the first district-facing fact table for the final Superset
+dashboard.
