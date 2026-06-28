@@ -15,8 +15,7 @@ These are the tables closest to analysis and future dashboard use.
 
 | table | grain | primary keys for joins | role |
 | --- | --- | --- | --- |
-| `surveillance.malaria_hf_period_fact` | `period_type + year + week + hf_code` | `hf_code`, `year` | Lineage/parity HF-period fact. Retains source-abbreviation metric names. |
-| `surveillance.malaria_hf_period_semantic_fact` | `period_type + year + week + hf_code` | `hf_code`, `year` | Durable readable HF-period analytical base. Source for district aggregate marts. |
+| `surveillance.malaria_hf_period_fact` | `period_type + year + week + hf_code` | `hf_code`, `year` | Durable readable HF-period analytical base. Source for district aggregate marts. |
 | `surveillance.malaria_district_period_fact` | `period_type + year + week + district_code` | `district_code`, `year` | District-period aggregate mart with readable metric names. |
 | `surveillance.malaria_district_year_fact` | `year + district_code` | `district_code`, `year` | Annual district analytical fact for annual dashboards and EPI status input. |
 | `surveillance.population_hf_year` | `hf_code + year` | `hf_code`, `year` | HF denominator table used by HF-period fact. |
@@ -80,7 +79,6 @@ flowchart LR
     HF_POP[surveillance.population_hf_year]
     DIST_POP[surveillance.population_district_year]
     HF_FACT[surveillance.malaria_hf_period_fact]
-    HF_SEM[surveillance.malaria_hf_period_semantic_fact]
     DIST_FACT[surveillance.malaria_district_period_fact]
     DIST_YEAR[surveillance.malaria_district_year_fact]
     EPI[future EPI status tables]
@@ -109,8 +107,7 @@ flowchart LR
 
   MAL_SRC --> HF_FACT
   HF_POP --> HF_FACT
-  HF_FACT --> HF_SEM
-  HF_SEM --> DIST_FACT
+  HF_FACT --> DIST_FACT
   DIST_POP --> DIST_FACT
   DIST_FACT --> DIST_YEAR
   DIST_YEAR --> EPI
@@ -241,25 +238,6 @@ Policy:
 - Case rows are preserved even when denominator is missing.
 - Missing/partial denominator is exposed with quality flags instead of silently
   dropping rows.
-- This table is retained for lineage/parity and still carries some raw source
-  metric abbreviations.
-- New analytical marts should use `surveillance.malaria_hf_period_semantic_fact`.
-
-### Semantic HF-Period Fact
-
-```mermaid
-erDiagram
-  MALARIA_HF_PERIOD_FACT ||--|| MALARIA_HF_PERIOD_SEMANTIC_FACT : "period_type + year + week + hf_code"
-```
-
-Qualified joins:
-
-| from | to | join |
-| --- | --- | --- |
-| `surveillance.malaria_hf_period_fact` | `surveillance.malaria_hf_period_semantic_fact` | same grain carried forward |
-
-Policy:
-
 - Uses readable metric names, not raw source abbreviations.
 - Keeps additive numerators and denominators for dynamic BI metrics.
 - Does not add hardcoded scaled incidence columns such as `per_1k`, `per_10k`,
@@ -272,7 +250,7 @@ Policy:
 
 ```mermaid
 erDiagram
-  MALARIA_HF_PERIOD_SEMANTIC_FACT }o--|| MALARIA_DISTRICT_PERIOD_FACT : "period_type + year + week + district_code"
+  MALARIA_HF_PERIOD_FACT }o--|| MALARIA_DISTRICT_PERIOD_FACT : "period_type + year + week + district_code"
   POPULATION_DISTRICT_YEAR ||--o{ MALARIA_DISTRICT_PERIOD_FACT : "district_code_nmcp + year"
 ```
 
@@ -280,7 +258,7 @@ Qualified joins:
 
 | from | to | join |
 | --- | --- | --- |
-| `surveillance.malaria_hf_period_semantic_fact` | `surveillance.malaria_district_period_fact` | aggregate by `period_type + year + week + district_code` |
+| `surveillance.malaria_hf_period_fact` | `surveillance.malaria_district_period_fact` | aggregate by `period_type + year + week + district_code` |
 | `surveillance.population_district_year` | `surveillance.malaria_district_period_fact` | `district_code_nmcp = district_code` and `year` |
 
 Policy:

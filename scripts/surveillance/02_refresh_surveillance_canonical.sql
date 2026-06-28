@@ -605,7 +605,7 @@ CREATE UNIQUE INDEX population_district_year_pk
 CREATE INDEX population_district_year_quality_idx
   ON surveillance.population_district_year (population_quality_flag);
 
-CREATE TABLE surveillance.malaria_hf_period_fact AS
+CREATE TEMP TABLE malaria_hf_period_fact_enriched AS
 WITH base AS (
   SELECT
     m.*,
@@ -667,26 +667,6 @@ SELECT
     ELSE NULL
   END AS case_fatality_ratio,
   CASE
-    WHEN hf_population_year IS NOT NULL AND hf_population_year > 0
-    THEN total_confirmed_cases::numeric / hf_population_year
-    ELSE NULL
-  END AS confirmed_per_capita_hf_pop_year,
-  CASE
-    WHEN hf_population_year IS NOT NULL AND hf_population_year > 0
-    THEN (total_confirmed_cases::numeric / hf_population_year) * 100000
-    ELSE NULL
-  END AS confirmed_per_100k_hf_pop_year,
-  CASE
-    WHEN hf_population_year IS NOT NULL AND hf_population_year > 0
-    THEN (COALESCE(total_addmision, 0)::numeric / hf_population_year) * 100000
-    ELSE NULL
-  END AS admissions_per_100k_hf_pop_year,
-  CASE
-    WHEN hf_population_year IS NOT NULL AND hf_population_year > 0
-    THEN (COALESCE(total_death_of_addmision, 0)::numeric / hf_population_year) * 100000
-    ELSE NULL
-  END AS deaths_per_100k_hf_pop_year,
-  CASE
     WHEN facility_is_synthetic THEN 'SYNTHETIC_FACILITY'
     WHEN NOT facility_has_population_surface THEN 'NO_HF_POPULATION_SURFACE'
     WHEN NOT (hf_population_year IS NOT NULL AND hf_population_year > 0) THEN 'NO_HF_POPULATION_DENOMINATOR'
@@ -697,19 +677,7 @@ SELECT
   now() AS built_at
 FROM joined;
 
-CREATE UNIQUE INDEX malaria_hf_period_fact_pk
-  ON surveillance.malaria_hf_period_fact (period_type, year, week, hf_code);
-
-CREATE INDEX malaria_hf_period_fact_district_period_idx
-  ON surveillance.malaria_hf_period_fact (district_code, period_start_date);
-
-CREATE INDEX malaria_hf_period_fact_hf_idx
-  ON surveillance.malaria_hf_period_fact (hf_code);
-
-CREATE INDEX malaria_hf_period_fact_population_quality_idx
-  ON surveillance.malaria_hf_period_fact (fact_population_quality_flag, has_hf_population_denominator);
-
-CREATE TABLE surveillance.malaria_hf_period_semantic_fact AS
+CREATE TABLE surveillance.malaria_hf_period_fact AS
 SELECT
   year,
   period_type,
@@ -853,18 +821,18 @@ SELECT
   has_hf_population_denominator,
   fact_population_quality_flag,
   built_at
-FROM surveillance.malaria_hf_period_fact;
+FROM malaria_hf_period_fact_enriched;
 
-CREATE UNIQUE INDEX malaria_hf_period_semantic_fact_pk
-  ON surveillance.malaria_hf_period_semantic_fact (period_type, year, week, hf_code);
+CREATE UNIQUE INDEX malaria_hf_period_fact_pk
+  ON surveillance.malaria_hf_period_fact (period_type, year, week, hf_code);
 
-CREATE INDEX malaria_hf_period_semantic_fact_district_period_idx
-  ON surveillance.malaria_hf_period_semantic_fact (district_code, period_start_date);
+CREATE INDEX malaria_hf_period_fact_district_period_idx
+  ON surveillance.malaria_hf_period_fact (district_code, period_start_date);
 
-CREATE INDEX malaria_hf_period_semantic_fact_hf_idx
-  ON surveillance.malaria_hf_period_semantic_fact (hf_code);
+CREATE INDEX malaria_hf_period_fact_hf_idx
+  ON surveillance.malaria_hf_period_fact (hf_code);
 
-CREATE INDEX malaria_hf_period_semantic_fact_population_quality_idx
-  ON surveillance.malaria_hf_period_semantic_fact (fact_population_quality_flag, has_hf_population_denominator);
+CREATE INDEX malaria_hf_period_fact_population_quality_idx
+  ON surveillance.malaria_hf_period_fact (fact_population_quality_flag, has_hf_population_denominator);
 
 COMMIT;

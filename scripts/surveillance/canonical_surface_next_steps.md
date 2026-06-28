@@ -37,7 +37,6 @@ Current active table set:
 - `surveillance.population_hf_year`
 - `surveillance.population_district_year`
 - `surveillance.malaria_hf_period_fact`
-- `surveillance.malaria_hf_period_semantic_fact`
 - `surveillance.malaria_district_period_fact`
 - `surveillance.malaria_district_year_fact`
 

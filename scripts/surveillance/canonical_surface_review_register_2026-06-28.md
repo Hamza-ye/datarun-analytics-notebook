@@ -16,6 +16,9 @@ it conflicts with the current modeling policy and what action is recommended.
 - Canonical facts should preserve additive numerators and denominators.
 - Public-facing rates should usually be defined in Superset metrics or thin BI
   views using ratio-of-sums.
+- Do not keep permanent same-grain analytical duplicates where the only real
+  difference is old source labels versus readable labels. Collapse that into
+  one clean canonical fact.
 
 ## Items
 
@@ -23,9 +26,9 @@ it conflicts with the current modeling policy and what action is recommended.
 | --- | --- | --- | --- |
 | `surveillance.malaria_district_period_fact` | keep | no | Valid aggregate mart. It adds stable district-period grain, denominator quality rollups, validation checkpoints, and faster district maps/trends. It does not replace the HF-period base. |
 | `surveillance.malaria_district_year_fact` | keep | no | Valid annual district aggregate mart. It adds annual dashboard and EPI/status input grain, period coverage fields, and one annual denominator per district-year. It does not replace the HF-period base. |
+| Previous `surveillance.malaria_hf_period_semantic_fact` | remove | yes | Same grain and row set as `surveillance.malaria_hf_period_fact`; it only existed because naming evolved. Removed from the active model. `surveillance.malaria_hf_period_fact` is now the readable canonical HF-period fact. |
 | Hardcoded scaled incidence columns in `surveillance.malaria_district_period_fact` | review | partial | Columns such as `confirmed_cases_per_capita`, `confirmed_cases_per_1k_population`, and `confirmed_cases_per_100k_population` are useful for parity/testing but should move to Superset metrics or thin BI views before final dashboard lock. |
 | Hardcoded scaled incidence columns in `surveillance.malaria_district_year_fact` | review | partial | Same issue as district-period. Keep additive `confirmed_cases` and `district_population_year`; define display scales in BI metrics/views. |
-| Hardcoded scaled HF rate columns in `surveillance.malaria_hf_period_fact` | review | partial | This lineage table still has `confirmed_per_capita_hf_pop_year`, `confirmed_per_100k_hf_pop_year`, `admissions_per_100k_hf_pop_year`, and `deaths_per_100k_hf_pop_year`. Do not expand these into new semantic facts. Review before final BI exposure. |
 | Row-level positivity/CFR ratios in existing facts | review | partial | Ratios can be useful for QA, but final dashboards should prefer ratio-of-sums metrics from additive numerator and denominator columns. |
 
 ## Current Decision
@@ -41,7 +44,22 @@ Reason:
 - It keeps quality and denominator coverage fields visible at the reporting
   grain.
 
-Do not add new hardcoded scaled rate columns to new semantic facts. Keep
-numerators and denominators in canonical facts and define display rates later in
-Superset or BI views.
+Do not add new hardcoded scaled rate columns to canonical facts. Keep numerators
+and denominators in canonical facts and define display rates later in Superset
+or BI views.
 
+## Duplicate Fact Assessment
+
+Current `surveillance` objects do not contain another permanent same-grain
+analytical duplicate like the removed HF semantic table.
+
+- `surveillance.malaria_period_source` is allowed: it is the source-normalized
+  substrate built from `external` cases, not a dashboard fact.
+- `surveillance.malaria_hf_period_fact` is the single low-grain analytical
+  fact.
+- `surveillance.malaria_district_period_fact` is allowed: it changes grain to
+  district-period and is an aggregate mart.
+- `surveillance.malaria_district_year_fact` is allowed: it changes grain to
+  district-year and is an aggregate mart.
+- QA/unmatched/synthetic tables are allowed because they are audit helpers, not
+  analytical duplicates.

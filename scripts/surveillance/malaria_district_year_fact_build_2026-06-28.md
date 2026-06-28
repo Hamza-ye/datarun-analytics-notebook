@@ -37,7 +37,7 @@ The current table includes annual rates recalculated from annual totals:
 
 These hardcoded rate columns are retained for now because they were already in
 the aggregate mart and are useful for QA/parity. Before final dashboard lock,
-review whether they should move to Superset semantic metrics or thin BI views.
+review whether they should move to Superset metrics or thin BI views.
 The canonical facts should keep additive numerators and denominators as the
 stable contract.
 

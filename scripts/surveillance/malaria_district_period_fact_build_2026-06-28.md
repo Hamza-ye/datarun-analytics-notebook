@@ -8,7 +8,7 @@ Create the first district-facing analytical fact with readable metric names.
 
 Source:
 
-- `surveillance.malaria_hf_period_semantic_fact`
+- `surveillance.malaria_hf_period_fact`
 - `surveillance.population_district_year`
 
 Output:
@@ -30,8 +30,8 @@ Raw source labels such as `mls5_rpt_tt`, `mgt5_mic_pos`, `tf_rpt_pos`, and
 `pf_mic_tt` stay in `surveillance.malaria_period_source` and
 `surveillance.malaria_hf_period_fact`.
 
-`surveillance.malaria_hf_period_semantic_fact` and the district-period
-aggregate expose readable names, for example:
+The HF-period fact and the district-period aggregate expose readable names, for
+example:
 
 - `male_under_5_rdt_examined`
 - `male_over_5_microscopy_positive`
@@ -60,6 +60,5 @@ Validation script:
 Expected checks:
 
 - no duplicate district-period grain rows.
-- yearly additive metric parity against
-  `surveillance.malaria_hf_period_semantic_fact`.
+- yearly additive metric parity against `surveillance.malaria_hf_period_fact`.
 - denominator quality profile visible by district-period row.

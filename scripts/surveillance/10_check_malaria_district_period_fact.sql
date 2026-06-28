@@ -1,7 +1,7 @@
 -- Validation checks for surveillance.malaria_district_period_fact.
 
 WITH hf_source AS (
-  SELECT * FROM surveillance.malaria_hf_period_semantic_fact
+  SELECT * FROM surveillance.malaria_hf_period_fact
 ),
 district_fact AS (
   SELECT * FROM surveillance.malaria_district_period_fact
@@ -115,7 +115,7 @@ FROM (
       THEN 'PASS'
       ELSE 'FAIL'
     END,
-    'Yearly additive metric parity vs semantic HF-period fact'
+    'Yearly additive metric parity vs HF-period fact'
   FROM sum_parity
   UNION ALL
   SELECT

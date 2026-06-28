@@ -1,7 +1,7 @@
 -- Build district-period malaria analytical fact with readable case metric names.
 --
 -- Source:
--- - surveillance.malaria_hf_period_semantic_fact
+-- - surveillance.malaria_hf_period_fact
 -- - surveillance.population_district_year
 --
 -- Grain:
@@ -79,7 +79,7 @@ WITH district_period AS (
     sum(COALESCE(f.pregnant_rdt_positive, 0))::bigint AS pregnant_rdt_positive,
     sum(COALESCE(f.pregnant_microscopy_examined, 0))::bigint AS pregnant_microscopy_examined,
     sum(COALESCE(f.pregnant_microscopy_positive, 0))::bigint AS pregnant_microscopy_positive
-  FROM surveillance.malaria_hf_period_semantic_fact f
+  FROM surveillance.malaria_hf_period_fact f
   GROUP BY
     f.period_type,
     f.year,

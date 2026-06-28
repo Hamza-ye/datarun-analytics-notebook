@@ -272,7 +272,6 @@ reporting, performance, and EPI/status logic.
   - [canonical_surface_next_steps.md](/home/hamza/datarun_analytics/scripts/surveillance/canonical_surface_next_steps.md)
   - [malaria_period_source_build_2026-06-28.md](/home/hamza/datarun_analytics/scripts/surveillance/malaria_period_source_build_2026-06-28.md)
   - [malaria_case_metric_naming_context_2026-06-28.md](/home/hamza/datarun_analytics/scripts/surveillance/malaria_case_metric_naming_context_2026-06-28.md)
-  - [malaria_hf_period_semantic_fact_build_2026-06-28.md](/home/hamza/datarun_analytics/scripts/surveillance/malaria_hf_period_semantic_fact_build_2026-06-28.md)
   - [malaria_district_period_fact_build_2026-06-28.md](/home/hamza/datarun_analytics/scripts/surveillance/malaria_district_period_fact_build_2026-06-28.md)
   - [malaria_district_year_fact_build_2026-06-28.md](/home/hamza/datarun_analytics/scripts/surveillance/malaria_district_year_fact_build_2026-06-28.md)
   - [canonical_surface_review_register_2026-06-28.md](/home/hamza/datarun_analytics/scripts/surveillance/canonical_surface_review_register_2026-06-28.md)
@@ -309,8 +308,7 @@ reporting, performance, and EPI/status logic.
   - [07_build_malaria_period_source.sql](/home/hamza/datarun_analytics/scripts/surveillance/07_build_malaria_period_source.sql)
   - [08_check_malaria_period_source.sql](/home/hamza/datarun_analytics/scripts/surveillance/08_check_malaria_period_source.sql)
 - Key result: `surveillance.malaria_period_source` has `479,751` rows and matches current post rows/totals in `external.malaria_data_post_2023` for 2024-2026. Current imported 2026 coverage is weeks `1..24`; this is a current imported snapshot, not a completed year assumption.
-- `surveillance.malaria_hf_period_fact` now rebuilds from `surveillance.malaria_period_source` and has `479,751` rows. Yearly metric parity vs the source passes.
-- `surveillance.malaria_hf_period_semantic_fact` rebuilds from `surveillance.malaria_hf_period_fact` at the same grain, exposes readable metric names, and keeps additive numerators and denominators without adding hardcoded scaled rate columns.
+- `surveillance.malaria_hf_period_fact` now rebuilds from `surveillance.malaria_period_source`, exposes readable metric names, keeps additive numerators and denominators without hardcoded scaled rate columns, and has `479,751` rows. Yearly metric parity vs the source passes.
 - `analytics.mv_malaria_post_pre_2023_wide` is no longer in the active canonical refresh path; it remains historical/parity context.
 
 ## Surveillance district-period fact
@@ -320,10 +318,10 @@ reporting, performance, and EPI/status logic.
 - Active scripts:
   - [09_build_malaria_district_period_fact.sql](/home/hamza/datarun_analytics/scripts/surveillance/09_build_malaria_district_period_fact.sql)
   - [10_check_malaria_district_period_fact.sql](/home/hamza/datarun_analytics/scripts/surveillance/10_check_malaria_district_period_fact.sql)
-- Key result: `87,977` district-period rows, no duplicate `period_type/year/week/district_code`, and yearly additive metric parity vs `surveillance.malaria_hf_period_semantic_fact` passes.
+- Key result: `87,977` district-period rows, no duplicate `period_type/year/week/district_code`, and yearly additive metric parity vs `surveillance.malaria_hf_period_fact` passes.
 - Metric naming context:
   - [malaria_case_metric_naming_context_2026-06-28.md](/home/hamza/datarun_analytics/scripts/surveillance/malaria_case_metric_naming_context_2026-06-28.md)
-- Important naming decision: raw source abbreviations remain in `surveillance.malaria_period_source` and lineage table `surveillance.malaria_hf_period_fact`; `surveillance.malaria_hf_period_semantic_fact` and downstream aggregate marts use readable names such as `male_under_5_rdt_examined`, `female_over_5_microscopy_positive`, `female_total_rdt_positive`, and `pregnant_microscopy_positive`.
+- Important naming decision: raw source abbreviations remain in `surveillance.malaria_period_source`; `surveillance.malaria_hf_period_fact` and downstream aggregate marts use readable names such as `male_under_5_rdt_examined`, `female_over_5_microscopy_positive`, `female_total_rdt_positive`, and `pregnant_microscopy_positive`.
 
 ## Surveillance district-year fact
 

@@ -29,7 +29,7 @@ the actual source relationships:
   performance, and EPI/status logic.
 - District aggregates must not replace the HF-period/catchment-aware base.
 - Raw source abbreviations belong in source-normalized or audit layers.
-- Analytical and BI-facing layers should expose readable semantic metric names.
+- Analytical and BI-facing layers should expose readable metric names.
 - Canonical facts should prioritize additive numerators and denominators.
   Dashboard display rates belong in Superset metrics or thin BI views unless a
   rate column is explicitly retained for QA/parity.
@@ -41,8 +41,8 @@ We have completed the first durable closure point:
 - population CSV imported and qualified.
 - HF catchment bridge promoted into `surveillance`.
 - malaria pre/post source normalization promoted into `surveillance`.
-- semantic HF-period analytical fact created with readable metric names.
-- district-period analytical fact aggregates from the semantic HF-period fact.
+- HF-period analytical fact created with readable metric names.
+- district-period analytical fact aggregates from the HF-period fact.
 - district-year analytical fact created with annual denominators and coverage
   fields.
 - village/PPC-year population table built.
@@ -64,7 +64,7 @@ Current state:
   complete.
 - Step 5a: district-period fact: complete.
 - Step 5b: district-year fact: complete.
-- Step 6: semantic HF-period analytical surface: complete.
+- Step 6: HF-period analytical fact readable naming: complete.
 - Step 7: EPI status layers: remaining.
 - Step 8: final Superset BI views/datasets: remaining.
 
@@ -87,8 +87,7 @@ These are the objects we own now.
 | `surveillance.population_ppc_hf_year` | allocated PPC population to HF/year | maybe, for QA only | Useful to inspect shared PPC allocations and missing denominator causes. |
 | `surveillance.population_hf_year` | HF/year denominator | maybe, for QA only | Feeds HF-period malaria fact. Good for denominator audit panels. |
 | `surveillance.population_district_year` | district/year denominator | yes, as denominator | Feeds district facts and final district-level dashboard metrics. |
-| `surveillance.malaria_hf_period_fact` | lineage HF-period malaria fact | no, lineage/parity only | Same grain as source-normalized malaria rows and still contains source-abbreviation metric names. |
-| `surveillance.malaria_hf_period_semantic_fact` | semantic HF-period malaria fact | yes, low-grain analytical base | Durable readable HF-period/catchment-aware base. Keeps additive numerators and denominators; does not add hardcoded scaled rate columns. |
+| `surveillance.malaria_hf_period_fact` | HF-period malaria fact | yes, low-grain analytical base | Durable readable HF-period/catchment-aware base. Keeps additive numerators and denominators; does not expose source-abbreviation or hardcoded scaled rate columns. |
 | `surveillance.malaria_district_period_fact` | district-period analytical fact | yes, first district-facing fact | Uses readable case metric names and district-year denominators. |
 | `surveillance.malaria_district_year_fact` | district-year analytical fact | yes, annual dashboard layer | Annual district totals, one annual denominator, recalculated annual ratios, and period coverage fields. |
 
@@ -130,7 +129,7 @@ For temporary exploration:
 
 - Use `surveillance.hf_catchment_bridge` for catchment/facility-resolution QA.
 - Use `surveillance.malaria_period_source` for source normalization QA.
-- Use `surveillance.malaria_hf_period_semantic_fact` for HF-period exploration.
+- Use `surveillance.malaria_hf_period_fact` for HF-period exploration.
 - Use `surveillance.malaria_district_period_fact` for district-period exploration.
 - Use `surveillance.malaria_district_year_fact` for annual district summaries.
 - Use `surveillance.population_hf_year` for denominator QA.
@@ -138,9 +137,9 @@ For temporary exploration:
 
 For the final customer-facing dashboard:
 
-- Keep `surveillance.malaria_hf_period_semantic_fact` as the durable low-grain
-  base. District facts are aggregate marts for reporting, performance, and
-  EPI/status logic.
+- Keep `surveillance.malaria_hf_period_fact` as the durable low-grain base.
+  District facts are aggregate marts for reporting, performance, and EPI/status
+  logic.
 - The final dashboard should use district facts and future EPI status tables:
   - `surveillance.malaria_district_year_fact`
   - `surveillance.malaria_epi_*`
