@@ -2,16 +2,16 @@
 
 Date: 2026-06-29
 
-Purpose: separate clean analytical tables from intermediate transformations,
-audit/helper tables, and quality flags. This guide also shows the qualified join
-keys, cardinality, and every place where we use fallback, synthetic keys, or
-population allocation.
+Purpose: separate BI-facing analytical tables in `surveillance` from
+source-normalized, denominator, audit, and QA tables in `surveillance_audit`.
+This guide also shows qualified join keys, cardinality, and every place where
+fallback, synthetic keys, or population allocation are used.
 
 ## Layer Classification
 
-### Analytical Layer
+### BI-Facing Analytical Layer
 
-These are the tables closest to analysis and future dashboard use.
+These are the surface tables in `surveillance`.
 
 | table | grain | primary keys for joins | role |
 | --- | --- | --- | --- |
@@ -21,7 +21,7 @@ These are the tables closest to analysis and future dashboard use.
 | `surveillance.malaria_epi_district_year` | `year + district_code` | `district_code`, `year` | Annual district EPI status from district-year fact. |
 | `surveillance.malaria_epi_district_period` | `period_type + year + period_number + district_code` | `district_code`, `year`, `period_type`, `period_number` | Period district EPI status from district-period fact. |
 
-Not built yet:
+Remaining:
 
 - final thin BI views/datasets
 
@@ -84,9 +84,12 @@ flowchart LR
     PPC_HF[surveillance_audit.population_ppc_hf_year]
   end
 
-  subgraph Analytical
+  subgraph Denominator_Support
     HF_POP[surveillance_audit.population_hf_year]
     DIST_POP[surveillance_audit.population_district_year]
+  end
+
+  subgraph BI_Facing_Analytical_Surface
     HF_FACT[surveillance.malaria_hf_period_fact]
     DIST_FACT[surveillance.malaria_district_period_fact]
     DIST_YEAR[surveillance.malaria_district_year_fact]
@@ -383,7 +386,7 @@ Status policy:
 | task | join keys |
 | --- | --- |
 | Case fact to HF population | `hf_code + year` |
-| Future district fact to district population | `district_code + year` to `district_code_nmcp + year` |
+| District fact to district population | `district_code + year` to `district_code_nmcp + year` |
 | Annual district fact to period drilldown | `year + district_code` |
 | PPC population to HF allocation | `ppc_code + year`, then `ppc_code + hf_code` |
 | Post source row to facility bridge | `disease_id` |
