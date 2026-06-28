@@ -23,6 +23,7 @@ These are the tables closest to analysis and future dashboard use.
 
 Not built yet:
 
+- semantic HF-period analytical surface with readable metric names
 - `surveillance.malaria_epi_*`
 - final thin Superset views
 
@@ -240,6 +241,9 @@ Policy:
   dropping rows.
 - Final dashboard metrics should use additive numerators and denominators, then
   calculate ratio-of-sums metrics.
+- This is the durable low-grain analytical base, but it still carries some raw
+  source metric abbreviations. Add a semantic HF-period analytical surface
+  before broad dashboard use.
 
 ### District-Period Fact
 

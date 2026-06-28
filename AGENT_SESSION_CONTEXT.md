@@ -188,6 +188,12 @@ document all accepted join keys in a follow-up context note.
   - Defines durable population-year spine, HF/district canonical fact shapes, annual/weekly/YTD EPI status layers, Superset dataset strategy, quality flags, refresh order, validation checklist, and decisions still required from the program/data owner.
   - Critical next discovery item: identify and validate the source table/columns for catchment yearly growth ratios before replacing the interim 2004/2022 CAGR population fallback.
 
+Agent rule when seeing `malaria_final_analysis_2.xlsx` or other customer
+Excel files in the repo: treat them as requirements context and parity hints
+only. They must not determine durable/common table grains. The durable base
+remains HF-period/catchment-aware; district facts are aggregate marts for
+reporting, performance, and EPI/status logic.
+
 ## Population 2026 raw import
 
 - Customer CSV `Population_village_2026.csv` was imported into `gis.population_villages_2026_raw` on 2026-06-28, then adopted into `surveillance.population_villages_2026_raw`.

@@ -50,12 +50,17 @@ references because old analytics objects can still depend on them.
 
 ## Ordered Tasks
 
-1. Build EPI status tables.
+1. Add a semantic HF-period analytical surface.
+   - Keep `surveillance.malaria_period_source` as source-normalized lineage.
+   - Expose readable metric names at HF-period grain.
+   - Preserve HF/catchment-aware grain as the durable analytical base.
+
+2. Build EPI status tables.
    - Annual baseline status.
    - Weekly status.
    - YTD status if the program wants current-year monitoring.
 
-2. Build final thin Superset views.
+3. Build final thin Superset views.
    - Annual district view.
    - District-period drilldown view.
    - EPI status views.

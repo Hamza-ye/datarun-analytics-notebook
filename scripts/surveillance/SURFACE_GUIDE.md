@@ -19,6 +19,18 @@ Do not build the final dashboard directly on old `analytics` bootstrap MVs.
 Those are now historical/parity inputs only; they are not active dependencies
 of the canonical refresh.
 
+## Canonical Grain Principle
+
+Durable table grains are chosen from surveillance modeling practice and from
+the actual source relationships:
+
+- HF-period/catchment-aware facts are the durable low-grain analytical base.
+- District-period and district-year facts are aggregate marts for reporting,
+  performance, and EPI/status logic.
+- District aggregates must not replace the HF-period/catchment-aware base.
+- Raw source abbreviations belong in source-normalized or audit layers.
+- Analytical and BI-facing layers should expose readable semantic metric names.
+
 ## Current Status
 
 We have completed the first durable closure point:
@@ -48,8 +60,9 @@ Current state:
   complete.
 - Step 5a: district-period fact: complete.
 - Step 5b: district-year fact: complete.
-- Step 6: EPI status layers: remaining.
-- Step 7: final Superset BI views/datasets: remaining.
+- Step 6: semantic HF-period analytical surface: remaining.
+- Step 7: EPI status layers: remaining.
+- Step 8: final Superset BI views/datasets: remaining.
 
 ## Active Canonical Tables
 
@@ -70,7 +83,7 @@ These are the objects we own now.
 | `surveillance.population_ppc_hf_year` | allocated PPC population to HF/year | maybe, for QA only | Useful to inspect shared PPC allocations and missing denominator causes. |
 | `surveillance.population_hf_year` | HF/year denominator | maybe, for QA only | Feeds HF-period malaria fact. Good for denominator audit panels. |
 | `surveillance.population_district_year` | district/year denominator | yes, as denominator | Feeds district facts and final district-level dashboard metrics. |
-| `surveillance.malaria_hf_period_fact` | canonical HF-period malaria fact | limited | Safe for HF-level exploration and as the source for district facts. Not yet the final district dashboard dataset. |
+| `surveillance.malaria_hf_period_fact` | canonical HF-period malaria fact | limited | Durable low-grain base, but still contains some source-abbreviation metric names. Needs semantic polishing before broad dashboard use. |
 | `surveillance.malaria_district_period_fact` | district-period analytical fact | yes, first district-facing fact | Uses readable case metric names and district-year denominators. |
 | `surveillance.malaria_district_year_fact` | district-year analytical fact | yes, annual dashboard layer | Annual district totals, one annual denominator, recalculated annual ratios, and period coverage fields. |
 
@@ -120,10 +133,10 @@ For temporary exploration:
 
 For the final customer-facing dashboard:
 
-- Do not settle yet on `surveillance.malaria_hf_period_fact` as the only
-  dataset, because the customer Excel is district-level and the dashboard needs
-  district/year and EPI status layers.
-- The final dashboard should use future district facts and EPI status tables:
+- Keep `surveillance.malaria_hf_period_fact` as the durable low-grain base.
+  District facts are aggregate marts for reporting, performance, and EPI/status
+  logic.
+- The final dashboard should use district facts and future EPI status tables:
   - `surveillance.malaria_district_year_fact`
   - `surveillance.malaria_epi_*`
 
@@ -152,24 +165,29 @@ legacy duplicate objects and need to clean them again.
 
 ## Next Ordered Work
 
-1. Build EPI status tables.
+1. Add a semantic HF-period analytical surface.
+   - Keep raw/source labels in `surveillance.malaria_period_source`.
+   - Expose readable metric names at the HF-period analytical layer.
+   - Keep this as the durable low-grain source for district aggregate marts.
+
+2. Build EPI status tables.
    - Annual status.
    - Weekly status.
    - YTD/current-year status.
 
-2. Build final Superset views.
+3. Build final Superset views.
    - Thin views over canonical facts.
    - Hide staging/QA-only fields where they would confuse dashboard users.
    - Keep quality flags filterable.
 
 ## Current Best Closure Point
 
-The safest next session should start with EPI status:
+The safest next session should start with semantic HF-period polishing:
 
 ```text
-Build annual, weekly, and YTD EPI status layers from the canonical district
-facts.
+Add a semantic HF-period analytical surface so readable metric names exist at
+the durable low-grain layer before EPI and final Superset views.
 ```
 
-The annual district layer now exists and can feed annual EPI status and annual
-dashboard summaries.
+After that, build annual, weekly, and YTD EPI status layers from the canonical
+facts.
