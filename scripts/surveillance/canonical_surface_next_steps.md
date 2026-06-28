@@ -37,6 +37,7 @@ Current active table set:
 - `surveillance.population_hf_year`
 - `surveillance.population_district_year`
 - `surveillance.malaria_hf_period_fact`
+- `surveillance.malaria_hf_period_semantic_fact`
 - `surveillance.malaria_district_period_fact`
 - `surveillance.malaria_district_year_fact`
 
@@ -50,17 +51,16 @@ references because old analytics objects can still depend on them.
 
 ## Ordered Tasks
 
-1. Add a semantic HF-period analytical surface.
-   - Keep `surveillance.malaria_period_source` as source-normalized lineage.
-   - Expose readable metric names at HF-period grain.
-   - Preserve HF/catchment-aware grain as the durable analytical base.
-
-2. Build EPI status tables.
+1. Build EPI status tables.
    - Annual baseline status.
    - Weekly status.
    - YTD status if the program wants current-year monitoring.
 
-3. Build final thin Superset views.
+2. Build final thin Superset views.
    - Annual district view.
    - District-period drilldown view.
    - EPI status views.
+   - Scaled rates as ratio-of-sums metrics/views.
+
+3. Review hardcoded rate columns before dashboard lock.
+   - See `canonical_surface_review_register_2026-06-28.md`.

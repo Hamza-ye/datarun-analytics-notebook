@@ -67,6 +67,46 @@ WITH checks AS (
     'Fact rows vs canonical source-normalized malaria rows'
   UNION ALL
   SELECT
+    'base',
+    'malaria_hf_period_semantic_fact_rows',
+    (SELECT count(*)::text FROM surveillance.malaria_hf_period_semantic_fact),
+    CASE
+      WHEN (SELECT count(*) FROM surveillance.malaria_hf_period_semantic_fact) = (SELECT count(*) FROM surveillance.malaria_hf_period_fact) THEN 'PASS'
+      ELSE 'FAIL'
+    END,
+    'Semantic HF-period fact rows vs lineage HF-period fact rows'
+  UNION ALL
+  SELECT
+    'base',
+    'malaria_hf_period_semantic_source_abbrev_columns',
+    count(*)::text,
+    CASE WHEN count(*) = 0 THEN 'PASS' ELSE 'FAIL' END,
+    'Semantic HF-period fact should not expose source-abbreviation metric columns'
+  FROM information_schema.columns
+  WHERE table_schema = 'surveillance'
+    AND table_name = 'malaria_hf_period_semantic_fact'
+    AND (
+      column_name ~ '^(mls5|mgt5|fls5|fgt5|tf|pf)_'
+      OR column_name IN ('pos_rdt', 'pos_mic', 'total_addmision', 'total_death_of_addmision', 'total_caes', 'mic_examined_total', 'mic_positive_total')
+    )
+  UNION ALL
+  SELECT
+    'base',
+    'malaria_hf_period_semantic_rate_columns',
+    count(*)::text,
+    CASE WHEN count(*) = 0 THEN 'PASS' ELSE 'FAIL' END,
+    'Semantic HF-period fact should keep numerators/denominators and leave display rates to BI metrics/views'
+  FROM information_schema.columns
+  WHERE table_schema = 'surveillance'
+    AND table_name = 'malaria_hf_period_semantic_fact'
+    AND (
+      column_name LIKE '%\_per\_%' ESCAPE '\'
+      OR column_name LIKE '%\_ratio' ESCAPE '\'
+      OR column_name LIKE '%\_rate' ESCAPE '\'
+      OR column_name LIKE '%\_per_capita%' ESCAPE '\'
+    )
+  UNION ALL
+  SELECT
     'duplicates',
     'hf_catchment_bridge',
     count(*)::text,
@@ -140,6 +180,19 @@ WITH checks AS (
   FROM (
     SELECT period_type, year, week, hf_code
     FROM surveillance.malaria_hf_period_fact
+    GROUP BY period_type, year, week, hf_code
+    HAVING count(*) > 1
+  ) d
+  UNION ALL
+  SELECT
+    'duplicates',
+    'malaria_hf_period_semantic_fact',
+    count(*)::text,
+    CASE WHEN count(*) = 0 THEN 'PASS' ELSE 'FAIL' END,
+    'Duplicate period_type/year/week/hf_code rows'
+  FROM (
+    SELECT period_type, year, week, hf_code
+    FROM surveillance.malaria_hf_period_semantic_fact
     GROUP BY period_type, year, week, hf_code
     HAVING count(*) > 1
   ) d
@@ -233,6 +286,47 @@ sum_parity AS (
   ) f
     ON f.year = s.year
 ),
+semantic_sum_parity AS (
+  SELECT
+    COALESCE(f.year, s.year) AS year,
+    COALESCE(f.pos_rdt, 0) AS fact_pos_rdt,
+    COALESCE(s.rdt_positive_cases, 0) AS semantic_rdt_positive_cases,
+    COALESCE(f.pos_mic, 0) AS fact_pos_mic,
+    COALESCE(s.microscopy_positive_cases, 0) AS semantic_microscopy_positive_cases,
+    COALESCE(f.total_confirmed_cases, 0) AS fact_confirmed_cases,
+    COALESCE(s.confirmed_cases, 0) AS semantic_confirmed_cases,
+    COALESCE(f.probable_cases, 0) AS fact_probable_cases,
+    COALESCE(s.probable_cases, 0) AS semantic_probable_cases,
+    COALESCE(f.total_addmision, 0) AS fact_total_addmision,
+    COALESCE(s.inpatient_admissions, 0) AS semantic_inpatient_admissions,
+    COALESCE(f.total_death_of_addmision, 0) AS fact_total_death_of_addmision,
+    COALESCE(s.inpatient_deaths, 0) AS semantic_inpatient_deaths
+  FROM (
+    SELECT
+      year,
+      sum(pos_rdt) AS pos_rdt,
+      sum(pos_mic) AS pos_mic,
+      sum(total_confirmed_cases) AS total_confirmed_cases,
+      sum(probable_cases) AS probable_cases,
+      sum(total_addmision) AS total_addmision,
+      sum(total_death_of_addmision) AS total_death_of_addmision
+    FROM surveillance.malaria_hf_period_fact
+    GROUP BY year
+  ) f
+  FULL JOIN (
+    SELECT
+      year,
+      sum(rdt_positive_cases) AS rdt_positive_cases,
+      sum(microscopy_positive_cases) AS microscopy_positive_cases,
+      sum(confirmed_cases) AS confirmed_cases,
+      sum(probable_cases) AS probable_cases,
+      sum(inpatient_admissions) AS inpatient_admissions,
+      sum(inpatient_deaths) AS inpatient_deaths
+    FROM surveillance.malaria_hf_period_semantic_fact
+    GROUP BY year
+  ) s
+    ON s.year = f.year
+),
 allocation_reconciliation AS (
   SELECT
     p.year,
@@ -303,6 +397,30 @@ SELECT
   END,
   'Metric sum parity against surveillance.malaria_period_source'
 FROM sum_parity
+UNION ALL
+SELECT
+  'semantic_sum_parity',
+  year::text,
+  jsonb_build_object(
+    'rdt_positive_diff', semantic_rdt_positive_cases - fact_pos_rdt,
+    'microscopy_positive_diff', semantic_microscopy_positive_cases - fact_pos_mic,
+    'confirmed_cases_diff', semantic_confirmed_cases - fact_confirmed_cases,
+    'probable_cases_diff', semantic_probable_cases - fact_probable_cases,
+    'inpatient_admissions_diff', semantic_inpatient_admissions - fact_total_addmision,
+    'inpatient_deaths_diff', semantic_inpatient_deaths - fact_total_death_of_addmision
+  )::text,
+  CASE
+    WHEN semantic_rdt_positive_cases = fact_pos_rdt
+      AND semantic_microscopy_positive_cases = fact_pos_mic
+      AND semantic_confirmed_cases = fact_confirmed_cases
+      AND semantic_probable_cases = fact_probable_cases
+      AND semantic_inpatient_admissions = fact_total_addmision
+      AND semantic_inpatient_deaths = fact_total_death_of_addmision
+    THEN 'PASS'
+    ELSE 'FAIL'
+  END,
+  'Semantic HF-period metric parity against lineage HF-period fact'
+FROM semantic_sum_parity
 UNION ALL
 SELECT
   'allocation_reconciliation',

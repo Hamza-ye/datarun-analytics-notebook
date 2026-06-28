@@ -28,8 +28,9 @@ Active refresh path:
 8. `surveillance.population_hf_year`
 9. `surveillance.population_district_year`
 10. `surveillance.malaria_hf_period_fact`
-11. `surveillance.malaria_district_period_fact`
-12. `surveillance.malaria_district_year_fact`
+11. `surveillance.malaria_hf_period_semantic_fact`
+12. `surveillance.malaria_district_period_fact`
+13. `surveillance.malaria_district_year_fact`
 
 Patch table:
 
@@ -79,6 +80,7 @@ Built in `surveillance`:
 | `population_hf_year` | table | 91,567 |
 | `population_district_year` | table | 1,610 |
 | `malaria_hf_period_fact` | table | 479,751 |
+| `malaria_hf_period_semantic_fact` | table | 479,751 |
 | `malaria_district_period_fact` | table | 87,977 |
 | `malaria_district_year_fact` | table | 3,684 |
 
@@ -92,8 +94,10 @@ Validation passed:
 - no duplicate grain keys in village-year, PPC-HF-year, HF-year,
   district-year, catchment bridge, or malaria HF-period fact.
 - malaria fact row count matches `surveillance.malaria_period_source`.
-- district-period fact additive metrics reconcile to
+- semantic HF-period fact additive metrics reconcile to
   `surveillance.malaria_hf_period_fact`.
+- district-period fact additive metrics reconcile to
+  `surveillance.malaria_hf_period_semantic_fact`.
 - district-year fact additive metrics reconcile to
   `surveillance.malaria_district_period_fact`.
 - yearly core metric parity passed for `pos_rdt`, `pos_mic`,
@@ -117,3 +121,4 @@ Duplicate bootstrap objects removed from `analytics/gis`:
 
 1. Build annual and weekly EPI status tables on top of the canonical facts.
 2. Build final thin Superset views over the canonical facts and EPI tables.
+3. Review hardcoded rate columns before final dashboard lock.

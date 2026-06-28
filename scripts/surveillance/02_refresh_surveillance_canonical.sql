@@ -28,6 +28,7 @@ CREATE TABLE IF NOT EXISTS surveillance.population_village_year_patch (
 CREATE INDEX IF NOT EXISTS population_village_year_patch_active_idx
   ON surveillance.population_village_year_patch (ppc_code, year, active, created_at DESC);
 
+DROP TABLE IF EXISTS surveillance.malaria_hf_period_semantic_fact;
 DROP TABLE IF EXISTS surveillance.malaria_hf_period_fact;
 DROP TABLE IF EXISTS surveillance.population_district_year;
 DROP TABLE IF EXISTS surveillance.population_hf_year;
@@ -707,5 +708,163 @@ CREATE INDEX malaria_hf_period_fact_hf_idx
 
 CREATE INDEX malaria_hf_period_fact_population_quality_idx
   ON surveillance.malaria_hf_period_fact (fact_population_quality_flag, has_hf_population_denominator);
+
+CREATE TABLE surveillance.malaria_hf_period_semantic_fact AS
+SELECT
+  year,
+  period_type,
+  week,
+  period_start_date,
+  nmcp_unit_name,
+  district_code,
+  gov_name,
+  district_name,
+  hf_code,
+  hf_name,
+  hf_type,
+  hf_owner,
+  hf_code_eidews,
+  hf_code_mapped,
+
+  pos_rdt AS rdt_positive_cases,
+  pos_mic AS microscopy_positive_cases,
+  total_confirmed_cases AS confirmed_cases,
+  probable_cases,
+  total_addmision AS inpatient_admissions,
+  total_death_of_addmision AS inpatient_deaths,
+  total_caes AS total_cases_source_value,
+
+  rdt_examined_total,
+  rdt_positive_total,
+  mic_examined_total AS microscopy_examined_total,
+  mic_positive_total AS microscopy_positive_total,
+
+  mls5_rpt_tt AS male_under_5_rdt_examined,
+  mls5_rpt_pos AS male_under_5_rdt_positive,
+  mls5_para_pf AS male_under_5_rdt_pf,
+  mls5_para_pv AS male_under_5_rdt_pv,
+  mls5_para_othr AS male_under_5_rdt_other,
+  mls5_mic_tt AS male_under_5_microscopy_examined,
+  mls5_mic_pos AS male_under_5_microscopy_positive,
+  mls5_pf AS male_under_5_microscopy_pf,
+  mls5_pv AS male_under_5_microscopy_pv,
+  mls5_po AS male_under_5_microscopy_other,
+  mls5_pm AS male_under_5_microscopy_mixed,
+  mls5_pc AS male_under_5_probable_cases,
+  mls5_ta AS male_under_5_inpatient_admissions,
+  mls5_da AS male_under_5_inpatient_deaths,
+
+  mgt5_rpt_tt AS male_over_5_rdt_examined,
+  mgt5_rpt_pos AS male_over_5_rdt_positive,
+  mgt5_para_pf AS male_over_5_rdt_pf,
+  mgt5_para_pv AS male_over_5_rdt_pv,
+  mgt5_para_othr AS male_over_5_rdt_other,
+  mgt5_mic_tt AS male_over_5_microscopy_examined,
+  mgt5_mic_pos AS male_over_5_microscopy_positive,
+  mgt5_pf AS male_over_5_microscopy_pf,
+  mgt5_pv AS male_over_5_microscopy_pv,
+  mgt5_po AS male_over_5_microscopy_other,
+  mgt5_pm AS male_over_5_microscopy_mixed,
+  mgt5_pc AS male_over_5_probable_cases,
+  mgt5_ta AS male_over_5_inpatient_admissions,
+  mgt5_da AS male_over_5_inpatient_deaths,
+
+  fls5_rpt_tt AS female_under_5_rdt_examined,
+  fls5_rpt_pos AS female_under_5_rdt_positive,
+  fls5_para_pf AS female_under_5_rdt_pf,
+  fls5_para_pv AS female_under_5_rdt_pv,
+  fls5_para_othr AS female_under_5_rdt_other,
+  fls5_mic_tt AS female_under_5_microscopy_examined,
+  fls5_mic_pos AS female_under_5_microscopy_positive,
+  fls5_pf AS female_under_5_microscopy_pf,
+  fls5_pv AS female_under_5_microscopy_pv,
+  fls5_po AS female_under_5_microscopy_other,
+  fls5_pm AS female_under_5_microscopy_mixed,
+  fls5_pc AS female_under_5_probable_cases,
+  fls5_ta AS female_under_5_inpatient_admissions,
+  fls5_da AS female_under_5_inpatient_deaths,
+
+  fgt5_rpt_tt AS female_over_5_rdt_examined,
+  fgt5_rpt_pos AS female_over_5_rdt_positive,
+  fgt5_para_pf AS female_over_5_rdt_pf,
+  fgt5_para_pv AS female_over_5_rdt_pv,
+  fgt5_para_othr AS female_over_5_rdt_other,
+  fgt5_mic_tt AS female_over_5_microscopy_examined,
+  fgt5_mic_pos AS female_over_5_microscopy_positive,
+  fgt5_pf AS female_over_5_microscopy_pf,
+  fgt5_pv AS female_over_5_microscopy_pv,
+  fgt5_po AS female_over_5_microscopy_other,
+  fgt5_pm AS female_over_5_microscopy_mixed,
+  fgt5_pc AS female_over_5_probable_cases,
+  fgt5_ta AS female_over_5_inpatient_admissions,
+  fgt5_da AS female_over_5_inpatient_deaths,
+
+  tf_rpt_tt AS female_total_rdt_examined,
+  tf_rpt_pos AS female_total_rdt_positive,
+  tf_para_pf AS female_total_rdt_pf,
+  tf_para_pv AS female_total_rdt_pv,
+  tf_para_othr AS female_total_rdt_other,
+  tf_mic_tt AS female_total_microscopy_examined,
+  tf_mic_pos AS female_total_microscopy_positive,
+  tf_pf AS female_total_microscopy_pf,
+  tf_pv AS female_total_microscopy_pv,
+  tf_po AS female_total_microscopy_other,
+  tf_pm AS female_total_microscopy_mixed,
+  tf_pc AS female_total_probable_cases,
+  tf_ta AS female_total_inpatient_admissions,
+  tf_da AS female_total_inpatient_deaths,
+
+  pf_rpt_tt AS pregnant_rdt_examined,
+  pf_rpt_pos AS pregnant_rdt_positive,
+  pf_para_pf AS pregnant_rdt_pf,
+  pf_para_pv AS pregnant_rdt_pv,
+  pf_para_othr AS pregnant_rdt_other,
+  pf_mic_tt AS pregnant_microscopy_examined,
+  pf_mic_pos AS pregnant_microscopy_positive,
+  pf_pf AS pregnant_microscopy_pf,
+  pf_pv AS pregnant_microscopy_pv,
+  pf_po AS pregnant_microscopy_other,
+  pf_pm AS pregnant_microscopy_mixed,
+  pf_pc AS pregnant_probable_cases,
+  pf_ta AS pregnant_inpatient_admissions,
+  pf_da AS pregnant_inpatient_deaths,
+
+  case_district_code_nmcp,
+  case_district_name,
+  case_gov_name,
+  population_district_code_nmcp,
+  population_district_name,
+  population_gov_name,
+  hf_population_year,
+  population_ppc_count,
+  ppc_with_population_count,
+  ppc_without_population_count,
+  shared_ppc_count,
+  catchment_pair_rows,
+  csv_clean_ppc_rows,
+  csv_duplicate_ppc_rows,
+  fallback_ppc_rows,
+  has_shared_ppc_allocation,
+  has_missing_population,
+  hf_population_quality_flag,
+  facility_has_population_surface,
+  facility_is_synthetic,
+  case_population_district_mismatch,
+  has_hf_population_denominator,
+  fact_population_quality_flag,
+  built_at
+FROM surveillance.malaria_hf_period_fact;
+
+CREATE UNIQUE INDEX malaria_hf_period_semantic_fact_pk
+  ON surveillance.malaria_hf_period_semantic_fact (period_type, year, week, hf_code);
+
+CREATE INDEX malaria_hf_period_semantic_fact_district_period_idx
+  ON surveillance.malaria_hf_period_semantic_fact (district_code, period_start_date);
+
+CREATE INDEX malaria_hf_period_semantic_fact_hf_idx
+  ON surveillance.malaria_hf_period_semantic_fact (hf_code);
+
+CREATE INDEX malaria_hf_period_semantic_fact_population_quality_idx
+  ON surveillance.malaria_hf_period_semantic_fact (fact_population_quality_flag, has_hf_population_denominator);
 
 COMMIT;

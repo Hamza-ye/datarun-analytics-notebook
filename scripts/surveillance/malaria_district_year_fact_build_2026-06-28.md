@@ -26,7 +26,7 @@ year + district_code
 Population is a district-year denominator. It is carried once from the
 district-period surface and must not be summed across weeks or months.
 
-Annual rates are recalculated from annual totals:
+The current table includes annual rates recalculated from annual totals:
 
 - `confirmed_cases_per_capita`
 - `confirmed_cases_per_1k_population`
@@ -34,6 +34,12 @@ Annual rates are recalculated from annual totals:
 - `rdt_positivity_ratio`
 - `microscopy_positivity_ratio`
 - `inpatient_case_fatality_ratio`
+
+These hardcoded rate columns are retained for now because they were already in
+the aggregate mart and are useful for QA/parity. Before final dashboard lock,
+review whether they should move to Superset semantic metrics or thin BI views.
+The canonical facts should keep additive numerators and denominators as the
+stable contract.
 
 ## Coverage Fields
 

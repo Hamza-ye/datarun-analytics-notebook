@@ -1,7 +1,7 @@
 -- Validation checks for surveillance.malaria_district_period_fact.
 
 WITH hf_source AS (
-  SELECT * FROM surveillance.malaria_hf_period_fact
+  SELECT * FROM surveillance.malaria_hf_period_semantic_fact
 ),
 district_fact AS (
   SELECT * FROM surveillance.malaria_district_period_fact
@@ -9,16 +9,16 @@ district_fact AS (
 source_sums AS (
   SELECT
     year,
-    sum(pos_rdt) AS rdt_positive_cases,
-    sum(pos_mic) AS microscopy_positive_cases,
-    sum(total_confirmed_cases) AS confirmed_cases,
+    sum(rdt_positive_cases) AS rdt_positive_cases,
+    sum(microscopy_positive_cases) AS microscopy_positive_cases,
+    sum(confirmed_cases) AS confirmed_cases,
     sum(probable_cases) AS probable_cases,
-    sum(total_addmision) AS inpatient_admissions,
-    sum(total_death_of_addmision) AS inpatient_deaths,
+    sum(inpatient_admissions) AS inpatient_admissions,
+    sum(inpatient_deaths) AS inpatient_deaths,
     sum(rdt_examined_total) AS rdt_examined_total,
     sum(rdt_positive_total) AS rdt_positive_total,
-    sum(mic_examined_total) AS microscopy_examined_total,
-    sum(mic_positive_total) AS microscopy_positive_total
+    sum(microscopy_examined_total) AS microscopy_examined_total,
+    sum(microscopy_positive_total) AS microscopy_positive_total
   FROM hf_source
   GROUP BY year
 ),
@@ -115,7 +115,7 @@ FROM (
       THEN 'PASS'
       ELSE 'FAIL'
     END,
-    'Yearly additive metric parity vs HF-period fact'
+    'Yearly additive metric parity vs semantic HF-period fact'
   FROM sum_parity
   UNION ALL
   SELECT
@@ -131,4 +131,3 @@ FROM (
   FROM quality_profile
 ) checks
 ORDER BY section, metric;
-

@@ -1,7 +1,7 @@
 -- Build district-period malaria analytical fact with readable case metric names.
 --
 -- Source:
--- - surveillance.malaria_hf_period_fact
+-- - surveillance.malaria_hf_period_semantic_fact
 -- - surveillance.population_district_year
 --
 -- Grain:
@@ -37,49 +37,49 @@ WITH district_period AS (
     count(*) FILTER (WHERE f.fact_population_quality_flag = 'NO_HF_POPULATION_SURFACE') AS no_hf_population_surface_rows,
     count(*) FILTER (WHERE f.fact_population_quality_flag = 'SYNTHETIC_FACILITY') AS synthetic_facility_quality_rows,
 
-    sum(COALESCE(f.pos_rdt, 0))::bigint AS rdt_positive_cases,
-    sum(COALESCE(f.pos_mic, 0))::bigint AS microscopy_positive_cases,
-    sum(COALESCE(f.total_confirmed_cases, 0))::bigint AS confirmed_cases,
+    sum(COALESCE(f.rdt_positive_cases, 0))::bigint AS rdt_positive_cases,
+    sum(COALESCE(f.microscopy_positive_cases, 0))::bigint AS microscopy_positive_cases,
+    sum(COALESCE(f.confirmed_cases, 0))::bigint AS confirmed_cases,
     sum(COALESCE(f.probable_cases, 0))::bigint AS probable_cases,
-    sum(COALESCE(f.total_addmision, 0))::bigint AS inpatient_admissions,
-    sum(COALESCE(f.total_death_of_addmision, 0))::bigint AS inpatient_deaths,
-    sum(COALESCE(f.total_caes, 0))::numeric AS total_cases_source_value,
+    sum(COALESCE(f.inpatient_admissions, 0))::bigint AS inpatient_admissions,
+    sum(COALESCE(f.inpatient_deaths, 0))::bigint AS inpatient_deaths,
+    sum(COALESCE(f.total_cases_source_value, 0))::numeric AS total_cases_source_value,
 
     sum(COALESCE(f.rdt_examined_total, 0))::bigint AS rdt_examined_total,
     sum(COALESCE(f.rdt_positive_total, 0))::bigint AS rdt_positive_total,
-    sum(COALESCE(f.mic_examined_total, 0))::bigint AS microscopy_examined_total,
-    sum(COALESCE(f.mic_positive_total, 0))::bigint AS microscopy_positive_total,
+    sum(COALESCE(f.microscopy_examined_total, 0))::bigint AS microscopy_examined_total,
+    sum(COALESCE(f.microscopy_positive_total, 0))::bigint AS microscopy_positive_total,
 
-    sum(COALESCE(f.mls5_rpt_tt, 0))::bigint AS male_under_5_rdt_examined,
-    sum(COALESCE(f.mls5_rpt_pos, 0))::bigint AS male_under_5_rdt_positive,
-    sum(COALESCE(f.mls5_mic_tt, 0))::bigint AS male_under_5_microscopy_examined,
-    sum(COALESCE(f.mls5_mic_pos, 0))::bigint AS male_under_5_microscopy_positive,
+    sum(COALESCE(f.male_under_5_rdt_examined, 0))::bigint AS male_under_5_rdt_examined,
+    sum(COALESCE(f.male_under_5_rdt_positive, 0))::bigint AS male_under_5_rdt_positive,
+    sum(COALESCE(f.male_under_5_microscopy_examined, 0))::bigint AS male_under_5_microscopy_examined,
+    sum(COALESCE(f.male_under_5_microscopy_positive, 0))::bigint AS male_under_5_microscopy_positive,
 
-    sum(COALESCE(f.mgt5_rpt_tt, 0))::bigint AS male_over_5_rdt_examined,
-    sum(COALESCE(f.mgt5_rpt_pos, 0))::bigint AS male_over_5_rdt_positive,
-    sum(COALESCE(f.mgt5_mic_tt, 0))::bigint AS male_over_5_microscopy_examined,
-    sum(COALESCE(f.mgt5_mic_pos, 0))::bigint AS male_over_5_microscopy_positive,
+    sum(COALESCE(f.male_over_5_rdt_examined, 0))::bigint AS male_over_5_rdt_examined,
+    sum(COALESCE(f.male_over_5_rdt_positive, 0))::bigint AS male_over_5_rdt_positive,
+    sum(COALESCE(f.male_over_5_microscopy_examined, 0))::bigint AS male_over_5_microscopy_examined,
+    sum(COALESCE(f.male_over_5_microscopy_positive, 0))::bigint AS male_over_5_microscopy_positive,
 
-    sum(COALESCE(f.fls5_rpt_tt, 0))::bigint AS female_under_5_rdt_examined,
-    sum(COALESCE(f.fls5_rpt_pos, 0))::bigint AS female_under_5_rdt_positive,
-    sum(COALESCE(f.fls5_mic_tt, 0))::bigint AS female_under_5_microscopy_examined,
-    sum(COALESCE(f.fls5_mic_pos, 0))::bigint AS female_under_5_microscopy_positive,
+    sum(COALESCE(f.female_under_5_rdt_examined, 0))::bigint AS female_under_5_rdt_examined,
+    sum(COALESCE(f.female_under_5_rdt_positive, 0))::bigint AS female_under_5_rdt_positive,
+    sum(COALESCE(f.female_under_5_microscopy_examined, 0))::bigint AS female_under_5_microscopy_examined,
+    sum(COALESCE(f.female_under_5_microscopy_positive, 0))::bigint AS female_under_5_microscopy_positive,
 
-    sum(COALESCE(f.fgt5_rpt_tt, 0))::bigint AS female_over_5_rdt_examined,
-    sum(COALESCE(f.fgt5_rpt_pos, 0))::bigint AS female_over_5_rdt_positive,
-    sum(COALESCE(f.fgt5_mic_tt, 0))::bigint AS female_over_5_microscopy_examined,
-    sum(COALESCE(f.fgt5_mic_pos, 0))::bigint AS female_over_5_microscopy_positive,
+    sum(COALESCE(f.female_over_5_rdt_examined, 0))::bigint AS female_over_5_rdt_examined,
+    sum(COALESCE(f.female_over_5_rdt_positive, 0))::bigint AS female_over_5_rdt_positive,
+    sum(COALESCE(f.female_over_5_microscopy_examined, 0))::bigint AS female_over_5_microscopy_examined,
+    sum(COALESCE(f.female_over_5_microscopy_positive, 0))::bigint AS female_over_5_microscopy_positive,
 
-    sum(COALESCE(f.tf_rpt_tt, 0))::bigint AS female_total_rdt_examined,
-    sum(COALESCE(f.tf_rpt_pos, 0))::bigint AS female_total_rdt_positive,
-    sum(COALESCE(f.tf_mic_tt, 0))::bigint AS female_total_microscopy_examined,
-    sum(COALESCE(f.tf_mic_pos, 0))::bigint AS female_total_microscopy_positive,
+    sum(COALESCE(f.female_total_rdt_examined, 0))::bigint AS female_total_rdt_examined,
+    sum(COALESCE(f.female_total_rdt_positive, 0))::bigint AS female_total_rdt_positive,
+    sum(COALESCE(f.female_total_microscopy_examined, 0))::bigint AS female_total_microscopy_examined,
+    sum(COALESCE(f.female_total_microscopy_positive, 0))::bigint AS female_total_microscopy_positive,
 
-    sum(COALESCE(f.pf_rpt_tt, 0))::bigint AS pregnant_rdt_examined,
-    sum(COALESCE(f.pf_rpt_pos, 0))::bigint AS pregnant_rdt_positive,
-    sum(COALESCE(f.pf_mic_tt, 0))::bigint AS pregnant_microscopy_examined,
-    sum(COALESCE(f.pf_mic_pos, 0))::bigint AS pregnant_microscopy_positive
-  FROM surveillance.malaria_hf_period_fact f
+    sum(COALESCE(f.pregnant_rdt_examined, 0))::bigint AS pregnant_rdt_examined,
+    sum(COALESCE(f.pregnant_rdt_positive, 0))::bigint AS pregnant_rdt_positive,
+    sum(COALESCE(f.pregnant_microscopy_examined, 0))::bigint AS pregnant_microscopy_examined,
+    sum(COALESCE(f.pregnant_microscopy_positive, 0))::bigint AS pregnant_microscopy_positive
+  FROM surveillance.malaria_hf_period_semantic_fact f
   GROUP BY
     f.period_type,
     f.year,
@@ -150,4 +150,3 @@ CREATE INDEX malaria_district_period_fact_quality_idx
   ON surveillance.malaria_district_period_fact (district_fact_population_quality_flag, has_district_population_denominator);
 
 COMMIT;
-
