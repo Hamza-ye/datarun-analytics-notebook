@@ -6,6 +6,11 @@ analytics surface.
 Older files under `scripts/bootstrap/` are historical/bootstrap context. Use
 them for audit trail and parity references only.
 
+For object-by-object usage guidance, dashboard readiness, and remaining work,
+start here:
+
+- [SURFACE_GUIDE.md](/home/hamza/datarun_analytics/scripts/surveillance/SURFACE_GUIDE.md)
+
 ## Schema
 
 Canonical DB schema:
