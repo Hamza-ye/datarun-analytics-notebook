@@ -195,3 +195,16 @@ document all accepted join keys in a follow-up context note.
   - [assess_population_villages_2026_candidates.sql](/home/hamza/datarun_analytics/scripts/bootstrap/assess_population_villages_2026_candidates.sql)
   - [population_villages_2026_candidate_assessment_2026-06-28.md](/home/hamza/datarun_analytics/scripts/bootstrap/population_villages_2026_candidate_assessment_2026-06-28.md)
 - Candidate assessment result: `97,361` clean single PPCs, `1,943` duplicate PPCs needing aggregation, and `19,753` PPCs unmatched to current village/catchment references. Use CSV as a qualified candidate source, with existing dims population as fallback for invalid/unmatched cases.
+
+## Canonical population-year layer
+
+- Built on 2026-06-28:
+  - `analytics.population_village_year_canonical`
+  - `analytics.population_village_year_patch`
+  - `analytics.mv_population_village_year_effective`
+- Build/check scripts:
+  - [build_population_village_year_canonical.sql](/home/hamza/datarun_analytics/scripts/bootstrap/build_population_village_year_canonical.sql)
+  - [check_population_village_year_canonical.sql](/home/hamza/datarun_analytics/scripts/bootstrap/check_population_village_year_canonical.sql)
+- Build snapshot:
+  - [population_village_year_canonical_build_2026-06-28.md](/home/hamza/datarun_analytics/scripts/bootstrap/population_village_year_canonical_build_2026-06-28.md)
+- Key result: `755,937` canonical rows (`107,991` PPCs for years `2020..2026`), `729,472` usable denominator rows, `26,465` unusable rows retained as quality gaps, and no active patches yet.

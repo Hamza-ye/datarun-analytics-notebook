@@ -90,6 +90,8 @@ Implemented raw landing table:
   - [population_villages_2026_raw_validation_2026-06-28.md](/home/hamza/datarun_analytics/scripts/bootstrap/population_villages_2026_raw_validation_2026-06-28.md)
 - PPC candidate assessment:
   - [population_villages_2026_candidate_assessment_2026-06-28.md](/home/hamza/datarun_analytics/scripts/bootstrap/population_villages_2026_candidate_assessment_2026-06-28.md)
+- Canonical population-year build:
+  - [population_village_year_canonical_build_2026-06-28.md](/home/hamza/datarun_analytics/scripts/bootstrap/population_village_year_canonical_build_2026-06-28.md)
 
 Recommended raw landing table:
 

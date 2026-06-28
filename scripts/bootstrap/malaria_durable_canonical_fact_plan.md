@@ -628,6 +628,11 @@ Phase 2: Population spine
 - create `build_malaria_population_spine.sql`.
 - create yearly catchment, HF, and district population MVs.
 - add integrity checks for duplicate keys and denominator coverage.
+- first village-year denominator closure is now implemented by:
+  - `analytics.population_village_year_canonical`
+  - `analytics.population_village_year_patch`
+  - `analytics.mv_population_village_year_effective`
+  - see [population_village_year_canonical_build_2026-06-28.md](/home/hamza/datarun_analytics/scripts/bootstrap/population_village_year_canonical_build_2026-06-28.md)
 
 Phase 3: Canonical facts
 
