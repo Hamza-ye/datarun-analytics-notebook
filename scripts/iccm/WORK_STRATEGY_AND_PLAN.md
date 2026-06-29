@@ -204,7 +204,7 @@ Done when:
 - There is no ambiguous join path between submitted work, completeness,
   supervision, and support lanes.
 
-### Task 2. Narrow Metric And Form Mapping
+### Task 2. Narrow Metric And Form Mapping [done 2026-06-29]
 
 Purpose: map the business columns needed for reporting without exploding the
 full form structure.
@@ -573,6 +573,8 @@ Keep progress tracking low-churn:
 
 Short notes:
 
+- 2026-06-29: Task 2 metric/date/option mapping written in
+  [task2_metric_form_mapping_2026-06-29.md](/home/hamza/datarun_analytics/scripts/iccm/task2_metric_form_mapping_2026-06-29.md).
 - 2026-06-29: Task 1 contracts written in
   [task1_surface_contracts_2026-06-29.md](/home/hamza/datarun_analytics/scripts/iccm/task1_surface_contracts_2026-06-29.md).
 - 2026-06-29: Task 0 completed as a readiness assessment. Final submitted-work
