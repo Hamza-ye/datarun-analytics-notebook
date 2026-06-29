@@ -526,7 +526,7 @@ Done when:
 - HF-related metrics are clearly marked as support/intersection analytics.
 - No CHV activity metric is duplicated by many-to-many HF joins.
 
-### Task 10. Build QA And Handoff
+### Task 10. Build QA And Handoff [done 2026-06-29]
 
 Purpose: make the surface maintainable across refreshes and usable by BI.
 
@@ -588,6 +588,10 @@ Keep progress tracking low-churn:
 
 Short notes:
 
+- 2026-06-29: Task 10 closed the ICCM surface with the user-facing analytics
+  guide [SURFACE_GUIDE.md](/home/hamza/datarun_analytics/scripts/iccm/SURFACE_GUIDE.md),
+  including table selection rules, safe join patterns, Superset dataset
+  guidance, refresh order, and caveats.
 - 2026-06-29: Task 9 built `iccm_work.chv_hf_catchment_support_slice`
   through the validated `catchment_org_unit_code = ppc_code` path after
   deduplicating raw HF bridge rows. Build notes are in

@@ -16,6 +16,8 @@ from the ICCM workflow:
 
 ## Start Here
 
+- [SURFACE_GUIDE.md](/home/hamza/datarun_analytics/scripts/iccm/SURFACE_GUIDE.md)
+  is the user-facing analytics guide for Superset and other BI tools.
 - [CHV_CONTEXT.md](/home/hamza/datarun_analytics/scripts/iccm/CHV_CONTEXT.md)
   contains the reusable background, relationship charts, current findings, and
   ETL modeling rules.
