@@ -3,6 +3,10 @@
 Date: 2026-06-29
 Status: first-slice contract
 
+Updated 2026-06-30: the first dashboard uses a monthly CHV-canonical reporting
+aggregate. TFC is kept out of first-slice metrics and may be profiled only for
+future operational scoping or later reconciliation.
+
 ## Dashboard
 
 CHV Reporting Operations
@@ -28,9 +32,10 @@ they are not a substitute for the authorization model.
 
 ## Primary Decision
 
-Identify CHVs under the selected scope who reported, did not report, reported
-late, reported more than expected, or require follow-up because TFC support data
-exists while CHV-submitted reporting is missing.
+Identify CHVs, catchments, and districts under the selected scope with weak
+monthly CHV reporting coverage, missing expected CHV-days, or timing/date
+quality issues. Show CHV case-register service volume separately from reporting
+coverage.
 
 ## Canonical Source
 
@@ -46,9 +51,9 @@ Primary tables:
 
 ## Supporting Sources
 
-TFC monthly data is a support and reconciliation lane. It may be shown when CHV
-reporting is missing or needs comparison, but it must be labeled as
-TFC-reported and must not overwrite CHV-submitted facts.
+TFC monthly data is a support and reconciliation lane. It is deferred from the
+first dashboard metric set. It may be profiled as future operational-scope
+context only, and must not overwrite or be merged into CHV-submitted facts.
 
 Supporting tables:
 
@@ -59,11 +64,21 @@ Supporting tables:
 
 ## Reporting Grain
 
-The first slice uses this grain:
+The source completeness grain remains:
 
 ```text
 CHV assignment scope x work type x expected reporting period x operational scope
 ```
+
+The first dashboard reporting grain is a monthly aggregate:
+
+```text
+reporting_month x CHV assignment scope x operational scope
+```
+
+For case register, daily expected slots from `chv_completeness_fact` are
+aggregated into Gregorian `reporting_month`. The monthly dashboard must not use
+raw case submission count as the reporting coverage numerator.
 
 Concrete key fields:
 
@@ -78,26 +93,37 @@ Concrete key fields:
 - `expected_period_start_date`
 - `expected_period_end_date`
 
-Do not compare or combine support lanes until both sides are aggregated to a
-common CHV-month, catchment-month, district-month, or selected equivalent grain.
+Do not compare or combine support lanes in the first dashboard. If TFC is used
+later, both sides must first be aggregated to a common CHV-month,
+catchment-month, district-month, or selected equivalent grain.
 
 ## Reporting Period
 
-| work type | period type | first-slice rule |
+The first dashboard period is `reporting_month`.
+
+Default:
+
+- latest complete Gregorian month for monthly review.
+- current month-to-date may be added as a clearly labeled operational quick
+  view, but it must not be mixed with complete-month comparisons.
+
+Expected collection periods:
+
+| work type | expected period type | dashboard reporting rule |
 | --- | --- | --- |
-| `case_register` | day | Daily expected reporting row from `chv_completeness_fact`. |
-| `awareness` | day | Daily expected reporting row from `chv_completeness_fact`. |
-| `stock_consumption` | month | Monthly expected reporting row from `chv_completeness_fact`. |
-| TFC monthly support | month | Support lane only, aligned to CHV-month or district-month for comparison. |
+| `case_register` | day | Aggregate daily expected rows to `reporting_month`. |
+| `awareness` | day | Aggregate daily expected rows to `reporting_month` when added. |
+| `stock_consumption` | month | Already monthly; keep separate from daily case/awareness coverage. |
+| TFC monthly support | month | Deferred support lane; not in first dashboard metrics. |
 
 Time semantics:
 
-- The selected period filter uses `expected_period_start_date` for completeness.
-- The default first-slice period is current month-to-date for daily
-  completeness.
-- CHV activity trends use `period_start_date`.
+- Completeness uses `expected_period_start_date` to derive `reporting_month`.
+- CHV service volume uses `period_start_date` from `chv_period_fact` with
+  `period_type = 'month'`.
 - Submitted-work drilldown uses `business_date`.
-- TFC monthly support uses `business_month`.
+- TFC monthly support uses `business_month` only when a later TFC lane is
+  explicitly added.
 - Operational timestamps such as `start_time`, `created_at`, and
   `submission_creation_time` are lineage and freshness fields, not the default
   reporting period.
@@ -123,8 +149,8 @@ surfaces remain the starting point.
 | CHV submitted work | Canonical operational source | Default source for service delivery, case, awareness, and CHV stock metrics. |
 | CHV completeness | Canonical reporting/adoption control | Shows expected vs actual, missing reports, newly rostered or not-yet-reporting CHVs, and reporting rollout gaps. Missing is not zero work. |
 | CHV roster | Canonical current assignment/adoption context | Defines CHV/catchment/district scope; user and activation fields are app-readiness proxies, not proof of work. |
-| TFC monthly reports | Support and reconciliation lane | Supervisor-reported monthly values for CHVs under their level. Useful for monitoring and gap review, but not a replacement for CHV-submitted facts. |
-| TFC fallback | Conditional interpretation aid | Can be shown when CHV has no report, but must be labeled as TFC-reported and excluded from CHV canonical totals. |
+| TFC monthly reports | Deferred support and reconciliation lane | Supervisor-reported monthly values for CHVs under their level. Not part of first dashboard metrics. |
+| TFC fallback | Deferred interpretation aid | Do not use in first dashboard metrics. If added later, label as TFC-reported and exclude from CHV canonical totals. |
 | Supervision visits | Support lane | Shows supervision activity; not CHV service delivery. |
 | HF support slice | Grouping/support lane | Use only after CHV metrics are aggregated to safe grain. |
 | CHV to health facility | Provisional catchment path | Use catchments until a stronger explicit relation is introduced. |
@@ -142,30 +168,30 @@ them. Names should stay stable across later dashboards.
 | `joined_missing_report` | CHV has an app-readiness or prior reporting signal but missed the selected expected period. | roster plus completeness |
 | `repeated_missing_report` | CHV missed multiple expected periods under a reviewed lookback rule. | completeness lookback query |
 | `late_or_out_of_period` | Submission exists but timing or business date needs review. | `late_or_out_of_period_flag = true` |
-| `multiple_chv_submissions` | More than expected CHV submissions exist for the expected period. | `multiple_submission_flag = true` |
-| `tfc_fallback_available` | TFC monthly support exists while CHV reporting is missing for the comparable month. | TFC support compared at CHV-month or district-month grain |
-| `conflict_needs_review` | CHV and TFC monthly values both exist but materially diverge under an approved comparison rule. | named reconciliation query |
+| `same_day_multiple_case_submissions` | Multiple case-register submissions exist for the same CHV expected day. This is workload/volume context, not a default quality exception. | `multiple_submission_flag = true` with `work_type = 'case_register'` |
 | `out_of_scope` | CHV is outside the user-selected operational scope. | filters and role-based Superset access |
 
-`conflict_needs_review` needs an explicit threshold before it is used as a
-formal metric. Until then, show side-by-side values and call the status
-`comparison_needed`.
+TFC fallback and conflict/reconciliation statuses are deferred and are not part
+of the first dashboard.
 
 ## Core Metrics
 
 | metric | definition |
 | --- | --- |
-| Expected CHV reports | `sum(expected_submission_count)` |
-| CHV reports submitted | `sum(actual_submission_count)` |
-| CHV reporting completeness percent | `sum(actual_submission_count)::numeric / nullif(sum(expected_submission_count), 0)` |
-| Missing CHV report rows | `sum(CASE WHEN missing_flag THEN 1 ELSE 0 END)` |
+| Expected CHV-days | `sum(expected_submission_count)` for daily case-register expected rows aggregated to `reporting_month` |
+| Reported CHV-days | `sum(CASE WHEN reported_flag THEN 1 ELSE 0 END)` |
+| CHV-day coverage percent | `sum(CASE WHEN reported_flag THEN 1 ELSE 0 END)::numeric / nullif(sum(expected_submission_count), 0)` |
+| Missing CHV-days | `sum(CASE WHEN missing_flag THEN 1 ELSE 0 END)` |
 | Late or out-of-period rows | `sum(CASE WHEN late_or_out_of_period_flag THEN 1 ELSE 0 END)` |
-| Multiple submission rows | `sum(CASE WHEN multiple_submission_flag THEN 1 ELSE 0 END)` |
-| Reported CHV activity | `sum(submitted_event_count)` from `chv_period_fact` where activity counts are needed |
+| Case submissions | `sum(case_submission_count)` from `chv_period_fact` where `period_type = 'month'` |
+| Cases tested | `sum(case_tested_count)` from monthly `chv_period_fact` |
+| Positive cases | `sum(case_positive_count)` from monthly `chv_period_fact` |
+| Treated cases | `sum(case_managed_treatment_count)` from monthly `chv_period_fact` |
+| Referred cases | `sum(case_referral_count)` from monthly `chv_period_fact` |
 | Rostered CHV teams | distinct `chv_team_uid` or `assignment_scope_key`, selected deliberately for the view |
 | CHV teams with users | `sum(CASE WHEN team_has_user_flag THEN 1 ELSE 0 END)` at roster grain |
 | Activated users | `sum(team_activated_user_count)` at roster grain |
-| TFC fallback rows | count of comparable CHV-month or district-month rows where CHV missing and TFC support exists |
+| Same-day multiple case-submission CHV-days | optional workload context, not a default exception KPI |
 
 Rate rule:
 
@@ -177,7 +203,7 @@ Rate rule:
 
 | filter | default | notes |
 | --- | --- | --- |
-| Reporting period | current month-to-date for daily completeness | Daily and monthly periods must stay distinguishable. |
+| Reporting month | latest complete Gregorian month | Current month-to-date may be a separate clearly labeled quick view. |
 | Work type | `case_register` for first completeness view | Users can switch to awareness or stock. |
 | Expected period type | derived from work type | Prevent daily and monthly expectation mixing. |
 | Governorate | all within user scope | Must follow operational scope and authorization. |
@@ -185,7 +211,7 @@ Rate rule:
 | Catchment | all | Required for CHV follow-up. |
 | CHV | all | Required for worklist and drilldown. |
 | Reporting status | all, quick filter for missing | Uses stable status labels. |
-| Source status | CHV canonical, TFC support/fallback, comparison needed | Must not imply merged truth. |
+| Source status | CHV canonical | TFC support/fallback is deferred from first dashboard metrics. |
 | Freshness/quality | all | Use quality flags for review. |
 
 ## Required Drilldown
@@ -195,7 +221,8 @@ Every aggregate must have a path to one of these:
 - expected CHV/reporting-period rows from `chv_completeness_fact`
 - CHV period rows from `chv_period_fact`
 - atomic source events from `chv_submitted_work_fact`
-- TFC support rows from `chv_monthly_tfc_support_fact`, when a TFC lane is used
+- later TFC support rows from `chv_monthly_tfc_support_fact`, only when a TFC
+  lane is explicitly added
 
 The first operational worklist should include:
 
@@ -210,9 +237,9 @@ The first operational worklist should include:
 - actual submission count
 - missing flag
 - late or out-of-period flag
-- multiple submission flag
+- same-day multiple case submissions, if explicitly used as workload context
 - roster user and activation context where available
-- TFC support/fallback indicator where comparable monthly support exists
+- no TFC support/fallback metric in the first dashboard
 
 ## Freshness And Trust Checks
 
@@ -237,7 +264,8 @@ Before the dashboard becomes authoritative:
   period.
 - daily case and awareness expectations are not mixed with monthly stock
   expectations unless explicitly labeled.
-- TFC fallback never overwrites CHV canonical values.
+- TFC fallback is not part of the first dashboard and never overwrites CHV
+  canonical values if added later.
 - filters do not change totals by accidentally dropping out-of-scope rows
   without showing the changed scope.
 - drilldown rows reconcile to KPI totals.
@@ -248,13 +276,14 @@ Before the dashboard becomes authoritative:
 
 Build only this first:
 
-1. Completeness KPI band for selected work type and period.
+1. Monthly CHV coverage KPI band for selected work type and reporting month.
 2. Roster/app-readiness context.
-3. District and catchment completeness ranking.
-4. Missing CHV follow-up worklist.
-5. Late, multiple, and out-of-period exception table.
-6. Optional TFC fallback indicator after a reviewed CHV-month or district-month
-   comparison query exists.
+3. Monthly CHV case-register service volume band from `chv_period_fact`.
+4. District and catchment coverage ranking.
+5. Missing CHV follow-up worklist.
+6. Late and out-of-period review table.
+7. Optional same-day multiple case-submission workload context, clearly labeled
+   and not treated as an error.
 
 Do not start with national trends, multi-page executive storytelling, or complex
 predictive indicators. Those depend on this contract being accepted.
