@@ -28,14 +28,14 @@ forms should be modeled as a separate support/campaign surface.
 
 No supply database objects have been created yet.
 
-Recommended target schema for future outputs:
+Final schema for future outputs:
 
 ```sql
 supply_work
 ```
 
-This should be confirmed before the first build. Do not use `public`, `pivot`,
-or an existing unrelated schema for final supply surfaces.
+Do not use `public`, `pivot`, or an existing unrelated schema for final supply
+surfaces.
 
 ## Source Priority
 
@@ -80,14 +80,14 @@ Later campaign/context lane:
 
 ## Expected First Surface Shape
 
-This is a proposed direction, pending Task 1 contracts.
+This is the current contracted direction for the regular lane.
 
 | object | grain | role |
 | --- | --- | --- |
 | `supply_work.supply_regular_assignment_roster` | relevant activity team + assignment + org unit | Minimum roster/context surface for regular receipt and stocktake actors/targets. |
 | `supply_work.supply_regular_stock_event_fact` | one regular receipt/stocktake source event row | Atomic regular-lane source fact with root/detail row role. |
 | `supply_work.supply_facility_commodity_period_fact` | facility + commodity + period + period_type | Reporting mart for receipts, stocktake balances, stockout/low-stock questions, and trends. |
-| `supply_work.supply_stocktake_completeness_fact` | expected facility + month | Monthly expected-vs-actual HF stocktake reporting. |
+| `supply_work.supply_stocktake_completeness_fact` | expected facility + month | Conditional monthly expected-vs-actual HF stocktake reporting after expectation scope is validated. |
 | later campaign support surface | delayed | Only after campaign role validation. |
 
 If implementation pressure requires fewer objects, build only:
@@ -95,8 +95,8 @@ If implementation pressure requires fewer objects, build only:
 1. `supply_regular_stock_event_fact`
 2. `supply_facility_commodity_period_fact`
 
-Build a completeness surface next if monthly HF stocktake reporting compliance
-is a required dashboard question.
+Build a completeness surface only after the regular event and period surfaces if
+the monthly stocktake expectation path is clean enough.
 
 ## Task Sequence
 
@@ -115,7 +115,7 @@ Done when:
 - source freshness is checked against `public.events`.
 - root/detail row behavior is documented.
 
-### Task 1. Lock Regular Lane Contracts
+### Task 1. Lock Regular Lane Contracts [done 2026-06-29]
 
 Purpose: define names, grains, keys, roles, and metric families before any
 database build.
@@ -331,6 +331,12 @@ Keep progress tracking low-churn:
 
 Short notes:
 
+- 2026-06-29: Task 1 regular-lane contracts were written in
+  [task1_regular_lane_contracts_2026-06-29.md](/home/hamza/datarun_analytics/scripts/supply/task1_regular_lane_contracts_2026-06-29.md)
+  after profiling with
+  [02_profile_supply_regular_contracts.sql](/home/hamza/datarun_analytics/scripts/supply/02_profile_supply_regular_contracts.sql).
+  The regular atomic grain is `source_table + event_id`; root rows remain in
+  the atomic fact; commodity/UOM normalization remains Task 2.
 - 2026-06-29: Task 0 profiled the supply sources with
   [01_profile_supply_context.sql](/home/hamza/datarun_analytics/scripts/supply/01_profile_supply_context.sql).
   Findings are in

@@ -18,6 +18,8 @@ It does not try to model every campaign movement path upfront.
 - [01_profile_supply_context.sql](/home/hamza/datarun_analytics/scripts/supply/01_profile_supply_context.sql)
   is the read-only profiling script for refreshing source counts and
   relationship checks.
+- [task1_regular_lane_contracts_2026-06-29.md](/home/hamza/datarun_analytics/scripts/supply/task1_regular_lane_contracts_2026-06-29.md)
+  locks the current regular-lane surface contracts.
 - [task0_source_profile_2026-06-29.md](/home/hamza/datarun_analytics/scripts/supply/task0_source_profile_2026-06-29.md)
   records the first profile results.
 
