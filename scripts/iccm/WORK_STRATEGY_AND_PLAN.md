@@ -402,7 +402,7 @@ Done when:
 - Daily metrics support activity and trend questions without changing the
   atomic fact.
 
-### Task 6. Build Completeness Fact
+### Task 6. Build Completeness Fact [done 2026-06-29]
 
 Purpose: answer who should have reported and who did report.
 
@@ -586,6 +586,11 @@ Keep progress tracking low-churn:
 
 Short notes:
 
+- 2026-06-29: Task 6 built `iccm_work.chv_completeness_fact`
+  using [09_build_chv_completeness_fact.sql](/home/hamza/datarun_analytics/scripts/iccm/09_build_chv_completeness_fact.sql)
+  and checked it with [10_check_chv_completeness_fact.sql](/home/hamza/datarun_analytics/scripts/iccm/10_check_chv_completeness_fact.sql).
+  Build notes are in
+  [task6_chv_completeness_fact_2026-06-29.md](/home/hamza/datarun_analytics/scripts/iccm/task6_chv_completeness_fact_2026-06-29.md).
 - 2026-06-29: Task 5 built `iccm_work.chv_period_fact`
   using [07_build_chv_period_fact.sql](/home/hamza/datarun_analytics/scripts/iccm/07_build_chv_period_fact.sql)
   and checked it with [08_check_chv_period_fact.sql](/home/hamza/datarun_analytics/scripts/iccm/08_check_chv_period_fact.sql).
