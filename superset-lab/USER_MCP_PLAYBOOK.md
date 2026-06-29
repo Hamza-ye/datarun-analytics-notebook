@@ -145,8 +145,12 @@ For those tasks, use the Superset UI, Superset REST API, database migrations, or
 - Keep result sets small with limits, filters, and pagination.
 - Keep this workflow on the local tunnel while dev auth maps all requests to
   `admin`.
-- document saved Superset assets created or changed through MCP so they can be
+- Document saved Superset assets created or changed through MCP so they can be
   found and reverted later.
+- For ICCM/CHV dashboard work, treat repository documentation under `scripts/`
+  and its upstream work products as the target design authority. Legacy
+  Superset dashboards and charts are reference or migration inputs only unless
+  the user explicitly asks for migration.
 
 ## MCP Asset Traceability
 
@@ -161,6 +165,12 @@ scripts/iccm/dashboards/MCP_WORK_REGISTRY.md
 Each registry entry should include the action date, asset type, Superset ID or
 UUID when returned, title, source table or dataset, status, and a short note.
 Preview-only charts do not need registry entries.
+
+Use Superset-native durable marking where available, including tags for
+dashboards/charts, descriptions, certification details, or SQL comments. Native
+tags improve discovery, but they do not replace the registry entry unless a
+future documented Superset-native workflow captures the same rollback and
+traceability fields.
 
 When a writable description, certification detail, or SQL comment is available,
 add a short searchable stamp:

@@ -137,17 +137,21 @@ curl -sS -N \
 
 ## First Dashboard Workflow
 
-Use `scripts/iccm/dashboards/02_reporting_completeness_chv_followup.md` first,
+Start with
+`scripts/iccm/dashboards/00_chv_reporting_operations_contract.md`, then build
+`scripts/iccm/dashboards/02_reporting_completeness_chv_followup.md` first,
 because it validates reporting coverage before leadership charts depend on it.
 
 Suggested MCP order:
 
-1. List datasets and confirm ICCM dataset IDs.
-2. Fetch dataset metadata for the target ICCM surfaces.
-3. Run small read-only SQL checks for expected, actual, and missing counts.
-4. Generate preview links for KPI and trend charts.
-5. Save reviewed charts.
-6. Assemble the dashboard only after the core charts are accepted.
+1. Confirm the dashboard contract: audience, source, grain, period, filters,
+   drilldowns, and acceptance checks.
+2. List datasets and confirm ICCM dataset IDs.
+3. Fetch dataset metadata for the target ICCM surfaces.
+4. Run small read-only SQL checks for expected, actual, and missing counts.
+5. Generate preview links for KPI and trend charts.
+6. Save reviewed charts.
+7. Assemble the dashboard only after the core charts are accepted.
 
 ## Rollback
 

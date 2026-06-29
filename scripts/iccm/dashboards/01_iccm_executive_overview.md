@@ -3,6 +3,25 @@
 Date: 2026-06-29
 Status: planning brief
 
+## Contract Dependency
+
+This dashboard is not the first authoritative metric contract. It depends on:
+
+- [00_chv_reporting_operations_contract.md](/home/hamza/datarun_analytics/scripts/iccm/dashboards/00_chv_reporting_operations_contract.md)
+- [02_reporting_completeness_chv_followup.md](/home/hamza/datarun_analytics/scripts/iccm/dashboards/02_reporting_completeness_chv_followup.md)
+
+Leadership KPIs should be built only after the operational CHV reporting slice
+has accepted source, grain, period, freshness, and drilldown rules.
+
+Executive guardrails:
+
+- CHV-submitted values and TFC supervisor-reported values stay separate.
+- Completeness appears beside service metrics so users can judge reliability.
+- Missing CHV reports are never converted to zero service delivery.
+- Any fallback or reconciliation indicator is labeled as support data, not
+  canonical CHV truth.
+- Executive charts reuse accepted dataset metrics and do not redefine rates.
+
 ## Dashboard Job
 
 This dashboard gives leadership a fast view of ICCM/CHV program health. It
@@ -10,9 +29,10 @@ answers whether reporting is usable, whether CHV app adoption/reporting is
 expanding, what TFC supervisors are reporting monthly, where service delivery is
 changing, and which districts need management attention this month.
 
-The dashboard should work as the front door into the ICCM analytics package:
-one page for strategic orientation, with links or filters that lead users into
-the more operational dashboards.
+After the first operational slice is accepted, this dashboard should work as the
+leadership front door into the ICCM analytics package: one page for strategic
+orientation, with links or filters that lead users into the more operational
+dashboards.
 
 ## Primary Audience
 
@@ -207,15 +227,17 @@ This is a summary lane, not the place for full stock reconciliation.
 
 ## Superset Build Order
 
-1. Create the `CHV Period Metrics` dataset with monthly default filters.
-2. Create the `CHV Completeness` dataset with reusable completeness metrics.
-3. Create or refresh roster and `CHV Monthly TFC Support` datasets.
-4. Build KPI band from completeness, roster, CHV app, and TFC monthly datasets.
-5. Build monthly trend charts with CHV app and TFC monthly lanes separated.
-6. Build district priority table with completeness, app adoption, CHV app
+1. Confirm the first operational completeness dashboard has accepted totals,
+   drilldowns, and source/freshness language.
+2. Create the `CHV Period Metrics` dataset with monthly default filters.
+3. Create the `CHV Completeness` dataset with reusable completeness metrics.
+4. Create or refresh roster and `CHV Monthly TFC Support` datasets.
+5. Build KPI band from completeness, roster, CHV app, and TFC monthly datasets.
+6. Build monthly trend charts with CHV app and TFC monthly lanes separated.
+7. Build district priority table with completeness, app adoption, CHV app
    service metrics, and TFC monthly service metrics.
-7. Add compact stock/support summary.
-8. Configure cross-dashboard filters and links.
+8. Add compact stock/support summary.
+9. Configure cross-dashboard filters and links.
 
 ## Acceptance Criteria
 
@@ -228,3 +250,5 @@ This is a summary lane, not the place for full stock reconciliation.
 - The dashboard can be filtered by month, governorate, district, and catchment.
 - Operational details are summarized but not allowed to crowd out the executive
   view.
+- All headline values have a documented drilldown path in the first operational
+  dashboard or the relevant detail dashboard.

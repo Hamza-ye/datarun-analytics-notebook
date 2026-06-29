@@ -24,6 +24,9 @@ from the ICCM workflow:
 - [WORK_STRATEGY_AND_PLAN.md](/home/hamza/datarun_analytics/scripts/iccm/WORK_STRATEGY_AND_PLAN.md)
   stamps the agreed modeling strategy and breaks the remaining work into
   ordered tasks.
+- [dashboards/README.md](/home/hamza/datarun_analytics/scripts/iccm/dashboards/README.md)
+  defines the dashboard decision contracts and the first operational Superset
+  build order.
 - [01_profile_iccm_context.sql](/home/hamza/datarun_analytics/scripts/iccm/01_profile_iccm_context.sql)
   is a read-only profiling script to refresh the key counts and consistency
   checks before implementation work.

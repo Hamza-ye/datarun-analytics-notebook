@@ -3,6 +3,26 @@
 Date: 2026-06-29
 Status: planning brief
 
+## Contract Position
+
+This is the first operational Superset dashboard to build from
+[00_chv_reporting_operations_contract.md](/home/hamza/datarun_analytics/scripts/iccm/dashboards/00_chv_reporting_operations_contract.md).
+It is the place where the CHV reporting source, scope, grain, period semantics,
+and follow-up statuses become visible before executive or trend dashboards depend
+on the numbers.
+
+Contract guardrails:
+
+- CHV completeness is the canonical reporting/adoption control.
+- Missing CHV reporting is not zero service delivery.
+- Rostered-not-yet-reporting CHVs are separated from CHVs with app/prior
+  reporting signals who missed the selected period.
+- TFC monthly reports may appear only as a labeled support/fallback or
+  reconciliation signal.
+- Daily case and awareness expectations must not be mixed with monthly stock
+  expectations unless the view explicitly labels the mixed score.
+- Every KPI must drill to expected CHV/reporting-period rows or source events.
+
 ## Dashboard Job
 
 This dashboard is the operational follow-up surface for CHV app adoption and
@@ -40,6 +60,7 @@ case, awareness, and stock analysis depends on understanding reporting coverage.
 | CHV Completeness | `iccm_work.chv_completeness_fact` | `expected_period_start_date` | Main dashboard source |
 | CHV Submitted Work Drilldown | `iccm_work.chv_submitted_work_fact` | `business_date` | Source/event detail after a user selects a CHV or period |
 | CHV Roster | `iccm_work.chv_assignment_roster` | none | Roster, assignment, user, and activation context |
+| CHV Monthly TFC Support | `iccm_work.chv_monthly_tfc_support_fact` | `business_month` | Optional support/fallback indicator after aggregation to a comparable month grain |
 
 Default analytical view:
 
@@ -49,6 +70,8 @@ Default analytical view:
   `expected_period_type = 'month'`
 - daily and monthly expectations are shown in separate sections or controlled
   through explicit filters
+- TFC support is compared only at CHV-month, catchment-month, or district-month
+  grain and is never merged into CHV canonical completeness totals
 
 ## Metric Set
 
@@ -65,6 +88,7 @@ Default analytical view:
 | Rostered CHV teams | distinct `chv_team_uid` from roster |
 | CHV teams with users | `sum(CASE WHEN team_has_user_flag THEN 1 ELSE 0 END)` at roster grain |
 | Activated users | `sum(team_activated_user_count)` at roster grain |
+| TFC fallback available rows | count of comparable CHV-month or district-month rows where CHV reporting is missing and TFC support exists |
 
 Useful dimensions:
 
@@ -181,6 +205,22 @@ Repeated-missing logic can be built in Superset where possible, but a SQL
 dataset may be better if users need "missed 3 or more expected periods in the
 last 7 days" style rules.
 
+### Section 4A: TFC Support / Reconciliation Indicator
+
+Purpose: show whether a CHV/month or district/month has supervisor-reported TFC
+support data when CHV reporting is missing.
+
+Charts:
+
+1. Missing CHV rows with TFC fallback indicator
+2. District-month table showing CHV expected/submitted/missing beside TFC
+   support report count
+3. Side-by-side values only after both lanes are aggregated to a common month
+   grain
+
+Do not label TFC values as CHV-reported. Until a formal conflict threshold is
+approved, use `comparison_needed` rather than `conflict_needs_review`.
+
 ### Section 5: Submission Exception Review
 
 Purpose: separate normal non-reporting follow-up from data quality follow-up.
@@ -209,6 +249,7 @@ follow-up, data correction, or interpretation.
 | Missing flag | all, with quick filter for true | follow-up worklists |
 | Quality flags | all | exception review |
 | Roster/app-readiness flags | all | roster and adoption sections |
+| Source status | CHV canonical, TFC fallback available, comparison needed | support/reconciliation section |
 
 ## Interaction Flow
 
@@ -216,8 +257,10 @@ follow-up, data correction, or interpretation.
 2. User checks completeness status and trend.
 3. User identifies weak district/catchment.
 4. User opens CHV follow-up worklist for that scope.
-5. User checks exception review if counts look inconsistent.
-6. User drills into submitted-work records only when source-level detail is
+5. User checks TFC support/fallback only for missing CHV reporting or comparison
+   review.
+6. User checks exception review if counts look inconsistent.
+7. User drills into submitted-work records only when source-level detail is
    needed.
 
 ## Superset Build Order
@@ -228,8 +271,10 @@ follow-up, data correction, or interpretation.
 4. Build trend charts for each work type/period type.
 5. Build district and catchment ranking views.
 6. Build CHV follow-up worklist.
-7. Add exception tables.
-8. Add drilldown link or filtered submitted-work table.
+7. Add TFC fallback indicator only after the comparable month-grain query is
+   reviewed.
+8. Add exception tables.
+9. Add drilldown link or filtered submitted-work table.
 
 ## Acceptance Criteria
 
@@ -242,3 +287,7 @@ follow-up, data correction, or interpretation.
 - Repeated non-reporting is visible at CHV/catchment level.
 - Exceptions such as multiple submissions and late/out-of-period reports are
   visible without overwhelming routine follow-up.
+- TFC support/fallback indicators are labeled separately and do not alter CHV
+  completeness totals.
+- Drilldown rows reconcile to KPI totals for the selected scope, work type, and
+  period.

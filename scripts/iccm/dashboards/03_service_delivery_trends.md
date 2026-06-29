@@ -3,6 +3,24 @@
 Date: 2026-06-29
 Status: planning brief
 
+## Contract Dependency
+
+This dashboard depends on the first operational contract in
+[00_chv_reporting_operations_contract.md](/home/hamza/datarun_analytics/scripts/iccm/dashboards/00_chv_reporting_operations_contract.md).
+It should not be used to define whether a CHV reported; it consumes accepted
+completeness and reporting status definitions from the operational dashboard.
+
+Trend guardrails:
+
+- CHV app submissions are the canonical service-delivery lane.
+- TFC monthly values are a supervisor-reported mirror and reconciliation lane.
+- CHV and TFC values can be compared only at CHV-month, catchment-month,
+  district-month, or another explicitly named common grain.
+- Completeness must be visible near trend interpretation because reporting
+  coverage can explain apparent service changes.
+- Missing CHV reporting is not a zero case, zero treatment, or zero awareness
+  signal.
+
 ## Dashboard Job
 
 This dashboard explains what CHVs are reporting through the app and what TFC
@@ -257,16 +275,18 @@ will not need it for routine trend review.
 
 ## Superset Build Order
 
-1. Build case and awareness metrics on `CHV Period Metrics`.
-2. Build TFC monthly case, treatment, referral, and education metrics.
-3. Build KPI band and trend lines with CHV app and TFC monthly lanes separated.
-4. Build district/catchment ranking tables.
-5. Add CHV app versus TFC monthly comparison at district-month and CHV-month
+1. Confirm the first operational completeness slice is accepted for the selected
+   work types and period semantics.
+2. Build case and awareness metrics on `CHV Period Metrics`.
+3. Build TFC monthly case, treatment, referral, and education metrics.
+4. Build KPI band and trend lines with CHV app and TFC monthly lanes separated.
+5. Build district/catchment ranking tables.
+6. Add CHV app versus TFC monthly comparison at district-month and CHV-month
    grain where roster resolution allows it.
-6. Add treatment/referral funnel after lane definitions are clear.
-7. Add awareness/education activity section.
-8. Add completeness context card or compact trend.
-9. Add submitted-work drilldown table.
+7. Add treatment/referral funnel after lane definitions are clear.
+8. Add awareness/education activity section.
+9. Add completeness context card or compact trend.
+10. Add submitted-work drilldown table.
 
 ## Acceptance Criteria
 
@@ -277,3 +297,5 @@ will not need it for routine trend review.
 - CHV app-submitted and TFC supervisor-reported monthly values can be compared
   without merging their grains.
 - CHV/catchment outliers can be identified without using source-row data first.
+- Apparent trend changes can be checked against completeness before users treat
+  them as service-delivery changes.

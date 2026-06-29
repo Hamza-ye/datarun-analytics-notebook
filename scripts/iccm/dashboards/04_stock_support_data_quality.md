@@ -3,6 +3,25 @@
 Date: 2026-06-29
 Status: planning brief
 
+## Contract Dependency
+
+This dashboard depends on the first operational contract in
+[00_chv_reporting_operations_contract.md](/home/hamza/datarun_analytics/scripts/iccm/dashboards/00_chv_reporting_operations_contract.md).
+It explains constraints and quality issues after the CHV reporting source,
+period, and completeness rules are accepted.
+
+Stock/support guardrails:
+
+- CHV stock reports are CHV-submitted operational data when they come from the
+  CHV app lane.
+- Missing stock reports are reporting gaps, not zero stock movement or zero
+  stockout risk.
+- TFC stock and service values are supervisor-reported support data and must
+  stay separate from CHV-submitted stock values.
+- Supervision is support activity, not service delivery.
+- HF-facing views use the catchment support slice only after aggregation to a
+  safe CHV/catchment period grain.
+
 ## Dashboard Job
 
 This dashboard explains operational constraints around the ICCM/CHV program:
@@ -252,16 +271,18 @@ Suggested exception table columns:
 
 ## Superset Build Order
 
-1. Build stock metrics from `CHV Period Metrics` with `period_type = 'month'`.
-2. Build TFC monthly stock, stockout, case, and education metrics.
-3. Build stock completeness section from `CHV Completeness`.
-4. Build CHV app stock movement charts and worklists.
-5. Build TFC monthly stock movement and stockout charts.
-6. Build service constraint review and CHV app versus TFC monthly comparison at
+1. Confirm stock reporting completeness semantics from the first operational
+   contract.
+2. Build stock metrics from `CHV Period Metrics` with `period_type = 'month'`.
+3. Build TFC monthly stock, stockout, case, and education metrics.
+4. Build stock completeness section from `CHV Completeness`.
+5. Build CHV app stock movement charts and worklists.
+6. Build TFC monthly stock movement and stockout charts.
+7. Build service constraint review and CHV app versus TFC monthly comparison at
    common CHV-month or district-month grain.
-7. Add supervision visit charts.
-8. Add data quality exception section.
-9. Add HF-facing grouping only after an aggregated CHV/catchment-period dataset
+8. Add supervision visit charts.
+9. Add data quality exception section.
+10. Add HF-facing grouping only after an aggregated CHV/catchment-period dataset
    is created for that purpose.
 
 ## Acceptance Criteria
@@ -274,3 +295,5 @@ Suggested exception table columns:
 - TFC supervisor monthly stock and service reports are visible as their own
   lane and can be compared with CHV app-submitted values at a common grain.
 - Data quality exceptions are specific enough to create a review queue.
+- HF support grouping cannot duplicate CHV metrics because aggregation happens
+  before the catchment-to-HF support slice is applied.
