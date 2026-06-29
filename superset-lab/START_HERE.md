@@ -1,18 +1,65 @@
-# Superset Lab: Start Here
+# Superset Lab Minimal Context
 
-Use this folder as handoff context for the local Superset Kubernetes lab.
+## What Was Changed
 
-Read in this order:
+No Kubernetes lab changes were applied in this session.
 
-1. `MINIMAL_CONTEXT.md`
-   - Minimal environment facts
-   - What was and was not changed
-   - Existing config/bootstrap pattern
+Only local documentation/manifests were created under:
 
-Optional extra notes from this session:
+```text
+/home/hamza/datarun_analytics/superset-lab/
+```
 
-- `SUPERSET_MCP_K8S_CONTEXT.md`
-- `superset-mcp.yaml`
-- `superset_config_mcp_lab_snippet.py`
+If these local files conflict with later work, remove only this folder:
 
-No cluster changes were applied by this session.
+```sh
+rm -rf /home/hamza/datarun_analytics/superset-lab
+```
+
+## Environment
+
+- Kubernetes access host: `ssh nmcp@k8s-api.lab`
+- Kubernetes namespace: `superset`
+- Helm release: `superset`
+- Helm chart observed: `superset-0.15.2`
+- Running Superset image: `apache/superset:6.1.0`
+- Main Superset service: `superset`
+- Main Superset service type: `LoadBalancer`
+- Main Superset external IP observed: `192.168.1.232`
+- Main Superset port: `8088`
+- Config source directory on k8s node: `/home/nmcp/superset`
+- Config secret name: `superset-config-full`
+- Env secret name: `superset-env`
+
+## Existing Config Pattern
+
+The Superset web and worker pods mount:
+
+```text
+superset-config-full -> /app/pythonpath
+```
+
+The web and worker startup commands source:
+
+```sh
+. /app/pythonpath/superset_bootstrap.sh
+```
+
+The remote bootstrap file is:
+
+```text
+/home/nmcp/superset/superset_bootstrap.sh
+```
+
+It already installs Python runtime dependencies from a local wheelhouse first, then falls back to PyPI.
+
+## MCP-Relevant Observations
+
+- `superset mcp --help` exists in the running `apache/superset:6.1.0` image.
+- `fastmcp` is not installed in the current image/runtime.
+- Superset logs say MCP initialization is skipped until `fastmcp` is installed.
+- Current MCP config keys checked in Superset were unset:
+  - `MCP_AUTH_ENABLED`
+  - `MCP_DEV_USERNAME`
+  - `MCP_RBAC_ENABLED`
+- Observed Superset usernames include `admin`.
