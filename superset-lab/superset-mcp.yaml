@@ -1,0 +1,117 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: superset-mcp
+  namespace: superset
+  labels:
+    app: superset-mcp
+    release: superset
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: superset-mcp
+      release: superset
+  template:
+    metadata:
+      labels:
+        app: superset-mcp
+        release: superset
+    spec:
+      securityContext:
+        runAsUser: 0
+      initContainers:
+        - name: wait-for-postgres-redis
+          image: apache/superset:dockerize
+          imagePullPolicy: IfNotPresent
+          command:
+            - /bin/sh
+            - -c
+            - dockerize -wait "tcp://$DB_HOST:$DB_PORT" -wait "tcp://$REDIS_HOST:$REDIS_PORT" -timeout 120s
+          envFrom:
+            - secretRef:
+                name: superset-env
+      containers:
+        - name: superset-mcp
+          image: apache/superset:6.1.0
+          imagePullPolicy: IfNotPresent
+          command:
+            - /bin/sh
+            - -c
+            - . /app/pythonpath/superset_bootstrap.sh; superset mcp run --host 0.0.0.0 --port 5008
+          env:
+            - name: MCP_SERVICE_HOST
+              value: "0.0.0.0"
+            - name: MCP_SERVICE_PORT
+              value: "5008"
+            - name: MCP_AUTH_ENABLED
+              value: "false"
+            - name: MCP_DEV_USERNAME
+              value: "admin"
+            - name: MCP_RBAC_ENABLED
+              value: "true"
+          envFrom:
+            - secretRef:
+                name: superset-env
+          ports:
+            - name: mcp
+              containerPort: 5008
+              protocol: TCP
+          readinessProbe:
+            tcpSocket:
+              port: mcp
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            timeoutSeconds: 2
+            failureThreshold: 6
+          livenessProbe:
+            tcpSocket:
+              port: mcp
+            initialDelaySeconds: 600
+            periodSeconds: 20
+            timeoutSeconds: 2
+            failureThreshold: 6
+          resources:
+            requests:
+              cpu: 250m
+              memory: 768Mi
+            limits:
+              cpu: "1"
+              memory: 2Gi
+          volumeMounts:
+            - name: superset-config
+              mountPath: /app/pythonpath
+              readOnly: true
+            - name: superset-branding
+              mountPath: /app/superset/static/assets/images/local
+              readOnly: true
+      volumes:
+        - name: superset-config
+          secret:
+            secretName: superset-config-full
+            defaultMode: 420
+        - name: superset-branding
+          secret:
+            secretName: superset-config-full
+            defaultMode: 420
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: superset-mcp
+  namespace: superset
+  labels:
+    app: superset-mcp
+    release: superset
+spec:
+  type: ClusterIP
+  selector:
+    app: superset-mcp
+    release: superset
+  ports:
+    - name: mcp
+      port: 5008
+      targetPort: mcp
+      protocol: TCP
