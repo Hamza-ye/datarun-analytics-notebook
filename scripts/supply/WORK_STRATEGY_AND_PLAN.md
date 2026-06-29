@@ -72,6 +72,9 @@ Later campaign/context lane:
 - Use `tx_date` as the business date only when parseable, with quality flags.
 - Treat monthly stocktake completeness as an expectation surface, not zero
   stock rows.
+- Treat quantity normalization as unvalidated until commodity and UOM behavior is
+  profiled. In particular, mRDT can appear as a smallest unit at HF level and as
+  pack units during distribution, and incorrect unit entry is possible.
 - Do not create broad side tables for all form metadata or all campaign paths
   unless a final surface cannot be built without them.
 
@@ -134,7 +137,8 @@ Done when:
 
 ### Task 2. Narrow Commodity Mapping
 
-Purpose: map commodity labels/codes only as far as needed for durable reporting.
+Purpose: map commodity labels/codes and unit behavior only as far as needed for
+durable reporting.
 
 Work:
 
@@ -146,12 +150,22 @@ Work:
   - artesunate injection
   - other/unknown
 - Preserve raw `category` and `category_uid`.
-- Decide whether mapping is inline CASE logic or a small persistent mapping
-  table.
+- Profile UOM behavior before converting quantities across receipt and
+  stocktake forms.
+- Specifically validate mRDT quantity semantics:
+  - HF stocktake may use the smallest unit.
+  - distribution/receipt may use pack quantities such as a pack of 25.
+  - some records may be entered in the wrong unit for the level.
+- Start with raw quantity plus cautious commodity family labels. Add normalized
+  quantities only after unit conversion rules are validated.
+- Decide after profiling whether mapping is inline CASE logic or a small
+  persistent mapping table.
 
 Done when:
 
 - receipt and stocktake commodity labels can be compared safely.
+- UOM-sensitive quantities are either validated for comparison or explicitly
+  flagged as not normalized.
 - unknown categories remain visible.
 - no broad commodity master is created without need.
 
@@ -282,14 +296,29 @@ Done when:
 - all final outputs have validation scripts.
 - users know which table to use for each question family.
 
-## Owner Decisions Needed Before Build
+## Owner Decisions And Profiling-Gated Decisions
 
-- Confirm final schema name. Recommended: `supply_work`.
-- Confirm whether root rows should remain in the atomic fact or be retained only
-  through source lineage columns on detail rows.
-- Confirm whether monthly stocktake completeness is required in the first build.
-- Confirm whether commodity mapping can start as inline logic or should be a
-  small controlled mapping table.
+Resolved:
+
+- Final schema: use `supply_work`.
+
+Working defaults:
+
+- Keep root rows in the atomic fact with `row_role = 'root'` unless Task 1 finds
+  a concrete reason not to. Quantity metrics should filter to detail rows.
+
+Profiling-gated:
+
+- Monthly stocktake completeness is not forced into the first build. Build it
+  after the regular event and period surfaces only if the expectation scope and
+  data window are clean enough to produce a useful answer.
+- Commodity mapping should not be locked before UOM behavior is profiled. Start
+  with raw quantities and conservative commodity-family labels. Do not normalize
+  mRDT or other quantities across forms until pack-vs-smallest-unit behavior is
+  validated.
+
+This lane should stay less prescriptive than ICCM until profiling proves what
+questions can be answered cleanly.
 
 ## Progress Tracking
 
