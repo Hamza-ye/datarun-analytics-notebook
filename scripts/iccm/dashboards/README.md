@@ -52,8 +52,3 @@ or analytical dashboards depend on it. That means the first accepted slice fixes
 Saved Superset assets created or changed through MCP must be logged in
 [MCP_WORK_REGISTRY.md](/home/hamza/datarun_analytics/scripts/iccm/dashboards/MCP_WORK_REGISTRY.md).
 Preview-only charts do not need registry entries.
-
-Use durable Superset-native marking where the asset type supports it, such as
-dashboard or chart tags, descriptions, certification details, or SQL comments.
-Native tags are useful for discovery, but they do not replace the registry entry
-for saved MCP work.

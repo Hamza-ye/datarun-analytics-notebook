@@ -166,20 +166,8 @@ Each registry entry should include the action date, asset type, Superset ID or
 UUID when returned, title, source table or dataset, status, and a short note.
 Preview-only charts do not need registry entries.
 
-Use Superset-native durable marking where available, including tags for
-dashboards/charts, descriptions, certification details, or SQL comments. Native
-tags improve discovery, but they do not replace the registry entry unless a
-future documented Superset-native workflow captures the same rollback and
-traceability fields.
-
-When a writable description, certification detail, or SQL comment is available,
-add a short searchable stamp:
-
-```text
-MCP_WORK_PACKAGE: <package_key>
-CREATED_OR_UPDATED_BY: Superset MCP
-CREATED_OR_UPDATED_DATE: YYYY-MM-DD
-```
+Do not add tracking-only Superset tags, descriptions, certification details, or
+SQL comments for MCP provenance. The registry is the traceability convention.
 
 ## Minimal Client Config
 

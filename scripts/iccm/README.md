@@ -27,6 +27,8 @@ from the ICCM workflow:
 - [dashboards/README.md](/home/hamza/datarun_analytics/scripts/iccm/dashboards/README.md)
   defines the dashboard decision contracts and the first operational Superset
   build order.
+- [dashboard_work_sequence_2026-06-29.md](/home/hamza/datarun_analytics/scripts/iccm/dashboard_work_sequence_2026-06-29.md)
+  is the short current sequence note for Superset dashboard work.
 - [01_profile_iccm_context.sql](/home/hamza/datarun_analytics/scripts/iccm/01_profile_iccm_context.sql)
   is a read-only profiling script to refresh the key counts and consistency
   checks before implementation work.
