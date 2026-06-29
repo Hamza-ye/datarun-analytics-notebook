@@ -310,6 +310,28 @@ The first useful shapes are likely:
 The monthly period mart aggregates receipts and stocktake reports without
 pretending they are one continuous ledger.
 
+Inferred consumption / stock movement is possible, but it requires a separate
+selected-snapshot method:
+
+- aggregate duplicate commodity rows inside each stocktake submission snapshot.
+- select the latest stocktake submission per stock org unit + commodity + month.
+- pair consecutive selected monthly snapshots.
+- add recorded regular receipt quantities between the previous and current
+  selected stocktake month.
+
+The formula is:
+
+```text
+previous selected stocktake balance
++ receipt quantity between stocktakes
+- current selected stocktake balance
+```
+
+Do not derive this from `supply_facility_commodity_period_fact`, because that
+mart sums stocktake balances. The regular receipt lane is sparse, so the
+resulting measure should be labeled inferred/apparent consumption and always
+carry quality flags.
+
 Stocktake completeness for expected monthly HF stocktake reports remains a
 separate next surface if needed.
 

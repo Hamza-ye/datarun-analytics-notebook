@@ -32,12 +32,16 @@ path upfront.
   current submission payloads.
 - [09_build_supply_facility_commodity_period_fact.sql](/home/hamza/datarun_analytics/scripts/supply/09_build_supply_facility_commodity_period_fact.sql)
   builds the monthly facility-commodity mart.
+- [11_profile_supply_inferred_consumption_path.sql](/home/hamza/datarun_analytics/scripts/supply/11_profile_supply_inferred_consumption_path.sql)
+  profiles whether stocktake + receipt can support inferred consumption.
 - [task3_regular_assignment_roster_2026-06-29.md](/home/hamza/datarun_analytics/scripts/supply/task3_regular_assignment_roster_2026-06-29.md)
   records the regular assignment roster build.
 - [task4_regular_stock_event_fact_2026-06-29.md](/home/hamza/datarun_analytics/scripts/supply/task4_regular_stock_event_fact_2026-06-29.md)
   records the atomic regular stock event fact build.
 - [task5_facility_commodity_period_fact_2026-06-29.md](/home/hamza/datarun_analytics/scripts/supply/task5_facility_commodity_period_fact_2026-06-29.md)
   records the monthly facility-commodity period mart build.
+- [task5a_inferred_consumption_path_2026-06-29.md](/home/hamza/datarun_analytics/scripts/supply/task5a_inferred_consumption_path_2026-06-29.md)
+  records the inferred consumption feasibility profile.
 - [task2_regular_commodity_uom_2026-06-29.md](/home/hamza/datarun_analytics/scripts/supply/task2_regular_commodity_uom_2026-06-29.md)
   locks the regular-lane commodity mapping and RDT pack conversion convention.
 - [task1a_public_payload_path_2026-06-29.md](/home/hamza/datarun_analytics/scripts/supply/task1a_public_payload_path_2026-06-29.md)

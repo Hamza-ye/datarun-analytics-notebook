@@ -318,6 +318,39 @@ Done when:
 - period mart reconciles to atomic fact.
 - facility/month/commodity questions can be answered safely.
 
+### Task 5A. Profile Inferred Consumption Path [done 2026-06-29]
+
+Purpose: verify whether regular stocktake + receipt can support formal inferred
+consumption / stock movement analysis.
+
+Inputs:
+
+- [11_profile_supply_inferred_consumption_path.sql](/home/hamza/datarun_analytics/scripts/supply/11_profile_supply_inferred_consumption_path.sql)
+
+Result:
+
+- The regular lane can support an inferred movement surface, but only as a
+  flagged inference surface, not unqualified actual consumption.
+- Build it from `supply_regular_stock_event_fact`, not
+  `supply_facility_commodity_period_fact`, because the period mart sums
+  stocktake balances and does not select one inventory snapshot.
+- Required selection rule:
+  - aggregate duplicate stocktake detail rows inside each submission snapshot.
+  - choose the latest stocktake submission per stock org unit + commodity +
+    month.
+  - pair consecutive selected monthly snapshots.
+  - add receipt quantities between previous and current selected stocktake
+    months.
+- Receipts are sparse in the regular lane: only 48 of 17,261 consecutive
+  stocktake pairs in the January-June 2026 profile had recorded receipts between
+  the paired stocktake months.
+- Quality flags are required for multiple stocktakes, duplicate commodity rows,
+  late entry, and negative inferred consumption.
+
+Possible future target:
+
+- `supply_work.supply_stock_movement_inference_fact`
+
 ### Task 6. Build Stocktake Completeness Surface
 
 Purpose: answer monthly HF stocktake reporting compliance.
@@ -406,6 +439,11 @@ Keep progress tracking low-churn:
 
 Short notes:
 
+- 2026-06-29: Task 5A profiled inferred consumption feasibility in
+  [task5a_inferred_consumption_path_2026-06-29.md](/home/hamza/datarun_analytics/scripts/supply/task5a_inferred_consumption_path_2026-06-29.md).
+  The path is feasible as a flagged inferred movement surface. It should not be
+  labeled actual consumption, and it should not be derived from the monthly
+  period mart because that mart sums stocktake balances.
 - 2026-06-29: Tasks 3-5 built the first regular-lane surfaces:
   `supply_regular_assignment_roster`,
   `supply_regular_stock_event_fact`, and
