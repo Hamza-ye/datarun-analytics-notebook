@@ -97,13 +97,19 @@ Scope:
 
 Grain:
 
-- one row per CHV activity assignment.
-- natural grain candidate: `assignment_uid`.
-- uniqueness check: `assignment_uid` must be unique in the output.
+- one row per CHV assignment scope:
+  - one row per CHV activity assignment.
+  - one explicit `team_without_assignment` scope row for configured CHV teams
+    that have no assignment.
+- natural grain candidate: `assignment_scope_key`.
+- uniqueness check: `assignment_scope_key` must be unique in the output.
+- `assignment_uid` must be unique where it is not null.
 
 Required key fields:
 
 - `activity_uid`
+- `assignment_scope_key`
+- `assignment_scope_type`
 - `assignment_uid`
 - `assignment_id`
 - `chv_team_uid`
@@ -155,6 +161,7 @@ Allowed downstream use:
 Not allowed:
 
 - using roster rows as zero CHV work facts.
+- joining submitted work to `team_without_assignment` rows.
 
 ### `iccm_work.chv_submitted_work_fact`
 
@@ -496,6 +503,7 @@ Submitted-work enrichment:
 ```text
 chv_submitted_work_fact.assigned_assignment_uid
   -> chv_assignment_roster.assignment_uid
+     where chv_assignment_roster.assignment_scope_type = 'assignment'
 ```
 
 Completeness actuals:
@@ -532,4 +540,3 @@ Task 1 is complete when this contract is accepted as the build target for Tasks
 2 through 10.
 
 The next task is Task 2: narrow metric and form mapping.
-

@@ -235,7 +235,7 @@ Done when:
 - Categorical fields that need labels have a narrow mapping approach.
 - Unknown or low-confidence fields are excluded or flagged for owner review.
 
-### Task 3. Build CHV Assignment Roster
+### Task 3. Build CHV Assignment Roster [done 2026-06-29]
 
 Purpose: create the minimum roster/hierarchy surface needed by facts and
 completeness.
@@ -246,7 +246,9 @@ Target:
 
 Grain:
 
-- current-system CHV team + assignment + catchment org-unit
+- current-system CHV assignment scope:
+  - assignment rows: CHV team + assignment + catchment org-unit.
+  - `team_without_assignment` rows: configured CHV team without an assignment.
 
 Core fields:
 
@@ -256,6 +258,8 @@ Core fields:
 - `chv_code_current`
 - `team_name`
 - user enrichment from `team_user` / `app_user`
+- `assignment_scope_key`
+- `assignment_scope_type`
 - `assignment_uid`
 - `assignment_status`
 - `assignment_deleted`
@@ -270,6 +274,8 @@ Work:
 - Keep active and inactive/deleted assignment indicators visible.
 - Preserve one-to-many CHV-to-catchment assignments.
 - Do not collapse multiple catchments into one CHV row.
+- Keep configured CHV teams without assignments visible for completeness.
+- Do not join submitted work to `team_without_assignment` rows.
 
 Done when:
 
@@ -573,6 +579,11 @@ Keep progress tracking low-churn:
 
 Short notes:
 
+- 2026-06-29: Task 3 built `iccm_work.chv_assignment_roster`
+  using [03_build_chv_assignment_roster.sql](/home/hamza/datarun_analytics/scripts/iccm/03_build_chv_assignment_roster.sql)
+  and checked it with [04_check_chv_assignment_roster.sql](/home/hamza/datarun_analytics/scripts/iccm/04_check_chv_assignment_roster.sql).
+  Build notes are in
+  [task3_chv_assignment_roster_2026-06-29.md](/home/hamza/datarun_analytics/scripts/iccm/task3_chv_assignment_roster_2026-06-29.md).
 - 2026-06-29: Task 2 metric/date/option mapping written in
   [task2_metric_form_mapping_2026-06-29.md](/home/hamza/datarun_analytics/scripts/iccm/task2_metric_form_mapping_2026-06-29.md).
 - 2026-06-29: Task 1 contracts written in
