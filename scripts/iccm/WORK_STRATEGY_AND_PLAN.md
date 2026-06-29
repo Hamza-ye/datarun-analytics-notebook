@@ -183,7 +183,7 @@ Done when:
 - The build input decision is explicit.
 - No final surface is built from stale pivot rows without a written decision.
 
-### Task 1. Lock Surface Contracts
+### Task 1. Lock Surface Contracts [done 2026-06-29]
 
 Purpose: define names, grains, keys, and metric families before SQL build.
 
@@ -573,12 +573,15 @@ Keep progress tracking low-churn:
 
 Short notes:
 
+- 2026-06-29: Task 1 contracts written in
+  [task1_surface_contracts_2026-06-29.md](/home/hamza/datarun_analytics/scripts/iccm/task1_surface_contracts_2026-06-29.md).
 - 2026-06-29: Task 0 completed as a readiness assessment. Final submitted-work
   facts should wait for pivot refresh or an explicitly approved exception
   strategy because `public.events` is fresher than CHV-submitted pivot facts.
 - 2026-06-29: First build blocker is source freshness, especially pivot stock
   lag versus `public.events`.
-- 2026-06-29: Task 1 must lock date-source priority by template before
+- 2026-06-29: Task 1 locked the contract-level date rule. Task 2 must map the
+  exact business-date source and parse/quality rule for each template before
   completeness logic is implemented.
 - 2026-06-29: Calendar check found `external.malaria_data_post_2023.year/week`
   compatible with the existing surveillance ISO-week treatment. The
