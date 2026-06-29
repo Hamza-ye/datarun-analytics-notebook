@@ -33,6 +33,9 @@ or analytical dashboards depend on it. That means the first accepted slice fixes
 - Legacy Superset dashboards and charts may be inventoried for context, naming,
   usage clues, and migration planning, but they must not determine the target
   design unless the user explicitly asks for migration.
+- Superset datasets created for this package should start with `iccm_...` and
+  point to canonical `iccm_work` surfaces unless a documented dashboard contract
+  requires an upstream or derived SQL dataset.
 - CHV-submitted work is the canonical operational source for CHV service,
   awareness, case, and CHV stock metrics.
 - Reporting completeness is a canonical control surface. Missing reporting is a
