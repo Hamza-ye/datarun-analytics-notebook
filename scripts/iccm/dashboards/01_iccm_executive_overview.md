@@ -9,9 +9,9 @@ This dashboard gives leadership a fast view of ICCM/CHV program health. It
 answers whether reporting is usable, where service delivery is changing, and
 which districts need management attention this month.
 
-The dashboard should work as the front door into the ICCM analytics package:
-one page for strategic orientation, with links or filters that lead users into
-the more operational dashboards.
+This dashboard should be built after the operational completeness and service
+trend views are accepted. It is a strategic summary, with links or filters that
+lead users into the operational dashboards for follow-up.
 
 ## Primary Audience
 
@@ -26,7 +26,7 @@ the more operational dashboards.
 
 | decision | question the dashboard must answer | primary metric family |
 | --- | --- | --- |
-| Is the current reporting base strong enough? | What percentage of expected reports were submitted? | Reporting completeness |
+| Is the current reporting base strong enough? | What percentage of expected reporting periods had at least one CHV submission? | Reporting coverage |
 | Where should leadership look first? | Which districts combine weak completeness, high burden, or poor treatment/referral signals? | District ranking |
 | Is case burden changing? | Are tested and positive cases increasing or decreasing by month? | Case trend |
 | Are positive cases being managed? | How many positives are treated or referred? | Treatment and referral |
@@ -47,7 +47,12 @@ Default analytical view:
 - `chv_period_fact.period_type = 'month'`
 - completeness summarized to month before presenting alongside monthly service
   metrics
+- completeness coverage uses expected-period rows; submitted report volume is a
+  separate signal because one expected CHV-period can have more than one valid
+  submission
 - geography defaults to all governorates/districts, with filters available
+- supervision and TFC remain support lanes and must not be merged into
+  CHV-submitted totals
 
 ## Metric Set
 
@@ -55,13 +60,15 @@ Default analytical view:
 
 | metric | expression |
 | --- | --- |
-| Expected reports | `sum(expected_submission_count)` |
-| Submitted reports | `sum(actual_submission_count)` |
-| Completeness rate | `sum(actual_submission_count)::numeric / nullif(sum(expected_submission_count), 0)` |
+| Expected reporting periods | `sum(expected_submission_count)` |
+| Covered reporting periods | `sum(CASE WHEN complete_flag THEN 1 ELSE 0 END)` |
+| Reporting coverage rate | `sum(CASE WHEN complete_flag THEN 1 ELSE 0 END)::numeric / nullif(sum(expected_submission_count), 0)` |
+| Submitted report volume | `sum(actual_submission_count)` |
 | Missing expected reports | `sum(CASE WHEN missing_flag THEN 1 ELSE 0 END)` |
 
 Completeness should be displayed by work type because case, awareness, and stock
-expectations do not share the same reporting period.
+expectations do not share the same reporting period. `Submitted report volume`
+is not the coverage numerator for daily case-register reporting.
 
 ### Service Delivery
 
@@ -85,7 +92,7 @@ expectations do not share the same reporting period.
 | Stock consumed | `sum(stock_consumed)` |
 | Stock ending balance | `sum(stock_ending_balance)` |
 | Supervision visits | `sum(visit_count)` |
-| TFC support reports | count of monthly support submissions, depending on Superset dataset definition |
+| TFC support reports | count of monthly TFC support submissions in the separate support lane |
 
 ## Layout Plan
 
@@ -95,7 +102,7 @@ Purpose: let a user understand the month in under one minute.
 
 Charts:
 
-1. Completeness rate by selected reporting type
+1. Reporting coverage rate by selected reporting type
 2. Active reporting CHV teams
 3. Tested cases
 4. Positive cases
@@ -127,11 +134,11 @@ Purpose: rank districts by where management attention is needed.
 
 Charts:
 
-1. District table with completeness rate, tested cases, positive cases,
+1. District table with reporting coverage rate, tested cases, positive cases,
    positivity rate, treatment count, referral count, awareness beneficiaries,
    stock report count
 2. District bar chart for top positive-case districts
-3. District bar chart for lowest completeness districts
+3. District bar chart for lowest reporting coverage districts
 
 Suggested conditional formatting:
 
@@ -151,7 +158,8 @@ Charts:
 3. Missing expected reports by district
 
 This section should be compact. Detailed follow-up belongs in the Reporting
-Completeness dashboard.
+Completeness dashboard. It should show expected rows, covered rows, missing
+rows, and submitted report volume as separate values.
 
 ### Section 5: Operational Constraint Snapshot
 
@@ -164,7 +172,8 @@ Charts:
 3. Supervision visit count by month
 4. TFC support report count by month
 
-This is a summary lane, not the place for full stock reconciliation.
+This is a summary lane, not the place for full stock reconciliation or
+CHV-versus-TFC metric comparison.
 
 ## Filters
 
@@ -189,13 +198,16 @@ This is a summary lane, not the place for full stock reconciliation.
 
 ## Superset Build Order
 
-1. Create the `CHV Period Metrics` dataset with monthly default filters.
-2. Create the `CHV Completeness` dataset with reusable completeness metrics.
-3. Build KPI band from period and completeness datasets.
-4. Build monthly trend charts from `chv_period_fact`.
-5. Build district priority table.
-6. Add compact stock/support summary.
-7. Configure cross-dashboard filters and links.
+1. Build this after the Reporting Completeness and Service Delivery dashboards
+   have accepted metric definitions.
+2. Create the `CHV Period Metrics` dataset with monthly default filters.
+3. Create the `CHV Completeness` dataset with reusable coverage and volume
+   metrics.
+4. Build KPI band from period and completeness datasets.
+5. Build monthly trend charts from `chv_period_fact`.
+6. Build district priority table.
+7. Add compact stock/support summary as separate lanes.
+8. Configure cross-dashboard filters and links.
 
 ## Acceptance Criteria
 
@@ -203,6 +215,8 @@ This is a summary lane, not the place for full stock reconciliation.
   opening another dashboard.
 - Every headline rate uses a summed numerator and summed denominator.
 - Completeness is visible near the headline service metrics.
+- Submitted report volume is not used as the reporting coverage numerator.
+- TFC and supervision are visibly separate support signals.
 - The dashboard can be filtered by month, governorate, district, and catchment.
 - Operational details are summarized but not allowed to crowd out the executive
   view.

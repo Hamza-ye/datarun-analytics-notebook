@@ -49,6 +49,10 @@ Default analytical view:
 - stock period metrics use `period_type = 'month'`
 - stock completeness uses `work_type = 'stock_consumption'`
 - support and TFC sections remain separate from CHV-submitted stock metrics
+- HF-facing views are optional and must aggregate CHV metrics before joining to
+  the HF catchment support slice
+- routine stocktake charts should prefer quality-screened stocktake fields where
+  available; raw stocktake values remain available for data-quality review
 
 ## Metric Set
 
@@ -62,7 +66,7 @@ Default analytical view:
 | Stock consumed | `sum(stock_consumed)` |
 | Stock redistributed | `sum(stock_redistributed)` |
 | Stock lost/corrupt | `sum(stock_lost_corrupt)` |
-| Stocktake quantity | `sum(stock_stocktake_quantity)` |
+| Stocktake quantity | prefer `sum(stock_stocktake_quantity_without_extreme)` for routine charts; use raw `sum(stock_stocktake_quantity)` only in quality review |
 | Ending balance | `sum(stock_ending_balance)` |
 
 Use RDT- and ACT-specific stock fields where the period fact exposes them. Those
@@ -74,8 +78,9 @@ operational sections.
 | metric | expression |
 | --- | --- |
 | Expected stock reports | `sum(expected_submission_count)` |
-| Actual stock reports | `sum(actual_submission_count)` |
-| Stock completeness rate | `sum(actual_submission_count)::numeric / nullif(sum(expected_submission_count), 0)` |
+| Covered stock reporting periods | `sum(CASE WHEN complete_flag THEN 1 ELSE 0 END)` |
+| Stock reporting coverage rate | `sum(CASE WHEN complete_flag THEN 1 ELSE 0 END)::numeric / nullif(sum(expected_submission_count), 0)` |
+| Submitted stock report volume | `sum(actual_submission_count)` |
 | Missing stock reporting rows | `sum(CASE WHEN missing_flag THEN 1 ELSE 0 END)` |
 | Multiple stock submissions | `sum(CASE WHEN multiple_submission_flag THEN 1 ELSE 0 END)` |
 
@@ -89,8 +94,12 @@ operational sections.
 | Business date quality issues | `sum(business_date_quality_issue_count)` |
 | Case age quality issues | `sum(case_age_quality_issue_count)` |
 | Stock quantity quality issues | `sum(stock_quantity_quality_issue_count)` |
-| Multiple stock reports | `sum(CASE WHEN stock_multiple_reports_flag THEN 1 ELSE 0 END)` |
+| Multiple stock reports | `sum(CASE WHEN stock_multiple_reports_flag THEN 1 ELSE 0 END)` from monthly `chv_period_fact` |
 | Extreme stocktake flags | `sum(CASE WHEN stock_stocktake_extreme_flag THEN 1 ELSE 0 END)` |
+
+Support metrics must stay in their own sections. TFC-reported values are
+monthly supervisor/coordinator support values, not CHV-submitted stock or case
+metrics.
 
 ## Layout Plan
 
@@ -100,7 +109,7 @@ Purpose: give operations teams a current-month picture.
 
 Charts:
 
-1. Stock reporting completeness rate
+1. Stock reporting coverage rate
 2. Stock reports
 3. RDT consumed
 4. RDT ending balance
@@ -111,7 +120,7 @@ Charts:
 
 If commodity-specific RDT/ACT fields require naming confirmation in Superset,
 build the generic stock KPIs first and then replace them with commodity-specific
-cards.
+cards. Keep support KPIs visually separated from CHV-submitted stock KPIs.
 
 ### Section 2: Stock Reporting Completeness
 
@@ -119,8 +128,8 @@ Purpose: distinguish missing stock reporting from reported low stock movement.
 
 Charts:
 
-1. Monthly stock completeness trend
-2. District stock completeness ranking
+1. Monthly stock reporting coverage trend
+2. District stock reporting coverage ranking
 3. Missing stock report CHV table
 4. Multiple stock submission table
 
@@ -132,7 +141,8 @@ Suggested missing stock table columns:
 - CHV code
 - expected month
 - expected submission count
-- actual submission count
+- covered flag
+- actual submission count as submitted stock report volume
 - missing flag
 - completeness quality flag
 
@@ -158,7 +168,8 @@ Suggested operational table columns:
 - consumed
 - redistributed
 - lost/corrupt
-- stocktake quantity
+- stocktake quantity without extreme
+- raw stocktake quantity where needed for review
 - ending balance
 - stock quantity quality issue count
 - stock stocktake extreme flag
@@ -187,11 +198,14 @@ Charts:
 1. Supervision visits by month
 2. Supervision visits by target district/CHV
 3. TFC support reports by month
-4. TFC reported case and stock summary by district
-5. Support coverage table for CHV/month
+4. TFC support summary by district, clearly labeled as TFC-reported
+5. Optional support coverage table for CHV/month after the common monthly grain
+   is reviewed
 
 TFC reconciliation can become a later enhancement if users need side-by-side
 comparison between CHV-submitted monthly totals and TFC-reported values.
+Do not directly join TFC support rows to CHV case, awareness, or stock detail
+rows.
 
 ### Section 6: Data Quality Exceptions
 
@@ -203,7 +217,7 @@ Charts:
 2. Case age quality issue count by district/month
 3. Stock quantity quality issue count by district/month
 4. Extreme stocktake exception table
-5. HF match quality summary if HF-facing views are added
+5. HF match quality summary if HF-facing views are added after aggregation
 
 Suggested exception table columns:
 
@@ -231,7 +245,7 @@ Suggested exception table columns:
 | Stock completeness work type | stock consumption | stock completeness charts |
 | Visit type | all | supervision charts |
 | Quality flags | all | data quality section |
-| HF match status | matched resolved HF | HF-facing views only |
+| HF match status | matched resolved HF | HF-facing views only after CHV metrics are aggregated |
 
 ## Interaction Flow
 
@@ -240,8 +254,8 @@ Suggested exception table columns:
 3. User reviews commodity movement and exception tables.
 4. User opens service constraint review when cases, testing, or treatment look
    inconsistent.
-5. User checks supervision/TFC support to understand whether follow-up is
-   already happening.
+5. User checks supervision/TFC support as separate context to understand whether
+   follow-up is already happening.
 6. User sends data quality exceptions to the data review workflow.
 
 ## Superset Build Order
@@ -251,7 +265,7 @@ Suggested exception table columns:
 3. Build stock movement charts and worklists.
 4. Build service constraint review from `chv_period_fact`.
 5. Add supervision visit charts.
-6. Add TFC support charts.
+6. Add TFC support charts as a separate support lane.
 7. Add data quality exception section.
 8. Add HF-facing grouping only after an aggregated CHV/catchment-period dataset
    is created for that purpose.
@@ -264,3 +278,6 @@ Suggested exception table columns:
 - Support activity is visible without changing the meaning of CHV-submitted
   work metrics.
 - Data quality exceptions are specific enough to create a review queue.
+- TFC values remain labeled support/reconciliation values and are not merged
+  into CHV-submitted totals.
+- HF grouping is used only after CHV metrics are aggregated to a safe grain.

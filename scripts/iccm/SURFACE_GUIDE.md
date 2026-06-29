@@ -126,8 +126,14 @@ sum(case_positive_count)::numeric / nullif(sum(case_tested_count), 0)
 ```
 
 ```sql
-sum(actual_submission_count)::numeric / nullif(sum(expected_submission_count), 0)
+sum(CASE WHEN complete_flag THEN 1 ELSE 0 END)::numeric
+  / nullif(sum(expected_submission_count), 0)
 ```
+
+For `chv_completeness_fact`, use covered expected rows over expected rows for
+reporting coverage. Keep `sum(actual_submission_count)` as submitted report
+volume; it can exceed expected rows when multiple valid submissions occur in one
+expected period.
 
 Do not make row-level cross-topic joins.
 
@@ -315,18 +321,30 @@ sum(expected_submission_count)
 ```
 
 ```sql
+sum(CASE WHEN complete_flag THEN 1 ELSE 0 END)
+```
+
+```sql
+sum(CASE WHEN complete_flag THEN 1 ELSE 0 END)::numeric
+  / nullif(sum(expected_submission_count), 0)
+```
+
+```sql
 sum(actual_submission_count)
 ```
 
 ```sql
-sum(actual_submission_count)::numeric
-  / nullif(sum(expected_submission_count), 0)
+sum(CASE WHEN missing_flag THEN 1 ELSE 0 END)
 ```
 
 Filter by `work_type` and `expected_period_type` before comparing
 completeness. Daily case completeness and monthly stock completeness should not
 be averaged together unless the business question explicitly asks for an
 overall mixed reporting score.
+
+`actual_submission_count` is submitted report volume. Do not use it as the
+coverage numerator for expected-period reporting unless the dashboard explicitly
+labels the result as a submission-volume ratio.
 
 ### `chv_supervision_visit_fact`
 
@@ -499,12 +517,16 @@ sum(expected_submission_count)
 ```
 
 ```sql
-sum(actual_submission_count)
+sum(CASE WHEN complete_flag THEN 1 ELSE 0 END)
 ```
 
 ```sql
-sum(actual_submission_count)::numeric
+sum(CASE WHEN complete_flag THEN 1 ELSE 0 END)::numeric
   / nullif(sum(expected_submission_count), 0)
+```
+
+```sql
+sum(actual_submission_count)
 ```
 
 ```sql
@@ -570,7 +592,8 @@ WITH completeness AS (
         work_type,
         expected_period_type,
         sum(expected_submission_count) AS expected_submission_count,
-        sum(actual_submission_count) AS actual_submission_count
+        sum(CASE WHEN complete_flag THEN 1 ELSE 0 END) AS covered_expected_count,
+        sum(actual_submission_count) AS submitted_report_volume
     FROM iccm_work.chv_completeness_fact
     WHERE work_type = 'case_register'
       AND expected_period_type = 'day'
@@ -585,9 +608,10 @@ SELECT
     h.hf_code,
     h.hf_name,
     sum(c.expected_submission_count) AS expected_submission_count,
-    sum(c.actual_submission_count) AS actual_submission_count,
-    sum(c.actual_submission_count)::numeric
-        / nullif(sum(c.expected_submission_count), 0) AS completeness_rate
+    sum(c.covered_expected_count) AS covered_expected_count,
+    sum(c.covered_expected_count)::numeric
+        / nullif(sum(c.expected_submission_count), 0) AS reporting_coverage_rate,
+    sum(c.submitted_report_volume) AS submitted_report_volume
 FROM completeness c
 JOIN iccm_work.chv_hf_catchment_support_slice h
     ON h.assignment_scope_key = c.assignment_scope_key

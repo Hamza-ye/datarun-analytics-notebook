@@ -47,6 +47,11 @@ Default analytical view:
 - monthly trend view uses `period_type = 'month'`
 - daily activity view uses `period_type = 'day'`
 - users should be able to switch period type intentionally
+- case, awareness, and stock metrics come from `chv_period_fact`
+- completeness appears only as reporting context, not as zero-filled service
+  activity
+- support lanes such as TFC, supervision, and HF grouping are out of scope for
+  the first service-trend build unless explicitly added as separate sections
 
 ## Metric Set
 
@@ -105,7 +110,9 @@ Charts:
 8. Awareness beneficiaries
 
 Include a small completeness card beside the KPI band so users interpret trends
-with reporting coverage in mind.
+with reporting coverage in mind. The completeness card should use expected-row
+coverage from `chv_completeness_fact`; it should not fill missing service
+periods with zero cases, zero awareness, or zero stock movement.
 
 ### Section 2: Case Burden and Testing Trends
 
@@ -198,6 +205,10 @@ Charts:
 The source/event table should be placed after summary charts because most users
 will not need it for routine trend review.
 
+Do not join source case rows to awareness or stock rows for this dashboard.
+Cross-topic comparisons should happen only at the period fact grain already
+provided by `chv_period_fact`.
+
 ## Filters
 
 | filter | default | applies to |
@@ -236,3 +247,5 @@ will not need it for routine trend review.
 - Treatment and referral patterns are visible by time and district.
 - Awareness activity can be compared with case burden.
 - CHV/catchment outliers can be identified without using source-row data first.
+- Missing completeness rows are never interpreted as zero service activity.
+- Every service metric is filtered by an explicit `period_type`.
