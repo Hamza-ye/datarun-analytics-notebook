@@ -192,11 +192,26 @@ Aggregation rule:
   confidence until treatment quantity semantics are reviewed. Current values
   are sparse and inconsistent by ACT size.
 
+Age / DOB handling:
+
+- `mcase.age` is labeled "Age" in metadata but is stored as a 24-character
+  ISO-like timestamp string.
+- The first 10 characters parse as a DOB-like date for all 4,125 current case
+  rows.
+- 30 rows have derived DOB after visit date, so derived age needs a quality
+  flag.
+- Do not expose raw DOB in the reporting surface.
+- First-pass case metrics may include:
+  - `case_age_years_at_visit`
+  - `case_age_band`
+  - `case_under_5_flag`
+  - `case_age_quality_flag`
+
 Fields to keep as attributes but not first-pass additive metrics:
 
 - `name`
 - `comment`
-- raw `age` until age parsing/banding is defined.
+- raw `age` / raw DOB.
 
 ## Stock Consumption Mapping
 
@@ -325,4 +340,3 @@ Task 2 is complete for first-pass build purposes.
 Next task:
 
 - Task 3: build `iccm_work.chv_assignment_roster`.
-

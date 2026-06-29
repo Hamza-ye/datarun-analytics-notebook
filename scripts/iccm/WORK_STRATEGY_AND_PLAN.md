@@ -283,7 +283,7 @@ Done when:
 - Duplicate current CHV team code checks are clean or documented.
 - Parent org-unit rollups needed for district reporting are available.
 
-### Task 4. Build Canonical Submitted-Work Fact
+### Task 4. Build Canonical Submitted-Work Fact [done 2026-06-29]
 
 Purpose: create the atomic source of actual CHV-submitted work.
 
@@ -300,6 +300,13 @@ Source templates:
 - awareness sessions
 - case register
 - stock consumption
+
+Build source:
+
+- Use `public.events` as the authoritative event grain.
+- Extract only the selected fields from `public.data_submission.form_data`.
+- Use pivot facts only as reconciliation/reference while the pivot sync lags
+  `public.events`.
 
 Core fields:
 
@@ -579,6 +586,11 @@ Keep progress tracking low-churn:
 
 Short notes:
 
+- 2026-06-29: Task 4 built `iccm_work.chv_submitted_work_fact`
+  using [05_build_chv_submitted_work_fact.sql](/home/hamza/datarun_analytics/scripts/iccm/05_build_chv_submitted_work_fact.sql)
+  and checked it with [06_check_chv_submitted_work_fact.sql](/home/hamza/datarun_analytics/scripts/iccm/06_check_chv_submitted_work_fact.sql).
+  Build notes are in
+  [task4_chv_submitted_work_fact_2026-06-29.md](/home/hamza/datarun_analytics/scripts/iccm/task4_chv_submitted_work_fact_2026-06-29.md).
 - 2026-06-29: Task 3 built `iccm_work.chv_assignment_roster`
   using [03_build_chv_assignment_roster.sql](/home/hamza/datarun_analytics/scripts/iccm/03_build_chv_assignment_roster.sql)
   and checked it with [04_check_chv_assignment_roster.sql](/home/hamza/datarun_analytics/scripts/iccm/04_check_chv_assignment_roster.sql).

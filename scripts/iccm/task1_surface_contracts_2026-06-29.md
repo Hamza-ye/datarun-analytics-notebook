@@ -171,9 +171,13 @@ Role:
 
 Source:
 
-- `pivot.fact_iccm_awarness_sessions`
-- `pivot.fact_iccm_cases_register`
-- `pivot.fact_iccm_stock_consumption`
+- authoritative event grain from `public.events`
+- selected form values from `public.data_submission.form_data`
+- selected metadata from `public.data_template`
+- pivot facts remain reconciliation/reference sources until refreshed:
+  - `pivot.fact_iccm_awarness_sessions`
+  - `pivot.fact_iccm_cases_register`
+  - `pivot.fact_iccm_stock_consumption`
 
 Scope:
 
@@ -181,8 +185,10 @@ Scope:
 
 Grain:
 
-- one source row/event from the selected CHV-submitted pivot facts.
-- natural grain: `source_table + event_id`.
+- one source row/event from `public.events`.
+- case register and awareness rows are root events.
+- stock rows include both root events and repeat events.
+- natural grain: `event_id`.
 - source row ID: deterministic text key, `source_table || ':' || event_id`.
 
 Actor and subject:
@@ -231,7 +237,7 @@ Metric/attribute groups:
 
 Stock behavior:
 
-- keep source detail rows.
+- keep root report rows and repeat/detail event rows.
 - do not force one stock row per month at this layer.
 - expose `stock_report_month` and date quality once mapped in Task 2.
 
