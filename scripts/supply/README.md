@@ -1,0 +1,35 @@
+# Supply Lane Work Area
+
+Date started: 2026-06-29
+
+This folder is the working place for supply, stock, receipt, return, and
+campaign-related source understanding and future analytics surface work.
+
+The first pass starts from the pivot facts and current-system `public` tables.
+It does not try to model every campaign movement path upfront.
+
+## Start Here
+
+- [SUPPLY_CONTEXT.md](/home/hamza/datarun_analytics/scripts/supply/SUPPLY_CONTEXT.md)
+  captures the reusable source context, relationships, lane split, profile
+  findings, and modeling rules.
+- [WORK_STRATEGY_AND_PLAN.md](/home/hamza/datarun_analytics/scripts/supply/WORK_STRATEGY_AND_PLAN.md)
+  stamps the agreed strategy and breaks the remaining work into ordered tasks.
+- [01_profile_supply_context.sql](/home/hamza/datarun_analytics/scripts/supply/01_profile_supply_context.sql)
+  is the read-only profiling script for refreshing source counts and
+  relationship checks.
+- [task0_source_profile_2026-06-29.md](/home/hamza/datarun_analytics/scripts/supply/task0_source_profile_2026-06-29.md)
+  records the first profile results.
+
+## Current Source Stance
+
+- Regular health facility supply work should start with:
+  - `pivot.fact_hf_receipt_902`
+  - `pivot.fact_wh_stocktake_hf_901`
+- The same or related form families are also used in campaign settings.
+- Campaign, old, invoice, and temporary-team/store forms should be profiled and
+  classified before they are merged into a durable surface.
+- `public` system tables provide activity, team, assignment, org-unit,
+  submission, and event identity. Pivot facts provide business columns.
+
+No supply database objects have been created yet.

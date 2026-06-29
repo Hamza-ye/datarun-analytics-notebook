@@ -1,0 +1,308 @@
+# Supply Lane Work Strategy And Plan
+
+Date: 2026-06-29
+
+This is the durable work strategy for the supply lane. Future sessions should
+use it to continue the work without drifting into a broad, confusing campaign
+stock model too early.
+
+## Strategy Stamp
+
+Do not build one large supply table that mixes routine HF receipts, routine HF
+stocktake, temporary campaign stores, team custody, returns, old forms, and
+invoice-like forms.
+
+The grains and roles are different:
+
+- HF receipt is an event/detail commodity receipt lane.
+- HF stocktake is an inventory snapshot lane, expected monthly but not perfectly
+  clean in dates.
+- Campaign stock movement can involve regional stores, temporary HF stores,
+  teams, distribution points, and returns.
+- Old forms can be stale relative to `public.events`.
+
+Start with the regular health facility lane, then decide later whether campaign
+forms should be modeled as a separate support/campaign surface.
+
+## Target Schema
+
+No supply database objects have been created yet.
+
+Recommended target schema for future outputs:
+
+```sql
+supply_work
+```
+
+This should be confirmed before the first build. Do not use `public`, `pivot`,
+or an existing unrelated schema for final supply surfaces.
+
+## Source Priority
+
+Priority regular lane:
+
+- `pivot.fact_hf_receipt_902` scoped to activity `OKP7MWeEEZe`
+  (`malariaunits_hfs`)
+- `pivot.fact_wh_stocktake_hf_901` scoped to activity `c1bnCUk9Ywi`
+  (`hf_msr`)
+
+Later campaign/context lane:
+
+- `pivot.fact_hf_receipt_902` scoped to campaign activities
+- `pivot.fact_hf_return_904`
+- `pivot.fact_wh_stocktake_901`
+- `pivot.fact_wh_team_receipt_902`
+- `pivot.fact_wh_team_returns_904`
+- old/invoice forms only if profiling proves they are needed and fresh enough
+
+## Modeling Principles
+
+- Preserve event/submission lineage:
+  - `source_table`
+  - `event_id`
+  - `parent_event_id`
+  - `submission_uid`
+  - `activity_uid`
+  - `template_uid`
+  - `assigned_team_uid`
+  - `assigned_assignment_uid`
+  - `assigned_org_unit_uid`
+- Preserve root/detail structure with `row_role`.
+- Keep receipt quantities and stocktake balances semantically separate.
+- Use `tx_date` as the business date only when parseable, with quality flags.
+- Treat monthly stocktake completeness as an expectation surface, not zero
+  stock rows.
+- Do not create broad side tables for all form metadata or all campaign paths
+  unless a final surface cannot be built without them.
+
+## Expected First Surface Shape
+
+This is a proposed direction, pending Task 1 contracts.
+
+| object | grain | role |
+| --- | --- | --- |
+| `supply_work.supply_regular_assignment_roster` | relevant activity team + assignment + org unit | Minimum roster/context surface for regular receipt and stocktake actors/targets. |
+| `supply_work.supply_regular_stock_event_fact` | one regular receipt/stocktake source event row | Atomic regular-lane source fact with root/detail row role. |
+| `supply_work.supply_facility_commodity_period_fact` | facility + commodity + period + period_type | Reporting mart for receipts, stocktake balances, stockout/low-stock questions, and trends. |
+| `supply_work.supply_stocktake_completeness_fact` | expected facility + month | Monthly expected-vs-actual HF stocktake reporting. |
+| later campaign support surface | delayed | Only after campaign role validation. |
+
+If implementation pressure requires fewer objects, build only:
+
+1. `supply_regular_stock_event_fact`
+2. `supply_facility_commodity_period_fact`
+
+Build a completeness surface next if monthly HF stocktake reporting compliance
+is a required dashboard question.
+
+## Task Sequence
+
+### Task 0. Confirm Source Context [done 2026-06-29]
+
+Purpose: profile the regular lane and classify surrounding campaign/old tables.
+
+Inputs:
+
+- [01_profile_supply_context.sql](/home/hamza/datarun_analytics/scripts/supply/01_profile_supply_context.sql)
+
+Done when:
+
+- regular lane activity/table scope is identified.
+- campaign/old tables are classified as later context.
+- source freshness is checked against `public.events`.
+- root/detail row behavior is documented.
+
+### Task 1. Lock Regular Lane Contracts
+
+Purpose: define names, grains, keys, roles, and metric families before any
+database build.
+
+Work:
+
+- Confirm target schema, likely `supply_work`.
+- Decide final object names.
+- Define actor team versus stockholding/receiving org unit roles.
+- Define root/detail behavior and whether root rows remain in the atomic fact.
+- Define date-quality flags.
+- Define source lineage fields.
+
+Done when:
+
+- every planned output has a grain and role.
+- receipt and stocktake quantities are not conflated.
+- stocktake completeness expectations are separate from stock quantities.
+
+### Task 2. Narrow Commodity Mapping
+
+Purpose: map commodity labels/codes only as far as needed for durable reporting.
+
+Work:
+
+- Map observed regular-lane categories into reporting families:
+  - mRDT
+  - dRDT
+  - ACT20/40/60/80
+  - primaquine
+  - artesunate injection
+  - other/unknown
+- Preserve raw `category` and `category_uid`.
+- Decide whether mapping is inline CASE logic or a small persistent mapping
+  table.
+
+Done when:
+
+- receipt and stocktake commodity labels can be compared safely.
+- unknown categories remain visible.
+- no broad commodity master is created without need.
+
+### Task 3. Build Regular Assignment/Org-Unit Context
+
+Purpose: create the minimum regular-lane assignment context if needed by facts
+and completeness.
+
+Work:
+
+- Scope to activities `OKP7MWeEEZe` and `c1bnCUk9Ywi`.
+- Preserve team, assignment, org unit, project, activity, and hierarchy fields.
+- Identify org-unit level/path quality issues.
+- Avoid user/contact details unless needed.
+
+Done when:
+
+- regular receipt and stocktake rows can attach to consistent team/assignment
+  and org-unit context.
+- org-unit rollups needed for district/governorate/facility reporting are
+  available or documented as missing.
+
+### Task 4. Build Regular Stock Event Fact
+
+Purpose: create the atomic source of regular receipt and HF stocktake work.
+
+Target:
+
+- `supply_work.supply_regular_stock_event_fact`
+
+Grain:
+
+- one source event row from regular receipt or regular HF stocktake.
+
+Work:
+
+- Preserve root/detail row role.
+- Include movement/snapshot type.
+- Include business date and quality flags.
+- Include raw and mapped commodity fields.
+- Keep source lineage for reconciliation.
+
+Done when:
+
+- row counts reconcile to priority regular pivots.
+- public entity joins are clean or documented.
+- root/detail row counts are preserved.
+
+### Task 5. Build Facility Commodity Period Fact
+
+Purpose: support routine analytics without forcing row-level aggregation.
+
+Target:
+
+- `supply_work.supply_facility_commodity_period_fact`
+
+Recommended first period:
+
+- month
+
+Possible later period:
+
+- day, if receipt timing and stockout response questions need it.
+
+Work:
+
+- Aggregate receipt quantities as inbound quantities.
+- Aggregate stocktake reported balances as reported balances/snapshots.
+- Do not pretend receipts and stocktake rows form a complete inventory ledger.
+- Keep flags for multiple stocktakes per facility/month/commodity and date
+  quality issues.
+
+Done when:
+
+- period mart reconciles to atomic fact.
+- facility/month/commodity questions can be answered safely.
+
+### Task 6. Build Stocktake Completeness Surface
+
+Purpose: answer monthly HF stocktake reporting compliance.
+
+Target:
+
+- `supply_work.supply_stocktake_completeness_fact`
+
+Work:
+
+- Use regular HF stocktake activity assignments as expectation scope.
+- Build expected HF-month rows across the reliable current data window.
+- Compare actual stocktake submissions.
+- Keep missing stocktake reports separate from zero stock.
+
+Done when:
+
+- missing monthly HF stocktake reports are visible by facility/district/month.
+- completeness does not alter stock quantity metrics.
+
+### Task 7. Campaign Lane Assessment
+
+Purpose: profile campaign forms after regular lane is stable.
+
+Work:
+
+- Profile campaign activities separately.
+- Identify temporary store, team custody, direct regional distribution, HF
+  receipt, stocktake, and return roles.
+- Decide whether the output is a campaign support surface or a separate
+  campaign stock movement fact.
+
+Done when:
+
+- campaign roles are explicit.
+- no regular HF supply metric is duplicated through campaign many-to-many paths.
+
+### Task 8. QA And Handoff
+
+Purpose: make the supply surface usable by BI and maintainable across refreshes.
+
+Work:
+
+- Create validation SQL for each final object.
+- Document refresh order.
+- Document BI-safe metrics and denominator rules.
+- Record known limitations and owner decisions.
+
+Done when:
+
+- all final outputs have validation scripts.
+- users know which table to use for each question family.
+
+## Owner Decisions Needed Before Build
+
+- Confirm final schema name. Recommended: `supply_work`.
+- Confirm whether root rows should remain in the atomic fact or be retained only
+  through source lineage columns on detail rows.
+- Confirm whether monthly stocktake completeness is required in the first build.
+- Confirm whether commodity mapping can start as inline logic or should be a
+  small controlled mapping table.
+
+## Progress Tracking
+
+Keep progress tracking low-churn:
+
+- Do not maintain a large backlog in this file.
+- When a task is completed, append `[done YYYY-MM-DD]` to that task heading.
+- Use a short note only when it changes the next task, a modeling decision, or a
+  known limitation.
+
+Short notes:
+
+- 2026-06-29: Task 0 profiled the supply sources with
+  [01_profile_supply_context.sql](/home/hamza/datarun_analytics/scripts/supply/01_profile_supply_context.sql).
+  Findings are in
+  [task0_source_profile_2026-06-29.md](/home/hamza/datarun_analytics/scripts/supply/task0_source_profile_2026-06-29.md).

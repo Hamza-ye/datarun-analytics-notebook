@@ -1,0 +1,254 @@
+# Supply Lane Context For ETL
+
+Date: 2026-06-29
+
+This document captures the first-pass background for supply, stock, receipt,
+return, and campaign-related ETL work. It is intentionally source-facing and
+does not define final database objects yet.
+
+The scan used the current-system tables in `public` and the related pivot facts
+in `pivot`. It did not create database objects.
+
+## Operating Rules
+
+- Start with the regular health facility lane:
+  - `pivot.fact_hf_receipt_902`
+  - `pivot.fact_wh_stocktake_hf_901`
+- Treat campaign and old/invoice forms as surrounding context until profiling
+  proves they belong in a durable surface.
+- Preserve root/detail event structure. The regular forms have one root row per
+  submission plus commodity detail rows.
+- Do not build a single stock table that mixes routine HF stocktake, HF receipt,
+  campaign temporary stores, team custody, returns, and old forms without a
+  validated role model.
+- Do not manually populate `team.properties` or `assignment.properties` as the
+  durable path.
+- Use `public` entities for activity, team, assignment, org-unit, event, and
+  submission identity. Use pivot facts for business columns.
+- Avoid unnecessary intermediate tables. Build only final/support surfaces that
+  answer validated questions.
+
+## Source Role Summary
+
+| source | role | current use |
+| --- | --- | --- |
+| `public.events` | system event rows exploded from `public.data_submission` | Event identity and freshness comparison against pivots. |
+| `public.data_submission` | submission header and form payload | Submission identity and lineage. |
+| `public.activity` | activity/workflow | Separates regular HF supply work from campaign and old forms. |
+| `public.data_template` | form/template identity | Confirms pivot form identity. |
+| `public.team` | submitting/actor team | Actor differs by activity: regional unit, HF, campaign team, or warehouse team. |
+| `public.assignment` | team-to-org-unit work assignment | Connects actor team to the assigned/target org unit. |
+| `public.org_unit` | facility, unit, store, or geography target | Assigned org unit is the stockholding/receiving context in observed regular lanes. |
+| `pivot.*` facts | pivoted business columns | Source of commodity, quantity, date, and form-specific fields. |
+
+## Relationship Chart
+
+```mermaid
+flowchart LR
+  P[public.project] --> A[public.activity]
+  A --> DT[public.data_template]
+  A --> T[public.team]
+  A --> ASG[public.assignment]
+  T --> ASG
+  ASG --> OU[public.org_unit]
+
+  DS[public.data_submission] --> E[public.events]
+  A --> DS
+  DT --> DS
+  T --> DS
+  ASG --> DS
+  OU --> DS
+
+  E --> PIVOT[pivot supply facts]
+```
+
+## Lane Chart
+
+```mermaid
+flowchart TB
+  subgraph Regular["regular HF supply lane"]
+    REG_UNIT["regional/malaria-unit team"] --> HF_RECEIPT["hf_receipt_902<br/>receipt rows"]
+    HF_TEAM["health facility team"] --> HF_STOCKTAKE["wh_stocktake_hf_901<br/>monthly stocktake rows"]
+    HF_OU["assigned HF org unit"] --> HF_RECEIPT
+    HF_OU --> HF_STOCKTAKE
+  end
+
+  subgraph Campaign["campaign/temporary custody lane"]
+    CAMP_TEAM["campaign or warehouse team"] --> CAMP_RECEIPT["team receipt / HF receipt"]
+    CAMP_TEAM --> CAMP_STOCKTAKE["warehouse/team/HF stocktake"]
+    CAMP_TEAM --> CAMP_RETURN["returns"]
+    TEMP_STORE["temporary store / team custody / HF store"] --> CAMP_STOCKTAKE
+  end
+
+  subgraph Old["old or currently low-priority forms"]
+    OLD_SUPPLY["health_facility_supply_301"]
+    OLD_REPORT["facility_stock_reporting_801"]
+    INVOICE["invoice forms 903/904"]
+  end
+```
+
+## Activity Context
+
+Observed supply-related activities:
+
+| project_uid | activity_uid | activity_code | role from profiling | teams | assignments |
+| --- | --- | --- | --- | ---: | ---: |
+| `omLa3qfpQ9O` | `OKP7MWeEEZe` | `malariaunits_hfs` | regular malaria-unit to HF work; also old supply form context | 22 | 2,476 |
+| `EpzHffJoQNA` | `c1bnCUk9Ywi` | `hf_msr` | regular HF monthly stock reporting | 1,506 | 1,515 |
+| `n6fHFcVEpvR` | `JD0PHjVL1r5` | `amdd202601` | January 2026 campaign supply work | 108 | 1,369 |
+| `BnAhSgRsGKR` | `ioKjJVjZkfy` | `warehouse_movement` | warehouse movement tests/low-volume context | 25 | 204 |
+| `pBLU5LcKCvF` | `kNxb0kEW4aA` | `test25` | test activity | 1 | 1 |
+
+## Pivot Table Classification
+
+### Priority Regular Lane
+
+| fact table | activity_code | rows | events | submissions | teams | org units | business date range | created date range |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | --- | --- |
+| `fact_hf_receipt_902` | `malariaunits_hfs` | 255 | 255 | 75 | 3 | 73 | 2026-01-18 to 2026-06-24 | 2026-02-11 to 2026-06-27 |
+| `fact_wh_stocktake_hf_901` | `hf_msr` | 38,816 | 38,816 | 5,541 | 1,252 | 1,258 | 2024-11-01 to 2027-12-01 | 2026-02-11 to 2026-06-28 |
+
+The regular receipt table is smaller than expected but current and clean against
+`public.events`. The same receipt template is also used heavily in the January
+campaign activity, so activity scoping is required.
+
+The regular stocktake table is the main routine inventory source. Its business
+date field parses on all rows, but some entered dates are outside the expected
+period. A future fact must carry date-quality flags.
+
+### Campaign And Other Movement Tables
+
+| fact table | activity_code | rows | events | submissions | teams | org units | business date range |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | --- |
+| `fact_hf_receipt_902` | `amdd202601` | 10,353 | 10,353 | 1,414 | 86 | 1,308 | 2026-01-09 to 2026-01-19 |
+| `fact_wh_stocktake_901` | `amdd202601` | 8,794 | 8,794 | 1,217 | 97 | 1,148 | 2025-12-31 to 2026-02-01 |
+| `fact_hf_return_904` | `amdd202601` | 387 | 387 | 94 | 17 | 88 | 2026-01-07 to 2026-01-15 |
+| `fact_wh_team_receipt_902` | `amdd202601` | 620 | 620 | 84 | 21 | 21 | 2026-01-09 to 2026-01-24 |
+| `fact_wh_team_returns_904` | `amdd202601` | 228 | 228 | 31 | 13 | 13 | 2026-01-09 to 2026-01-26 |
+| `fact_wh_stocktake_901` | `hf_msr` | 310 | 310 | 56 | 24 | 24 | 2026-01-01 to 2026-01-31 |
+| `fact_wh_stocktake_901` | `warehouse_movement` | 147 | 147 | 25 | 9 | 11 | 2025-12-23 to 2026-01-28 |
+| `fact_hf_receipt_902` | `warehouse_movement` | 18 | 18 | 2 | 1 | 1 | 2026-01-10 to 2026-01-10 |
+| `fact_hf_return_904` | `warehouse_movement` | 3 | 3 | 1 | 1 | 1 | 2025-12-18 to 2025-12-18 |
+
+Campaign forms are real and internally consistent, but they involve temporary
+custody and mixed stockholding roles. They should not be pulled into the regular
+facility lane until their role model is profiled separately.
+
+### Old Or Currently Low-Priority Tables
+
+| fact table | activity_code | rows | events | submissions | teams | org units | business date range | note |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | --- | --- |
+| `fact_health_facility_supply_301` | `malariaunits_hfs` | 876 | 876 | 177 | 13 | 112 | 2025-08-25 to 2025-12-24 | old form; pivot stale versus `public.events` |
+| `fact_health_facility_supply_301` | null activity | 5 | 5 | 1 | 0 | 0 | 2025-12-15 to 2025-12-15 | source anomaly/context |
+| `fact_disbursement_invoice_903` | none observed | 0 | 0 | 0 | 0 | 0 |  | probably unused in current destination |
+| `fact_return_invoice_904` | none observed | 0 | 0 | 0 | 0 | 0 |  | probably unused in current destination |
+| `fact_facility_stock_reporting_801` | none observed | 0 | 0 | 0 | 0 | 0 |  | probably old/unpopulated |
+
+## Regular Lane Relationship Findings
+
+For the priority regular lane:
+
+| lane | rows | events | submissions | teams | org units | categories | median rows/submission | max rows/submission | public relationship issues |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| `hf_receipt_regular` | 255 | 255 | 75 | 3 | 73 | 1 category UID present; several category labels | 3 | 11 | none observed |
+| `hf_stocktake_regular` | 38,816 | 38,816 | 5,541 | 1,252 | 1,258 | 9 | 7 | 52 | none observed |
+
+Every profiled regular-lane row resolves to:
+
+- `public.activity`
+- `public.team`
+- `public.assignment`
+- `public.org_unit`
+- `public.events`
+- `public.data_submission`
+
+The `assigned_assignment_uid` resolves to the same team and org unit carried on
+the pivot rows.
+
+## Regular Lane Row Structure
+
+| lane | row role | rows | submissions | rows without category | rows without qty | future date rows | pre-2025 date rows | rows where business date differs from created date by more than 45 days |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `hf_receipt_regular` | root | 75 | 75 | 75 | 75 | 0 | 0 | 3 |
+| `hf_receipt_regular` | detail | 180 | 75 | 0 | 0 | 0 | 0 | 4 |
+| `hf_stocktake_regular` | root | 5,541 | 5,541 | 5,541 | 5,541 | 7 | 13 | 2,076 |
+| `hf_stocktake_regular` | detail | 33,275 | 5,096 | 0 | 0 | 44 | 87 | 12,342 |
+
+Modeling implication:
+
+- Root rows represent the submission header/event.
+- Detail rows represent commodity quantities.
+- A regular atomic fact should preserve both or explicitly mark `row_role`.
+- Quantity metrics should normally filter to detail rows.
+
+## Regular Lane Commodity Findings
+
+Receipt commodity rows currently include labels such as:
+
+- `MRDT25`
+- `DRDT10`
+- `ACT20`
+- `ACT40`
+- `ACT60`
+- `ACT80`
+- primaquine labels
+- `ARTINJ`
+
+Stocktake commodity rows currently include:
+
+- `mrdt_cassette`
+- `drdt_cassette`
+- `act20_tape`
+- `act40_tape`
+- `act60_tape`
+- `act80_tape`
+- `Primaquin_15_mg_tablet`
+- `Primaquin_7.5_mg_tablet`
+- `Artesunate_60_mg_ampoule`
+
+Category labels are not normalized between receipt and stocktake. A durable
+surface will need a narrow commodity mapping for reporting categories like
+RDT, ACT, primaquine, artesunate, and other. Do not build a broad commodity
+master table unless it becomes necessary.
+
+## Freshness Findings
+
+`public.events` and pivot rows are aligned for:
+
+- regular `fact_hf_receipt_902`
+- regular `fact_wh_stocktake_hf_901`
+- January campaign receipt, stocktake, return, team receipt, and team return
+  pivots
+
+`fact_health_facility_supply_301` is stale against `public.events`:
+
+| table/activity | pivot events | public events | public missing from pivot | pivot missing from public |
+| --- | ---: | ---: | ---: | ---: |
+| `fact_health_facility_supply_301_old` | 876 | 2,263 | 1,387 | 0 |
+
+Modeling implication:
+
+- Do not build a final old-form supply fact from the stale pivot unless we
+  either refresh the pivot or explicitly build from `public.events` and selected
+  form payload values.
+
+## First Modeling Direction
+
+The cleanest first surface should cover regular facility supply only:
+
+- HF receipt from `fact_hf_receipt_902` scoped to activity `malariaunits_hfs`
+  (`OKP7MWeEEZe`).
+- HF stocktake from `fact_wh_stocktake_hf_901` scoped to activity `hf_msr`
+  (`c1bnCUk9Ywi`).
+
+The first useful shapes are likely:
+
+1. a regular supply atomic fact at source event/row grain, with row role,
+   movement type, stockholding org unit, commodity, quantity, business date,
+   and lineage.
+2. a facility-commodity-period mart, probably monthly first, aggregating
+   receipts and stocktake reports without pretending they are one continuous
+   ledger.
+3. a stocktake completeness surface for expected monthly HF stocktake reports.
+
+Campaign forms should be a separate later lane after role validation.
