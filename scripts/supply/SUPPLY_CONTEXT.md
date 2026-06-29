@@ -292,7 +292,7 @@ Modeling implication:
 
 ## First Modeling Direction
 
-The cleanest first surface should cover regular facility supply only:
+The first built surface covers regular facility supply only:
 
 - HF receipt from `public.events` / `public.data_submission` scoped to activity
   `malariaunits_hfs` (`OKP7MWeEEZe`) and template `hf_receipt_902`
@@ -303,12 +303,14 @@ The cleanest first surface should cover regular facility supply only:
 
 The first useful shapes are likely:
 
-1. a regular supply atomic fact at source event/row grain, with row role,
-   movement type, stockholding org unit, commodity, quantity, business date,
-   and lineage.
-2. a facility-commodity-period mart, probably monthly first, aggregating
-   receipts and stocktake reports without pretending they are one continuous
-   ledger.
-3. a stocktake completeness surface for expected monthly HF stocktake reports.
+1. `supply_work.supply_regular_assignment_roster`
+2. `supply_work.supply_regular_stock_event_fact`
+3. `supply_work.supply_facility_commodity_period_fact`
+
+The monthly period mart aggregates receipts and stocktake reports without
+pretending they are one continuous ledger.
+
+Stocktake completeness for expected monthly HF stocktake reports remains a
+separate next surface if needed.
 
 Campaign forms should be a separate later lane after role validation.

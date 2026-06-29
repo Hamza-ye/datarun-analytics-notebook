@@ -25,6 +25,19 @@ path upfront.
 - [04_profile_supply_commodity_uom.sql](/home/hamza/datarun_analytics/scripts/supply/04_profile_supply_commodity_uom.sql)
   profiles regular-lane commodity and UOM behavior from the current public
   payload.
+- [05_build_supply_regular_assignment_roster.sql](/home/hamza/datarun_analytics/scripts/supply/05_build_supply_regular_assignment_roster.sql)
+  builds the regular assignment/org-unit roster.
+- [07_build_supply_regular_stock_event_fact.sql](/home/hamza/datarun_analytics/scripts/supply/07_build_supply_regular_stock_event_fact.sql)
+  builds the atomic regular receipt/stocktake event fact from public events and
+  current submission payloads.
+- [09_build_supply_facility_commodity_period_fact.sql](/home/hamza/datarun_analytics/scripts/supply/09_build_supply_facility_commodity_period_fact.sql)
+  builds the monthly facility-commodity mart.
+- [task3_regular_assignment_roster_2026-06-29.md](/home/hamza/datarun_analytics/scripts/supply/task3_regular_assignment_roster_2026-06-29.md)
+  records the regular assignment roster build.
+- [task4_regular_stock_event_fact_2026-06-29.md](/home/hamza/datarun_analytics/scripts/supply/task4_regular_stock_event_fact_2026-06-29.md)
+  records the atomic regular stock event fact build.
+- [task5_facility_commodity_period_fact_2026-06-29.md](/home/hamza/datarun_analytics/scripts/supply/task5_facility_commodity_period_fact_2026-06-29.md)
+  records the monthly facility-commodity period mart build.
 - [task2_regular_commodity_uom_2026-06-29.md](/home/hamza/datarun_analytics/scripts/supply/task2_regular_commodity_uom_2026-06-29.md)
   locks the regular-lane commodity mapping and RDT pack conversion convention.
 - [task1a_public_payload_path_2026-06-29.md](/home/hamza/datarun_analytics/scripts/supply/task1a_public_payload_path_2026-06-29.md)
@@ -49,4 +62,8 @@ path upfront.
   submission, event identity, and current submission payload values. Pivot facts
   help verify counts and understand previously pivoted business columns.
 
-No supply database objects have been created yet.
+Current regular-lane database objects:
+
+- `supply_work.supply_regular_assignment_roster`
+- `supply_work.supply_regular_stock_event_fact`
+- `supply_work.supply_facility_commodity_period_fact`

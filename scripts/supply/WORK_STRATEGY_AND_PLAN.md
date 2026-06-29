@@ -26,7 +26,11 @@ forms should be modeled as a separate support/campaign surface.
 
 ## Target Schema
 
-No supply database objects have been created yet.
+Current regular-lane database objects:
+
+- `supply_work.supply_regular_assignment_roster`
+- `supply_work.supply_regular_stock_event_fact`
+- `supply_work.supply_facility_commodity_period_fact`
 
 Final schema for future outputs:
 
@@ -227,7 +231,7 @@ Result:
   later owner decision validates more unit conventions.
 - Defer plain `MRDT`/`DRDT` and other campaign/context variants to Task 7.
 
-### Task 3. Build Regular Assignment/Org-Unit Context
+### Task 3. Build Regular Assignment/Org-Unit Context [done 2026-06-29]
 
 Purpose: create the minimum regular-lane assignment context if needed by facts
 and completeness.
@@ -246,7 +250,7 @@ Done when:
 - org-unit rollups needed for district/governorate/facility reporting are
   available or documented as missing.
 
-### Task 4. Build Regular Stock Event Fact
+### Task 4. Build Regular Stock Event Fact [done 2026-06-29]
 
 Purpose: create the atomic source of regular receipt and HF stocktake work.
 
@@ -285,7 +289,7 @@ Done when:
 - public entity joins are clean or documented.
 - root/detail row counts are preserved.
 
-### Task 5. Build Facility Commodity Period Fact
+### Task 5. Build Facility Commodity Period Fact [done 2026-06-29]
 
 Purpose: support routine analytics without forcing row-level aggregation.
 
@@ -402,6 +406,15 @@ Keep progress tracking low-churn:
 
 Short notes:
 
+- 2026-06-29: Tasks 3-5 built the first regular-lane surfaces:
+  `supply_regular_assignment_roster`,
+  `supply_regular_stock_event_fact`, and
+  `supply_facility_commodity_period_fact`. Build notes are in
+  [task3_regular_assignment_roster_2026-06-29.md](/home/hamza/datarun_analytics/scripts/supply/task3_regular_assignment_roster_2026-06-29.md),
+  [task4_regular_stock_event_fact_2026-06-29.md](/home/hamza/datarun_analytics/scripts/supply/task4_regular_stock_event_fact_2026-06-29.md),
+  and
+  [task5_facility_commodity_period_fact_2026-06-29.md](/home/hamza/datarun_analytics/scripts/supply/task5_facility_commodity_period_fact_2026-06-29.md).
+  The period mart is detail-based and not a completeness surface.
 - 2026-06-29: Task 2 profiled regular commodity/UOM behavior in
   [task2_regular_commodity_uom_2026-06-29.md](/home/hamza/datarun_analytics/scripts/supply/task2_regular_commodity_uom_2026-06-29.md).
   The regular lane does not need a UOM side table for the first build. `MRDT25`
