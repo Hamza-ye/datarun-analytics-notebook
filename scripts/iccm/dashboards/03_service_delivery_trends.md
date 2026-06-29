@@ -13,6 +13,21 @@ The dashboard is for analytical review, not only headline monitoring. It should
 help users see whether changes are broad program shifts, localized district
 patterns, or CHV/catchment-specific issues.
 
+## MVP Cut
+
+| priority | include |
+| --- | --- |
+| MVP | KPI band: tested cases, positive cases, positivity rate, treated cases, referral cases, severe cases, awareness sessions, awareness beneficiaries. |
+| MVP | Case burden/testing trends: tested versus positive cases and positivity rate over time. |
+| MVP | Case management/referral section: positives, treated, referrals, severe cases by time and district. |
+| MVP | District/catchment ranking and CHV-period detail from `chv_period_fact`. |
+| MVP | Awareness sessions and beneficiaries compared with case burden by time and district. |
+| review | Species/type split, age-mix breakdown, treatment/referral funnel interpretation, and source-event table. |
+| later | Outbreak/anomaly detection, HF-facing rollups, and formal performance scores. |
+
+Use `chv_period_fact` as the main source. Add submitted-work drilldown only at
+the bottom of the dashboard and only for investigation workflows.
+
 ## Primary Audience
 
 | audience | reason they open this dashboard | likely action |

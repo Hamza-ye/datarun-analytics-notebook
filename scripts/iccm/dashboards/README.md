@@ -11,6 +11,7 @@ around the canonical ICCM/CHV tables.
 Build dashboard definitions from the repository docs, not from existing
 Superset dashboards or charts:
 
+- [00_dashboard_package_strategy.md](/home/hamza/datarun_analytics/scripts/iccm/dashboards/00_dashboard_package_strategy.md)
 - [../SURFACE_GUIDE.md](/home/hamza/datarun_analytics/scripts/iccm/SURFACE_GUIDE.md)
 - [../WORK_STRATEGY_AND_PLAN.md](/home/hamza/datarun_analytics/scripts/iccm/WORK_STRATEGY_AND_PLAN.md)
 - [01_iccm_executive_overview.md](/home/hamza/datarun_analytics/scripts/iccm/dashboards/01_iccm_executive_overview.md)
@@ -23,15 +24,14 @@ for that explicitly. They are not target design inputs for this package.
 
 ## Minimal Dashboard Set
 
-Build in this order unless the user changes priority:
+Build in this order unless the user changes priority. The completeness dashboard
+comes first because it controls confidence in the case, awareness, and stock
+views.
 
-1. `ICCM CHV | 01 Executive Overview`
-2. `ICCM CHV | 02 Reporting Completeness & CHV Follow-up`
+1. `ICCM CHV | 02 Reporting Completeness & CHV Follow-up`
+2. `ICCM CHV | 01 Executive Overview`
 3. `ICCM CHV | 03 Service Delivery Trends`
 4. `ICCM CHV | 04 Stock / Support / Data Quality`
-
-The first operational dashboard should be reporting completeness because it
-controls confidence in the case, awareness, and stock views.
 
 ## MCP Work Tracking
 

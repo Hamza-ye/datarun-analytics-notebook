@@ -13,6 +13,23 @@ It is the dashboard users open when service delivery numbers need explanation:
 for example, low testing, treatment gaps, high stockout signals, missing stock
 reports, or unusual source data.
 
+## MVP Cut
+
+| priority | include |
+| --- | --- |
+| MVP | KPI band: stock completeness, stock reports, RDT consumed/ending balance, ACT consumed/ending balance, supervision visits, TFC support reports. |
+| MVP | Stock reporting completeness: trend, district ranking, missing stock report worklist, multiple stock submission table. |
+| MVP | Commodity movement: RDT/ACT received, consumed, ending balance, lost/corrupt, and extreme stocktake exception table. |
+| MVP | Service constraint review from `chv_period_fact`: testing/treatment beside stock metrics at CHV-period or district-period grain. |
+| MVP | Support and data quality sections: supervision/TFC counts, business date issues, age issues, stock quantity issues. |
+| review | Side-by-side TFC reconciliation against CHV-submitted monthly totals, HF match quality summary, and stockout-risk thresholds. |
+| later | Normalized commodity unit conversions, advanced resupply recommendations, and HF-facing rollups. |
+
+Likely virtual dataset:
+
+- `ICCM CHV | Stock Monthly Worklist` for missing stock reports and monthly
+  stock exceptions.
+
 ## Primary Audience
 
 | audience | reason they open this dashboard | likely action |

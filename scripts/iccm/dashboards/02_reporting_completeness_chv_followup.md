@@ -12,6 +12,24 @@ reporting pattern is becoming a management problem.
 This should be the first operational dashboard built because the credibility of
 case, awareness, and stock analysis depends on understanding reporting coverage.
 
+## MVP Cut
+
+| priority | include |
+| --- | --- |
+| MVP | KPI band: completeness rate, expected submissions, actual submissions, missing expected rows, multiple submission rows, late/out-of-period rows. |
+| MVP | Actual versus expected trend by selected work type and expected period type. |
+| MVP | District and catchment ranking by completeness rate and missing rows. |
+| MVP | Missing CHV follow-up worklist for the selected date range, work type, and geography. |
+| MVP | Exception tables for multiple submissions, late/out-of-period rows, and completeness quality flags. |
+| review | Repeated-missing rules such as "missed 3 or more expected periods", 7-day rolling trend, and CHV reporting history. |
+| later | Source-event drilldown links, alerting/escalation workflow, and supervisor assignment routing. |
+
+Likely virtual datasets:
+
+- `ICCM CHV | Missing Reporting Worklist` for the operational missing/exception
+  tables.
+- `ICCM CHV | Repeated Missing CHVs` only after the review rule is agreed.
+
 ## Primary Audience
 
 | audience | reason they open this dashboard | likely action |

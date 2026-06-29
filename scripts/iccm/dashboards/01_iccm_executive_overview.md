@@ -13,6 +13,23 @@ The dashboard should work as the front door into the ICCM analytics package:
 one page for strategic orientation, with links or filters that lead users into
 the more operational dashboards.
 
+## MVP Cut
+
+| priority | include |
+| --- | --- |
+| MVP | KPI band: completeness, active reporting CHVs, tested cases, positive cases, positivity rate, treated cases, referred cases, awareness beneficiaries. |
+| MVP | Monthly trends: tested and positive cases, positivity rate, treated/referral counts, awareness beneficiaries. |
+| MVP | District priority table combining completeness and service metrics at district-month grain. |
+| MVP | Compact confidence/operations snapshot: missing reports, stock reports, supervision visits, TFC support reports. |
+| review | Previous-month comparisons, conditional formatting thresholds, and cross-dashboard links. |
+| later | Detailed stock reconciliation, source-event drilldown, HF-facing rollups, and formal performance scores. |
+
+Likely virtual dataset:
+
+- `ICCM CHV | Executive District Month Summary`, aggregating period metrics and
+  completeness metrics to district-month before presenting a combined priority
+  table.
+
 ## Primary Audience
 
 | audience | reason they open this dashboard | likely action |
