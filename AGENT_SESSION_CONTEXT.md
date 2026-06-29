@@ -155,8 +155,7 @@ document all accepted join keys in a follow-up context note.
   - Use current system entities from `public` plus pivoted business columns from
     `pivot`; check `public.events` freshness against pivot facts before a final
     build.
-  - Final outputs should be written to quoted schema `"iccm-work"` unless the
-    owner explicitly changes the schema name.
+  - Final outputs should be written to schema `iccm_work`.
 
 ## Notes
 

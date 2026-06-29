@@ -29,17 +29,18 @@ facts, not zero case/activity/stock facts.
 Final database outputs should be written to:
 
 ```sql
-"iccm-work"
+iccm_work
 ```
 
-Because the schema name contains a hyphen, every SQL file must quote it:
+Use the unquoted schema name:
 
 ```sql
-CREATE SCHEMA IF NOT EXISTS "iccm-work";
-SELECT * FROM "iccm-work".chv_submitted_work_fact;
+CREATE SCHEMA IF NOT EXISTS iccm_work;
+SELECT * FROM iccm_work.chv_submitted_work_fact;
 ```
 
-Do not use unquoted `iccm-work`; PostgreSQL will parse that as subtraction.
+The earlier quoted `"iccm-work"` option is rejected. Do not use a hyphenated
+schema name unless the owner explicitly reverses this decision.
 
 ## Design Reasoning
 
@@ -93,6 +94,10 @@ Current-system CHV expectations:
 Modeling implication:
 
 - Submitted work remains source-event/source-row grain.
+- Business dates should prefer the form-entered date field for each template
+  when the field is present and parseable.
+- `start_time`, `created_at`, and `submission_creation_time` are operational
+  timestamps for lineage, latency, and QA, not the primary business date.
 - Completeness has different expected-period logic by work type:
   - case register: daily expectation, with missing daily submission as a
     reporting-completeness gap.
@@ -135,13 +140,13 @@ listed order.
 
 | object | grain | role |
 | --- | --- | --- |
-| `"iccm-work".chv_assignment_roster` | active/current CHV team + assignment + catchment/org-unit | Minimum current-system roster and hierarchy surface for dimensions and completeness. |
-| `"iccm-work".chv_submitted_work_fact` | one CHV-submitted source row/event | Canonical atomic source of actual CHV work. |
-| `"iccm-work".chv_period_fact` | CHV + catchment/org-unit + period + period_type | Reporting mart for cases, awareness, stock, and trends. |
-| `"iccm-work".chv_completeness_fact` | expected CHV + catchment/org-unit + work_type + expected period | Reporting completeness and non-submission surface. |
-| `"iccm-work".chv_supervision_visit_fact` | supervision submission + target CHV org unit | Support lane for supervision/admin questions. |
-| `"iccm-work".chv_monthly_tfc_support_fact` | district monthly TFC submission + target CHV org unit | Support/reconciliation lane. |
-| `"iccm-work".chv_hf_catchment_support_slice` | delayed, likely CHV/catchment/HF relation | Optional later slice for administering-HF questions through shared catchment geography. |
+| `iccm_work.chv_assignment_roster` | active/current CHV team + assignment + catchment/org-unit | Minimum current-system roster and hierarchy surface for dimensions and completeness. |
+| `iccm_work.chv_submitted_work_fact` | one CHV-submitted source row/event | Canonical atomic source of actual CHV work. |
+| `iccm_work.chv_period_fact` | CHV + catchment/org-unit + period + period_type | Reporting mart for cases, awareness, stock, and trends. |
+| `iccm_work.chv_completeness_fact` | expected CHV + catchment/org-unit + work_type + expected period | Reporting completeness and non-submission surface. |
+| `iccm_work.chv_supervision_visit_fact` | supervision submission + target CHV org unit | Support lane for supervision/admin questions. |
+| `iccm_work.chv_monthly_tfc_support_fact` | district monthly TFC submission + target CHV org unit | Support/reconciliation lane. |
+| `iccm_work.chv_hf_catchment_support_slice` | delayed, likely CHV/catchment/HF relation | Optional later slice for administering-HF questions through shared catchment geography. |
 
 If implementation pressure requires fewer objects, the first three are the
 minimum analytical core:
@@ -237,7 +242,7 @@ completeness.
 
 Target:
 
-- `"iccm-work".chv_assignment_roster`
+- `iccm_work.chv_assignment_roster`
 
 Grain:
 
@@ -278,7 +283,7 @@ Purpose: create the atomic source of actual CHV-submitted work.
 
 Target:
 
-- `"iccm-work".chv_submitted_work_fact`
+- `iccm_work.chv_submitted_work_fact`
 
 Grain:
 
@@ -296,6 +301,8 @@ Core fields:
 - `work_type`
 - `event_id`
 - `submission_uid`
+- `business_date`
+- `business_date_source`
 - `source_event_time`
 - `event_date`
 - `event_month`
@@ -315,6 +322,8 @@ Work:
 
 - Keep stock detail rows at their source grain.
 - Do not join stock rows to case rows at row level.
+- Prefer form-entered business dates when parseable; keep operational timestamps
+  for lineage and QA.
 - Attach roster/catchment context by assignment/team/org-unit keys.
 - Keep enough lineage to trace back to pivot/public rows.
 
@@ -332,7 +341,7 @@ aggregate source rows every time.
 
 Target:
 
-- `"iccm-work".chv_period_fact`
+- `iccm_work.chv_period_fact`
 
 Grain:
 
@@ -386,7 +395,7 @@ Purpose: answer who should have reported and who did report.
 
 Target:
 
-- `"iccm-work".chv_completeness_fact`
+- `iccm_work.chv_completeness_fact`
 
 Grain:
 
@@ -433,7 +442,7 @@ supervision into CHV-submitted work.
 
 Target:
 
-- `"iccm-work".chv_supervision_visit_fact`
+- `iccm_work.chv_supervision_visit_fact`
 
 Grain:
 
@@ -458,7 +467,7 @@ Purpose: support reconciliation and district/coordinator reporting questions.
 
 Target:
 
-- `"iccm-work".chv_monthly_tfc_support_fact`
+- `iccm_work.chv_monthly_tfc_support_fact`
 
 Grain:
 
@@ -482,7 +491,7 @@ Purpose: avoid improper clumping while leaving a route for later HF questions.
 
 Target, later only:
 
-- `"iccm-work".chv_hf_catchment_support_slice`
+- `iccm_work.chv_hf_catchment_support_slice`
 
 Rule:
 
@@ -521,21 +530,58 @@ Done when:
 - Refresh order is documented.
 - Dashboard users know which object to use for each question family.
 
-## Owner Decisions Needed Before Or During Build
+## Build Decisions And Remaining Assumptions
 
-These should be resolved as soon as they become blocking:
+Resolved decisions:
 
-- For case register, is a no-case day expected to have an explicit zero report,
-  or is missing submission only a reporting-completeness gap?
-- For awareness, is every CHV expected to submit daily even when no session
-  happened, or only on activity dates?
-- What calendar should define expected periods: project start, assignment start,
-  first reliable public event date, or a program-approved date?
-- Should weekly surveillance metrics be part of first delivery, or added after
-  monthly reporting is stable?
-- Which stock commodities should be first-class metrics in the period mart?
-- Should the final schema remain quoted `"iccm-work"` or be changed by owner
-  decision to an unquoted operational name such as `iccm_work`?
+- Final schema: use unquoted `iccm_work`.
+- Calendar convention: follow the existing surveillance weekly convention:
+  `dims.dim_calendar.iso_year` / `iso_week_no`, with weeks starting on Monday.
+  Use Gregorian dates/months for daily and monthly reporting. Do not use
+  `dims.dim_calendar.epi_year` / `epi_week_no` for ICCM weekly periods unless a
+  later owner decision explicitly changes this.
+- Weekly surveillance metrics are not part of the first delivery. Add them after
+  daily/monthly submitted-work, period, and completeness surfaces are stable.
+- Stock metrics should prioritize RDTs and medicines because they relate
+  directly to testing and treatment continuity. Exact stock columns/commodities
+  are mapped in Task 2.
+- For all CHV-related pivot tables, the business date should come from the
+  form-entered date field where available and parseable. `start_time` is when
+  the form was opened, `created_at` is the event/pivot timestamp, and
+  `submission_creation_time` is server submission creation time.
+
+Working assumptions to validate during Tasks 1 and 2:
+
+- Case register: a missing day is a reporting-completeness gap, not confirmed
+  zero case activity. Patterns can be estimated from recurring submissions, but
+  certainty requires an explicit zero-reporting mechanism or program rule.
+- Awareness: work should be tied to the entered session/activity date when
+  sessions happen. Because entered dates can be wrong, preserve operational
+  timestamps and add date-quality flags.
+- Expected-period window: use active assignment dates bounded by the reliable
+  current-system data window unless a program-approved start/end window is
+  provided.
+
+## Progress Tracking
+
+Keep progress tracking low-churn:
+
+- Do not maintain a large backlog in this file.
+- When a task is completed, append `[done YYYY-MM-DD]` to that task heading.
+- Use a short note only when it changes the next task, a modeling decision, or a
+  known limitation.
+
+Short notes:
+
+- 2026-06-29: First build blocker is source freshness, especially pivot stock
+  lag versus `public.events`.
+- 2026-06-29: Task 1 must lock date-source priority by template before
+  completeness logic is implemented.
+- 2026-06-29: Calendar check found `external.malaria_data_post_2023.year/week`
+  compatible with the existing surveillance ISO-week treatment. The
+  surveillance build uses `to_date(year-week, 'IYYY-IW')` for weekly pre data;
+  `dims.dim_calendar.iso_year/iso_week_no` is unique and Monday-start, while
+  `epi_year/epi_week_no` has duplicate year/week windows around boundaries.
 
 ## Work Completion Definition
 
@@ -548,4 +594,3 @@ The ICCM/CHV analytics surface is complete when:
   non-submitting CHVs/catchments.
 - Support lanes are separate and do not alter submitted-work metrics.
 - Validation SQL and handoff documentation are present in this folder.
-
