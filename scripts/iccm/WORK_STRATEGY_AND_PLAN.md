@@ -448,7 +448,7 @@ Done when:
 - Completeness can roll up by CHV, catchment, district, and higher org-unit.
 - Completeness calculations do not change submitted-work metrics.
 
-### Task 7. Build Supervision Visit Support Fact
+### Task 7. Build Supervision Visit Support Fact [done 2026-06-29]
 
 Purpose: support questions about supervision and frequent visits without mixing
 supervision into CHV-submitted work.
@@ -586,6 +586,11 @@ Keep progress tracking low-churn:
 
 Short notes:
 
+- 2026-06-29: Task 7 built `iccm_work.chv_supervision_visit_fact`
+  using [11_build_chv_supervision_visit_fact.sql](/home/hamza/datarun_analytics/scripts/iccm/11_build_chv_supervision_visit_fact.sql)
+  and checked it with [12_check_chv_supervision_visit_fact.sql](/home/hamza/datarun_analytics/scripts/iccm/12_check_chv_supervision_visit_fact.sql).
+  Build notes are in
+  [task7_chv_supervision_visit_fact_2026-06-29.md](/home/hamza/datarun_analytics/scripts/iccm/task7_chv_supervision_visit_fact_2026-06-29.md).
 - 2026-06-29: Task 6 built `iccm_work.chv_completeness_fact`
   using [09_build_chv_completeness_fact.sql](/home/hamza/datarun_analytics/scripts/iccm/09_build_chv_completeness_fact.sql)
   and checked it with [10_check_chv_completeness_fact.sql](/home/hamza/datarun_analytics/scripts/iccm/10_check_chv_completeness_fact.sql).
