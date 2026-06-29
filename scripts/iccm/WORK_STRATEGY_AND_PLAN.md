@@ -347,7 +347,7 @@ Done when:
   template or has a documented exception.
 - Stock line/detail multiplicity is preserved.
 
-### Task 5. Build CHV Period Reporting Mart
+### Task 5. Build CHV Period Reporting Mart [done 2026-06-29]
 
 Purpose: support routine analytics and dashboards without forcing users to
 aggregate source rows every time.
@@ -586,6 +586,11 @@ Keep progress tracking low-churn:
 
 Short notes:
 
+- 2026-06-29: Task 5 built `iccm_work.chv_period_fact`
+  using [07_build_chv_period_fact.sql](/home/hamza/datarun_analytics/scripts/iccm/07_build_chv_period_fact.sql)
+  and checked it with [08_check_chv_period_fact.sql](/home/hamza/datarun_analytics/scripts/iccm/08_check_chv_period_fact.sql).
+  Build notes are in
+  [task5_chv_period_fact_2026-06-29.md](/home/hamza/datarun_analytics/scripts/iccm/task5_chv_period_fact_2026-06-29.md).
 - 2026-06-29: Task 4 built `iccm_work.chv_submitted_work_fact`
   using [05_build_chv_submitted_work_fact.sql](/home/hamza/datarun_analytics/scripts/iccm/05_build_chv_submitted_work_fact.sql)
   and checked it with [06_check_chv_submitted_work_fact.sql](/home/hamza/datarun_analytics/scripts/iccm/06_check_chv_submitted_work_fact.sql).
