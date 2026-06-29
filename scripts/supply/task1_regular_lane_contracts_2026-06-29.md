@@ -16,6 +16,9 @@ Resolved:
 
 - target schema: `supply_work`
 - first build lane: regular health facility supply only
+- primary build source: `public.events` plus current
+  `public.data_submission.form_data`; pivots are references for profiling and
+  reconciliation.
 - root rows remain in the atomic fact with `row_role = 'root'`
 - quantity metrics should filter to `row_role = 'detail'`
 - monthly completeness is not forced into the first build
@@ -29,6 +32,9 @@ Still profiling-gated:
 ## Contract Profile Results
 
 ### Atomic Grain
+
+The first contract profile used pivot rows to validate event identity. Task 1A
+then confirmed the build source should be public event/submission data.
 
 | source table | movement type | rows | distinct event IDs | duplicate event ID delta | submissions | assignments | org units |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -187,15 +193,21 @@ Role:
 
 - atomic source of regular HF receipt and HF stocktake work.
 
-Sources:
+Primary sources:
+
+- `public.events`
+- active `public.data_submission`
+- selected current `data_submission.form_data` paths
+
+Pivot references:
 
 - `pivot.fact_hf_receipt_902` scoped to activity `OKP7MWeEEZe`
 - `pivot.fact_wh_stocktake_hf_901` scoped to activity `c1bnCUk9Ywi`
 
 Grain:
 
-- one source event row.
-- unique key: `source_row_id = source_table || ':' || event_id`.
+- one public event row.
+- unique key: `source_row_id = 'public.events:' || event_id`.
 
 Movement types:
 
@@ -217,9 +229,13 @@ Quantity fields:
 
 Commodity fields:
 
-- preserve raw `category`.
-- preserve raw `category_uid`.
+- preserve raw category payload value.
+- preserve or derive category UID/label only after Task 2 validates the option
+  mapping path.
 - add only cautious commodity-family fields after Task 2.
+- source current detail payload paths:
+  - receipt: `invoice.invoiceDetails[].wh_category`
+  - stocktake: `invoice.invoiceDetails[].wh_category_hf`
 
 Date fields:
 
@@ -232,6 +248,10 @@ Date fields:
 Quality fields:
 
 - root/detail flags.
+- detail payload quality flag:
+  - `ROOT_ROW`
+  - `OK`
+  - `MISSING_CURRENT_PAYLOAD`
 - date-quality flag.
 - quantity missing/non-detail flags.
 - roster/assignment match flag.
@@ -248,6 +268,8 @@ Not allowed:
 - treating receipt and stocktake rows as a complete inventory ledger.
 - comparing mRDT receipt quantities to stocktake balances after unit conversion
   unless Task 2 validates conversion rules.
+- filling missing current detail payload values from pivots by default; this can
+  count stale/replaced stocktake detail rows.
 
 ### `supply_work.supply_facility_commodity_period_fact`
 
@@ -321,6 +343,11 @@ Rules:
 ## Task 1 Completion
 
 Task 1 is complete.
+
+Task 1A source-path addendum is also complete and should be read before
+implementation:
+
+- [task1a_public_payload_path_2026-06-29.md](/home/hamza/datarun_analytics/scripts/supply/task1a_public_payload_path_2026-06-29.md)
 
 Next task:
 

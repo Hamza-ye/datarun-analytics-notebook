@@ -7,7 +7,9 @@ return, and campaign-related ETL work. It is intentionally source-facing and
 does not define final database objects yet.
 
 The scan used the current-system tables in `public` and the related pivot facts
-in `pivot`. It did not create database objects.
+in `pivot`. The preferred regular-lane build path is now `public.events` plus
+current `public.data_submission.form_data`, with pivots used for profiling and
+reconciliation. It did not create database objects.
 
 ## Operating Rules
 
@@ -24,7 +26,11 @@ in `pivot`. It did not create database objects.
 - Do not manually populate `team.properties` or `assignment.properties` as the
   durable path.
 - Use `public` entities for activity, team, assignment, org-unit, event, and
-  submission identity. Use pivot facts for business columns.
+  submission identity. Use current `public.data_submission.form_data` for
+  selected regular-lane business values when possible.
+- Use pivot facts as profiling, reconciliation, and schema-discovery references.
+  Do not use pivot business values as an unqualified fallback when current
+  submission payload values are missing.
 - Avoid unnecessary intermediate tables. Build only final/support surfaces that
   answer validated questions.
 
@@ -32,14 +38,15 @@ in `pivot`. It did not create database objects.
 
 | source | role | current use |
 | --- | --- | --- |
-| `public.events` | system event rows exploded from `public.data_submission` | Event identity and freshness comparison against pivots. |
-| `public.data_submission` | submission header and form payload | Submission identity and lineage. |
+| `public.events` | system event rows exploded from `public.data_submission` | Atomic event grain, root/detail structure, lineage, and freshness. |
+| `public.data_submission` | submission header and form payload | Submission identity, lineage, and current form business values. |
 | `public.activity` | activity/workflow | Separates regular HF supply work from campaign and old forms. |
 | `public.data_template` | form/template identity | Confirms pivot form identity. |
 | `public.team` | submitting/actor team | Actor differs by activity: regional unit, HF, campaign team, or warehouse team. |
 | `public.assignment` | team-to-org-unit work assignment | Connects actor team to the assigned/target org unit. |
 | `public.org_unit` | facility, unit, store, or geography target | Assigned org unit is the stockholding/receiving context in observed regular lanes. |
-| `pivot.*` facts | pivoted business columns | Source of commodity, quantity, date, and form-specific fields. |
+| `public.canonical_element` / `public.canonical_element_config` | form field metadata | Confirms selected JSON field paths and safe-name mappings. |
+| `pivot.*` facts | pivoted business columns | Profiling, reconciliation, and field-discovery reference; not the preferred source for current regular-lane values. |
 
 ## Relationship Chart
 
@@ -53,13 +60,17 @@ flowchart LR
   ASG --> OU[public.org_unit]
 
   DS[public.data_submission] --> E[public.events]
+  DS --> FD[current form_data payload]
+  CE[public.canonical_element/config] --> FD
   A --> DS
   DT --> DS
   T --> DS
   ASG --> DS
   OU --> DS
 
-  E --> PIVOT[pivot supply facts]
+  E -. reconcile .-> PIVOT[pivot supply facts]
+  FD --> FACT[future supply_work facts]
+  E --> FACT
 ```
 
 ## Lane Chart
@@ -165,6 +176,41 @@ Every profiled regular-lane row resolves to:
 The `assigned_assignment_uid` resolves to the same team and org unit carried on
 the pivot rows.
 
+## Regular Lane Public Payload Findings
+
+The regular supply event fact should be built from `public.events` joined to
+active `public.data_submission`, extracting selected values from current
+`form_data`.
+
+Current public payload paths:
+
+| lane | business date | detail array | category field | quantity field | extra useful field |
+| --- | --- | --- | --- | --- | --- |
+| regular HF receipt | `invoice.DateOnly` | `invoice.invoiceDetails` | `wh_category` | `wh_quantity` | `wh_vouchernumber` |
+| regular HF stocktake | `invoice.DateOnly` | `invoice.invoiceDetails` | `wh_category_hf` | `wh_quantity` | `consumed_quantity`, when present |
+
+Detail payload rows carry `_id`, `_parentId`, `_submissionUid`, and `_index`.
+The detail `_id` is the join key to `public.events.event_id`.
+
+Public path counts from the regular templates:
+
+| lane | submissions | root events | detail events | current payload detail items | payload items matching detail events |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| regular HF receipt | 75 | 75 | 180 | 180 | 180 |
+| regular HF stocktake | 5,541 | 5,541 | 33,275 | 33,064 | 33,064 |
+
+Stocktake has 211 public detail events absent from the current payload:
+
+- 35 rows from template version 2.
+- 105 rows from template version 3.
+- 71 rows from template version 4.
+
+Those 211 rows are not marked deleted in `public.events`, and the refreshed
+pivot still has category and quantity values for them. Treat them as event
+lineage rows with `MISSING_CURRENT_PAYLOAD`, not as valid quantity rows by
+default. Quantity metrics should use detail rows where the current payload join
+is present.
+
 ## Regular Lane Row Structure
 
 | lane | row role | rows | submissions | rows without category | rows without qty | future date rows | pre-2025 date rows | rows where business date differs from created date by more than 45 days |
@@ -213,7 +259,7 @@ master table unless it becomes necessary.
 
 ## Freshness Findings
 
-`public.events` and pivot rows are aligned for:
+`public.events` and pivot rows are currently aligned for event counts in:
 
 - regular `fact_hf_receipt_902`
 - regular `fact_wh_stocktake_hf_901`
@@ -231,15 +277,20 @@ Modeling implication:
 - Do not build a final old-form supply fact from the stale pivot unless we
   either refresh the pivot or explicitly build from `public.events` and selected
   form payload values.
+- For regular receipt and stocktake, prefer the public submission/event path
+  even when the refreshed pivot is aligned. Pivots can lag periodic refreshes,
+  while `public` tables are the system-synced source.
 
 ## First Modeling Direction
 
 The cleanest first surface should cover regular facility supply only:
 
-- HF receipt from `fact_hf_receipt_902` scoped to activity `malariaunits_hfs`
-  (`OKP7MWeEEZe`).
-- HF stocktake from `fact_wh_stocktake_hf_901` scoped to activity `hf_msr`
-  (`c1bnCUk9Ywi`).
+- HF receipt from `public.events` / `public.data_submission` scoped to activity
+  `malariaunits_hfs` (`OKP7MWeEEZe`) and template `hf_receipt_902`
+  (`z0xxGWenaov`), reconciled to `pivot.fact_hf_receipt_902`.
+- HF stocktake from `public.events` / `public.data_submission` scoped to
+  activity `hf_msr` (`c1bnCUk9Ywi`) and template `wh_stocktake_hf_901`
+  (`eKCIxhng48k`), reconciled to `pivot.fact_wh_stocktake_hf_901`.
 
 The first useful shapes are likely:
 

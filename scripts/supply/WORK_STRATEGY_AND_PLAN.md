@@ -39,12 +39,26 @@ surfaces.
 
 ## Source Priority
 
-Priority regular lane:
+Preferred build path for the priority regular lane:
+
+- `public.events` scoped to the regular activity/template pairs.
+- Active `public.data_submission` rows for submission headers and current
+  `form_data` business values.
+- `public.canonical_element` and `public.canonical_element_config` only as
+  needed to confirm selected JSON paths and safe-name mappings.
+
+Regular pivot references:
 
 - `pivot.fact_hf_receipt_902` scoped to activity `OKP7MWeEEZe`
   (`malariaunits_hfs`)
 - `pivot.fact_wh_stocktake_hf_901` scoped to activity `c1bnCUk9Ywi`
   (`hf_msr`)
+
+Use these pivots for profiling, reconciliation, and understanding the pivoted
+business columns. Do not use pivot values as the default source of truth for
+current regular-lane quantities or categories, because pivot freshness can lag
+and some stocktake pivot detail values are absent from the current submission
+payload.
 
 Later campaign/context lane:
 
@@ -68,6 +82,11 @@ Later campaign/context lane:
   - `assigned_assignment_uid`
   - `assigned_org_unit_uid`
 - Preserve root/detail structure with `row_role`.
+- For detail rows, extract business fields from current
+  `data_submission.form_data` detail payloads by matching the payload detail
+  `_id` to `public.events.event_id`.
+- Keep event rows that do not have matching current detail payload, but flag
+  them and exclude them from default quantity metrics.
 - Keep receipt quantities and stocktake balances semantically separate.
 - Use `tx_date` as the business date only when parseable, with quality flags.
 - Treat monthly stocktake completeness as an expectation surface, not zero
@@ -135,6 +154,23 @@ Done when:
 - receipt and stocktake quantities are not conflated.
 - stocktake completeness expectations are separate from stock quantities.
 
+### Task 1A. Validate Public Payload Source Path [done 2026-06-29]
+
+Purpose: confirm whether the regular lane can be built like the current-system
+CHV work, from `public.events` plus selected current
+`public.data_submission.form_data` values.
+
+Inputs:
+
+- [03_profile_supply_public_payload_path.sql](/home/hamza/datarun_analytics/scripts/supply/03_profile_supply_public_payload_path.sql)
+
+Done when:
+
+- public event counts reconcile to regular pivots.
+- current payload paths for regular receipt and stocktake are identified.
+- repeat detail payload `_id` values are checked against `public.events`.
+- any event/payload mismatch is documented with its metric implication.
+
 ### Task 2. Narrow Commodity Mapping
 
 Purpose: map commodity labels/codes and unit behavior only as far as needed for
@@ -142,6 +178,12 @@ durable reporting.
 
 Work:
 
+- Profile commodity codes from the current public payload fields:
+  - receipt: `invoice.invoiceDetails[].wh_category`
+  - stocktake: `invoice.invoiceDetails[].wh_category_hf`
+- Use canonical option metadata and pivot references only to resolve labels,
+  UIDs, and reconciliation. Do not make pivot values the source of truth for
+  current payload rows.
 - Map observed regular-lane categories into reporting families:
   - mRDT
   - dRDT
@@ -149,7 +191,8 @@ Work:
   - primaquine
   - artesunate injection
   - other/unknown
-- Preserve raw `category` and `category_uid`.
+- Preserve the raw category payload value. Preserve or derive category UID/label
+  only after option metadata or pivot reconciliation validates the mapping.
 - Profile UOM behavior before converting quantities across receipt and
   stocktake forms.
 - Specifically validate mRDT quantity semantics:
@@ -202,15 +245,26 @@ Grain:
 
 Work:
 
+- Build from `public.events` joined to active `public.data_submission`, not from
+  pivot rows.
+- Extract root-level values from `form_data` paths such as
+  `invoice.DateOnly`.
+- Extract detail values from `invoice.invoiceDetails[]` by joining payload
+  `_id` to `public.events.event_id`.
 - Preserve root/detail row role.
 - Include movement/snapshot type.
 - Include business date and quality flags.
 - Include raw and mapped commodity fields.
 - Keep source lineage for reconciliation.
+- Add detail payload quality flags, including `ROOT_ROW`, `OK`, and
+  `MISSING_CURRENT_PAYLOAD`.
 
 Done when:
 
-- row counts reconcile to priority regular pivots.
+- event row counts reconcile to priority regular pivots and public event
+  counts.
+- current payload detail rows reconcile separately, with missing-current-payload
+  detail events flagged.
 - public entity joins are clean or documented.
 - root/detail row counts are preserved.
 
@@ -331,6 +385,13 @@ Keep progress tracking low-churn:
 
 Short notes:
 
+- 2026-06-29: Task 1A validated the preferred source path through
+  `public.events` and current `public.data_submission.form_data` in
+  [task1a_public_payload_path_2026-06-29.md](/home/hamza/datarun_analytics/scripts/supply/task1a_public_payload_path_2026-06-29.md).
+  Regular pivot event counts currently reconcile, but regular stocktake has 211
+  public detail events absent from the current payload. Those rows should be
+  flagged and excluded from default quantity metrics, not filled from pivot
+  values.
 - 2026-06-29: Task 1 regular-lane contracts were written in
   [task1_regular_lane_contracts_2026-06-29.md](/home/hamza/datarun_analytics/scripts/supply/task1_regular_lane_contracts_2026-06-29.md)
   after profiling with
