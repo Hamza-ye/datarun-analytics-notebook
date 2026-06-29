@@ -1,0 +1,551 @@
+# ICCM / CHV Work Strategy And Plan
+
+Date: 2026-06-29
+
+This is the durable work strategy for the ICCM/CHV reporting and analytics
+surface. Future sessions should use this plan to continue the work in order and
+avoid drifting into a different model.
+
+## Strategy Stamp
+
+Do not build one large mixed CHV analytics table.
+
+The grains are different:
+
+- CHV-submitted work is event/source-row grain.
+- Reporting completeness is expected-period roster grain.
+- Stock is mostly monthly inventory/commodity reporting, but not enforced.
+- Supervision is a visit where the CHV is the target, not the actor.
+- District monthly TFC reporting is support/reconciliation work.
+- HF intersection is a later support slice through shared catchment geography
+  unless a stronger relationship is validated.
+
+The reporting surface should therefore have a small canonical core and a small
+set of derived/reporting surfaces. Missing CHV submissions are completeness
+facts, not zero case/activity/stock facts.
+
+## Target Schema
+
+Final database outputs should be written to:
+
+```sql
+"iccm-work"
+```
+
+Because the schema name contains a hyphen, every SQL file must quote it:
+
+```sql
+CREATE SCHEMA IF NOT EXISTS "iccm-work";
+SELECT * FROM "iccm-work".chv_submitted_work_fact;
+```
+
+Do not use unquoted `iccm-work`; PostgreSQL will parse that as subtraction.
+
+## Design Reasoning
+
+The user-facing reporting questions fall into four groups:
+
+1. What work did CHVs actually submit?
+2. Who was expected to report, and who did or did not report?
+3. How do cases, treatment, referrals, awareness, stock, and stockouts trend by
+   CHV, catchment, district, and parent org-unit levels?
+4. How do support workflows such as supervision, district reports, and later
+   HF/catchment intersections relate to the CHV work without corrupting the
+   CHV work grain?
+
+This leads to this architecture:
+
+```mermaid
+flowchart TB
+  SRC_PUBLIC[public system tables] --> DIM_ROSTER[chv_assignment_roster]
+  SRC_PIVOT[pivot CHV work facts] --> ATOMIC[chv_submitted_work_fact]
+  DIM_ROSTER --> ATOMIC
+  ATOMIC --> PERIOD[chv_period_fact]
+  DIM_ROSTER --> COMPLETE[chv_completeness_fact]
+  ATOMIC --> COMPLETE
+
+  SRC_SUP[pivot supervision facts] --> SUP[chv_supervision_visit_fact]
+  SRC_TFC[pivot monthly TFC fact] --> TFC[chv_monthly_tfc_support_fact]
+
+  DIM_ROSTER -. later .-> HFSLICE[chv_hf_catchment_support_slice]
+  ATOMIC -. later .-> HFSLICE
+```
+
+The core dependency order is:
+
+1. source profile and contracts
+2. roster/assignment surface
+3. submitted-work fact
+4. period reporting mart
+5. completeness fact
+6. support lanes
+7. optional HF/catchment slice
+
+## Expected Reporting Behavior
+
+Current-system CHV expectations:
+
+- Case register: daily/per-patient or on the date the patient work happens.
+- Awareness activities: daily/on the date the activity happens.
+- Stock: mostly monthly inventory/remaining-stock reporting, but the system does
+  not enforce this.
+
+Modeling implication:
+
+- Submitted work remains source-event/source-row grain.
+- Completeness has different expected-period logic by work type:
+  - case register: daily expectation, with missing daily submission as a
+    reporting-completeness gap.
+  - awareness: daily/activity-date expectation, with missing daily submission as
+    a reporting-completeness gap.
+  - stock: monthly expectation, with non-monthly or repeated reports retained and
+    flagged rather than silently forced into one row.
+- Missing reporting does not imply zero cases, zero awareness work, or zero
+  stock movement unless an explicit zero-reporting mechanism is validated later.
+
+## Form Metadata Rule
+
+Form fields, questions, labels, and metadata may be read from:
+
+```sql
+public.canonical_element
+public.canonical_element_config
+```
+
+or from the template version JSONB field:
+
+```text
+formData
+```
+
+Use this metadata narrowly:
+
+- Read it only for the selected ICCM templates and selected fields needed for
+  metric definitions, option labels, or quality checks.
+- Do not explode all form structures into general-purpose intermediate tables.
+- Do not create persistent metadata side tables unless the final surface cannot
+  be built or explained without them.
+- Prefer pivot fact columns for first-pass metric mapping because the source
+  pivot already exposes the business columns.
+
+## Final Surface Set
+
+The expected final outputs are below. Build only the required ones first, in the
+listed order.
+
+| object | grain | role |
+| --- | --- | --- |
+| `"iccm-work".chv_assignment_roster` | active/current CHV team + assignment + catchment/org-unit | Minimum current-system roster and hierarchy surface for dimensions and completeness. |
+| `"iccm-work".chv_submitted_work_fact` | one CHV-submitted source row/event | Canonical atomic source of actual CHV work. |
+| `"iccm-work".chv_period_fact` | CHV + catchment/org-unit + period + period_type | Reporting mart for cases, awareness, stock, and trends. |
+| `"iccm-work".chv_completeness_fact` | expected CHV + catchment/org-unit + work_type + expected period | Reporting completeness and non-submission surface. |
+| `"iccm-work".chv_supervision_visit_fact` | supervision submission + target CHV org unit | Support lane for supervision/admin questions. |
+| `"iccm-work".chv_monthly_tfc_support_fact` | district monthly TFC submission + target CHV org unit | Support/reconciliation lane. |
+| `"iccm-work".chv_hf_catchment_support_slice` | delayed, likely CHV/catchment/HF relation | Optional later slice for administering-HF questions through shared catchment geography. |
+
+If implementation pressure requires fewer objects, the first three are the
+minimum analytical core:
+
+1. `chv_assignment_roster`
+2. `chv_submitted_work_fact`
+3. `chv_period_fact`
+
+Completeness is the next required reporting surface because non-submitting CHVs
+are already known to be a real reporting issue.
+
+## Task Sequence
+
+### Task 0. Confirm Source Readiness
+
+Purpose: make sure the current pivot facts are suitable for a build.
+
+Inputs:
+
+- [01_profile_iccm_context.sql](/home/hamza/datarun_analytics/scripts/iccm/01_profile_iccm_context.sql)
+- `public.events`
+- selected `pivot` facts
+
+Work:
+
+- Run the profiling script.
+- Compare `public.events` to pivot facts by `event_id`.
+- Decide whether to wait for pivot refresh, build from current pivot, or build
+  a temporary public-events freshness exception report.
+
+Done when:
+
+- Freshness gaps are documented for the run date.
+- The build input decision is explicit.
+- No final surface is built from stale pivot rows without a written decision.
+
+### Task 1. Lock Surface Contracts
+
+Purpose: define names, grains, keys, and metric families before SQL build.
+
+Work:
+
+- Write a compact contract file for each planned final surface.
+- Define primary grain columns, date columns, role columns, and source lineage
+  columns.
+- Define period support:
+  - monthly required first.
+  - daily required for completeness and submitted-work analysis.
+  - weekly optional for surveillance-style trend reporting after monthly works.
+- Define source lineage fields that must survive every surface.
+
+Done when:
+
+- Every planned final object has a grain and a role.
+- There is no ambiguous join path between submitted work, completeness,
+  supervision, and support lanes.
+
+### Task 2. Narrow Metric And Form Mapping
+
+Purpose: map the business columns needed for reporting without exploding the
+full form structure.
+
+Inputs:
+
+- `pivot.fact_iccm_awarness_sessions`
+- `pivot.fact_iccm_cases_register`
+- `pivot.fact_iccm_stock_consumption`
+- selected template metadata from `public.canonical_element`,
+  `public.canonical_element_config`, or `formData` only where needed
+
+Work:
+
+- Group metrics into:
+  - case/surveillance
+  - awareness/activity
+  - stock/supply
+  - reporting/submission metadata
+  - quality flags
+- Identify numeric additive metrics versus categorical attributes.
+- Identify option-coded fields needing label mapping.
+- Avoid building a general form metadata mart.
+
+Done when:
+
+- Each output metric has a source column and aggregation rule.
+- Categorical fields that need labels have a narrow mapping approach.
+- Unknown or low-confidence fields are excluded or flagged for owner review.
+
+### Task 3. Build CHV Assignment Roster
+
+Purpose: create the minimum roster/hierarchy surface needed by facts and
+completeness.
+
+Target:
+
+- `"iccm-work".chv_assignment_roster`
+
+Grain:
+
+- current-system CHV team + assignment + catchment org-unit
+
+Core fields:
+
+- `activity_uid`
+- `team_uid`
+- `team_code`
+- `chv_code_current`
+- `team_name`
+- user enrichment from `team_user` / `app_user`
+- `assignment_uid`
+- `assignment_status`
+- `assignment_deleted`
+- `catchment_org_unit_uid`
+- `catchment_org_unit_code`
+- `catchment_org_unit_name`
+- parent org-unit fields needed for district and higher-level rollups
+
+Work:
+
+- Use activity `ukOZze4TzAU`.
+- Keep active and inactive/deleted assignment indicators visible.
+- Preserve one-to-many CHV-to-catchment assignments.
+- Do not collapse multiple catchments into one CHV row.
+
+Done when:
+
+- Roster row count reconciles to active assignment counts.
+- Duplicate current CHV team code checks are clean or documented.
+- Parent org-unit rollups needed for district reporting are available.
+
+### Task 4. Build Canonical Submitted-Work Fact
+
+Purpose: create the atomic source of actual CHV-submitted work.
+
+Target:
+
+- `"iccm-work".chv_submitted_work_fact`
+
+Grain:
+
+- one source row/event from CHV-submitted work
+
+Source templates:
+
+- awareness sessions
+- case register
+- stock consumption
+
+Core fields:
+
+- `source_table`
+- `work_type`
+- `event_id`
+- `submission_uid`
+- `source_event_time`
+- `event_date`
+- `event_month`
+- optional `event_week` only if reliable and needed
+- `activity_uid`
+- `template_uid`
+- `assigned_team_uid`
+- `assigned_team_code`
+- `chv_code_current`
+- `assigned_assignment_uid`
+- `assigned_org_unit_uid`
+- catchment fields
+- source metrics and attributes
+- quality flags
+
+Work:
+
+- Keep stock detail rows at their source grain.
+- Do not join stock rows to case rows at row level.
+- Attach roster/catchment context by assignment/team/org-unit keys.
+- Keep enough lineage to trace back to pivot/public rows.
+
+Done when:
+
+- Row counts reconcile by source table.
+- Every row resolves to current team, assignment, org unit, activity, and
+  template or has a documented exception.
+- Stock line/detail multiplicity is preserved.
+
+### Task 5. Build CHV Period Reporting Mart
+
+Purpose: support routine analytics and dashboards without forcing users to
+aggregate source rows every time.
+
+Target:
+
+- `"iccm-work".chv_period_fact`
+
+Grain:
+
+- CHV + catchment/org-unit + period + period_type
+
+Recommended first periods:
+
+- `period_type = 'day'` for daily activity/trend checks.
+- `period_type = 'month'` for administration and stock continuity.
+
+Metric families:
+
+- reporting activity:
+  - submitted rows/events
+  - submission counts
+  - active days/months
+- case/surveillance:
+  - tested cases
+  - positive cases where supported
+  - treated cases
+  - referrals
+  - severity/detection/treatment breakdowns where mapped
+- awareness:
+  - session counts
+  - attendee/beneficiary counts where available
+- stock/supply:
+  - stock received
+  - stock consumed
+  - ending balance
+  - stockout indicators/days where available
+  - discarded/lost/corrupt quantities
+
+Work:
+
+- Aggregate only from `chv_submitted_work_fact`.
+- Keep additive metrics as sums.
+- Use ratio-of-sums for rates in BI or thin views.
+- For stock, expose both reported values and derived period indicators; do not
+  hide multiple stock reports in a period.
+
+Done when:
+
+- Period mart reconciles to the atomic fact for additive metrics.
+- Monthly metrics answer routine district/admin questions.
+- Daily metrics support activity and trend questions without changing the
+  atomic fact.
+
+### Task 6. Build Completeness Fact
+
+Purpose: answer who should have reported and who did report.
+
+Target:
+
+- `"iccm-work".chv_completeness_fact`
+
+Grain:
+
+- expected CHV + assignment/catchment + work_type + expected period
+
+Expected period rules:
+
+- case register: daily.
+- awareness: daily or activity-date expectation, pending final program rule.
+- stock: monthly.
+
+Core fields:
+
+- roster fields from `chv_assignment_roster`
+- `work_type`
+- `expected_period_type`
+- `expected_period_start`
+- `expected_period_end`
+- `expected_submission_count`
+- `actual_submission_count`
+- `actual_event_count`
+- `reported_flag`
+- `complete_flag`
+- `late_or_out_of_period_flag` if a submission date and expected period differ
+- reason/quality flags for no assignment, inactive assignment, or source gap
+
+Work:
+
+- Build from roster/calendar expectations plus actual submitted work.
+- Do not write missing rows into `chv_submitted_work_fact`.
+- Keep daily and monthly expectations separate by `work_type`.
+- Use the current-system period covered by reliable public/pivot data.
+
+Done when:
+
+- Known non-submitting assigned CHVs appear as completeness gaps.
+- Completeness can roll up by CHV, catchment, district, and higher org-unit.
+- Completeness calculations do not change submitted-work metrics.
+
+### Task 7. Build Supervision Visit Support Fact
+
+Purpose: support questions about supervision and frequent visits without mixing
+supervision into CHV-submitted work.
+
+Target:
+
+- `"iccm-work".chv_supervision_visit_fact`
+
+Grain:
+
+- supervision submission + target CHV org unit
+
+Work:
+
+- Use `submission_uid` as visit identity.
+- Resolve target CHV from `assigned_org_unit_code` like `chv_######`.
+- Keep supervisor team separate from target CHV.
+- Aggregate detailed supervision rows only after preserving traceability.
+
+Done when:
+
+- Visit counts reconcile to source submissions.
+- Frequent-visit questions can be answered by target CHV and period.
+- Supervision metrics do not appear as submitted CHV work.
+
+### Task 8. Build District Monthly TFC Support Fact
+
+Purpose: support reconciliation and district/coordinator reporting questions.
+
+Target:
+
+- `"iccm-work".chv_monthly_tfc_support_fact`
+
+Grain:
+
+- monthly TFC submission + target CHV org unit
+
+Work:
+
+- Keep coordinator team as actor.
+- Keep target CHV org unit as subject.
+- Normalize target CHV code by stripping one leading `9` only for this lane.
+- Do not use this table as the source of current CHV work activity.
+
+Done when:
+
+- Rows reconcile to project-scoped monthly TFC pivot rows.
+- District/coordinator support metrics are queryable separately.
+
+### Task 9. Delay HF/Catchment Intersection Slice
+
+Purpose: avoid improper clumping while leaving a route for later HF questions.
+
+Target, later only:
+
+- `"iccm-work".chv_hf_catchment_support_slice`
+
+Rule:
+
+- Do not attach CHV work directly to administering HF unless the relationship is
+  validated.
+- The likely first bridge is shared catchment geography, not direct CHV-to-HF.
+
+Work when this task starts:
+
+- Identify the authoritative catchment-to-HF source.
+- Validate cardinality and shared catchment semantics.
+- Decide whether the output is a support slice, a view, or only dashboard
+  join guidance.
+
+Done when:
+
+- HF-related metrics are clearly marked as support/intersection analytics.
+- No CHV activity metric is duplicated by many-to-many HF joins.
+
+### Task 10. Build QA And Handoff
+
+Purpose: make the surface maintainable across refreshes and usable by BI.
+
+Work:
+
+- Create validation SQL for each final object.
+- Check row counts, duplicate grains, null critical keys, and additive metric
+  reconciliation.
+- Document refresh order.
+- Document BI-safe metrics and denominator rules.
+- Record known limitations and pending owner decisions.
+
+Done when:
+
+- All final outputs have validation queries.
+- Refresh order is documented.
+- Dashboard users know which object to use for each question family.
+
+## Owner Decisions Needed Before Or During Build
+
+These should be resolved as soon as they become blocking:
+
+- For case register, is a no-case day expected to have an explicit zero report,
+  or is missing submission only a reporting-completeness gap?
+- For awareness, is every CHV expected to submit daily even when no session
+  happened, or only on activity dates?
+- What calendar should define expected periods: project start, assignment start,
+  first reliable public event date, or a program-approved date?
+- Should weekly surveillance metrics be part of first delivery, or added after
+  monthly reporting is stable?
+- Which stock commodities should be first-class metrics in the period mart?
+- Should the final schema remain quoted `"iccm-work"` or be changed by owner
+  decision to an unquoted operational name such as `iccm_work`?
+
+## Work Completion Definition
+
+The ICCM/CHV analytics surface is complete when:
+
+- The canonical submitted-work fact exists and reconciles to source CHV work.
+- The period mart answers routine activity, case, awareness, stock, and trend
+  questions by CHV, catchment, district, and parent org-unit levels.
+- The completeness fact shows expected versus actual reporting and surfaces
+  non-submitting CHVs/catchments.
+- Support lanes are separate and do not alter submitted-work metrics.
+- Validation SQL and handoff documentation are present in this folder.
+

@@ -142,6 +142,7 @@ document all accepted join keys in a follow-up context note.
 - Active folder for ICCM/CHV work:
   - [scripts/iccm/README.md](/home/hamza/datarun_analytics/scripts/iccm/README.md)
   - [scripts/iccm/CHV_CONTEXT.md](/home/hamza/datarun_analytics/scripts/iccm/CHV_CONTEXT.md)
+  - [scripts/iccm/WORK_STRATEGY_AND_PLAN.md](/home/hamza/datarun_analytics/scripts/iccm/WORK_STRATEGY_AND_PLAN.md)
   - [scripts/iccm/01_profile_iccm_context.sql](/home/hamza/datarun_analytics/scripts/iccm/01_profile_iccm_context.sql)
 - Current modeling stance:
   - CHV-submitted work is the canonical grain source.
@@ -154,6 +155,8 @@ document all accepted join keys in a follow-up context note.
   - Use current system entities from `public` plus pivoted business columns from
     `pivot`; check `public.events` freshness against pivot facts before a final
     build.
+  - Final outputs should be written to quoted schema `"iccm-work"` unless the
+    owner explicitly changes the schema name.
 
 ## Notes
 
