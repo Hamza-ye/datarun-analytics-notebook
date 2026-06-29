@@ -93,6 +93,8 @@ common CHV-month, catchment-month, district-month, or selected equivalent grain.
 Time semantics:
 
 - The selected period filter uses `expected_period_start_date` for completeness.
+- The default first-slice period is current month-to-date for daily
+  completeness.
 - CHV activity trends use `period_start_date`.
 - Submitted-work drilldown uses `business_date`.
 - TFC monthly support uses `business_month`.
@@ -105,6 +107,14 @@ Late threshold:
 - First slice uses the existing `late_or_out_of_period_flag`.
 - If a calendar cutoff rule is later approved, add it to the completeness
   surface or a named SQL dataset before using it in charts.
+
+## Implementation Boundary
+
+Use Superset for dashboard assembly, chart configuration, filters, and
+dashboard-specific virtual datasets. Recommend a durable `iccm_work` change only
+when the dashboard exposes a reusable source/fact need that would otherwise
+force complex, duplicated, or fragile Superset logic. Existing `iccm_work`
+surfaces remain the starting point.
 
 ## Role Classification
 
@@ -167,7 +177,7 @@ Rate rule:
 
 | filter | default | notes |
 | --- | --- | --- |
-| Reporting period | latest complete operational period | Daily and monthly periods must stay distinguishable. |
+| Reporting period | current month-to-date for daily completeness | Daily and monthly periods must stay distinguishable. |
 | Work type | `case_register` for first completeness view | Users can switch to awareness or stock. |
 | Expected period type | derived from work type | Prevent daily and monthly expectation mixing. |
 | Governorate | all within user scope | Must follow operational scope and authorization. |

@@ -17,11 +17,14 @@ user explicitly asks for migration.
    latest dates, and CHV/TFC lane separation.
 4. Preview first-slice charts for reporting completeness, roster/app-readiness,
    weak districts/catchments, missing CHV worklists, and exception tables.
-5. Save reviewed Superset assets only after the chart purpose and source metric
+5. Prefer Superset for dashboard-specific views, filters, and chart logic. Raise
+   a durable `iccm_work` table or column change only when it would prevent
+   repeated, fragile, or unclear dashboard logic without breaking the contract.
+6. Save reviewed Superset assets only after the chart purpose and source metric
    are accepted.
-6. Record every saved dashboard, chart, virtual dataset, or saved query in
+7. Record every saved dashboard, chart, virtual dataset, or saved query in
    [dashboards/MCP_WORK_REGISTRY.md](/home/hamza/datarun_analytics/scripts/iccm/dashboards/MCP_WORK_REGISTRY.md).
-7. Assemble the first dashboard, validate drilldowns against KPI totals, then
+8. Assemble the first dashboard, validate drilldowns against KPI totals, then
    move to executive, service trend, and stock/support dashboards.
 
 Do not add tracking-only Superset tags or metadata. The registry is enough.

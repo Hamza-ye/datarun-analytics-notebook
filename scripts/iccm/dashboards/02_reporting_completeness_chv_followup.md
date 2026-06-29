@@ -66,6 +66,7 @@ Default analytical view:
 
 - case register completeness uses `work_type = 'case_register'` and
   `expected_period_type = 'day'`
+- the default case-register period is current month-to-date
 - stock completeness uses `work_type = 'stock_consumption'` and
   `expected_period_type = 'month'`
 - daily and monthly expectations are shown in separate sections or controlled
@@ -239,7 +240,7 @@ follow-up, data correction, or interpretation.
 
 | filter | default | applies to |
 | --- | --- | --- |
-| Expected period date range | latest complete month or latest 30 days | all completeness charts |
+| Expected period date range | current month-to-date | all completeness charts |
 | Work type | case register | all completeness charts |
 | Expected period type | based on selected work type | all completeness charts |
 | Governorate | all | geography and CHV tables |
