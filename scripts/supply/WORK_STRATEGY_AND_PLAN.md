@@ -171,7 +171,7 @@ Done when:
 - repeat detail payload `_id` values are checked against `public.events`.
 - any event/payload mismatch is documented with its metric implication.
 
-### Task 2. Narrow Commodity Mapping
+### Task 2. Narrow Commodity Mapping [done 2026-06-29]
 
 Purpose: map commodity labels/codes and unit behavior only as far as needed for
 durable reporting.
@@ -211,6 +211,21 @@ Done when:
   flagged as not normalized.
 - unknown categories remain visible.
 - no broad commodity master is created without need.
+
+Result:
+
+- Build commodity mapping inline for the first regular lane.
+- Preserve raw category and raw quantity.
+- For regular RDT receipt rows, convert pack-coded receipt quantities into
+  convention units:
+  - `MRDT25`: `qty * 25`
+  - `DRDT10`: `qty * 10`
+- For regular RDT stocktake rows, use `mrdt_cassette` and `drdt_cassette`
+  quantities as cassette/test convention units.
+- Keep non-RDT quantities raw with
+  `quantity_normalization_status = 'not_normalized_no_explicit_uom'` unless a
+  later owner decision validates more unit conventions.
+- Defer plain `MRDT`/`DRDT` and other campaign/context variants to Task 7.
 
 ### Task 3. Build Regular Assignment/Org-Unit Context
 
@@ -255,6 +270,8 @@ Work:
 - Include movement/snapshot type.
 - Include business date and quality flags.
 - Include raw and mapped commodity fields.
+- Include `quantity_raw`, `quantity_convention_units`, and
+  `quantity_normalization_status`.
 - Keep source lineage for reconciliation.
 - Add detail payload quality flags, including `ROOT_ROW`, `OK`, and
   `MISSING_CURRENT_PAYLOAD`.
@@ -385,6 +402,12 @@ Keep progress tracking low-churn:
 
 Short notes:
 
+- 2026-06-29: Task 2 profiled regular commodity/UOM behavior in
+  [task2_regular_commodity_uom_2026-06-29.md](/home/hamza/datarun_analytics/scripts/supply/task2_regular_commodity_uom_2026-06-29.md).
+  The regular lane does not need a UOM side table for the first build. `MRDT25`
+  and `DRDT10` are pack-coded receipt categories and should get a separate
+  convention-unit quantity; stocktake RDT categories are cassette/test-unit
+  categories. Campaign and old-template category variants stay out of this lane.
 - 2026-06-29: Task 1A validated the preferred source path through
   `public.events` and current `public.data_submission.form_data` in
   [task1a_public_payload_path_2026-06-29.md](/home/hamza/datarun_analytics/scripts/supply/task1a_public_payload_path_2026-06-29.md).

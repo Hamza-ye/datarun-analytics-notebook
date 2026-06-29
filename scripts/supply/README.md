@@ -22,6 +22,11 @@ path upfront.
 - [03_profile_supply_public_payload_path.sql](/home/hamza/datarun_analytics/scripts/supply/03_profile_supply_public_payload_path.sql)
   validates the regular-lane path through `public.events`,
   `public.data_submission.form_data`, and canonical element metadata.
+- [04_profile_supply_commodity_uom.sql](/home/hamza/datarun_analytics/scripts/supply/04_profile_supply_commodity_uom.sql)
+  profiles regular-lane commodity and UOM behavior from the current public
+  payload.
+- [task2_regular_commodity_uom_2026-06-29.md](/home/hamza/datarun_analytics/scripts/supply/task2_regular_commodity_uom_2026-06-29.md)
+  locks the regular-lane commodity mapping and RDT pack conversion convention.
 - [task1a_public_payload_path_2026-06-29.md](/home/hamza/datarun_analytics/scripts/supply/task1a_public_payload_path_2026-06-29.md)
   records the source-priority addendum after public payload profiling.
 - [task1_regular_lane_contracts_2026-06-29.md](/home/hamza/datarun_analytics/scripts/supply/task1_regular_lane_contracts_2026-06-29.md)

@@ -229,33 +229,42 @@ Modeling implication:
 
 ## Regular Lane Commodity Findings
 
-Receipt commodity rows currently include labels such as:
+Regular receipt and stocktake use different category codes, but the regular
+lane can be mapped with a small inline CASE expression in the first build.
 
-- `MRDT25`
-- `DRDT10`
-- `ACT20`
-- `ACT40`
-- `ACT60`
-- `ACT80`
-- primaquine labels
-- `ARTINJ`
+| receipt category | stocktake category | commodity key | commodity family |
+| --- | --- | --- | --- |
+| `MRDT25` | `mrdt_cassette` | `mrdt` | `mRDT` |
+| `DRDT10` | `drdt_cassette` | `drdt` | `dRDT` |
+| `ACT20` | `act20_tape` | `act20` | `ACT` |
+| `ACT40` | `act40_tape` | `act40` | `ACT` |
+| `ACT60` | `act60_tape` | `act60` | `ACT` |
+| `ACT80` | `act80_tape` | `act80` | `ACT` |
+| `PMQ15MGTape10Tablets` | `Primaquin_15_mg_tablet` | `primaquine_15mg` | `primaquine` |
+| `PMQTape10Tablets` | `Primaquin_7.5_mg_tablet` | `primaquine_other_or_7_5mg` | `primaquine` |
+| `ARTINJ` | `Artesunate_60_mg_ampoule` | `artesunate_injection` | `artesunate_injection` |
 
-Stocktake commodity rows currently include:
+Current regular payload detail rows do not carry a UOM field. The receipt
+template has a disabled `wh_uom` metadata element, but no current detail payload
+row has `wh_uom`.
 
-- `mrdt_cassette`
-- `drdt_cassette`
-- `act20_tape`
-- `act40_tape`
-- `act60_tape`
-- `act80_tape`
-- `Primaquin_15_mg_tablet`
-- `Primaquin_7.5_mg_tablet`
-- `Artesunate_60_mg_ampoule`
+For regular RDT rows, unit behavior is clear by convention:
 
-Category labels are not normalized between receipt and stocktake. A durable
-surface will need a narrow commodity mapping for reporting categories like
-RDT, ACT, primaquine, artesunate, and other. Do not build a broad commodity
-master table unless it becomes necessary.
+- `MRDT25` receipt quantity is a pack count. Add
+  `quantity_convention_units = qty * 25`.
+- `DRDT10` receipt quantity is a pack count. Add
+  `quantity_convention_units = qty * 10`.
+- `mrdt_cassette` and `drdt_cassette` stocktake quantities are cassette/test
+  units by convention, so `quantity_convention_units = qty`.
+
+For non-RDT rows, keep `quantity_convention_units = qty` for aggregation
+convenience but mark `quantity_normalization_status =
+'not_normalized_no_explicit_uom'` unless a later owner decision validates more
+unit conventions.
+
+Do not build a broad commodity master table for the first regular lane. Plain
+`MRDT`/`DRDT` variants seen in campaign/context forms are not part of this
+regular lane and should wait for the later campaign assessment.
 
 ## Freshness Findings
 

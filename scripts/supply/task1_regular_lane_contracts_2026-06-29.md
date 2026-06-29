@@ -222,17 +222,24 @@ Row roles:
 Quantity fields:
 
 - preserve raw `qty`.
+- expose `quantity_convention_units` after Task 2:
+  - `MRDT25`: `qty * 25`
+  - `DRDT10`: `qty * 10`
+  - `mrdt_cassette` / `drdt_cassette`: `qty`
+  - non-RDT rows: `qty`, with normalization status still visible.
+- expose `quantity_normalization_status`.
 - expose movement-specific raw quantities:
   - receipt detail rows: inbound/received raw quantity.
   - stocktake detail rows: reported stock balance raw quantity.
-- do not normalize UOM-sensitive quantities in Task 1.
+- RDT trend/comparison metrics should use `quantity_convention_units`, not raw
+  receipt pack counts.
 
 Commodity fields:
 
 - preserve raw category payload value.
 - preserve or derive category UID/label only after Task 2 validates the option
   mapping path.
-- add only cautious commodity-family fields after Task 2.
+- add commodity key/family from the Task 2 regular-lane inline mapping.
 - source current detail payload paths:
   - receipt: `invoice.invoiceDetails[].wh_category`
   - stocktake: `invoice.invoiceDetails[].wh_category_hf`
