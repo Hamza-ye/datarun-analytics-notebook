@@ -6,29 +6,13 @@ Status: planning brief
 ## Dashboard Job
 
 This dashboard gives leadership a fast view of ICCM/CHV program health. It
-answers whether reporting is usable, where service delivery is changing, and
-which districts need management attention this month.
+answers whether reporting is usable, whether CHV app adoption/reporting is
+expanding, what TFC supervisors are reporting monthly, where service delivery is
+changing, and which districts need management attention this month.
 
 The dashboard should work as the front door into the ICCM analytics package:
 one page for strategic orientation, with links or filters that lead users into
 the more operational dashboards.
-
-## MVP Cut
-
-| priority | include |
-| --- | --- |
-| MVP | KPI band: completeness, active reporting CHVs, tested cases, positive cases, positivity rate, treated cases, referred cases, awareness beneficiaries. |
-| MVP | Monthly trends: tested and positive cases, positivity rate, treated/referral counts, awareness beneficiaries. |
-| MVP | District priority table combining completeness and service metrics at district-month grain. |
-| MVP | Compact confidence/operations snapshot: missing reports, stock reports, supervision visits, TFC support reports. |
-| review | Previous-month comparisons, conditional formatting thresholds, and cross-dashboard links. |
-| later | Detailed stock reconciliation, source-event drilldown, HF-facing rollups, and formal performance scores. |
-
-Likely virtual dataset:
-
-- `ICCM CHV | Executive District Month Summary`, aggregating period metrics and
-  completeness metrics to district-month before presenting a combined priority
-  table.
 
 ## Primary Audience
 
@@ -44,10 +28,12 @@ Likely virtual dataset:
 | decision | question the dashboard must answer | primary metric family |
 | --- | --- | --- |
 | Is the current reporting base strong enough? | What percentage of expected reports were submitted? | Reporting completeness |
+| Is CHV app adoption visible? | How many rostered CHVs have users, activated users, and observed app submissions? | Roster/adoption and active reporting |
 | Where should leadership look first? | Which districts combine weak completeness, high burden, or poor treatment/referral signals? | District ranking |
-| Is case burden changing? | Are tested and positive cases increasing or decreasing by month? | Case trend |
+| Is case burden changing? | Are tested and positive cases increasing or decreasing by month in CHV app submissions and TFC supervisor monthly reports? | Case trend by reporting lane |
 | Are positive cases being managed? | How many positives are treated or referred? | Treatment and referral |
 | Is community activity visible? | Are awareness sessions and beneficiaries being reported? | Awareness activity |
+| Are CHV and TFC reporting lanes aligned? | Do TFC monthly reports and CHV app submissions tell the same district story, or is there a reporting/adoption gap? | CHV vs TFC comparison |
 | Are supply/support issues visible at headline level? | Are stock reports, stock consumption, or support visits showing operational constraints? | Stock/support summary |
 
 ## Primary Superset Datasets
@@ -57,7 +43,8 @@ Likely virtual dataset:
 | CHV Period Metrics | `iccm_work.chv_period_fact` | `period_start_date` | Headline service, awareness, stock, and monthly trends |
 | CHV Completeness | `iccm_work.chv_completeness_fact` | `expected_period_start_date` | Reporting confidence and completeness summary |
 | CHV Supervision Visits | `iccm_work.chv_supervision_visit_fact` | `business_date` | Light support signal |
-| CHV Monthly TFC Support | `iccm_work.chv_monthly_tfc_support_fact` | `business_month` | Light district/coordinator support signal |
+| CHV Roster | `iccm_work.chv_assignment_roster` | none | CHV roster, user, and activation context |
+| CHV Monthly TFC Support | `iccm_work.chv_monthly_tfc_support_fact` | `business_month` | Supervisor monthly mirror for cases, stock, and education |
 
 Default analytical view:
 
@@ -94,6 +81,18 @@ expectations do not share the same reporting period.
 | Awareness sessions | `sum(awareness_session_count)` |
 | Awareness beneficiaries | `sum(awareness_beneficiaries_total)` |
 
+### TFC Supervisor Monthly Mirror
+
+| metric | expression |
+| --- | --- |
+| TFC target CHVs | distinct target CHV count where supported by chart grain |
+| TFC tested cases | `sum(mrdt_tested_cases)` |
+| TFC confirmed positives | `sum(confirmed_positive_cases)` |
+| TFC positivity rate | `sum(confirmed_positive_cases)::numeric / nullif(sum(mrdt_tested_cases), 0)` |
+| TFC treated cases | `sum(treated_cases_tfc)` |
+| TFC referred cases | `sum(referred_cases_tfc)` |
+| TFC education beneficiaries | `sum(education_beneficiaries_total)` |
+
 ### Operational Signal
 
 | metric | expression |
@@ -114,12 +113,12 @@ Charts:
 
 1. Completeness rate by selected reporting type
 2. Active reporting CHV teams
-3. Tested cases
-4. Positive cases
-5. Positivity rate
-6. Treated cases
-7. Referred cases
-8. Awareness beneficiaries
+3. Rostered CHVs with users or activated users where roster fields support it
+4. CHV app-submitted tested and positive cases
+5. TFC supervisor-reported tested and positive cases
+6. CHV and TFC positivity rates
+7. Treated and referred cases by reporting lane
+8. Awareness or education beneficiaries by reporting lane
 
 Design note: each KPI should include comparison to previous month where
 Superset supports it cleanly.
@@ -130,10 +129,11 @@ Purpose: show whether program activity and burden are moving together.
 
 Charts:
 
-1. Monthly tested cases and positive cases, dual-axis or two aligned line charts
-2. Monthly positivity rate
-3. Monthly treatment and referral counts
-4. Monthly awareness sessions and beneficiaries
+1. Monthly tested and positive cases from CHV app submissions
+2. Monthly tested and positive cases from TFC supervisor reports
+3. Monthly positivity rate by reporting lane
+4. Monthly treatment and referral counts by reporting lane
+5. Monthly awareness/education sessions and beneficiaries by reporting lane
 
 Expected read: leadership should quickly see whether rising positives are due
 to more testing, true burden shift, or reporting changes that need checking.
@@ -144,9 +144,9 @@ Purpose: rank districts by where management attention is needed.
 
 Charts:
 
-1. District table with completeness rate, tested cases, positive cases,
-   positivity rate, treatment count, referral count, awareness beneficiaries,
-   stock report count
+1. District table with roster/adoption counts, completeness rate, CHV-submitted
+   tested/positive/treated/referred, TFC-reported tested/positive/treated/referred,
+   awareness/education beneficiaries, stock report count
 2. District bar chart for top positive-case districts
 3. District bar chart for lowest completeness districts
 
@@ -193,6 +193,7 @@ This is a summary lane, not the place for full stock reconciliation.
 | Catchment | all | detail-capable charts |
 | Work type | case register for default completeness card | completeness charts |
 | Period type | month | CHV Period Metrics |
+| Reporting lane | CHV app and TFC monthly shown separately | service and trend charts |
 
 ## Interaction Flow
 
@@ -208,11 +209,13 @@ This is a summary lane, not the place for full stock reconciliation.
 
 1. Create the `CHV Period Metrics` dataset with monthly default filters.
 2. Create the `CHV Completeness` dataset with reusable completeness metrics.
-3. Build KPI band from period and completeness datasets.
-4. Build monthly trend charts from `chv_period_fact`.
-5. Build district priority table.
-6. Add compact stock/support summary.
-7. Configure cross-dashboard filters and links.
+3. Create or refresh roster and `CHV Monthly TFC Support` datasets.
+4. Build KPI band from completeness, roster, CHV app, and TFC monthly datasets.
+5. Build monthly trend charts with CHV app and TFC monthly lanes separated.
+6. Build district priority table with completeness, app adoption, CHV app
+   service metrics, and TFC monthly service metrics.
+7. Add compact stock/support summary.
+8. Configure cross-dashboard filters and links.
 
 ## Acceptance Criteria
 
@@ -220,6 +223,8 @@ This is a summary lane, not the place for full stock reconciliation.
   opening another dashboard.
 - Every headline rate uses a summed numerator and summed denominator.
 - Completeness is visible near the headline service metrics.
+- CHV app-submitted values and TFC supervisor monthly values are visible as
+  separate lanes, not blended into one number.
 - The dashboard can be filtered by month, governorate, district, and catchment.
 - Operational details are summarized but not allowed to crowd out the executive
   view.

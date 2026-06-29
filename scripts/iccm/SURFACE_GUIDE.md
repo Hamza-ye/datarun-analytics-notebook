@@ -364,6 +364,10 @@ from supervision forms.
 ### `chv_monthly_tfc_support_fact`
 
 Use for district/coordinator monthly TFC support reporting and reconciliation.
+TFC supervisors also report monthly values for the same broad service families
+that CHVs submit through the app: cases, testing, positives, treatment,
+referrals, stock, and education/awareness. Treat this as the supervisor-reported
+monthly mirror lane, not as CHV-submitted work.
 
 Grain:
 
@@ -391,9 +395,9 @@ Core metrics:
   `malaria_transmission_educ_sessions`, `education_sessions_total`,
   `education_beneficiaries_total`
 
-Use this table to compare support-report values with CHV-submitted work at
-CHV-month or catchment-month grain. Do not join it to individual case or stock
-rows.
+Use this table to compare supervisor-reported monthly values with
+CHV-submitted work at CHV-month or catchment-month grain. Do not join it to
+individual case or stock rows.
 
 ### `chv_hf_catchment_support_slice`
 

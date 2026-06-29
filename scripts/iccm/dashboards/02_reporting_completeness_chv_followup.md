@@ -5,37 +5,20 @@ Status: planning brief
 
 ## Dashboard Job
 
-This dashboard is the operational follow-up surface for reporting behavior. It
-answers who was expected to report, who reported, who missed, and where the
-reporting pattern is becoming a management problem.
+This dashboard is the operational follow-up surface for CHV app adoption and
+reporting behavior. It answers who is on the roster, who appears app-ready from
+available user/activation fields, who was expected to report, who reported, who
+missed, and where the reporting pattern is becoming a management problem.
 
 This should be the first operational dashboard built because the credibility of
 case, awareness, and stock analysis depends on understanding reporting coverage.
-
-## MVP Cut
-
-| priority | include |
-| --- | --- |
-| MVP | KPI band: completeness rate, expected submissions, actual submissions, missing expected rows, multiple submission rows, late/out-of-period rows. |
-| MVP | Actual versus expected trend by selected work type and expected period type. |
-| MVP | District and catchment ranking by completeness rate and missing rows. |
-| MVP | Missing CHV follow-up worklist for the selected date range, work type, and geography. |
-| MVP | Exception tables for multiple submissions, late/out-of-period rows, and completeness quality flags. |
-| review | Repeated-missing rules such as "missed 3 or more expected periods", 7-day rolling trend, and CHV reporting history. |
-| later | Source-event drilldown links, alerting/escalation workflow, and supervisor assignment routing. |
-
-Likely virtual datasets:
-
-- `ICCM CHV | Missing Reporting Worklist` for the operational missing/exception
-  tables.
-- `ICCM CHV | Repeated Missing CHVs` only after the review rule is agreed.
 
 ## Primary Audience
 
 | audience | reason they open this dashboard | likely action |
 | --- | --- | --- |
 | District coordinators | Find CHVs or catchments that need follow-up | Contact CHVs, supervisors, or catchment focal points |
-| CHV supervisors | See repeated non-reporting | Plan supervision or direct support |
+| TFC supervisors | See CHVs under their support area with repeated non-reporting or no observed app use | Plan supervision or direct support |
 | M&E officers | Assess reporting reliability | Decide whether a period/geography can be used for reporting |
 | Data team | Investigate reporting exceptions | Review late, duplicate, or out-of-period submissions |
 
@@ -44,6 +27,7 @@ Likely virtual datasets:
 | decision | question the dashboard must answer | primary metric family |
 | --- | --- | --- |
 | Who needs immediate follow-up? | Which CHVs have missing expected reports in the selected period? | Missing count |
+| Who has not yet entered the app reporting stream? | Which rostered CHVs have no observed submissions, no user, or no activated user where roster fields support it? | Roster/adoption |
 | Which areas have weak reporting? | Which districts/catchments have the lowest completeness rate? | Completeness rate |
 | Is the problem recent or persistent? | Which CHVs are repeatedly missing across days/months? | Repeated missing periods |
 | Which reporting stream is weak? | Are gaps concentrated in case, awareness, or stock reporting? | Work type completeness |
@@ -55,7 +39,7 @@ Likely virtual datasets:
 | --- | --- | --- | --- |
 | CHV Completeness | `iccm_work.chv_completeness_fact` | `expected_period_start_date` | Main dashboard source |
 | CHV Submitted Work Drilldown | `iccm_work.chv_submitted_work_fact` | `business_date` | Source/event detail after a user selects a CHV or period |
-| CHV Roster | `iccm_work.chv_assignment_roster` | none | Roster context when a separate roster lookup is needed |
+| CHV Roster | `iccm_work.chv_assignment_roster` | none | Roster, assignment, user, and activation context |
 
 Default analytical view:
 
@@ -78,6 +62,9 @@ Default analytical view:
 | Reported expected rows | `sum(CASE WHEN reported_flag THEN 1 ELSE 0 END)` |
 | Multiple submission rows | `sum(CASE WHEN multiple_submission_flag THEN 1 ELSE 0 END)` |
 | Late/out-of-period rows | `sum(CASE WHEN late_or_out_of_period_flag THEN 1 ELSE 0 END)` |
+| Rostered CHV teams | distinct `chv_team_uid` from roster |
+| CHV teams with users | `sum(CASE WHEN team_has_user_flag THEN 1 ELSE 0 END)` at roster grain |
+| Activated users | `sum(team_activated_user_count)` at roster grain |
 
 Useful dimensions:
 
@@ -111,6 +98,20 @@ Charts:
 4. Missing expected rows KPI
 5. Multiple submission rows KPI
 6. Late/out-of-period rows KPI
+
+### Section 1A: Roster And App-Readiness Context
+
+Purpose: separate non-reporting follow-up from rollout/adoption follow-up.
+
+Charts:
+
+1. Rostered CHV teams by district
+2. CHV teams with users and activated users where roster fields support it
+3. CHV teams with any observed app submission
+4. District table comparing rostered CHVs, activated users, and reporting CHVs
+
+If actual app-install status exists in a different source later, add it here;
+until then, user and activated-user fields are only operational proxies.
 
 Recommended comparison: current selected period versus previous equivalent
 period.
@@ -167,6 +168,7 @@ Suggested missing CHV table columns:
 - catchment
 - CHV code
 - CHV team name
+- roster user / activated-user context where available
 - work type
 - expected period start
 - expected period end
@@ -206,6 +208,7 @@ follow-up, data correction, or interpretation.
 | CHV team/code | all | CHV tables and drilldown |
 | Missing flag | all, with quick filter for true | follow-up worklists |
 | Quality flags | all | exception review |
+| Roster/app-readiness flags | all | roster and adoption sections |
 
 ## Interaction Flow
 
@@ -220,12 +223,13 @@ follow-up, data correction, or interpretation.
 ## Superset Build Order
 
 1. Build completeness dataset metrics.
-2. Build KPI band.
-3. Build trend charts for each work type/period type.
-4. Build district and catchment ranking views.
-5. Build CHV follow-up worklist.
-6. Add exception tables.
-7. Add drilldown link or filtered submitted-work table.
+2. Build roster/adoption metrics from `chv_assignment_roster`.
+3. Build KPI band and roster/app-readiness section.
+4. Build trend charts for each work type/period type.
+5. Build district and catchment ranking views.
+6. Build CHV follow-up worklist.
+7. Add exception tables.
+8. Add drilldown link or filtered submitted-work table.
 
 ## Acceptance Criteria
 
@@ -233,6 +237,8 @@ follow-up, data correction, or interpretation.
   two filter changes.
 - Completeness by case, awareness, and stock can be reviewed without mixing
   daily and monthly expectations.
+- Rostered CHVs with no observed app reporting, no user, or no activated user
+  where fields support it can be separated from routine missing-report follow-up.
 - Repeated non-reporting is visible at CHV/catchment level.
 - Exceptions such as multiple submissions and late/out-of-period reports are
   visible without overwhelming routine follow-up.

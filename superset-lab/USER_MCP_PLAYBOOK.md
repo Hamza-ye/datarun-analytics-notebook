@@ -145,68 +145,31 @@ For those tasks, use the Superset UI, Superset REST API, database migrations, or
 - Keep result sets small with limits, filters, and pagination.
 - Keep this workflow on the local tunnel while dev auth maps all requests to
   `admin`.
-- document what has been done so it can be reverted, if needed through the sessions.
+- document saved Superset assets created or changed through MCP so they can be
+  found and reverted later.
 
-## Durable MCP Work Marking
+## MCP Asset Traceability
 
-Saved Superset assets created or changed through MCP must be easy to find later.
-Do not rely on old dashboards, charts, or ad hoc assets as the source of truth
-for new work unless the user explicitly asks for migration. For ICCM/CHV work,
-the source of truth is the repository documentation under `scripts/iccm/`.
-
-Use a work package key for every saved asset. For the current ICCM/CHV dashboard
-package, use:
-
-```text
-ICCM_CHV_2026
-```
-
-Apply this marking pattern:
-
-- Put a searchable title prefix on saved dashboards, charts, and virtual
-  datasets:
-  - dashboards: `ICCM CHV | 01 Executive Overview`
-  - charts: `ICCM CHV | Executive | KPI - Tested Cases`
-  - virtual datasets: `ICCM CHV | Completeness Monthly Summary`
-- Use stable slugs for dashboards when the tool supports slugs:
-  - `iccm-chv-executive-overview-v1`
-  - `iccm-chv-reporting-completeness-v1`
-  - `iccm-chv-service-delivery-v1`
-  - `iccm-chv-stock-support-data-quality-v1`
-- Add an MCP work stamp to the asset description, certification details, or SQL
-  comment where the tool exposes a writable field:
-
-```text
-MCP_WORK_PACKAGE: ICCM_CHV_2026
-SOURCE_REPO: /home/hamza/datarun_analytics
-SOURCE_DOCS: scripts/iccm/SURFACE_GUIDE.md; scripts/iccm/dashboards/
-SOURCE_TABLES: iccm_work.<table_or_view>
-STATUS: draft|review|approved|published|deprecated
-CREATED_OR_UPDATED_BY: Superset MCP
-CREATED_OR_UPDATED_DATE: YYYY-MM-DD
-```
-
-For virtual datasets, put the same stamp in a leading SQL block comment before
-the `SELECT`.
-
-For ICCM/CHV assets, also update:
+When MCP saves or updates a Superset dashboard, chart, virtual dataset, or saved
+query, record the asset in the relevant work registry. For ICCM/CHV dashboard
+work, use:
 
 ```text
 scripts/iccm/dashboards/MCP_WORK_REGISTRY.md
 ```
 
-Record each saved asset with asset type, Superset ID/UUID if returned, title,
-source table or SQL dataset, source proposal document, status, and created or
-updated date. Preview-only charts do not need registry entries. Once a preview
-is approved and saved, stamp it and register it.
+Each registry entry should include the action date, asset type, Superset ID or
+UUID when returned, title, source table or dataset, status, and a short note.
+Preview-only charts do not need registry entries.
 
-Use status consistently:
+When a writable description, certification detail, or SQL comment is available,
+add a short searchable stamp:
 
-- `draft`: saved for construction and internal iteration.
-- `review`: ready for user/program review, not yet final.
-- `approved`: content and metrics approved, but not necessarily published.
-- `published`: intended for routine use.
-- `deprecated`: retained only for traceability or rollback.
+```text
+MCP_WORK_PACKAGE: <package_key>
+CREATED_OR_UPDATED_BY: Superset MCP
+CREATED_OR_UPDATED_DATE: YYYY-MM-DD
+```
 
 ## Minimal Client Config
 

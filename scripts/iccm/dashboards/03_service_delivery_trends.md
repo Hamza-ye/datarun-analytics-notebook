@@ -5,28 +5,14 @@ Status: planning brief
 
 ## Dashboard Job
 
-This dashboard explains what CHVs are reporting about service delivery over
-time: testing, positive cases, treatment, referrals, severity, age patterns, and
-awareness activity.
+This dashboard explains what CHVs are reporting through the app and what TFC
+supervisors are reporting monthly about service delivery over time: testing,
+positive cases, treatment, referrals, severity, age patterns, and
+awareness/education activity.
 
 The dashboard is for analytical review, not only headline monitoring. It should
 help users see whether changes are broad program shifts, localized district
 patterns, or CHV/catchment-specific issues.
-
-## MVP Cut
-
-| priority | include |
-| --- | --- |
-| MVP | KPI band: tested cases, positive cases, positivity rate, treated cases, referral cases, severe cases, awareness sessions, awareness beneficiaries. |
-| MVP | Case burden/testing trends: tested versus positive cases and positivity rate over time. |
-| MVP | Case management/referral section: positives, treated, referrals, severe cases by time and district. |
-| MVP | District/catchment ranking and CHV-period detail from `chv_period_fact`. |
-| MVP | Awareness sessions and beneficiaries compared with case burden by time and district. |
-| review | Species/type split, age-mix breakdown, treatment/referral funnel interpretation, and source-event table. |
-| later | Outbreak/anomaly detection, HF-facing rollups, and formal performance scores. |
-
-Use `chv_period_fact` as the main source. Add submitted-work drilldown only at
-the bottom of the dashboard and only for investigation workflows.
 
 ## Primary Audience
 
@@ -35,25 +21,27 @@ the bottom of the dashboard and only for investigation workflows.
 | ICCM program managers | Track service delivery and disease burden | Prioritize technical support or program review |
 | M&E analysts | Analyze trends and geography | Prepare interpretation for reports |
 | Surveillance/technical leads | Review testing and positivity patterns | Investigate unusual increases or decreases |
-| District teams | Compare catchments and CHVs | Follow up with teams showing unusual patterns |
+| District teams and TFC supervisors | Compare catchments, CHVs, and supervisor-reported monthly values | Follow up with teams showing unusual patterns |
 
 ## Decision Questions
 
 | decision | question the dashboard must answer | primary metric family |
 | --- | --- | --- |
-| Is burden changing? | Are tested and positive cases changing over time? | Case trend |
+| Is burden changing? | Are tested and positive cases changing over time in CHV app submissions and TFC monthly reports? | Case trend by reporting lane |
 | Is testing coverage changing? | Are tested and not-tested case counts moving differently? | Testing status |
 | Is positivity concentrated? | Which districts/catchments have high positivity? | Positivity rate |
 | Are positive cases managed? | Are positives treated, referred, or given first dose where expected? | Treatment/referral |
 | Are severe cases visible? | Where are severe cases or referrals concentrated? | Severity/referral |
 | Are children represented differently? | Are under-5 or age-band counts changing? | Age mix |
 | Is awareness activity aligned with need? | Are awareness sessions/beneficiaries visible in high-burden areas? | Awareness |
+| Are reporting lanes aligned? | Where do TFC supervisor monthly values and CHV app submissions diverge? | CHV vs TFC comparison |
 
 ## Primary Superset Datasets
 
 | dataset | source table | time column | dashboard use |
 | --- | --- | --- | --- |
 | CHV Period Metrics | `iccm_work.chv_period_fact` | `period_start_date` | Main case, awareness, and trend source |
+| CHV Monthly TFC Support | `iccm_work.chv_monthly_tfc_support_fact` | `business_month` | Supervisor monthly mirror for cases, treatment, referral, stock, and education |
 | CHV Completeness | `iccm_work.chv_completeness_fact` | `expected_period_start_date` | Reporting context beside trend interpretation |
 | CHV Submitted Work Drilldown | `iccm_work.chv_submitted_work_fact` | `business_date` | Source/event detail after a user selects a CHV or outlier |
 
@@ -77,6 +65,19 @@ Default analytical view:
 | PF positive | `sum(case_positive_pf_count)` |
 | PV positive | `sum(case_positive_pv_count)` |
 | Mixed positive | `sum(case_positive_mixed_count)` |
+
+### TFC Monthly Case Mirror
+
+| metric | expression |
+| --- | --- |
+| TFC probable cases | `sum(probable_cases)` |
+| TFC tested cases | `sum(mrdt_tested_cases)` |
+| TFC confirmed positives | `sum(confirmed_positive_cases)` |
+| TFC positivity rate | `sum(confirmed_positive_cases)::numeric / nullif(sum(mrdt_tested_cases), 0)` |
+| TFC treated cases | `sum(treated_cases_tfc)` |
+| TFC referred cases | `sum(referred_cases_tfc)` |
+| TFC education sessions | `sum(education_sessions_total)` |
+| TFC education beneficiaries | `sum(education_beneficiaries_total)` |
 
 ### Management and Referral
 
@@ -110,14 +111,14 @@ Purpose: anchor the selected period and geography.
 
 Charts:
 
-1. Tested cases
-2. Positive cases
-3. Positivity rate
-4. Treated cases
-5. Referral cases
+1. CHV app-submitted tested cases
+2. CHV app-submitted positive cases
+3. TFC supervisor-reported tested and positive cases
+4. Positivity rate by reporting lane
+5. Treated and referral cases by reporting lane
 6. Severe cases
 7. Awareness sessions
-8. Awareness beneficiaries
+8. Awareness/education beneficiaries by reporting lane
 
 Include a small completeness card beside the KPI band so users interpret trends
 with reporting coverage in mind.
@@ -128,10 +129,11 @@ Purpose: show trend movement and whether testing volume explains changes.
 
 Charts:
 
-1. Tested versus positive cases by month
-2. Positivity rate by month
-3. Tested versus not-tested cases by month
-4. Positive species/type stacked chart where data supports it
+1. CHV app-submitted tested versus positive cases by month
+2. TFC supervisor-reported tested versus positive cases by month
+3. Positivity rate by month and reporting lane
+4. Tested versus not-tested cases from CHV app submissions
+5. Positive species/type stacked chart where data supports it
 
 Useful split controls:
 
@@ -146,10 +148,11 @@ Purpose: show whether positive and severe cases are being managed correctly.
 
 Charts:
 
-1. Treated cases and positive cases over time
-2. Referral cases over time
-3. Severe cases and referral cases by district
-4. Treatment/referral funnel:
+1. CHV app-submitted treated cases and positive cases over time
+2. TFC supervisor-reported treated cases and positive cases over time
+3. Referral cases over time by reporting lane
+4. Severe cases and referral cases by district
+5. Treatment/referral funnel:
    - positive cases
    - treated cases
    - referred cases
@@ -157,6 +160,23 @@ Charts:
 
 The funnel is a program interpretation view; it should be validated with the
 field team before being used as a formal performance score.
+
+### Section 3A: CHV App Versus TFC Monthly Comparison
+
+Purpose: help TFC supervisors and M&E teams identify whether differences are
+program signal, app adoption/reporting gaps, or reconciliation issues.
+
+Charts:
+
+1. District-month table with CHV app-submitted tested/positive/treated/referred
+   beside TFC supervisor-reported tested/positive/treated/referred
+2. CHV-month comparison table where `target_current_chv_team_uid` resolves to
+   the current roster
+3. Difference or ratio columns for tested, positives, treated, referrals, and
+   education/awareness beneficiaries
+
+This comparison must aggregate both lanes to a common CHV-month or
+district-month grain before comparing.
 
 ### Section 4: Geographic Concentration
 
@@ -223,6 +243,7 @@ will not need it for routine trend review.
 | District | all | all geography-aware charts |
 | Catchment | all | catchment and CHV charts |
 | CHV team/code | all | drilldown and outlier charts |
+| Reporting lane | CHV app, TFC monthly, or side-by-side | trend and comparison charts |
 | Quality issue flags | all | ranking and drilldown |
 
 ## Interaction Flow
@@ -237,12 +258,15 @@ will not need it for routine trend review.
 ## Superset Build Order
 
 1. Build case and awareness metrics on `CHV Period Metrics`.
-2. Build KPI band and trend lines.
-3. Build district/catchment ranking tables.
-4. Add treatment/referral funnel.
-5. Add awareness activity section.
-6. Add completeness context card or compact trend.
-7. Add submitted-work drilldown table.
+2. Build TFC monthly case, treatment, referral, and education metrics.
+3. Build KPI band and trend lines with CHV app and TFC monthly lanes separated.
+4. Build district/catchment ranking tables.
+5. Add CHV app versus TFC monthly comparison at district-month and CHV-month
+   grain where roster resolution allows it.
+6. Add treatment/referral funnel after lane definitions are clear.
+7. Add awareness/education activity section.
+8. Add completeness context card or compact trend.
+9. Add submitted-work drilldown table.
 
 ## Acceptance Criteria
 
@@ -250,4 +274,6 @@ will not need it for routine trend review.
   positivity, or reporting coverage.
 - Treatment and referral patterns are visible by time and district.
 - Awareness activity can be compared with case burden.
+- CHV app-submitted and TFC supervisor-reported monthly values can be compared
+  without merging their grains.
 - CHV/catchment outliers can be identified without using source-row data first.

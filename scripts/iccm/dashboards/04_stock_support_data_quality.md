@@ -6,29 +6,13 @@ Status: planning brief
 ## Dashboard Job
 
 This dashboard explains operational constraints around the ICCM/CHV program:
-stock reporting and movement, supervision/support activity, reconciliation
-signals, and data quality issues that affect interpretation.
+stock reporting and movement, TFC supervisor monthly stock reports,
+supervision/support activity, reconciliation signals, and data quality issues
+that affect interpretation.
 
 It is the dashboard users open when service delivery numbers need explanation:
 for example, low testing, treatment gaps, high stockout signals, missing stock
 reports, or unusual source data.
-
-## MVP Cut
-
-| priority | include |
-| --- | --- |
-| MVP | KPI band: stock completeness, stock reports, RDT consumed/ending balance, ACT consumed/ending balance, supervision visits, TFC support reports. |
-| MVP | Stock reporting completeness: trend, district ranking, missing stock report worklist, multiple stock submission table. |
-| MVP | Commodity movement: RDT/ACT received, consumed, ending balance, lost/corrupt, and extreme stocktake exception table. |
-| MVP | Service constraint review from `chv_period_fact`: testing/treatment beside stock metrics at CHV-period or district-period grain. |
-| MVP | Support and data quality sections: supervision/TFC counts, business date issues, age issues, stock quantity issues. |
-| review | Side-by-side TFC reconciliation against CHV-submitted monthly totals, HF match quality summary, and stockout-risk thresholds. |
-| later | Normalized commodity unit conversions, advanced resupply recommendations, and HF-facing rollups. |
-
-Likely virtual dataset:
-
-- `ICCM CHV | Stock Monthly Worklist` for missing stock reports and monthly
-  stock exceptions.
 
 ## Primary Audience
 
@@ -36,7 +20,7 @@ Likely virtual dataset:
 | --- | --- | --- |
 | Supply/logistics team | Review RDT/ACT movement and stock risk | Plan resupply or investigate abnormal balances |
 | District support team | See where supervision/support is happening | Prioritize field visits or coordinator follow-up |
-| Supervisors | Check stock and support context for CHVs | Follow up with CHVs or facilities |
+| TFC supervisors | Compare CHV app stock/service signals with their monthly reports | Follow up with CHVs or facilities |
 | Data quality reviewers | Identify data issues before publication | Investigate dates, duplicates, stock quantity issues |
 | M&E analysts | Explain unusual service-delivery trends | Link low activity to stock, support, or data context |
 
@@ -48,6 +32,7 @@ Likely virtual dataset:
 | Where is commodity movement unusual? | Which CHVs report high consumption, low balance, losses, or extreme stocktake values? | Stock movement |
 | Could testing/treatment be constrained? | Are RDT/ACT stock signals weak in areas with cases? | RDT/ACT stock |
 | Where is support happening? | Which CHVs/catchments received supervision or TFC support? | Support activity |
+| Do CHV and TFC stock/service reports align? | Where do CHV app-submitted stock/service signals differ from TFC monthly reports? | Reconciliation |
 | Which data needs review? | Which records have date, age, stock, multiple-report, or HF match issues? | Data quality |
 | How should operations follow up? | Which district/CHV issues should be reviewed first? | Exception worklist |
 
@@ -58,7 +43,7 @@ Likely virtual dataset:
 | CHV Period Metrics | `iccm_work.chv_period_fact` | `period_start_date` | Stock metrics and quality flags at CHV period grain |
 | CHV Completeness | `iccm_work.chv_completeness_fact` | `expected_period_start_date` | Stock reporting completeness |
 | CHV Supervision Visits | `iccm_work.chv_supervision_visit_fact` | `business_date` | Supervision support lane |
-| CHV Monthly TFC Support | `iccm_work.chv_monthly_tfc_support_fact` | `business_month` | District/coordinator support and reconciliation lane |
+| CHV Monthly TFC Support | `iccm_work.chv_monthly_tfc_support_fact` | `business_month` | Supervisor monthly mirror for cases, stock, and education |
 | CHV HF Catchment Support | `iccm_work.chv_hf_catchment_support_slice` | none | HF-facing grouping after metrics are aggregated |
 
 Default analytical view:
@@ -103,6 +88,7 @@ operational sections.
 | Supervision visits | `sum(visit_count)` from `chv_supervision_visit_fact` |
 | TFC reported tested/positive/treated/referred cases | `chv_monthly_tfc_support_fact` |
 | TFC reported RDT/ACT stock movement | `chv_monthly_tfc_support_fact` |
+| TFC stockout flags | `mrdt_stockout_tfc`, `act_stockout_tfc` |
 | Business date quality issues | `sum(business_date_quality_issue_count)` |
 | Case age quality issues | `sum(case_age_quality_issue_count)` |
 | Stock quantity quality issues | `sum(stock_quantity_quality_issue_count)` |
@@ -119,10 +105,10 @@ Charts:
 
 1. Stock reporting completeness rate
 2. Stock reports
-3. RDT consumed
-4. RDT ending balance
-5. ACT consumed
-6. ACT ending balance
+3. CHV app-submitted RDT/ACT stock values where available
+4. TFC supervisor-reported RDT/ACT consumed and closing balance
+5. TFC mRDT/ACT stockout flags
+6. CHV app versus TFC stock/service reconciliation signal
 7. Supervision visits
 8. TFC support reports
 
@@ -182,33 +168,35 @@ Suggested operational table columns:
 
 ### Section 4: Service Constraint Review
 
-Purpose: help users explain low testing or treatment using stock context.
+Purpose: help users explain low testing or treatment using CHV app stock
+context and TFC supervisor monthly stock context.
 
 Charts:
 
-1. Tested cases versus stock consumed by district/month
-2. Positive cases versus ACT consumed by district/month
-3. Treatment stockout during case count by district
-4. CHV-month table combining case counts and stock metrics from
+1. CHV app-submitted tested cases versus CHV app stock consumed by district/month
+2. TFC tested cases versus TFC mRDT consumed/closing/stockout by district/month
+3. Positive/treated cases versus TFC ACT consumed/closing/stockout by district/month
+4. Treatment stockout during case count by district from CHV app submissions
+5. CHV-month table combining CHV app service and stock metrics from
    `chv_period_fact`
+6. TFC CHV-month table from `chv_monthly_tfc_support_fact`
 
-This section should use one common grain from `chv_period_fact`: CHV/catchment
-period. It should not require support fact joins for the first build.
+Compare only after aggregating to a common CHV-month or district-month grain.
 
-### Section 5: Supervision and TFC Support
+### Section 5: Supervision and TFC Monthly Reports
 
-Purpose: show whether field support is reaching the areas that need it.
+Purpose: show whether field support is reaching the areas that need it and what
+TFC supervisors are reporting for their monthly CHV mirror data.
 
 Charts:
 
 1. Supervision visits by month
 2. Supervision visits by target district/CHV
 3. TFC support reports by month
-4. TFC reported case and stock summary by district
+4. TFC reported case, stock, and education summary by district
 5. Support coverage table for CHV/month
-
-TFC reconciliation can become a later enhancement if users need side-by-side
-comparison between CHV-submitted monthly totals and TFC-reported values.
+6. Side-by-side CHV app versus TFC monthly comparison for the same target CHV
+   or district where roster resolution allows it
 
 ### Section 6: Data Quality Exceptions
 
@@ -247,6 +235,7 @@ Suggested exception table columns:
 | Period type | month | stock metrics from period fact |
 | Stock completeness work type | stock consumption | stock completeness charts |
 | Visit type | all | supervision charts |
+| Reporting lane | CHV app, TFC monthly, or side-by-side | reconciliation and support sections |
 | Quality flags | all | data quality section |
 | HF match status | matched resolved HF | HF-facing views only |
 
@@ -264,13 +253,15 @@ Suggested exception table columns:
 ## Superset Build Order
 
 1. Build stock metrics from `CHV Period Metrics` with `period_type = 'month'`.
-2. Build stock completeness section from `CHV Completeness`.
-3. Build stock movement charts and worklists.
-4. Build service constraint review from `chv_period_fact`.
-5. Add supervision visit charts.
-6. Add TFC support charts.
-7. Add data quality exception section.
-8. Add HF-facing grouping only after an aggregated CHV/catchment-period dataset
+2. Build TFC monthly stock, stockout, case, and education metrics.
+3. Build stock completeness section from `CHV Completeness`.
+4. Build CHV app stock movement charts and worklists.
+5. Build TFC monthly stock movement and stockout charts.
+6. Build service constraint review and CHV app versus TFC monthly comparison at
+   common CHV-month or district-month grain.
+7. Add supervision visit charts.
+8. Add data quality exception section.
+9. Add HF-facing grouping only after an aggregated CHV/catchment-period dataset
    is created for that purpose.
 
 ## Acceptance Criteria
@@ -280,4 +271,6 @@ Suggested exception table columns:
 - Stock completeness is visible before users interpret reported stock movement.
 - Support activity is visible without changing the meaning of CHV-submitted
   work metrics.
+- TFC supervisor monthly stock and service reports are visible as their own
+  lane and can be compared with CHV app-submitted values at a common grain.
 - Data quality exceptions are specific enough to create a review queue.
