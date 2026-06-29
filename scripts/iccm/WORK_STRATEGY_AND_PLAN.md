@@ -474,7 +474,7 @@ Done when:
 - Frequent-visit questions can be answered by target CHV and period.
 - Supervision metrics do not appear as submitted CHV work.
 
-### Task 8. Build District Monthly TFC Support Fact
+### Task 8. Build District Monthly TFC Support Fact [done 2026-06-29]
 
 Purpose: support reconciliation and district/coordinator reporting questions.
 
@@ -586,6 +586,11 @@ Keep progress tracking low-churn:
 
 Short notes:
 
+- 2026-06-29: Task 8 built `iccm_work.chv_monthly_tfc_support_fact`
+  using [13_build_chv_monthly_tfc_support_fact.sql](/home/hamza/datarun_analytics/scripts/iccm/13_build_chv_monthly_tfc_support_fact.sql)
+  and checked it with [14_check_chv_monthly_tfc_support_fact.sql](/home/hamza/datarun_analytics/scripts/iccm/14_check_chv_monthly_tfc_support_fact.sql).
+  Build notes are in
+  [task8_chv_monthly_tfc_support_fact_2026-06-29.md](/home/hamza/datarun_analytics/scripts/iccm/task8_chv_monthly_tfc_support_fact_2026-06-29.md).
 - 2026-06-29: Task 7 built `iccm_work.chv_supervision_visit_fact`
   using [11_build_chv_supervision_visit_fact.sql](/home/hamza/datarun_analytics/scripts/iccm/11_build_chv_supervision_visit_fact.sql)
   and checked it with [12_check_chv_supervision_visit_fact.sql](/home/hamza/datarun_analytics/scripts/iccm/12_check_chv_supervision_visit_fact.sql).
