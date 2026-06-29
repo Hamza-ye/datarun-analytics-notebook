@@ -591,6 +591,12 @@ Short notes:
   and checked it with [14_check_chv_monthly_tfc_support_fact.sql](/home/hamza/datarun_analytics/scripts/iccm/14_check_chv_monthly_tfc_support_fact.sql).
   Build notes are in
   [task8_chv_monthly_tfc_support_fact_2026-06-29.md](/home/hamza/datarun_analytics/scripts/iccm/task8_chv_monthly_tfc_support_fact_2026-06-29.md).
+- 2026-06-29: Task 9 HF/catchment path assessed with
+  [15_assess_chv_hf_catchment_path.sql](/home/hamza/datarun_analytics/scripts/iccm/15_assess_chv_hf_catchment_path.sql).
+  A later support slice can use `catchment_org_unit_code = ppc_code` after
+  deduplicating raw bridge rows. One CHV catchment is unmatched. Assessment notes
+  are in
+  [task9_hf_catchment_path_assessment_2026-06-29.md](/home/hamza/datarun_analytics/scripts/iccm/task9_hf_catchment_path_assessment_2026-06-29.md).
 - 2026-06-29: Task 7 built `iccm_work.chv_supervision_visit_fact`
   using [11_build_chv_supervision_visit_fact.sql](/home/hamza/datarun_analytics/scripts/iccm/11_build_chv_supervision_visit_fact.sql)
   and checked it with [12_check_chv_supervision_visit_fact.sql](/home/hamza/datarun_analytics/scripts/iccm/12_check_chv_supervision_visit_fact.sql).
