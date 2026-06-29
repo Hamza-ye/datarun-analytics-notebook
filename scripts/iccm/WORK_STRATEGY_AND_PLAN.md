@@ -160,7 +160,7 @@ are already known to be a real reporting issue.
 
 ## Task Sequence
 
-### Task 0. Confirm Source Readiness
+### Task 0. Confirm Source Readiness [done 2026-06-29]
 
 Purpose: make sure the current pivot facts are suitable for a build.
 
@@ -573,6 +573,9 @@ Keep progress tracking low-churn:
 
 Short notes:
 
+- 2026-06-29: Task 0 completed as a readiness assessment. Final submitted-work
+  facts should wait for pivot refresh or an explicitly approved exception
+  strategy because `public.events` is fresher than CHV-submitted pivot facts.
 - 2026-06-29: First build blocker is source freshness, especially pivot stock
   lag versus `public.events`.
 - 2026-06-29: Task 1 must lock date-source priority by template before
