@@ -146,7 +146,7 @@ listed order.
 | `iccm_work.chv_completeness_fact` | expected CHV + catchment/org-unit + work_type + expected period | Reporting completeness and non-submission surface. |
 | `iccm_work.chv_supervision_visit_fact` | supervision submission + target CHV org unit | Support lane for supervision/admin questions. |
 | `iccm_work.chv_monthly_tfc_support_fact` | district monthly TFC submission + target CHV org unit | Support/reconciliation lane. |
-| `iccm_work.chv_hf_catchment_support_slice` | delayed, likely CHV/catchment/HF relation | Optional later slice for administering-HF questions through shared catchment geography. |
+| `iccm_work.chv_hf_catchment_support_slice` | CHV roster assignment/catchment + resolved HF facility | Support slice for administering-HF questions through shared catchment geography. |
 
 If implementation pressure requires fewer objects, the first three are the
 minimum analytical core:
@@ -498,11 +498,12 @@ Done when:
 - Rows reconcile to project-scoped monthly TFC pivot rows.
 - District/coordinator support metrics are queryable separately.
 
-### Task 9. Delay HF/Catchment Intersection Slice
+### Task 9. Build HF/Catchment Intersection Slice [done 2026-06-29]
 
-Purpose: avoid improper clumping while leaving a route for later HF questions.
+Purpose: support HF/catchment questions without mixing HF relationships into
+the CHV activity facts.
 
-Target, later only:
+Target:
 
 - `iccm_work.chv_hf_catchment_support_slice`
 
@@ -510,14 +511,15 @@ Rule:
 
 - Do not attach CHV work directly to administering HF unless the relationship is
   validated.
-- The likely first bridge is shared catchment geography, not direct CHV-to-HF.
+- The bridge is shared catchment geography, not direct CHV-to-HF.
 
-Work when this task starts:
+Work:
 
-- Identify the authoritative catchment-to-HF source.
-- Validate cardinality and shared catchment semantics.
-- Decide whether the output is a support slice, a view, or only dashboard
-  join guidance.
+- Use `surveillance_audit.hf_catchment_bridge` as the current bridge source.
+- Join CHV catchments through `catchment_org_unit_code = ppc_code`.
+- Deduplicate raw bridge rows to `ppc_code + facility_code_resolved` before
+  joining.
+- Retain unmatched CHV catchments as flagged rows.
 
 Done when:
 
@@ -586,16 +588,18 @@ Keep progress tracking low-churn:
 
 Short notes:
 
+- 2026-06-29: Task 9 built `iccm_work.chv_hf_catchment_support_slice`
+  through the validated `catchment_org_unit_code = ppc_code` path after
+  deduplicating raw HF bridge rows. Build notes are in
+  [task9_chv_hf_catchment_support_slice_2026-06-29.md](/home/hamza/datarun_analytics/scripts/iccm/task9_chv_hf_catchment_support_slice_2026-06-29.md).
 - 2026-06-29: Task 8 built `iccm_work.chv_monthly_tfc_support_fact`
   using [13_build_chv_monthly_tfc_support_fact.sql](/home/hamza/datarun_analytics/scripts/iccm/13_build_chv_monthly_tfc_support_fact.sql)
   and checked it with [14_check_chv_monthly_tfc_support_fact.sql](/home/hamza/datarun_analytics/scripts/iccm/14_check_chv_monthly_tfc_support_fact.sql).
   Build notes are in
   [task8_chv_monthly_tfc_support_fact_2026-06-29.md](/home/hamza/datarun_analytics/scripts/iccm/task8_chv_monthly_tfc_support_fact_2026-06-29.md).
-- 2026-06-29: Task 9 HF/catchment path assessed with
+- 2026-06-29: Task 9 HF/catchment path was first assessed with
   [15_assess_chv_hf_catchment_path.sql](/home/hamza/datarun_analytics/scripts/iccm/15_assess_chv_hf_catchment_path.sql).
-  A later support slice can use `catchment_org_unit_code = ppc_code` after
-  deduplicating raw bridge rows. One CHV catchment is unmatched. Assessment notes
-  are in
+  One CHV catchment was found unmatched before the build. Assessment notes are in
   [task9_hf_catchment_path_assessment_2026-06-29.md](/home/hamza/datarun_analytics/scripts/iccm/task9_hf_catchment_path_assessment_2026-06-29.md).
 - 2026-06-29: Task 7 built `iccm_work.chv_supervision_visit_fact`
   using [11_build_chv_supervision_visit_fact.sql](/home/hamza/datarun_analytics/scripts/iccm/11_build_chv_supervision_visit_fact.sql)

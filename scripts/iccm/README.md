@@ -34,7 +34,17 @@ Use the current system entities from `public` and the pivoted facts from
 - `public` is the system-table sync and is fresher.
 - `pivot` is the pivoted form used for business columns, but it can lag because
   the source pivot still needs manual runs/sync.
-- Before final ETL builds, compare `public.events` to the relevant pivot fact
-  by `event_id`.
+- Before final ETL builds that depend on pivots, compare `public.events` to the
+  relevant pivot fact by `event_id`.
 
-No database objects have been created for this context pass.
+## Current Objects
+
+Built ICCM objects in `iccm_work`:
+
+- `chv_assignment_roster`
+- `chv_submitted_work_fact`
+- `chv_period_fact`
+- `chv_completeness_fact`
+- `chv_supervision_visit_fact`
+- `chv_monthly_tfc_support_fact`
+- `chv_hf_catchment_support_slice`

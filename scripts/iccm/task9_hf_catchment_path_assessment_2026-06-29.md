@@ -6,7 +6,9 @@ Script:
 
 - [15_assess_chv_hf_catchment_path.sql](/home/hamza/datarun_analytics/scripts/iccm/15_assess_chv_hf_catchment_path.sql)
 
-No `iccm_work.chv_hf_catchment_support_slice` object was created.
+No `iccm_work.chv_hf_catchment_support_slice` object was created during this
+assessment step. It was built later in
+[task9_chv_hf_catchment_support_slice_2026-06-29.md](/home/hamza/datarun_analytics/scripts/iccm/task9_chv_hf_catchment_support_slice_2026-06-29.md).
 
 ## Decision
 
@@ -99,15 +101,16 @@ awareness, stock, and completeness metrics should first be aggregated to
 CHV-period or catchment-period grain, then related to HF through the deduplicated
 support slice. Do not attach HF directly to atomic CHV source rows.
 
-## Task 9 Status
+## Assessment Status
 
-Task 9 is assessed, but the support slice is not built yet.
+Task 9 was assessed here, then built in
+[task9_chv_hf_catchment_support_slice_2026-06-29.md](/home/hamza/datarun_analytics/scripts/iccm/task9_chv_hf_catchment_support_slice_2026-06-29.md).
 
 Clean path:
 
 - yes, through `catchment_org_unit_code = ppc_code`, after deduplication.
 
-Open condition before building:
+Condition resolved during the build:
 
-- decide whether the one unmatched CHV catchment should remain as an unmatched
-  row in the support slice or be corrected upstream.
+- the one unmatched CHV catchment remains as a flagged unmatched row in the
+  support slice.
