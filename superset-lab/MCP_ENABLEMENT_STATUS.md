@@ -1,117 +1,23 @@
 # Superset MCP Enablement Status
 
 Date: 2026-06-29
-Status: running, local tunnel access
+Status: running for local agent use through SSH tunnel
 
-## Current Endpoint
+## Access
 
-Local MCP URL:
+Local agent endpoint:
 
 ```text
 http://127.0.0.1:5008/mcp
 ```
 
-This is available through an SSH-backed local tunnel. It is not exposed through
-a Kubernetes LoadBalancer or public HTTPS endpoint.
-
-Current tunnel processes observed when this file was updated:
-
-- Local SSH tunnel PID: `142334`
-- Remote `kubectl port-forward` PID on `k8s-api.lab`: `101700`
-
-These PIDs are only current-state notes and may change after restart.
-
-## What Changed
-
-Remote files changed on `k8s-api.lab`:
-
-- `/home/nmcp/superset/superset_config.py`
-- `/home/nmcp/superset/superset_bootstrap.sh`
-
-Backups were created before editing:
+The repo-level MCP client config is:
 
 ```text
-/home/nmcp/superset/mcp-backups/2026-06-29-before-mcp/
+.mcp.json
 ```
 
-Kubernetes objects added:
-
-- Deployment: `superset-mcp`
-- Service: `superset-mcp`, `ClusterIP`, port `5008`
-
-Local lab file added:
-
-- `superset-lab/superset-mcp.yaml`
-
-## Runtime Behavior
-
-MCP auth mode for this first lab pass:
-
-```text
-MCP_AUTH_ENABLED=false
-MCP_DEV_USERNAME=admin
-MCP_RBAC_ENABLED=true
-```
-
-The MCP pod uses `apache/superset:6.1.0`, mounts the existing
-`superset-config-full` secret at `/app/pythonpath`, and reads `superset-env`.
-
-The bootstrap now tries PyPI first with short pip timeout/retry settings, then
-falls back to the local wheelhouse at:
-
-```text
-http://192.168.1.100:8000
-```
-
-Because pod DNS still cannot reach PyPI reliably, MCP dependencies were seeded
-into:
-
-```text
-/home/nmcp/wheelhouse/
-```
-
-`fastmcp` is installed as `fastmcp==3.4.2`, which is inside Superset's official
-`fastmcp>=3.2.4,<4.0` range. The MCP dependency install is exact-version and
-`--no-deps` to avoid pip resolver backtracking against the existing Superset
-runtime.
-
-## Validation
-
-Kubernetes status:
-
-```text
-deployment.apps/superset-mcp   1/1 available
-service/superset-mcp           ClusterIP 10.101.33.151:5008
-```
-
-Runtime import:
-
-```text
-fastmcp 3.4.2
-```
-
-Health check through the local tunnel returned:
-
-```json
-{
-  "status": "healthy",
-  "service": "Datarun analytics MCP Service",
-  "version": "6.1.0",
-  "python_version": "3.10.20",
-  "platform": "Linux"
-}
-```
-
-`tools/list` returns the expected tool-search surface:
-
-- `health_check`
-- `get_instance_info`
-- `search_tools`
-- `call_tool`
-
-## Client Config
-
-For this workspace or any local MCP client that supports URL MCP servers:
+Current `.mcp.json` entry:
 
 ```json
 {
@@ -124,47 +30,112 @@ For this workspace or any local MCP client that supports URL MCP servers:
 }
 ```
 
-This config is also saved in:
+## Live Kubernetes State
+
+Observed on 2026-06-29:
 
 ```text
-.mcp.json
+deployment/superset-mcp   1/1 available
+service/superset-mcp      ClusterIP 10.101.33.151:5008
+pod/superset-mcp-*        Running on k8s-worker-1
 ```
 
-Hosted ChatGPT connectors cannot reach this local-only URL. That is the only
-feature difference from public exposure: the MCP tool surface is the same, but
-remote hosted clients cannot connect to the tunnel.
+MCP is not currently exposed as a Kubernetes LoadBalancer.
 
-## Restart Tunnel
+## Current Tunnel
 
-From this workstation:
+Observed processes on 2026-06-29:
+
+- Local SSH tunnel: `ssh -fN ... -L 5008:127.0.0.1:5008 nmcp@k8s-api.lab`
+- Remote port-forward: `kubectl -n superset port-forward svc/superset-mcp 5008:5008 --address 127.0.0.1`
+
+PIDs are transient. Use `pgrep` instead of relying on old values:
+
+```sh
+pgrep -af 'ssh .*5008:127.0.0.1:5008'
+ssh -o BatchMode=yes nmcp@k8s-api.lab \
+  "pgrep -af 'kubectl.*port-forward.*superset-mcp'"
+```
+
+## Restart Local Access
+
+1. Confirm the MCP pod is available:
 
 ```sh
 ssh -o BatchMode=yes nmcp@k8s-api.lab \
-  "nohup kubectl -n superset port-forward svc/superset-mcp 5008:5008 --address 127.0.0.1 >/tmp/superset-mcp-port-forward.log 2>&1 &"
-
-ssh -fN -o BatchMode=yes -o ExitOnForwardFailure=yes \
-  -L 5008:127.0.0.1:5008 nmcp@k8s-api.lab
+  "kubectl -n superset rollout status deploy/superset-mcp"
 ```
 
-## Stop Tunnel
-
-Stop the local SSH tunnel:
+2. Start or verify the wheelhouse server on `k8s-api.lab`:
 
 ```sh
-kill 142334
+ssh -o BatchMode=yes nmcp@k8s-api.lab \
+  "ss -ltnp | grep ':8000' || (cd /home/nmcp/wheelhouse && nohup python3 -m http.server 8000 --bind 0.0.0.0 >/tmp/wheelhouse-http.log 2>&1 &)"
 ```
 
-Stop the remote Kubernetes port-forward:
+3. Start the remote Kubernetes port-forward if missing:
 
 ```sh
-ssh -o BatchMode=yes nmcp@k8s-api.lab "kill 101700"
+ssh -o BatchMode=yes nmcp@k8s-api.lab \
+  "pgrep -af 'kubectl.*port-forward.*superset-mcp' >/dev/null || nohup kubectl -n superset port-forward svc/superset-mcp 5008:5008 --address 127.0.0.1 >/tmp/superset-mcp-port-forward.log 2>&1 &"
 ```
 
-If the PIDs have changed, use `pgrep -af` first and kill the matching
-`ssh -fN ... 5008:127.0.0.1:5008` and
-`kubectl -n superset port-forward svc/superset-mcp` processes.
+4. Start the local SSH tunnel if missing:
 
-## Kubernetes Rollback
+```sh
+pgrep -af 'ssh .*5008:127.0.0.1:5008' >/dev/null || \
+  ssh -fN -o BatchMode=yes -o ExitOnForwardFailure=yes \
+    -L 5008:127.0.0.1:5008 nmcp@k8s-api.lab
+```
+
+5. Check MCP health:
+
+```sh
+curl -sS -N \
+  -H 'Content-Type: application/json' \
+  -H 'Accept: application/json, text/event-stream' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"health_check","arguments":{}}}' \
+  http://127.0.0.1:5008/mcp
+```
+
+## Runtime Behavior
+
+MCP auth mode:
+
+```text
+MCP_AUTH_ENABLED=false
+MCP_DEV_USERNAME=admin
+MCP_RBAC_ENABLED=true
+```
+
+All accepted MCP requests run as Superset user `admin`. Superset RBAC checks are
+enabled, but `admin` is effectively unrestricted.
+
+Bootstrap behavior:
+
+- Try PyPI first with short pip timeout/retry settings.
+- Fall back to local wheelhouse at `http://192.168.1.100:8000`.
+- Install `fastmcp==3.4.2` and pinned MCP dependency wheels with `--no-deps`.
+
+Wheelhouse state observed on 2026-06-29:
+
+- Directory: `/home/nmcp/wheelhouse/`
+- Wheel count: `114`
+- HTTP server: `python3` listening on `0.0.0.0:8000`
+
+## Tool Surface
+
+`tools/list` intentionally returns a small front door:
+
+- `health_check`
+- `get_instance_info`
+- `search_tools`
+- `call_tool`
+
+Use `search_tools` to discover the real Superset operations, then call them via
+`call_tool`. See `USER_MCP_PLAYBOOK.md` for the current live catalog.
+
+## Rollback
 
 MCP is isolated from the existing Superset web and worker deployments:
 
@@ -173,10 +144,8 @@ ssh -o BatchMode=yes nmcp@k8s-api.lab \
   "kubectl -n superset delete svc superset-mcp; kubectl -n superset delete deploy superset-mcp"
 ```
 
-To fully restore pre-MCP config, copy the backup files from:
+Remote backups from before MCP edits:
 
 ```text
 /home/nmcp/superset/mcp-backups/2026-06-29-before-mcp/
 ```
-
-back into `/home/nmcp/superset/`, then recreate `superset-config-full`.

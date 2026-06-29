@@ -1,65 +1,45 @@
-# Superset Lab Minimal Context
+# Superset Lab Start Here
 
-## What Was Changed
+This lab has Apache Superset MCP enabled for local agent use.
 
-No Kubernetes lab changes were applied in this session.
+## Current State
 
-Only local documentation/manifests were created under:
+- Superset image: `apache/superset:6.1.0`
+- Latest upstream release checked: `6.1.0`, published 2026-05-13
+- Superset UI: `https://analytics.nmcpye.org`
+- Kubernetes host: `ssh nmcp@k8s-api.lab`
+- Namespace: `superset`
+- MCP Deployment: `superset-mcp`
+- MCP Service: `superset-mcp`, type `ClusterIP`, port `5008`
+- Local MCP URL for agents on this workstation: `http://127.0.0.1:5008/mcp`
+
+## Current Auth Mode
 
 ```text
-/home/hamza/datarun_analytics/superset-lab/
+MCP_AUTH_ENABLED=false
+MCP_DEV_USERNAME=admin
+MCP_RBAC_ENABLED=true
 ```
 
-If these local files conflict with later work, remove only this folder:
+All MCP requests currently run as the existing Superset `admin` user. This is
+an internal lab tunnel flow.
+
+## Key Files
+
+- `superset-lab/MCP_ENABLEMENT_STATUS.md`: live operational state and restart commands
+- `superset-lab/SUPERSET_MCP_K8S_CONTEXT.md`: Kubernetes and bootstrap context
+- `superset-lab/USER_MCP_PLAYBOOK.md`: what agents can and cannot do through MCP
+- `superset-lab/superset-mcp.yaml`: current MCP Deployment/Service manifest
+- `.mcp.json`: local agent MCP URL config
+
+## Quick Health Check
 
 ```sh
-rm -rf /home/hamza/datarun_analytics/superset-lab
+curl -sS -N \
+  -H 'Content-Type: application/json' \
+  -H 'Accept: application/json, text/event-stream' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"health_check","arguments":{}}}' \
+  http://127.0.0.1:5008/mcp
 ```
 
-## Environment
-
-- Kubernetes access host: `ssh nmcp@k8s-api.lab`
-- Kubernetes namespace: `superset`
-- Helm release: `superset`
-- Helm chart observed: `superset-0.15.2`
-- Running Superset image: `apache/superset:6.1.0`
-- Main Superset service: `superset`
-- Main Superset service type: `LoadBalancer`
-- Main Superset external IP observed: `192.168.1.232`
-- Main Superset port: `8088`
-- Config source directory on k8s node: `/home/nmcp/superset`
-- Config secret name: `superset-config-full`
-- Env secret name: `superset-env`
-
-## Existing Config Pattern
-
-The Superset web and worker pods mount:
-
-```text
-superset-config-full -> /app/pythonpath
-```
-
-The web and worker startup commands source:
-
-```sh
-. /app/pythonpath/superset_bootstrap.sh
-```
-
-The remote bootstrap file is:
-
-```text
-/home/nmcp/superset/superset_bootstrap.sh
-```
-
-It already installs Python runtime dependencies from a local wheelhouse first, then falls back to PyPI.
-
-## MCP-Relevant Observations
-
-- `superset mcp --help` exists in the running `apache/superset:6.1.0` image.
-- `fastmcp` is not installed in the current image/runtime.
-- Superset logs say MCP initialization is skipped until `fastmcp` is installed.
-- Current MCP config keys checked in Superset were unset:
-  - `MCP_AUTH_ENABLED`
-  - `MCP_DEV_USERNAME`
-  - `MCP_RBAC_ENABLED`
-- Observed Superset usernames include `admin`.
+If that fails, start with `MCP_ENABLEMENT_STATUS.md`.

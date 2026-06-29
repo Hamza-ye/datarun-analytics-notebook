@@ -1,264 +1,163 @@
-# Superset MCP Enablement Plan
+# Superset MCP Local Enablement Plan
 
 Date: 2026-06-29
-Status: proposed plan, no Kubernetes changes applied
+Status: implemented for local agent use
 
 ## Goal
 
-Enable the official Apache Superset MCP server for the existing Superset lab with
-the smallest practical change set, so an MCP-capable AI client can inspect
-datasets, queries, charts, and dashboards before we use it for the ICCM
-dashboard build briefs under `scripts/iccm/dashboards/`.
+Run Apache Superset's official MCP server beside the existing Superset 6.1 lab
+with minimal disturbance, so agents can inspect datasets, run SQL Lab workflows,
+preview charts, save reviewed charts, and assemble dashboards for the ICCM work.
 
-The first pass should be internal-only and reversible. Do not expose an
-unauthenticated MCP endpoint publicly.
+This document covers the current local workflow only.
 
-## Verified Lab State
+## Current State
 
 - Kubernetes host: `ssh nmcp@k8s-api.lab`
 - Namespace: `superset`
-- Helm release: `superset`, revision `11`
-- Helm chart: `superset-0.15.2`, chart app version reports `5.0.0`
-- Running image: `apache/superset:6.1.0` for both web and worker
-- Main web service: `superset`, LoadBalancer `192.168.1.232:8088`
-- Config secret: `superset-config-full`
-- Env secret: `superset-env`
-- Remote source directory: `/home/nmcp/superset`
-- Current config secret includes `superset_config.py` and
-  `superset_bootstrap.sh`
-- Current env secret contains DB, Redis, and `SUPERSET_SECRET_KEY` keys. Secret
-  values were not printed.
+- Helm release: `superset`
+- Running image: `apache/superset:6.1.0`
+- Superset UI: `https://analytics.nmcpye.org`
+- MCP deployment: `superset-mcp`
+- MCP service: `superset-mcp`, type `ClusterIP`, port `5008`
+- Local agent endpoint: `http://127.0.0.1:5008/mcp`
+- Local client config: `.mcp.json`
 
-Runtime checks:
+The MCP server is a separate pod. The existing Superset web and worker
+deployments remain separate.
 
-- `superset mcp --help` is present in the running 6.1.0 image.
-- `fastmcp_present=False` in the running web pod.
-- Superset startup logs currently say MCP initialization is skipped because
-  `fastmcp` is not installed.
-- `/home/nmcp/superset/superset_bootstrap.sh` already installs runtime Python
-  dependencies through a local wheelhouse first, then PyPI fallback.
+## Official Baseline
 
-## Official Upstream Facts
-
-- The latest official Apache Superset GitHub release is `6.1.0`, published
-  2026-05-13. The lab is already on that image version.
-- Superset includes a built-in MCP server. It runs as a separate process:
+- Latest upstream Superset release checked: `6.1.0`, published 2026-05-13.
+- Superset MCP runs as a separate process:
 
   ```sh
   superset mcp run --host 0.0.0.0 --port 5008
   ```
 
-- The MCP endpoint is `/mcp`.
-- `fastmcp` is a required runtime dependency for the MCP server.
-- Upstream dependency metadata defines the MCP extra with
+- The endpoint path is `/mcp`.
+- `fastmcp` is required.
+- The lab uses `fastmcp==3.4.2`, inside the official MCP extra range
   `fastmcp>=3.2.4,<4.0`.
-- Development auth is supported with:
+- Superset itself does not need an OpenAI API key.
 
-  ```python
-  MCP_AUTH_ENABLED = False
-  MCP_DEV_USERNAME = "admin"
-  ```
-
-- Production auth supports JWT settings such as `MCP_JWKS_URI`,
-  `MCP_JWT_PUBLIC_KEY`, or `MCP_JWT_SECRET`, plus `MCP_JWT_AUDIENCE`.
-- `MCP_RBAC_ENABLED` defaults to `True`; keep it enabled for this lab.
-- MCP clients can list datasets, list charts, get chart data, create virtual
-  datasets, execute SQL, generate chart previews, save charts, and create or
-  update dashboards, subject to Superset RBAC.
-- ChatGPT support is through ChatGPT MCP connectors. Superset itself does not
-  need an OpenAI API key.
-
-Official references:
+References:
 
 - https://github.com/apache/superset/releases/tag/6.1.0
 - https://github.com/apache/superset/blob/master/docs/admin_docs/configuration/mcp-server.mdx
 - https://github.com/apache/superset/blob/master/docs/user_docs_versioned_docs/version-6.1.0/using-superset/using-ai-with-superset.mdx
-- https://github.com/apache/superset/blob/master/superset/cli/mcp.py
-- https://github.com/apache/superset/blob/master/superset/mcp_service/mcp_config.py
-- https://github.com/apache/superset/blob/master/pyproject.toml
 
-## Minimal Implementation Plan
+## Implemented Changes
 
-### 1. Snapshot Before Touching Anything
+Remote files changed on `k8s-api.lab`:
 
-Create a local lab snapshot under `superset-lab/observed/`:
+- `/home/nmcp/superset/superset_config.py`
+- `/home/nmcp/superset/superset_bootstrap.sh`
 
-- Kubernetes object summaries for deploy/service/pod state.
-- Checksums for `/home/nmcp/superset/superset_config.py` and
-  `/home/nmcp/superset/superset_bootstrap.sh`.
-- Sanitized copies of relevant non-secret config sections if needed.
-
-Do not store secret values.
-
-### 2. Add MCP Config as Env-Driven Defaults
-
-Patch `/home/nmcp/superset/superset_config.py` with a small MCP block that can
-be controlled from Kubernetes env without future file churn:
-
-```python
-import os
-
-MCP_SERVICE_HOST = os.environ.get("MCP_SERVICE_HOST", "0.0.0.0")
-MCP_SERVICE_PORT = int(os.environ.get("MCP_SERVICE_PORT", "5008"))
-MCP_AUTH_ENABLED = os.environ.get("MCP_AUTH_ENABLED", "false").lower() == "true"
-MCP_DEV_USERNAME = os.environ.get("MCP_DEV_USERNAME", "admin")
-MCP_RBAC_ENABLED = os.environ.get("MCP_RBAC_ENABLED", "true").lower() == "true"
-MCP_SERVICE_URL = os.environ.get("MCP_SERVICE_URL")
-```
-
-For the first internal test, use development auth with `admin` and keep RBAC on.
-Before any public exposure, switch to JWT/API-key auth and stop using dev mode.
-
-### 3. Add Only the Missing Runtime Dependency
-
-Patch `/home/nmcp/superset/superset_bootstrap.sh` to install:
+Backups:
 
 ```text
-fastmcp>=3.2.4,<4.0
+/home/nmcp/superset/mcp-backups/2026-06-29-before-mcp/
 ```
 
-Use the existing `install_with_fallback` pattern so it tries the local
-wheelhouse before PyPI. Avoid changing the rest of the Python runtime setup.
+Kubernetes objects added:
 
-### 4. Refresh the Existing Config Secret
+- Deployment: `superset-mcp`
+- Service: `superset-mcp`
 
-Recreate only `superset-config-full` from the existing source directory, using
-the established command pattern already documented in `START_HERE.md`.
+Local docs/manifests:
 
-This updates config/bootstrap material without changing DB, Redis, or Superset
-secret values.
+- `superset-lab/superset-mcp.yaml`
+- `superset-lab/MCP_ENABLEMENT_STATUS.md`
+- `superset-lab/SUPERSET_MCP_K8S_CONTEXT.md`
+- `superset-lab/USER_MCP_PLAYBOOK.md`
 
-### 5. Add a Separate MCP Deployment
+## Runtime Config
 
-Create a new `superset-mcp` Deployment instead of changing the web Deployment:
-
-- Image: `apache/superset:6.1.0`
-- Replica count: `1`
-- Mount `superset-config-full` at `/app/pythonpath`
-- Use `envFrom` or equivalent existing env wiring from `superset-env`
-- Add explicit non-secret env:
-  - `MCP_SERVICE_HOST=0.0.0.0`
-  - `MCP_SERVICE_PORT=5008`
-  - `MCP_AUTH_ENABLED=false`
-  - `MCP_DEV_USERNAME=admin`
-  - `MCP_RBAC_ENABLED=true`
-- Command:
-
-  ```sh
-  . /app/pythonpath/superset_bootstrap.sh
-  superset mcp run --host 0.0.0.0 --port 5008
-  ```
-
-Create a ClusterIP service `superset-mcp` on port `5008`.
-
-For the first test, access it with port-forward only:
-
-```sh
-kubectl -n superset port-forward svc/superset-mcp 5008:5008
-```
-
-Do not create an external LoadBalancer for MCP during the first pass.
-
-### 6. Smoke Test
-
-Verify the MCP pod before connecting any AI client:
-
-```sh
-kubectl -n superset logs deploy/superset-mcp
-kubectl -n superset exec deploy/superset-mcp -- python -c 'import fastmcp; print("ok")'
-curl -sS http://127.0.0.1:5008/mcp
-```
-
-Then connect an MCP client over the local port-forward and test only low-risk
-tools first:
-
-1. `health_check`
-2. `get_instance_info`
-3. `list_databases`
-4. `list_datasets`
-5. `get_dataset_info`
-6. `list_dashboards`
-7. `list_charts`
-
-After read-only behavior is confirmed, test preview-first chart generation
-against the ICCM datasets. Save charts only after reviewing the generated
-Explore links.
-
-### 7. Secret and Key Handling
-
-No OpenAI key is needed by Superset MCP.
-
-For ChatGPT's hosted MCP connector, the key/model side is handled by the
-ChatGPT account. The Superset side needs an MCP URL and, once auth is enabled,
-a token that maps to a Superset user.
-
-For a local OpenAI-powered script or agent, keep client-side secrets outside the
-Superset deployment. Use an ignored local file such as:
+Current non-secret MCP env:
 
 ```text
-superset-lab/.env.local
+MCP_SERVICE_HOST=0.0.0.0
+MCP_SERVICE_PORT=5008
+MCP_AUTH_ENABLED=false
+MCP_DEV_USERNAME=admin
+MCP_RBAC_ENABLED=true
 ```
 
-Suggested keys:
+Current auth mode maps MCP requests to Superset user `admin`. Keep this as a
+local lab flow.
+
+## Bootstrap Behavior
+
+The bootstrap now:
+
+1. Tries PyPI first with short timeout/retry settings.
+2. Falls back to the local wheelhouse at `http://192.168.1.100:8000`.
+3. Installs pinned MCP dependency wheels, including `fastmcp==3.4.2`.
+
+Wheelhouse path on `k8s-api.lab`:
+
+```text
+/home/nmcp/wheelhouse/
+```
+
+## Local Startup Flow
+
+1. Confirm the MCP deployment:
 
 ```sh
-OPENAI_API_KEY=...
-SUPERSET_MCP_URL=http://127.0.0.1:5008/mcp
-SUPERSET_MCP_BEARER_TOKEN=...
+ssh -o BatchMode=yes nmcp@k8s-api.lab \
+  "kubectl -n superset rollout status deploy/superset-mcp"
 ```
 
-For server-side MCP auth later, add only auth material to `superset-env`, then
-read it from `superset_config.py` with `os.environ.get(...)`. Good candidates:
-
-- `MCP_JWT_AUDIENCE`
-- `MCP_JWT_ISSUER`
-- `MCP_JWKS_URI`
-- `MCP_JWT_PUBLIC_KEY`
-- `MCP_JWT_SECRET`
-
-Prefer JWKS or public-key auth over HS256 shared secrets when this leaves the
-lab.
-
-### 8. Hardening Before External Access
-
-Before exposing MCP beyond port-forward/internal network:
-
-- Set `MCP_AUTH_ENABLED=true`.
-- Configure JWT or explicit MCP API-key behavior.
-- Keep `MCP_RBAC_ENABLED=true`.
-- Use a dedicated Superset service user or role with the minimum permissions
-  needed for dashboard work.
-- Put MCP behind HTTPS.
-- Preserve `Authorization` headers through the reverse proxy.
-- Add network policy/firewall restrictions.
-- Confirm Superset action logs record MCP calls.
-
-### 9. Rollback
-
-Rollback should be simple because MCP is isolated:
+2. Confirm or start the remote port-forward:
 
 ```sh
-kubectl -n superset delete svc superset-mcp
-kubectl -n superset delete deploy superset-mcp
+ssh -o BatchMode=yes nmcp@k8s-api.lab \
+  "pgrep -af 'kubectl.*port-forward.*superset-mcp' >/dev/null || nohup kubectl -n superset port-forward svc/superset-mcp 5008:5008 --address 127.0.0.1 >/tmp/superset-mcp-port-forward.log 2>&1 &"
 ```
 
-Then restore the previous `superset_config.py` and `superset_bootstrap.sh`,
-recreate `superset-config-full`, and leave the existing web/worker deployment
-unchanged.
+3. Confirm or start the local tunnel:
 
-No database migration is part of this plan.
+```sh
+pgrep -af 'ssh .*5008:127.0.0.1:5008' >/dev/null || \
+  ssh -fN -o BatchMode=yes -o ExitOnForwardFailure=yes \
+    -L 5008:127.0.0.1:5008 nmcp@k8s-api.lab
+```
 
-## First Dashboard Workflow After MCP Works
+4. Check health:
 
-Use `scripts/iccm/dashboards/02_reporting_completeness_chv_followup.md` as the
-first practical dashboard target because it validates the datasets and reporting
-coverage before leadership charts depend on them.
+```sh
+curl -sS -N \
+  -H 'Content-Type: application/json' \
+  -H 'Accept: application/json, text/event-stream' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"health_check","arguments":{}}}' \
+  http://127.0.0.1:5008/mcp
+```
 
-Suggested MCP build order:
+## First Dashboard Workflow
+
+Use `scripts/iccm/dashboards/02_reporting_completeness_chv_followup.md` first,
+because it validates reporting coverage before leadership charts depend on it.
+
+Suggested MCP order:
 
 1. List datasets and confirm ICCM dataset IDs.
-2. Fetch dataset metadata for `iccm_work.chv_completeness_fact`.
-3. Generate read-only SQL checks for expected/actual/missing counts.
-4. Generate preview links for the KPI and completeness trend charts.
+2. Fetch dataset metadata for the target ICCM surfaces.
+3. Run small read-only SQL checks for expected, actual, and missing counts.
+4. Generate preview links for KPI and trend charts.
 5. Save reviewed charts.
 6. Assemble the dashboard only after the core charts are accepted.
+
+## Rollback
+
+MCP is isolated from the existing web and worker deployments:
+
+```sh
+ssh -o BatchMode=yes nmcp@k8s-api.lab \
+  "kubectl -n superset delete svc superset-mcp; kubectl -n superset delete deploy superset-mcp"
+```
+
+To restore the pre-MCP config, copy the backed-up `superset_config.py` and
+`superset_bootstrap.sh` into `/home/nmcp/superset/`, then recreate
+`superset-config-full`.
