@@ -55,3 +55,6 @@ or analytical dashboards depend on it. That means the first accepted slice fixes
 Saved Superset assets created or changed through MCP must be logged in
 [MCP_WORK_REGISTRY.md](/home/hamza/datarun_analytics/scripts/iccm/dashboards/MCP_WORK_REGISTRY.md).
 Preview-only charts do not need registry entries.
+
+Durable MCP/Superset workflow findings are kept in
+[SUPERSET_MCP_PATTERNS.md](/home/hamza/datarun_analytics/scripts/iccm/dashboards/SUPERSET_MCP_PATTERNS.md).
