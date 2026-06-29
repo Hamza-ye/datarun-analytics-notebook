@@ -31,6 +31,7 @@ Current regular-lane database objects:
 - `supply_work.supply_regular_assignment_roster`
 - `supply_work.supply_regular_stock_event_fact`
 - `supply_work.supply_facility_commodity_period_fact`
+- `supply_work.supply_stocktake_completeness_fact`
 
 Final schema for future outputs:
 
@@ -351,7 +352,7 @@ Possible future target:
 
 - `supply_work.supply_stock_movement_inference_fact`
 
-### Task 6. Build Stocktake Completeness Surface
+### Task 6. Build Stocktake Completeness Surface [done 2026-06-29]
 
 Purpose: answer monthly HF stocktake reporting compliance.
 
@@ -370,6 +371,13 @@ Done when:
 
 - missing monthly HF stocktake reports are visible by facility/district/month.
 - completeness does not alter stock quantity metrics.
+
+Result:
+
+- Built `supply_work.supply_stocktake_completeness_fact` with current active
+  `hf_msr` assignments as the expectation scope.
+- The current month is included but marked as not denominator eligible.
+- Missing stocktake reports remain separate from stock quantity facts.
 
 ### Task 7. Campaign Lane Assessment
 
@@ -439,6 +447,13 @@ Keep progress tracking low-churn:
 
 Short notes:
 
+- 2026-06-29: Task 6 built
+  `supply_work.supply_stocktake_completeness_fact`; notes are in
+  [task6_stocktake_completeness_fact_2026-06-29.md](/home/hamza/datarun_analytics/scripts/supply/task6_stocktake_completeness_fact_2026-06-29.md).
+  The denominator is current active `hf_msr` assignments, not a reconstructed
+  historical assignment lifecycle. One source stocktake root in the current
+  window belongs to a now-deleted assignment and remains outside this first
+  completeness denominator.
 - 2026-06-29: Task 5A profiled inferred consumption feasibility in
   [task5a_inferred_consumption_path_2026-06-29.md](/home/hamza/datarun_analytics/scripts/supply/task5a_inferred_consumption_path_2026-06-29.md).
   The path is feasible as a flagged inferred movement surface. It should not be

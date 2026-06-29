@@ -266,6 +266,29 @@ Do not build a broad commodity master table for the first regular lane. Plain
 `MRDT`/`DRDT` variants seen in campaign/context forms are not part of this
 regular lane and should wait for the later campaign assessment.
 
+## Regular Stocktake Completeness
+
+Monthly HF stocktake completeness is a separate expectation surface:
+
+- `supply_work.supply_stocktake_completeness_fact`
+
+The first version uses current active `hf_msr` assignments as the denominator.
+Its grain is:
+
+```text
+current active hf_msr assignment + month
+```
+
+It includes January-June 2026. January-May 2026 are completed denominator
+months. June 2026 is included as the current incomplete month and should be
+excluded from default completeness percentages through
+`denominator_eligible_flag = true`.
+
+Use this table for missing monthly stocktake reports. Do not use it as a stock
+balance source, and do not convert missing rows into zero stock. Stock balances
+and receipt quantities remain in `supply_regular_stock_event_fact` and
+`supply_facility_commodity_period_fact`.
+
 ## Freshness Findings
 
 `public.events` and pivot rows are currently aligned for event counts in:
