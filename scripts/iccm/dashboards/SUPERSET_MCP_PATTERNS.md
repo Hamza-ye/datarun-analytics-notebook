@@ -6,7 +6,7 @@ or other values that become stale.
 
 ## General Flow
 
-- Use repository ICCM contracts and `iccm_work` surfaces as the source of
+- Use repository ICCM briefs and `iccm_work` surfaces as the source of
   truth. Do not infer target design from legacy Superset assets unless the user
   asks for migration.
 - Use preview-first chart creation. Preview-only charts do not need registry
@@ -24,7 +24,7 @@ or other values that become stale.
   dashboard rollups when the logic is not a durable fact source.
 - Precompute ratio/rate columns in the virtual dataset when chart tooling would
   otherwise require complex ad hoc metric expressions.
-- If the same virtual SQL becomes a shared contract across dashboards, consider
+- If the same virtual SQL becomes a shared requirement across dashboards, consider
   proposing a durable `iccm_work` table or view instead.
 - Name ICCM Superset datasets with the `iccm_...` prefix.
 
@@ -37,7 +37,7 @@ or other values that become stale.
 - For submitted-work drilldowns and support visit facts, use the form-derived
   business date fields exposed by the `iccm_work` surface.
 - Entry, event, and server timestamps are lineage, latency, and QA fields
-  unless a dashboard contract explicitly asks for those operational timings.
+  unless a dashboard brief explicitly asks for those operational timings.
 
 ## MCP Tool Pattern
 
@@ -76,4 +76,4 @@ or other values that become stale.
 - Register saved assets immediately in
   [MCP_WORK_REGISTRY.md](/home/hamza/datarun_analytics/scripts/iccm/dashboards/MCP_WORK_REGISTRY.md).
 - Re-read broad source docs only when changing source semantics, time logic, or
-  durable `iccm_work` contracts.
+  durable `iccm_work` requirements.

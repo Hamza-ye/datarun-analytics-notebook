@@ -1,32 +1,20 @@
-# ICCM / CHV Dashboard Contracts
+# ICCM / CHV Dashboard Notes
 
 Date: 2026-06-29
 
-This folder defines the ICCM/CHV Superset dashboard package. Treat these files
-as decision and metric contracts before treating them as visual build plans.
+This folder contains planning briefs and durable working notes for ICCM/CHV
+Superset dashboard work. The numbered files are the dashboard starting point.
 
-The first dashboard must prove the operational reporting model before executive
-or analytical dashboards depend on it. That means the first accepted slice fixes:
-
-- audience and decision
-- canonical source and supporting source lanes
-- reporting grain
-- reporting period and cutoff semantics
-- required filters and drilldowns
-- reconciliation labels
-- data freshness and acceptance checks
-
-## Build Order
+## Planning Briefs
 
 | order | file | role |
 | ---: | --- | --- |
-| 0 | [00_chv_reporting_operations_contract.md](/home/hamza/datarun_analytics/scripts/iccm/dashboards/00_chv_reporting_operations_contract.md) | First-slice decision and metric contract. |
-| 1 | [02_reporting_completeness_chv_followup.md](/home/hamza/datarun_analytics/scripts/iccm/dashboards/02_reporting_completeness_chv_followup.md) | First operational Superset dashboard. |
-| 2 | [01_iccm_executive_overview.md](/home/hamza/datarun_analytics/scripts/iccm/dashboards/01_iccm_executive_overview.md) | Leadership overview after the first slice is accepted. |
-| 3 | [03_service_delivery_trends.md](/home/hamza/datarun_analytics/scripts/iccm/dashboards/03_service_delivery_trends.md) | Analytical trend review using accepted completeness context. |
-| 4 | [04_stock_support_data_quality.md](/home/hamza/datarun_analytics/scripts/iccm/dashboards/04_stock_support_data_quality.md) | Stock, support, reconciliation, and data quality explanation. |
+| 1 | [01_iccm_executive_overview.md](/home/hamza/datarun_analytics/scripts/iccm/dashboards/01_iccm_executive_overview.md) | Leadership overview. |
+| 2 | [02_reporting_completeness_chv_followup.md](/home/hamza/datarun_analytics/scripts/iccm/dashboards/02_reporting_completeness_chv_followup.md) | Operational reporting completeness and CHV follow-up. |
+| 3 | [03_service_delivery_trends.md](/home/hamza/datarun_analytics/scripts/iccm/dashboards/03_service_delivery_trends.md) | Service delivery trend review. |
+| 4 | [04_stock_support_data_quality.md](/home/hamza/datarun_analytics/scripts/iccm/dashboards/04_stock_support_data_quality.md) | Stock, support, and data quality explanation. |
 
-## Package Rules
+## Durable Rules
 
 - Repository documentation under `scripts/` and its upstream work products are
   the design authority for ICCM/CHV dashboard targets.
@@ -34,7 +22,7 @@ or analytical dashboards depend on it. That means the first accepted slice fixes
   usage clues, and migration planning, but they must not determine the target
   design unless the user explicitly asks for migration.
 - Superset datasets created for this package should start with `iccm_...` and
-  point to canonical `iccm_work` surfaces unless a documented dashboard contract
+  point to canonical `iccm_work` surfaces unless a numbered dashboard brief
   requires an upstream or derived SQL dataset.
 - CHV-submitted work is the canonical operational source for CHV service,
   awareness, case, and CHV stock metrics.
@@ -49,6 +37,8 @@ or analytical dashboards depend on it. That means the first accepted slice fixes
   CHV-to-HF relation is introduced.
 - Every aggregate dashboard number must have a path to the underlying rows or
   the exact query/dataset that produced it.
+- Do not add a new decision layer on top of the numbered briefs
+  unless the user explicitly asks for that reset.
 
 ## Superset Asset Traceability
 
