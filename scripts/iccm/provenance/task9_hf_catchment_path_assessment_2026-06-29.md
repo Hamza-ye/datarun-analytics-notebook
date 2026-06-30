@@ -8,7 +8,7 @@ Script:
 
 No `iccm_work.chv_hf_catchment_support_slice` object was created during this
 assessment step. It was built later in
-[task9_chv_hf_catchment_support_slice_2026-06-29.md](/home/hamza/datarun_analytics/scripts/iccm/task9_chv_hf_catchment_support_slice_2026-06-29.md).
+[task9_chv_hf_catchment_support_slice_2026-06-29.md](/home/hamza/datarun_analytics/scripts/iccm/provenance/task9_chv_hf_catchment_support_slice_2026-06-29.md).
 
 ## Decision
 
@@ -104,7 +104,7 @@ support slice. Do not attach HF directly to atomic CHV source rows.
 ## Assessment Status
 
 Task 9 was assessed here, then built in
-[task9_chv_hf_catchment_support_slice_2026-06-29.md](/home/hamza/datarun_analytics/scripts/iccm/task9_chv_hf_catchment_support_slice_2026-06-29.md).
+[task9_chv_hf_catchment_support_slice_2026-06-29.md](/home/hamza/datarun_analytics/scripts/iccm/provenance/task9_chv_hf_catchment_support_slice_2026-06-29.md).
 
 Clean path:
 

@@ -18,17 +18,12 @@ from the ICCM workflow:
 
 - [SURFACE_GUIDE.md](/home/hamza/datarun_analytics/scripts/iccm/SURFACE_GUIDE.md)
   is the user-facing analytics guide for Superset and other BI tools.
-- [CHV_CONTEXT.md](/home/hamza/datarun_analytics/scripts/iccm/CHV_CONTEXT.md)
-  contains the reusable background, relationship charts, current findings, and
-  ETL modeling rules.
-- [WORK_STRATEGY_AND_PLAN.md](/home/hamza/datarun_analytics/scripts/iccm/WORK_STRATEGY_AND_PLAN.md)
-  stamps the agreed modeling strategy and breaks the remaining work into
-  ordered tasks.
+- [LINEAGE_AND_RELATIONAL_MODEL.md](/home/hamza/datarun_analytics/scripts/iccm/LINEAGE_AND_RELATIONAL_MODEL.md)
+  documents the current table lineage, grains, relationship cardinality, and
+  final-column derivations.
 - [dashboards/README.md](/home/hamza/datarun_analytics/scripts/iccm/dashboards/README.md)
   defines the dashboard decision contracts and the first operational Superset
   build order.
-- [dashboard_work_sequence_2026-06-29.md](/home/hamza/datarun_analytics/scripts/iccm/dashboard_work_sequence_2026-06-29.md)
-  is the short current sequence note for Superset dashboard work.
 - [01_profile_iccm_context.sql](/home/hamza/datarun_analytics/scripts/iccm/01_profile_iccm_context.sql)
   is a read-only profiling script to refresh the key counts and consistency
   checks before implementation work.
@@ -44,6 +39,26 @@ Use the current system entities from `public` and the pivoted facts from
 - Before final ETL builds that depend on pivots, compare `public.events` to the
   relevant pivot fact by `event_id`.
 
+## Core Anchor Contracts
+
+The ICCM durable layer integrates current Datarun system state with legacy and
+external upstream evidence without flattening them into one implied source.
+
+| anchor | stable contract |
+| --- | --- |
+| Current Datarun system | `public` is the current running-system state synced by Airbyte. Current cardinality and referential integrity are trusted unless validation shows otherwise. |
+| Pivot facts | `pivot` supplies business fields from forms. Use it with `public` identity/event state, and validate freshness before final builds that depend on it. |
+| CHV | Current CHV identity is the CHV/team code. The code encodes district prefix and is the high-confidence bridge to legacy monthly CHV rows. A CHV can have many catchments. |
+| Catchment | Catchment is the CHV assignment geography. A catchment belongs to a district through org-unit hierarchy. A catchment can have many CHVs; a CHV can have many catchments. |
+| HF | HF is a separate CHV administration/service-area context currently inferred through catchment-to-HF bridge evidence until a more explicit list is brought. It is not the same boundary as TFC. |
+| TFC | TFC is the district/coordinator responsibility boundary. TFC team code and target CHV code normally encode the same district prefix, but the source truth is the assignment -> org-unit hierarchy. A TFC can cover many HFs through its CHVs. |
+| Legacy monthly ICCM | `iccm.chv_malaria_data` is CHV/month history. It supports CHV/month continuity by code, but not event, assignment, catchment, HF, or TFC source-row contracts. |
+| Population | Population is yearly reference data. Use only at compatible geography/year grain; do not let Superset duplicate yearly denominators across monthly rows. |
+
+Stable rule: facts stay source-faithful. Inferred relationships are allowed,
+but they must be named as inferred context and kept outside the base source
+fact contract.
+
 ## Current Objects
 
 Built ICCM objects in `iccm_work`:
@@ -58,8 +73,7 @@ Built ICCM objects in `iccm_work`:
 - `chv_admin_context`
 
 Current dashboard work starts from `chv_service_volume_month_fact` for monthly
-case/awareness service volume and `chv_stock_pressure_month_fact` for stock
-pressure and latest known RDT/ACT position. Use `chv_submitted_work_fact` for
+case/awareness service volume and `chv_stock_pressure_month_fact` for stock pressure and latest known RDT/ACT position. Use `chv_submitted_work_fact` for
 source drilldown and new surface design. Use `chv_admin_context` when a view
 needs one-row-per-CHV administration filters for inferred administering HF or
 TFC/coordinator context.
@@ -73,3 +87,25 @@ CHV name display text is available as `chv_app_user_first_names` on submitted
 work, monthly service, monthly stock-pressure, and admin-context surfaces. TFC
 name display text is available as `tfc_app_user_first_names` on
 `chv_admin_context`.
+
+## Documentation Surface
+
+Keep root ICCM documents focused on stable context and active build/use:
+
+- `README.md`: stable anchor contracts and current entry points.
+- `SURFACE_GUIDE.md`: BI/Superset usage rules and safe joins.
+- `LINEAGE_AND_RELATIONAL_MODEL.md`: table lineage, grains, and join contracts.
+- numbered SQL scripts: active builds, checks, and focused profiles.
+
+Keep changing investigations, anomaly notes, dated task notes, and exploratory
+analysis as provenance. They can explain why a contract was chosen, but they
+should not be required as the root context for a new agent run.
+
+Current provenance notes include:
+
+- [INCIDENCE_CONTEXT_NOTE.md](/home/hamza/datarun_analytics/scripts/iccm/provenance/INCIDENCE_CONTEXT_NOTE.md)
+- [LEGACY_MONTHLY_CONTINUITY_NOTE.md](/home/hamza/datarun_analytics/scripts/iccm/provenance/LEGACY_MONTHLY_CONTINUITY_NOTE.md)
+- [CHV_CONTEXT.md](/home/hamza/datarun_analytics/scripts/iccm/provenance/CHV_CONTEXT.md)
+- [WORK_STRATEGY_AND_PLAN.md](/home/hamza/datarun_analytics/scripts/iccm/provenance/WORK_STRATEGY_AND_PLAN.md)
+- dated task notes and replacement-wave notes under
+  [provenance/](/home/hamza/datarun_analytics/scripts/iccm/provenance).

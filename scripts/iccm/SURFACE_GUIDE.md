@@ -127,6 +127,16 @@ Use ratios from summed numerators and denominators:
 sum(case_positive_count)::numeric / nullif(sum(case_tested_count), 0)
 ```
 
+Population-based incidence is not part of the current approved dashboard
+contract. The CHV/catchment denominator context is preserved in
+[INCIDENCE_CONTEXT_NOTE.md](./provenance/INCIDENCE_CONTEXT_NOTE.md) for a later
+dedicated build.
+
+Legacy monthly continuity from `iccm.chv_malaria_data` should be brought through
+a separate continuity surface, not appended to current event-derived service
+facts. The deferred contract is captured in
+[LEGACY_MONTHLY_CONTINUITY_NOTE.md](./provenance/LEGACY_MONTHLY_CONTINUITY_NOTE.md).
+
 Direct stockout means the case-register treatment stockout field. Stocktake
 indicators are stock pressure or stock-position context; they are not confirmed
 stockout by themselves.
@@ -291,6 +301,11 @@ Use `chv_admin_context` for one-row-per-CHV administering-HF filters. Use the
 HF slice only when the analysis intentionally needs catchment-HF relationship
 attribution; if a catchment maps to multiple HFs, the same CHV/catchment metric
 can appear once per HF unless the dashboard applies an attribution rule.
+
+Use TFC/coordinator filters as district-boundary responsibility context. TFC is
+not the same relationship as administering HF: TFC is encoded by the
+district/coordinator assignment to CHV codes, while HF context is inferred from
+CHV catchments through the HF catchment bridge.
 
 Example HF grouping pattern:
 

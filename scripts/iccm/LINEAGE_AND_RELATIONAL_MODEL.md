@@ -10,7 +10,7 @@ where their data comes from upstream of `iccm_work`, how the final tables relate
 to each other, and how each output column should be understood.
 
 The active dashboard contract is the Wave 6 contract from
-[dashboard_work_sequence_2026-06-29.md](./dashboard_work_sequence_2026-06-29.md)
+[dashboard_work_sequence_2026-06-29.md](./provenance/dashboard_work_sequence_2026-06-29.md)
 and [SURFACE_GUIDE.md](./SURFACE_GUIDE.md):
 
 - `chv_submitted_work_fact` is the atomic CHV-submitted source.
@@ -244,8 +244,10 @@ flowchart TB
 | `iccm_work` dependency | starts from active CHVs in `chv_assignment_roster`; uses `chv_hf_catchment_support_slice` as HF evidence |
 | key | `chv_team_uid` |
 | HF cardinality rule | admin filtering expects one administering HF per CHV; when catchment evidence points to multiple HFs, `admin_hf_code` stays null and status becomes `MULTIPLE_HF_INFERRED` for review/filtering, not because the support-slice relationship is invalid |
-| TFC cardinality rule | one CHV can resolve to zero or one active TFC/coordinator team by normalized target CHV code |
-| current validation | 2,019 active CHVs; 1,906 clean one-HF rows; 112 multiple-HF rows; 1 no-HF row; 1,680 clean one-TFC rows; 1 CHV without first-name text; 31 CHVs with multiple CHV first-name entries; 0 clean TFC rows without first-name text |
+| TFC cardinality rule | one CHV can resolve to zero or one active TFC/coordinator team by normalized target CHV code; TFC team code and target CHV code both encode the district prefix, so TFC is treated as the district/coordinator boundary |
+| HF/TFC interpretation | TFC is the district/coordinator boundary; administering HF is a separate CHV context inferred through CHV catchment -> HF evidence, not the same relationship as TFC |
+| current validation | 2,019 active CHVs; 1,906 clean one-HF rows; 112 multiple-HF rows; 1 no-HF row; 1,680 clean one-TFC rows; 1,677 clean TFC CHVs match the encoded TFC/CHV district prefix; 3 clean TFC CHVs are prefix exceptions under TFC `9230900`; 68 of 71 TFC teams with clean HF CHVs span multiple HFs; 1 CHV without first-name text; 31 CHVs with multiple CHV first-name entries; 0 clean TFC rows without first-name text |
+| current TFC prefix exceptions | `9230900` has target CHVs `231022`, `231023`, and `231024`; `231023` and `231024` otherwise align to district `2310` through current roster/HF evidence and legacy monthly history, while `231022` has mixed evidence: code/legacy indicate `2310`, but current roster catchment/HF and target-org-unit parent indicate `2309` |
 
 ### 5.9 Contract Summary
 
@@ -255,6 +257,7 @@ flowchart TB
 | HF relationship contract | `chv_hf_catchment_support_slice` | one row per assignment/catchment/HF; a catchment with multiple HFs expands to multiple rows | use only after aggregating to CHV/catchment grain; repeated rows are attribution expansion, not duplicate source facts |
 | Admin filter contract | `chv_admin_context` | one row per active CHV; `admin_hf_code` is populated only when evidence resolves to one HF | safe to join to monthly CHV facts by `chv_team_uid` for filters without changing fact cardinality |
 | Unresolved admin-HF contract | `chv_admin_context` | multiple-HF evidence leaves `admin_hf_code` null and sets `MULTIPLE_HF_INFERRED` | dashboards can exclude/review unresolved CHVs without forcing a misleading administering HF |
+| TFC district-boundary contract | `chv_admin_context`, `chv_monthly_tfc_support_fact` | TFC team code and target CHV code encode the same district prefix in normal rows | TFC filters represent district/coordinator responsibility; do not conflate with HF service-area attribution |
 
 ## 6. Final `iccm_work` Relational Model
 
@@ -642,7 +645,7 @@ When any active build SQL changes:
 2. Re-run the matching check script.
 3. Update [SURFACE_GUIDE.md](./SURFACE_GUIDE.md) if dashboard-facing table
    choice changes.
-4. Update [dashboard_work_sequence_2026-06-29.md](./dashboard_work_sequence_2026-06-29.md)
+4. Update [dashboard_work_sequence_2026-06-29.md](./provenance/dashboard_work_sequence_2026-06-29.md)
    if Superset build order or saved datasets change.
 5. Keep retired `chv_completeness_fact` and retired `chv_period_fact` out of
    current dashboard guidance unless a new approved wave reintroduces them.

@@ -89,6 +89,123 @@ ORDER BY
     admin_hf_relation_status,
     tfc_relation_status;
 
+WITH clean_tfc AS (
+    SELECT
+        *,
+        substr(
+            CASE
+                WHEN regexp_replace(tfc_team_code::text, '[^0-9]', '', 'g') LIKE '9%'
+                    THEN substr(regexp_replace(tfc_team_code::text, '[^0-9]', '', 'g'), 2)
+                ELSE regexp_replace(tfc_team_code::text, '[^0-9]', '', 'g')
+            END,
+            1,
+            4
+        ) AS tfc_district_code_from_team_code,
+        substr(chv_code_current, 1, 4) AS chv_district_code_from_chv_code
+    FROM iccm_work.chv_admin_context
+    WHERE tfc_relation_status = 'CLEAN_ONE_TFC'
+),
+clean_both AS (
+    SELECT *
+    FROM iccm_work.chv_admin_context
+    WHERE tfc_relation_status = 'CLEAN_ONE_TFC'
+      AND admin_hf_relation_status = 'CLEAN_ONE_HF'
+),
+tfc_hf AS (
+    SELECT
+        tfc_team_uid,
+        count(DISTINCT admin_hf_code) AS hf_count
+    FROM clean_both
+    GROUP BY tfc_team_uid
+),
+hf_tfc AS (
+    SELECT
+        admin_hf_code,
+        count(DISTINCT tfc_team_uid) AS tfc_count
+    FROM clean_both
+    GROUP BY admin_hf_code
+),
+relationship_observations AS (
+    SELECT 'clean_tfc_chvs_prefix_match' AS observation_name, count(*) AS observed_count
+    FROM clean_tfc
+    WHERE tfc_district_code_from_team_code = chv_district_code_from_chv_code
+    UNION ALL
+    SELECT 'clean_tfc_chvs_prefix_nonmatch', count(*)
+    FROM clean_tfc
+    WHERE tfc_district_code_from_team_code IS DISTINCT FROM chv_district_code_from_chv_code
+    UNION ALL
+    SELECT 'clean_tfc_teams_all_chvs_prefix_match', count(DISTINCT tfc_team_uid)
+    FROM clean_tfc ct
+    WHERE NOT EXISTS (
+        SELECT 1
+        FROM clean_tfc x
+        WHERE x.tfc_team_uid = ct.tfc_team_uid
+          AND x.tfc_district_code_from_team_code IS DISTINCT FROM x.chv_district_code_from_chv_code
+    )
+    UNION ALL
+    SELECT 'clean_tfc_teams_with_any_prefix_nonmatch', count(DISTINCT tfc_team_uid)
+    FROM clean_tfc ct
+    WHERE EXISTS (
+        SELECT 1
+        FROM clean_tfc x
+        WHERE x.tfc_team_uid = ct.tfc_team_uid
+          AND x.tfc_district_code_from_team_code IS DISTINCT FROM x.chv_district_code_from_chv_code
+    )
+    UNION ALL
+    SELECT 'tfc_teams_with_multiple_hfs', count(*)
+    FROM tfc_hf
+    WHERE hf_count > 1
+    UNION ALL
+    SELECT 'max_hfs_per_tfc', max(hf_count)
+    FROM tfc_hf
+    UNION ALL
+    SELECT 'hfs_with_multiple_tfc_teams', count(*)
+    FROM hf_tfc
+    WHERE tfc_count > 1
+    UNION ALL
+    SELECT 'max_tfc_teams_per_hf', max(tfc_count)
+    FROM hf_tfc
+)
+SELECT observation_name, observed_count
+FROM relationship_observations
+ORDER BY observation_name;
+
+WITH clean_tfc AS (
+    SELECT
+        chv_team_code,
+        chv_code_current,
+        admin_hf_code,
+        admin_hf_name,
+        tfc_team_code,
+        tfc_team_name,
+        substr(
+            CASE
+                WHEN regexp_replace(tfc_team_code::text, '[^0-9]', '', 'g') LIKE '9%'
+                    THEN substr(regexp_replace(tfc_team_code::text, '[^0-9]', '', 'g'), 2)
+                ELSE regexp_replace(tfc_team_code::text, '[^0-9]', '', 'g')
+            END,
+            1,
+            4
+        ) AS tfc_district_code_from_team_code,
+        substr(chv_code_current, 1, 4) AS chv_district_code_from_chv_code
+    FROM iccm_work.chv_admin_context
+    WHERE tfc_relation_status = 'CLEAN_ONE_TFC'
+)
+SELECT
+    chv_team_code,
+    chv_code_current,
+    tfc_team_code,
+    tfc_team_name,
+    tfc_district_code_from_team_code,
+    chv_district_code_from_chv_code,
+    admin_hf_code,
+    admin_hf_name
+FROM clean_tfc
+WHERE tfc_district_code_from_team_code IS DISTINCT FROM chv_district_code_from_chv_code
+ORDER BY
+    tfc_team_code,
+    chv_code_current;
+
 WITH active_roster_codes AS (
     SELECT DISTINCT chv_code_current
     FROM iccm_work.chv_assignment_roster
