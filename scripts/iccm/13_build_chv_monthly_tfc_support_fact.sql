@@ -12,6 +12,7 @@ CREATE TABLE iccm_work.chv_monthly_tfc_support_fact AS
 WITH roster_by_code AS (
     SELECT
         chv_code_current AS target_chv_code_norm,
+        min(team_user_first_names) AS chv_app_user_first_names,
         count(DISTINCT chv_team_uid) AS current_roster_team_count,
         count(DISTINCT assignment_uid) FILTER (WHERE assignment_uid IS NOT NULL) AS current_roster_assignment_count,
         count(DISTINCT catchment_org_unit_uid) FILTER (WHERE catchment_org_unit_uid IS NOT NULL) AS current_roster_catchment_count,
@@ -80,6 +81,7 @@ SELECT
     p.target_chv_code_norm,
     p.assigned_org_unit_district AS target_source_district_name,
     p.assigned_org_unit_gov AS target_source_governorate_name,
+    r.chv_app_user_first_names as target_chv_app_user_first_names,
     r.current_chv_team_uid AS target_current_chv_team_uid,
     r.current_chv_team_code AS target_current_chv_team_code,
     r.current_chv_team_name AS target_current_chv_team_name,

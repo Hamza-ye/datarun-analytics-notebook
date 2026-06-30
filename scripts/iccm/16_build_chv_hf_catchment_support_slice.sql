@@ -70,6 +70,7 @@ SELECT
     rs.chv_team_uid,
     rs.chv_team_code,
     rs.chv_code_current,
+    rs.team_user_first_names as chv_team_user_first_names,
     rs.chv_team_disabled,
     rs.catchment_org_unit_uid,
     rs.catchment_org_unit_code,

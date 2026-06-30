@@ -395,6 +395,12 @@ freshness is uncertain:
 psql -d datarun_meta -v ON_ERROR_STOP=1 -f scripts/iccm/01_profile_iccm_context.sql
 ```
 
+SSH from within the same network:
+
+```bash
+ssh -o BatchMode=yes nmcp@postgresql.lab "sudo -u postgres psql -d datarun_meta -v ON_ERROR_STOP=1" < scripts/iccm/23_check_chv_admin_context.sql
+```
+
 ## Caveats
 
 - The `public` schema is the current system sync and can be fresher than pivot
@@ -411,5 +417,4 @@ psql -d datarun_meta -v ON_ERROR_STOP=1 -f scripts/iccm/01_profile_iccm_context.
 - Some columns can expose user labels, phone numbers, or target names. Hide
   those columns in general Superset datasets unless a dashboard explicitly needs
   them and access is appropriate.
-- HF relationships are support/intersection analytics. They should not redefine
-  CHV work grain or CHV catchment assignment.
+  
