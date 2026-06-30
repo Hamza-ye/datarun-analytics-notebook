@@ -55,8 +55,11 @@ Built ICCM objects in `iccm_work`:
 - `chv_supervision_visit_fact`
 - `chv_monthly_tfc_support_fact`
 - `chv_hf_catchment_support_slice`
+- `chv_admin_context`
 
 Current dashboard work starts from `chv_service_volume_month_fact` for monthly
 case/awareness service volume and `chv_stock_pressure_month_fact` for stock
 pressure and latest known RDT/ACT position. Use `chv_submitted_work_fact` for
-source drilldown and new surface design.
+source drilldown and new surface design. Use `chv_admin_context` when a view
+needs one-row-per-CHV administration filters for inferred administering HF or
+TFC/coordinator context.

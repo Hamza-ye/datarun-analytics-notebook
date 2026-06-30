@@ -17,6 +17,8 @@ For current dashboard work:
   awareness service volume.
 - use `iccm_work.chv_stock_pressure_month_fact` for monthly stock pressure,
   latest known RDT/ACT position, and stock-versus-case risk.
+- use `iccm_work.chv_admin_context` for one-row-per-active-CHV administration
+  filters: inferred administering HF and inferred TFC/coordinator context.
 - use `iccm_work.chv_submitted_work_fact` for source-row drilldown,
   reconciliation, and new durable surface design.
 - use `iccm_work.chv_assignment_roster` for current CHV assignment, catchment,
@@ -37,6 +39,7 @@ flowchart TB
   SUBMITTED[chv_submitted_work_fact<br/>atomic CHV-submitted work]
   SERVICE[chv_service_volume_month_fact<br/>monthly case and awareness service volume]
   PRESSURE[chv_stock_pressure_month_fact<br/>monthly stock pressure and latest stock position]
+  ADMIN[chv_admin_context<br/>one-row-per-active-CHV admin context]
   SUP[chv_supervision_visit_fact<br/>CHV as supervision target]
   TFC[chv_monthly_tfc_support_fact<br/>monthly district/coordinator support]
   HF[chv_hf_catchment_support_slice<br/>CHV catchment to HF support slice]
@@ -45,8 +48,12 @@ flowchart TB
   SUBMITTED --> SERVICE
   SUBMITTED --> PRESSURE
   ROSTER --> HF
+  ROSTER --> ADMIN
+  HF --> ADMIN
   SERVICE -. aggregate before HF grouping .-> HF
   PRESSURE -. aggregate before HF grouping .-> HF
+  ADMIN -. one CHV filter context .-> SERVICE
+  ADMIN -. one CHV filter context .-> PRESSURE
   SUP -. support lane .-> SERVICE
   TFC -. support lane .-> SERVICE
 ```
@@ -60,6 +67,7 @@ Choose the table that already matches the question.
 | table | analytics role | primary date |
 | --- | --- | --- |
 | `chv_assignment_roster` | current CHV assignment, catchment, organization, and app-readiness context | none |
+| `chv_admin_context` | one-row-per-active-CHV inferred administration context for HF/TFC filtering | none |
 | `chv_submitted_work_fact` | atomic CHV-submitted awareness, case-register, and stock source rows | `business_date` |
 | `chv_service_volume_month_fact` | monthly case and awareness service metrics | `period_start_date` |
 | `chv_stock_pressure_month_fact` | monthly stock activity, latest stock position, and stock pressure flags | `period_start_date` |
@@ -74,6 +82,7 @@ Current orientation counts from the 2026-06-30 build:
 | `chv_submitted_work_fact` | 7,281 | 2025-02-09 | 2026-06-29 |
 | `chv_service_volume_month_fact` | 488 | 2025-02-01 | 2026-06-01 |
 | `chv_stock_pressure_month_fact` | 485 | 2025-02-01 | 2026-06-01 |
+| `chv_admin_context` | 2,019 |  |  |
 | `chv_supervision_visit_fact` | 473 | 2025-11-02 | 2025-12-30 |
 | `chv_monthly_tfc_support_fact` | 1,240 | 2026-01-01 | 2026-05-01 |
 
@@ -87,6 +96,7 @@ source refreshes when current values matter.
 | How many cases were tested, positive, treated, or referred by month? | `chv_service_volume_month_fact` | It is already monthly and additive at CHV/catchment grain. |
 | How many awareness sessions or beneficiaries were reported by month? | `chv_service_volume_month_fact` | Awareness service volume uses the same monthly grain. |
 | Which CHVs had cases with weak RDT or ACT stock signals? | `chv_stock_pressure_month_fact` | It compares cases to latest known stock position as of month end. |
+| How can monthly CHV metrics be filtered by administering HF or TFC/coordinator? | `chv_admin_context` | It is one row per active CHV and avoids duplicating CHV/month facts. |
 | Where did a case form directly record treatment stockout? | `chv_service_volume_month_fact` or `chv_stock_pressure_month_fact` | Both carry the direct case-register stockout count. |
 | What happened in a specific submitted form? | `chv_submitted_work_fact` | It preserves source row identity and form lineage. |
 | Which CHVs were supervised? | `chv_supervision_visit_fact` | CHV is the target, supervisor team is the actor. |
@@ -347,6 +357,8 @@ psql -d datarun_meta -v ON_ERROR_STOP=1 -f scripts/iccm/13_build_chv_monthly_tfc
 psql -d datarun_meta -v ON_ERROR_STOP=1 -f scripts/iccm/14_check_chv_monthly_tfc_support_fact.sql
 psql -d datarun_meta -v ON_ERROR_STOP=1 -f scripts/iccm/16_build_chv_hf_catchment_support_slice.sql
 psql -d datarun_meta -v ON_ERROR_STOP=1 -f scripts/iccm/17_check_chv_hf_catchment_support_slice.sql
+psql -d datarun_meta -v ON_ERROR_STOP=1 -f scripts/iccm/22_build_chv_admin_context.sql
+psql -d datarun_meta -v ON_ERROR_STOP=1 -f scripts/iccm/23_check_chv_admin_context.sql
 ```
 
 Before rebuilds that depend on pivots, run the source-readiness profile if
@@ -366,6 +378,9 @@ psql -d datarun_meta -v ON_ERROR_STOP=1 -f scripts/iccm/01_profile_iccm_context.
   `assignment_scope_key` where stable current-system identity matters.
 - Stock pressure is operational risk/context unless it comes from direct
   case-register stockout.
+- `chv_admin_context` only assigns an administering HF when the inferred
+  CHV-catchment-HF evidence resolves to one HF. Ambiguous CHVs are left
+  unresolved for review.
 - Some columns can expose user labels, phone numbers, or target names. Hide
   those columns in general Superset datasets unless a dashboard explicitly needs
   them and access is appropriate.
