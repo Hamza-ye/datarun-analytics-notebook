@@ -97,8 +97,8 @@ Scope:
 
 Scope:
 
-- rebuild dashboard briefs around observed service volume, stock pressure, and
-  source drilldown.
+- rebuild dashboard briefs around observed monthly service volume, stock
+  pressure, and source drilldown.
 - create Superset dataset for `iccm_chv_stock_pressure_month` if approved.
 - keep TFC and supervision as separate support lanes.
 
@@ -363,3 +363,30 @@ Current contract after this wave:
 - `chv_stock_pressure_month_fact` is the monthly stock pressure source.
 - current analytics guidance does not expose the removed completeness surface as
   a dashboard option.
+
+### Pre-Wave 6 Cleanup
+
+Status: completed
+
+Actions:
+
+- archived `07_build_chv_period_fact.sql`, `08_check_chv_period_fact.sql`, and
+  `task5_chv_period_fact_2026-06-29.md` under
+  `scripts/iccm/archive/retired_period_fact_2026-06-30/`.
+- left the database table in place until an explicit drop wave is approved.
+- kept historical strategy documents untouched.
+
+Validation:
+
+- active root-level ICCM scripts no longer include the old period fact build or
+  check scripts.
+- current analytics guidance does not expose the retired period surface as a
+  dashboard option.
+
+Wave 6 starting point:
+
+- build from `chv_service_volume_month_fact` for monthly service metrics.
+- build from `chv_stock_pressure_month_fact` for stock pressure and latest known
+  RDT/ACT position.
+- use `chv_submitted_work_fact` only for drilldown, reconciliation, and new
+  durable surface design.
