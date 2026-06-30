@@ -44,8 +44,7 @@ signals.
 | CHV Submitted Work Drilldown | `iccm_work.chv_submitted_work_fact` | `business_date` | Source/event detail after a user selects a CHV or period |
 
 Use `chv_stock_pressure_month_fact` for stock pressure and
-`chv_service_volume_month_fact` for service context. Do not use
-`chv_period_fact` or `chv_completeness_fact`.
+`chv_service_volume_month_fact` for service context.
 
 ## Metric Set
 
@@ -86,8 +85,8 @@ Use `chv_stock_pressure_month_fact` for stock pressure and
 
 ## Metric Rules
 
-- Do not calculate an expected reporting denominator.
-- Do not use `complete_flag`, `missing_flag`, or `expected_submission_count`.
+- Do not create a reporting denominator in this dashboard.
+- Do not turn absent stock or service rows into zero activity.
 - Direct stockout means `case_treatment_stockout_count` only.
 - Stocktake-based pressure is risk/context, not confirmed stockout.
 - Compare cases to latest known stock position as of month end, not only
@@ -193,8 +192,8 @@ Charts:
 
 ## Acceptance Criteria
 
-- No chart uses `chv_period_fact` or `chv_completeness_fact`.
-- No chart presents absent submissions as zero service or failed reporting.
+- Every stock pressure chart uses the stock pressure month surface.
+- No chart presents absent submissions as zero service activity.
 - Stockout is confirmed only from case-register treatment stockout.
 - Stocktake-derived indicators are labeled as stock pressure/risk.
 - A supervisor can find CHVs with cases and weak stock position within two

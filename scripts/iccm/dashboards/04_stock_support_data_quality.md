@@ -47,7 +47,6 @@ weak stock position, stale stock observations, or unusual source data.
 
 Default analytical view:
 
-- no expected stock-reporting surface is used
 - stock pressure charts use `chv_stock_pressure_month_fact`
 - source stock report drilldown uses `chv_submitted_work_fact`
 - support and TFC sections remain separate from CHV-submitted stock metrics

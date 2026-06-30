@@ -28,12 +28,8 @@ Superset dashboard work. The numbered files are the dashboard starting point.
   awareness, case, and CHV stock metrics.
 - Use `iccm_work.chv_service_volume_month_fact` for current monthly service
   dashboards and `iccm_work.chv_stock_pressure_month_fact` for stock pressure.
-- Do not use `iccm_work.chv_period_fact` for current dashboard work. It is
-  marked for removal because its generic period contract mixes service, stock,
-  day, and month concerns.
-- Do not use `iccm_work.chv_completeness_fact` for current dashboard work. It
-  encodes a hard expected-reporting contract that does not match the observed
-  CHV submission pattern.
+- Use `iccm_work.chv_submitted_work_fact` for source drilldown and new durable
+  surface design, not for first-read KPI cards.
 - Stock analysis should use observed reports and latest known stock position.
   Stock pressure is risk/context unless it comes from the direct case-register
   stockout field.

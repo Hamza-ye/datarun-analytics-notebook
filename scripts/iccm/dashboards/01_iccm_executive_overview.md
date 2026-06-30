@@ -47,7 +47,6 @@ Default analytical view:
 - service volume is already month grain
 - reporting confidence comes from observed reporting volume, date/data quality,
   and stock pressure context
-- no expected-period reporting KPI is used in the executive view
 - geography defaults to all governorates/districts, with filters available
 - supervision and TFC remain support lanes and must not be merged into
   CHV-submitted totals
@@ -63,8 +62,7 @@ Default analytical view:
 | Tested with weak RDT position | from `chv_stock_pressure_month_fact` |
 | Positive with weak ACT position | from `chv_stock_pressure_month_fact` |
 
-Do not use `chv_period_fact`, `chv_completeness_fact`, expected-period counts,
-or missing-report flags in this dashboard.
+Use observed monthly service volume and stock pressure only for this dashboard.
 
 ### Service Delivery
 
@@ -121,7 +119,7 @@ Charts:
 3. Monthly treatment and referral counts
 4. Monthly awareness sessions and beneficiaries
 
-Expected read: leadership should quickly see whether rising positives are due
+Interpretation read: leadership should quickly see whether rising positives are due
 to more testing, true burden shift, reporting volume changes, or stock pressure
 that needs checking.
 
@@ -210,7 +208,8 @@ CHV-versus-TFC metric comparison.
   opening another dashboard.
 - Every headline rate uses a summed numerator and summed denominator.
 - Stock pressure is visible near the headline service metrics.
-- No expected-period reporting metric is used.
+- Reporting confidence is based on observed service volume, data quality, and
+  stock pressure context.
 - TFC and supervision are visibly separate support signals.
 - The dashboard can be filtered by month, governorate, district, and catchment.
 - Operational details are summarized but not allowed to crowd out the executive

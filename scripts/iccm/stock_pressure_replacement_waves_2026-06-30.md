@@ -88,7 +88,8 @@ Scope:
 
 - drop `iccm_work.chv_completeness_fact` after replacement passes.
 - prevent accidental rebuild through the current refresh path.
-- decide whether to archive or remove the old completeness build/check scripts.
+- archive the old completeness build/check scripts and task writeup outside the
+  active numbered script path.
 - decide when to drop `iccm_work.chv_period_fact` after service-volume and
   stock-pressure dashboard paths are accepted.
 
@@ -328,3 +329,37 @@ Current contract after this wave:
   removal.
 - `chv_completeness_fact` is not a canonical dashboard source and is marked for
   removal.
+
+### Wave 5
+
+Status: completed
+
+Actions:
+
+- archived `09_build_chv_completeness_fact.sql`,
+  `10_check_chv_completeness_fact.sql`, and
+  `task6_chv_completeness_fact_2026-06-29.md` under
+  `scripts/iccm/archive/removed_completeness_2026-06-30/`.
+- dropped `iccm_work.chv_completeness_fact` from `datarun_meta`.
+- rewrote `SURFACE_GUIDE.md` as a current analytics guide centered on
+  `chv_service_volume_month_fact`, `chv_stock_pressure_month_fact`, and
+  `chv_submitted_work_fact`.
+- removed active README and dashboard-brief language that carried the removed
+  surface name forward.
+- left historical strategy/task documents untouched except for the archived
+  task writeup.
+
+Validation:
+
+- `to_regclass('iccm_work.chv_completeness_fact')` returned null after the drop.
+- active root-level ICCM scripts no longer include the old completeness build or
+  check scripts.
+- current refresh guidance lists only the active build/check sequence.
+
+Current contract after this wave:
+
+- `chv_submitted_work_fact` is the atomic source.
+- `chv_service_volume_month_fact` is the monthly case/awareness service source.
+- `chv_stock_pressure_month_fact` is the monthly stock pressure source.
+- current analytics guidance does not expose the removed completeness surface as
+  a dashboard option.

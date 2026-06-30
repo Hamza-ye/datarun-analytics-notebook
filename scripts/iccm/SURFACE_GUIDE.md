@@ -2,58 +2,44 @@
 
 Date: 2026-06-30
 
-This is the current guide for Superset datasets, dashboards, and ad hoc
-analytics from the ICCM/CHV surfaces.
+This guide is for Superset datasets, dashboards, and ad hoc analytics built
+from the current ICCM/CHV working surfaces.
 
-Use the tables in:
+Use `iccm_work` as the analytics source. Do not build routine dashboards
+directly from `public`, `pivot`, the legacy pre-2026 `iccm` schema, or legacy
+Superset assets unless the task is source QA or an explicit migration.
 
-```sql
-iccm_work
-```
-
-Do not build routine dashboards directly from `public`, `pivot`, the legacy
-pre-2026 `iccm` schema, or legacy Superset assets unless the task is source QA
-or explicit migration.
-
-## Short Answer
+## Start Here
 
 For current dashboard work:
 
-- use `iccm_work.chv_service_volume_month_fact` for observed monthly CHV case
-  and awareness service volume.
-- use `iccm_work.chv_stock_pressure_month_fact` for latest known RDT/ACT stock
-  position, stock pressure, and stock-versus-case risk.
-- use `iccm_work.chv_submitted_work_fact` only for event/source drilldown,
-  source reconciliation, and new durable surfaces.
-- use `iccm_work.chv_assignment_roster` for current CHV roster and catchment
-  hierarchy.
-- use `iccm_work.chv_supervision_visit_fact` and
-  `iccm_work.chv_monthly_tfc_support_fact` as separate support lanes.
-- use `iccm_work.chv_hf_catchment_support_slice` only after CHV metrics are
-  already aggregated to CHV/catchment grain.
+- use `iccm_work.chv_service_volume_month_fact` for monthly CHV case and
+  awareness service volume.
+- use `iccm_work.chv_stock_pressure_month_fact` for monthly stock pressure,
+  latest known RDT/ACT position, and stock-versus-case risk.
+- use `iccm_work.chv_submitted_work_fact` for source-row drilldown,
+  reconciliation, and new durable surface design.
+- use `iccm_work.chv_assignment_roster` for current CHV assignment, catchment,
+  and organization hierarchy context.
+- use `iccm_work.chv_supervision_visit_fact`,
+  `iccm_work.chv_monthly_tfc_support_fact`, and
+  `iccm_work.chv_hf_catchment_support_slice` as support surfaces.
 
-Do not use `iccm_work.chv_period_fact` for current dashboard work. It is marked
-for removal because its generic day/month period contract mixes service volume,
-stock movement, and old dashboard convenience assumptions. Treat it only as a
-historical design question until it is dropped or replaced.
-
-Do not use `iccm_work.chv_completeness_fact` for current dashboard work. It is
-marked for removal because its expected-reporting contract does not match the
-observed CHV submission pattern.
+The first dashboard lane should start with observed monthly service volume and
+stock pressure. TFC, supervision, and HF grouping can explain operations, but
+they do not redefine CHV-submitted service totals.
 
 ## Surface Map
 
 ```mermaid
 flowchart TB
-  ROSTER[chv_assignment_roster<br/>current CHV assignment/catchment roster]
+  ROSTER[chv_assignment_roster<br/>current CHV assignment and catchment context]
   SUBMITTED[chv_submitted_work_fact<br/>atomic CHV-submitted work]
-  SERVICE[chv_service_volume_month_fact<br/>observed monthly case and awareness service volume]
-  PRESSURE[chv_stock_pressure_month_fact<br/>observed monthly stock pressure]
+  SERVICE[chv_service_volume_month_fact<br/>monthly case and awareness service volume]
+  PRESSURE[chv_stock_pressure_month_fact<br/>monthly stock pressure and latest stock position]
   SUP[chv_supervision_visit_fact<br/>CHV as supervision target]
   TFC[chv_monthly_tfc_support_fact<br/>monthly district/coordinator support]
   HF[chv_hf_catchment_support_slice<br/>CHV catchment to HF support slice]
-  PERIOD[chv_period_fact<br/>marked for removal]
-  COMPLETE[chv_completeness_fact<br/>marked for removal]
 
   ROSTER --> SUBMITTED
   SUBMITTED --> SERVICE
@@ -61,212 +47,126 @@ flowchart TB
   ROSTER --> HF
   SERVICE -. aggregate before HF grouping .-> HF
   PRESSURE -. aggregate before HF grouping .-> HF
-
-  SUP -. support lane only .-> SERVICE
-  TFC -. reconciliation lane only .-> SERVICE
-  PERIOD -. do not depend on .-> SERVICE
-  COMPLETE -. do not depend on .-> SERVICE
+  SUP -. support lane .-> SERVICE
+  TFC -. support lane .-> SERVICE
 ```
 
-The main rule is simple: atomic submitted work, monthly service volume, stock
-pressure, supervision, monthly TFC support, and HF relationships have different
-grains. Do not combine them into one row-level table.
+The main rule is simple: atomic submissions, monthly service volume, stock
+pressure, supervision, TFC support, and HF relationships have different grains.
+Choose the table that already matches the question.
 
-## Current Build Snapshot
+## Current Tables
 
-These counts are from the current built tables on 2026-06-30. They are useful
-for orientation, not permanent expected counts.
+| table | analytics role | primary date |
+| --- | --- | --- |
+| `chv_assignment_roster` | current CHV assignment, catchment, organization, and app-readiness context | none |
+| `chv_submitted_work_fact` | atomic CHV-submitted awareness, case-register, and stock source rows | `business_date` |
+| `chv_service_volume_month_fact` | monthly case and awareness service metrics | `period_start_date` |
+| `chv_stock_pressure_month_fact` | monthly stock activity, latest stock position, and stock pressure flags | `period_start_date` |
+| `chv_supervision_visit_fact` | supervision/support visits where CHV is the target | `business_date` |
+| `chv_monthly_tfc_support_fact` | monthly TFC support and reconciliation lane | `business_month` |
+| `chv_hf_catchment_support_slice` | HF-facing grouping after CHV metrics are already aggregated | none |
 
-| table | rows | entity count | catchments | min date | max date | status |
-| --- | ---: | ---: | ---: | --- | --- | --- |
-| `chv_assignment_roster` | 2,699 | 2,048 CHV teams | 2,406 |  |  | current |
-| `chv_submitted_work_fact` | 7,281 | 237 CHV teams | 247 | 2025-02-09 | 2026-06-29 | current atomic source |
-| `chv_service_volume_month_fact` | 488 | 232 CHV teams | 242 | 2025-02-01 | 2026-06-01 | current service surface |
-| `chv_stock_pressure_month_fact` | 485 | 232 CHV teams | 241 | 2025-02-01 | 2026-06-01 | current stock pressure surface |
-| `chv_supervision_visit_fact` | 473 | 241 target CHV codes |  | 2025-11-02 | 2025-12-30 | support lane |
-| `chv_monthly_tfc_support_fact` | 1,240 | 332 target CHV codes |  | 2026-01-01 | 2026-05-01 | support lane |
-| `chv_hf_catchment_support_slice` | 2,670 | 2,019 CHV teams | 2,406 |  |  | support slice |
-| `chv_period_fact` | 3,121 | 237 CHV teams | 247 | 2025-02-01 | 2026-06-29 | marked for removal |
-| `chv_completeness_fact` | present in DB |  |  |  |  | marked for removal |
+Current orientation counts from the 2026-06-30 build:
 
-Useful current breakdowns:
+| table | rows | min date | max date |
+| --- | ---: | --- | --- |
+| `chv_submitted_work_fact` | 7,281 | 2025-02-09 | 2026-06-29 |
+| `chv_service_volume_month_fact` | 488 | 2025-02-01 | 2026-06-01 |
+| `chv_stock_pressure_month_fact` | 485 | 2025-02-01 | 2026-06-01 |
+| `chv_supervision_visit_fact` | 473 | 2025-11-02 | 2025-12-30 |
+| `chv_monthly_tfc_support_fact` | 1,240 | 2026-01-01 | 2026-05-01 |
 
-| section | label | rows | secondary count |
-| --- | --- | ---: | ---: |
-| submitted work | `awareness` | 1,227 | 1,227 submissions |
-| submitted work | `case_register` | 4,125 | 4,125 submissions |
-| submitted work | `stock_consumption` | 1,929 | 439 submissions |
-| service volume month | all service | 488 | 5,352 submitted events |
-| stock pressure month | all pressure | 485 | 4,125 case rows / 439 stock reports |
-| supervision | `supervision_502` | 228 | 228 visits |
-| supervision | `supporting_supervision_501` | 245 | 245 visits |
-| HF support | `MATCHED_RESOLVED_HF` | 2,669 | 2,405 catchments |
-| HF support | `UNMATCHED_CHV_CATCHMENT` | 1 | 1 catchment |
+Treat these counts as orientation only. Rebuild and recheck after upstream
+source refreshes when current values matter.
 
 ## Table Choice
 
-| question | start from | why |
+| question | start from | reason |
 | --- | --- | --- |
-| How many cases were tested, positive, treated, or referred? | `chv_service_volume_month_fact` | Monthly observed service aggregate at CHV/catchment grain. |
-| How many awareness sessions or beneficiaries were reported? | `chv_service_volume_month_fact` | Awareness service volume is additive at the same monthly service grain. |
-| Which CHVs had cases with weak stock signals? | `chv_stock_pressure_month_fact` | Stock pressure uses latest known stock position as of month end. |
-| What happened in a specific submitted form? | `chv_submitted_work_fact` | Atomic source-row/event grain with lineage. |
+| How many cases were tested, positive, treated, or referred by month? | `chv_service_volume_month_fact` | It is already monthly and additive at CHV/catchment grain. |
+| How many awareness sessions or beneficiaries were reported by month? | `chv_service_volume_month_fact` | Awareness service volume uses the same monthly grain. |
+| Which CHVs had cases with weak RDT or ACT stock signals? | `chv_stock_pressure_month_fact` | It compares cases to latest known stock position as of month end. |
+| Where did a case form directly record treatment stockout? | `chv_service_volume_month_fact` or `chv_stock_pressure_month_fact` | Both carry the direct case-register stockout count. |
+| What happened in a specific submitted form? | `chv_submitted_work_fact` | It preserves source row identity and form lineage. |
 | Which CHVs were supervised? | `chv_supervision_visit_fact` | CHV is the target, supervisor team is the actor. |
-| What did district/coordinator TFC reports say for a CHV/month? | `chv_monthly_tfc_support_fact` | Monthly support/reconciliation lane. |
-| How can CHV catchments be viewed by administering HF? | `chv_hf_catchment_support_slice` | Use only after aggregation to CHV/catchment month. |
-| What is the current CHV roster and catchment hierarchy? | `chv_assignment_roster` | Current system assignment/catchment surface. |
-| Should we use the old period table? | no | `chv_period_fact` is marked for removal and should not determine current design. |
+| What did district/coordinator TFC reports say for a CHV/month? | `chv_monthly_tfc_support_fact` | TFC is a support/reconciliation lane, not the CHV source of truth. |
+| How can CHV catchments be viewed by administering HF? | `chv_hf_catchment_support_slice` | Join only after aggregating CHV metrics to CHV/catchment grain. |
+| What is the current CHV roster and catchment hierarchy? | `chv_assignment_roster` | It is the current-system roster and hierarchy surface. |
 
-## Core Rules
+## Core Analytics Rules
 
-Absence of a submitted row is not zero work and is not a reporting failure by
-default. Do not manufacture expected rows for case, awareness, or stock metrics
-unless a separate approved expected-reporting contract exists.
+Absence of a submitted source row is not zero service activity. Dashboards
+should show observed service volume and use source drilldown when users need to
+inspect the underlying forms.
 
-Use ratios from sums, not averages of row-level rates.
+Use ratios from summed numerators and denominators:
 
 ```sql
 sum(case_positive_count)::numeric / nullif(sum(case_tested_count), 0)
 ```
 
-Stockout is confirmed only when it comes from the case-register treatment
-stockout field. Stocktake-derived indicators are stock pressure/risk context,
-not confirmed stockout.
+Direct stockout means the case-register treatment stockout field. Stocktake
+indicators are stock pressure or stock-position context; they are not confirmed
+stockout by themselves.
 
-Do not make row-level cross-topic joins.
+Do not join different source topics at source-row grain:
 
-- Do not join individual case rows to stock rows.
-- Do not join awareness rows to case rows.
-- Do not union supervision or TFC support rows into CHV-submitted work.
-- Do not attach HF directly to atomic submitted-work rows.
+- do not join individual case rows to stock rows.
+- do not join awareness rows to case rows.
+- do not union supervision or TFC support rows into CHV-submitted work.
+- do not attach HF directly to atomic submitted-work rows.
 
-For cross-topic analytics, aggregate to CHV/catchment/month first, then compare
-metrics at that common grain.
+For cross-topic analysis, use the monthly CHV/catchment grain first, then
+compare service, stock pressure, and support context.
 
-## Table Reference
+## Main Service Surface
 
-### `chv_submitted_work_fact`
-
-Use for atomic CHV-submitted work, source drilldown, and building new durable
-surfaces.
-
-Grain:
-
-- one source row/event from CHV-submitted work.
-- unique source identity: `event_id` and `source_row_id`.
-
-Work types:
-
-- `awareness`
-- `case_register`
-- `stock_consumption`
-
-Time fields:
-
-- primary analytical date: `business_date`
-- month: `business_month`
-- operational timestamps: `start_time`, `created_at`,
-  `submission_creation_time`
-
-Most dashboards should use `chv_service_volume_month_fact` or
-`chv_stock_pressure_month_fact` instead of this atomic table. Use this table
-when users need source-level drilldown, detailed QA, or form-level lineage.
-
-### `chv_service_volume_month_fact`
-
-Use as the main current service-volume table for case and awareness dashboards.
+Use `iccm_work.chv_service_volume_month_fact` for the service-delivery and
+executive dashboards.
 
 Grain:
 
 - one CHV assignment/catchment/month with observed case or awareness activity.
-- no roster-month rows are generated for CHVs with no observed service work.
+- month is Gregorian month.
+- no stock-pressure columns.
+- no roster-only CHV/month rows.
 
 Time fields:
 
 - primary Superset time column: `period_start_date`
 - period end: `period_end_date`
-- calendar fields: `greg_year`, `greg_month`, `iso_year`, `iso_week_no`,
+- calendar support: `greg_year`, `greg_month`, `iso_year`, `iso_week_no`,
   `iso_week_start_date`, `iso_week_end_date`
 
 Core metrics:
 
-- reporting volume: `submitted_event_count`, `submission_count`,
-  `active_service_day_count`
-- cases: `case_row_count`, `case_tested_count`, `case_not_tested_count`,
-  `case_test_negative_count`, `case_positive_count`, `case_positive_pf_count`,
-  `case_positive_pv_count`, `case_positive_mixed_count`, `case_simple_count`,
-  `case_severe_count`
-- management: `case_managed_treatment_count`, `case_referral_count`,
-  `case_referral_with_first_dose_count`, `case_medicine_given_count`,
-  `case_treatment_stockout_count`
-- age: `case_under_5_count`, age-band counts, `case_age_quality_issue_count`
-- awareness: `awareness_session_count`, topic session counts,
-  `awareness_beneficiaries_total`, topic beneficiary counts
-- quality: `business_date_quality_issue_count`,
-  `case_age_quality_issue_count`, `roster_unmatched_count`
+- `submitted_event_count`
+- `submission_count`
+- `active_service_day_count`
+- `case_row_count`
+- `case_tested_count`
+- `case_not_tested_count`
+- `case_test_negative_count`
+- `case_positive_count`
+- `case_positive_pf_count`
+- `case_positive_pv_count`
+- `case_positive_mixed_count`
+- `case_simple_count`
+- `case_severe_count`
+- `case_managed_treatment_count`
+- `case_referral_count`
+- `case_referral_with_first_dose_count`
+- `case_medicine_given_count`
+- `case_treatment_stockout_count`
+- `case_under_5_count`
+- `awareness_session_count`
+- `awareness_beneficiaries_total`
+- `business_date_quality_issue_count`
+- `case_age_quality_issue_count`
+- `roster_unmatched_count`
 
-Non-goals:
-
-- no stock movement or stock pressure columns.
-- no `expected_*`, `missing_*`, or `complete_*` columns.
-- no daily period rows.
-
-### `chv_stock_pressure_month_fact`
-
-Use for stock pressure and latest known stock position.
-
-Grain:
-
-- one CHV assignment/catchment/month with observed case or stock activity.
-
-Use:
-
-- compare monthly case volume to latest known RDT/ACT stock position as of
-  month end.
-- flag cases with no prior, stale, zero, or weak stock position.
-- expose direct treatment stockout cases from the case register.
-
-Non-goals:
-
-- no expected denominator.
-- no `complete_*`, `missing_*`, or `expected_*` columns.
-- no stockout inferred as confirmed from stocktake alone.
-
-### Marked For Removal
-
-`chv_period_fact` is mechanically observed but should not be used as a current
-dashboard contract. It mixes day/month period semantics, service volume, and
-stock movement in one generic convenience table. Treat it as marked for removal.
-
-`chv_completeness_fact` should not be used. Its expected-reporting contract does
-not match the observed submission pattern. Treat it as marked for removal.
-
-### Support Tables
-
-Use `chv_assignment_roster` for current CHV roster and catchment assignments.
-Use `chv_supervision_visit_fact` for supervision visits. Use
-`chv_monthly_tfc_support_fact` for district/coordinator monthly support and
-reconciliation. Use `chv_hf_catchment_support_slice` only after CHV metrics are
-already aggregated to CHV/catchment/month.
-
-## Superset Dataset Suggestions
-
-Create these datasets first:
-
-| Superset dataset | source table | time column | default filters |
-| --- | --- | --- | --- |
-| CHV Service Volume Month | `iccm_work.chv_service_volume_month_fact` | `period_start_date` | none |
-| CHV Stock Pressure Month | `iccm_work.chv_stock_pressure_month_fact` | `period_start_date` | none |
-| CHV Submitted Work Drilldown | `iccm_work.chv_submitted_work_fact` | `business_date` | one `work_type` at a time |
-| CHV Roster | `iccm_work.chv_assignment_roster` | none | `roster_active_flag = true` when viewing active roster |
-| CHV Supervision Visits | `iccm_work.chv_supervision_visit_fact` | `business_date` | optional `visit_type` |
-| CHV Monthly TFC Support | `iccm_work.chv_monthly_tfc_support_fact` | `business_month` | none |
-| CHV HF Catchment Support | `iccm_work.chv_hf_catchment_support_slice` | none | `hf_match_status = 'MATCHED_RESOLVED_HF'` for normal HF grouping |
-
-Do not create or reuse a current Superset dataset on `chv_period_fact` or
-`chv_completeness_fact`.
-
-Recommended metrics for `CHV Service Volume Month`:
+Recommended Superset metrics:
 
 ```sql
 sum(submission_count)
@@ -300,29 +200,71 @@ sum(awareness_session_count)
 sum(awareness_beneficiaries_total)
 ```
 
-Recommended metrics for `CHV Stock Pressure Month`:
+## Stock Pressure Surface
 
-- tested cases
-- positive cases
-- treated cases
-- direct treatment stockout cases
-- latest RDT stocktake quantity
-- latest ACT stocktake quantity without extreme
-- stock observation age days
-- no-prior-stock flags
-- stale-stock flags
-- zero-latest-stock flags
+Use `iccm_work.chv_stock_pressure_month_fact` for stock-risk follow-up and
+service interpretation.
 
-## Safe Join Patterns
+Grain:
 
-Most dashboards should not need physical joins because
-`chv_service_volume_month_fact` and `chv_stock_pressure_month_fact` already
-include CHV, catchment, district, and governorate fields.
+- one CHV assignment/catchment/month with observed case or stock activity.
+- latest RDT/ACT stock position is carried forward as of month end.
+- stock pressure flags compare service volume to latest known stock position.
 
-When HF grouping is needed, aggregate first, then join to
-`chv_hf_catchment_support_slice`.
+Use this surface to answer:
 
-Example monthly cases by HF:
+- cases this month versus latest known RDT position.
+- positive or treated cases this month versus latest known ACT position.
+- cases with no prior stock position.
+- cases with stale stock position.
+- cases with zero latest stock position.
+- direct treatment stockout from the case register.
+- stock reports, commodity rows, repeated reports, and quantity exceptions.
+
+Recommended Superset metrics:
+
+- `sum(case_tested_count)`
+- `sum(case_positive_count)`
+- `sum(case_managed_treatment_count)`
+- `sum(case_treatment_stockout_count)`
+- `sum(stock_report_count)`
+- `sum(stock_commodity_row_count)`
+- `sum(stock_rdt_stocktake_quantity)`
+- `sum(stock_act_stocktake_quantity_without_extreme)`
+- stock-position age and pressure-flag counts using chart filters or boolean
+  expressions.
+
+## Drilldown Surface
+
+Use `iccm_work.chv_submitted_work_fact` when the dashboard needs source-level
+detail.
+
+Work types:
+
+- `awareness`
+- `case_register`
+- `stock_consumption`
+
+Time fields:
+
+- analytical date: `business_date`
+- analytical month: `business_month`
+- operational timestamps: `start_time`, `created_at`,
+  `submission_creation_time`
+
+Most dashboard KPIs should not be built directly from this table. Use it for
+detail tables, reconciliation checks, and new durable table design.
+
+## Support Surfaces
+
+Use `chv_supervision_visit_fact` for supervision visits and support activity.
+Use `chv_monthly_tfc_support_fact` for district/coordinator monthly support and
+reconciliation. Keep both as support lanes.
+
+Use `chv_hf_catchment_support_slice` only after CHV metrics have been
+aggregated to CHV/catchment/month.
+
+Example HF grouping pattern:
 
 ```sql
 WITH service_metrics AS (
@@ -361,22 +303,23 @@ GROUP BY
     h.district_org_unit_name;
 ```
 
-## Date Rules
+## Superset Dataset Suggestions
 
-Use the form-entered business date whenever the table provides it.
+Create or maintain these datasets first:
 
-| table | primary date for BI |
-| --- | --- |
-| `chv_submitted_work_fact` | `business_date` |
-| `chv_service_volume_month_fact` | `period_start_date` |
-| `chv_stock_pressure_month_fact` | `period_start_date` |
-| `chv_supervision_visit_fact` | `business_date` |
-| `chv_monthly_tfc_support_fact` | `business_month` |
-| `chv_assignment_roster` | no analytical date |
-| `chv_hf_catchment_support_slice` | no analytical date |
+| Superset dataset | source table | time column | default filters |
+| --- | --- | --- | --- |
+| CHV Service Volume Month | `iccm_work.chv_service_volume_month_fact` | `period_start_date` | none |
+| CHV Stock Pressure Month | `iccm_work.chv_stock_pressure_month_fact` | `period_start_date` | none |
+| CHV Submitted Work Drilldown | `iccm_work.chv_submitted_work_fact` | `business_date` | one `work_type` at a time |
+| CHV Roster | `iccm_work.chv_assignment_roster` | none | `roster_active_flag = true` for active-roster views |
+| CHV Supervision Visits | `iccm_work.chv_supervision_visit_fact` | `business_date` | optional `visit_type` |
+| CHV Monthly TFC Support | `iccm_work.chv_monthly_tfc_support_fact` | `business_month` | none |
+| CHV HF Catchment Support | `iccm_work.chv_hf_catchment_support_slice` | none | `hf_match_status = 'MATCHED_RESOLVED_HF'` for normal HF grouping |
 
-Monthly reporting uses Gregorian months. Weekly fields use ISO weeks from
-`dims.dim_calendar`; weeks start on Monday.
+Name ICCM Superset datasets with the `iccm_...` prefix. Register saved
+datasets, charts, and dashboards in
+`scripts/iccm/dashboards/MCP_WORK_REGISTRY.md`.
 
 ## Refresh And Validation Order
 
@@ -400,10 +343,6 @@ psql -d datarun_meta -v ON_ERROR_STOP=1 -f scripts/iccm/16_build_chv_hf_catchmen
 psql -d datarun_meta -v ON_ERROR_STOP=1 -f scripts/iccm/17_check_chv_hf_catchment_support_slice.sql
 ```
 
-Do not run `07_build_chv_period_fact.sql`, `08_check_chv_period_fact.sql`,
-`09_build_chv_completeness_fact.sql`, or `10_check_chv_completeness_fact.sql`
-for current dashboard work.
-
 Before rebuilds that depend on pivots, run the source-readiness profile if
 freshness is uncertain:
 
@@ -411,16 +350,14 @@ freshness is uncertain:
 psql -d datarun_meta -v ON_ERROR_STOP=1 -f scripts/iccm/01_profile_iccm_context.sql
 ```
 
-## Known Caveats
+## Caveats
 
 - The `public` schema is the current system sync and can be fresher than pivot
-  facts. Rebuild surfaces after upstream refreshes when current numbers matter.
+  facts.
 - The legacy `iccm` schema is pre-2026 historical context, not the current CHV
   identity source.
 - CHV codes are operational labels and can be reused. Use `chv_team_uid` and
   `assignment_scope_key` where stable current-system identity matters.
-- CHVs without submissions should not be converted into zero facts. Use observed
-  activity and, where needed, explicitly approved roster/adoption QA queries.
 - Stock pressure is operational risk/context unless it comes from direct
   case-register stockout.
 - Some columns can expose user labels, phone numbers, or target names. Hide

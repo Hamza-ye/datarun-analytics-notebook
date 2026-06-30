@@ -56,15 +56,7 @@ Built ICCM objects in `iccm_work`:
 - `chv_monthly_tfc_support_fact`
 - `chv_hf_catchment_support_slice`
 
-Marked for removal:
-
-- `chv_period_fact`
-- `chv_completeness_fact`
-
-Do not use `chv_completeness_fact` for current dashboard work. It is being
-replaced because its expected-reporting contract does not match the observed
-submission pattern.
-
-Do not use `chv_period_fact` as a current dashboard contract. Treat it as an old
-design artifact marked for removal; use `chv_service_volume_month_fact` and
-`chv_stock_pressure_month_fact` instead.
+Current dashboard work starts from `chv_service_volume_month_fact` for monthly
+case/awareness service volume and `chv_stock_pressure_month_fact` for stock
+pressure and latest known RDT/ACT position. Use `chv_submitted_work_fact` for
+source drilldown and new surface design.

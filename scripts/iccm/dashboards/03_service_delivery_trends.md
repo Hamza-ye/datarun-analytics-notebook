@@ -48,8 +48,7 @@ Default analytical view:
 - daily activity is out of scope unless a separate day-grain service surface is
   approved
 - case and awareness metrics come from `chv_service_volume_month_fact`
-- no expected-reporting surface is used; stock pressure context is added only
-  through the stock pressure month fact
+- stock pressure context is added only through the stock pressure month fact
 - support lanes such as TFC, supervision, and HF grouping are out of scope for
   the first service-trend build unless explicitly added as separate sections
 
@@ -247,5 +246,5 @@ the same CHV/catchment/month grain.
 - Treatment and referral patterns are visible by time and district.
 - Awareness activity can be compared with case burden.
 - CHV/catchment outliers can be identified without using source-row data first.
-- Missing service rows are never interpreted as zero service activity.
+- Absent service rows are never interpreted as zero service activity.
 - Every service metric uses the monthly service-volume grain.
