@@ -411,5 +411,4 @@ psql -d datarun_meta -v ON_ERROR_STOP=1 -f scripts/iccm/01_profile_iccm_context.
 - Some columns can expose user labels, phone numbers, or target names. Hide
   those columns in general Superset datasets unless a dashboard explicitly needs
   them and access is appropriate.
-- HF relationships are support/intersection analytics. They should not redefine
-  CHV work grain or CHV catchment assignment.
+  
