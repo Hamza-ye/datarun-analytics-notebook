@@ -156,13 +156,13 @@ SELECT
     sum(tested_cases_zero_latest_rdt) AS tested_cases_zero_latest_rdt,
     sum(case_positive_count) AS positive_cases,
     sum(positive_cases_no_prior_act_position) AS positive_cases_no_prior_act_position,
-    sum(positive_cases_incomplete_act_position) AS positive_cases_incomplete_act_position,
+    sum(positive_cases_partial_act_position) AS positive_cases_partial_act_position,
     sum(positive_cases_stale_act_position_31d) AS positive_cases_stale_act_position_31d,
     sum(positive_cases_zero_latest_act) AS positive_cases_zero_latest_act,
     sum(case_treatment_stockout_count) AS direct_treatment_stockout_cases,
     count(*) FILTER (WHERE latest_rdt_observed_flag) AS rows_with_latest_rdt,
     count(*) FILTER (WHERE latest_act_observed_flag) AS rows_with_latest_act,
-    count(*) FILTER (WHERE latest_act_full_commodity_position_flag) AS rows_with_full_latest_act_position
+    count(*) FILTER (WHERE latest_act_all_commodities_observed_flag) AS rows_with_all_latest_act_commodities
 FROM iccm_work.chv_stock_pressure_month_fact
 GROUP BY period_start_date
 ORDER BY period_start_date;
@@ -237,14 +237,14 @@ SELECT
     latest_act_newest_stock_age_days,
     latest_act_oldest_stock_age_days,
     tested_with_weak_rdt_position_flag,
-    positive_with_weak_or_incomplete_act_position_flag,
-    treated_with_weak_or_incomplete_act_position_flag,
+    positive_with_weak_or_partial_act_position_flag,
+    treated_with_weak_or_partial_act_position_flag,
     direct_treatment_stockout_flag
 FROM iccm_work.chv_stock_pressure_month_fact
 WHERE direct_treatment_stockout_flag
    OR tested_with_weak_rdt_position_flag
-   OR positive_with_weak_or_incomplete_act_position_flag
-   OR treated_with_weak_or_incomplete_act_position_flag
+   OR positive_with_weak_or_partial_act_position_flag
+   OR treated_with_weak_or_partial_act_position_flag
 ORDER BY
     period_start_date DESC,
     direct_treatment_stockout_flag DESC,

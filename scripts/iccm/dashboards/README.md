@@ -26,6 +26,11 @@ Superset dashboard work. The numbered files are the dashboard starting point.
   requires an upstream or derived SQL dataset.
 - CHV-submitted work is the canonical operational source for CHV service,
   awareness, case, and CHV stock metrics.
+- Use `iccm_work.chv_service_volume_month_fact` for current monthly service
+  dashboards and `iccm_work.chv_stock_pressure_month_fact` for stock pressure.
+- Do not use `iccm_work.chv_period_fact` for current dashboard work. It is
+  marked for removal because its generic period contract mixes service, stock,
+  day, and month concerns.
 - Do not use `iccm_work.chv_completeness_fact` for current dashboard work. It
   encodes a hard expected-reporting contract that does not match the observed
   CHV submission pattern.

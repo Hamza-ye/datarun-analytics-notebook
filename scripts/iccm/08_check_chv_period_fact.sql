@@ -1,4 +1,9 @@
--- Check the ICCM/CHV period reporting mart after running
+-- MARKED FOR REMOVAL.
+--
+-- Do not use this check for current dashboard work. It is retained temporarily
+-- for old-design assessment only.
+--
+-- Check the old ICCM/CHV period reporting mart after running
 -- 07_build_chv_period_fact.sql.
 
 \pset null 'NULL'

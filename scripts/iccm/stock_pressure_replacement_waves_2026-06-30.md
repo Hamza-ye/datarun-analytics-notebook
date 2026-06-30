@@ -70,15 +70,29 @@ Scope:
 - profile `chv_period_fact` separately before deciding whether it remains safe
   for dashboard use.
 
-### Wave 4: Remove Database Leak
+### Wave 4: Build Service Volume Surface And Mark Period Fact
+
+Scope:
+
+- build `iccm_work.chv_service_volume_month_fact` from
+  `iccm_work.chv_submitted_work_fact`.
+- mark `iccm_work.chv_period_fact` as removal-bound at the current contract
+  level.
+- remove reusable current guidance for the stale `iccm_chv_period_metrics`
+  Superset dataset.
+- keep historical task notes and `WORK_STRATEGY_AND_PLAN.md` untouched.
+
+### Wave 5: Remove Database Leak
 
 Scope:
 
 - drop `iccm_work.chv_completeness_fact` after replacement passes.
 - prevent accidental rebuild through the current refresh path.
 - decide whether to archive or remove the old completeness build/check scripts.
+- decide when to drop `iccm_work.chv_period_fact` after service-volume and
+  stock-pressure dashboard paths are accepted.
 
-### Wave 5: Dashboard Reset
+### Wave 6: Dashboard Reset
 
 Scope:
 
@@ -251,3 +265,66 @@ Recommendation at this breaking point:
   it only after aggregating to the same month/geography grain.
 - add a day-grain service surface only if a dashboard needs operational daily
   trend detail; do not put daily expected-reporting semantics into it.
+
+### Wave 4
+
+Status: completed
+
+Actions:
+
+- added `20_build_chv_service_volume_month_fact.sql`.
+- added `21_check_chv_service_volume_month_fact.sql`.
+- ran the build and check scripts against `datarun_meta`.
+- updated current-facing contract docs and dashboard briefs to use
+  `chv_service_volume_month_fact` and `chv_stock_pressure_month_fact`.
+- removed `iccm_chv_period_metrics` from the reusable MCP work registry.
+- renamed stock-pressure ACT position fields from `incomplete_*` to
+  `partial_*` and renamed the stock payload QA count away from `missing_*`
+  vocabulary.
+- marked `07_build_chv_period_fact.sql` and `08_check_chv_period_fact.sql` as
+  removal-bound old-design scripts.
+- updated database comments on `iccm_work.chv_period_fact` and
+  `iccm_work.chv_completeness_fact` to `MARKED FOR REMOVAL`.
+- left historical task notes and `WORK_STRATEGY_AND_PLAN.md` untouched.
+
+Service-volume validation results:
+
+- built rows: 488 CHV assignment/catchment/month rows.
+- CHV teams: 232.
+- assignments: 246.
+- catchments: 242.
+- period range: 2025-02-01 to 2026-06-01.
+- submitted service events: 5,352.
+- case rows: 4,125.
+- tested cases: 4,098.
+- positive cases: 899.
+- managed treatment cases: 847.
+- referral cases: 52.
+- direct treatment stockout cases: 3.
+- awareness sessions: 1,227.
+- awareness beneficiaries: 17,309.
+
+Check results:
+
+- duplicate month grain: 0.
+- duplicate service-volume key: 0.
+- stock columns present: 0.
+- expected/missing/complete columns present: 0.
+- rows without calendar: 0.
+- rows without service activity: 0.
+- reconciliation to `chv_submitted_work_fact`: zero delta for rows, submitted
+  events, case rows, tested cases, positive cases, managed treatment cases,
+  referral cases, direct treatment stockout cases, awareness sessions, and
+  awareness beneficiaries.
+- current service-volume and stock-pressure surfaces have zero column names
+  matching `expected`, `missing`, or `complete`.
+
+Current contract after this wave:
+
+- `chv_submitted_work_fact` is the atomic source.
+- `chv_service_volume_month_fact` is the monthly case/awareness service source.
+- `chv_stock_pressure_month_fact` is the monthly stock pressure source.
+- `chv_period_fact` is not a canonical dashboard source and is marked for
+  removal.
+- `chv_completeness_fact` is not a canonical dashboard source and is marked for
+  removal.

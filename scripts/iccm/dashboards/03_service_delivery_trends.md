@@ -27,9 +27,9 @@ patterns, or CHV/catchment-specific issues.
 | decision | question the dashboard must answer | primary metric family |
 | --- | --- | --- |
 | Is burden changing? | Are tested and positive cases changing over time? | Case trend |
-| Is testing coverage changing? | Are tested and not-tested case counts moving differently? | Testing status |
+| Is testing status changing? | Are tested and not-tested case counts moving differently? | Testing status |
 | Is positivity concentrated? | Which districts/catchments have high positivity? | Positivity rate |
-| Are positive cases managed? | Are positives treated, referred, or given first dose where expected? | Treatment/referral |
+| Are positive cases managed? | Are positives treated, referred, or given first dose where recorded? | Treatment/referral |
 | Are severe cases visible? | Where are severe cases or referrals concentrated? | Severity/referral |
 | Are children represented differently? | Are under-5 or age-band counts changing? | Age mix |
 | Is awareness activity aligned with need? | Are awareness sessions/beneficiaries visible in high-burden areas? | Awareness |
@@ -38,18 +38,18 @@ patterns, or CHV/catchment-specific issues.
 
 | dataset | source table | time column | dashboard use |
 | --- | --- | --- | --- |
-| CHV Period Metrics | `iccm_work.chv_period_fact` | `period_start_date` | Main case, awareness, and trend source |
-| CHV Stock Pressure Month | `iccm_work.chv_stock_pressure_month_fact` | `period_start_date` | Planned stock pressure context beside trend interpretation |
+| CHV Service Volume Month | `iccm_work.chv_service_volume_month_fact` | `period_start_date` | Main case, awareness, and trend source |
+| CHV Stock Pressure Month | `iccm_work.chv_stock_pressure_month_fact` | `period_start_date` | Stock pressure context beside trend interpretation |
 | CHV Submitted Work Drilldown | `iccm_work.chv_submitted_work_fact` | `business_date` | Source/event detail after a user selects a CHV or outlier |
 
 Default analytical view:
 
-- monthly trend view uses `period_type = 'month'`
-- daily activity view uses `period_type = 'day'`
-- users should be able to switch period type intentionally
-- case, awareness, and stock metrics come from `chv_period_fact`
+- main trend view is monthly service volume
+- daily activity is out of scope unless a separate day-grain service surface is
+  approved
+- case and awareness metrics come from `chv_service_volume_month_fact`
 - no expected-reporting surface is used; stock pressure context is added only
-  through the planned stock pressure month fact
+  through the stock pressure month fact
 - support lanes such as TFC, supervision, and HF grouping are out of scope for
   the first service-trend build unless explicitly added as separate sections
 
@@ -112,7 +112,7 @@ Charts:
 Include a small stock pressure/data-quality card beside the KPI band so users
 interpret trends with operational context in mind. It should use observed stock
 signals and, once available, latest known stock position from
-`chv_stock_pressure_month_fact`. It should not fill missing service periods with
+`chv_stock_pressure_month_fact`. It should not fill absent service rows with
 zero cases, zero awareness, or zero stock movement.
 
 ### Section 2: Case Burden and Testing Trends
@@ -199,7 +199,7 @@ dashboard flow.
 
 Charts:
 
-1. CHV monthly detail table from `chv_period_fact`
+1. CHV monthly detail table from `chv_service_volume_month_fact`
 2. Source/event table from `chv_submitted_work_fact`, filtered by selected CHV,
    date range, and work type
 
@@ -207,15 +207,14 @@ The source/event table should be placed after summary charts because most users
 will not need it for routine trend review.
 
 Do not join source case rows to awareness or stock rows for this dashboard.
-Cross-topic comparisons should happen only at the period fact grain already
-provided by `chv_period_fact`.
+Cross-topic comparisons should happen only after each topic is aggregated to
+the same CHV/catchment/month grain.
 
 ## Filters
 
 | filter | default | applies to |
 | --- | --- | --- |
 | Period date range | latest 6 or 12 months | trend and ranking charts |
-| Period type | month | main trend charts |
 | Governorate | all | all geography-aware charts |
 | District | all | all geography-aware charts |
 | Catchment | all | catchment and CHV charts |
@@ -233,7 +232,7 @@ provided by `chv_period_fact`.
 
 ## Superset Build Order
 
-1. Build case and awareness metrics on `CHV Period Metrics`.
+1. Build case and awareness metrics on `CHV Service Volume Month`.
 2. Build KPI band and trend lines.
 3. Build district/catchment ranking tables.
 4. Add treatment/referral funnel.
@@ -248,5 +247,5 @@ provided by `chv_period_fact`.
 - Treatment and referral patterns are visible by time and district.
 - Awareness activity can be compared with case burden.
 - CHV/catchment outliers can be identified without using source-row data first.
-- Missing period rows are never interpreted as zero service activity.
-- Every service metric is filtered by an explicit `period_type`.
+- Missing service rows are never interpreted as zero service activity.
+- Every service metric uses the monthly service-volume grain.

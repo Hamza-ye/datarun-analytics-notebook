@@ -37,14 +37,14 @@ into the operational dashboards for follow-up.
 
 | dataset | source table | time column | dashboard use |
 | --- | --- | --- | --- |
-| CHV Period Metrics | `iccm_work.chv_period_fact` | `period_start_date` | Headline service, awareness, stock, and monthly trends |
-| CHV Stock Pressure Month | `iccm_work.chv_stock_pressure_month_fact` | `period_start_date` | Planned stock pressure and latest-position summary |
+| CHV Service Volume Month | `iccm_work.chv_service_volume_month_fact` | `period_start_date` | Headline case, awareness, and monthly service trends |
+| CHV Stock Pressure Month | `iccm_work.chv_stock_pressure_month_fact` | `period_start_date` | Stock pressure and latest-position summary |
 | CHV Supervision Visits | `iccm_work.chv_supervision_visit_fact` | `business_date` | Light support signal |
 | CHV Monthly TFC Support | `iccm_work.chv_monthly_tfc_support_fact` | `business_month` | Light district/coordinator support signal |
 
 Default analytical view:
 
-- `chv_period_fact.period_type = 'month'`
+- service volume is already month grain
 - reporting confidence comes from observed reporting volume, date/data quality,
   and stock pressure context
 - no expected-period reporting KPI is used in the executive view
@@ -58,21 +58,20 @@ Default analytical view:
 
 | metric | expression |
 | --- | --- |
-| Active reporting units | `sum(active_reporting_flag)` or distinct CHV count where supported by chart grain |
-| Stock reports | `sum(stock_report_count)` |
+| Active service units | distinct CHV count where supported by chart grain |
 | Direct treatment stockout cases | `sum(case_treatment_stockout_count)` |
-| Tested with weak RDT position | from planned `chv_stock_pressure_month_fact` |
-| Positive with weak ACT position | from planned `chv_stock_pressure_month_fact` |
+| Tested with weak RDT position | from `chv_stock_pressure_month_fact` |
+| Positive with weak ACT position | from `chv_stock_pressure_month_fact` |
 
-Do not use `chv_completeness_fact`, expected-period counts, or missing-report
-flags in this dashboard.
+Do not use `chv_period_fact`, `chv_completeness_fact`, expected-period counts,
+or missing-report flags in this dashboard.
 
 ### Service Delivery
 
 | metric | expression |
 | --- | --- |
 | Submitted events | `sum(submitted_event_count)` |
-| Active reporting units | `sum(active_reporting_flag)` or distinct CHV count where supported by chart grain |
+| Active service units | distinct CHV count where supported by chart grain |
 | Tested cases | `sum(case_tested_count)` |
 | Positive cases | `sum(case_positive_count)` |
 | Positivity rate | `sum(case_positive_count)::numeric / nullif(sum(case_tested_count), 0)` |
@@ -182,7 +181,6 @@ CHV-versus-TFC metric comparison.
 | Governorate | all | all geography-aware charts |
 | District | all | all geography-aware charts |
 | Catchment | all | detail-capable charts |
-| Period type | month | CHV Period Metrics |
 
 ## Interaction Flow
 
@@ -198,11 +196,10 @@ CHV-versus-TFC metric comparison.
 
 1. Build this after the Stock Pressure and Service Delivery dashboards
    have accepted metric definitions.
-2. Create the `CHV Period Metrics` dataset with monthly default filters.
-3. Create the `CHV Stock Pressure Month` dataset after the replacement table is
-   built.
-4. Build KPI band from period and stock pressure datasets.
-5. Build monthly trend charts from `chv_period_fact`.
+2. Create the `CHV Service Volume Month` dataset.
+3. Create the `CHV Stock Pressure Month` dataset.
+4. Build KPI band from service volume and stock pressure datasets.
+5. Build monthly trend charts from `chv_service_volume_month_fact`.
 6. Build district priority table.
 7. Add compact stock/support summary as separate lanes.
 8. Configure cross-dashboard filters and links.

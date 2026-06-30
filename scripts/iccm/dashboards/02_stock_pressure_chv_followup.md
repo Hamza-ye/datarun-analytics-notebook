@@ -6,13 +6,13 @@ Status: planning brief
 ## Dashboard Job
 
 This dashboard is the operational follow-up surface for stock pressure and
-stock-related risk. It does not treat missing daily or monthly submissions as a
+stock-related risk. It does not treat absent daily or monthly submissions as a
 hard reporting failure. CHVs can report stock once and use that stock across
 later months, so the useful question is whether service volume is supported by a
 recent enough known stock position.
 
 Use this dashboard to find districts, catchments, and CHVs where cases,
-testing, or treatment are happening with weak, stale, zero, or missing stock
+testing, or treatment are happening with weak, stale, zero, or no-prior stock
 signals.
 
 ## Primary Audience
@@ -29,23 +29,23 @@ signals.
 
 | decision | question the dashboard must answer | primary metric family |
 | --- | --- | --- |
-| Is service volume under stock pressure? | Which CHV/months have tested or positive cases with missing, stale, or zero latest stock position? | Stock pressure |
+| Is service volume under stock pressure? | Which CHV/months have tested or positive cases with no prior, stale, or zero latest stock position? | Stock pressure |
 | Where should follow-up start? | Which districts/catchments combine high cases and weak stock signals? | Priority ranking |
 | Is there a direct stockout signal? | Where did case forms record treatment stockout? | Direct stockout |
-| Is the stock signal usable? | Are stock observations recent enough and commodity coverage broad enough? | Stock position quality |
+| Is the stock signal usable? | Are stock observations recent enough and is commodity position breadth broad enough? | Stock position quality |
 | Are records clean? | Are there repeated stock reports, date issues, or extreme stocktake values? | Data quality |
 
 ## Primary Superset Datasets
 
 | dataset | source table | time column | dashboard use |
 | --- | --- | --- | --- |
-| CHV Period Metrics | `iccm_work.chv_period_fact` | `period_start_date` | Current observed case, awareness, and stock report volume |
-| CHV Stock Pressure Month | `iccm_work.chv_stock_pressure_month_fact` | `period_start_date` | Planned stock pressure and latest-position surface |
+| CHV Service Volume Month | `iccm_work.chv_service_volume_month_fact` | `period_start_date` | Current observed case and awareness service volume |
+| CHV Stock Pressure Month | `iccm_work.chv_stock_pressure_month_fact` | `period_start_date` | Stock pressure and latest-position surface |
 | CHV Submitted Work Drilldown | `iccm_work.chv_submitted_work_fact` | `business_date` | Source/event detail after a user selects a CHV or period |
 
-Until `chv_stock_pressure_month_fact` exists, use `chv_period_fact` for observed
-monthly service and stock report volume only. Do not use
-`chv_completeness_fact`.
+Use `chv_stock_pressure_month_fact` for stock pressure and
+`chv_service_volume_month_fact` for service context. Do not use
+`chv_period_fact` or `chv_completeness_fact`.
 
 ## Metric Set
 
@@ -70,9 +70,7 @@ monthly service and stock report volume only. Do not use
 | ACT stocktake quantity | `sum(stock_act_stocktake_quantity_without_extreme)` |
 | Multiple stock report rows | `sum(CASE WHEN stock_multiple_reports_flag THEN 1 ELSE 0 END)` |
 
-### Planned Stock Pressure Metrics
-
-These belong in `chv_stock_pressure_month_fact`:
+### Stock Pressure Metrics
 
 | metric | meaning |
 | --- | --- |
@@ -122,8 +120,8 @@ Charts:
 
 1. District table with tested, positives, treated, direct stockout, stock
    reports, latest RDT/ACT position flags, and stale stock flags
-2. District bar chart for positive cases with missing/stale ACT position
-3. District bar chart for tested cases with missing/stale RDT position
+2. District bar chart for positive cases with no-prior/stale ACT position
+3. District bar chart for tested cases with no-prior/stale RDT position
 
 ### Section 3: Stock Position Trend
 
@@ -135,7 +133,7 @@ Charts:
 2. Monthly RDT stocktake quantity
 3. Monthly ACT stocktake quantity without extreme
 4. Latest-position age distribution
-5. Commodity coverage distribution
+5. Commodity position breadth distribution
 
 ### Section 4: CHV Follow-up Worklist
 
@@ -181,23 +179,22 @@ Charts:
 | District | all | geography-aware charts |
 | Catchment | all | catchment and CHV charts |
 | CHV team/code | all | CHV-level worklists |
-| Stock age threshold | 31 or 62 days | planned pressure flags |
+| Stock age threshold | 31 or 62 days | stock pressure flags |
 | Quality flags | all | data quality section |
 
 ## Superset Build Order
 
-1. Use `CHV Period Metrics` for immediate observed service and stock report
-   charts.
-2. Build `chv_stock_pressure_month_fact` in `iccm_work`.
-3. Create the `iccm_chv_stock_pressure_month` Superset dataset.
+1. Use `CHV Stock Pressure Month` for pressure and risk worklists.
+2. Use `CHV Service Volume Month` for service context.
+3. Create the `iccm_chv_stock_pressure_month` Superset dataset if needed.
 4. Build district/month pressure charts.
 5. Build CHV follow-up worklist.
 6. Add source drilldown from `CHV Submitted Work Drilldown`.
 
 ## Acceptance Criteria
 
-- No chart uses `chv_completeness_fact`.
-- No chart presents missing submissions as zero service or failed reporting.
+- No chart uses `chv_period_fact` or `chv_completeness_fact`.
+- No chart presents absent submissions as zero service or failed reporting.
 - Stockout is confirmed only from case-register treatment stockout.
 - Stocktake-derived indicators are labeled as stock pressure/risk.
 - A supervisor can find CHVs with cases and weak stock position within two

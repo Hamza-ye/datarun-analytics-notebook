@@ -1,4 +1,11 @@
--- Build the ICCM/CHV period reporting mart.
+-- MARKED FOR REMOVAL.
+--
+-- Do not use or rebuild this table for current dashboard work. It is retained
+-- temporarily as an old design artifact while current dashboards move to
+-- iccm_work.chv_service_volume_month_fact and
+-- iccm_work.chv_stock_pressure_month_fact.
+--
+-- Build the old ICCM/CHV period reporting mart.
 --
 -- This surface aggregates only from iccm_work.chv_submitted_work_fact.
 -- It does not create missing expected periods or reporting obligation rows.
@@ -265,6 +272,6 @@ CREATE INDEX chv_period_fact_quality_idx
     );
 
 COMMENT ON TABLE iccm_work.chv_period_fact IS
-    'ICCM/CHV day and month reporting mart aggregated only from chv_submitted_work_fact; no missing expected periods or reporting obligation rows are generated.';
+    'MARKED FOR REMOVAL: old ICCM/CHV generic day/month period mart. Do not use for current dashboard contracts; use chv_service_volume_month_fact and chv_stock_pressure_month_fact instead.';
 
 ANALYZE iccm_work.chv_period_fact;

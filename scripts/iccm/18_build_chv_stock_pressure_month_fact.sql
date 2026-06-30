@@ -109,7 +109,7 @@ month_spine AS (
         COALESCE(sum(s.stock_root_row_count), 0)::integer AS stock_root_row_count,
         COALESCE(sum(s.stock_commodity_row_count), 0)::integer AS stock_commodity_row_count,
         COALESCE(sum(CASE WHEN s.stock_payload_quality_flag = 'MISSING_MOVEMENT_PAYLOAD' THEN 1 ELSE 0 END), 0)::integer
-            AS stock_missing_movement_payload_count,
+            AS stock_movement_payload_absent_count,
         COALESCE(sum(CASE
             WHEN s.stock_quantity_quality_flag <> 'OK'
              AND s.stock_quantity_quality_flag <> 'ROOT_ROW'
@@ -409,7 +409,7 @@ pressure_base AS (
         sp.latest_act60_stock_date,
         sp.latest_act80_stock_date,
         (COALESCE(sp.latest_act_commodity_count, 0) > 0) AS latest_act_observed_flag,
-        (COALESCE(sp.latest_act_commodity_count, 0) = 4) AS latest_act_full_commodity_position_flag,
+        (COALESCE(sp.latest_act_commodity_count, 0) = 4) AS latest_act_all_commodities_observed_flag,
         (
             COALESCE(sp.latest_act_commodity_count, 0) > 0
             AND COALESCE(sp.latest_act_commodity_count, 0) =
@@ -470,8 +470,8 @@ SELECT
     b.case_positive_count > 0 AND NOT b.latest_act_observed_flag AS positive_with_no_prior_act_position_flag,
     b.case_positive_count > 0
         AND b.latest_act_observed_flag
-        AND NOT b.latest_act_full_commodity_position_flag
-        AS positive_with_incomplete_act_position_flag,
+        AND NOT b.latest_act_all_commodities_observed_flag
+        AS positive_with_partial_act_position_flag,
     b.case_positive_count > 0 AND b.latest_act_all_observed_stale_31d_flag
         AS positive_with_stale_act_position_31d_flag,
     b.case_positive_count > 0 AND b.latest_act_all_observed_stale_62d_flag
@@ -483,21 +483,21 @@ SELECT
             NOT b.latest_act_observed_flag
             OR (
                 b.latest_act_observed_flag
-                AND NOT b.latest_act_full_commodity_position_flag
+                AND NOT b.latest_act_all_commodities_observed_flag
             )
             OR b.latest_act_all_observed_stale_31d_flag
             OR b.latest_act_zero_stocktake_without_extreme_flag
-        ) AS positive_with_weak_or_incomplete_act_position_flag,
+        ) AS positive_with_weak_or_partial_act_position_flag,
     CASE WHEN b.case_positive_count > 0 AND NOT b.latest_act_observed_flag THEN b.case_positive_count ELSE 0 END
         AS positive_cases_no_prior_act_position,
     CASE
         WHEN b.case_positive_count > 0
          AND b.latest_act_observed_flag
-         AND NOT b.latest_act_full_commodity_position_flag
+         AND NOT b.latest_act_all_commodities_observed_flag
             THEN b.case_positive_count
         ELSE 0
     END
-        AS positive_cases_incomplete_act_position,
+        AS positive_cases_partial_act_position,
     CASE WHEN b.case_positive_count > 0 AND b.latest_act_all_observed_stale_31d_flag THEN b.case_positive_count ELSE 0 END
         AS positive_cases_stale_act_position_31d,
     CASE WHEN b.case_positive_count > 0 AND b.latest_act_zero_stocktake_without_extreme_flag THEN b.case_positive_count ELSE 0 END
@@ -509,8 +509,8 @@ SELECT
     b.case_medicine_given_count > 0 AND NOT b.latest_act_observed_flag AS treated_with_no_prior_act_position_flag,
     b.case_medicine_given_count > 0
         AND b.latest_act_observed_flag
-        AND NOT b.latest_act_full_commodity_position_flag
-        AS treated_with_incomplete_act_position_flag,
+        AND NOT b.latest_act_all_commodities_observed_flag
+        AS treated_with_partial_act_position_flag,
     b.case_medicine_given_count > 0 AND b.latest_act_all_observed_stale_31d_flag
         AS treated_with_stale_act_position_31d_flag,
     b.case_medicine_given_count > 0 AND b.latest_act_zero_stocktake_without_extreme_flag
@@ -520,21 +520,21 @@ SELECT
             NOT b.latest_act_observed_flag
             OR (
                 b.latest_act_observed_flag
-                AND NOT b.latest_act_full_commodity_position_flag
+                AND NOT b.latest_act_all_commodities_observed_flag
             )
             OR b.latest_act_all_observed_stale_31d_flag
             OR b.latest_act_zero_stocktake_without_extreme_flag
-        ) AS treated_with_weak_or_incomplete_act_position_flag,
+        ) AS treated_with_weak_or_partial_act_position_flag,
     CASE WHEN b.case_medicine_given_count > 0 AND NOT b.latest_act_observed_flag THEN b.case_medicine_given_count ELSE 0 END
         AS treated_cases_no_prior_act_position,
     CASE
         WHEN b.case_medicine_given_count > 0
          AND b.latest_act_observed_flag
-         AND NOT b.latest_act_full_commodity_position_flag
+         AND NOT b.latest_act_all_commodities_observed_flag
             THEN b.case_medicine_given_count
         ELSE 0
     END
-        AS treated_cases_incomplete_act_position,
+        AS treated_cases_partial_act_position,
     CASE WHEN b.case_medicine_given_count > 0 AND b.latest_act_all_observed_stale_31d_flag THEN b.case_medicine_given_count ELSE 0 END
         AS treated_cases_stale_act_position_31d,
     CASE WHEN b.case_medicine_given_count > 0 AND b.latest_act_zero_stocktake_without_extreme_flag THEN b.case_medicine_given_count ELSE 0 END
@@ -573,11 +573,11 @@ CREATE INDEX chv_stock_pressure_month_fact_risk_idx
     ON iccm_work.chv_stock_pressure_month_fact (
         direct_treatment_stockout_flag,
         tested_with_weak_rdt_position_flag,
-        positive_with_weak_or_incomplete_act_position_flag,
-        treated_with_weak_or_incomplete_act_position_flag
+        positive_with_weak_or_partial_act_position_flag,
+        treated_with_weak_or_partial_act_position_flag
     );
 
 COMMENT ON TABLE iccm_work.chv_stock_pressure_month_fact IS
-    'Observed ICCM/CHV monthly stock pressure surface. It carries forward latest known RDT/ACT stock position as of month end and does not generate expected reporting, missing reporting, or inferred stockout rows.';
+    'Observed ICCM/CHV monthly stock pressure surface. It carries forward latest known RDT/ACT stock position as of month end and does not generate reporting-obligation or inferred-stockout rows.';
 
 ANALYZE iccm_work.chv_stock_pressure_month_fact;

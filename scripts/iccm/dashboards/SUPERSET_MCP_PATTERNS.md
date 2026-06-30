@@ -33,7 +33,7 @@ or other values that become stale.
 - Do not rely on Superset auto-selected time columns for ICCM virtual datasets.
   Verify the dataset metadata after creation.
 - For observed service dashboards, use `period_start_date` from
-  `chv_period_fact` or the planned stock pressure month surface.
+  `chv_service_volume_month_fact` or `chv_stock_pressure_month_fact`.
 - For submitted-work drilldowns and support visit facts, use the form-derived
   business date fields exposed by the `iccm_work` surface.
 - Entry, event, and server timestamps are lineage, latency, and QA fields
