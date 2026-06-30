@@ -158,6 +158,83 @@ Charts:
 3. Stock quantity quality issue table
 4. Source/event drilldown table
 
+## Superset Chart Catalog
+
+### Dataset Calculated Metrics
+
+Create these calculated metrics on dataset `149`
+`iccm_chv_stock_pressure_month` unless another dataset is named.
+
+| metric name | dataset | SQL expression | format | use |
+| --- | ---: | --- | --- | --- |
+| `tested_cases_with_weak_rdt_position` | 149 | `SUM(CASE WHEN tested_with_weak_rdt_position_flag THEN case_tested_count ELSE 0 END)` | integer | Stock pressure status and constraint review. |
+| `positive_cases_with_weak_or_partial_act_position` | 149 | `SUM(CASE WHEN positive_with_weak_or_partial_act_position_flag THEN case_positive_count ELSE 0 END)` | integer | ACT pressure status and constraint review. |
+| `stock_reporting_chv_months` | 149 | `SUM(CASE WHEN stock_report_count > 0 THEN 1 ELSE 0 END)` | integer | Stock reporting activity. |
+| `multiple_stock_report_chv_months` | 149 | `SUM(CASE WHEN stock_multiple_reports_flag THEN 1 ELSE 0 END)` | integer | Repeated stock report queue. |
+| `stock_quantity_issue_chv_months` | 149 | `SUM(CASE WHEN stock_quantity_quality_issue_flag THEN 1 ELSE 0 END)` | integer | Quantity quality queue. |
+| `extreme_stocktake_chv_months` | 149 | `SUM(CASE WHEN stock_stocktake_extreme_flag THEN 1 ELSE 0 END)` | integer | Extreme stocktake queue. |
+| `tfc_support_reports` | 144 | `SUM(support_report_count)` | integer | TFC support lane. |
+
+### Section 1: Stock And Support Status
+
+| chart title | viz | dataset | metric/calculation | time | notes |
+| --- | --- | ---: | --- | --- | --- |
+| Direct Treatment Stockout Cases | Big Number with trendline | 149 | `SUM(case_treatment_stockout_count)` | `period_start_date`, `P1M` | Confirmed direct stockout only. |
+| Stock Reports | Big Number with trendline | 149 | `SUM(stock_report_count)` | `period_start_date`, `P1M` | Observed stock reports. |
+| Tested With Weak RDT Position | Big Number with trendline | 149 | `tested_cases_with_weak_rdt_position` | `period_start_date`, `P1M` | RDT pressure. |
+| Positive With Weak/Partial ACT Position | Big Number with trendline | 149 | `positive_cases_with_weak_or_partial_act_position` | `period_start_date`, `P1M` | ACT pressure. |
+| RDT Stocktake Quantity | Big Number with trendline | 149 | `SUM(stock_rdt_stocktake_quantity)` | `period_start_date`, `P1M` | Reported/latest stock context. |
+| ACT Stocktake Quantity | Big Number with trendline | 149 | `SUM(stock_act_stocktake_quantity_without_extreme)` | `period_start_date`, `P1M` | Excludes extreme ACT80 stocktake. |
+| TFC Support Reports | Big Number with trendline | 144 | `tfc_support_reports` | `business_month`, `P1M` | Support lane only. |
+
+### Section 2: Stock Pressure Context
+
+| chart title | viz | dataset | x / group | metric/calculation | notes |
+| --- | --- | ---: | --- | --- | --- |
+| Direct Stockout Trend | Time-series line | 149 | `period_start_date`, `P1M` | `SUM(case_treatment_stockout_count)` | Confirmed stockout trend. |
+| District Stock Pressure Table | Table | 149 | `governorate_org_unit_name`, `district_org_unit_name` | tested, positive, treated, direct stockout, weak RDT, weak/partial ACT, stock reports, stock age fields | Main logistics summary. |
+| CHV Weak Stock Position Table | Table | 149 | CHV/month/geography | case counts, direct stockout, latest RDT/ACT stocktake, age days, no-prior/stale/zero/partial flags | Operational follow-up detail. |
+| Latest Stock Age Distribution | Histogram or table | 149 | stock age buckets | count CHV-month rows | Use RDT and ACT age charts separately if clearer. |
+
+### Section 3: Commodity Movement
+
+| chart title | viz | dataset | x / group | metric/calculation | notes |
+| --- | --- | ---: | --- | --- | --- |
+| RDT Movement By Month | Time-series line | 149 | `period_start_date`, `P1M` | `SUM(stock_rdt_received)`, `SUM(stock_rdt_consumed)`, `SUM(stock_rdt_ending_balance)`, `SUM(stock_rdt_stocktake_quantity)` | CHV-submitted stock fields. |
+| ACT Movement By Month | Time-series line | 149 | `period_start_date`, `P1M` | `SUM(stock_act_received)`, `SUM(stock_act_consumed)`, `SUM(stock_act_ending_balance)`, `SUM(stock_act_stocktake_quantity_without_extreme)` | CHV-submitted stock fields. |
+| RDT Movement By District | Table | 149 | `district_org_unit_name` | RDT received, consumed, ending balance, stocktake, stock reports | Logistics review. |
+| ACT Movement By District | Table | 149 | `district_org_unit_name` | ACT received, consumed, ending balance, stocktake without extreme, stock reports | Logistics review. |
+| TFC-Reported RDT/ACT Movement | Time-series line or table | 144 | `business_month`, district | `SUM(mrdt_received_tfc)`, `SUM(mrdt_consumed_tfc)`, `SUM(act_received_tfc)`, `SUM(act_consumed_tfc)` | Label as TFC-reported support/reconciliation. |
+
+### Section 4: Service Constraint Review
+
+| chart title | viz | dataset | group | metric/calculation | notes |
+| --- | --- | ---: | --- | --- | --- |
+| Tested Cases Vs Latest RDT Position | Table or scatter | 149 | district or CHV/month | `SUM(case_tested_count)`, `SUM(latest_rdt_stocktake_quantity)`, weak RDT metrics | Pressure context, not stockout proof. |
+| Positive Cases Vs Latest ACT Position | Table or scatter | 149 | district or CHV/month | `SUM(case_positive_count)`, `SUM(latest_act_stocktake_quantity_without_extreme)`, weak/partial ACT metrics | Pressure context. |
+| Treatment Stockout During Case | Bar | 149 | `district_org_unit_name` | `SUM(case_treatment_stockout_count)` | Direct stockout from case forms. |
+| Service And Stock CHV-Month Table | Table | 149 | CHV/month/geography | tested, positive, treated, direct stockout, stock reports, latest RDT/ACT, stock age, pressure flags | Safe common grain for service/stock review. |
+
+### Section 5: TFC And Supervision Support
+
+| chart title | viz | dataset | x / group | metric/calculation | notes |
+| --- | --- | ---: | --- | --- | --- |
+| TFC Support Reports By Month | Time-series line | 144 | `business_month`, `P1M` | `SUM(support_report_count)` | Support volume. |
+| TFC Support Summary By District | Table | 144 | `target_current_district_org_unit_names` | support reports, TFC tested, positive, treated, referred, TFC stock movement | Keep labeled TFC-reported. |
+| TFC Education Activity | Time-series line | 144 | `business_month`, `P1M` | `SUM(education_sessions_total)`, `SUM(education_beneficiaries_total)` | Support lane. |
+| Supervision Visits | Placeholder | future supervision dataset | visit count | Add only after Superset dataset is saved and checked. |
+
+### Section 6: Data Quality Review
+
+| chart title | viz | dataset | metric/columns | notes |
+| --- | --- | ---: | --- | --- |
+| Business Date Quality Issues | Table | 149 and 148 as needed | `SUM(business_date_quality_issue_count)`, `business_date_quality_issue_flag` by district/CHV/month | Start with stock-pressure dataset for stock-related review. |
+| Case Age Quality Issues | Table | 148 or 149 | `SUM(case_age_quality_issue_count)`, `case_age_quality_issue_flag` | Service interpretation queue. |
+| Stock Quantity Quality Issues | Table | 149 | `SUM(stock_quantity_quality_issue_count)`, `stock_quantity_issue_chv_months` | Stock source correction queue. |
+| Extreme Stocktake Review | Table | 149 | `SUM(stock_stocktake_extreme_count)`, `extreme_stocktake_chv_months`, ACT80 fields | Explains excluded extreme stocktake values. |
+| Repeated Stock Reports | Table | 149 | `multiple_stock_report_chv_months`, stock reports, CHV/month/geography | Review repeated stock reports. |
+| Source/Event Drilldown | Table | 143 | `business_date`, `work_type`, CHV/geography, `event_id`, `submission_uid`, quality/source fields | Filter from selected CHV/month/work type. |
+
 ## Filters
 
 | filter | default |

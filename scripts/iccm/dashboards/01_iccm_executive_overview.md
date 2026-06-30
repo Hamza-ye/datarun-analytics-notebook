@@ -140,6 +140,72 @@ Charts:
 2. Optional supervision visits by month when the Superset dataset is available
 3. Compact support table by district
 
+## Superset Chart Catalog
+
+### Dataset Calculated Metrics
+
+Create these calculated metrics where needed. Prefer reusing the same metric
+names across dashboards.
+
+| metric name | dataset | SQL expression | format | use |
+| --- | ---: | --- | --- | --- |
+| `positivity_rate` | 148 | `SUM(case_positive_count)::numeric / NULLIF(SUM(case_tested_count), 0)` | percent | Executive positivity KPI and trend. |
+| `treatment_rate` | 148 | `SUM(case_managed_treatment_count)::numeric / NULLIF(SUM(case_positive_count), 0)` | percent | District priority table. |
+| `referral_rate` | 148 | `SUM(case_referral_count)::numeric / NULLIF(SUM(case_positive_count), 0)` | percent | District priority table. |
+| `tested_cases_with_weak_rdt_position` | 149 | `SUM(CASE WHEN tested_with_weak_rdt_position_flag THEN case_tested_count ELSE 0 END)` | integer | Stock pressure snapshot. |
+| `positive_cases_with_weak_or_partial_act_position` | 149 | `SUM(CASE WHEN positive_with_weak_or_partial_act_position_flag THEN case_positive_count ELSE 0 END)` | integer | Stock pressure snapshot. |
+| `weak_rdt_tested_share` | 149 | `SUM(CASE WHEN tested_with_weak_rdt_position_flag THEN case_tested_count ELSE 0 END)::numeric / NULLIF(SUM(case_tested_count), 0)` | percent | Stock pressure context. |
+| `weak_or_partial_act_positive_share` | 149 | `SUM(CASE WHEN positive_with_weak_or_partial_act_position_flag THEN case_positive_count ELSE 0 END)::numeric / NULLIF(SUM(case_positive_count), 0)` | percent | Stock pressure context. |
+
+### Section 1: Leadership KPI Band
+
+| chart title | viz | dataset | metric/calculation | time | notes |
+| --- | --- | ---: | --- | --- | --- |
+| Active Service CHV Teams | Big Number | 148 | `COUNT_DISTINCT(chv_team_uid)` | selected period | Observed service activity only. |
+| Submitted Service Events | Big Number with trendline | 148 | `SUM(submitted_event_count)` | `period_start_date`, `P1M` | Overall observed service volume. |
+| Tested Cases | Big Number with trendline | 148 | `SUM(case_tested_count)` | `period_start_date`, `P1M` | Main testing KPI. |
+| Positive Cases | Big Number with trendline | 148 | `SUM(case_positive_count)` | `period_start_date`, `P1M` | Main burden KPI. |
+| Positivity Rate | Big Number with trendline | 148 | `positivity_rate` | `period_start_date`, `P1M` | Sum numerator and denominator. |
+| Treated Cases | Big Number with trendline | 148 | `SUM(case_managed_treatment_count)` | `period_start_date`, `P1M` | Treatment volume. |
+| Referral Cases | Big Number with trendline | 148 | `SUM(case_referral_count)` | `period_start_date`, `P1M` | Referral volume. |
+| Direct Treatment Stockout Cases | Big Number with trendline | 149 | `SUM(case_treatment_stockout_count)` | `period_start_date`, `P1M` | Confirmed direct stockout only. |
+
+### Section 2: Monthly Program Trend
+
+| chart title | viz | dataset | x | metric/calculation | notes |
+| --- | --- | ---: | --- | --- | --- |
+| Tested And Positive Cases By Month | Time-series line | 148 | `period_start_date`, `P1M` | `SUM(case_tested_count)`, `SUM(case_positive_count)` | Main trend. |
+| Positivity Rate By Month | Time-series line | 148 | `period_start_date`, `P1M` | `positivity_rate` | Keep near tested/positive trend. |
+| Treated And Referral Cases By Month | Time-series line | 148 | `period_start_date`, `P1M` | `SUM(case_managed_treatment_count)`, `SUM(case_referral_count)` | Management trend. |
+| Awareness Activity By Month | Time-series line | 148 | `period_start_date`, `P1M` | `SUM(awareness_session_count)`, `SUM(awareness_beneficiaries_total)` | Consider two aligned charts if scale differs. |
+
+### Section 3: District Priority View
+
+| chart title | viz | dataset | group | metric/calculation | notes |
+| --- | --- | ---: | --- | --- | --- |
+| District Priority Table | Table | 148 plus separate stock-pressure metrics from 149 | `governorate_org_unit_name`, `district_org_unit_name` | tested, positive, `positivity_rate`, treated, `treatment_rate`, referred, awareness beneficiaries; stock pressure shown from separate 149 charts or a reviewed virtual dataset | Do not row-join source records. Use month/district aggregate if combining later. |
+| Top Positive-Case Districts | Bar | 148 | `district_org_unit_name` | `SUM(case_positive_count)` | Sort descending, top 10 or 20. |
+| District Treatment/Referral Review | Table | 148 | `district_org_unit_name` | positives, treated, `treatment_rate`, referred, `referral_rate` | Management signal. |
+| Districts With Highest Stock Pressure | Bar or table | 149 | `district_org_unit_name` | `tested_cases_with_weak_rdt_position`, `positive_cases_with_weak_or_partial_act_position` | Stock pressure context, not confirmed stockout. |
+
+### Section 4: Stock Pressure Snapshot
+
+| chart title | viz | dataset | x / group | metric/calculation | notes |
+| --- | --- | ---: | --- | --- | --- |
+| Stock Reports By Month | Time-series line | 149 | `period_start_date`, `P1M` | `SUM(stock_report_count)` | Observed stock-reporting activity. |
+| Direct Stockout Cases By Month | Time-series line | 149 | `period_start_date`, `P1M` | `SUM(case_treatment_stockout_count)` | Confirmed direct stockout. |
+| Weak RDT Tested Cases By District | Bar | 149 | `district_org_unit_name` | `tested_cases_with_weak_rdt_position` | RDT pressure. |
+| Weak/Partial ACT Positive Cases By District | Bar | 149 | `district_org_unit_name` | `positive_cases_with_weak_or_partial_act_position` | ACT pressure. |
+| Stock Pressure Share Summary | Table | 149 | `district_org_unit_name` | `weak_rdt_tested_share`, `weak_or_partial_act_positive_share`, direct stockout cases | Adds scale context to counts. |
+
+### Section 5: Support Lane
+
+| chart title | viz | dataset | x / group | metric/calculation | notes |
+| --- | --- | ---: | --- | --- | --- |
+| TFC Support Reports By Month | Time-series line | 144 | `business_month`, `P1M` | `SUM(support_report_count)` | TFC support lane only. |
+| TFC Support By District | Table | 144 | `target_current_district_org_unit_names` | `SUM(support_report_count)`, TFC tested/positive/treated/referred fields | Label as TFC-reported. |
+| TFC-Reported Stock Movement | Time-series line | 144 | `business_month`, `P1M` | `SUM(mrdt_consumed_tfc)`, `SUM(act_consumed_tfc)` | Support/reconciliation, not CHV source truth. |
+
 ## Filters
 
 | filter | default |
