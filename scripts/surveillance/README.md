@@ -1,123 +1,143 @@
-# Surveillance Canonical Surfaces
+# Surveillance Contracts
 
-This folder is the canonical working place for the durable malaria surveillance
-analytics surface.
+This folder is the durable working surface for malaria surveillance analytics.
+It keeps stable contracts at the root and keeps dated build notes, review
+registers, and investigations under `provenance/`.
 
-Older files under `scripts/bootstrap/` are historical/bootstrap context. Use
-them for audit trail and parity references only.
+Historical files under `scripts/bootstrap/` are parity context only. Do not use
+old bootstrap materialized views as active inputs for new surveillance work.
 
-For object-by-object usage guidance, dashboard readiness, and remaining work,
-start here:
+Start with:
 
-- [SURFACE_GUIDE.md](/home/hamza/datarun_analytics/scripts/surveillance/SURFACE_GUIDE.md)
-- [CANONICAL_LAYER_GUIDE.md](/home/hamza/datarun_analytics/scripts/surveillance/CANONICAL_LAYER_GUIDE.md)
+- [SURFACE_GUIDE.md](SURFACE_GUIDE.md)
+- [CANONICAL_LAYER_GUIDE.md](CANONICAL_LAYER_GUIDE.md)
 
-## Schema
+## Schemas
 
-BI-facing DB schema:
+BI-facing schema:
 
 ```text
 surveillance
 ```
 
-Audit/rebuild DB schema:
+Audit, rebuild, denominator, source-normalized, and QA schema:
 
 ```text
 surveillance_audit
 ```
 
-## Active Objects
+Only dashboard-ready analytical surfaces belong in `surveillance`. Tables that
+explain how the surface was rebuilt, normalized, patched, allocated, or checked
+belong in `surveillance_audit`.
 
-BI-facing surface tables in `surveillance`:
+## BI-Facing Tables
 
-- `surveillance.malaria_hf_period_fact`
-- `surveillance.malaria_district_period_fact`
-- `surveillance.malaria_district_year_fact`
-- `surveillance.malaria_epi_district_year`
-- `surveillance.malaria_epi_district_period`
+| table | grain | role |
+| --- | --- | --- |
+| `surveillance.malaria_hf_period_fact` | `period_type + year + week + hf_code` | Low-grain analytical case fact. Denominator and quality context are HF-year and catchment/PPC-aware, but cases are not assigned to catchments. |
+| `surveillance.malaria_district_period_fact` | `period_type + year + week + district_code` | District-period aggregate mart for maps, trends, period drilldown, and EPI inputs. |
+| `surveillance.malaria_district_year_fact` | `year + district_code` | Annual district aggregate mart for summaries and annual EPI inputs. |
+| `surveillance.malaria_epi_district_year` | `year + district_code` | Annual district EPI status mart derived from district-year facts. |
+| `surveillance.malaria_epi_district_period` | `period_type + year + period_number + district_code` | Period district EPI status mart derived from district-period facts. |
 
-Audit, rebuild, denominator, and QA tables in `surveillance_audit`:
+District facts are aggregate marts, not the source of truth. EPI tables are
+status marts derived from district facts.
 
-- `surveillance_audit.population_villages_2026_raw`
-- `surveillance_audit.population_village_year_patch`
-- `surveillance_audit.hf_catchment_bridge`
-- `surveillance_audit.malaria_post_facility_bridge`
+## Source Contracts
+
+Case sources:
+
+- `external.malaria_data_pre_2023`
+- `external.malaria_data_post_2023`
+
+Source-normalized case substrate:
+
 - `surveillance_audit.malaria_period_source`
-- `surveillance_audit.malaria_post_unmatched_rows`
-- `surveillance_audit.malaria_post_unmatched_district_summary`
-- `surveillance_audit.malaria_post_synthetic_facility_surface`
-- `surveillance_audit.population_village_year_base`
-- `surveillance_audit.population_village_year`
-- `surveillance_audit.population_ppc_hf_year`
-- `surveillance_audit.population_hf_year`
-- `surveillance_audit.population_district_year`
 
-These are tables, not materialized views. Refresh order is explicit in one
-script, avoiding chains of MV dependencies. The refresh ends by enforcing the
-schema split so `surveillance` contains only the five BI-facing surface tables.
+The normalized case substrate carries one row per case reporting period and HF:
 
-## Run Order
-
-One-time adoption from the old bootstrap location:
-
-```bash
-psql -d datarun_meta -v ON_ERROR_STOP=1 -f scripts/surveillance/01_adopt_population_raw.sql
+```text
+period_type + year + week + hf_code
 ```
 
-This was already executed on 2026-06-28. Do not use it as the normal refresh
-entry point after legacy cleanup, because the old `gis.population_villages_2026_raw`
-table was intentionally removed.
+Period semantics:
 
-Refresh canonical surfaces with one command:
+- `period_type = 'M'`: `week` stores the source month number.
+- `period_type = 'W'`: `week` stores the source week number.
+
+HF/catchment source:
+
+- `dims.hfs_catchments`
+- `surveillance_audit.hf_catchment_bridge`
+
+`surveillance_audit.hf_catchment_bridge` is one row per `catchment_id`.
+Facility resolution uses:
+
+```text
+dims.hfs_catchments.hf_code_link -> dims.dim_health_facilities.hf_code
+```
+
+It intentionally does not fallback to `dims.hfs_catchments.hf_code`. Unresolved
+catchment rows are retained with deterministic synthetic HF keys.
+
+## Population Anchors And Allocation
+
+Population denominator construction is anchored by:
+
+- raw customer population landing data in
+  `surveillance_audit.population_villages_2026_raw`
+- approved manual corrections in
+  `surveillance_audit.population_village_year_patch`
+- 2004/2022 population anchors from dimensions when CSV values are missing,
+  invalid, or sentinel values
+
+PPC/catchment population can map to more than one HF. The current denominator
+contract allocates PPC population equally across distinct HFs for that PPC.
+
+Therefore:
+
+- `surveillance_audit.population_hf_year` is an allocated HF-year denominator
+  surface.
+- It is not evidence that each case belongs to a catchment.
+- `surveillance.malaria_hf_period_fact` joins cases to HF-year denominator by
+  `hf_code + year`.
+- Case rows are preserved when denominator is missing and are flagged through
+  denominator quality columns.
+
+## Root Files
+
+Keep stable contracts and executable refresh/check scripts at this root:
+
+- `README.md`
+- `SURFACE_GUIDE.md`
+- `CANONICAL_LAYER_GUIDE.md`
+- numbered SQL scripts
+- `refresh_surveillance_canonical.sh`
+
+Keep dated build notes, investigations, closure notes, and review registers in:
+
+```text
+scripts/surveillance/provenance/
+```
+
+## Refresh Entry Points
+
+Normal refresh:
 
 ```bash
 scripts/surveillance/refresh_surveillance_canonical.sh
 ```
 
-Manual SQL refresh order:
-
-```bash
-psql -d datarun_meta -v ON_ERROR_STOP=1 -f scripts/surveillance/07_build_malaria_period_source.sql
-psql -d datarun_meta -v ON_ERROR_STOP=1 -f scripts/surveillance/08_check_malaria_period_source.sql
-psql -d datarun_meta -v ON_ERROR_STOP=1 -f scripts/surveillance/02_refresh_surveillance_canonical.sql
-psql -d datarun_meta -v ON_ERROR_STOP=1 -f scripts/surveillance/03_check_surveillance_canonical.sql
-psql -d datarun_meta -v ON_ERROR_STOP=1 -f scripts/surveillance/09_build_malaria_district_period_fact.sql
-psql -d datarun_meta -v ON_ERROR_STOP=1 -f scripts/surveillance/10_check_malaria_district_period_fact.sql
-psql -d datarun_meta -v ON_ERROR_STOP=1 -f scripts/surveillance/11_build_malaria_district_year_fact.sql
-psql -d datarun_meta -v ON_ERROR_STOP=1 -f scripts/surveillance/12_check_malaria_district_year_fact.sql
-psql -d datarun_meta -v ON_ERROR_STOP=1 -f scripts/surveillance/13_build_malaria_epi_status.sql
-psql -d datarun_meta -v ON_ERROR_STOP=1 -f scripts/surveillance/14_check_malaria_epi_status.sql
-psql -d datarun_meta -v ON_ERROR_STOP=1 -f scripts/surveillance/15_cleanup_surveillance_schema_split.sql
-psql -d datarun_meta -v ON_ERROR_STOP=1 -f scripts/surveillance/16_check_surveillance_schema_split.sql
-```
-
-Denominator/fact refresh only, when `surveillance_audit.malaria_period_source` is
-already current:
-
-```bash
-psql -d datarun_meta -v ON_ERROR_STOP=1 -f scripts/surveillance/02_refresh_surveillance_canonical.sql
-```
-
-Validate:
+Validation:
 
 ```bash
 psql -d datarun_meta -v ON_ERROR_STOP=1 -f scripts/surveillance/03_check_surveillance_canonical.sql
 ```
 
-After validation succeeds, remove only the duplicate canonical objects that were
-created earlier in `analytics`/`gis`:
+The wrapper is the normal entry point. The numbered SQL scripts remain at the
+root as explicit rebuild/check components.
 
-```bash
-psql -d datarun_meta -v ON_ERROR_STOP=1 -f scripts/surveillance/04_drop_legacy_canonical_duplicates.sql
-```
-
-`analytics.mv_hf_catchments_surface` is no longer in the active refresh path;
-it remains only as a historical/parity reference because old analytics objects
-still depend on it.
-
-`analytics.mv_malaria_post_pre_2023_wide` is no longer in the active refresh
-path; it remains only as a historical/parity reference. The case sources of
-truth remain:
-
-- `external.malaria_data_pre_2023`
-- `external.malaria_data_post_2023`
+Do not rerun `01_adopt_population_raw.sql` as a normal refresh. It is a
+one-time migration from the old bootstrap location. Do not rerun
+`04_drop_legacy_canonical_duplicates.sql` unless duplicate bootstrap objects are
+intentionally recreated and need to be removed again.

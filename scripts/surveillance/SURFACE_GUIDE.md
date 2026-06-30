@@ -1,120 +1,138 @@
 # Surveillance Surface Guide
 
-Date: 2026-06-29
+This guide describes the stable BI-facing surveillance surfaces. It intentionally
+does not track build history, dated validation counts, or open investigation
+registers; those belong in `provenance/`.
 
-This is the guide for the current canonical surveillance surface and the
-remaining work before the final Superset dashboard.
+For layer diagrams, qualified joins, cardinality, synthetic key rules, and
+population allocation rules, use:
 
-For layer separation, diagrams, cardinality, qualified join keys, and exact
-fallback/synthetic/allocation rules, use:
+- [CANONICAL_LAYER_GUIDE.md](CANONICAL_LAYER_GUIDE.md)
 
-- [CANONICAL_LAYER_GUIDE.md](/home/hamza/datarun_analytics/scripts/surveillance/CANONICAL_LAYER_GUIDE.md)
+## Modeling Principle
 
-## Short Answer
+The durable low-grain case fact is HF-period:
 
-For new dashboard and analytical work, use the five surface tables in the
-`surveillance` schema. Rebuild internals, denominator spine tables, source
-normalization tables, and QA tables live in `surveillance_audit`.
+```text
+period_type + year + week + hf_code
+```
 
-## Canonical Grain Principle
+Catchments and PPCs are used to construct HF-year and district-year population
+denominators. They are not used to assign malaria cases directly to catchments.
 
-Durable table grains are chosen from surveillance modeling practice and from
-the actual source relationships:
+District-period and district-year tables are aggregate marts. They support
+reporting, performance, and EPI/status logic, but they do not replace the
+HF-period fact as the low-grain analytical base.
 
-- HF-period/catchment-aware facts are the durable low-grain analytical base.
-- District-period and district-year facts are aggregate marts for reporting,
-  performance, and EPI/status logic.
-- District aggregates must not replace the HF-period/catchment-aware base.
-- Raw source abbreviations belong in source-normalized or audit layers.
-- Analytical and BI-facing layers should expose readable metric names.
-- Canonical facts should prioritize additive numerators and denominators.
+## BI-Facing Tables
 
-## Current Status
+Expose these tables first for dashboards and analytical datasets.
 
-We have completed the first durable closure point:
-
-- population CSV imported and qualified.
-- HF catchment bridge promoted into `surveillance_audit`.
-- malaria pre/post source normalization promoted into `surveillance_audit`.
-- HF-period analytical fact created with readable metric names.
-- district-period analytical fact aggregates from the HF-period fact.
-- district-year analytical fact created with annual denominators and coverage
-  fields.
-- village/PPC-year population table built.
-- PPC population allocated to HF/year and district/year.
-- malaria HF-period fact built with population denominator flags.
-- BI-facing surface tables kept in `surveillance`; rebuild/audit tables kept in
-  `surveillance_audit`.
-
-We are not finished with the final dashboard model yet.
-
-Current state:
-
-- Step 1: population import and validation: complete.
-- Step 2: canonical population denominator layers: complete.
-- Step 3: HF-period malaria fact with denominator flags: complete.
-- Step 4a: move source-normalized catchment bridge into `surveillance`:
-  complete.
-- Step 4b: move source-normalized malaria staging into `surveillance`:
-  complete.
-- Step 5a: district-period fact: complete.
-- Step 5b: district-year fact: complete.
-- Step 6: HF-period analytical fact readable naming: complete.
-- Step 7: EPI status layers: complete.
-- Step 8: final BI views/datasets: remaining.
-
-## BI-Facing Surface Tables
-
-These are the tables to expose first for dashboards and analytical datasets.
-
-| object | role | use in dashboard now? | notes |
+| object | role | grain | dashboard use |
 | --- | --- | --- | --- |
-| `surveillance.malaria_hf_period_fact` | HF-period malaria fact | yes, low-grain analytical base | Durable readable HF-period/catchment-aware base. Keeps additive numerators and denominators; does not expose source-abbreviation or hardcoded scaled rate columns. |
-| `surveillance.malaria_district_period_fact` | district-period aggregate mart | yes | District-period totals, denominator fields, and quality rollups for maps/trends/drilldowns. |
-| `surveillance.malaria_district_year_fact` | district-year aggregate mart | yes | Annual district totals, one annual denominator, and period coverage fields for summaries and EPI/status inputs. |
-| `surveillance.malaria_epi_district_year` | annual district EPI status | yes | Annual status from district-year fact. Uses rolling prior 5-year district baselines and does not classify incomplete annual coverage as normal/alert/epidemic. |
-| `surveillance.malaria_epi_district_period` | period district EPI status | yes | Operational period status from district-period fact. `period_number` is month number for `period_type = 'M'` and week number for `period_type = 'W'`. |
+| `surveillance.malaria_hf_period_fact` | low-grain malaria case fact | `period_type + year + week + hf_code` | HF-period exploration, denominator QA, drilldown |
+| `surveillance.malaria_district_period_fact` | district-period aggregate mart | `period_type + year + week + district_code` | district maps, trends, period drilldown |
+| `surveillance.malaria_district_year_fact` | district-year aggregate mart | `year + district_code` | annual summaries and annual EPI inputs |
+| `surveillance.malaria_epi_district_year` | annual district EPI status mart | `year + district_code` | annual status and threshold context |
+| `surveillance.malaria_epi_district_period` | period district EPI status mart | `period_type + year + period_number + district_code` | weekly/monthly operational status |
 
-## Audit And Rebuild Tables
+## What Belongs In `surveillance`
 
-These tables are real and needed, but they are not BI-facing surfaces.
+Use `surveillance` for stable analytical surfaces that a BI dataset can expose
+with minimal hiding:
+
+- readable metric names
+- durable grains
+- additive case/testing numerators
+- denominator values needed to calculate public rates
+- denominator and source quality flags needed for filters
+- EPI status outputs derived from district facts
+
+The `surveillance` schema should stay small. Do not add staging tables,
+source-normalized substrates, denominator construction tables, review registers,
+or dated investigation artifacts to this schema.
+
+## What Belongs In `surveillance_audit`
+
+Use `surveillance_audit` for rebuild internals and QA support:
 
 | object | role | normal dashboard use |
 | --- | --- | --- |
 | `surveillance_audit.population_villages_2026_raw` | raw customer population CSV landing table | no |
 | `surveillance_audit.population_village_year_patch` | approved manual population corrections | no |
-| `surveillance_audit.hf_catchment_bridge` | HF/PPC/district bridge | QA/drilldown only |
-| `surveillance_audit.malaria_post_facility_bridge` | post-2023 facility resolver | no |
+| `surveillance_audit.hf_catchment_bridge` | catchment/PPC/HF bridge used for denominator construction | QA or drilldown only |
+| `surveillance_audit.malaria_post_facility_bridge` | post-2023 facility and district resolver | no |
 | `surveillance_audit.malaria_period_source` | source-normalized pre/post case substrate | QA only |
 | `surveillance_audit.population_village_year_base` | unpatched PPC-year population candidate | no |
 | `surveillance_audit.population_village_year` | effective patched PPC-year population | QA only |
 | `surveillance_audit.population_ppc_hf_year` | PPC-to-HF population allocation | QA only |
-| `surveillance_audit.population_hf_year` | HF-year denominator | QA/drilldown only |
+| `surveillance_audit.population_hf_year` | allocated HF-year denominator | QA or drilldown only |
 | `surveillance_audit.population_district_year` | district-year denominator feeding district facts | denominator QA only |
-| `surveillance_audit.malaria_post_unmatched_rows` | unresolved post rows | QA only |
+| `surveillance_audit.malaria_post_unmatched_rows` | unresolved post rows retained with synthetic facility keys | QA only |
 | `surveillance_audit.malaria_post_unmatched_district_summary` | unresolved post rows by district | QA only |
 | `surveillance_audit.malaria_post_synthetic_facility_surface` | synthetic facility burden summary | QA only |
 
-## BI Inputs
+## Denominator Contract
 
-Use these current canonical facts as BI inputs:
+`surveillance_audit.hf_catchment_bridge` is one row per `catchment_id`, sourced
+from `dims.hfs_catchments`.
 
-- `surveillance.malaria_hf_period_fact` for HF-period exploration.
-- `surveillance.malaria_district_period_fact` for district-period exploration.
-- `surveillance.malaria_district_year_fact` for annual district summaries.
-- `surveillance.malaria_epi_district_year` for annual district EPI status.
-- `surveillance.malaria_epi_district_period` for weekly/monthly district EPI status.
+HF resolution uses:
 
-For the final customer-facing dashboard:
+```text
+dims.hfs_catchments.hf_code_link -> dims.dim_health_facilities.hf_code
+```
 
-- Keep `surveillance.malaria_hf_period_fact` as the durable low-grain base.
-  District facts are aggregate marts for reporting, performance, and EPI/status
-  logic.
-- The final dashboard should use district facts and EPI status tables:
-  - `surveillance.malaria_district_year_fact`
-  - `surveillance.malaria_district_period_fact`
-  - `surveillance.malaria_epi_district_year`
-  - `surveillance.malaria_epi_district_period`
+There is no fallback to `dims.hfs_catchments.hf_code`. Unresolved rows are
+retained with synthetic HF keys so denominator QA can account for them.
+
+PPC population can map to more than one HF. The current contract allocates PPC
+population equally across distinct HFs for that PPC. As a result,
+`surveillance_audit.population_hf_year` is an allocated denominator surface,
+not a case-catchment event surface.
+
+`surveillance.malaria_hf_period_fact` joins case rows to denominator rows by:
+
+```text
+hf_code + year
+```
+
+Case rows are preserved when the denominator is missing. Missing, partial,
+shared-PPC, and synthetic-facility conditions are exposed through quality flags.
+
+## Rate Policy
+
+Canonical facts should prioritize additive numerators and denominators. Public
+dashboard rates should be calculated as ratio-of-sums metrics in Superset or in
+thin BI views.
+
+Current district aggregate marts still include transitional calculated columns
+such as:
+
+- `confirmed_cases_per_capita`
+- `confirmed_cases_per_1k_population`
+- `confirmed_cases_per_100k_population`
+- positivity and case-fatality ratios
+
+Treat those columns as retained current-surface compatibility and QA fields.
+Do not add new hardcoded scaled rate columns to canonical facts. For public
+KPIs, define named BI metrics from additive fields.
+
+## Recommended BI Inputs
+
+Use:
+
+- `surveillance.malaria_district_year_fact` for annual summaries.
+- `surveillance.malaria_district_period_fact` for district-period maps and
+  trends.
+- `surveillance.malaria_epi_district_year` for annual EPI status.
+- `surveillance.malaria_epi_district_period` for weekly/monthly EPI status.
+- `surveillance.malaria_hf_period_fact` for low-grain drilldown and denominator
+  QA.
+
+Avoid exposing `surveillance_audit` tables as default dashboard datasets. They
+are useful for auditing and troubleshooting, but they carry source/rebuild
+details that can confuse normal dashboard users.
 
 ## Refresh Entry Points
 
@@ -130,30 +148,9 @@ Validation:
 psql -d datarun_meta -v ON_ERROR_STOP=1 -f scripts/surveillance/03_check_surveillance_canonical.sql
 ```
 
-The refresh wrapper rebuilds the malaria period source from current
-`external.malaria_data_pre_2023` and `external.malaria_data_post_2023`, validates
-it, rebuilds canonical facts, and validates the final surface.
+The refresh wrapper rebuilds the source-normalized case substrate, denominator
+tables, BI-facing facts, EPI status marts, and schema split checks.
 
-Do not rerun `01_adopt_population_raw.sql` as normal refresh. It was a one-time
-migration from `gis` into `surveillance`. Do not rerun
-`04_drop_legacy_canonical_duplicates.sql` unless we intentionally recreate
-legacy duplicate objects and need to clean them again.
-
-## Next Ordered Work
-
-1. Build final BI views/datasets.
-   - Thin views over canonical facts.
-   - Hide staging/QA-only fields where they would confuse dashboard users.
-   - Keep quality flags filterable.
-   - Keep YTD/current-year monitoring out of the physical model for now; add it
-     later only if it becomes a proven dashboard requirement.
-
-## Current Best Closure Point
-
-The safest next session should start with the BI-facing layer:
-
-```text
-Build thin BI views/datasets over the canonical facts and EPI status tables.
-```
-
-Before final dashboard lock, define the named BI metrics and their scale choices.
+Do not rerun `01_adopt_population_raw.sql` as a normal refresh. Do not rerun
+`04_drop_legacy_canonical_duplicates.sql` unless duplicate bootstrap objects are
+intentionally recreated.

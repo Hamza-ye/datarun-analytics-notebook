@@ -8,7 +8,12 @@ it conflicts with the current modeling policy and what action is recommended.
 
 ## Modeling Policy
 
-- The durable analytical base is HF-period/catchment-aware.
+Historical correction: this register originally used loose wording that tied
+the HF-period fact too closely to catchments. The current contract is HF-period
+cases with catchment/PPC-aware denominator allocation only; cases are not
+assigned directly to catchments.
+
+- The durable analytical base is HF-period.
 - District-period and district-year facts are aggregate marts for reporting,
   performance, and EPI/status logic.
 - Aggregate marts must reconcile back to the HF-period base and must not become
