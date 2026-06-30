@@ -2,6 +2,8 @@
 --
 -- This is an intersection/support surface, not a CHV activity fact.
 -- Grain: CHV roster assignment/catchment + resolved HF facility.
+-- If a catchment maps to more than one HF, this surface intentionally emits
+-- one row per assignment/catchment/HF combination.
 
 CREATE SCHEMA IF NOT EXISTS iccm_work;
 

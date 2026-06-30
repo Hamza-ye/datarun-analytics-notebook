@@ -3,6 +3,8 @@
 -- This table is intentionally a final/supporting surface, not an audit layer.
 -- It contains normal assignment rows plus explicit no-assignment scope rows for
 -- configured CHV teams that otherwise cannot participate in completeness.
+-- Grain: one CHV team assignment/catchment scope. A CHV team can validly have
+-- more than one active assignment/catchment row.
 
 CREATE SCHEMA IF NOT EXISTS iccm_work;
 
@@ -54,6 +56,7 @@ team_user_rows AS (
         au.email AS app_user_email,
         au.mobile AS app_user_mobile,
         au.activated AS app_user_activated,
+        NULLIF(trim(au.first_name), '') AS app_user_first_name,
         NULLIF(trim(concat_ws(' ', au.first_name, au.last_name)), '') AS app_user_name
     FROM public.team_user tu
     LEFT JOIN public.app_user au
@@ -67,6 +70,8 @@ team_user_rollup AS (
         string_agg(tur.user_id, ' | ' ORDER BY tur.user_id) AS team_user_ids,
         string_agg(tur.app_user_uid, ' | ' ORDER BY tur.app_user_uid) AS team_user_uids,
         string_agg(tur.app_user_login, ' | ' ORDER BY tur.app_user_login) AS team_user_logins,
+        string_agg(tur.app_user_first_name, ' | ' ORDER BY tur.app_user_first_name)
+            FILTER (WHERE tur.app_user_first_name IS NOT NULL) AS team_user_first_names,
         string_agg(COALESCE(tur.app_user_name, tur.app_user_login, tur.app_user_uid, tur.user_id), ' | '
             ORDER BY COALESCE(tur.app_user_name, tur.app_user_login, tur.app_user_uid, tur.user_id)) AS team_user_labels,
         string_agg(tur.app_user_mobile, ' | ' ORDER BY tur.app_user_mobile) AS team_user_mobiles
@@ -278,6 +283,7 @@ SELECT
     tur.team_user_ids,
     tur.team_user_uids,
     tur.team_user_logins,
+    tur.team_user_first_names,
     tur.team_user_labels,
     tur.team_user_mobiles,
     COALESCE(ac.team_assignment_count, 0) AS team_assignment_count,

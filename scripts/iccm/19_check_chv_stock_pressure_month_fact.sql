@@ -55,6 +55,14 @@ WITH checks AS (
       AND stock_report_count = 0
       AND stock_commodity_row_count = 0
     UNION ALL
+    SELECT 'rows_without_chv_first_name', count(*)
+    FROM iccm_work.chv_stock_pressure_month_fact
+    WHERE chv_app_user_first_names IS NULL
+    UNION ALL
+    SELECT 'rows_with_multiple_chv_first_names', count(*)
+    FROM iccm_work.chv_stock_pressure_month_fact
+    WHERE position(' | ' in chv_app_user_first_names) > 0
+    UNION ALL
     SELECT 'latest_rdt_after_period_end', count(*)
     FROM iccm_work.chv_stock_pressure_month_fact
     WHERE latest_rdt_stock_date > period_end_date

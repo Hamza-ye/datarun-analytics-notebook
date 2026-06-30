@@ -57,6 +57,14 @@ WITH checks AS (
     WHERE case_row_count = 0
       AND awareness_session_count = 0
     UNION ALL
+    SELECT 'rows_without_chv_first_name', count(*)
+    FROM iccm_work.chv_service_volume_month_fact
+    WHERE chv_app_user_first_names IS NULL
+    UNION ALL
+    SELECT 'rows_with_multiple_chv_first_names', count(*)
+    FROM iccm_work.chv_service_volume_month_fact
+    WHERE position(' | ' in chv_app_user_first_names) > 0
+    UNION ALL
     SELECT 'stock_columns_present', count(*)
     FROM information_schema.columns
     WHERE table_schema = 'iccm_work'

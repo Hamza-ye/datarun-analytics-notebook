@@ -265,6 +265,7 @@ SELECT
     r.chv_team_disabled,
     r.team_user_count,
     r.team_activated_user_count,
+    r.team_user_first_names AS chv_app_user_first_names,
     r.team_many_users_flag,
     qv.org_unit_uid AS catchment_org_unit_uid,
     COALESCE(r.catchment_org_unit_code, qv.submission_org_unit_code, ou.code) AS catchment_org_unit_code,

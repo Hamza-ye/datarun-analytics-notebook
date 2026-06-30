@@ -146,7 +146,7 @@ listed order.
 | `iccm_work.chv_completeness_fact` | expected CHV + catchment/org-unit + work_type + expected period | Reporting completeness and non-submission surface. |
 | `iccm_work.chv_supervision_visit_fact` | supervision submission + target CHV org unit | Support lane for supervision/admin questions. |
 | `iccm_work.chv_monthly_tfc_support_fact` | district monthly TFC submission + target CHV org unit | Support/reconciliation lane. |
-| `iccm_work.chv_hf_catchment_support_slice` | CHV roster assignment/catchment + resolved HF facility | Support slice for administering-HF questions through shared catchment geography. |
+| `iccm_work.chv_hf_catchment_support_slice` | CHV roster assignment/catchment + resolved HF facility | Support slice for catchment-HF relationship questions through shared catchment geography. |
 
 If implementation pressure requires fewer objects, the first three are the
 minimum analytical core:

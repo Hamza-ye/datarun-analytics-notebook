@@ -79,15 +79,22 @@ Current orientation counts from the 2026-06-30 build:
 
 | table | rows | min date | max date |
 | --- | ---: | --- | --- |
-| `chv_submitted_work_fact` | 7,281 | 2025-02-09 | 2026-06-29 |
-| `chv_service_volume_month_fact` | 488 | 2025-02-01 | 2026-06-01 |
-| `chv_stock_pressure_month_fact` | 485 | 2025-02-01 | 2026-06-01 |
+| `chv_submitted_work_fact` | 7,388 | 2025-02-09 | 2026-06-29 |
+| `chv_service_volume_month_fact` | 493 | 2025-02-01 | 2026-06-01 |
+| `chv_stock_pressure_month_fact` | 490 | 2025-02-01 | 2026-06-01 |
 | `chv_admin_context` | 2,019 |  |  |
 | `chv_supervision_visit_fact` | 473 | 2025-11-02 | 2025-12-30 |
 | `chv_monthly_tfc_support_fact` | 1,240 | 2026-01-01 | 2026-05-01 |
 
 Treat these counts as orientation only. Rebuild and recheck after upstream
 source refreshes when current values matter.
+
+CHV display names come from `public.app_user.first_name` through
+`public.team_user`. The service and stock surfaces expose
+`chv_app_user_first_names` as text; the admin context also exposes
+`tfc_app_user_first_names`. A normal one-user team shows one name. If a team has
+multiple linked app users, the names are preserved in the same text field with
+` | ` as the delimiter.
 
 ## Table Choice
 
@@ -101,7 +108,7 @@ source refreshes when current values matter.
 | What happened in a specific submitted form? | `chv_submitted_work_fact` | It preserves source row identity and form lineage. |
 | Which CHVs were supervised? | `chv_supervision_visit_fact` | CHV is the target, supervisor team is the actor. |
 | What did district/coordinator TFC reports say for a CHV/month? | `chv_monthly_tfc_support_fact` | TFC is a support/reconciliation lane, not the CHV source of truth. |
-| How can CHV catchments be viewed by administering HF? | `chv_hf_catchment_support_slice` | Join only after aggregating CHV metrics to CHV/catchment grain. |
+| How can CHV catchments be viewed by HF relationship? | `chv_hf_catchment_support_slice` | Join only after aggregating CHV metrics to CHV/catchment grain; multiple-HF catchments are relationship expansion. |
 | What is the current CHV roster and catchment hierarchy? | `chv_assignment_roster` | It is the current-system roster and hierarchy surface. |
 
 ## Core Analytics Rules
@@ -279,6 +286,11 @@ reconciliation. Keep both as support lanes.
 
 Use `chv_hf_catchment_support_slice` only after CHV metrics have been
 aggregated to CHV/catchment/month.
+
+Use `chv_admin_context` for one-row-per-CHV administering-HF filters. Use the
+HF slice only when the analysis intentionally needs catchment-HF relationship
+attribution; if a catchment maps to multiple HFs, the same CHV/catchment metric
+can appear once per HF unless the dashboard applies an attribution rule.
 
 Example HF grouping pattern:
 

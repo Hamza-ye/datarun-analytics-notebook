@@ -71,6 +71,15 @@ WITH checks AS (
     FROM iccm_work.chv_submitted_work_fact
     WHERE NOT roster_match_flag
     UNION ALL
+    SELECT 'roster_matched_rows_without_chv_first_name', count(*)
+    FROM iccm_work.chv_submitted_work_fact
+    WHERE roster_match_flag
+      AND chv_app_user_first_names IS NULL
+    UNION ALL
+    SELECT 'rows_with_multiple_chv_first_names', count(*)
+    FROM iccm_work.chv_submitted_work_fact
+    WHERE position(' | ' in chv_app_user_first_names) > 0
+    UNION ALL
     SELECT 'rows_without_business_date', count(*)
     FROM iccm_work.chv_submitted_work_fact
     WHERE business_date IS NULL

@@ -47,8 +47,8 @@ These are the upstream sources outside `iccm_work`.
 | --- | --- | --- |
 | `public.activity` | activity/workflow identity and activity scoping | roster, submitted work through events/submissions |
 | `public.team` | CHV team identity; team code is the current CHV code for CHV-submitted work | roster, submitted work fallback labels |
-| `public.team_user` | team-user assignment rows | roster user rollups |
-| `public.app_user` | user labels, login, mobile, activation | roster user rollups |
+| `public.team_user` | team-user assignment rows | roster user rollups, CHV/TFC display-name rollups |
+| `public.app_user` | user labels, login, mobile, activation, first-name display text | roster user rollups, CHV/TFC display-name rollups |
 | `public.assignment` | team-to-org-unit assignment | roster |
 | `public.org_unit` | catchment, district, governorate hierarchy | roster, submitted work fallback labels |
 | `public.events` | authoritative event grain for current CHV-submitted work | submitted work |
@@ -111,6 +111,8 @@ flowchart TB
   OU --> ROSTER
   ACT --> ADMIN
   TEAM --> ADMIN
+  TU --> ADMIN
+  USER --> ADMIN
   ASG --> ADMIN
   OU --> ADMIN
 
@@ -155,7 +157,8 @@ flowchart TB
 | key | `assignment_scope_key` |
 | source cardinality | one CHV activity -> many teams; one team -> zero/many assignments; one assignment -> one catchment org unit; one catchment -> parent district/governorate through `public.org_unit`; one team -> zero/many users |
 | output cardinality | one output row per assignment; one synthetic row per team with no assignment |
-| documented current scale | 2,048 configured CHV teams; 2,666 active assignment links; 29 configured teams without active assignment from [CHV_CONTEXT.md](./CHV_CONTEXT.md) |
+| relationship assumption | a CHV team can validly have many active assignment/catchment rows; this is the intended way to preserve many catchments per CHV |
+| documented current scale | 2,048 configured CHV teams; 2,666 active assignment links; 2,019 active CHV teams; 622 active CHV teams with more than one active catchment; 29 configured teams without active assignment from the 2026-06-30 validation |
 
 ### 5.2 `chv_submitted_work_fact`
 
@@ -168,7 +171,7 @@ flowchart TB
 | key | `event_id`; also unique `source_row_id = 'public.events:' || event_id` |
 | source cardinality | one data submission -> one/many events; one event -> one output row; stock submission `form_data.movements[]` is joined back to repeat events by movement `_id = event_id` |
 | roster cardinality | many submitted events can map to one roster assignment through `assigned_assignment_uid = assignment_uid` |
-| documented current scale | 7,281 rows, 237 CHV teams, date range 2025-02-09 to 2026-06-29 from [SURFACE_GUIDE.md](./SURFACE_GUIDE.md) |
+| documented current scale | 7,388 rows, 237 CHV teams, date range 2025-02-09 to 2026-06-29 from the 2026-06-30 rebuild |
 
 ### 5.3 `chv_service_volume_month_fact`
 
@@ -180,7 +183,7 @@ flowchart TB
 | key | `service_volume_month_fact_key`; unique grain is `period_start_date`, `chv_team_uid`, `assigned_assignment_uid`, `catchment_org_unit_uid` |
 | source cardinality | many submitted case/awareness event rows -> one monthly service row |
 | relation to stock pressure | zero/one matching stock-pressure row at the same CHV assignment/catchment/month, depending on whether case or stock activity exists |
-| documented current scale | 488 rows, 232 CHV teams, 246 assignments, 242 catchments, 2025-02-01 to 2026-06-01 from [stock_pressure_replacement_waves_2026-06-30.md](./stock_pressure_replacement_waves_2026-06-30.md) |
+| documented current scale | 493 rows, 232 CHV teams, 246 assignments, 242 catchments, 2025-02-01 to 2026-06-01 from the 2026-06-30 rebuild |
 
 ### 5.4 `chv_stock_pressure_month_fact`
 
@@ -192,7 +195,7 @@ flowchart TB
 | key | `stock_pressure_month_fact_key`; unique grain is `period_start_date`, `chv_team_uid`, `assigned_assignment_uid`, `catchment_org_unit_uid` |
 | source cardinality | many submitted case/stock rows -> one monthly stock-pressure row |
 | carry-forward cardinality | one latest stock observation per CHV team + commodity can support many later month rows until a newer stock observation replaces it |
-| documented current scale | 485 rows, 232 CHV teams, 245 assignments, 241 catchments, 2025-02-01 to 2026-06-01 from [stock_pressure_replacement_waves_2026-06-30.md](./stock_pressure_replacement_waves_2026-06-30.md) |
+| documented current scale | 490 rows, 232 CHV teams, 245 assignments, 241 catchments, 2025-02-01 to 2026-06-01 from the 2026-06-30 rebuild |
 
 ### 5.5 `chv_supervision_visit_fact`
 
@@ -229,19 +232,29 @@ flowchart TB
 | join | `chv_assignment_roster.catchment_org_unit_code::text = hf_catchment_bridge.ppc_code::text` |
 | bridge cardinality | one PPC/catchment can map to zero/one/many resolved HF codes after deduplication |
 | output cardinality | one roster assignment/catchment -> one or more HF slice rows; if no bridge row exists, one unmatched row is retained |
-| documented current scale | 2,670 rows, 2,019 CHV teams, 2,406 catchments from the current support-slice build notes and earlier surface snapshot |
+| relationship assumption | multiple HFs for one catchment and many catchments per HF are valid relationship shapes; they are preserved as rows/counts and are not source errors by themselves |
+| documented current scale | 2,670 rows, 2,019 CHV teams, 2,406 catchments, 598 HFs; current roster-linked bridge has 0 catchments with multiple HFs, while 427 HFs serve multiple catchments, from the 2026-06-30 validation |
 
 ### 5.8 `chv_admin_context`
 
 | item | detail |
 | --- | --- |
 | grain | one active current CHV team |
-| upstream outside `iccm_work` | `public.assignment`, `public.activity`, `public.team`, `public.org_unit` for TFC assignment context |
+| upstream outside `iccm_work` | `public.assignment`, `public.activity`, `public.team`, `public.org_unit` for TFC assignment context; `public.team_user`, `public.app_user` for TFC first-name display text |
 | `iccm_work` dependency | starts from active CHVs in `chv_assignment_roster`; uses `chv_hf_catchment_support_slice` as HF evidence |
 | key | `chv_team_uid` |
-| HF cardinality rule | one CHV should resolve to one administering HF; rows with multiple inferred HFs keep `admin_hf_code` null and status `MULTIPLE_HF_INFERRED` |
+| HF cardinality rule | admin filtering expects one administering HF per CHV; when catchment evidence points to multiple HFs, `admin_hf_code` stays null and status becomes `MULTIPLE_HF_INFERRED` for review/filtering, not because the support-slice relationship is invalid |
 | TFC cardinality rule | one CHV can resolve to zero or one active TFC/coordinator team by normalized target CHV code |
-| current validation | 2,019 active CHVs; 1,906 clean one-HF rows; 112 multiple-HF rows; 1 no-HF row; 1,680 clean one-TFC rows |
+| current validation | 2,019 active CHVs; 1,906 clean one-HF rows; 112 multiple-HF rows; 1 no-HF row; 1,680 clean one-TFC rows; 1 CHV without first-name text; 31 CHVs with multiple CHV first-name entries; 0 clean TFC rows without first-name text |
+
+### 5.9 Contract Summary
+
+| contract | table | rule | impact |
+| --- | --- | --- | --- |
+| CHV assignment/catchment contract | `chv_assignment_roster` | one row per assignment/catchment scope; a CHV can have many catchments | downstream CHV facts keep `assignment_scope_key` and catchment grain, so CHV/catchment metrics do not collapse to one row per CHV |
+| HF relationship contract | `chv_hf_catchment_support_slice` | one row per assignment/catchment/HF; a catchment with multiple HFs expands to multiple rows | use only after aggregating to CHV/catchment grain; repeated rows are attribution expansion, not duplicate source facts |
+| Admin filter contract | `chv_admin_context` | one row per active CHV; `admin_hf_code` is populated only when evidence resolves to one HF | safe to join to monthly CHV facts by `chv_team_uid` for filters without changing fact cardinality |
+| Unresolved admin-HF contract | `chv_admin_context` | multiple-HF evidence leaves `admin_hf_code` null and sets `MULTIPLE_HF_INFERRED` | dashboards can exclude/review unresolved CHVs without forcing a misleading administering HF |
 
 ## 6. Final `iccm_work` Relational Model
 
@@ -255,14 +268,17 @@ erDiagram
     text assignment_scope_key PK
     text assignment_uid UK
     text chv_team_uid
+    text team_user_first_names
     text catchment_org_unit_uid
     text catchment_org_unit_code
   }
 
   chv_admin_context {
     text chv_team_uid PK
+    text chv_app_user_first_names
     text admin_hf_code
     text tfc_team_uid
+    text tfc_app_user_first_names
     text admin_hf_relation_status
     text tfc_relation_status
   }
@@ -273,6 +289,7 @@ erDiagram
     text assigned_assignment_uid
     text assignment_scope_key
     text chv_team_uid
+    text chv_app_user_first_names
     date business_date
     date business_month
     text work_type
@@ -282,6 +299,7 @@ erDiagram
     text service_volume_month_fact_key PK
     date period_start_date
     text chv_team_uid
+    text chv_app_user_first_names
     text assigned_assignment_uid
     text catchment_org_unit_uid
   }
@@ -290,6 +308,7 @@ erDiagram
     text stock_pressure_month_fact_key PK
     date period_start_date
     text chv_team_uid
+    text chv_app_user_first_names
     text assigned_assignment_uid
     text catchment_org_unit_uid
     text latest_rdt_source_row_id
@@ -335,7 +354,7 @@ erDiagram
 | service month <-> stock pressure month | `period_start_date`, `chv_team_uid`, `assigned_assignment_uid`, `catchment_org_unit_uid` | zero/one to zero/one at common month grain | compare service and stock pressure after both are already monthly |
 | service/stock month -> admin context | `chv_team_uid` | many CHV/month rows to one CHV admin-context row | filter monthly metrics by clean inferred HF or TFC without duplicating facts |
 | stock pressure -> submitted stock source | `latest_rdt_source_row_id = chv_submitted_work_fact.source_row_id` for RDT lineage; ACT latest source is summarized by commodity/date, not kept as one source row id | one stock observation can be carried to many month rows | inspect latest known stock position |
-| roster -> HF slice | `assignment_scope_key` | one roster assignment to one/many HF rows, depending bridge; unmatched retained | HF grouping after metrics are aggregated |
+| roster -> HF slice | `assignment_scope_key` | one roster assignment/catchment to one/many HF rows, depending bridge; unmatched retained | HF grouping after metrics are aggregated; multiple rows are relationship expansion, not duplicate facts |
 | roster by code -> supervision | `chv_assignment_roster.chv_code_current = chv_supervision_visit_fact.target_chv_code_norm` after roster is grouped by code | zero/many current roster assignments summarized to one support row | support context, not activity totals |
 | roster by code -> TFC | `chv_assignment_roster.chv_code_current = chv_monthly_tfc_support_fact.target_chv_code_norm` after stripping one leading `9` in TFC target code | zero/many current roster assignments summarized to one support row | support/reconciliation context |
 
@@ -356,6 +375,11 @@ Use the table whose grain already matches the question:
 
 Absence of an observed monthly row is not zero activity. Current calendar-month
 views are month-to-date until the month closes.
+
+If a catchment maps to multiple HFs, joining the HF slice intentionally repeats
+that already-aggregated CHV/catchment metric once per HF. Dashboard measures
+must handle that as allocation or attribution logic, not accidental
+duplication.
 
 ## 8. Column Lineage Dictionary
 
@@ -384,6 +408,7 @@ the input columns and expression rule are included.
 | `governorate_org_unit_uid`, `governorate_org_unit_code`, `governorate_org_unit_name` | catchment/ancestor `public.org_unit` | first org-unit in the catchment ancestor chain where `level = 2` |
 | `team_user_count`, `team_activated_user_count` | `public.team_user`, `public.app_user` | counts of team users and activated app users by team |
 | `team_user_ids`, `team_user_uids`, `team_user_logins`, `team_user_labels`, `team_user_mobiles` | `public.team_user`, `public.app_user` | `string_agg` rollups by team |
+| `team_user_first_names` | `public.team_user`, `public.app_user.first_name` | `string_agg(NULLIF(trim(app_user.first_name), ''), ' \| ' ORDER BY first_name)` by team; multiple linked users remain visible in one text field |
 | `team_assignment_count`, `team_active_assignment_count`, `team_deleted_assignment_count` | `public.assignment` | assignment counts by team; active means `deleted = false` |
 | `catchment_active_chv_assignment_count` | roster CTE from `public.assignment` and `public.org_unit` | active assignment count by catchment org unit |
 | `assignment_present_flag` | `assignment_uid` | `assignment_uid is not null` |
@@ -393,8 +418,8 @@ the input columns and expression rule are included.
 | `team_has_user_flag`, `team_many_users_flag`, `team_many_activated_users_flag` | user rollup counts | count comparisons: `> 0`, `> 1`, `activated > 1` |
 | `team_code_duplicate_flag` | normalized team code counts | true when another team has same normalized team code |
 | `catchment_missing_flag`, `district_missing_flag`, `governorate_missing_flag` | org-unit and rollup fields | null checks on catchment, district, governorate |
-| `team_many_active_assignments_flag` | team assignment counts | `team_active_assignment_count > 1` |
-| `catchment_many_active_chv_assignments_flag` | catchment assignment counts | `catchment_active_chv_assignment_count > 1` |
+| `team_many_active_assignments_flag` | team assignment counts | relationship indicator: `team_active_assignment_count > 1`; a CHV team can validly have many active catchment assignments |
+| `catchment_many_active_chv_assignments_flag` | catchment assignment counts | relationship indicator: `catchment_active_chv_assignment_count > 1`; descriptive only unless a specific business rule says otherwise |
 | `built_at` | build runtime | `now()` |
 
 ### 8.2 `chv_submitted_work_fact`
@@ -409,7 +434,7 @@ the input columns and expression rule are included.
 | `source_event_type`, `event_id`, `parent_event_id`, `event_ce_id`, `submission_id`, `submission_uid`, `submission_serial`, `activity_uid`, `template_uid`, `assigned_assignment_uid`, `chv_team_uid`, `start_time`, `created_at`, `updated_at`, `submission_creation_time` | `public.events` | direct event fields; `assigned_assignment_uid = events.assignment_uid`, `chv_team_uid = events.team_uid` |
 | `data_submission_id`, `submission_status`, `submission_deleted`, `submission_created_date`, `submission_start_entry_time`, `submission_finished_entry_time`, `submission_last_modified_date`, `submission_template_version_no`, `submission_template_version_uid` | `public.data_submission` | direct submission fields after joining `data_submission.uid = events.submission_uid`; deleted submissions excluded |
 | `template_code`, `template_name` | `public.data_template` | direct fields joined on `data_template.uid = template_uid` |
-| `assignment_scope_key`, `chv_team_name`, `chv_team_disabled`, `team_user_count`, `team_activated_user_count`, `team_many_users_flag`, `catchment_org_unit_level`, `catchment_parent_org_unit_uid`, `catchment_parent_org_unit_code`, `catchment_parent_org_unit_name`, `catchment_parent_org_unit_level`, `district_org_unit_uid`, `district_org_unit_code`, `district_org_unit_name`, `governorate_org_unit_uid`, `governorate_org_unit_code`, `governorate_org_unit_name` | `iccm_work.chv_assignment_roster` | roster enrichment joined by `assignment_uid = events.assignment_uid` and `assignment_scope_type = 'assignment'` |
+| `assignment_scope_key`, `chv_team_name`, `chv_team_disabled`, `team_user_count`, `team_activated_user_count`, `chv_app_user_first_names`, `team_many_users_flag`, `catchment_org_unit_level`, `catchment_parent_org_unit_uid`, `catchment_parent_org_unit_code`, `catchment_parent_org_unit_name`, `catchment_parent_org_unit_level`, `district_org_unit_uid`, `district_org_unit_code`, `district_org_unit_name`, `governorate_org_unit_uid`, `governorate_org_unit_code`, `governorate_org_unit_name` | `iccm_work.chv_assignment_roster` | roster enrichment joined by `assignment_uid = events.assignment_uid` and `assignment_scope_type = 'assignment'`; `chv_app_user_first_names = roster.team_user_first_names` |
 | `chv_team_code`, `chv_code_current` | roster, `public.data_submission`, `public.team` | `COALESCE(roster value, submission team_code, public.team.code)` |
 | `catchment_org_unit_uid` | `public.events.org_unit_uid` | direct event org-unit UID |
 | `catchment_org_unit_code`, `catchment_org_unit_name` | roster, `public.data_submission`, `public.org_unit` | `COALESCE(roster value, submission org-unit value, public.org_unit value)` |
@@ -459,6 +484,7 @@ the input columns and expression rule are included.
 | `chv_team_code`, `chv_code_current`, `chv_team_name`, `assignment_scope_key`, `catchment_org_unit_code`, `catchment_org_unit_name`, `catchment_parent_org_unit_uid`, `catchment_parent_org_unit_code`, `catchment_parent_org_unit_name`, `district_org_unit_uid`, `district_org_unit_code`, `district_org_unit_name`, `governorate_org_unit_uid`, `governorate_org_unit_code`, `governorate_org_unit_name` | `chv_submitted_work_fact` | `min(...)` within monthly grain |
 | `chv_team_disabled`, `team_many_users_flag` | `chv_submitted_work_fact` | `bool_or(COALESCE(..., false))` |
 | `team_user_count`, `team_activated_user_count`, `catchment_org_unit_level`, `catchment_parent_org_unit_level` | `chv_submitted_work_fact` | `max(...)` within monthly grain |
+| `chv_app_user_first_names` | `chv_assignment_roster.team_user_first_names` | lookup by `chv_team_uid` after monthly aggregation; text is one first name or multiple names separated by ` \| ` |
 | `greg_year`, `greg_month`, `iso_year`, `iso_week_no`, `iso_week_start_date`, `iso_week_end_date` | `dims.dim_calendar` | joined by `period_start_date` and aggregated with `min(...)` |
 | `submitted_event_count` | submitted rows | `count(*)` |
 | `submission_count` | submitted rows | `count(DISTINCT submission_uid)` |
@@ -488,6 +514,7 @@ the input columns and expression rule are included.
 | `chv_team_code`, `chv_code_current`, `chv_team_name`, `assignment_scope_key`, `catchment_org_unit_code`, `catchment_org_unit_name`, `catchment_parent_org_unit_uid`, `catchment_parent_org_unit_code`, `catchment_parent_org_unit_name`, `district_org_unit_uid`, `district_org_unit_code`, `district_org_unit_name`, `governorate_org_unit_uid`, `governorate_org_unit_code`, `governorate_org_unit_name` | `chv_submitted_work_fact` | `min(...)` within monthly grain |
 | `chv_team_disabled`, `team_many_users_flag` | `chv_submitted_work_fact` | `bool_or(COALESCE(..., false))` |
 | `team_user_count`, `team_activated_user_count`, `catchment_org_unit_level`, `catchment_parent_org_unit_level` | `chv_submitted_work_fact` | `max(...)` within monthly grain |
+| `chv_app_user_first_names` | `chv_assignment_roster.team_user_first_names` | lookup by `chv_team_uid` after monthly aggregation; text is one first name or multiple names separated by ` \| ` |
 | `greg_year`, `greg_month`, `iso_year`, `iso_week_no`, `iso_week_start_date`, `iso_week_end_date` | `dims.dim_calendar` | joined by `period_start_date` |
 | `submitted_event_count`, `submission_count` | submitted rows | `count(*)`, `count(DISTINCT submission_uid)` |
 | `case_event_count`, `case_submission_count`, `case_row_count`, `case_tested_count`, `case_not_tested_count`, `case_test_negative_count`, `case_positive_count`, `case_positive_pf_count`, `case_positive_pv_count`, `case_positive_mixed_count`, `case_simple_count`, `case_severe_count`, `case_detection_active_count`, `case_detection_reactive_count`, `case_managed_treatment_count`, `case_referral_count`, `case_referral_with_first_dose_count`, `case_medicine_given_count`, `case_treatment_stockout_count`, `case_prescribed_quantity`, `case_pregnant_count`, `case_under_5_count` | `chv_submitted_work_fact` | same submitted case aggregations as service month, but only over case/stock monthly rows |
@@ -582,10 +609,10 @@ the input columns and expression rule are included.
 | `bridge_ppc_code`, `hf_code`, `hf_code_source`, `hf_facility_match_ok`, `hf_name`, `hf_type`, `hf_owner`, `bridge_district_code`, `bridge_district_name`, `bridge_governorate_name`, `min_bridge_catchment_id`, `max_bridge_catchment_id`, `source_hf_codes`, `source_hf_code_links` | `surveillance_audit.hf_catchment_bridge` | deduplicated by `ppc_code`, `facility_code_resolved`; names/types/codes use min/string_agg rollups |
 | `bridge_rows_collapsed_count`, `bridge_catchment_count` | HF bridge dedup CTE | count raw bridge rows and distinct catchment ids collapsed into the slice row |
 | `ppc_facility_count`, `ppc_unresolved_facility_count`, `ppc_bridge_rows_collapsed_count` | HF bridge PPC summary | counts per `ppc_code` after bridge deduplication |
-| `ppc_has_multiple_facilities_flag` | `ppc_facility_count` | `ppc_facility_count > 1` |
-| `unmatched_chv_catchment_flag` | bridge join | `bridge_ppc_code is null` |
+| `ppc_has_multiple_facilities_flag` | `ppc_facility_count` | relationship indicator: `ppc_facility_count > 1`; one catchment can validly have multiple serving HFs |
+| `unmatched_chv_catchment_flag` | bridge join | `bridge_ppc_code is null`; bridge coverage observation for the CHV catchment |
 | `district_code_mismatch_flag` | roster district and bridge district | true when both district codes exist and differ |
-| `hf_match_status` | bridge and PPC flags | `UNMATCHED_CHV_CATCHMENT`, `MATCHED_PPC_MULTIPLE_FACILITIES`, `MATCHED_UNRESOLVED_HF`, or `MATCHED_RESOLVED_HF` |
+| `hf_match_status` | bridge and PPC flags | descriptive bridge status: `UNMATCHED_CHV_CATCHMENT`, `MATCHED_PPC_MULTIPLE_FACILITIES`, `MATCHED_UNRESOLVED_HF`, or `MATCHED_RESOLVED_HF`; the multiple-facility status is a relationship shape, not an error by itself |
 | `built_at` | build runtime | `now()` |
 
 ### 8.8 `chv_admin_context`
@@ -594,6 +621,7 @@ the input columns and expression rule are included.
 | --- | --- | --- |
 | `chv_team_uid` | `chv_assignment_roster` | active roster CHV team key; one output row per `chv_team_uid` where `roster_active_flag` is true |
 | `chv_team_code`, `chv_code_current`, `chv_team_name` | `chv_assignment_roster` | `min(...)` by CHV team |
+| `chv_app_user_first_names` | `chv_assignment_roster.team_user_first_names` | first-name display text for the CHV team from `public.app_user.first_name`; multiple linked users remain visible with ` \| ` delimiter |
 | `assignment_scope_count`, `catchment_count` | `chv_assignment_roster` | distinct active assignment scopes and catchment org units by CHV team |
 | `admin_hf_relation_status` | HF evidence from `chv_hf_catchment_support_slice` | `CLEAN_ONE_HF`, `PARTIAL_HF_MATCH`, `MULTIPLE_HF_INFERRED`, `NO_HF_MATCH`, or `UNRESOLVED_HF` |
 | `admin_hf_code`, `admin_hf_name`, `admin_hf_type`, `admin_hf_owner` | `chv_hf_catchment_support_slice` | populated only when active CHV evidence resolves to exactly one HF and no unmatched catchment rows |
@@ -601,6 +629,7 @@ the input columns and expression rule are included.
 | `admin_hf_relation_source` | constant | `inferred_chv_catchment_hf` |
 | `tfc_relation_status` | active TFC assignments | `CLEAN_ONE_TFC`, `MULTIPLE_TFC_INFERRED`, `NO_TFC_MATCH`, or `UNRESOLVED_TFC` |
 | `tfc_team_uid`, `tfc_team_code`, `tfc_team_name`, `tfc_assignment_uid`, `tfc_target_org_unit_uid` | active TFC assignments in `public.assignment`, `public.team`, `public.org_unit` | populated only when the normalized TFC target CHV code resolves to one TFC team |
+| `tfc_app_user_first_names` | `public.team_user`, `public.app_user.first_name` for the inferred TFC team | first-name display text for the clean one-TFC team; multiple linked users remain visible with ` \| ` delimiter |
 | `tfc_assignment_count`, `inferred_tfc_team_count` | active TFC assignment grouping | counts by normalized target CHV code |
 | `tfc_relation_source` | constant | `inferred_tfc_assignment_target_chv_code` |
 | `built_at` | build runtime | `now()` |

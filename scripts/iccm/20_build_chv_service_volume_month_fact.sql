@@ -22,6 +22,13 @@ WITH service_month_rows AS (
     WHERE f.business_date IS NOT NULL
       AND f.work_type IN ('case_register', 'awareness')
 ),
+chv_user_names AS (
+    SELECT
+        r.chv_team_uid,
+        min(r.team_user_first_names) AS chv_app_user_first_names
+    FROM iccm_work.chv_assignment_roster r
+    GROUP BY r.chv_team_uid
+),
 aggregated AS (
     SELECT
         md5(
@@ -162,11 +169,14 @@ aggregated AS (
 )
 SELECT
     a.*,
+    cun.chv_app_user_first_names,
     (a.case_row_count > 0) AS observed_case_activity_flag,
     (a.awareness_session_count > 0) AS observed_awareness_activity_flag,
     (a.case_row_count > 0 OR a.awareness_session_count > 0) AS observed_service_activity_flag,
     now() AS built_at
-FROM aggregated a;
+FROM aggregated a
+LEFT JOIN chv_user_names cun
+    ON cun.chv_team_uid = a.chv_team_uid;
 
 CREATE UNIQUE INDEX chv_service_volume_month_fact_key_uidx
     ON iccm_work.chv_service_volume_month_fact (service_volume_month_fact_key);

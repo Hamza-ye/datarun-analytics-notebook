@@ -22,6 +22,13 @@ WITH submitted_month_rows AS (
     WHERE f.business_date IS NOT NULL
       AND f.work_type IN ('case_register', 'stock_consumption')
 ),
+chv_user_names AS (
+    SELECT
+        r.chv_team_uid,
+        min(r.team_user_first_names) AS chv_app_user_first_names
+    FROM iccm_work.chv_assignment_roster r
+    GROUP BY r.chv_team_uid
+),
 month_spine AS (
     SELECT
         md5(
@@ -339,6 +346,7 @@ stock_position AS (
 pressure_base AS (
     SELECT
         ms.*,
+        cun.chv_app_user_first_names,
         (ms.case_row_count > 0) AS observed_case_activity_flag,
         (ms.stock_report_count > 0 OR ms.stock_commodity_row_count > 0) AS observed_stock_activity_flag,
         COALESCE(sp.latest_stock_commodity_count, 0) AS latest_stock_commodity_count,
@@ -443,6 +451,8 @@ pressure_base AS (
     FROM month_spine ms
     LEFT JOIN stock_position sp
         ON sp.stock_pressure_month_fact_key = ms.stock_pressure_month_fact_key
+    LEFT JOIN chv_user_names cun
+        ON cun.chv_team_uid = ms.chv_team_uid
 )
 SELECT
     b.*,

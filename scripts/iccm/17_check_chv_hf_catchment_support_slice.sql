@@ -82,14 +82,55 @@ WITH checks AS (
     SELECT 'district_code_mismatch_rows', count(*)
     FROM iccm_work.chv_hf_catchment_support_slice
     WHERE district_code_mismatch_flag
-    UNION ALL
-    SELECT 'multiple_facility_ppc_rows', count(*)
-    FROM iccm_work.chv_hf_catchment_support_slice
-    WHERE ppc_has_multiple_facilities_flag
 )
 SELECT check_name, issue_count
 FROM checks
 ORDER BY check_name;
+
+WITH relationship_observations AS (
+    SELECT 'rows_with_multiple_facility_ppc' AS observation_name, count(*) AS observed_count
+    FROM iccm_work.chv_hf_catchment_support_slice
+    WHERE ppc_has_multiple_facilities_flag
+    UNION ALL
+    SELECT 'catchments_with_multiple_hfs', count(*)
+    FROM (
+        SELECT catchment_org_unit_code
+        FROM iccm_work.chv_hf_catchment_support_slice
+        GROUP BY catchment_org_unit_code
+        HAVING count(DISTINCT hf_code) FILTER (WHERE hf_code IS NOT NULL) > 1
+    ) d
+    UNION ALL
+    SELECT 'max_hfs_per_catchment', max(hf_count)
+    FROM (
+        SELECT
+            catchment_org_unit_code,
+            count(DISTINCT hf_code) FILTER (WHERE hf_code IS NOT NULL) AS hf_count
+        FROM iccm_work.chv_hf_catchment_support_slice
+        GROUP BY catchment_org_unit_code
+    ) d
+    UNION ALL
+    SELECT 'hfs_serving_multiple_catchments', count(*)
+    FROM (
+        SELECT hf_code
+        FROM iccm_work.chv_hf_catchment_support_slice
+        WHERE hf_code IS NOT NULL
+        GROUP BY hf_code
+        HAVING count(DISTINCT catchment_org_unit_code) > 1
+    ) d
+    UNION ALL
+    SELECT 'max_catchments_per_hf', max(catchment_count)
+    FROM (
+        SELECT
+            hf_code,
+            count(DISTINCT catchment_org_unit_code) AS catchment_count
+        FROM iccm_work.chv_hf_catchment_support_slice
+        WHERE hf_code IS NOT NULL
+        GROUP BY hf_code
+    ) d
+)
+SELECT observation_name, observed_count
+FROM relationship_observations
+ORDER BY observation_name;
 
 SELECT
     hf_match_status,

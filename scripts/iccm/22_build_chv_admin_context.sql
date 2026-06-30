@@ -23,6 +23,14 @@ WITH active_chv AS (
     WHERE r.roster_active_flag
     GROUP BY r.chv_team_uid
 ),
+chv_user_names AS (
+    SELECT
+        r.chv_team_uid,
+        min(r.team_user_first_names) AS chv_app_user_first_names
+    FROM iccm_work.chv_assignment_roster r
+    WHERE r.roster_active_flag
+    GROUP BY r.chv_team_uid
+),
 hf_by_chv AS (
     SELECT
         h.chv_team_uid,
@@ -77,6 +85,28 @@ tfc_assignments AS (
         ON ou.id = a.org_unit_id
     WHERE COALESCE(a.deleted, false) = false
 ),
+tfc_team_user_rows AS (
+    SELECT DISTINCT
+        t.uid AS tfc_team_uid,
+        tu.user_id,
+        NULLIF(trim(au.first_name), '') AS tfc_app_user_first_name
+    FROM public.team t
+    JOIN public.activity act
+        ON act.id = t.activity_id
+        AND act.uid = 'XOfojOXGhhn'
+    LEFT JOIN public.team_user tu
+        ON tu.team_id = t.id
+    LEFT JOIN public.app_user au
+        ON au.id = tu.user_id
+),
+tfc_team_user_names AS (
+    SELECT
+        ttur.tfc_team_uid,
+        string_agg(ttur.tfc_app_user_first_name, ' | ' ORDER BY ttur.tfc_app_user_first_name)
+            FILTER (WHERE ttur.tfc_app_user_first_name IS NOT NULL) AS tfc_app_user_first_names
+    FROM tfc_team_user_rows ttur
+    GROUP BY ttur.tfc_team_uid
+),
 tfc_by_chv AS (
     SELECT
         ta.target_chv_code_norm,
@@ -97,6 +127,7 @@ SELECT
     ac.chv_team_code,
     ac.chv_code_current,
     ac.chv_team_name,
+    cun.chv_app_user_first_names,
     ac.assignment_scope_count,
     ac.catchment_count,
     CASE
@@ -125,6 +156,7 @@ SELECT
     CASE WHEN tb.tfc_team_count = 1 THEN tb.tfc_team_uid END AS tfc_team_uid,
     CASE WHEN tb.tfc_team_count = 1 THEN tb.tfc_team_code END AS tfc_team_code,
     CASE WHEN tb.tfc_team_count = 1 THEN tb.tfc_team_name END AS tfc_team_name,
+    CASE WHEN tb.tfc_team_count = 1 THEN tun.tfc_app_user_first_names END AS tfc_app_user_first_names,
     CASE WHEN tb.tfc_team_count = 1 THEN tb.tfc_assignment_uid END AS tfc_assignment_uid,
     CASE WHEN tb.tfc_team_count = 1 THEN tb.tfc_target_org_unit_uid END AS tfc_target_org_unit_uid,
     COALESCE(tb.tfc_assignment_count, 0) AS tfc_assignment_count,
@@ -132,10 +164,14 @@ SELECT
     'inferred_tfc_assignment_target_chv_code'::text AS tfc_relation_source,
     now() AS built_at
 FROM active_chv ac
+LEFT JOIN chv_user_names cun
+    ON cun.chv_team_uid = ac.chv_team_uid
 LEFT JOIN hf_by_chv hc
     ON hc.chv_team_uid = ac.chv_team_uid
 LEFT JOIN tfc_by_chv tb
-    ON tb.target_chv_code_norm = ac.chv_code_current;
+    ON tb.target_chv_code_norm = ac.chv_code_current
+LEFT JOIN tfc_team_user_names tun
+    ON tun.tfc_team_uid = tb.tfc_team_uid;
 
 CREATE UNIQUE INDEX chv_admin_context_team_uidx
     ON iccm_work.chv_admin_context (chv_team_uid);

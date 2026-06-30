@@ -98,25 +98,45 @@ WITH checks AS (
     FROM iccm_work.chv_assignment_roster
     WHERE NOT team_has_user_flag
     UNION ALL
+    SELECT 'teams_with_user_but_without_first_name', count(DISTINCT chv_team_uid)
+    FROM iccm_work.chv_assignment_roster
+    WHERE team_user_count > 0
+      AND team_user_first_names IS NULL
+    UNION ALL
     SELECT 'teams_with_many_users', count(DISTINCT chv_team_uid)
     FROM iccm_work.chv_assignment_roster
     WHERE team_many_users_flag
     UNION ALL
+    SELECT 'teams_with_multiple_user_first_names', count(DISTINCT chv_team_uid)
+    FROM iccm_work.chv_assignment_roster
+    WHERE position(' | ' in team_user_first_names) > 0
+    UNION ALL
     SELECT 'teams_with_duplicate_code', count(DISTINCT chv_team_uid)
     FROM iccm_work.chv_assignment_roster
     WHERE team_code_duplicate_flag
-    UNION ALL
-    SELECT 'teams_with_many_active_assignments', count(DISTINCT chv_team_uid)
-    FROM iccm_work.chv_assignment_roster
-    WHERE team_many_active_assignments_flag
-    UNION ALL
-    SELECT 'catchments_with_many_active_chv_assignments', count(DISTINCT catchment_org_unit_uid)
-    FROM iccm_work.chv_assignment_roster
-    WHERE catchment_many_active_chv_assignments_flag
 )
 SELECT check_name, issue_count
 FROM checks
 ORDER BY check_name;
+
+WITH relationship_observations AS (
+    SELECT 'teams_with_many_active_assignments' AS observation_name, count(DISTINCT chv_team_uid) AS observed_count
+    FROM iccm_work.chv_assignment_roster
+    WHERE team_many_active_assignments_flag
+    UNION ALL
+    SELECT 'max_active_assignments_per_team', max(team_active_assignment_count)
+    FROM iccm_work.chv_assignment_roster
+    UNION ALL
+    SELECT 'catchments_with_many_active_chv_assignments', count(DISTINCT catchment_org_unit_uid)
+    FROM iccm_work.chv_assignment_roster
+    WHERE catchment_many_active_chv_assignments_flag
+    UNION ALL
+    SELECT 'max_active_chvs_per_catchment', max(catchment_active_chv_assignment_count)
+    FROM iccm_work.chv_assignment_roster
+)
+SELECT observation_name, observed_count
+FROM relationship_observations
+ORDER BY observation_name;
 
 SELECT
     assignment_scope_type,
@@ -144,6 +164,7 @@ SELECT
     chv_team_code,
     chv_team_name,
     team_user_count,
+    team_user_first_names,
     team_user_labels,
     chv_team_disabled
 FROM iccm_work.chv_assignment_roster

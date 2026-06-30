@@ -11,7 +11,14 @@ SELECT
     count(*) FILTER (WHERE admin_hf_relation_status = 'NO_HF_MATCH') AS no_hf_match_chvs,
     count(*) FILTER (WHERE tfc_relation_status = 'CLEAN_ONE_TFC') AS clean_one_tfc_chvs,
     count(*) FILTER (WHERE tfc_relation_status = 'NO_TFC_MATCH') AS no_tfc_match_chvs,
-    count(*) FILTER (WHERE tfc_relation_status = 'MULTIPLE_TFC_INFERRED') AS multiple_tfc_chvs
+    count(*) FILTER (WHERE tfc_relation_status = 'MULTIPLE_TFC_INFERRED') AS multiple_tfc_chvs,
+    count(*) FILTER (WHERE chv_app_user_first_names IS NULL) AS chvs_without_first_name,
+    count(*) FILTER (WHERE position(' | ' in chv_app_user_first_names) > 0) AS chvs_with_multiple_first_names,
+    count(*) FILTER (
+        WHERE tfc_relation_status = 'CLEAN_ONE_TFC'
+          AND tfc_app_user_first_names IS NULL
+    ) AS clean_one_tfc_without_first_name,
+    count(*) FILTER (WHERE position(' | ' in tfc_app_user_first_names) > 0) AS tfc_rows_with_multiple_first_names
 FROM iccm_work.chv_admin_context;
 
 WITH active_chv AS (
@@ -53,6 +60,11 @@ WITH checks AS (
     FROM iccm_work.chv_admin_context
     WHERE tfc_relation_status = 'CLEAN_ONE_TFC'
       AND tfc_team_uid IS NULL
+    UNION ALL
+    SELECT 'clean_tfc_without_tfc_first_name', count(*)
+    FROM iccm_work.chv_admin_context
+    WHERE tfc_relation_status = 'CLEAN_ONE_TFC'
+      AND tfc_app_user_first_names IS NULL
     UNION ALL
     SELECT 'nonclean_tfc_with_tfc_team', count(*)
     FROM iccm_work.chv_admin_context
@@ -114,6 +126,7 @@ LEFT JOIN active_roster_codes arc
 SELECT
     chv_team_code,
     chv_code_current,
+    chv_app_user_first_names,
     assignment_scope_count,
     catchment_count,
     inferred_hf_count,

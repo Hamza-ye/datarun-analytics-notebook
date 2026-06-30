@@ -63,3 +63,13 @@ pressure and latest known RDT/ACT position. Use `chv_submitted_work_fact` for
 source drilldown and new surface design. Use `chv_admin_context` when a view
 needs one-row-per-CHV administration filters for inferred administering HF or
 TFC/coordinator context.
+
+Use `chv_hf_catchment_support_slice` only for catchment-HF relationship
+attribution after CHV metrics are already at CHV/catchment grain. It can expand
+one CHV/catchment row to multiple HF rows if the bridge has multiple serving
+HFs.
+
+CHV name display text is available as `chv_app_user_first_names` on submitted
+work, monthly service, monthly stock-pressure, and admin-context surfaces. TFC
+name display text is available as `tfc_app_user_first_names` on
+`chv_admin_context`.
