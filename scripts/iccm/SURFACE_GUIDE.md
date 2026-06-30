@@ -100,6 +100,10 @@ Absence of a submitted source row is not zero service activity. Dashboards
 should show observed service volume and use source drilldown when users need to
 inspect the underlying forms.
 
+Current calendar-month views are observed month-to-date. Do not compare a
+current partial month to prior complete months without labeling it as
+month-to-date.
+
 Use ratios from summed numerators and denominators:
 
 ```sql
@@ -213,8 +217,10 @@ Grain:
 
 Use this surface to answer:
 
-- cases this month versus latest known RDT position.
-- positive or treated cases this month versus latest known ACT position.
+- cases in the selected month, or current month-to-date, versus latest known
+  RDT position.
+- positive or treated cases in the selected month, or current month-to-date,
+  versus latest known ACT position.
 - cases with no prior stock position.
 - cases with stale stock position.
 - cases with zero latest stock position.
@@ -303,23 +309,23 @@ GROUP BY
     h.district_org_unit_name;
 ```
 
-## Superset Dataset Suggestions
+## Superset Datasets
 
-Create or maintain these datasets first:
+Current saved Superset datasets for ICCM/CHV dashboard work:
 
-| Superset dataset | source table | time column | default filters |
-| --- | --- | --- | --- |
-| CHV Service Volume Month | `iccm_work.chv_service_volume_month_fact` | `period_start_date` | none |
-| CHV Stock Pressure Month | `iccm_work.chv_stock_pressure_month_fact` | `period_start_date` | none |
-| CHV Submitted Work Drilldown | `iccm_work.chv_submitted_work_fact` | `business_date` | one `work_type` at a time |
-| CHV Roster | `iccm_work.chv_assignment_roster` | none | `roster_active_flag = true` for active-roster views |
-| CHV Supervision Visits | `iccm_work.chv_supervision_visit_fact` | `business_date` | optional `visit_type` |
-| CHV Monthly TFC Support | `iccm_work.chv_monthly_tfc_support_fact` | `business_month` | none |
-| CHV HF Catchment Support | `iccm_work.chv_hf_catchment_support_slice` | none | `hf_match_status = 'MATCHED_RESOLVED_HF'` for normal HF grouping |
+| Superset dataset | ID | source table | time column | default filters |
+| --- | ---: | --- | --- | --- |
+| `iccm_chv_service_volume_month` | 148 | `iccm_work.chv_service_volume_month_fact` | `period_start_date` | none |
+| `iccm_chv_stock_pressure_month` | 149 | `iccm_work.chv_stock_pressure_month_fact` | `period_start_date` | none |
+| `iccm_chv_submitted_work_drilldown` | 143 | `iccm_work.chv_submitted_work_fact` | `business_date` | one `work_type` at a time |
+| `iccm_chv_assignment_roster` | 145 | `iccm_work.chv_assignment_roster` | none | `roster_active_flag = true` for active-roster views |
+| `iccm_chv_monthly_tfc_support` | 144 | `iccm_work.chv_monthly_tfc_support_fact` | `business_month` | none |
 
-Name ICCM Superset datasets with the `iccm_...` prefix. Register saved
-datasets, charts, and dashboards in
+Create additional datasets only when a dashboard section needs them. Register
+saved datasets, charts, and dashboards in
 `scripts/iccm/dashboards/MCP_WORK_REGISTRY.md`.
+
+Name new ICCM Superset datasets with the `iccm_...` prefix.
 
 ## Refresh And Validation Order
 

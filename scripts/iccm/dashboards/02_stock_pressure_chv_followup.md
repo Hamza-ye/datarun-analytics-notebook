@@ -1,200 +1,167 @@
 # Stock Pressure & CHV Follow-up Dashboard
 
 Date: 2026-06-30
-Status: planning brief
+Status: Wave 6 reset brief
 
 ## Dashboard Job
 
-This dashboard is the operational follow-up surface for stock pressure and
-stock-related risk. It does not treat absent daily or monthly submissions as a
-hard reporting failure. CHVs can report stock once and use that stock across
-later months, so the useful question is whether service volume is supported by a
-recent enough known stock position.
+This dashboard helps operations teams find CHVs, catchments, and districts
+where service volume is happening with weak, stale, zero, or absent known stock
+position. It treats stocktake-derived signals as pressure/risk context. Direct
+stockout is only the case-register treatment stockout field.
 
-Use this dashboard to find districts, catchments, and CHVs where cases,
-testing, or treatment are happening with weak, stale, zero, or no-prior stock
-signals.
+## Dashboard Goal
+
+Give district coordinators, CHV supervisors, and supply/logistics teams a
+monthly follow-up queue for CHVs whose observed service activity should be
+reviewed against the latest known RDT/ACT stock position.
+
+This is not a national performance dashboard or a general service trend
+dashboard.
 
 ## Primary Audience
 
-| audience | reason they open this dashboard | likely action |
+| audience | decision questions they ask | likely action |
 | --- | --- | --- |
-| District coordinators | Find CHVs or catchments with stock pressure risk | Follow up on resupply or stock reporting |
-| CHV supervisors | Review CHVs with cases but weak stock position | Contact CHVs or plan field support |
-| Supply/logistics team | Review RDT/ACT pressure and stocktake signals | Plan resupply or investigate abnormal stock |
-| M&E officers | Interpret service trends with stock context | Decide whether stock risk explains low testing or treatment |
-| Data team | Investigate stock data exceptions | Review repeated reports, stale stock, and stocktake extremes |
+| District coordinators | Which catchments or CHVs should I follow up on this month because cases appear beside weak stock signals? | Contact CHVs, facilities, or supervisors and track follow-up. |
+| CHV supervisors | Which CHVs have tested, positive, or treated cases with stale, zero, or absent latest stock position? | Plan CHV support, source check, or field visit. |
+| Supply/logistics team | Where are RDT/ACT pressure signals concentrated, and are stock observations recent enough to trust? | Plan resupply review or investigate stock records. |
+| M&E officers | Could stock pressure explain low testing, low treatment, or unusual district trends? | Add interpretation caveats or request operational review. |
 
-## Decision Questions
+## Primary Dataset
 
-| decision | question the dashboard must answer | primary metric family |
+| Superset dataset | ID | source table | time column |
+| --- | ---: | --- | --- |
+| `iccm_chv_stock_pressure_month` | 149 | `iccm_work.chv_stock_pressure_month_fact` | `period_start_date` |
+| `iccm_chv_service_volume_month` | 148 | `iccm_work.chv_service_volume_month_fact` | `period_start_date` |
+| `iccm_chv_submitted_work_drilldown` | 143 | `iccm_work.chv_submitted_work_fact` | `business_date` |
+
+Use dataset 149 for stock pressure, latest RDT/ACT position, stock report
+activity, and stock-risk worklists. Use dataset 148 only for service context.
+Use dataset 143 for source stock report and case detail.
+
+## Reporting Mode
+
+This dashboard uses observed monthly stock pressure. When the selected period
+includes the current calendar month, treat it as observed month-to-date. A CHV
+with no stock report in a month is not automatically missing or failed; stock
+pressure comes from cases compared with the latest known stock position as of
+month end or current month-to-date.
+
+## Audience-Specific Decision Questions
+
+| audience | question | primary output |
 | --- | --- | --- |
-| Is service volume under stock pressure? | Which CHV/months have tested or positive cases with no prior, stale, or zero latest stock position? | Stock pressure |
-| Where should follow-up start? | Which districts/catchments combine high cases and weak stock signals? | Priority ranking |
-| Is there a direct stockout signal? | Where did case forms record treatment stockout? | Direct stockout |
-| Is the stock signal usable? | Are stock observations recent enough and is commodity position breadth broad enough? | Stock position quality |
-| Are records clean? | Are there repeated stock reports, date issues, or extreme stocktake values? | Data quality |
+| District coordinators | Which districts and catchments combine observed cases with weak RDT or ACT position? | district priority view |
+| CHV supervisors | Which CHV-months should be contacted first based on case volume, direct stockout, and weak latest stock position? | CHV/month worklist |
+| Supply/logistics team | Where did case forms directly record treatment stockout, and is it clustered by geography? | direct stockout trend and table |
+| Supply/logistics team | Are latest RDT/ACT observations recent enough to support interpretation, or are they stale? | stock age distribution |
+| Data/M&E officers | Which stock reports are repeated, extreme, low quality, or require source-row review? | source data review |
 
-## Primary Superset Datasets
+## Metrics
 
-| dataset | source table | time column | dashboard use |
-| --- | --- | --- | --- |
-| CHV Service Volume Month | `iccm_work.chv_service_volume_month_fact` | `period_start_date` | Current observed case and awareness service volume |
-| CHV Stock Pressure Month | `iccm_work.chv_stock_pressure_month_fact` | `period_start_date` | Stock pressure and latest-position surface |
-| CHV Submitted Work Drilldown | `iccm_work.chv_submitted_work_fact` | `business_date` | Source/event detail after a user selects a CHV or period |
-
-Use `chv_stock_pressure_month_fact` for stock pressure and
-`chv_service_volume_month_fact` for service context.
-
-## Metric Set
-
-### Observed Service Volume
-
-| metric | expression |
+| metric | expression or source |
 | --- | --- |
 | Tested cases | `sum(case_tested_count)` |
 | Positive cases | `sum(case_positive_count)` |
 | Treated cases | `sum(case_managed_treatment_count)` |
 | Direct treatment stockout cases | `sum(case_treatment_stockout_count)` |
-| Positivity rate | `sum(case_positive_count)::numeric / nullif(sum(case_tested_count), 0)` |
-
-### Observed Stock Activity
-
-| metric | expression |
-| --- | --- |
-| Stock reports in month | `sum(stock_report_count)` |
-| Stock reporting CHV-months | count rows where `stock_report_count > 0` |
+| Stock reports | `sum(stock_report_count)` |
 | Commodity rows | `sum(stock_commodity_row_count)` |
 | RDT stocktake quantity | `sum(stock_rdt_stocktake_quantity)` |
 | ACT stocktake quantity | `sum(stock_act_stocktake_quantity_without_extreme)` |
-| Multiple stock report rows | `sum(CASE WHEN stock_multiple_reports_flag THEN 1 ELSE 0 END)` |
+| Tested with weak RDT position | `sum(CASE WHEN tested_with_weak_rdt_position_flag THEN case_tested_count ELSE 0 END)` |
+| Positive with weak/partial ACT position | `sum(CASE WHEN positive_with_weak_or_partial_act_position_flag THEN case_positive_count ELSE 0 END)` |
+| Treated with weak/partial ACT position | `sum(CASE WHEN treated_with_weak_or_partial_act_position_flag THEN case_managed_treatment_count ELSE 0 END)` |
 
-### Stock Pressure Metrics
+The pressure sums are follow-up counts, not confirmed stockout counts.
 
-| metric | meaning |
-| --- | --- |
-| Latest RDT stocktake | latest known RDT stock position as of month end |
-| Latest ACT stocktake | latest known ACT stock position as of month end, excluding extreme ACT80 |
-| RDT stock age days | age of latest RDT stock observation at month end |
-| ACT stock age days | age of latest ACT stock observation at month end |
-| Tested with no RDT position | tested cases present, no prior RDT stock observation |
-| Positive with no ACT position | positive cases present, no prior ACT stock observation |
-| Tested with zero latest RDT | tested cases present, latest RDT stocktake equals zero |
-| Positive with zero latest ACT | positive cases present, latest ACT stocktake equals zero |
-| Stale stock position flags | latest stock position older than selected threshold |
-
-## Metric Rules
-
-- Do not create a reporting denominator in this dashboard.
-- Do not turn absent stock or service rows into zero activity.
-- Direct stockout means `case_treatment_stockout_count` only.
-- Stocktake-based pressure is risk/context, not confirmed stockout.
-- Compare cases to latest known stock position as of month end, not only
-  same-month stock reports.
-- Aggregate to district/month for first-read charts; use CHV/month for
-  follow-up drilldown.
-
-## Layout Plan
+## Layout
 
 ### Section 1: Stock Pressure Status
 
-Purpose: show whether service volume is occurring with weak stock signals.
+Purpose: show whether selected-period service volume has weak stock support.
 
 Charts:
 
 1. Tested cases
 2. Positive cases
 3. Direct treatment stockout cases
-4. Stock reports in month
-5. Latest RDT stock pressure risk
-6. Latest ACT stock pressure risk
-7. Stale stock position count
-8. Multiple stock report count
+4. Stock reports
+5. Tested cases with weak RDT position
+6. Positive cases with weak/partial ACT position
+7. Latest RDT stock age distribution
+8. Latest ACT stock age distribution
 
 ### Section 2: District Priority View
 
-Purpose: identify districts where cases and weak stock signals overlap.
+Purpose: identify where follow-up should start.
 
 Charts:
 
-1. District table with tested, positives, treated, direct stockout, stock
-   reports, latest RDT/ACT position flags, and stale stock flags
-2. District bar chart for positive cases with no-prior/stale ACT position
-3. District bar chart for tested cases with no-prior/stale RDT position
+1. District table with tested, positive, treated, direct stockout, stock
+   reports, latest stock age, and pressure counts
+2. District bar chart for tested cases with weak RDT position
+3. District bar chart for positive cases with weak/partial ACT position
 
-### Section 3: Stock Position Trend
+### Section 3: CHV Follow-up Worklist
 
-Purpose: show stock report activity and latest known stock signals over time.
+Purpose: provide a concrete supervisor queue.
+
+Suggested columns: month, governorate, district, catchment, CHV code, tested
+cases, positive cases, treated cases, direct stockout cases, latest RDT
+stocktake, latest RDT age days, latest ACT stocktake, latest ACT age days,
+stock reports, no-prior flags, stale flags, zero-latest flags, partial ACT
+flag, and repeated stock report flag.
+
+### Section 4: Stock Position Trend
+
+Purpose: show stock report activity and latest known stock position over time.
 
 Charts:
 
-1. Monthly stock report count
-2. Monthly RDT stocktake quantity
-3. Monthly ACT stocktake quantity without extreme
-4. Latest-position age distribution
+1. Stock reports by month
+2. RDT stocktake quantity by month
+3. ACT stocktake quantity without extreme by month
+4. Stock age distribution by month
 5. Commodity position breadth distribution
 
-### Section 4: CHV Follow-up Worklist
+### Section 5: Source Data Review
 
-Purpose: provide a concrete list for supervisors.
-
-Suggested columns:
-
-- month
-- district
-- catchment
-- CHV code
-- tested cases
-- positive cases
-- treated cases
-- direct treatment stockout cases
-- latest RDT stocktake
-- latest RDT stock age days
-- latest ACT stocktake
-- latest ACT stock age days
-- no-prior-stock flags
-- stale-stock flags
-- zero-latest-stock flags
-- stock reports in month
-- multiple stock report flag
-
-### Section 5: Data Quality Review
-
-Purpose: separate operational stock pressure from data correction.
+Purpose: separate operational follow-up from source correction.
 
 Charts:
 
-1. Stock quantity quality issue table
+1. Stock quantity issue table
 2. Extreme stocktake table
 3. Repeated stock reports table
 4. Source/event drilldown table
 
 ## Filters
 
-| filter | default | applies to |
-| --- | --- | --- |
-| Month range | latest 6 months | all sections |
-| Governorate | all | geography-aware charts |
-| District | all | geography-aware charts |
-| Catchment | all | catchment and CHV charts |
-| CHV team/code | all | CHV-level worklists |
-| Stock age threshold | 31 or 62 days | stock pressure flags |
-| Quality flags | all | data quality section |
+| filter | default |
+| --- | --- |
+| Month range | latest 6 months |
+| Governorate | all |
+| District | all |
+| Catchment | all |
+| CHV team/code | all |
+| Stock age threshold | 31 days for default pressure, 62 days as alternate review |
+| Quality flags | all |
 
 ## Superset Build Order
 
-1. Use `CHV Stock Pressure Month` for pressure and risk worklists.
-2. Use `CHV Service Volume Month` for service context.
-3. Create the `iccm_chv_stock_pressure_month` Superset dataset if needed.
-4. Build district/month pressure charts.
-5. Build CHV follow-up worklist.
-6. Add source drilldown from `CHV Submitted Work Drilldown`.
+1. Build stock pressure KPI cards from dataset 149.
+2. Build district priority table and pressure bars from dataset 149.
+3. Build CHV/month follow-up worklist from dataset 149.
+4. Add source drilldown table from dataset 143.
+5. Add a service-context card or link to the service dashboard using dataset
+   148.
 
 ## Acceptance Criteria
 
-- Every stock pressure chart uses the stock pressure month surface.
-- No chart presents absent submissions as zero service activity.
-- Stockout is confirmed only from case-register treatment stockout.
-- Stocktake-derived indicators are labeled as stock pressure/risk.
+- Stockout and stock pressure are visually and semantically separate.
 - A supervisor can find CHVs with cases and weak stock position within two
   filters.
+- Stock age and latest known position are visible beside pressure counts.
+- Source rows are available for data review without changing dashboard totals.

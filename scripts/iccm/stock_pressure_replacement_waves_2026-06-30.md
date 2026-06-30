@@ -99,7 +99,8 @@ Scope:
 
 - rebuild dashboard briefs around observed monthly service volume, stock
   pressure, and source drilldown.
-- create Superset dataset for `iccm_chv_stock_pressure_month` if approved.
+- create Superset datasets for the current monthly service and stock-pressure
+  surfaces.
 - keep TFC and supervision as separate support lanes.
 
 ## Findings To Carry Forward
@@ -390,3 +391,56 @@ Wave 6 starting point:
   RDT/ACT position.
 - use `chv_submitted_work_fact` only for drilldown, reconciliation, and new
   durable surface design.
+
+### Wave 6
+
+Status: completed
+
+Actions:
+
+- created Superset virtual dataset `iccm_chv_service_volume_month` on
+  `iccm_work.chv_service_volume_month_fact`.
+- created Superset virtual dataset `iccm_chv_stock_pressure_month` on
+  `iccm_work.chv_stock_pressure_month_fact`.
+- verified both datasets use `period_start_date` as their main Superset time
+  column.
+- registered both datasets in
+  `scripts/iccm/dashboards/MCP_WORK_REGISTRY.md`.
+- rewrote the dashboard folder README and numbered dashboard briefs around the
+  active monthly surfaces and source drilldown.
+- restored and sharpened dashboard goal, primary audience, and
+  audience-specific decision-question sections in each numbered brief so the
+  dashboards remain separated by user job instead of becoming one broad mixed
+  dashboard.
+- added the observed monthly reporting-mode rule to the dashboard package and
+  each numbered brief: current calendar-month views are month-to-date, absence
+  of a row is not zero activity, and TFC/support lanes do not replace
+  CHV-submitted service totals.
+- reset the practical build order to:
+  1. Service Delivery Trends.
+  2. Stock Pressure & CHV Follow-up.
+  3. ICCM Executive Overview.
+  4. Stock / Support / Data Quality.
+- updated `dashboard_work_sequence_2026-06-29.md` with the current dataset IDs
+  and build order.
+
+Current Superset datasets:
+
+| dataset | Superset ID | source |
+| --- | ---: | --- |
+| `iccm_chv_service_volume_month` | 148 | `iccm_work.chv_service_volume_month_fact` |
+| `iccm_chv_stock_pressure_month` | 149 | `iccm_work.chv_stock_pressure_month_fact` |
+| `iccm_chv_submitted_work_drilldown` | 143 | `iccm_work.chv_submitted_work_fact` |
+| `iccm_chv_monthly_tfc_support` | 144 | `iccm_work.chv_monthly_tfc_support_fact` |
+| `iccm_chv_assignment_roster` | 145 | `iccm_work.chv_assignment_roster` |
+
+Validation:
+
+- active dashboard guidance scans clean for the archived period/completeness
+  surface names and stale denominator language.
+- referenced service, stock-pressure, and TFC metric columns were checked
+  against `iccm_work` and all were present.
+- every numbered brief now has explicit `Dashboard Goal`, `Primary Audience`,
+  `Reporting Mode`, and `Audience-Specific Decision Questions` sections.
+- no charts or dashboards were saved in this wave; next work should preview a
+  small Service Delivery Trends chart set before saving charts.

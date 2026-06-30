@@ -27,6 +27,9 @@ or other values that become stale.
 - If the same virtual SQL becomes a shared requirement across dashboards, consider
   proposing a durable `iccm_work` table or view instead.
 - Name ICCM Superset datasets with the `iccm_...` prefix.
+- `create_virtual_dataset` accepts `database_id`, `dataset_name`, and `sql` in
+  the request object. The Wave 6 ICCM monthly datasets were created as simple
+  direct selects from the durable `iccm_work` tables.
 
 ## Time Column Pattern
 
@@ -44,12 +47,18 @@ or other values that become stale.
 - The compact MCP front door exposes `search_tools` and `call_tool`.
 - Call `search_tools` directly; it is a synthetic search tool and should not be
   proxied through `call_tool`.
+- Discovered tools can be called directly through MCP `tools/call` using the
+  discovered tool name. For the current Superset server, dataset tools use an
+  `arguments.request` object.
 - Some discovered tools take arguments directly, while others use a `request`
   object. Use the tool's parameter hint or validation response instead of
   guessing.
 - When manually calling the HTTP MCP endpoint, include both:
   - `Content-Type: application/json`
   - `Accept: application/json, text/event-stream`
+- `list_databases`, `list_datasets`, and `get_dataset_info` currently use
+  one-based pages where paging applies.
+- `get_dataset_info` takes `identifier`, not `dataset_id`.
 
 ## Chart Config Pattern
 

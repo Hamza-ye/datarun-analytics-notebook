@@ -1,216 +1,169 @@
 # ICCM Executive Overview Dashboard
 
-Date: 2026-06-29
-Status: planning brief
+Date: 2026-06-30
+Status: Wave 6 reset brief
 
 ## Dashboard Job
 
-This dashboard gives leadership a fast view of ICCM/CHV program health. It
-answers whether service delivery is changing, whether stock pressure may affect
-interpretation, and which districts need management attention this month.
+This dashboard gives leadership a compact monthly view of ICCM/CHV program
+health. It should summarize accepted service and stock-pressure metrics rather
+than invent new ones. Build it after the service trend and stock follow-up
+dashboards have been reviewed.
 
-This dashboard should be built after the stock pressure and service trend views
-are accepted. It is a strategic summary, with links or filters that lead users
-into the operational dashboards for follow-up.
+## Dashboard Goal
+
+Help national and governorate leadership decide where management attention,
+support, or escalation is needed for the selected period, while showing whether
+headline service metrics are interpretable in light of stock pressure and
+support signals.
+
+This is not a CHV follow-up worklist, source-data review surface, or detailed
+commodity movement dashboard.
 
 ## Primary Audience
 
-| audience | reason they open this dashboard | likely action |
+| audience | decision questions they ask | likely action |
 | --- | --- | --- |
-| Program leadership | Understand overall service and reporting status | Prioritize review meetings, field support, or resource allocation |
-| Governorate/district leadership | Compare their area with others | Investigate weak districts or catchments |
-| Senior M&E | Check whether headline indicators are credible | Decide whether results can be shared upward |
-| Partners/donors | See a concise program picture | Discuss progress, constraints, and support needs |
+| National program leadership | Is the national program picture improving or worsening, and where should leadership focus first? | Prioritize review meetings, escalation, or resource support. |
+| Governorate leadership | Which districts in my governorate stand out for burden, treatment/referral gaps, or stock pressure? | Direct district follow-up and request support where needed. |
+| Senior M&E officers | Are the headline indicators credible enough for upward reporting, or do they need operational caveats? | Approve interpretation, annotate the report, or request deeper review. |
+| Partners/donors | What is the high-level program status, and which constraints could use partner support? | Discuss targeted operational or commodity support. |
 
-## Decision Questions
+## Primary Dataset
 
-| decision | question the dashboard must answer | primary metric family |
+| Superset dataset | ID | source table | time column |
+| --- | ---: | --- | --- |
+| `iccm_chv_service_volume_month` | 148 | `iccm_work.chv_service_volume_month_fact` | `period_start_date` |
+| `iccm_chv_stock_pressure_month` | 149 | `iccm_work.chv_stock_pressure_month_fact` | `period_start_date` |
+| `iccm_chv_monthly_tfc_support` | 144 | `iccm_work.chv_monthly_tfc_support_fact` | `business_month` |
+
+Use dataset 148 for headline service KPIs and monthly trends. Use dataset 149
+for stock pressure and direct stockout context. Keep TFC as a separate support
+signal.
+
+## Reporting Mode
+
+This dashboard summarizes observed monthly data. When the selected period
+includes the current calendar month, treat it as observed month-to-date.
+Do not present current-month values as a complete-month denominator or as a
+failure to report. District priority is based on observed service, stock
+pressure, and support signals only.
+
+## Audience-Specific Decision Questions
+
+| audience | question | primary section |
 | --- | --- | --- |
-| Is the current reporting base usable? | Are observed CHV service volume and stock signals sufficient to interpret the month? | Reporting confidence |
-| Where should leadership look first? | Which districts combine high burden, weak stock pressure signals, or poor treatment/referral signals? | District ranking |
-| Is case burden changing? | Are tested and positive cases increasing or decreasing by month? | Case trend |
-| Are positive cases being managed? | How many positives are treated or referred? | Treatment and referral |
-| Is community activity visible? | Are awareness sessions and beneficiaries being reported? | Awareness activity |
-| Are supply/support issues visible at headline level? | Are stock reports, stock consumption, or support visits showing operational constraints? | Stock/support summary |
+| National leadership | What changed in service volume, positivity, treatment, referral, and direct stockout for the selected period? | leadership KPI band |
+| National leadership | Which districts combine high burden, weak management signals, or stock pressure and should be reviewed first? | district priority table |
+| Governorate leadership | Are my districts moving in the same direction as the national trend, or are any outliers? | monthly service trend and district priority table |
+| Senior M&E | Are headline trends credible enough to report, or should stock pressure and data quality temper interpretation? | stock pressure snapshot |
+| Partners/donors | Which visible constraints, such as stock pressure or limited support activity, may need external support? | stock pressure and support snapshots |
 
-## Primary Superset Datasets
+## Metrics
 
-| dataset | source table | time column | dashboard use |
-| --- | --- | --- | --- |
-| CHV Service Volume Month | `iccm_work.chv_service_volume_month_fact` | `period_start_date` | Headline case, awareness, and monthly service trends |
-| CHV Stock Pressure Month | `iccm_work.chv_stock_pressure_month_fact` | `period_start_date` | Stock pressure and latest-position summary |
-| CHV Supervision Visits | `iccm_work.chv_supervision_visit_fact` | `business_date` | Light support signal |
-| CHV Monthly TFC Support | `iccm_work.chv_monthly_tfc_support_fact` | `business_month` | Light district/coordinator support signal |
-
-Default analytical view:
-
-- service volume is already month grain
-- reporting confidence comes from observed reporting volume, date/data quality,
-  and stock pressure context
-- geography defaults to all governorates/districts, with filters available
-- supervision and TFC remain support lanes and must not be merged into
-  CHV-submitted totals
-
-## Metric Set
-
-### Reporting Confidence And Stock Pressure
-
-| metric | expression |
+| metric | source |
 | --- | --- |
-| Active service units | distinct CHV count where supported by chart grain |
-| Direct treatment stockout cases | `sum(case_treatment_stockout_count)` |
-| Tested with weak RDT position | from `chv_stock_pressure_month_fact` |
-| Positive with weak ACT position | from `chv_stock_pressure_month_fact` |
+| Active service CHV teams | count distinct `chv_team_uid` from dataset 148 |
+| Submitted service events | `sum(submitted_event_count)` from dataset 148 |
+| Tested cases | `sum(case_tested_count)` from dataset 148 |
+| Positive cases | `sum(case_positive_count)` from dataset 148 |
+| Positivity rate | `sum(case_positive_count)::numeric / nullif(sum(case_tested_count), 0)` from dataset 148 |
+| Treated cases | `sum(case_managed_treatment_count)` from dataset 148 |
+| Referral cases | `sum(case_referral_count)` from dataset 148 |
+| Awareness beneficiaries | `sum(awareness_beneficiaries_total)` from dataset 148 |
+| Direct treatment stockout cases | `sum(case_treatment_stockout_count)` from dataset 149 |
+| Tested with weak RDT position | flag-filtered case sum from dataset 149 |
+| Positive with weak/partial ACT position | flag-filtered case sum from dataset 149 |
+| TFC support reports | `sum(support_report_count)` from dataset 144 |
 
-Use observed monthly service volume and stock pressure only for this dashboard.
-
-### Service Delivery
-
-| metric | expression |
-| --- | --- |
-| Submitted events | `sum(submitted_event_count)` |
-| Active service units | distinct CHV count where supported by chart grain |
-| Tested cases | `sum(case_tested_count)` |
-| Positive cases | `sum(case_positive_count)` |
-| Positivity rate | `sum(case_positive_count)::numeric / nullif(sum(case_tested_count), 0)` |
-| Treated cases | `sum(case_managed_treatment_count)` |
-| Referred cases | `sum(case_referral_count)` |
-| Awareness sessions | `sum(awareness_session_count)` |
-| Awareness beneficiaries | `sum(awareness_beneficiaries_total)` |
-
-### Operational Signal
-
-| metric | expression |
-| --- | --- |
-| Stock reports | `sum(stock_report_count)` |
-| RDT stocktake | `sum(stock_rdt_stocktake_quantity)` |
-| ACT stocktake | `sum(stock_act_stocktake_quantity_without_extreme)` |
-| Supervision visits | `sum(visit_count)` |
-| TFC support reports | count of monthly TFC support submissions in the separate support lane |
-
-## Layout Plan
+## Layout
 
 ### Section 1: Leadership KPI Band
 
-Purpose: let a user understand the month in under one minute.
+Purpose: answer selected-period status quickly, with current month understood as
+observed month-to-date.
 
 Charts:
 
-1. Active reporting CHV teams
-2. Stock reports
+1. Active service CHV teams
+2. Submitted service events
 3. Tested cases
 4. Positive cases
 5. Positivity rate
 6. Treated cases
-7. Referred cases
+7. Referral cases
 8. Direct treatment stockout cases
-
-Design note: each KPI should include comparison to previous month where
-Superset supports it cleanly.
 
 ### Section 2: Monthly Program Trend
 
-Purpose: show whether program activity and burden are moving together.
+Purpose: show whether service volume, positivity, and management are moving
+together.
 
 Charts:
 
-1. Monthly tested cases and positive cases, dual-axis or two aligned line charts
-2. Monthly positivity rate
-3. Monthly treatment and referral counts
-4. Monthly awareness sessions and beneficiaries
-
-Interpretation read: leadership should quickly see whether rising positives are due
-to more testing, true burden shift, reporting volume changes, or stock pressure
-that needs checking.
+1. Tested and positive cases by month
+2. Positivity rate by month
+3. Treated and referral cases by month
+4. Awareness sessions and beneficiaries by month
 
 ### Section 3: District Priority View
 
-Purpose: rank districts by where management attention is needed.
+Purpose: rank districts for management attention.
 
 Charts:
 
-1. District table with tested cases, positive cases, positivity rate, treatment
-   count, referral count, awareness beneficiaries, stock report count, direct
-   stockout cases, and stock pressure flags where available
-2. District bar chart for top positive-case districts
-3. District bar chart for highest stock pressure risk
-
-Suggested conditional formatting:
-
-- weak stock pressure signal
-- high positivity
-- high referrals
-- low treatment count relative to positives
+1. District table with tested, positive, positivity rate, treated, referral,
+   awareness beneficiaries, direct stockout, weak RDT, and weak/partial ACT
+   metrics
+2. Top positive-case districts
+3. Districts with highest stock pressure counts
 
 ### Section 4: Stock Pressure Snapshot
 
-Purpose: make the executive numbers self-explanatory.
+Purpose: make headline service metrics interpretable.
 
 Charts:
 
 1. Stock reports by month
 2. Direct treatment stockout cases by month
 3. Tested cases with weak RDT position by district
-4. Positive cases with weak ACT position by district
+4. Positive cases with weak/partial ACT position by district
 
-This section should be compact. Detailed follow-up belongs in the Stock Pressure
-dashboard. Stocktake-derived indicators are pressure/risk context, not confirmed
-stockout.
+### Section 5: Support Lane
 
-### Section 5: Operational Constraint Snapshot
-
-Purpose: surface whether stock or support may explain performance issues.
+Purpose: show whether support activity is visible without merging it into CHV
+service totals.
 
 Charts:
 
-1. Stock report count and stocktake quantity by month
-2. District stock summary table
-3. Supervision visit count by month
-4. TFC support report count by month
-
-This is a summary lane, not the place for full stock reconciliation or
-CHV-versus-TFC metric comparison.
+1. TFC support reports by month
+2. Optional supervision visits by month when the Superset dataset is available
+3. Compact support table by district
 
 ## Filters
 
-| filter | default | applies to |
-| --- | --- | --- |
-| Month range | latest 6 months | all time-series sections |
-| Governorate | all | all geography-aware charts |
-| District | all | all geography-aware charts |
-| Catchment | all | detail-capable charts |
-
-## Interaction Flow
-
-1. User lands on KPI band and sees current month status.
-2. User checks monthly trend to understand direction.
-3. User opens district priority section to identify where attention is needed.
-4. User uses dashboard links or shared filters to move into:
-   - Stock Pressure & CHV Follow-up for stock risk.
-   - Service Delivery Trends for case and awareness analysis.
-   - Stock / Support / Data Quality for operational explanation.
+| filter | default |
+| --- | --- |
+| Month range | latest 6 months |
+| Governorate | all |
+| District | all |
+| Catchment | all |
 
 ## Superset Build Order
 
-1. Build this after the Stock Pressure and Service Delivery dashboards
-   have accepted metric definitions.
-2. Create the `CHV Service Volume Month` dataset.
-3. Create the `CHV Stock Pressure Month` dataset.
-4. Build KPI band from service volume and stock pressure datasets.
-5. Build monthly trend charts from `chv_service_volume_month_fact`.
-6. Build district priority table.
-7. Add compact stock/support summary as separate lanes.
-8. Configure cross-dashboard filters and links.
+1. Build only after service and stock-pressure chart definitions are accepted.
+2. Reuse saved charts from the operational dashboards where possible.
+3. Save executive KPI cards from dataset 148 and stock-pressure cards from
+   dataset 149.
+4. Add district priority table.
+5. Add compact support lane from dataset 144.
 
 ## Acceptance Criteria
 
-- A leadership user can identify the top districts needing attention without
-  opening another dashboard.
-- Every headline rate uses a summed numerator and summed denominator.
-- Stock pressure is visible near the headline service metrics.
-- Reporting confidence is based on observed service volume, data quality, and
-  stock pressure context.
-- TFC and supervision are visibly separate support signals.
-- The dashboard can be filtered by month, governorate, district, and catchment.
-- Operational details are summarized but not allowed to crowd out the executive
-  view.
+- Every leadership number maps to one active Superset dataset and one grain.
+- Rates use summed numerators and denominators.
+- Stock pressure is visible near the service metrics but is not labeled as
+  confirmed stockout unless it comes from the direct case field.
+- TFC and supervision remain support signals.
+- A leadership user can identify priority districts without opening another
+  dashboard.

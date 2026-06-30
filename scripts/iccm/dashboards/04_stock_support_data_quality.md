@@ -1,63 +1,67 @@
 # Stock / Support / Data Quality Dashboard
 
-Date: 2026-06-29
-Status: planning brief
+Date: 2026-06-30
+Status: Wave 6 reset brief
 
 ## Dashboard Job
 
-This dashboard explains operational constraints around the ICCM/CHV program:
-stock reporting and movement, supervision/support activity, reconciliation
-signals, and data quality issues that affect interpretation.
+This dashboard explains operational constraints around ICCM/CHV service
+metrics: stock pressure, stock reporting, supervision/support activity, TFC
+support signals, and source data quality. It is an explanation and review
+dashboard, not the canonical service-trend dashboard.
 
-It is the dashboard users open when service delivery numbers need explanation:
-for example, low testing, treatment gaps, direct treatment stockout signals,
-weak stock position, stale stock observations, or unusual source data.
+## Dashboard Goal
+
+Help logistics, district support, data-quality, and M&E users explain why a
+service or stock signal needs follow-up, while keeping stock, support, and
+source-quality questions in separate lanes.
+
+This dashboard is intentionally lane-based: stock/logistics, support, and data
+quality are separate sections with different audiences.
 
 ## Primary Audience
 
-| audience | reason they open this dashboard | likely action |
+| audience | decision questions they ask | likely action |
 | --- | --- | --- |
-| Supply/logistics team | Review RDT/ACT movement and stock risk | Plan resupply or investigate abnormal balances |
-| District support team | See where supervision/support is happening | Prioritize field visits or coordinator follow-up |
-| Supervisors | Check stock and support context for CHVs | Follow up with CHVs or facilities |
-| Data quality reviewers | Identify data issues before publication | Investigate dates, duplicates, stock quantity issues |
-| M&E analysts | Explain unusual service-delivery trends | Link low activity to stock, support, or data context |
+| Supply/logistics team | Are RDT/ACT stock reports and stocktake quantities usable, and where are stock records unusual? | Plan resupply review or correct stock records. |
+| District support team | Are TFC or supervision support activities visible in areas with operational pressure? | Prioritize support visits or coordinator follow-up. |
+| Data quality reviewers | Which source records have date, age, stock quantity, repeated-report, or extreme-stocktake issues? | Create a correction/review queue. |
+| M&E officers | Which operational constraints should be mentioned when interpreting service trends? | Add interpretation notes or route issues to operations. |
 
-## Decision Questions
+## Primary Dataset
 
-| decision | question the dashboard must answer | primary metric family |
+| Superset dataset | ID | source table | time column |
+| --- | ---: | --- | --- |
+| `iccm_chv_stock_pressure_month` | 149 | `iccm_work.chv_stock_pressure_month_fact` | `period_start_date` |
+| `iccm_chv_service_volume_month` | 148 | `iccm_work.chv_service_volume_month_fact` | `period_start_date` |
+| `iccm_chv_submitted_work_drilldown` | 143 | `iccm_work.chv_submitted_work_fact` | `business_date` |
+| `iccm_chv_monthly_tfc_support` | 144 | `iccm_work.chv_monthly_tfc_support_fact` | `business_month` |
+
+Use stock pressure as the main lane. Add service metrics only where they help
+explain stock pressure. Keep TFC support values labeled as support or
+reconciliation, not CHV-submitted service totals.
+
+## Reporting Mode
+
+This dashboard uses observed monthly stock, service, and support signals. When
+the selected period includes the current calendar month, treat it as observed
+month-to-date. Do not turn absent source rows into zero activity, and do not
+merge TFC support values into CHV-submitted service totals.
+
+## Audience-Specific Decision Questions
+
+| audience | question | source |
 | --- | --- | --- |
-| Where is stock pressure high? | Which CHVs/catchments have cases with weak, stale, zero, or no-prior stock position? | Stock pressure |
-| Where is commodity movement unusual? | Which CHVs report unusual stocktake values or repeated stock reports? | Stock movement |
-| Could testing/treatment be constrained? | Are RDT/ACT stock signals weak in areas with cases? | RDT/ACT stock pressure |
-| Where is support happening? | Which CHVs/catchments received supervision or TFC support? | Support activity |
-| Which data needs review? | Which records have date, age, stock, multiple-report, or HF match issues? | Data quality |
-| How should operations follow up? | Which district/CHV issues should be reviewed first? | Exception worklist |
+| Supply/logistics team | Which CHVs have cases but weak, stale, zero, or absent latest stock position? | dataset 149 |
+| Supply/logistics team | Are reported stock quantities usable for operational review, or do quantity issues require correction first? | dataset 149 and source drilldown |
+| Data quality reviewers | Which repeated reports, extreme stocktake values, date issues, or age issues need source-row review? | dataset 149 and source drilldown |
+| M&E officers | Could stock pressure or stock data quality explain low testing, low treatment, or unusual district trends? | datasets 148 and 149 at monthly CHV/catchment grain |
+| District support team | Is TFC or supervision support visible in the same districts or catchments where operational pressure is high? | dataset 144 and optional supervision dataset |
+| Data quality reviewers | Which exact source records should be sent to the correction or verification workflow? | dataset 143 |
 
-## Primary Superset Datasets
+## Metrics
 
-| dataset | source table | time column | dashboard use |
-| --- | --- | --- | --- |
-| CHV Service Volume Month | `iccm_work.chv_service_volume_month_fact` | `period_start_date` | Service context beside stock pressure |
-| CHV Stock Pressure Month | `iccm_work.chv_stock_pressure_month_fact` | `period_start_date` | Latest stock position and stock pressure |
-| CHV Submitted Work Drilldown | `iccm_work.chv_submitted_work_fact` | `business_date` | Source stock report and commodity detail |
-| CHV Supervision Visits | `iccm_work.chv_supervision_visit_fact` | `business_date` | Supervision support lane |
-| CHV Monthly TFC Support | `iccm_work.chv_monthly_tfc_support_fact` | `business_month` | District/coordinator support and reconciliation lane |
-| CHV HF Catchment Support | `iccm_work.chv_hf_catchment_support_slice` | none | HF-facing grouping after metrics are aggregated |
-
-Default analytical view:
-
-- stock pressure charts use `chv_stock_pressure_month_fact`
-- source stock report drilldown uses `chv_submitted_work_fact`
-- support and TFC sections remain separate from CHV-submitted stock metrics
-- HF-facing views are optional and must aggregate CHV metrics before joining to
-  the HF catchment support slice
-- routine stocktake charts should prefer quality-screened stocktake fields where
-  available; raw stocktake values remain available for data-quality review
-
-## Metric Set
-
-### Stock Movement
+### Stock And Pressure
 
 | metric | expression |
 | --- | --- |
@@ -65,232 +69,121 @@ Default analytical view:
 | Commodity rows | `sum(stock_commodity_row_count)` |
 | RDT stocktake quantity | `sum(stock_rdt_stocktake_quantity)` |
 | ACT stocktake quantity | `sum(stock_act_stocktake_quantity_without_extreme)` |
-| RDT received | `sum(stock_rdt_received)` |
-| RDT consumed | `sum(stock_rdt_consumed)` |
-| RDT ending balance | `sum(stock_rdt_ending_balance)` |
-| ACT received | `sum(stock_act_received)` |
-| ACT consumed | `sum(stock_act_consumed)` |
-| ACT ending balance | `sum(stock_act_ending_balance)` |
-
-Use RDT- and ACT-specific latest-position fields from
-`chv_stock_pressure_month_fact`. Use atomic stock rows from
-`chv_submitted_work_fact` only for source drilldown.
-
-### Stock Pressure
-
-| metric | expression |
-| --- | --- |
 | Direct treatment stockout cases | `sum(case_treatment_stockout_count)` |
-| Tested with weak RDT position | `chv_stock_pressure_month_fact` |
-| Positive with weak ACT position | `chv_stock_pressure_month_fact` |
-| Latest RDT stock age | `chv_stock_pressure_month_fact` |
-| Latest ACT stock age | `chv_stock_pressure_month_fact` |
-| Multiple stock report rows | source drilldown from `chv_submitted_work_fact` |
+| Tested with weak RDT position | `sum(CASE WHEN tested_with_weak_rdt_position_flag THEN case_tested_count ELSE 0 END)` |
+| Positive with weak/partial ACT position | `sum(CASE WHEN positive_with_weak_or_partial_act_position_flag THEN case_positive_count ELSE 0 END)` |
+| Stock quantity quality issues | `sum(stock_quantity_quality_issue_count)` |
+| Extreme stocktake rows | `sum(stock_stocktake_extreme_count)` |
 
-### Support and Quality
+### Support
 
 | metric | source |
 | --- | --- |
-| Supervision visits | `sum(visit_count)` from `chv_supervision_visit_fact` |
-| TFC reported tested/positive/treated/referred cases | `chv_monthly_tfc_support_fact` |
-| TFC reported RDT/ACT stock movement | `chv_monthly_tfc_support_fact` |
-| Business date quality issues | `sum(business_date_quality_issue_count)` |
-| Case age quality issues | `sum(case_age_quality_issue_count)` |
-| Stock quantity quality issues | `sum(stock_quantity_quality_issue_count)` |
-| Multiple stock reports | source drilldown from `chv_submitted_work_fact` |
-| Extreme stocktake flags | `sum(CASE WHEN stock_stocktake_extreme_flag THEN 1 ELSE 0 END)` |
+| TFC support reports | `sum(support_report_count)` from dataset 144 |
+| TFC-reported tested/positive/treated/referred | `sum(mrdt_tested_cases)`, `sum(confirmed_positive_cases)`, `sum(treated_cases_tfc)`, `sum(referred_cases_tfc)` from dataset 144 |
+| TFC-reported RDT/ACT movement | TFC `mrdt_*_tfc` and `act_*_tfc` stock movement fields from dataset 144 |
+| Supervision visits | separate supervision dataset when saved |
 
-Support metrics must stay in their own sections. TFC-reported values are
-monthly supervisor/coordinator support values, not CHV-submitted stock or case
-metrics.
+## Layout
 
-## Layout Plan
+### Section 1: Stock And Support Status
 
-### Section 1: Stock and Support Status
-
-Purpose: give operations teams a current-month picture.
+Purpose: give operations teams a selected-period overview, with current month
+understood as observed month-to-date.
 
 Charts:
 
 1. Direct treatment stockout cases
 2. Stock reports
-3. Latest RDT stock pressure risk
-4. RDT stocktake quantity
-5. Latest ACT stock pressure risk
+3. Tested cases with weak RDT position
+4. Positive cases with weak/partial ACT position
+5. RDT stocktake quantity
 6. ACT stocktake quantity without extreme
-7. Supervision visits
-8. TFC support reports
-
-If commodity-specific RDT/ACT fields require naming confirmation in Superset,
-build the generic stock KPIs first and then replace them with commodity-specific
-cards. Keep support KPIs visually separated from CHV-submitted stock KPIs.
+7. TFC support reports
+8. Optional supervision visits
 
 ### Section 2: Stock Pressure Context
 
 Purpose: distinguish direct stockout, weak stock position, stale stock
-observation, and reported stocktake values.
+observation, and stock report activity.
 
 Charts:
 
-1. Monthly direct treatment stockout trend
-2. District stock pressure ranking
-3. CHV table for cases with no or stale latest RDT/ACT position
-4. Multiple stock report table
-
-Suggested stock pressure table columns:
-
-- governorate
-- district
-- catchment
-- CHV code
-- month
-- tested cases
-- positive cases
-- treated cases
-- direct treatment stockout cases
-- latest RDT stocktake
-- latest RDT stock age days
-- latest ACT stocktake without extreme
-- latest ACT stock age days
-- no-prior-stock flags
-- stale-stock flags
-- zero-latest-stock flags
+1. Direct treatment stockout trend
+2. District stock pressure table
+3. CHV/month table for weak RDT/ACT position
+4. Latest stock age distribution
 
 ### Section 3: Commodity Movement
 
-Purpose: show reported stock movement and identify unusual patterns.
+Purpose: show reported RDT/ACT movement and stocktake values.
 
 Charts:
 
-1. RDT/ACT received, consumed, and ending balance by month
-2. RDT movement by district
-3. ACT movement by district
-4. Stock loss/corrupt quantity table
-5. Stocktake quantity outlier table
-
-Suggested operational table columns:
-
-- district
-- catchment
-- CHV code
-- stock reports
-- RDT received
-- RDT consumed
-- RDT ending balance
-- ACT received
-- ACT consumed
-- ACT ending balance
-- stocktake quantity without extreme
-- raw stocktake quantity where needed for review
-- stock quantity quality issue count
-- stock stocktake extreme flag
+1. RDT received, consumed, ending balance, and stocktake by month
+2. ACT received, consumed, ending balance, and stocktake by month
+3. Stock movement by district
+4. Quantity issue and extreme stocktake table
 
 ### Section 4: Service Constraint Review
 
-Purpose: help users explain low testing or treatment using stock context.
+Purpose: explain service anomalies using stock pressure at common monthly grain.
 
 Charts:
 
 1. Tested cases versus latest RDT stock position by district/month
 2. Positive cases versus latest ACT stock position by district/month
 3. Treatment stockout during case count by district
-4. CHV-month table combining service context from
-   `chv_service_volume_month_fact` and stock pressure context from
-   `chv_stock_pressure_month_fact`
+4. CHV/month service and stock-pressure table
 
-This section should use one common grain: CHV/catchment/month. It should not
-require support fact joins for the first build.
+### Section 5: TFC And Supervision Support
 
-### Section 5: Supervision and TFC Support
-
-Purpose: show whether field support is reaching the areas that need it.
+Purpose: show support activity without changing CHV-submitted metric meaning.
 
 Charts:
 
-1. Supervision visits by month
-2. Supervision visits by target district/CHV
-3. TFC support reports by month
-4. TFC support summary by district, clearly labeled as TFC-reported
-5. Optional support activity table for CHV/month after the common monthly grain
-   is reviewed
+1. TFC support reports by month
+2. TFC support summary by district
+3. TFC-reported stock movement by month
+4. Optional supervision visits by month and target district
 
-TFC reconciliation can become a later enhancement if users need side-by-side
-comparison between CHV-submitted monthly totals and TFC-reported values.
-Do not directly join TFC support rows to CHV case, awareness, or stock detail
-rows.
+### Section 6: Data Quality Review
 
-### Section 6: Data Quality Exceptions
-
-Purpose: create a review queue for analysts before figures are published.
+Purpose: create a concrete review queue.
 
 Charts:
 
-1. Business date quality issue count by district/month
-2. Case age quality issue count by district/month
-3. Stock quantity quality issue count by district/month
-4. Extreme stocktake exception table
-5. HF match quality summary if HF-facing views are added after aggregation
-
-Suggested exception table columns:
-
-- period start date
-- district
-- catchment
-- CHV code
-- submitted event count
-- business date quality issue count
-- case age quality issue count
-- stock quantity quality issue count
-- stock multiple reports flag
-- stock stocktake extreme flag
+1. Business date quality issue table
+2. Case age quality issue table
+3. Stock quantity quality issue table
+4. Source/event drilldown table
 
 ## Filters
 
-| filter | default | applies to |
-| --- | --- | --- |
-| Month range | latest 6 months | stock and support trend charts |
-| Governorate | all | geography-aware charts |
-| District | all | geography-aware charts |
-| Catchment | all | catchment and CHV charts |
-| CHV team/code | all | CHV-level worklists |
-| Stock age threshold | 31 or 62 days | stock pressure charts |
-| Stock pressure flags | all | stock pressure charts and worklists |
-| Visit type | all | supervision charts |
-| Quality flags | all | data quality section |
-| HF match status | matched resolved HF | HF-facing views only after CHV metrics are aggregated |
-
-## Interaction Flow
-
-1. User checks stock/support status for the selected month.
-2. User checks stock pressure context before interpreting stock movement.
-3. User reviews commodity movement and exception tables.
-4. User opens service constraint review when cases, testing, or treatment look
-   inconsistent.
-5. User checks supervision/TFC support as separate context to understand whether
-   follow-up is already happening.
-6. User sends data quality exceptions to the data review workflow.
+| filter | default |
+| --- | --- |
+| Month range | latest 6 months |
+| Governorate | all |
+| District | all |
+| Catchment | all |
+| CHV team/code | all |
+| Stock pressure flags | all |
+| Quality flags | all |
 
 ## Superset Build Order
 
-1. Build stock pressure section from `CHV Stock Pressure Month`.
-2. Add source stock report drilldown from `CHV Submitted Work Drilldown`.
-3. Build stock movement charts and worklists.
-4. Build service constraint review from service volume and stock pressure
-   surfaces at CHV/catchment/month grain.
-5. Add supervision visit charts.
-6. Add TFC support charts as a separate support lane.
-7. Add data quality exception section.
-8. Add HF-facing grouping only after an aggregated CHV/catchment/month dataset
-   is created for that purpose.
+1. Build stock pressure status and context from dataset 149.
+2. Build commodity movement and quality tables from dataset 149.
+3. Add source drilldown from dataset 143.
+4. Add service constraint review using datasets 148 and 149 at monthly
+   CHV/catchment grain.
+5. Add TFC support lane from dataset 144.
+6. Add supervision only after its Superset dataset is saved and checked.
 
 ## Acceptance Criteria
 
-- A logistics user can find weak stock position and unusual stock movement by
-  district, catchment, and CHV.
-- Stock pressure is visible before users interpret reported stock movement.
-- Support activity is visible without changing the meaning of CHV-submitted
-  work metrics.
-- Data quality exceptions are specific enough to create a review queue.
-- TFC values remain labeled support/reconciliation values and are not merged
-  into CHV-submitted totals.
-- HF grouping is used only after CHV metrics are aggregated to a safe grain.
+- Operations users can find weak stock position by district, catchment, and CHV.
+- Stock pressure, direct stockout, and data-quality issues are separate.
+- TFC values remain support/reconciliation values.
+- Source rows are available for review without changing aggregate totals.
+- Support activity is visible without redefining CHV-submitted service metrics.
