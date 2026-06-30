@@ -11,12 +11,13 @@ user explicitly asks for migration.
 
 1. Verify Superset MCP health through the local tunnel and confirm ICCM dataset
    IDs.
-2. Start from
-   [dashboards/00_chv_reporting_operations_contract.md](/home/hamza/datarun_analytics/scripts/iccm/dashboards/00_chv_reporting_operations_contract.md).
-3. Run read-only SQL checks for completeness, roster scope, duplicate grains,
-   latest dates, and CHV/TFC lane separation.
-4. Preview first-slice charts for reporting completeness, roster/app-readiness,
-   weak districts/catchments, missing CHV worklists, and exception tables.
+2. Start from the numbered dashboard briefs in
+   [dashboards/README.md](/home/hamza/datarun_analytics/scripts/iccm/dashboards/README.md).
+3. Run read-only SQL checks for observed service volume, stock pressure,
+   roster scope, duplicate grains, latest dates, and CHV/TFC lane separation.
+4. Preview first-slice charts for service volume, stock pressure,
+   roster/app-readiness, weak districts/catchments, CHV follow-up worklists,
+   and exception tables.
 5. Prefer Superset for dashboard-specific views, filters, and chart logic. Raise
    a durable `iccm_work` table or column change only when it would prevent
    repeated, fragile, or unclear dashboard logic without breaking the contract.

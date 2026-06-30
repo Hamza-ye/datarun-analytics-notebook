@@ -1,8 +1,9 @@
 -- Build the ICCM/CHV period reporting mart.
 --
 -- This surface aggregates only from iccm_work.chv_submitted_work_fact.
--- It does not create missing expected periods; completeness belongs in
--- iccm_work.chv_completeness_fact.
+-- It does not create missing expected periods or reporting obligation rows.
+-- Stock pressure and latest known stock position belong in a separate derived
+-- monthly surface.
 
 CREATE SCHEMA IF NOT EXISTS iccm_work;
 
@@ -264,6 +265,6 @@ CREATE INDEX chv_period_fact_quality_idx
     );
 
 COMMENT ON TABLE iccm_work.chv_period_fact IS
-    'ICCM/CHV day and month reporting mart aggregated only from chv_submitted_work_fact; missing expected periods are handled separately in chv_completeness_fact.';
+    'ICCM/CHV day and month reporting mart aggregated only from chv_submitted_work_fact; no missing expected periods or reporting obligation rows are generated.';
 
 ANALYZE iccm_work.chv_period_fact;

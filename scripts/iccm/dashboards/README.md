@@ -10,7 +10,7 @@ Superset dashboard work. The numbered files are the dashboard starting point.
 | order | file | role |
 | ---: | --- | --- |
 | 1 | [01_iccm_executive_overview.md](/home/hamza/datarun_analytics/scripts/iccm/dashboards/01_iccm_executive_overview.md) | Leadership overview. |
-| 2 | [02_reporting_completeness_chv_followup.md](/home/hamza/datarun_analytics/scripts/iccm/dashboards/02_reporting_completeness_chv_followup.md) | Operational reporting completeness and CHV follow-up. |
+| 2 | [02_stock_pressure_chv_followup.md](/home/hamza/datarun_analytics/scripts/iccm/dashboards/02_stock_pressure_chv_followup.md) | Stock pressure, risk, and CHV follow-up. |
 | 3 | [03_service_delivery_trends.md](/home/hamza/datarun_analytics/scripts/iccm/dashboards/03_service_delivery_trends.md) | Service delivery trend review. |
 | 4 | [04_stock_support_data_quality.md](/home/hamza/datarun_analytics/scripts/iccm/dashboards/04_stock_support_data_quality.md) | Stock, support, and data quality explanation. |
 
@@ -26,8 +26,12 @@ Superset dashboard work. The numbered files are the dashboard starting point.
   requires an upstream or derived SQL dataset.
 - CHV-submitted work is the canonical operational source for CHV service,
   awareness, case, and CHV stock metrics.
-- Reporting completeness is a canonical control surface. Missing reporting is a
-  reporting/adoption gap, not zero service delivery.
+- Do not use `iccm_work.chv_completeness_fact` for current dashboard work. It
+  encodes a hard expected-reporting contract that does not match the observed
+  CHV submission pattern.
+- Stock analysis should use observed reports and latest known stock position.
+  Stock pressure is risk/context unless it comes from the direct case-register
+  stockout field.
 - The CHV roster is the current assignment and adoption context. User and
   activation fields are app-readiness proxies, not proof of service delivery.
 - TFC monthly reports are support and reconciliation data. Show them as their

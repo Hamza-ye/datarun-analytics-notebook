@@ -39,7 +39,7 @@ patterns, or CHV/catchment-specific issues.
 | dataset | source table | time column | dashboard use |
 | --- | --- | --- | --- |
 | CHV Period Metrics | `iccm_work.chv_period_fact` | `period_start_date` | Main case, awareness, and trend source |
-| CHV Completeness | `iccm_work.chv_completeness_fact` | `expected_period_start_date` | Reporting context beside trend interpretation |
+| CHV Stock Pressure Month | `iccm_work.chv_stock_pressure_month_fact` | `period_start_date` | Planned stock pressure context beside trend interpretation |
 | CHV Submitted Work Drilldown | `iccm_work.chv_submitted_work_fact` | `business_date` | Source/event detail after a user selects a CHV or outlier |
 
 Default analytical view:
@@ -48,8 +48,8 @@ Default analytical view:
 - daily activity view uses `period_type = 'day'`
 - users should be able to switch period type intentionally
 - case, awareness, and stock metrics come from `chv_period_fact`
-- completeness appears only as reporting context, not as zero-filled service
-  activity
+- no expected-reporting surface is used; stock pressure context is added only
+  through the planned stock pressure month fact
 - support lanes such as TFC, supervision, and HF grouping are out of scope for
   the first service-trend build unless explicitly added as separate sections
 
@@ -109,10 +109,11 @@ Charts:
 7. Awareness sessions
 8. Awareness beneficiaries
 
-Include a small completeness card beside the KPI band so users interpret trends
-with reporting coverage in mind. The completeness card should use expected-row
-coverage from `chv_completeness_fact`; it should not fill missing service
-periods with zero cases, zero awareness, or zero stock movement.
+Include a small stock pressure/data-quality card beside the KPI band so users
+interpret trends with operational context in mind. It should use observed stock
+signals and, once available, latest known stock position from
+`chv_stock_pressure_month_fact`. It should not fill missing service periods with
+zero cases, zero awareness, or zero stock movement.
 
 ### Section 2: Case Burden and Testing Trends
 
@@ -223,7 +224,7 @@ provided by `chv_period_fact`.
 
 ## Interaction Flow
 
-1. User checks KPI band and completeness context.
+1. User checks KPI band and stock pressure/data-quality context.
 2. User reviews case burden and positivity trend.
 3. User checks treatment/referral section if positives or severe cases rise.
 4. User uses geographic concentration tables to find districts or catchments.
@@ -237,15 +238,15 @@ provided by `chv_period_fact`.
 3. Build district/catchment ranking tables.
 4. Add treatment/referral funnel.
 5. Add awareness activity section.
-6. Add completeness context card or compact trend.
+6. Add stock pressure/data-quality context card or compact trend.
 7. Add submitted-work drilldown table.
 
 ## Acceptance Criteria
 
 - A user can explain whether positive-case changes are driven by testing volume,
-  positivity, or reporting coverage.
+  positivity, observed reporting volume, or stock pressure.
 - Treatment and referral patterns are visible by time and district.
 - Awareness activity can be compared with case burden.
 - CHV/catchment outliers can be identified without using source-row data first.
-- Missing completeness rows are never interpreted as zero service activity.
+- Missing period rows are never interpreted as zero service activity.
 - Every service metric is filtered by an explicit `period_type`.

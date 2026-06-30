@@ -51,7 +51,14 @@ Built ICCM objects in `iccm_work`:
 - `chv_assignment_roster`
 - `chv_submitted_work_fact`
 - `chv_period_fact`
-- `chv_completeness_fact`
 - `chv_supervision_visit_fact`
 - `chv_monthly_tfc_support_fact`
 - `chv_hf_catchment_support_slice`
+
+Planned replacement surface:
+
+- `chv_stock_pressure_month_fact`
+
+Do not use `chv_completeness_fact` for current dashboard work. It is being
+replaced because its expected-reporting contract does not match the observed
+submission pattern.
