@@ -172,3 +172,82 @@ Next wave inputs:
   cross-assignment carry-forward counts.
 - separately assess whether `chv_period_fact` has any residual contract leak
   before using it in dashboards.
+
+### Wave 3
+
+Status: build/check completed; service-volume surface decision pending
+
+Actions:
+
+- ran `18_build_chv_stock_pressure_month_fact.sql` against `datarun_meta`.
+- ran `19_check_chv_stock_pressure_month_fact.sql`.
+- profiled service-volume grain needs directly from
+  `iccm_work.chv_submitted_work_fact`.
+- compared the existing `iccm_work.chv_period_fact` to direct submitted-work
+  aggregation only as a read-only assessment.
+
+Stock pressure validation results:
+
+- built rows: 485 CHV assignment/catchment/month rows.
+- CHV teams: 232.
+- assignments: 245.
+- catchments: 241.
+- period range: 2025-02-01 to 2026-06-01.
+- case rows: 4,125.
+- tested cases: 4,098.
+- positive cases: 899.
+- treated cases: 845.
+- direct treatment stockout cases: 3.
+- stock reports: 439.
+- stock commodity rows: 1,487.
+
+Check results:
+
+- duplicate month grain: 0.
+- duplicate stock pressure key: 0.
+- latest RDT date after month end: 0.
+- latest ACT date after month end: 0.
+- rows without calendar: 0.
+- rows without case or stock activity: 0.
+- reconciliation to `chv_submitted_work_fact`: zero delta for rows, cases,
+  tested cases, positive cases, treated cases, direct stockout cases, stock
+  reports, commodity rows, and stocktake extreme count.
+
+Service-volume profile from submitted work:
+
+- `case_register`: 4,125 rows/submissions, 225 CHV teams, 196 observed days,
+  9 observed months.
+- `awareness`: 1,227 rows/submissions, 156 CHV teams, 173 observed days,
+  8 observed months.
+- `stock_consumption`: 1,929 event rows, 439 submissions, 133 CHV teams,
+  97 observed days, 8 observed months.
+- observed case monthly grain has 465 CHV assignment/catchment/month rows.
+- observed awareness monthly grain has 362 CHV assignment/catchment/month rows.
+- observed stock monthly grain has 222 CHV assignment/catchment/month rows.
+
+Existing `chv_period_fact` assessment:
+
+- direct submitted-work totals match `chv_period_fact` with zero deltas at both
+  day and month grain for submitted events, case rows, tested cases, positive
+  cases, treated cases, awareness sessions, awareness beneficiaries, stock
+  reports, and stock commodity rows.
+- the existing table has no `expected` or `complete` columns.
+- the only `missing` term is `stock_missing_movement_payload_count`, a payload
+  QA field, not a reporting-completeness field.
+- the table is mechanically observed, but its contract remains too broad for
+  the cleaned dashboard surface: it mixes service volume, stock movement, day
+  grain, month grain, and support context under a generic period name.
+
+Recommendation at this breaking point:
+
+- do not promote `chv_period_fact` as the next canonical dashboard source.
+- keep `chv_submitted_work_fact` as the atomic source and
+  `chv_stock_pressure_month_fact` as the stock-pressure source.
+- if dashboards need a service aggregate, build a new explicit service-volume
+  surface from `chv_submitted_work_fact`, preferably
+  `iccm_work.chv_service_volume_month_fact` first.
+- include case and awareness service metrics in that service-volume surface.
+- keep stock pressure out of that service-volume surface; join or filter beside
+  it only after aggregating to the same month/geography grain.
+- add a day-grain service surface only if a dashboard needs operational daily
+  trend detail; do not put daily expected-reporting semantics into it.
