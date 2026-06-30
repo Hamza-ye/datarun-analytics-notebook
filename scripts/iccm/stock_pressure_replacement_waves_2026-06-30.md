@@ -53,14 +53,22 @@ Rules:
 - include stock observation age and stock pressure/risk flags.
 - retain direct stockout only from `case_treatment_stockout_count`.
 
+Implementation target:
+
+- add `18_build_chv_stock_pressure_month_fact.sql`.
+- add `19_check_chv_stock_pressure_month_fact.sql`.
+- do not run the build in this wave.
+
 ### Wave 3: Build And Validate Replacement
 
 Scope:
 
 - run replacement build/check scripts.
-- reconcile case and stock report counts back to `chv_period_fact`.
+- reconcile case and stock report counts back to `chv_submitted_work_fact`.
 - verify latest stock dates do not exceed month end.
 - profile risk flags before dashboard use.
+- profile `chv_period_fact` separately before deciding whether it remains safe
+  for dashboard use.
 
 ### Wave 4: Remove Database Leak
 
@@ -82,8 +90,8 @@ Scope:
 ## Findings To Carry Forward
 
 - `iccm_work.chv_submitted_work_fact` is the correct lower-grain atomic source.
-- `iccm_work.chv_period_fact` is the correct observed day/month service volume
-  aggregate.
+- `iccm_work.chv_period_fact` still needs a focused Wave 3 profile before it is
+  treated as safe for dashboard use.
 - Stock quantity fields are mostly stocktake snapshots; received, consumed, and
   ending balance are sparsely populated.
 - Direct stockout is currently supported only by `case_treatment_stockout_count`.
@@ -126,3 +134,41 @@ Next wave inputs:
 - add `19_check_chv_stock_pressure_month_fact.sql`.
 - decide in Wave 4 whether old completeness build/check scripts are archived,
   deleted, or replaced with hard-fail stubs.
+
+### Wave 2
+
+Status: completed
+
+Actions:
+
+- added a build script for `iccm_work.chv_stock_pressure_month_fact`.
+- added a check script for the replacement surface.
+- did not run the build or check scripts.
+
+Contract notes:
+
+- the replacement surface starts from `iccm_work.chv_submitted_work_fact`; it
+  does not create roster-month or expected reporting rows.
+- the check script reconciles back to `iccm_work.chv_submitted_work_fact`, not
+  `iccm_work.chv_period_fact`.
+- latest stock position is carried forward by `chv_team_uid` as of month end.
+- assignment/catchment context from the latest stock observation is retained so
+  cross-assignment carry-forward is visible instead of hidden.
+- direct stockout remains only `case_treatment_stockout_count`; stocktake-based
+  indicators are named as pressure or weak position.
+
+Validation notes:
+
+- no local SQL parser or `psql` client is available in the workspace.
+- Wave 3 should run the build/check through the remote database connection,
+  profile `chv_period_fact` separately, and review the check output before any
+  Superset dataset is created.
+
+Next wave inputs:
+
+- run `18_build_chv_stock_pressure_month_fact.sql`.
+- run `19_check_chv_stock_pressure_month_fact.sql`.
+- review row counts, reconciliation deltas, latest-stock age bands, and
+  cross-assignment carry-forward counts.
+- separately assess whether `chv_period_fact` has any residual contract leak
+  before using it in dashboards.
