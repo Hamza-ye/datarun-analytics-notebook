@@ -40,6 +40,10 @@ from the ICCM workflow:
 - [01_profile_iccm_context.sql](/home/hamza/datarun_analytics/scripts/iccm/01_profile_iccm_context.sql)
   is a read-only profiling script to refresh the key counts and consistency
   checks before implementation work.
+- [26_profile_iccm_tfc_chv_reference_slice.sql](/home/hamza/datarun_analytics/scripts/iccm/26_profile_iccm_tfc_chv_reference_slice.sql)
+  is the read-only second-slice profile for the upstream reference-list
+  strategy: CHV identity, CHV catchment scope, TFC target scope, bridge quality,
+  and observed participation.
 
 ## Historical Source Stance
 
@@ -47,10 +51,13 @@ Older ICCM work used current system entities from `public` and pivoted facts
 from `pivot` together:
 
 - `public` is the system-table sync and is fresher.
-- `pivot` is the pivoted form used for business columns, but it can lag because
-  the source pivot still needs manual runs/sync.
-- Before final ETL builds that depend on pivots, compare `public.events` to the
-  relevant pivot fact by `event_id`.
+- `pivot` is manually refreshed and should be assumed stale unless a specific
+  refresh was just verified.
+- New MVP and durable ICCM work should not use pivots as the observed-work
+  source. Use metadata + active `public.events` + `public.tall_canonical` under
+  the upstream canonical source contract.
+- Pivots may explain old `iccm_work` behavior or historical dashboards, but
+  they are not source authority for the second reference-list slice.
 
 That stance is now evidence of prior work, not the default durable extraction
 strategy for new surfaces.
@@ -63,7 +70,7 @@ external upstream evidence without flattening them into one implied source.
 | anchor | stable contract |
 | --- | --- |
 | Current Datarun system | `public` is the current running-system state synced by Airbyte. Current cardinality and referential integrity are trusted unless validation shows otherwise. |
-| Pivot facts | `pivot` supplies business fields from forms. Use it with `public` identity/event state, and validate freshness before final builds that depend on it. |
+| Pivot facts | Historical/manual-refresh evidence for older `iccm_work` behavior and dashboard reconciliation. Do not use as source authority for new MVP or durable observed-work surfaces. |
 | CHV | Current CHV identity is the CHV/team code. The code encodes district prefix and is the high-confidence bridge to legacy monthly CHV rows. A CHV can have many catchments. |
 | Catchment | Catchment is the CHV assignment geography. A catchment belongs to a district through org-unit hierarchy. A catchment can have many CHVs; a CHV can have many catchments. |
 | HF | HF is a separate CHV administration/service-area context currently inferred through catchment-to-HF bridge evidence until a more explicit list is brought. It is not the same boundary as TFC. |
