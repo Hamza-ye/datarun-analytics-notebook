@@ -5,9 +5,16 @@ Date started: 2026-06-29
 This folder is the working place for supply, stock, receipt, return, and
 campaign-related source understanding and future analytics surface work.
 
-The first pass uses pivot facts for profiling and current-system `public` tables
-for the preferred build path. It does not try to model every campaign movement
-path upfront.
+This folder contains both current MVP work and older pre-upstream-contract work.
+Treat older supply notes and surfaces as evidence and context, not as authority
+for roles, source precedence, or durable extraction strategy.
+
+The upstream contracts in [../upstream/](/home/hamza/datarun_analytics/scripts/upstream)
+are the current authority for platform source precedence and reusable
+reference-layer strategy. In particular, durable downstream value extraction
+should follow metadata + `public.tall_canonical` + `public.events`; raw
+`public.data_submission.form_data` parsing is legacy, audit/debug, or a
+documented exception.
 
 ## Start Here
 
@@ -57,6 +64,9 @@ path upfront.
   validates the routine ledger join trial.
 - [task10_routine_ledger_join_trial_2026-07-02.md](/home/hamza/datarun_analytics/scripts/supply/task10_routine_ledger_join_trial_2026-07-02.md)
   records the routine ledger join trial.
+- [task11_regular_stock_event_fact_contract_audit_2026-07-02.md](/home/hamza/datarun_analytics/scripts/supply/task11_regular_stock_event_fact_contract_audit_2026-07-02.md)
+  audits whether the current regular stock event fact respects the upstream
+  canonical source contract.
 - [task9_routine_hf_bridge_review_2026-07-02.md](/home/hamza/datarun_analytics/scripts/supply/task9_routine_hf_bridge_review_2026-07-02.md)
   records the routine HF bridge review list.
 - [task8_routine_authority_exceptions_2026-07-02.md](/home/hamza/datarun_analytics/scripts/supply/task8_routine_authority_exceptions_2026-07-02.md)
@@ -82,11 +92,12 @@ path upfront.
 - [task0_source_profile_2026-06-29.md](/home/hamza/datarun_analytics/scripts/supply/task0_source_profile_2026-06-29.md)
   records the first profile results.
 
-## Current Source Stance
+## Historical Source Stance
 
-- Regular health facility supply facts should be built from `public.events`
-  joined to active `public.data_submission` rows and selected current
-  `form_data` fields.
+The older regular supply facts were built from `public.events` joined to active
+`public.data_submission` rows and selected current `form_data` fields. That
+path remains useful evidence for comparison, but it is not the durable
+upstream-compliant extraction pattern.
 - The regular pivot facts remain profiling/reconciliation references:
   - `pivot.fact_hf_receipt_902`
   - `pivot.fact_wh_stocktake_hf_901`

@@ -5,6 +5,16 @@ Date started: 2026-06-29
 This folder is the working place for ICCM/CHV source understanding, ETL context,
 and future canonical-surface work.
 
+This folder contains older pre-upstream-contract work. Treat ICCM notes and
+surfaces as evidence and context, not as authority for durable platform source
+precedence, role semantics, or reusable reference-layer strategy.
+
+The upstream contracts in [../upstream/](/home/hamza/datarun_analytics/scripts/upstream)
+are the current authority for future ICCM and cross-domain work. Future durable
+ICCM surfaces should follow the metadata + `public.tall_canonical` +
+`public.events` platform source contract unless a documented exception is
+approved.
+
 It is intentionally not copied from the surveillance model. The CHV model starts
 from the ICCM workflow:
 
@@ -31,16 +41,19 @@ from the ICCM workflow:
   is a read-only profiling script to refresh the key counts and consistency
   checks before implementation work.
 
-## Current Source Stance
+## Historical Source Stance
 
-Use the current system entities from `public` and the pivoted facts from
-`pivot` together:
+Older ICCM work used current system entities from `public` and pivoted facts
+from `pivot` together:
 
 - `public` is the system-table sync and is fresher.
 - `pivot` is the pivoted form used for business columns, but it can lag because
   the source pivot still needs manual runs/sync.
 - Before final ETL builds that depend on pivots, compare `public.events` to the
   relevant pivot fact by `event_id`.
+
+That stance is now evidence of prior work, not the default durable extraction
+strategy for new surfaces.
 
 ## Core Anchor Contracts
 
