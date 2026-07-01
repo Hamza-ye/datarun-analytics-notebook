@@ -11,6 +11,35 @@ malaria-unit-to-health-facility supply situation. It is intentionally small and
 iterative. The MVP goal is to try the smallest useful authority surface, learn
 from the mismatches, and then decide the durable shape.
 
+## How This MVP Should Be Used
+
+This worksheet is evidence for a reusable DataRun authority/list/scope pattern,
+not a supply-only role model and not a final `ref_core` design. Future agents
+should use it to learn which parts generalize, then test those parts against a
+second slice such as ICCM/TFC/CHV targeting or another routine reporting
+activity.
+
+Do not use this MVP to hard-code domain roles from one side of the evidence.
+In particular:
+
+- form scope is activity + template + platform eligibility, not activity alone.
+- assignment target is operational scope, not automatically a domain facility
+  until bridged.
+- team is an operational persona/position, not source custody by itself.
+- team-user/user-group evidence can identify MU context only when it resolves
+  to one declared MU authority.
+- target catchment/route evidence must not fill missing source-MU authority.
+- unresolved cases, such as team `1202`, must remain visible until platform
+  membership or a manual exception resolves them.
+
+Reusable parts should be extracted gradually into the reference strategy:
+
+- input source roles and filters.
+- output grains and keys.
+- identifier bridge rules.
+- relationship types.
+- quality states and failure policies.
+
 ## Mechanism From The Reference Contract
 
 The reference contract gives the mechanism, not the supply decision:

@@ -29,6 +29,27 @@ source records
 This is the default strategy for supply, ICCM, surveillance, and future
 downstream work.
 
+## Review Status
+
+This contract is a proposed durable strategy under active review. Domain MVPs
+such as the routine supply authority slice are evidence used to test and refine
+the strategy; they are not automatic `ref_core` implementations.
+
+Do not promote an MVP work surface into the durable reference layer just because
+it produced useful rows. Promote only the reusable parts that survive review:
+
+- the domain question being answered.
+- the source authority and its grain.
+- the required source filters, such as activity, template, assignment form, and
+  team form permission.
+- the identifier bridge rule.
+- the relationship type and quality-state behavior.
+- the failure policy for missing, stale, ambiguous, or conflicting evidence.
+
+If a second domain slice, such as ICCM/TFC/CHV targeting or another routine
+reporting activity, needs the same shape, extract the shared pattern. If it does
+not, revise this contract instead of forcing the domain into the supply shape.
+
 ## Why This Is The Right Strategy
 
 The platform mixes several real-world concepts into a small set of operational
@@ -49,6 +70,42 @@ tables:
 The stable model therefore cannot ask one source structure to answer every
 question. It must separate identity, classification, relationship, target-list
 membership, and observed participation.
+
+## Agent Guardrails
+
+Future work must not collapse operational platform roles into hard domain roles
+from one-sided evidence. Before building a downstream list, profile, roster, or
+ledger join, state the exact question being answered.
+
+Common questions that must stay separate:
+
+- what activity/template is in scope.
+- which platform assignment target is eligible.
+- which domain entity the target bridges to.
+- which team-position/persona is responsible.
+- which user currently occupies the team-position.
+- which catchment, route, or target list a place belongs to.
+- which source/custody/store issued stock or owns responsibility.
+- which facts were observed through submissions/events.
+
+Rules:
+
+- Activity alone is not enough when forms are involved; include template and
+  platform eligibility checks such as `assignment.forms` and
+  `team.form_permissions` when they exist.
+- `team` is a platform persona/position. It becomes a domain role only through
+  a declared relationship or authority rule.
+- `team_user` is occupancy/enrichment. It can support responsibility context,
+  but it is not a global user-to-store shortcut.
+- `org_unit_group` membership can be route, catchment, classification, or
+  target-list evidence. It is not custody/source authority unless explicitly
+  declared for that question.
+- Target/catchment evidence must not fill missing source/custody authority by
+  default.
+- Observed submissions/events are participation/fact evidence, not denominator
+  or target-list authority.
+- MVP warnings are not proof that a warning should become a durable role. They
+  are prompts to declare a better source, bridge, override, or unresolved state.
 
 ## Battle-Tested Patterns Applied
 
