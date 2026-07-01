@@ -62,6 +62,12 @@ documented exception.
   builds the first routine stock-event to authority join trial.
 - [21_check_supply_routine_ledger_join_trial.sql](/home/hamza/datarun_analytics/scripts/supply/21_check_supply_routine_ledger_join_trial.sql)
   validates the routine ledger join trial.
+- [22_build_supply_regular_stock_event_fact_canonical_trial.sql](/home/hamza/datarun_analytics/scripts/supply/22_build_supply_regular_stock_event_fact_canonical_trial.sql)
+  builds the canonical-source trial version of the regular stock event fact.
+- [23_check_supply_regular_stock_event_fact_canonical_trial.sql](/home/hamza/datarun_analytics/scripts/supply/23_check_supply_regular_stock_event_fact_canonical_trial.sql)
+  validates the canonical-source regular stock event fact trial.
+- [task12_regular_stock_event_fact_canonical_trial_2026-07-02.md](/home/hamza/datarun_analytics/scripts/supply/task12_regular_stock_event_fact_canonical_trial_2026-07-02.md)
+  records the canonical-source regular stock event fact trial.
 - [task10_routine_ledger_join_trial_2026-07-02.md](/home/hamza/datarun_analytics/scripts/supply/task10_routine_ledger_join_trial_2026-07-02.md)
   records the routine ledger join trial.
 - [task11_regular_stock_event_fact_contract_audit_2026-07-02.md](/home/hamza/datarun_analytics/scripts/supply/task11_regular_stock_event_fact_contract_audit_2026-07-02.md)
