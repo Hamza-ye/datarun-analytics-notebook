@@ -46,6 +46,13 @@ path upfront.
   creates the minimal manual exception layer for the routine authority MVP.
 - [17_check_supply_routine_authority_exceptions.sql](/home/hamza/datarun_analytics/scripts/supply/17_check_supply_routine_authority_exceptions.sql)
   validates the manual exception layer for the routine authority MVP.
+- [18_build_supply_routine_hf_bridge_review.sql](/home/hamza/datarun_analytics/scripts/supply/18_build_supply_routine_hf_bridge_review.sql)
+  builds the generated review list for routine target org units missing from
+  `dims.dim_health_facilities`.
+- [19_check_supply_routine_hf_bridge_review.sql](/home/hamza/datarun_analytics/scripts/supply/19_check_supply_routine_hf_bridge_review.sql)
+  validates the routine HF bridge review list.
+- [task9_routine_hf_bridge_review_2026-07-02.md](/home/hamza/datarun_analytics/scripts/supply/task9_routine_hf_bridge_review_2026-07-02.md)
+  records the routine HF bridge review list.
 - [task8_routine_authority_exceptions_2026-07-02.md](/home/hamza/datarun_analytics/scripts/supply/task8_routine_authority_exceptions_2026-07-02.md)
   records the routine authority exception skeleton.
 - [task7_routine_mu_authority_input_2026-07-01.md](/home/hamza/datarun_analytics/scripts/supply/task7_routine_mu_authority_input_2026-07-01.md)
@@ -93,3 +100,4 @@ Current regular-lane database objects:
 - `supply_work.supply_routine_mu_authority_input`
 - `supply_work.supply_routine_authority_exception`
 - `supply_work.supply_routine_authority_exception_active`
+- `supply_work.supply_routine_hf_bridge_review`
