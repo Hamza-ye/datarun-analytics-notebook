@@ -11,19 +11,24 @@ MCP notes. The target design comes from `scripts/iccm` and the active
 
 | Superset dataset | Superset ID | source table | role |
 | --- | ---: | --- | --- |
-| `iccm_chv_service_volume_month` | 148 | `iccm_work.chv_service_volume_month_fact` | Monthly observed case and awareness service volume. |
-| `iccm_chv_stock_pressure_month` | 149 | `iccm_work.chv_stock_pressure_month_fact` | Monthly stock pressure and latest known RDT/ACT position. |
-| `iccm_chv_submitted_work_drilldown` | 143 | `iccm_work.chv_submitted_work_fact` | Source-row drilldown and reconciliation. |
-| `iccm_chv_monthly_tfc_support` | 144 | `iccm_work.chv_monthly_tfc_support_fact` | Separate TFC support/reconciliation lane. |
-| `iccm_chv_assignment_roster` | 145 | `iccm_work.chv_assignment_roster` | Roster, assignment, and app-readiness context. |
+| `iccm_chv_service_volume_month` | 154 | `iccm_work.chv_service_volume_month_fact` | Monthly observed case and awareness service volume. |
+| `iccm_chv_reporting_readiness_month` | 155 | `iccm_work.chv_reporting_readiness_month_fact` | Active-current CHV/month reporting denominator, current user linkage, no-reporting-evidence CHVs, and TFC support evidence. |
+| `iccm_chv_stock_pressure_month` | 152 | `iccm_work.chv_stock_pressure_month_fact` | Monthly stock pressure and latest known RDT/ACT position. |
+| `iccm_chv_submitted_work_drilldown` | 150 | `iccm_work.chv_submitted_work_fact` | Source-row drilldown and reconciliation. |
+| `iccm_chv_monthly_tfc_support` | 153 | `iccm_work.chv_monthly_tfc_support_fact` | Separate TFC support/reconciliation lane. |
+| `iccm_chv_assignment_roster` | 151 | `iccm_work.chv_assignment_roster` | Roster, assignment, and user-linkage context. |
 
-Both monthly datasets use `period_start_date` as the Superset time column.
+The monthly service, readiness, and stock-pressure datasets use
+`period_start_date` as the Superset time column.
 
 ## Reporting Mode
 
 All current ICCM/CHV dashboards use observed monthly reporting mode:
 
 - Rows are created from submitted CHV work or observed stock/support reports.
+- Reporting-rate and no-reporting-evidence views use
+  `iccm_chv_reporting_readiness_month`; do not use observed service rows as
+  the active-current-CHV denominator.
 - The current calendar month is month-to-date, not a complete-month
   denominator.
 - Absence of a service or stock row is not zero activity and is not a reporting
@@ -52,6 +57,9 @@ leadership KPIs are saved.
 - CHV-submitted work is the canonical source for CHV service, awareness, case,
   and CHV stock metrics.
 - Use `iccm_chv_service_volume_month` for first-read monthly service metrics.
+- Use `iccm_chv_reporting_readiness_month` for active-current CHVs, current
+  user linkage, direct-submission rate, no-reporting-evidence CHVs, and TFC
+  evidence without direct submission.
 - Use `iccm_chv_stock_pressure_month` for stock pressure, stock-position age,
   and stock-versus-case risk.
 - Use `iccm_chv_submitted_work_drilldown` only for source-row tables,

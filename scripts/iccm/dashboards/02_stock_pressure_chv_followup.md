@@ -32,13 +32,13 @@ dashboard.
 
 | Superset dataset | ID | source table | time column |
 | --- | ---: | --- | --- |
-| `iccm_chv_stock_pressure_month` | 149 | `iccm_work.chv_stock_pressure_month_fact` | `period_start_date` |
-| `iccm_chv_service_volume_month` | 148 | `iccm_work.chv_service_volume_month_fact` | `period_start_date` |
-| `iccm_chv_submitted_work_drilldown` | 143 | `iccm_work.chv_submitted_work_fact` | `business_date` |
+| `iccm_chv_stock_pressure_month` | 152 | `iccm_work.chv_stock_pressure_month_fact` | `period_start_date` |
+| `iccm_chv_service_volume_month` | 154 | `iccm_work.chv_service_volume_month_fact` | `period_start_date` |
+| `iccm_chv_submitted_work_drilldown` | 150 | `iccm_work.chv_submitted_work_fact` | `business_date` |
 
-Use dataset 149 for stock pressure, latest RDT/ACT position, stock report
-activity, and stock-risk worklists. Use dataset 148 only for service context.
-Use dataset 143 for source stock report and case detail.
+Use dataset 152 for stock pressure, latest RDT/ACT position, stock report
+activity, and stock-risk worklists. Use dataset 154 only for service context.
+Use dataset 150 for source stock report and case detail.
 
 ## Reporting Mode
 
@@ -141,7 +141,7 @@ Charts:
 
 ### Dataset Calculated Metrics
 
-Create these calculated metrics on dataset `149`
+Create these calculated metrics on dataset `152`
 `iccm_chv_stock_pressure_month` where Superset chart controls need reusable
 pressure calculations.
 
@@ -163,52 +163,52 @@ stockout is only `SUM(case_treatment_stockout_count)`.
 
 | chart title | viz | dataset | metric/calculation | time | notes |
 | --- | --- | --- | --- | --- | --- |
-| Tested Cases | Big Number with trendline | 149 | `SUM(case_tested_count)` | `period_start_date`, `P1M` | Service volume under RDT pressure review. |
-| Positive Cases | Big Number with trendline | 149 | `SUM(case_positive_count)` | `period_start_date`, `P1M` | ACT pressure denominator. |
-| Direct Treatment Stockout Cases | Big Number with trendline | 149 | `SUM(case_treatment_stockout_count)` | `period_start_date`, `P1M` | Confirmed direct stockout from case form. |
-| Stock Reports | Big Number with trendline | 149 | `SUM(stock_report_count)` | `period_start_date`, `P1M` | Observed stock reporting activity. |
-| Tested With Weak RDT Position | Big Number with trendline | 149 | `tested_cases_with_weak_rdt_position` | `period_start_date`, `P1M` | Follow-up count, not confirmed stockout. |
-| Positive With Weak/Partial ACT Position | Big Number with trendline | 149 | `positive_cases_with_weak_or_partial_act_position` | `period_start_date`, `P1M` | Follow-up count. |
-| Weak RDT Tested Share | Big Number with trendline | 149 | `weak_rdt_tested_share` | `period_start_date`, `P1M` | Use as risk share. |
-| Weak/Partial ACT Positive Share | Big Number with trendline | 149 | `weak_or_partial_act_positive_share` | `period_start_date`, `P1M` | Use as risk share. |
+| Tested Cases | Big Number with trendline | 152 | `SUM(case_tested_count)` | `period_start_date`, `P1M` | Service volume under RDT pressure review. |
+| Positive Cases | Big Number with trendline | 152 | `SUM(case_positive_count)` | `period_start_date`, `P1M` | ACT pressure denominator. |
+| Direct Treatment Stockout Cases | Big Number with trendline | 152 | `SUM(case_treatment_stockout_count)` | `period_start_date`, `P1M` | Confirmed direct stockout from case form. |
+| Stock Reports | Big Number with trendline | 152 | `SUM(stock_report_count)` | `period_start_date`, `P1M` | Observed stock reporting activity. |
+| Tested With Weak RDT Position | Big Number with trendline | 152 | `tested_cases_with_weak_rdt_position` | `period_start_date`, `P1M` | Follow-up count, not confirmed stockout. |
+| Positive With Weak/Partial ACT Position | Big Number with trendline | 152 | `positive_cases_with_weak_or_partial_act_position` | `period_start_date`, `P1M` | Follow-up count. |
+| Weak RDT Tested Share | Big Number with trendline | 152 | `weak_rdt_tested_share` | `period_start_date`, `P1M` | Use as risk share. |
+| Weak/Partial ACT Positive Share | Big Number with trendline | 152 | `weak_or_partial_act_positive_share` | `period_start_date`, `P1M` | Use as risk share. |
 
 ### Section 2: District Priority View
 
 | chart title | viz | dataset | group | metric/calculation | notes |
 | --- | --- | --- | --- | --- | --- |
-| District Stock Pressure Table | Table | 149 | `governorate_org_unit_name`, `district_org_unit_name` | tested, positive, treated, direct stockout, stock reports, latest stock age fields, weak RDT/ACT metrics | Sort by weak ACT positives or weak RDT tested. |
-| Weak RDT Cases By District | Bar | 149 | `district_org_unit_name` | `tested_cases_with_weak_rdt_position` | Limit top 10 or 20. |
-| Weak/Partial ACT Positive Cases By District | Bar | 149 | `district_org_unit_name` | `positive_cases_with_weak_or_partial_act_position` | Main ACT follow-up ranking. |
-| Direct Stockout By District | Bar | 149 | `district_org_unit_name` | `SUM(case_treatment_stockout_count)` | Confirmed stockout only. |
+| District Stock Pressure Table | Table | 152 | `governorate_org_unit_name`, `district_org_unit_name` | tested, positive, treated, direct stockout, stock reports, latest stock age fields, weak RDT/ACT metrics | Sort by weak ACT positives or weak RDT tested. |
+| Weak RDT Cases By District | Bar | 152 | `district_org_unit_name` | `tested_cases_with_weak_rdt_position` | Limit top 10 or 20. |
+| Weak/Partial ACT Positive Cases By District | Bar | 152 | `district_org_unit_name` | `positive_cases_with_weak_or_partial_act_position` | Main ACT follow-up ranking. |
+| Direct Stockout By District | Bar | 152 | `district_org_unit_name` | `SUM(case_treatment_stockout_count)` | Confirmed stockout only. |
 
 ### Section 3: CHV Follow-up Worklist
 
 | chart title | viz | dataset | columns | notes |
 | --- | --- | --- | --- | --- |
-| CHV Stock Follow-up Worklist | Table | 149 | `period_start_date`, governorate, district, catchment, `chv_code_current`, tested, positive, treated, direct stockout, latest RDT/ACT stocktake, stock age days, weak flags, stock reports | Primary supervisor queue. |
-| No Prior Stock Position Worklist | Table | 149 | CHV/month/geography plus `tested_cases_no_prior_rdt_position`, `positive_cases_no_prior_act_position`, stock observed flags | Helps separate no-observation from zero stock. |
-| Stale Stock Position Worklist | Table | 149 | CHV/month/geography plus stale 31d/62d flags and case counts | Use 31d default, 62d alternate review. |
-| Zero Latest Stock Worklist | Table | 149 | CHV/month/geography plus zero latest RDT/ACT flags and case counts | Stocktake-derived risk, not confirmed stockout. |
+| CHV Stock Follow-up Worklist | Table | 152 | `period_start_date`, governorate, district, catchment, `chv_code_current`, tested, positive, treated, direct stockout, latest RDT/ACT stocktake, stock age days, weak flags, stock reports | Primary supervisor queue. |
+| No Prior Stock Position Worklist | Table | 152 | CHV/month/geography plus `tested_cases_no_prior_rdt_position`, `positive_cases_no_prior_act_position`, stock observed flags | Helps separate no-observation from zero stock. |
+| Stale Stock Position Worklist | Table | 152 | CHV/month/geography plus stale 31d/62d flags and case counts | Use 31d default, 62d alternate review. |
+| Zero Latest Stock Worklist | Table | 152 | CHV/month/geography plus zero latest RDT/ACT flags and case counts | Stocktake-derived risk, not confirmed stockout. |
 
 ### Section 4: Stock Position Trend
 
 | chart title | viz | dataset | x / group | metric/calculation | notes |
 | --- | --- | --- | --- | --- | --- |
-| Stock Reports By Month | Time-series line | 149 | x: `period_start_date`, grain `P1M` | `SUM(stock_report_count)` | Observed stock-reporting activity. |
-| RDT Stocktake By Month | Time-series line | 149 | x: `period_start_date`, grain `P1M` | `SUM(stock_rdt_stocktake_quantity)` | Latest/reported stock context. |
-| ACT Stocktake By Month | Time-series line | 149 | x: `period_start_date`, grain `P1M` | `SUM(stock_act_stocktake_quantity_without_extreme)` | Excludes extreme ACT80 stocktake. |
-| Latest RDT Stock Age Distribution | Histogram or table | 149 | bucket `latest_rdt_stock_age_days` | count rows or CHV-months | Shows freshness. |
-| Latest ACT Stock Age Distribution | Histogram or table | 149 | bucket `latest_act_newest_stock_age_days` | count rows or CHV-months | Shows ACT freshness. |
-| Commodity Breadth Distribution | Table or bar | 149 | `latest_stock_commodity_count`, `latest_act_commodity_count` | count rows | Shows whether stock position is broad or partial. |
+| Stock Reports By Month | Time-series line | 152 | x: `period_start_date`, grain `P1M` | `SUM(stock_report_count)` | Observed stock-reporting activity. |
+| RDT Stocktake By Month | Time-series line | 152 | x: `period_start_date`, grain `P1M` | `SUM(stock_rdt_stocktake_quantity)` | Latest/reported stock context. |
+| ACT Stocktake By Month | Time-series line | 152 | x: `period_start_date`, grain `P1M` | `SUM(stock_act_stocktake_quantity_without_extreme)` | Excludes extreme ACT80 stocktake. |
+| Latest RDT Stock Age Distribution | Histogram or table | 152 | bucket `latest_rdt_stock_age_days` | count rows or CHV-months | Shows freshness. |
+| Latest ACT Stock Age Distribution | Histogram or table | 152 | bucket `latest_act_newest_stock_age_days` | count rows or CHV-months | Shows ACT freshness. |
+| Commodity Breadth Distribution | Table or bar | 152 | `latest_stock_commodity_count`, `latest_act_commodity_count` | count rows | Shows whether stock position is broad or partial. |
 
 ### Section 5: Source Data Review
 
 | chart title | viz | dataset | metric/columns | notes |
 | --- | --- | --- | --- | --- |
-| Repeated Stock Reports | Table | 149 | CHV/month/geography, `stock_report_count`, `stock_multiple_reports_flag`, `multiple_stock_report_chv_months` | Source review queue. |
-| Stock Quantity Issues | Table | 149 | CHV/month/geography, `stock_quantity_quality_issue_count`, `stock_quantity_quality_issue_flag` | Quantity correction queue. |
-| Extreme Stocktake Rows | Table | 149 | CHV/month/geography, `stock_stocktake_extreme_count`, `stock_stocktake_extreme_flag`, ACT80 fields | Explain extreme stocktake exclusions. |
-| Source Stock Report Drilldown | Table | 143 | `business_date`, `work_type`, CHV/geography, `event_id`, `submission_uid`, stock source fields | Filter `work_type = stock_consumption`. |
+| Repeated Stock Reports | Table | 152 | CHV/month/geography, `stock_report_count`, `stock_multiple_reports_flag`, `multiple_stock_report_chv_months` | Source review queue. |
+| Stock Quantity Issues | Table | 152 | CHV/month/geography, `stock_quantity_quality_issue_count`, `stock_quantity_quality_issue_flag` | Quantity correction queue. |
+| Extreme Stocktake Rows | Table | 152 | CHV/month/geography, `stock_stocktake_extreme_count`, `stock_stocktake_extreme_flag`, ACT80 fields | Explain extreme stocktake exclusions. |
+| Source Stock Report Drilldown | Table | 150 | `business_date`, `work_type`, CHV/geography, `event_id`, `submission_uid`, stock source fields | Filter `work_type = stock_consumption`. |
 
 ## Filters
 
@@ -224,12 +224,12 @@ stockout is only `SUM(case_treatment_stockout_count)`.
 
 ## Superset Build Order
 
-1. Build stock pressure KPI cards from dataset 149.
-2. Build district priority table and pressure bars from dataset 149.
-3. Build CHV/month follow-up worklist from dataset 149.
-4. Add source drilldown table from dataset 143.
+1. Build stock pressure KPI cards from dataset 152.
+2. Build district priority table and pressure bars from dataset 152.
+3. Build CHV/month follow-up worklist from dataset 152.
+4. Add source drilldown table from dataset 150.
 5. Add a service-context card or link to the service dashboard using dataset
-   148.
+   154.
 
 ## Acceptance Criteria
 

@@ -29,6 +29,8 @@ an internal lab tunnel flow.
 - `superset-lab/MCP_ENABLEMENT_STATUS.md`: live operational state and restart commands
 - `superset-lab/SUPERSET_MCP_K8S_CONTEXT.md`: Kubernetes and bootstrap context
 - `superset-lab/USER_MCP_PLAYBOOK.md`: what agents can and cannot do through MCP
+- `superset-lab/DATASET_METADATA_WORKFLOW.md`: current workflow for creating
+  virtual datasets and adding column descriptions/metrics
 - `superset-lab/superset-mcp.yaml`: current MCP Deployment/Service manifest
 - `.mcp.json`: local agent MCP URL config
 

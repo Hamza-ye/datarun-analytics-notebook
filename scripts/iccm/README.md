@@ -11,6 +11,9 @@ from the ICCM workflow:
 - CHV-submitted work is the canonical grain source.
 - Supervision visits are supporting work where the CHV is the target.
 - District/monthly TFC reports are supporting summary/reconciliation work.
+- Reporting/readiness analytics use an active-current-CHV/month denominator
+  surface, with TFC reports kept as support evidence beside direct CHV
+  submissions.
 - Legacy `iccm` tables are pre-2026 history and enrichment context, not the
   current source of operational identity.
 
@@ -67,6 +70,7 @@ Built ICCM objects in `iccm_work`:
 - `chv_submitted_work_fact`
 - `chv_service_volume_month_fact`
 - `chv_stock_pressure_month_fact`
+- `chv_reporting_readiness_month_fact`
 - `chv_supervision_visit_fact`
 - `chv_monthly_tfc_support_fact`
 - `chv_hf_catchment_support_slice`
@@ -74,9 +78,13 @@ Built ICCM objects in `iccm_work`:
 
 Current dashboard work starts from `chv_service_volume_month_fact` for monthly
 case/awareness service volume and `chv_stock_pressure_month_fact` for stock pressure and latest known RDT/ACT position. Use `chv_submitted_work_fact` for
-source drilldown and new surface design. Use `chv_admin_context` when a view
-needs one-row-per-CHV administration filters for inferred administering HF or
-TFC/coordinator context.
+source drilldown and new surface design. Use
+`chv_reporting_readiness_month_fact` for active-current-CHV denominators,
+direct-submission rates, current user linkage, no-reporting-evidence CHVs, and
+TFC admin/support evidence beside direct CHV reporting. Use `chv_admin_context`
+when a view needs one-row-per-CHV
+administration filters for inferred administering HF or TFC/coordinator
+context.
 
 Use `chv_hf_catchment_support_slice` only for catchment-HF relationship
 attribution after CHV metrics are already at CHV/catchment grain. It can expand
@@ -84,9 +92,10 @@ one CHV/catchment row to multiple HF rows if the bridge has multiple serving
 HFs.
 
 CHV name display text is available as `chv_app_user_first_names` on submitted
-work, monthly service, monthly stock-pressure, and admin-context surfaces. TFC
-name display text is available as `tfc_app_user_first_names` on
-`chv_admin_context`.
+work, monthly service, monthly stock-pressure, reporting/readiness, and
+admin-context surfaces. TFC name display text is available as
+`tfc_app_user_first_names` on `chv_admin_context` and the
+reporting/readiness surface.
 
 ## Documentation Surface
 

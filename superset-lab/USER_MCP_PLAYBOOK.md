@@ -92,6 +92,9 @@ Virtual datasets:
 
 - "Create a virtual dataset from this SELECT after checking the database ID."
 - "Use the returned dataset ID to preview charts, but do not save charts yet."
+- For column descriptions and reusable metrics, follow
+  `superset-lab/DATASET_METADATA_WORKFLOW.md`; the current MCP catalog creates
+  virtual datasets but does not expose direct column/metric editing tools.
 
 Charts:
 

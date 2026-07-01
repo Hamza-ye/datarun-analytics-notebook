@@ -1,6 +1,6 @@
 # ICCM / CHV Lineage And Relational Model
 
-Date: 2026-06-30
+Date: 2026-07-01
 Status: current manual for active `iccm_work` surfaces
 
 ## 1. Purpose
@@ -16,6 +16,9 @@ and [SURFACE_GUIDE.md](./SURFACE_GUIDE.md):
 - `chv_submitted_work_fact` is the atomic CHV-submitted source.
 - `chv_service_volume_month_fact` is the monthly case/awareness service source.
 - `chv_stock_pressure_month_fact` is the monthly stock-pressure source.
+- `chv_reporting_readiness_month_fact` is the one-row-per-active-CHV/month
+  denominator, current-user-linkage, direct-submission, and TFC-support
+  evidence surface.
 - `chv_assignment_roster` is the current CHV assignment/catchment context.
 - `chv_admin_context` is the one-row-per-active-CHV administration context for
   inferred administering HF and TFC/coordinator filtering.
@@ -35,6 +38,7 @@ older strategy files, but active dashboard work should not start from them.
 | `iccm_work.chv_submitted_work_fact` | [05_build_chv_submitted_work_fact.sql](./05_build_chv_submitted_work_fact.sql) | one `public.events` event row from CHV-submitted awareness, case, or stock work | atomic source, source drilldown, reconciliation |
 | `iccm_work.chv_service_volume_month_fact` | [20_build_chv_service_volume_month_fact.sql](./20_build_chv_service_volume_month_fact.sql) | one CHV team + assignment + catchment + month with observed case or awareness activity | service delivery trends and executive service metrics |
 | `iccm_work.chv_stock_pressure_month_fact` | [18_build_chv_stock_pressure_month_fact.sql](./18_build_chv_stock_pressure_month_fact.sql) | one CHV team + assignment + catchment + month with observed case or stock activity | stock pressure, latest known stock position, stock-versus-case risk |
+| `iccm_work.chv_reporting_readiness_month_fact` | [24_build_chv_reporting_readiness_month_fact.sql](./24_build_chv_reporting_readiness_month_fact.sql) | one active current CHV team + month | reporting denominator, current user linkage, direct submission, no-reporting-evidence CHVs, and TFC support evidence |
 | `iccm_work.chv_supervision_visit_fact` | [11_build_chv_supervision_visit_fact.sql](./11_build_chv_supervision_visit_fact.sql) | one supervision source table + submission + target CHV org unit | supervision/support lane |
 | `iccm_work.chv_monthly_tfc_support_fact` | [13_build_chv_monthly_tfc_support_fact.sql](./13_build_chv_monthly_tfc_support_fact.sql) | one monthly TFC support submission + target CHV org unit | district/coordinator support and reconciliation lane |
 | `iccm_work.chv_hf_catchment_support_slice` | [16_build_chv_hf_catchment_support_slice.sql](./16_build_chv_hf_catchment_support_slice.sql) | one CHV roster assignment/catchment + resolved HF facility, or unmatched catchment row | HF-facing support grouping after metrics are aggregated |
@@ -98,6 +102,7 @@ flowchart TB
     SUB[chv_submitted_work_fact]
     SERVICE[chv_service_volume_month_fact]
     STOCK[chv_stock_pressure_month_fact]
+    READY[chv_reporting_readiness_month_fact]
     SUP[chv_supervision_visit_fact]
     TFCF[chv_monthly_tfc_support_fact]
     HFS[chv_hf_catchment_support_slice]
@@ -130,6 +135,12 @@ flowchart TB
 
   SUB --> STOCK
   CAL --> STOCK
+
+  ADMIN --> READY
+  ROSTER --> READY
+  SUB --> READY
+  TFCF --> READY
+  CAL --> READY
 
   SUP502 --> SUP
   SUP501 --> SUP
@@ -197,7 +208,22 @@ flowchart TB
 | carry-forward cardinality | one latest stock observation per CHV team + commodity can support many later month rows until a newer stock observation replaces it |
 | documented current scale | 490 rows, 232 CHV teams, 245 assignments, 241 catchments, 2025-02-01 to 2026-06-01 from the 2026-06-30 rebuild |
 
-### 5.5 `chv_supervision_visit_fact`
+### 5.5 `chv_reporting_readiness_month_fact`
+
+| item | detail |
+| --- | --- |
+| grain | one active current CHV team + Gregorian month |
+| upstream outside `iccm_work` | indirectly `public.events`, `public.data_submission`, `public.data_template`, `public.team`, `public.org_unit`, `public.team_user`, `public.app_user`, `pivot.fact_chv_monthly_data_tfc`; directly `dims.dim_calendar` |
+| `iccm_work` dependency | starts from `chv_admin_context`; uses active roster geography from `chv_assignment_roster`; aggregates direct CHV submissions from `chv_submitted_work_fact`; aggregates TFC support from `chv_monthly_tfc_support_fact` |
+| key | `reporting_readiness_month_fact_key`; unique grain is `period_start_date`, `chv_team_uid` |
+| direct evidence cardinality | many direct CHV-submitted event rows -> one CHV/month direct evidence row by `chv_team_uid`, `business_month` |
+| TFC evidence cardinality | one/many TFC support rows -> one CHV/month support evidence row by `target_chv_code_norm`, `business_month`; current duplicate TFC CHV/month rows are aggregated before joining |
+| relationship to service truth | direct CHV metrics use the same column names and source expressions as service volume when the meaning is the same; TFC values are kept in `tfc_*` columns and are not merged into direct CHV service truth |
+| current-context rule | CHV identity, current user linkage, HF, TFC, district, and governorate are current admin/roster context repeated across the month spine; reporting evidence is month-specific |
+| geography rule | CHV-level district/governorate columns are populated only when active roster evidence resolves the CHV to one district/governorate; multi-district CHVs keep `district_org_unit_*` null with `admin_geo_relation_status = 'MULTIPLE_DISTRICT_INFERRED'` |
+| documented current scale | 34,323 rows, 2,019 active CHV teams, 2025-02-01 to 2026-06-01 from the 2026-07-01 rebuild |
+
+### 5.6 `chv_supervision_visit_fact`
 
 | item | detail |
 | --- | --- |
@@ -209,7 +235,7 @@ flowchart TB
 | roster cardinality | support target code -> zero/many current roster assignments summarized into counts and pipe-delimited code lists |
 | documented current scale | 473 rows, date range 2025-11-02 to 2025-12-30 from [SURFACE_GUIDE.md](./SURFACE_GUIDE.md) |
 
-### 5.6 `chv_monthly_tfc_support_fact`
+### 5.7 `chv_monthly_tfc_support_fact`
 
 | item | detail |
 | --- | --- |
@@ -221,7 +247,7 @@ flowchart TB
 | roster cardinality | target CHV code after stripping one leading `9` -> zero/many current roster assignments summarized into counts and pipe-delimited code lists |
 | documented current scale | 1,240 rows, date range 2026-01-01 to 2026-05-01 from [SURFACE_GUIDE.md](./SURFACE_GUIDE.md) |
 
-### 5.7 `chv_hf_catchment_support_slice`
+### 5.8 `chv_hf_catchment_support_slice`
 
 | item | detail |
 | --- | --- |
@@ -235,7 +261,7 @@ flowchart TB
 | relationship assumption | multiple HFs for one catchment and many catchments per HF are valid relationship shapes; they are preserved as rows/counts and are not source errors by themselves |
 | documented current scale | 2,670 rows, 2,019 CHV teams, 2,406 catchments, 598 HFs; current roster-linked bridge has 0 catchments with multiple HFs, while 427 HFs serve multiple catchments, from the 2026-06-30 validation |
 
-### 5.8 `chv_admin_context`
+### 5.9 `chv_admin_context`
 
 | item | detail |
 | --- | --- |
@@ -249,7 +275,7 @@ flowchart TB
 | current validation | 2,019 active CHVs; 1,906 clean one-HF rows; 112 multiple-HF rows; 1 no-HF row; 1,680 clean one-TFC rows; 1,677 clean TFC CHVs match the encoded TFC/CHV district prefix; 3 clean TFC CHVs are prefix exceptions under TFC `9230900`; 68 of 71 TFC teams with clean HF CHVs span multiple HFs; 1 CHV without first-name text; 31 CHVs with multiple CHV first-name entries; 0 clean TFC rows without first-name text |
 | current TFC prefix exceptions | `9230900` has target CHVs `231022`, `231023`, and `231024`; `231023` and `231024` otherwise align to district `2310` through current roster/HF evidence and legacy monthly history, while `231022` has mixed evidence: code/legacy indicate `2310`, but current roster catchment/HF and target-org-unit parent indicate `2309` |
 
-### 5.9 Contract Summary
+### 5.10 Contract Summary
 
 | contract | table | rule | impact |
 | --- | --- | --- | --- |
@@ -258,6 +284,8 @@ flowchart TB
 | Admin filter contract | `chv_admin_context` | one row per active CHV; `admin_hf_code` is populated only when evidence resolves to one HF | safe to join to monthly CHV facts by `chv_team_uid` for filters without changing fact cardinality |
 | Unresolved admin-HF contract | `chv_admin_context` | multiple-HF evidence leaves `admin_hf_code` null and sets `MULTIPLE_HF_INFERRED` | dashboards can exclude/review unresolved CHVs without forcing a misleading administering HF |
 | TFC district-boundary contract | `chv_admin_context`, `chv_monthly_tfc_support_fact` | TFC team code and target CHV code encode the same district prefix in normal rows | TFC filters represent district/coordinator responsibility; do not conflate with HF service-area attribution |
+| Reporting denominator contract | `chv_reporting_readiness_month_fact` | one active-current CHV/month; no catchment or assignment dimensions | valid denominator for active-current CHVs, current user linkage, no-reporting-evidence CHVs, and direct-submission rates |
+| TFC support evidence contract | `chv_reporting_readiness_month_fact`, `chv_monthly_tfc_support_fact` | TFC support rows aggregate to CHV/month by `target_chv_code_norm = chv_code_current` and month | support evidence is visible beside direct reporting without redefining direct CHV-submitted service truth |
 
 ## 6. Final `iccm_work` Relational Model
 
@@ -317,6 +345,16 @@ erDiagram
     text latest_rdt_source_row_id
   }
 
+  chv_reporting_readiness_month_fact {
+    text reporting_readiness_month_fact_key PK
+    date period_start_date
+    text chv_team_uid
+    text chv_app_user_first_names
+    text reporting_evidence_status
+    text current_user_linkage_status
+    text tfc_team_uid
+  }
+
   chv_supervision_visit_fact {
     text source_row_id PK
     text target_chv_code_norm
@@ -340,8 +378,11 @@ erDiagram
   chv_admin_context ||--o{ chv_assignment_roster : "chv_team_uid"
   chv_admin_context ||--o{ chv_service_volume_month_fact : "chv_team_uid"
   chv_admin_context ||--o{ chv_stock_pressure_month_fact : "chv_team_uid"
+  chv_admin_context ||--o{ chv_reporting_readiness_month_fact : "chv_team_uid"
   chv_submitted_work_fact }o--|| chv_service_volume_month_fact : "many service events aggregate to one month grain"
   chv_submitted_work_fact }o--|| chv_stock_pressure_month_fact : "many case/stock events aggregate to one month grain"
+  chv_submitted_work_fact }o--|| chv_reporting_readiness_month_fact : "many direct events aggregate to one CHV month"
+  chv_monthly_tfc_support_fact }o--|| chv_reporting_readiness_month_fact : "many TFC rows aggregate to one target CHV month"
   chv_submitted_work_fact ||--o{ chv_stock_pressure_month_fact : "latest stock source_row_id can be carried to many months"
   chv_assignment_roster ||--o{ chv_hf_catchment_support_slice : "assignment_scope_key"
   chv_hf_catchment_support_slice }o--o| chv_admin_context : "HF evidence rolls to CHV"
@@ -356,6 +397,9 @@ erDiagram
 | submitted work -> stock pressure month | aggregate submitted rows by `date_trunc('month', business_date)`, `chv_team_uid`, `assigned_assignment_uid`, `catchment_org_unit_uid` | many submitted case/stock events to one stock pressure month row | reconciliation and metric validation |
 | service month <-> stock pressure month | `period_start_date`, `chv_team_uid`, `assigned_assignment_uid`, `catchment_org_unit_uid` | zero/one to zero/one at common month grain | compare service and stock pressure after both are already monthly |
 | service/stock month -> admin context | `chv_team_uid` | many CHV/month rows to one CHV admin-context row | filter monthly metrics by clean inferred HF or TFC without duplicating facts |
+| admin context -> reporting readiness month | `chv_admin_context.chv_team_uid = chv_reporting_readiness_month_fact.chv_team_uid` | one active CHV to many CHV/month rows | active-current CHV denominator, current user linkage, and admin filters |
+| submitted work -> reporting readiness month | aggregate submitted rows by `business_month`, `chv_team_uid` | many direct CHV-submitted events to one CHV/month row | direct reporting evidence and direct CHV service counts at denominator grain |
+| TFC support -> reporting readiness month | aggregate TFC rows by `business_month`, `target_chv_code_norm`, then join to `chv_reporting_readiness_month_fact.chv_code_current` | one/many TFC support rows to one CHV/month support evidence row | admin/support evidence without merging into direct service truth |
 | stock pressure -> submitted stock source | `latest_rdt_source_row_id = chv_submitted_work_fact.source_row_id` for RDT lineage; ACT latest source is summarized by commodity/date, not kept as one source row id | one stock observation can be carried to many month rows | inspect latest known stock position |
 | roster -> HF slice | `assignment_scope_key` | one roster assignment/catchment to one/many HF rows, depending bridge; unmatched retained | HF grouping after metrics are aggregated; multiple rows are relationship expansion, not duplicate facts |
 | roster by code -> supervision | `chv_assignment_roster.chv_code_current = chv_supervision_visit_fact.target_chv_code_norm` after roster is grouped by code | zero/many current roster assignments summarized to one support row | support context, not activity totals |
@@ -368,6 +412,7 @@ Use the table whose grain already matches the question:
 | question | start table |
 | --- | --- |
 | monthly cases, positives, treatment, referrals, awareness | `chv_service_volume_month_fact` |
+| active-current CHVs, direct-submission rates, current user linkage, no-reporting-evidence CHVs, TFC evidence without direct submission | `chv_reporting_readiness_month_fact` |
 | stock pressure, weak/latest RDT or ACT position, direct treatment stockout context | `chv_stock_pressure_month_fact` |
 | source form/event detail | `chv_submitted_work_fact` |
 | current CHV/catchment hierarchy | `chv_assignment_roster` |
@@ -555,7 +600,36 @@ the input columns and expression rule are included.
 | `treated_per_latest_act_stocktake_without_extreme` | medicine-given count and latest ACT stocktake | `case_medicine_given_count / latest_act_stocktake_quantity_without_extreme` when denominator > 0 |
 | `built_at` | build runtime | `now()` |
 
-### 8.5 `chv_supervision_visit_fact`
+### 8.5 `chv_reporting_readiness_month_fact`
+
+| column(s) | upstream source | lineage / expression |
+| --- | --- | --- |
+| `reporting_readiness_month_fact_key` | active CHV/month grain fields | `md5(concat_ws('|','reporting_readiness_month', period_start_date, chv_team_uid))` |
+| `period_start_date`, `period_end_date` | source month bounds from submitted, service, stock, and TFC support surfaces | monthly spine from minimum to maximum observed source month; `period_end_date = period_start_date + interval '1 month - 1 day'` |
+| `chv_team_uid`, `chv_team_code`, `chv_code_current`, `chv_team_name`, `chv_app_user_first_names`, `assignment_scope_count`, `catchment_count`, `admin_hf_relation_status`, `admin_hf_code`, `admin_hf_name`, `admin_hf_type`, `admin_hf_owner`, `tfc_relation_status`, `tfc_team_uid`, `tfc_team_code`, `tfc_team_name`, `tfc_app_user_first_names` | `chv_admin_context` | direct from one-row-per-active-CHV admin context |
+| `team_user_count`, `team_activated_user_count` | active rows in `chv_assignment_roster` | `max(...)` by active CHV team |
+| `district_org_unit_uid`, `district_org_unit_code`, `district_org_unit_name`, `governorate_org_unit_uid`, `governorate_org_unit_code`, `governorate_org_unit_name` | active rows in `chv_assignment_roster` | populated only when active roster evidence resolves to one district/governorate for the CHV; otherwise null to avoid forcing one geography |
+| `admin_geo_relation_status` | active roster geography counts | `CLEAN_ONE_DISTRICT`, `MULTIPLE_DISTRICT_INFERRED`, `MULTIPLE_GOVERNORATE_INFERRED`, or `MISSING_ADMIN_GEO` |
+| `greg_year`, `greg_month`, `iso_year`, `iso_week_no`, `iso_week_start_date`, `iso_week_end_date` | `dims.dim_calendar` | joined by `period_start_date` |
+| `current_user_linkage_status` | current `team_user_count`, `team_activated_user_count` | current roster status repeated across month spine: `has_activated_user` when activated users > 0; `linked_user_not_activated` when users exist but activated users = 0; else `no_linked_user` |
+| `submitted_event_count`, `submission_count`, `active_submission_day_count` | `chv_submitted_work_fact` | count rows, distinct submissions, and distinct business dates by `chv_team_uid`, `business_month` |
+| `active_service_day_count` | `chv_submitted_work_fact` | distinct business dates by CHV/month where `work_type in ('case_register','awareness')` |
+| `case_event_count`, `case_submission_count`, `case_row_count`, `case_tested_count`, `case_not_tested_count`, `case_test_negative_count`, `case_positive_count`, `case_positive_pf_count`, `case_positive_pv_count`, `case_positive_mixed_count`, `case_simple_count`, `case_severe_count`, `case_detection_active_count`, `case_detection_reactive_count`, `case_managed_treatment_count`, `case_referral_count`, `case_referral_with_first_dose_count`, `case_medicine_given_count`, `case_treatment_stockout_count`, `case_prescribed_quantity`, `case_pregnant_count`, `case_under_5_count` | `chv_submitted_work_fact` | same direct CHV-submitted case aggregations and column names as service volume, but rolled to CHV/month instead of CHV/assignment/catchment/month |
+| `awareness_event_count`, `awareness_submission_count`, `awareness_session_count`, `awareness_lsm_session_count`, `awareness_itns_usage_session_count`, `awareness_malaria_transmission_session_count`, `awareness_beneficiaries_total`, `awareness_beneficiaries_lsm`, `awareness_beneficiaries_itns_usage`, `awareness_beneficiaries_malaria_transmission` | `chv_submitted_work_fact` | same direct CHV-submitted awareness aggregations and column names as service volume, but rolled to CHV/month |
+| `stock_event_count`, `stock_submission_count`, `stock_report_count`, `stock_root_row_count`, `stock_commodity_row_count` | `chv_submitted_work_fact` | direct CHV-submitted stock-report counts by CHV/month |
+| `tfc_support_row_count`, `tfc_support_report_count` | `chv_monthly_tfc_support_fact` | count TFC rows and sum support-report count by `target_chv_code_norm`, `business_month` before joining to active CHV code/month |
+| `tfc_probable_case_count`, `tfc_mrdt_tested_count`, `tfc_pf_case_count`, `tfc_pv_case_count`, `tfc_mixed_case_count`, `tfc_confirmed_positive_count`, `tfc_simple_malaria_case_count`, `tfc_severe_malaria_case_count`, `tfc_treated_case_count`, `tfc_referred_case_count` | `chv_monthly_tfc_support_fact` | sums of TFC-reported support values by target CHV/month; support evidence only, not direct CHV service truth |
+| `tfc_mrdt_stockout_report_count`, `tfc_act_stockout_report_count` | `chv_monthly_tfc_support_fact` boolean stockout fields | counts of TFC support rows where the relevant boolean is true |
+| `tfc_education_session_count`, `tfc_education_beneficiary_count` | `chv_monthly_tfc_support_fact.education_sessions_total`, `education_beneficiaries_total` | sums of TFC-reported education support values by target CHV/month |
+| `direct_submission_flag` | direct submitted counts | `submitted_event_count > 0` |
+| `direct_case_activity_flag`, `direct_awareness_activity_flag`, `direct_service_activity_flag`, `direct_stock_activity_flag` | direct CHV-submitted monthly counts | case > 0, awareness > 0, case or awareness > 0, stock report > 0 |
+| `tfc_support_evidence_flag`, `direct_or_tfc_reporting_evidence_flag`, `tfc_evidence_without_direct_submission_flag` | direct and TFC evidence counts | TFC support > 0; direct or TFC evidence; TFC support with no direct submission |
+| `reporting_evidence_status` | direct and TFC evidence counts | `direct_submission_and_tfc_evidence`, `direct_submission_only`, `tfc_evidence_without_direct_submission`, or `no_reporting_evidence` |
+| `first_direct_submission_month`, `last_direct_submission_month`, `direct_submission_month_count`, `last_direct_submission_month_to_date` | direct submission flag over CHV/month spine | window functions partitioned by `chv_team_uid` |
+| `direct_submission_never_observed_flag`, `direct_submission_previously_observed_not_current_flag`, `months_since_last_direct_submission` | direct-submission history fields | no direct submission ever observed; previous direct submission exists but current month has no direct submission; month difference from latest direct submission to date |
+| `built_at` | build runtime | `now()` |
+
+### 8.6 `chv_supervision_visit_fact`
 
 | column(s) | upstream source | lineage / expression |
 | --- | --- | --- |
@@ -579,7 +653,7 @@ the input columns and expression rule are included.
 | `practice_response_count` | supporting supervision practice fields | sum of non-null response counts for RDT result, first dose, sample collection, antimalaria giving practice |
 | `built_at` | build runtime | `now()` |
 
-### 8.6 `chv_monthly_tfc_support_fact`
+### 8.7 `chv_monthly_tfc_support_fact`
 
 | column(s) | upstream source | lineage / expression |
 | --- | --- | --- |
@@ -602,7 +676,7 @@ the input columns and expression rule are included.
 | `education_beneficiaries_total` | education beneficiary fields | `COALESCE(lsm_educ_beneficiaries,0) + COALESCE(itns_usage_educ_beneficiaries,0) + COALESCE(malaria_transmission_educ_beneficiaries,0)` |
 | `built_at` | build runtime | `now()` |
 
-### 8.7 `chv_hf_catchment_support_slice`
+### 8.8 `chv_hf_catchment_support_slice`
 
 | column(s) | upstream source | lineage / expression |
 | --- | --- | --- |
@@ -618,7 +692,7 @@ the input columns and expression rule are included.
 | `hf_match_status` | bridge and PPC flags | descriptive bridge status: `UNMATCHED_CHV_CATCHMENT`, `MATCHED_PPC_MULTIPLE_FACILITIES`, `MATCHED_UNRESOLVED_HF`, or `MATCHED_RESOLVED_HF`; the multiple-facility status is a relationship shape, not an error by itself |
 | `built_at` | build runtime | `now()` |
 
-### 8.8 `chv_admin_context`
+### 8.9 `chv_admin_context`
 
 | column(s) | upstream source | lineage / expression |
 | --- | --- | --- |
