@@ -51,6 +51,12 @@ path upfront.
   `dims.dim_health_facilities`.
 - [19_check_supply_routine_hf_bridge_review.sql](/home/hamza/datarun_analytics/scripts/supply/19_check_supply_routine_hf_bridge_review.sql)
   validates the routine HF bridge review list.
+- [20_build_supply_routine_ledger_join_trial.sql](/home/hamza/datarun_analytics/scripts/supply/20_build_supply_routine_ledger_join_trial.sql)
+  builds the first routine stock-event to authority join trial.
+- [21_check_supply_routine_ledger_join_trial.sql](/home/hamza/datarun_analytics/scripts/supply/21_check_supply_routine_ledger_join_trial.sql)
+  validates the routine ledger join trial.
+- [task10_routine_ledger_join_trial_2026-07-02.md](/home/hamza/datarun_analytics/scripts/supply/task10_routine_ledger_join_trial_2026-07-02.md)
+  records the routine ledger join trial.
 - [task9_routine_hf_bridge_review_2026-07-02.md](/home/hamza/datarun_analytics/scripts/supply/task9_routine_hf_bridge_review_2026-07-02.md)
   records the routine HF bridge review list.
 - [task8_routine_authority_exceptions_2026-07-02.md](/home/hamza/datarun_analytics/scripts/supply/task8_routine_authority_exceptions_2026-07-02.md)
@@ -101,3 +107,4 @@ Current regular-lane database objects:
 - `supply_work.supply_routine_authority_exception`
 - `supply_work.supply_routine_authority_exception_active`
 - `supply_work.supply_routine_hf_bridge_review`
+- `supply_work.supply_routine_ledger_join_trial`
