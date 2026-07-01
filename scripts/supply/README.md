@@ -35,8 +35,8 @@ documented exception.
 - [05_build_supply_regular_assignment_roster.sql](/home/hamza/datarun_analytics/scripts/supply/05_build_supply_regular_assignment_roster.sql)
   builds the regular assignment/org-unit roster.
 - [07_build_supply_regular_stock_event_fact.sql](/home/hamza/datarun_analytics/scripts/supply/07_build_supply_regular_stock_event_fact.sql)
-  builds the atomic regular receipt/stocktake event fact from public events and
-  current submission payloads.
+  builds the legacy JSON-backed regular receipt/stocktake event fact retained
+  only as removal-bound reconciliation evidence.
 - [09_build_supply_facility_commodity_period_fact.sql](/home/hamza/datarun_analytics/scripts/supply/09_build_supply_facility_commodity_period_fact.sql)
   builds the monthly facility-commodity mart.
 - [11_profile_supply_inferred_consumption_path.sql](/home/hamza/datarun_analytics/scripts/supply/11_profile_supply_inferred_consumption_path.sql)
@@ -59,13 +59,21 @@ documented exception.
 - [19_check_supply_routine_hf_bridge_review.sql](/home/hamza/datarun_analytics/scripts/supply/19_check_supply_routine_hf_bridge_review.sql)
   validates the routine HF bridge review list.
 - [20_build_supply_routine_ledger_join_trial.sql](/home/hamza/datarun_analytics/scripts/supply/20_build_supply_routine_ledger_join_trial.sql)
-  builds the first routine stock-event to authority join trial.
+  builds the legacy JSON-backed routine stock-event to authority join trial,
+  retained only as comparison evidence.
 - [21_check_supply_routine_ledger_join_trial.sql](/home/hamza/datarun_analytics/scripts/supply/21_check_supply_routine_ledger_join_trial.sql)
   validates the routine ledger join trial.
 - [22_build_supply_regular_stock_event_fact_canonical_trial.sql](/home/hamza/datarun_analytics/scripts/supply/22_build_supply_regular_stock_event_fact_canonical_trial.sql)
   builds the canonical-source trial version of the regular stock event fact.
 - [23_check_supply_regular_stock_event_fact_canonical_trial.sql](/home/hamza/datarun_analytics/scripts/supply/23_check_supply_regular_stock_event_fact_canonical_trial.sql)
   validates the canonical-source regular stock event fact trial.
+- [24_build_supply_routine_ledger_join_trial_canonical.sql](/home/hamza/datarun_analytics/scripts/supply/24_build_supply_routine_ledger_join_trial_canonical.sql)
+  builds the canonical-backed routine ledger join trial.
+- [25_check_supply_routine_ledger_join_trial_canonical.sql](/home/hamza/datarun_analytics/scripts/supply/25_check_supply_routine_ledger_join_trial_canonical.sql)
+  validates the canonical-backed routine ledger join trial against the old
+  JSON-backed trial.
+- [task13_routine_ledger_join_trial_canonical_2026-07-02.md](/home/hamza/datarun_analytics/scripts/supply/task13_routine_ledger_join_trial_canonical_2026-07-02.md)
+  records the canonical-backed routine ledger join trial.
 - [task12_regular_stock_event_fact_canonical_trial_2026-07-02.md](/home/hamza/datarun_analytics/scripts/supply/task12_regular_stock_event_fact_canonical_trial_2026-07-02.md)
   records the canonical-source regular stock event fact trial.
 - [task10_routine_ledger_join_trial_2026-07-02.md](/home/hamza/datarun_analytics/scripts/supply/task10_routine_ledger_join_trial_2026-07-02.md)
@@ -110,9 +118,10 @@ upstream-compliant extraction pattern.
 - The same or related form families are also used in campaign settings.
 - Campaign, old, invoice, and temporary-team/store forms should be profiled and
   classified before they are merged into a durable surface.
-- `public` system tables provide activity, team, assignment, org-unit,
-  submission, event identity, and current submission payload values. Pivot facts
-  help verify counts and understand previously pivoted business columns.
+- `public` system tables provided activity, team, assignment, org-unit,
+  submission, event identity, and current submission payload values for older
+  work. Pivot facts helped verify counts and understand previously pivoted
+  business columns.
 
 Current regular-lane database objects:
 
@@ -125,3 +134,21 @@ Current regular-lane database objects:
 - `supply_work.supply_routine_authority_exception_active`
 - `supply_work.supply_routine_hf_bridge_review`
 - `supply_work.supply_routine_ledger_join_trial`
+- `supply_work.supply_regular_stock_canonical_value_projection`
+- `supply_work.supply_regular_stock_event_fact_canonical_trial`
+- `supply_work.supply_routine_ledger_join_trial_canonical`
+
+## Current MVP Source Disposition
+
+- Candidate observed-work surface:
+  `supply_work.supply_regular_stock_event_fact_canonical_trial`.
+- Candidate routine join trial:
+  `supply_work.supply_routine_ledger_join_trial_canonical`.
+- Removal-bound legacy evidence:
+  `supply_work.supply_regular_stock_event_fact`, because it is JSON-backed.
+- Comparison-only legacy evidence:
+  `supply_work.supply_routine_ledger_join_trial`, because it depends on the
+  JSON-backed fact.
+
+New MVP work should continue from the canonical-backed surfaces unless a
+documented upstream-contract exception is approved.

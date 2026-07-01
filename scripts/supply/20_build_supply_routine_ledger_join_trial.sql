@@ -128,4 +128,4 @@ CREATE INDEX supply_routine_ledger_join_trial_hf_commodity_idx
     );
 
 COMMENT ON TABLE supply_work.supply_routine_ledger_join_trial IS
-    'MVP join trial from regular stock event facts to routine authority context. Detail rows only; not a final ledger.';
+    'Legacy ledger join trial over the JSON-backed regular stock fact. Keep only as comparison evidence; use supply_routine_ledger_join_trial_canonical for canonical MVP continuation.';

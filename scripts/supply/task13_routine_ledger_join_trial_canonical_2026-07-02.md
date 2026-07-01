@@ -1,0 +1,87 @@
+# Task 13 Routine Ledger Join Trial Canonical
+
+Date: 2026-07-02
+
+Created object:
+
+- `supply_work.supply_routine_ledger_join_trial_canonical`
+
+Scripts:
+
+- [24_build_supply_routine_ledger_join_trial_canonical.sql](/home/hamza/datarun_analytics/scripts/supply/24_build_supply_routine_ledger_join_trial_canonical.sql)
+- [25_check_supply_routine_ledger_join_trial_canonical.sql](/home/hamza/datarun_analytics/scripts/supply/25_check_supply_routine_ledger_join_trial_canonical.sql)
+
+## Purpose
+
+Continue the routine authority MVP from the canonical-source observed-work
+surface instead of the old JSON-backed stock fact.
+
+The table remains a join trial, not a final ledger. It keeps the three MVP
+questions separate:
+
+| question | input in this trial |
+| --- | --- |
+| observed work | `supply_regular_stock_event_fact_canonical_trial` |
+| planned receipt scope/source MU authority | `supply_routine_mu_authority_input` |
+| target HF identity bridge | `dims.dim_health_facilities` or explicit MVP platform-org-unit-code bridge |
+
+## Result
+
+Build output: `35,871` detail rows.
+
+Movement grain:
+
+| movement | detail rows | submissions | assignments | target HFs | commodities |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| receipt | 182 | 76 | 74 | 74 | 9 |
+| stocktake | 35,689 | 5,446 | 1,270 | 1,270 | 9 |
+
+Authority status:
+
+| movement | authority status | target HF status | route context | rows |
+| --- | --- | --- | --- | ---: |
+| receipt | `valid` | `valid` | `same_mu` | 172 |
+| receipt | `valid_with_warning` | `valid` | `no_target_mu_catchment` | 5 |
+| receipt | `valid_with_warning` | `valid` | `cross_mu_route` | 3 |
+| receipt | `valid_with_warning` | `valid_with_warning` | `no_target_mu_catchment` | 2 |
+| stocktake | `valid` | `valid` | null | 34,400 |
+| stocktake | `valid_with_warning` | `valid_with_warning` | null | 1,289 |
+
+Target HF bridge methods:
+
+| movement | target HF match method | rows | target HFs |
+| --- | --- | ---: | ---: |
+| receipt | `dims_hf_code` | 180 | 73 |
+| receipt | `platform_org_unit_code_mvp_bridge` | 2 | 1 |
+| stocktake | `dims_hf_code` | 34,400 | 1,223 |
+| stocktake | `platform_org_unit_code_mvp_bridge` | 1,289 | 47 |
+
+There are no unresolved rows.
+
+## Comparison To Old JSON-Backed Trial
+
+Authority outcomes are stable:
+
+| movement | coverage mismatch | authority status mismatch | authority source mismatch | target HF mismatch | route context mismatch |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| receipt | 0 | 0 | 0 | 0 | 0 |
+| stocktake | 0 | 0 | 0 | 0 | 0 |
+
+The only differences are `223` stocktake detail rows with changed metric
+eligibility and quantity. These are the rows recovered by the canonical
+observed-work source where the old JSON-backed fact had
+`MISSING_CURRENT_PAYLOAD`.
+
+## Decision
+
+Use `supply_routine_ledger_join_trial_canonical` for the next MVP step.
+
+Mark `supply_regular_stock_event_fact` as removal-bound legacy evidence. It
+should not be used as an input for new downstream work after this checkpoint.
+
+Keep `supply_routine_ledger_join_trial` only as comparison evidence while the
+canonical replacement is being reviewed.
+
+## Questions for Hamza
+
+None for this task.

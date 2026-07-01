@@ -77,6 +77,20 @@ Future work must not collapse operational platform roles into hard domain roles
 from one-sided evidence. Before building a downstream list, profile, roster, or
 ledger join, state the exact question being answered.
 
+MVP work must keep three questions separate even when one trial table joins
+them for comparison:
+
+- identity: what entity a source row refers to.
+- planned scope: what target, responsibility, route, or eligibility was
+  declared before observation.
+- observed work: what was submitted or projected from submitted data.
+
+If a surface joins these questions, it is a convenience surface, not a new
+source authority. It must name which input answers each question and preserve
+enough source lineage to undo the join. Old pre-contract surfaces may be used
+as reconciliation evidence, but they must not become inputs to new durable work
+unless they are explicitly marked as temporary and removal-bound.
+
 Common questions that must stay separate:
 
 - what activity/template is in scope.

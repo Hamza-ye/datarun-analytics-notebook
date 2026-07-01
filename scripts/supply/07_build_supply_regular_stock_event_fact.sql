@@ -394,4 +394,4 @@ CREATE INDEX supply_regular_stock_event_fact_org_commodity_idx
     ON supply_work.supply_regular_stock_event_fact (stock_org_unit_uid, commodity_key);
 
 COMMENT ON TABLE supply_work.supply_regular_stock_event_fact IS
-    'Atomic regular supply event fact for HF receipt and HF stocktake. Built from public.events and current data_submission.form_data.';
+    'Legacy JSON-backed regular supply event fact. Removal-bound after downstream references move to the canonical-source replacement; keep only as reconciliation evidence during MVP migration.';
