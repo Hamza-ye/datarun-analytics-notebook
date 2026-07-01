@@ -2,6 +2,10 @@
 
 Date: 2026-06-29
 
+Status: historical note. The profiling script has been switched to canonical
+observed work. Do not use references to the legacy JSON-backed stock fact in
+this note as active source authority.
+
 Script:
 
 - [11_profile_supply_inferred_consumption_path.sql](/home/hamza/datarun_analytics/scripts/supply/11_profile_supply_inferred_consumption_path.sql)

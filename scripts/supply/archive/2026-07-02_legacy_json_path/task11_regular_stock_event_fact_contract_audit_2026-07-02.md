@@ -85,9 +85,9 @@ fact in its current form.
 
 Use it as:
 
-- MVP evidence for the routine authority and ledger-join trial.
-- A reconciliation target for a canonical rebuild.
-- A reminder of the old supply extraction approach that predates
+- Completed audit evidence for why the old supply extraction approach was
+  closed.
+- A historical reminder of the old supply extraction approach that predates
   `scripts/upstream`.
 
 Do not use it as:
@@ -111,10 +111,8 @@ public.events
 public.data_submission
 ```
 
-Compare that canonical trial against the current JSON-backed fact for row
-counts, root/detail parentage, dates, commodity values, quantities, and optional
-consumed quantity. Keep receipt and stocktake authority paths separate until the
-overlap is intentionally analyzed.
+The canonical trial has been built and validated. Keep receipt and stocktake
+authority paths separate until their overlap is intentionally analyzed.
 
 ## Questions for Hamza
 

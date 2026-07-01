@@ -74,7 +74,7 @@ SELECT
     sum(actual_submission_count) AS actual_submissions,
     sum(CASE WHEN multiple_stocktake_submissions_flag THEN 1 ELSE 0 END)
         AS rows_with_multiple_stocktakes,
-    sum(root_only_or_stale_payload_submission_count) AS root_only_or_stale_payload_submissions,
+    sum(root_only_or_missing_canonical_submission_count) AS root_only_or_missing_canonical_submissions,
     sum(business_date_quality_issue_submission_count) AS business_date_quality_issue_submissions
 FROM supply_work.supply_stocktake_completeness_fact
 GROUP BY period_start_date, period_complete_flag
@@ -84,7 +84,7 @@ SELECT
     completeness_quality_flag,
     count(*) AS rows,
     sum(actual_submission_count) AS actual_submissions,
-    sum(actual_current_payload_detail_event_count) AS current_payload_detail_events
+    sum(actual_canonical_detail_event_count) AS canonical_detail_events
 FROM supply_work.supply_stocktake_completeness_fact
 GROUP BY completeness_quality_flag
 ORDER BY completeness_quality_flag;
@@ -93,7 +93,7 @@ WITH source_roots AS (
     SELECT
         count(*) AS root_events,
         count(DISTINCT submission_uid) AS submissions
-    FROM supply_work.supply_regular_stock_event_fact f
+    FROM supply_work.supply_regular_stock_event_fact_canonical_trial f
     WHERE f.movement_type = 'stocktake'
       AND f.row_role = 'root'
       AND f.business_month BETWEEN DATE '2026-01-01' AND date_trunc('month', CURRENT_DATE)::date
@@ -102,7 +102,7 @@ active_scope_roots AS (
     SELECT
         count(*) AS root_events,
         count(DISTINCT submission_uid) AS submissions
-    FROM supply_work.supply_regular_stock_event_fact f
+    FROM supply_work.supply_regular_stock_event_fact_canonical_trial f
     WHERE f.movement_type = 'stocktake'
       AND f.row_role = 'root'
       AND f.roster_assignment_active_flag
@@ -112,7 +112,7 @@ outside_current_scope_roots AS (
     SELECT
         count(*) AS root_events,
         count(DISTINCT submission_uid) AS submissions
-    FROM supply_work.supply_regular_stock_event_fact f
+    FROM supply_work.supply_regular_stock_event_fact_canonical_trial f
     WHERE f.movement_type = 'stocktake'
       AND f.row_role = 'root'
       AND NOT f.roster_assignment_active_flag

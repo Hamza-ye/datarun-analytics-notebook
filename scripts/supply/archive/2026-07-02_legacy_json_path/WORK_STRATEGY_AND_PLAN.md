@@ -2,6 +2,11 @@
 
 Date: 2026-06-29
 
+Status: historical pre-upstream-contract plan. It is retained as context for
+earlier decisions, not as active source authority. Active work must follow
+[../upstream/PLATFORM_CANONICAL_SOURCE_CONTRACT.md](/home/hamza/datarun_analytics/scripts/upstream/PLATFORM_CANONICAL_SOURCE_CONTRACT.md)
+and the current README source disposition.
+
 This is the durable work strategy for the supply lane. Future sessions should
 use it to continue the work without drifting into a broad, confusing campaign
 stock model too early.

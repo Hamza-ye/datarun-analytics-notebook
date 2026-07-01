@@ -2,6 +2,10 @@
 
 Date: 2026-07-02
 
+Status: superseded historical note. This trial used the legacy JSON-backed
+stock fact. Use
+`supply_work.supply_routine_ledger_join_trial_canonical` for active MVP work.
+
 Created object:
 
 - `supply_work.supply_routine_ledger_join_trial`

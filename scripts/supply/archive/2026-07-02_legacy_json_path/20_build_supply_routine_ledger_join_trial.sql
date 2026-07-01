@@ -1,5 +1,10 @@
 -- Build the first routine ledger join trial.
 --
+-- LEGACY / REMOVAL-BOUND:
+-- This build depends on the JSON-backed supply_regular_stock_event_fact.
+-- Keep this script only as historical evidence of the pre-canonical join
+-- trial. Do not run it for active MVP work.
+--
 -- Grain:
 -- - one detail row from supply_regular_stock_event_fact.
 --
@@ -128,4 +133,4 @@ CREATE INDEX supply_routine_ledger_join_trial_hf_commodity_idx
     );
 
 COMMENT ON TABLE supply_work.supply_routine_ledger_join_trial IS
-    'Legacy ledger join trial over the JSON-backed regular stock fact. Keep only as comparison evidence; use supply_routine_ledger_join_trial_canonical for canonical MVP continuation.';
+    'Legacy ledger join trial over the JSON-backed regular stock fact. Removal-bound historical artifact; use supply_routine_ledger_join_trial_canonical for active MVP work.';

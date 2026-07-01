@@ -1,5 +1,10 @@
 -- Build the regular supply atomic stock event fact.
 --
+-- LEGACY / REMOVAL-BOUND:
+-- This build parses data_submission.form_data directly and violates the
+-- upstream canonical source contract. Keep this script only as historical
+-- evidence of the pre-contract path. Do not run it for active MVP work.
+--
 -- Source priority:
 -- - public.events provides event grain and root/detail lineage.
 -- - active public.data_submission rows provide current form payload values.
@@ -394,4 +399,4 @@ CREATE INDEX supply_regular_stock_event_fact_org_commodity_idx
     ON supply_work.supply_regular_stock_event_fact (stock_org_unit_uid, commodity_key);
 
 COMMENT ON TABLE supply_work.supply_regular_stock_event_fact IS
-    'Legacy JSON-backed regular supply event fact. Removal-bound after downstream references move to the canonical-source replacement; keep only as reconciliation evidence during MVP migration.';
+    'Legacy JSON-backed regular supply event fact. Removal-bound historical artifact; do not use as an input to active or future work.';

@@ -1,5 +1,8 @@
--- Task 2: profile regular supply commodity and UOM behavior from the preferred
--- public payload path.
+-- HISTORICAL RAW-PAYLOAD PROFILE.
+--
+-- This script profiles commodity and UOM behavior from the old public payload
+-- path. It is retained only as historical evidence. Active observed work must
+-- come from the canonical tall/events path.
 --
 -- No database objects are created by this script.
 

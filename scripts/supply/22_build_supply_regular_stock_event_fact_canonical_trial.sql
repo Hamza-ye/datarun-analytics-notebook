@@ -1,10 +1,8 @@
--- Build a canonical-source trial version of the regular supply stock event
--- fact.
+-- Build the canonical-source version of the regular supply stock event fact.
 --
--- This intentionally does not replace supply_regular_stock_event_fact yet.
--- The current fact is JSON-backed MVP evidence. This trial rebuilds the same
--- receipt/stocktake grain from metadata + tall_canonical + events so we can
--- compare behavior before promoting a durable surface.
+-- This is the active observed-work source for regular receipt/stocktake MVP
+-- work. The legacy JSON-backed supply_regular_stock_event_fact is closed as a
+-- removal-bound historical artifact and must not be used as an input.
 
 CREATE SCHEMA IF NOT EXISTS supply_work;
 
@@ -580,4 +578,4 @@ COMMENT ON TABLE supply_work.supply_regular_stock_canonical_value_projection IS
     'Narrow canonical projection for regular supply receipt/stocktake fields. Support object for canonical trial builds; not a domain authority layer.';
 
 COMMENT ON TABLE supply_work.supply_regular_stock_event_fact_canonical_trial IS
-    'Canonical-source trial of the regular supply event fact, built from public.events plus public.tall_canonical field values.';
+    'Active canonical observed-work source for regular supply receipt and stocktake. Built from public.events plus public.tall_canonical field values.';

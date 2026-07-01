@@ -58,7 +58,7 @@ Target HF bridge methods:
 
 There are no unresolved rows.
 
-## Comparison To Old JSON-Backed Trial
+## Closure Evidence From Completed Authority Check
 
 Authority outcomes are stable:
 
@@ -79,8 +79,8 @@ Use `supply_routine_ledger_join_trial_canonical` for the next MVP step.
 Mark `supply_regular_stock_event_fact` as removal-bound legacy evidence. It
 should not be used as an input for new downstream work after this checkpoint.
 
-Keep `supply_routine_ledger_join_trial` only as comparison evidence while the
-canonical replacement is being reviewed.
+Treat `supply_routine_ledger_join_trial` as a removal-bound historical artifact.
+Do not use it as a validation, comparison, or downstream input path.
 
 ## Questions for Hamza
 

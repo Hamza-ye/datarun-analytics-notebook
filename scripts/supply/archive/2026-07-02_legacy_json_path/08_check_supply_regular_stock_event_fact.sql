@@ -1,5 +1,9 @@
--- Check the regular supply stock event fact after running
--- 07_build_supply_regular_stock_event_fact.sql.
+-- Historical check for the legacy JSON-backed regular supply stock event fact
+-- after running 07_build_supply_regular_stock_event_fact.sql.
+--
+-- This is not an active MVP validation script. Use
+-- 23_check_supply_regular_stock_event_fact_canonical_trial.sql for current
+-- canonical observed-work validation.
 
 \pset null 'NULL'
 

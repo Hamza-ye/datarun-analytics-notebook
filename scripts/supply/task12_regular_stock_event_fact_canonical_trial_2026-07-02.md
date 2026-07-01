@@ -14,13 +14,11 @@ Scripts:
 
 ## Purpose
 
-This is the first concrete test of whether the upstream platform contract can
-replace the older JSON-backed regular stock event fact.
+This established the canonical observed-work source for regular receipt and
+stocktake.
 
-The old `supply_regular_stock_event_fact` is kept as MVP evidence and as a
-reconciliation target. This trial rebuilds the same receipt/stocktake event
-surface from `public.events` plus `public.tall_canonical` values discovered
-through `public.canonical_element`.
+The legacy `supply_regular_stock_event_fact` is now closed as a removal-bound
+historical artifact. It must not be used as an input for active MVP work.
 
 ## Build Shape
 
@@ -72,7 +70,7 @@ Projection field coverage:
 
 No duplicate value groups were observed in this projection.
 
-## Comparison To Old JSON-Backed Fact
+## Closure Evidence From Completed Parity Check
 
 Event coverage matched exactly:
 
@@ -103,9 +101,9 @@ surfaces.
 
 The canonical-source path is viable for this regular receipt/stocktake slice.
 
-Do not replace the old fact silently yet. The next safe move is to point the
-routine ledger join trial at `supply_regular_stock_event_fact_canonical_trial`
-and compare authority outcomes before renaming or retiring the JSON-backed fact.
+Use `supply_regular_stock_event_fact_canonical_trial` as the observed-work
+source for active MVP work. The JSON-backed fact is removal-bound historical
+evidence only.
 
 ## Questions for Hamza
 

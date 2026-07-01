@@ -1,4 +1,8 @@
--- Check the routine ledger join trial.
+-- Historical check for the legacy JSON-backed routine ledger join trial.
+--
+-- This is not an active MVP validation script. Use
+-- 25_check_supply_routine_ledger_join_trial_canonical.sql for current
+-- canonical-backed validation.
 
 \pset null 'NULL'
 

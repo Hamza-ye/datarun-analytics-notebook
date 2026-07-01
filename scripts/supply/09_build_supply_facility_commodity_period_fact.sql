@@ -3,6 +3,10 @@
 -- This mart aggregates regular receipt and HF stocktake detail rows only. It is
 -- not a complete inventory ledger and does not create zero rows for missing
 -- stocktake reports.
+--
+-- Observed work source:
+-- - supply_regular_stock_event_fact_canonical_trial.
+-- - Do not use the legacy JSON-backed supply_regular_stock_event_fact.
 
 CREATE SCHEMA IF NOT EXISTS supply_work;
 
@@ -11,7 +15,7 @@ DROP TABLE IF EXISTS supply_work.supply_facility_commodity_period_fact;
 CREATE TABLE supply_work.supply_facility_commodity_period_fact AS
 WITH eligible_detail AS (
     SELECT *
-    FROM supply_work.supply_regular_stock_event_fact
+    FROM supply_work.supply_regular_stock_event_fact_canonical_trial
     WHERE row_role = 'detail'
       AND quantity_metric_eligible_flag
       AND business_month IS NOT NULL
@@ -94,4 +98,4 @@ CREATE INDEX supply_facility_commodity_period_fact_district_idx
     ON supply_work.supply_facility_commodity_period_fact (district_org_unit_uid);
 
 COMMENT ON TABLE supply_work.supply_facility_commodity_period_fact IS
-    'Regular supply monthly mart at facility/org-unit + commodity grain. Aggregates eligible receipt and HF stocktake detail rows; not a complete inventory ledger.';
+    'Regular supply monthly mart at facility/org-unit + commodity grain. Aggregates eligible canonical receipt and HF stocktake detail rows; not a complete inventory ledger.';

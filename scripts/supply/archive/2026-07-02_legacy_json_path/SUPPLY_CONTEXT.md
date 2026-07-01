@@ -2,6 +2,12 @@
 
 Date: 2026-06-29
 
+Status: historical pre-upstream-contract context. Use this file only as
+evidence for how earlier supply work reasoned. The current source authority is
+the upstream contract plus the current README disposition. Do not copy any
+`public.data_submission.form_data` or JSON-backed surface rule from this file
+into active MVP work.
+
 This document captures the first-pass background for supply, stock, receipt,
 return, and campaign-related ETL work. It is intentionally source-facing and
 does not define final database objects yet.

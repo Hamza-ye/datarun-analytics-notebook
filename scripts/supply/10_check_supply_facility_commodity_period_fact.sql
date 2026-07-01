@@ -14,7 +14,7 @@ WITH atomic AS (
         sum(stocktake_balance_raw) AS stocktake_balance_raw,
         sum(stocktake_balance_convention_units) AS stocktake_balance_convention_units,
         sum(stocktake_consumed_quantity_raw) AS stocktake_consumed_quantity_raw
-    FROM supply_work.supply_regular_stock_event_fact
+    FROM supply_work.supply_regular_stock_event_fact_canonical_trial
     WHERE row_role = 'detail'
       AND quantity_metric_eligible_flag
       AND business_month IS NOT NULL

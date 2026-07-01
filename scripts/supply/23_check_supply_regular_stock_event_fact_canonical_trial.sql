@@ -122,69 +122,6 @@ SELECT check_name, issue_count
 FROM checks
 ORDER BY check_name;
 
-WITH old_fact AS (
-    SELECT *
-    FROM supply_work.supply_regular_stock_event_fact
-),
-new_fact AS (
-    SELECT *
-    FROM supply_work.supply_regular_stock_event_fact_canonical_trial
-),
-coverage AS (
-    SELECT
-        COALESCE(o.movement_type, n.movement_type) AS movement_type,
-        COALESCE(o.row_role, n.row_role) AS row_role,
-        count(*) FILTER (WHERE o.event_id IS NOT NULL) AS old_rows,
-        count(*) FILTER (WHERE n.event_id IS NOT NULL) AS canonical_rows,
-        count(*) FILTER (WHERE o.event_id IS NOT NULL AND n.event_id IS NULL) AS old_only_rows,
-        count(*) FILTER (WHERE o.event_id IS NULL AND n.event_id IS NOT NULL) AS canonical_only_rows
-    FROM old_fact o
-    FULL OUTER JOIN new_fact n
-        ON n.event_id = o.event_id
-    GROUP BY 1, 2
-)
-SELECT *
-FROM coverage
-ORDER BY movement_type, row_role;
-
-WITH compared AS (
-    SELECT
-        COALESCE(o.movement_type, n.movement_type) AS movement_type,
-        COALESCE(o.row_role, n.row_role) AS row_role,
-        o.event_id AS old_event_id,
-        n.event_id AS canonical_event_id,
-        o.business_date AS old_business_date,
-        n.business_date AS canonical_business_date,
-        o.commodity_raw_code AS old_commodity_raw_code,
-        n.commodity_raw_code AS canonical_commodity_raw_code,
-        o.commodity_key AS old_commodity_key,
-        n.commodity_key AS canonical_commodity_key,
-        o.quantity_raw AS old_quantity_raw,
-        n.quantity_raw AS canonical_quantity_raw,
-        o.consumed_quantity_raw AS old_consumed_quantity_raw,
-        n.consumed_quantity_raw AS canonical_consumed_quantity_raw,
-        o.quantity_metric_eligible_flag AS old_quantity_metric_eligible_flag,
-        n.quantity_metric_eligible_flag AS canonical_quantity_metric_eligible_flag
-    FROM supply_work.supply_regular_stock_event_fact o
-    FULL OUTER JOIN supply_work.supply_regular_stock_event_fact_canonical_trial n
-        ON n.event_id = o.event_id
-)
-SELECT
-    movement_type,
-    row_role,
-    count(*) AS compared_rows,
-    count(*) FILTER (WHERE old_event_id IS NULL OR canonical_event_id IS NULL) AS coverage_mismatch_rows,
-    count(*) FILTER (WHERE old_business_date IS DISTINCT FROM canonical_business_date) AS business_date_mismatch_rows,
-    count(*) FILTER (WHERE old_commodity_raw_code IS DISTINCT FROM canonical_commodity_raw_code) AS commodity_raw_mismatch_rows,
-    count(*) FILTER (WHERE old_commodity_key IS DISTINCT FROM canonical_commodity_key) AS commodity_key_mismatch_rows,
-    count(*) FILTER (WHERE old_quantity_raw IS DISTINCT FROM canonical_quantity_raw) AS quantity_raw_mismatch_rows,
-    count(*) FILTER (WHERE old_consumed_quantity_raw IS DISTINCT FROM canonical_consumed_quantity_raw) AS consumed_quantity_mismatch_rows,
-    count(*) FILTER (WHERE old_quantity_metric_eligible_flag IS DISTINCT FROM canonical_quantity_metric_eligible_flag)
-        AS metric_eligibility_mismatch_rows
-FROM compared
-GROUP BY movement_type, row_role
-ORDER BY movement_type, row_role;
-
 SELECT
     movement_type,
     row_role,

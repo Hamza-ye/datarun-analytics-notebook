@@ -3,6 +3,10 @@
 -- This script does not create database objects. It tests the path:
 -- previous selected stocktake balance + receipts in period - current selected
 -- stocktake balance.
+--
+-- Observed work source:
+-- - supply_regular_stock_event_fact_canonical_trial.
+-- - Do not use the legacy JSON-backed supply_regular_stock_event_fact.
 
 \pset null NULL
 \pset format aligned
@@ -10,7 +14,7 @@
 \echo '1) Eligible stocktake rows and duplicate snapshot pressure'
 WITH stocktake_detail AS (
     SELECT *
-    FROM supply_work.supply_regular_stock_event_fact
+    FROM supply_work.supply_regular_stock_event_fact_canonical_trial
     WHERE movement_type = 'stocktake'
       AND row_role = 'detail'
       AND quantity_metric_eligible_flag
@@ -47,7 +51,7 @@ FROM month_groups;
 \echo '2) Duplicate stocktake rows within one submission/facility/commodity/month'
 WITH stocktake_detail AS (
     SELECT *
-    FROM supply_work.supply_regular_stock_event_fact
+    FROM supply_work.supply_regular_stock_event_fact_canonical_trial
     WHERE movement_type = 'stocktake'
       AND row_role = 'detail'
       AND quantity_metric_eligible_flag
@@ -75,7 +79,7 @@ FROM submission_groups;
 \echo '3) Selected monthly stocktake snapshot coverage after submission-level aggregation'
 WITH stocktake_detail AS (
     SELECT *
-    FROM supply_work.supply_regular_stock_event_fact
+    FROM supply_work.supply_regular_stock_event_fact_canonical_trial
     WHERE movement_type = 'stocktake'
       AND row_role = 'detail'
       AND quantity_metric_eligible_flag
@@ -153,7 +157,7 @@ ORDER BY commodity_family, commodity_key;
 \echo '4) Consecutive selected stocktake pair coverage in 2026 current window'
 WITH stocktake_detail AS (
     SELECT *
-    FROM supply_work.supply_regular_stock_event_fact
+    FROM supply_work.supply_regular_stock_event_fact_canonical_trial
     WHERE movement_type = 'stocktake'
       AND row_role = 'detail'
       AND quantity_metric_eligible_flag
@@ -263,7 +267,7 @@ ORDER BY commodity_family, commodity_key;
 \echo '5) Inferred consumption feasibility for consecutive monthly pairs'
 WITH stocktake_detail AS (
     SELECT *
-    FROM supply_work.supply_regular_stock_event_fact
+    FROM supply_work.supply_regular_stock_event_fact_canonical_trial
     WHERE movement_type = 'stocktake'
       AND row_role = 'detail'
       AND quantity_metric_eligible_flag
@@ -358,7 +362,7 @@ pairs AS (
 ),
 receipt_detail AS (
     SELECT *
-    FROM supply_work.supply_regular_stock_event_fact
+    FROM supply_work.supply_regular_stock_event_fact_canonical_trial
     WHERE movement_type = 'receipt'
       AND row_role = 'detail'
       AND quantity_metric_eligible_flag
@@ -466,7 +470,7 @@ ORDER BY commodity_family, commodity_key;
 \echo '6) Inference quality flags overall'
 WITH stocktake_detail AS (
     SELECT *
-    FROM supply_work.supply_regular_stock_event_fact
+    FROM supply_work.supply_regular_stock_event_fact_canonical_trial
     WHERE movement_type = 'stocktake'
       AND row_role = 'detail'
       AND quantity_metric_eligible_flag
@@ -545,7 +549,7 @@ pairs AS (
 ),
 receipt_detail AS (
     SELECT *
-    FROM supply_work.supply_regular_stock_event_fact
+    FROM supply_work.supply_regular_stock_event_fact_canonical_trial
     WHERE movement_type = 'receipt'
       AND row_role = 'detail'
       AND quantity_metric_eligible_flag

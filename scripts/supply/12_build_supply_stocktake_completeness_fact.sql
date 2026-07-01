@@ -3,6 +3,10 @@
 -- This surface answers reporting compliance only. It compares the current
 -- active regular HF stocktake assignment roster to actual stocktake root
 -- submissions by month. Missing rows here are missing reports, not zero stock.
+--
+-- Observed work source:
+-- - supply_regular_stock_event_fact_canonical_trial.
+-- - Do not use the legacy JSON-backed supply_regular_stock_event_fact.
 
 CREATE SCHEMA IF NOT EXISTS supply_work;
 
@@ -68,15 +72,15 @@ root_submissions AS (
         count(detail.event_id)::integer AS detail_event_count,
         count(detail.event_id) FILTER (
             WHERE detail.detail_payload_quality_flag = 'OK'
-        )::integer AS current_payload_detail_event_count,
+        )::integer AS canonical_detail_event_count,
         count(detail.event_id) FILTER (
             WHERE detail.quantity_metric_eligible_flag
         )::integer AS quantity_metric_detail_event_count,
         count(DISTINCT detail.commodity_key) FILTER (
             WHERE detail.quantity_metric_eligible_flag
         )::integer AS quantity_metric_commodity_count
-    FROM supply_work.supply_regular_stock_event_fact root
-    LEFT JOIN supply_work.supply_regular_stock_event_fact detail
+    FROM supply_work.supply_regular_stock_event_fact_canonical_trial root
+    LEFT JOIN supply_work.supply_regular_stock_event_fact_canonical_trial detail
         ON detail.submission_uid = root.submission_uid
        AND detail.movement_type = 'stocktake'
        AND detail.row_role = 'detail'
@@ -106,14 +110,14 @@ actual_month AS (
         count(DISTINCT rs.submission_uid)::integer AS actual_submission_count,
         count(DISTINCT rs.root_event_id)::integer AS actual_root_event_count,
         COALESCE(sum(rs.detail_event_count), 0)::integer AS actual_detail_event_count,
-        COALESCE(sum(rs.current_payload_detail_event_count), 0)::integer
-            AS actual_current_payload_detail_event_count,
+        COALESCE(sum(rs.canonical_detail_event_count), 0)::integer
+            AS actual_canonical_detail_event_count,
         COALESCE(sum(rs.quantity_metric_detail_event_count), 0)::integer
             AS actual_quantity_metric_detail_event_count,
         max(rs.quantity_metric_commodity_count)::integer AS max_quantity_metric_commodity_count,
         count(*) FILTER (
-            WHERE rs.current_payload_detail_event_count = 0
-        )::integer AS root_only_or_stale_payload_submission_count,
+            WHERE rs.canonical_detail_event_count = 0
+        )::integer AS root_only_or_missing_canonical_submission_count,
         count(*) FILTER (
             WHERE rs.business_date_quality_flag <> 'OK'
         )::integer AS business_date_quality_issue_submission_count,
@@ -186,14 +190,14 @@ SELECT
     COALESCE(am.actual_submission_count, 0)::integer AS actual_submission_count,
     COALESCE(am.actual_root_event_count, 0)::integer AS actual_root_event_count,
     COALESCE(am.actual_detail_event_count, 0)::integer AS actual_detail_event_count,
-    COALESCE(am.actual_current_payload_detail_event_count, 0)::integer
-        AS actual_current_payload_detail_event_count,
+    COALESCE(am.actual_canonical_detail_event_count, 0)::integer
+        AS actual_canonical_detail_event_count,
     COALESCE(am.actual_quantity_metric_detail_event_count, 0)::integer
         AS actual_quantity_metric_detail_event_count,
     COALESCE(am.max_quantity_metric_commodity_count, 0)::integer
         AS max_quantity_metric_commodity_count,
-    COALESCE(am.root_only_or_stale_payload_submission_count, 0)::integer
-        AS root_only_or_stale_payload_submission_count,
+    COALESCE(am.root_only_or_missing_canonical_submission_count, 0)::integer
+        AS root_only_or_missing_canonical_submission_count,
     COALESCE(am.business_date_quality_issue_submission_count, 0)::integer
         AS business_date_quality_issue_submission_count,
     COALESCE(am.late_entry_submission_count, 0)::integer AS late_entry_submission_count,
@@ -204,8 +208,8 @@ SELECT
     am.first_root_event_created_at,
     am.last_root_event_created_at,
     COALESCE(am.actual_submission_count, 0) > 0 AS reported_flag,
-    COALESCE(am.actual_current_payload_detail_event_count, 0) > 0
-        AS reported_with_current_payload_detail_flag,
+    COALESCE(am.actual_canonical_detail_event_count, 0) > 0
+        AS reported_with_canonical_detail_flag,
     COALESCE(am.actual_quantity_metric_detail_event_count, 0) > 0
         AS reported_with_quantity_metric_detail_flag,
     COALESCE(am.actual_submission_count, 0) > 1 AS multiple_stocktake_submissions_flag,
@@ -219,8 +223,8 @@ SELECT
     CASE
         WHEN NOT er.period_complete_flag THEN 'CURRENT_PERIOD_INCOMPLETE'
         WHEN COALESCE(am.actual_submission_count, 0) = 0 THEN 'MISSING_STOCKTAKE'
-        WHEN COALESCE(am.actual_current_payload_detail_event_count, 0) = 0
-            THEN 'REPORTED_ROOT_ONLY_OR_STALE_PAYLOAD'
+        WHEN COALESCE(am.actual_canonical_detail_event_count, 0) = 0
+            THEN 'REPORTED_ROOT_ONLY_OR_MISSING_CANONICAL_DETAIL'
         WHEN COALESCE(am.actual_submission_count, 0) > 1 THEN 'MULTIPLE_STOCKTAKES'
         WHEN COALESCE(am.business_date_quality_issue_submission_count, 0) > 0
             THEN 'REPORTED_DATE_QUALITY_ISSUE'
@@ -258,4 +262,4 @@ CREATE INDEX supply_stocktake_completeness_fact_district_idx
     ON supply_work.supply_stocktake_completeness_fact (district_org_unit_uid);
 
 COMMENT ON TABLE supply_work.supply_stocktake_completeness_fact IS
-    'Monthly regular HF stocktake completeness surface. Grain is current active HF stocktake assignment + month; missing rows are missing reports, not zero stock.';
+    'Monthly regular HF stocktake completeness surface from canonical observed work. Grain is current active HF stocktake assignment + month; missing rows are missing reports, not zero stock.';

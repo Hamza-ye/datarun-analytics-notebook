@@ -2,6 +2,13 @@
 
 Date: 2026-06-29
 
+Status: superseded historical note. The active
+`supply_work.supply_stocktake_completeness_fact` was rebuilt from canonical
+observed work on 2026-07-02 and no longer carries old current-payload columns.
+Use
+[task14_close_legacy_json_path_2026-07-02.md](/home/hamza/datarun_analytics/scripts/supply/task14_close_legacy_json_path_2026-07-02.md)
+for current row counts and source disposition.
+
 Created object:
 
 - `supply_work.supply_stocktake_completeness_fact`

@@ -1,6 +1,9 @@
--- Task 1 addendum: validate whether regular supply facts can be built from
--- current public.events + public.data_submission payloads, using pivots only as
--- reconciliation/reference.
+-- HISTORICAL RAW-PAYLOAD PROFILE.
+--
+-- This script validated the old regular supply path from public.events plus
+-- public.data_submission.form_data. It is retained only as historical evidence
+-- for why the JSON-backed path was closed. Do not use it as active source
+-- authority or as an input to downstream MVP work.
 --
 -- No database objects are created by this script.
 

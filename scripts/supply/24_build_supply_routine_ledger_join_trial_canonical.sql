@@ -139,4 +139,4 @@ CREATE INDEX supply_routine_ledger_join_trial_canon_hf_commodity_idx
     );
 
 COMMENT ON TABLE supply_work.supply_routine_ledger_join_trial_canonical IS
-    'Canonical-backed MVP join trial from observed regular stock events to routine authority context. Detail rows only; not a final ledger.';
+    'Active canonical-backed MVP join surface from observed regular stock events to routine authority context. Detail rows only; not a final ledger.';
