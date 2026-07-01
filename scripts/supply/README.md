@@ -42,6 +42,12 @@ path upfront.
   builds the MVP routine MU -> HF authority input.
 - [15_check_supply_routine_mu_authority_input.sql](/home/hamza/datarun_analytics/scripts/supply/15_check_supply_routine_mu_authority_input.sql)
   validates the MVP routine MU -> HF authority input.
+- [16_create_supply_routine_authority_exceptions.sql](/home/hamza/datarun_analytics/scripts/supply/16_create_supply_routine_authority_exceptions.sql)
+  creates the minimal manual exception layer for the routine authority MVP.
+- [17_check_supply_routine_authority_exceptions.sql](/home/hamza/datarun_analytics/scripts/supply/17_check_supply_routine_authority_exceptions.sql)
+  validates the manual exception layer for the routine authority MVP.
+- [task8_routine_authority_exceptions_2026-07-02.md](/home/hamza/datarun_analytics/scripts/supply/task8_routine_authority_exceptions_2026-07-02.md)
+  records the routine authority exception skeleton.
 - [task7_routine_mu_authority_input_2026-07-01.md](/home/hamza/datarun_analytics/scripts/supply/task7_routine_mu_authority_input_2026-07-01.md)
   records the routine MU authority input build.
 - [task6_stocktake_completeness_fact_2026-06-29.md](/home/hamza/datarun_analytics/scripts/supply/task6_stocktake_completeness_fact_2026-06-29.md)
@@ -85,3 +91,5 @@ Current regular-lane database objects:
 - `supply_work.supply_facility_commodity_period_fact`
 - `supply_work.supply_stocktake_completeness_fact`
 - `supply_work.supply_routine_mu_authority_input`
+- `supply_work.supply_routine_authority_exception`
+- `supply_work.supply_routine_authority_exception_active`
