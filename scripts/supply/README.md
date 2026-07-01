@@ -38,6 +38,12 @@ path upfront.
   builds the monthly HF stocktake completeness surface.
 - [13_check_supply_stocktake_completeness_fact.sql](/home/hamza/datarun_analytics/scripts/supply/13_check_supply_stocktake_completeness_fact.sql)
   validates the monthly HF stocktake completeness surface.
+- [14_build_supply_routine_mu_authority_input.sql](/home/hamza/datarun_analytics/scripts/supply/14_build_supply_routine_mu_authority_input.sql)
+  builds the MVP routine MU -> HF authority input.
+- [15_check_supply_routine_mu_authority_input.sql](/home/hamza/datarun_analytics/scripts/supply/15_check_supply_routine_mu_authority_input.sql)
+  validates the MVP routine MU -> HF authority input.
+- [task7_routine_mu_authority_input_2026-07-01.md](/home/hamza/datarun_analytics/scripts/supply/task7_routine_mu_authority_input_2026-07-01.md)
+  records the routine MU authority input build.
 - [task6_stocktake_completeness_fact_2026-06-29.md](/home/hamza/datarun_analytics/scripts/supply/task6_stocktake_completeness_fact_2026-06-29.md)
   records the stocktake completeness build and denominator.
 - [task3_regular_assignment_roster_2026-06-29.md](/home/hamza/datarun_analytics/scripts/supply/task3_regular_assignment_roster_2026-06-29.md)
@@ -78,3 +84,4 @@ Current regular-lane database objects:
 - `supply_work.supply_regular_stock_event_fact`
 - `supply_work.supply_facility_commodity_period_fact`
 - `supply_work.supply_stocktake_completeness_fact`
+- `supply_work.supply_routine_mu_authority_input`
