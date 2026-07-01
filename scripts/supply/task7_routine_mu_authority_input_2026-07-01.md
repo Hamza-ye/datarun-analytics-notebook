@@ -121,8 +121,10 @@ join:
 
 The next pass should use this surface to join routine receipt rows while keeping
 warning and unresolved rows visible. The `platform_org_unit_code_mvp_bridge`
-rows should later be patched into `dims.dim_health_facilities` or moved to a
-small reviewed HF bridge if the patch is not immediate.
+rows should stay behind the HF bridge review gate. When triggered, each row
+should either disappear after `dims.dim_health_facilities` is updated and the
+generated surfaces are rebuilt, or become a reviewed `target_hf_bridge`
+exception. Do not patch or bridge them silently.
 
 ## Questions for Hamza
 

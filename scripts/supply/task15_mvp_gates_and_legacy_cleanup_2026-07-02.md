@@ -1,0 +1,108 @@
+# Task 15 MVP Gates And Legacy Cleanup
+
+Date: 2026-07-02
+
+## Purpose
+
+Run the current MVP gates without adding hidden assumptions or broad audit
+columns.
+
+These checks prove only that generated surfaces still match their declared
+contracts:
+
+- source-event and canonical-value coverage.
+- generated planned-scope grain.
+- unresolved or warning rows staying visible.
+- bridge rows routed to a decision path.
+- old removal-bound objects having no PostgreSQL dependencies.
+
+They do not prove that every domain decision is complete.
+
+## Freshness Gate Result
+
+Active checks were re-run against `datarun_meta`.
+
+| surface | result |
+| --- | --- |
+| `supply_routine_mu_authority_input` | `2,476` assignment rows, `22` teams, `1,105` target HFs. Team `1202` remains the only no-MU-user-group team and contributes `109` unresolved assignment rows. |
+| `supply_routine_authority_exception` | `0` manual exceptions; no conflicting active exceptions. |
+| `supply_regular_stock_event_fact_canonical_trial` | `41,863` rows; receipt and stocktake root/detail events match active source events with `0` delta; no missing canonical values or duplicate event/source keys. |
+| `supply_routine_ledger_join_trial_canonical` | `35,871` detail rows; `0` unresolved ledger rows; warnings remain explicit. |
+| `supply_facility_commodity_period_fact` | `27,854` rows; atomic-to-period detail and event deltas are `0`. Date-quality and multi-stocktake flags remain visible. |
+| `supply_stocktake_completeness_fact` | `10,584` rows; duplicate keys/grain `0`; active-scope root/submission delta `0`. |
+
+No rebuild was needed for canonical observed work or downstream marts in this
+pass.
+
+## HF Bridge Gate
+
+Updated object:
+
+- `supply_work.supply_routine_hf_bridge_review`
+
+Updated scripts:
+
+- [18_build_supply_routine_hf_bridge_review.sql](/home/hamza/datarun_analytics/scripts/supply/18_build_supply_routine_hf_bridge_review.sql)
+- [19_check_supply_routine_hf_bridge_review.sql](/home/hamza/datarun_analytics/scripts/supply/19_check_supply_routine_hf_bridge_review.sql)
+
+The review table remains generated. It does not patch `dims.dim_health_facilities`
+and does not insert manual exceptions.
+
+Current result:
+
+| measure | count |
+| --- | ---: |
+| platform-code HF bridge target org units | 36 |
+| assignment rows covered | 84 |
+| unresolved rows among them | 10 |
+| rows now present in `dims.dim_health_facilities` | 0 |
+
+All `36` rows are still:
+
+```text
+dim_hf_current_status = missing_from_dim_health_facilities
+decision_gate = decide_dim_patch_or_target_hf_bridge
+review_status = pending_dim_hf_patch_or_target_hf_bridge_decision
+```
+
+Interpretation:
+
+- if a row later appears in `dims.dim_health_facilities`, rebuild generated
+  authority surfaces and the platform-code bridge should disappear.
+- if it stays missing, decide later whether it is a facility-dimension patch or
+  a reviewed `target_hf_bridge` exception.
+- the `10` unresolved rows are also affected by team `1202`; that remains a
+  separate source-MU context gate.
+
+## Legacy Cleanup Gate
+
+Added script:
+
+- [26_check_supply_legacy_removal_dependencies.sql](/home/hamza/datarun_analytics/scripts/supply/26_check_supply_legacy_removal_dependencies.sql)
+
+Removal-bound objects still exist:
+
+| object | size | status |
+| --- | ---: | --- |
+| `supply_work.supply_regular_stock_event_fact` | 46 MB | removal-bound historical artifact |
+| `supply_work.supply_routine_ledger_join_trial` | 16 MB | removal-bound historical artifact |
+
+PostgreSQL dependency result:
+
+| dependency class | rows |
+| --- | ---: |
+| view/materialized view/function text references | 0 |
+| PostgreSQL rewrite dependencies | 0 |
+
+Gate status:
+
+```text
+drop_ready_after_external_consumers_are_checked
+```
+
+No drop was executed in this pass. Before dropping, re-run the dependency check
+and confirm no external consumer outside PostgreSQL depends on the old tables.
+
+## Questions for Hamza
+
+None.

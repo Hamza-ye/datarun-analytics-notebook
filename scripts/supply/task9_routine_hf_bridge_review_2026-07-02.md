@@ -13,13 +13,17 @@ Scripts:
 
 ## Purpose
 
-Extract the routine target org units that are currently missing from
-`dims.dim_health_facilities` and are temporarily bridged by platform
-`org_unit.code`.
+Extract the routine target org units that are temporarily bridged by platform
+`org_unit.code` instead of `dims.dim_health_facilities`.
 
-This is a generated review list, not a manual exception table. It should help
-decide whether to patch `dims.dim_health_facilities` or create explicit reviewed
-HF bridge exceptions.
+This is a generated review gate, not a manual exception table and not a patch
+to `dims`. It should route each row to one of two paths:
+
+- if `dims.dim_health_facilities` now contains the code, rebuild generated
+  authority surfaces so the platform-code bridge disappears.
+- if `dims.dim_health_facilities` still misses the code, decide later whether
+  to patch the facility dimension or approve an explicit `target_hf_bridge`
+  exception.
 
 ## Grain
 
@@ -36,9 +40,11 @@ target_hf_match_method = platform_org_unit_code_mvp_bridge
 | --- | --- |
 | `target_org_unit_uid/code/name` | source platform target |
 | `proposed_hf_code/name` | provisional HF key/name from platform org unit |
+| `current_dim_hf_code/name` | current dim lookup result at review-build time |
+| `dim_hf_current_status` | whether the code is now present or still missing from `dims.dim_health_facilities` |
 | `target_mu_group_codes` | route/catchment evidence for review |
 | `assignment_rows`, `teams`, `unresolved_rows` | review impact |
-| `review_status` | current action needed |
+| `decision_gate`, `review_status` | next route; no automatic patch |
 
 ## Result
 
@@ -51,15 +57,21 @@ target_hf_match_method = platform_org_unit_code_mvp_bridge
 All rows currently have:
 
 ```text
-review_status = needs_dim_hf_patch_or_bridge_review
+dim_hf_current_status = missing_from_dim_health_facilities
+decision_gate = decide_dim_patch_or_target_hf_bridge
+review_status = pending_dim_hf_patch_or_target_hf_bridge_decision
 ```
 
 The list includes health units, health points, and health centers that are valid
 platform assignment targets but are not currently present in
 `dims.dim_health_facilities`.
 
+Ten review rows overlap with unresolved team `1202` assignment rows. That does
+not make them source-MU decisions. It only means the same target org units are
+also affected by the separate unresolved team-MU context gate.
+
 ## Questions for Hamza
 
-None yet. The next pass should inspect the 36 rows and decide whether they are
-health facilities to patch into `dims.dim_health_facilities`, or non-HF targets
-that need explicit bridge/exclusion decisions.
+None yet. The next pass should inspect the 36 rows only when the HF bridge gate
+is triggered, and decide whether each row belongs in `dims.dim_health_facilities`
+or in a reviewed `target_hf_bridge` exception.
