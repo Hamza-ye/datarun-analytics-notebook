@@ -1,0 +1,492 @@
+# Reference List Layering Contract
+
+Date: 2026-07-01
+
+This contract defines the durable downstream strategy for master lists,
+canonical lists, target lists, rosters, profiles, administrative rollups, and
+crosswalks.
+
+It is intentionally model-first. Current `public`, `dims`, pivot, and work
+schema tables are implementation inputs and evidence. They do not define the
+architecture by accident.
+
+## Decision
+
+Use a conformed reference layer with explicit relationship and crosswalk
+registries.
+
+The chosen pattern is:
+
+```text
+source records
+-> conformed identity registries
+-> source identifier bridges
+-> relationship/effectivity registries
+-> domain profiles and target lists
+-> observed facts and coverage
+```
+
+This is the default strategy for supply, ICCM, surveillance, and future
+downstream work.
+
+## Why This Is The Right Strategy
+
+The platform mixes several real-world concepts into a small set of operational
+tables:
+
+- `org_unit` can mean administrative area, facility, catchment, village, CHV
+  target, malaria unit, temporary campaign target, or another operational
+  place.
+- `team` is an operational persona or position, not necessarily a person.
+- `assignment` expresses operational scope: a team/persona is assigned to an
+  org unit for an activity.
+- org-unit groups and group sets can be useful classification overlays, but
+  they require active maintenance and are not consistently authoritative.
+- observed submissions tell us who reported, not who was targeted.
+- external/shared dimensions such as facility lists and district-code mappings
+  can be better domain authorities than platform hierarchy for some use cases.
+
+The stable model therefore cannot ask one source structure to answer every
+question. It must separate identity, classification, relationship, target-list
+membership, and observed participation.
+
+## Battle-Tested Patterns Applied
+
+This contract applies four common modeling patterns:
+
+| pattern | how it applies here |
+| --- | --- |
+| Conformed dimensions | Shared facility, admin-area, CHV, team-position, and activity dimensions must mean the same thing across facts and domains. |
+| Slowly changing dimensions | Profiles can change; facts must be able to join to the profile in effect at event time, current profile, or a named snapshot. |
+| Factless fact / relationship fact tables | Target lists, eligibility, assignment scopes, CHV-to-catchment, facility-to-catchment, and TFC-to-CHV relationships are facts without measures. |
+| Source bridge / crosswalk tables | Code systems and source identifiers are mapped explicitly with match method, authority, confidence, valid period, and quality status. |
+
+External design anchors:
+
+- Kimball conformed dimensions: define shared dimensions once with governance
+  and reuse them across facts for consistent drill-across analysis.
+- Kimball SCD guidance: changing dimension attributes need explicit history,
+  current overlays, or overwrite policies.
+- DHIS2 organisation-unit design: a single hierarchy needs careful design;
+  groups/group sets can model classifications or alternative hierarchies, but
+  aggregation requires complete and exclusive group membership where that
+  semantics is intended.
+- FHIR separation of concerns: Organization, Location, and PractitionerRole
+  are distinct. Roles can be period-limited and tied to organizations and
+  locations. This matches treating `team` as role/persona, `org_unit` as place
+  or jurisdiction, and `assignment` as role-to-place operational scope.
+
+## Source Layer Roles
+
+| source class | examples | role in this contract |
+| --- | --- | --- |
+| Platform operational source | `public.project`, `activity`, `team`, `team_user`, `app_user`, `assignment`, `org_unit` | Source records for activity scope, operational personas, platform places, assignments, and occupancy. |
+| Platform data source | `public.data_submission`, `events`, `tall_canonical` | Observed participation and submitted facts. Not target-list authority. |
+| Platform classification overlays | `public.org_unit_group*`, `org_unit_geoms` | Optional classifications, curated groups, geometry evidence. Not globally authoritative unless declared for a specific list. |
+| Shared/domain dimensions | `dims.dim_health_facilities`, `dims.district_codes_mapping`, `dims.hfs_catchments`, `dims.m_villages_locations`, `dims.dim_chv_list` | Conformed domain identities, geography mappings, facility/catchment/village/population context, historical continuity. |
+| Domain work surfaces | `supply_work.*`, `iccm_work.*`, `analytics.*` | Outputs or interim surfaces. They may validate the model but must not define upstream identity rules. |
+| Pivots | `pivot.*` | Provenance and legacy comparison only. |
+
+## Layer Contract
+
+### Layer 0: Source Records
+
+Keep source rows with source keys and extraction metadata.
+
+Rules:
+
+- Do not hide source inconsistency at this layer.
+- Preserve source identifiers exactly.
+- Do not infer domain meaning from names, labels, or levels alone.
+- Do not use observed submissions as target-list denominators.
+
+### Layer 1: Conformed Identity Registries
+
+Define stable entities independently from source table accidents.
+
+Required registries:
+
+| registry | entity grain | preferred business key |
+| --- | --- | --- |
+| activity registry | one platform activity/workflow/campaign | `public.activity.uid` |
+| team-position registry | one operational persona/position/team | `public.team.uid` |
+| app-user registry | one account/user | `public.app_user.uid` |
+| platform org-unit registry | one platform org unit | `public.org_unit.uid` |
+| admin-area registry | one administrative area/code entity | `dims.district_codes_mapping` and future curated admin sources |
+| health-facility registry | one health facility | `dims.dim_health_facilities.hf_code` until a stronger national MFL key exists |
+| CHV registry | one CHV identity where needed | activity-scoped `team.code` / legacy CHV code through explicit bridge |
+
+Rules:
+
+- Use source `uid` values as stable keys for platform entities.
+- Use domain business keys from curated/shared dimensions for domain entities.
+- Do not collapse two entities just because their codes match.
+- Do not force every platform `org_unit` into one domain type.
+- Names are labels, not keys.
+
+### Layer 2: Identifier Bridges
+
+Map identifiers across systems explicitly.
+
+Required bridge fields:
+
+- `bridge_key`
+- `entity_type`
+- `canonical_entity_key`
+- `source_system`
+- `source_table`
+- `source_identifier_type`
+- `source_identifier_value`
+- `match_method`
+- `match_confidence`
+- `valid_from`
+- `valid_to`
+- `current_flag`
+- `source_authority`
+- `quality_status`
+- `notes`
+
+Rules:
+
+- Prefer deterministic code or UID matches over name matches.
+- Name-only matches are never silent production matches.
+- Ambiguous matches must remain unresolved or manually approved.
+- A code bridge must include code system/domain, not only the code value.
+- Bridges can be maintained manually, but maintenance should focus only on
+  unresolved or ambiguous identifiers, not full-list recreation.
+
+### Layer 3: Relationship And Effectivity Registries
+
+Model planned scope, responsibility, geography, and service relationships as
+first-class rows.
+
+Required relationship fields:
+
+- `relationship_key`
+- `relationship_type`
+- `left_entity_type`
+- `left_entity_key`
+- `right_entity_type`
+- `right_entity_key`
+- `activity_uid` when activity-scoped
+- `source_authority`
+- `source_table`
+- `source_key`
+- `valid_from`
+- `valid_to`
+- `current_flag`
+- `relationship_status`
+- `quality_status`
+- `is_primary`
+- `weight`
+- `notes`
+
+Core relationship types:
+
+| relationship type | meaning |
+| --- | --- |
+| `assignment_scope` | activity/team-position assigned to platform org unit |
+| `team_user_occupancy` | app user occupies or is attached to a team-position |
+| `facility_platform_org_unit` | domain facility mapped to platform org unit |
+| `admin_area_platform_org_unit` | domain admin area mapped to platform org unit |
+| `facility_catchment` | facility serves catchment/village/settlement |
+| `chv_catchment` | CHV/team-position assigned to catchment |
+| `tfc_chv_target` | TFC/team-position or assignment targets CHV |
+| `target_list_membership` | entity belongs to an explicit target list |
+| `admin_membership` | place belongs to admin area, with primary/secondary/weight support |
+
+Rules:
+
+- Target lists are relationship rows, not dimension attributes.
+- Many-to-many relationships are allowed and must be visible.
+- Boundary cases are represented with multiple relationship rows plus
+  `is_primary`, `weight`, and `quality_status` where applicable.
+- Relationship source and quality are part of the contract, not debug metadata.
+
+### Layer 4: Domain Profiles
+
+Build profile dimensions from the registries and relationships.
+
+Examples:
+
+- health facility profile.
+- CHV profile.
+- TFC/team-position profile.
+- admin-area profile.
+- catchment/village profile.
+- activity profile.
+
+Rules:
+
+- Profiles may expose current attributes, event-time attributes, and named
+  snapshot attributes, but labels must make the time perspective explicit.
+- A profile can combine multiple sources only through declared precedence.
+- Stale or unmaintained classification sources must be exposed as stale,
+  unverified, or source-only attributes.
+- Domain profiles should not carry target-list membership as a single boolean
+  unless the list name and source authority are included.
+
+### Layer 5: Domain Target Lists
+
+Target lists are generated from relationship registries.
+
+Each target list must declare:
+
+- `target_list_name`
+- `target_entity_type`
+- `target_entity_key`
+- `source_authority`
+- `source_table`
+- `source_key`
+- `activity_uid` when applicable
+- active filters
+- valid period
+- build timestamp
+- quality status
+
+Default authority rules:
+
+| target-list question | default authority |
+| --- | --- |
+| targeted by current activity assignment | non-deleted `public.assignment` rows through `assignment_scope` |
+| explicitly curated platform list | declared `org_unit_group` / group-set membership, with freshness/maintenance status |
+| health-facility domain list | `dims.dim_health_facilities` or future stronger MFL, bridged to platform org units as needed |
+| district/governorate rollup | curated admin mapping first, platform parent traversal as evidence/backup |
+| CHV operational list | activity-scoped team-position registry, bridged to CHV code where needed |
+| TFC target CHVs | TFC activity assignment scope plus explicit CHV bridge; not raw code equality alone |
+| observed reporters | active submissions/events participation overlay, not target authority |
+
+### Layer 6: Observed Facts And Coverage
+
+Facts and coverage use the canonical platform data contract:
+
+```text
+metadata dictionary + active tall/events projections + submission state
+```
+
+Rules:
+
+- Facts join to target lists and profiles; they do not define them.
+- Coverage denominator comes from target-list membership.
+- Coverage numerator comes from observed participation.
+- Facts must carry source identifiers needed to rejoin the relationship layer.
+
+## Authority Precedence
+
+### Operational Scope
+
+For "who was supposed to do/report/serve what for this activity", use
+`assignment_scope` sourced from `public.assignment`.
+
+Do not use org-unit groups, events, pivots, or submissions as the default
+operational target-list authority.
+
+### Facilities
+
+For health-facility identity and facility attributes, use the conformed facility
+registry from `dims.dim_health_facilities` until replaced by a stronger master
+facility list.
+
+Platform `org_unit` rows can represent facility-like targets, but they are not
+the facility master by default. Bridge them to the facility registry.
+
+### Administrative Areas
+
+For domain district/governorate codes and cross-code-system mappings, use the
+curated admin-area mapping layer, currently represented by
+`dims.district_codes_mapping`.
+
+Platform `org_unit.parent_id` traversal is operational hierarchy evidence. It
+can validate, enrich, or fill gaps, but it should not silently override the
+curated domain mapping.
+
+### Villages, Catchments, And Boundary Cases
+
+Do not force every village or catchment into exactly one downstream district
+when the real world is many-to-many or disputed.
+
+Represent boundary cases as relationship rows:
+
+- one primary relationship if an authoritative primary exists.
+- optional secondary relationships.
+- optional weights when proportional allocation is approved.
+- unresolved status when no approved assignment exists.
+
+### Teams, TFCs, CHVs, And Users
+
+`team` is an operational position/persona. `app_user` is account occupancy.
+
+TFC/CHV relationships must be modeled as role-to-target relationships. If the
+current source encodes the relationship through assignment + codes + org units,
+build an explicit bridge and expose the match method.
+
+### Org-Unit Groups And Group Sets
+
+Org-unit groups and group sets are optional maintained overlays.
+
+They may be used as authority only when the target-list contract explicitly
+declares:
+
+- the group or group set name/code.
+- expected exclusivity or non-exclusivity.
+- freshness owner/process.
+- last validated timestamp.
+- failure policy when membership is stale or incomplete.
+
+Without that declaration, groups are evidence and classification hints only.
+
+## Minimal Maintenance Strategy
+
+Minimal maintenance means maintaining only the rows that cannot be safely
+derived, not trusting stale structures.
+
+Maintain these small controlled artifacts:
+
+- identifier bridges for unresolved or ambiguous facility/admin/CHV codes.
+- relationship overrides for boundary villages, many-to-many catchments, or
+  known assignment exceptions.
+- freshness/validation metadata for curated target lists.
+- source authority registry documenting which source answers which question.
+
+Do not maintain these manually by default:
+
+- full generated activity assignment lists.
+- full generated observed participation lists.
+- full copies of platform org units.
+- full copies of public team/assignment tables.
+
+This keeps quality high because every unresolved or ambiguous case is visible
+and governed, while routine rows flow automatically from source authorities.
+
+## Required Quality States
+
+Every bridge and relationship surface must use explicit quality states:
+
+| status | meaning |
+| --- | --- |
+| `valid` | deterministic or approved mapping, safe for downstream use |
+| `valid_with_warning` | usable but carries a known caveat |
+| `ambiguous` | multiple plausible mappings; not safe without rule or approval |
+| `unresolved` | no mapping found |
+| `stale_source` | source is known or suspected stale |
+| `excluded` | intentionally excluded by contract |
+| `manual_override` | curated exception; requires provenance |
+
+Facts should not drop unresolved or ambiguous relationships silently. They
+should carry them into QA/coverage outputs or route them to exception tables.
+
+## Canonical Surfaces To Build
+
+Recommended schema:
+
+```text
+ref_core
+```
+
+Use a separate schema instead of extending `dims`. The `dims` schema contains
+source/shared dimension inputs; `ref_core` is the governed contract layer built
+from those inputs plus platform sources and curated bridge/relationship
+exceptions.
+
+Use views first. Materialize only when performance or reproducibility requires
+it.
+
+| surface | grain | purpose |
+| --- | --- | --- |
+| `ref_core.source_authority_registry` | one row per domain question/source authority | Documents which source can answer which list/profile question. |
+| `ref_core.activity` | one activity | Conformed activity/workflow/campaign dimension. |
+| `ref_core.team_position` | one platform team | Operational persona/position registry. |
+| `ref_core.team_user_occupancy` | one team-user row | Current account occupancy/enrichment. |
+| `ref_core.platform_org_unit` | one platform org unit | Raw platform place/jurisdiction/target registry without over-typing. |
+| `ref_core.admin_area` | one admin area/code entity | Conformed district/governorate/code-system mapping. |
+| `ref_core.health_facility` | one health facility | Conformed facility profile. |
+| `ref_core.identifier_bridge` | one source identifier mapping | Facility/admin/CHV/platform crosswalks. |
+| `ref_core.relationship` | one relationship row | Assignment scope, facility/catchment, CHV/catchment, TFC/CHV, admin membership, target membership. |
+| `ref_core.target_list` | one target membership row | Named denominator lists for domains. |
+| `ref_core.observed_participation` | one observed entity/activity/period or event relationship | Reporting/participation numerator layer. |
+
+## Domain Examples
+
+### Supply Health Facilities
+
+Question:
+
+```text
+Which health facilities are targeted by regular supply?
+```
+
+Model:
+
+```text
+public.assignment for supply activities
+-> assignment_scope relationship
+-> platform org-unit target
+-> identifier_bridge to health_facility
+-> target_list membership
+```
+
+Do not answer this from:
+
+- submitted stocktake/receipt rows.
+- stale pivot rows.
+- `health_facilities` group alone.
+- `org_unit.level = 4` alone.
+
+### CHVs Targeted By TFCs
+
+Question:
+
+```text
+Which CHVs are targeted by TFC support?
+```
+
+Model:
+
+```text
+TFC activity assignments
+-> assignment_scope relationship
+-> target platform org-unit
+-> CHV identifier bridge
+-> tfc_chv_target relationship
+```
+
+The bridge must state whether it used exact UID, activity-scoped team code,
+normalized CHV code, manual mapping, or another method.
+
+### District Rollups
+
+Question:
+
+```text
+Which district should this facility, CHV, village, catchment, or event roll up to?
+```
+
+Model:
+
+```text
+curated admin_area mapping
+plus platform parent traversal as validation/evidence
+plus relationship exceptions for boundary cases
+```
+
+If a village spans two districts, represent that explicitly instead of forcing a
+single parent-derived district into every analytical use.
+
+## Implementation Order
+
+1. Create `source_authority_registry`.
+2. Create core registry views: activity, team_position, platform_org_unit,
+   admin_area, health_facility.
+3. Create identifier bridges for facility, admin-area, CHV, and platform
+   org-unit mappings.
+4. Create relationship registry views for assignment scope and team occupancy.
+5. Add curated relationship override tables for only the unresolved or
+   ambiguous cases.
+6. Create target-list views for supply and ICCM from the relationship registry.
+7. Rebuild existing domain rosters/facts to consume target lists and profiles.
+
+## Questions for Hamza
+
+1. For boundary villages/catchments, do you already have approved weights or
+   primary/secondary assignments, or should the first contract support the
+   structure and mark such rows unresolved until curated?
