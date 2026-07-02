@@ -16,6 +16,8 @@ support forward thinking before changing
 
 Main current surfaces:
 
+- `ref_core.target_list` for
+  `source_authority_key = 'supply_routine_receipt_scope'`
 - `supply_work.supply_routine_mu_authority_input`
 - `supply_work.supply_routine_hf_bridge_review`
 - `supply_work.supply_regular_stock_event_fact_canonical_trial`

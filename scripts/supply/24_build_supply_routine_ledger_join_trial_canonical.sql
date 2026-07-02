@@ -5,8 +5,10 @@
 --
 -- Separation of concerns:
 -- - observed work comes from canonical event/value projections.
--- - planned receipt authority comes from supply_routine_mu_authority_input.
--- - target HF identity comes from the HF registry or the explicit MVP bridge.
+-- - planned receipt target HF comes from ref_core.target_list.
+-- - receipt source MU and route context still come from
+--   supply_routine_mu_authority_input until promoted separately.
+-- - stocktake target HF identity still comes from the stock org unit bridge.
 --
 -- This is still an MVP join trial, not a final ledger.
 
@@ -43,6 +45,18 @@ stocktake_target AS (
         ON hf.hf_code = f.stock_org_unit_code::text
     WHERE f.movement_type = 'stocktake'
       AND f.row_role = 'detail'
+),
+receipt_target AS (
+    SELECT
+        tl.target_list_key,
+        tl.source_authority_key,
+        tl.assignment_uid,
+        tl.target_entity_code AS target_hf_code,
+        tl.target_entity_name AS target_hf_name,
+        tl.target_bridge_method AS target_hf_match_method,
+        tl.quality_status AS target_hf_status
+    FROM ref_core.target_list tl
+    WHERE tl.source_authority_key = 'supply_routine_receipt_scope'
 )
 SELECT
     f.source_row_id AS ledger_trial_key,
@@ -66,21 +80,25 @@ SELECT
     CASE WHEN f.movement_type = 'receipt' THEN a.mu_org_unit_name END
         AS source_mu_org_unit_name,
     CASE
-        WHEN f.movement_type = 'receipt' THEN a.target_hf_code
+        WHEN f.movement_type = 'receipt' THEN rt.target_hf_code
         WHEN f.movement_type = 'stocktake' THEN st.target_hf_code
     END AS target_hf_code,
     CASE
-        WHEN f.movement_type = 'receipt' THEN a.target_hf_name
+        WHEN f.movement_type = 'receipt' THEN rt.target_hf_name
         WHEN f.movement_type = 'stocktake' THEN st.target_hf_name
     END AS target_hf_name,
     CASE
-        WHEN f.movement_type = 'receipt' THEN a.target_hf_match_method
+        WHEN f.movement_type = 'receipt' THEN rt.target_hf_match_method
         WHEN f.movement_type = 'stocktake' THEN st.target_hf_match_method
     END AS target_hf_match_method,
     CASE
-        WHEN f.movement_type = 'receipt' THEN a.target_hf_status
+        WHEN f.movement_type = 'receipt' THEN rt.target_hf_status
         WHEN f.movement_type = 'stocktake' THEN st.target_hf_status
     END AS target_hf_status,
+    CASE WHEN f.movement_type = 'receipt' THEN rt.target_list_key END
+        AS target_list_key,
+    CASE WHEN f.movement_type = 'receipt' THEN rt.source_authority_key END
+        AS target_list_source_authority_key,
     CASE WHEN f.movement_type = 'receipt' THEN a.mu_context_status END
         AS source_mu_context_status,
     CASE WHEN f.movement_type = 'receipt' THEN a.route_context_status END
@@ -95,7 +113,17 @@ SELECT
     END AS quantity_convention_units,
     f.quantity_metric_eligible_flag,
     CASE
-        WHEN f.movement_type = 'receipt' THEN COALESCE(a.authority_status, 'unresolved')
+        WHEN f.movement_type = 'receipt'
+         AND COALESCE(a.mu_context_status, 'unresolved') = 'valid'
+         AND COALESCE(rt.target_hf_status, 'unresolved') = 'valid'
+         AND a.route_context_status = 'same_mu' THEN 'valid'
+        WHEN f.movement_type = 'receipt'
+         AND COALESCE(a.mu_context_status, 'unresolved') = 'valid'
+         AND COALESCE(rt.target_hf_status, 'unresolved') IN (
+             'valid',
+             'valid_with_warning'
+         ) THEN 'valid_with_warning'
+        WHEN f.movement_type = 'receipt' THEN 'unresolved'
         WHEN f.movement_type = 'stocktake'
          AND st.target_hf_status = 'valid' THEN 'valid'
         WHEN f.movement_type = 'stocktake'
@@ -104,13 +132,13 @@ SELECT
     END AS authority_status,
     CASE
         WHEN f.movement_type = 'receipt'
-            THEN 'supply_routine_mu_authority_input'
+            THEN 'ref_core.target_list + supply_routine_mu_authority_input'
         WHEN f.movement_type = 'stocktake'
             THEN 'stocktake_assignment_org_unit_hf_bridge'
     END AS authority_source,
     CASE
         WHEN f.movement_type = 'receipt'
-            THEN 'planned_scope:assignment_form_permission_and_mu_authority'
+            THEN 'planned_scope:ref_core_target_list_and_mu_context'
         WHEN f.movement_type = 'stocktake'
             THEN 'planned_scope:stocktake_assignment_target_only'
     END AS planned_scope_policy,
@@ -118,6 +146,9 @@ SELECT
 FROM supply_work.supply_regular_stock_event_fact_canonical_trial f
 LEFT JOIN supply_work.supply_routine_mu_authority_input a
     ON a.assignment_uid = f.assigned_assignment_uid
+   AND f.movement_type = 'receipt'
+LEFT JOIN receipt_target rt
+    ON rt.assignment_uid = f.assigned_assignment_uid
    AND f.movement_type = 'receipt'
 LEFT JOIN stocktake_target st
     ON st.source_row_id = f.source_row_id

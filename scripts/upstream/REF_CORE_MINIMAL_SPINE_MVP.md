@@ -100,6 +100,19 @@ Consumer migration check:
 - The HF completeness invariant check has 0 issues, including
   `dropped_scope_input_table_exists = 0`.
 
+Routine receipt pressure test:
+
+- `supply_work.supply_routine_ledger_join_trial_canonical` now reads receipt
+  target-HF identity from `ref_core.target_list` with
+  `source_authority_key = 'supply_routine_receipt_scope'`.
+- `supply_work.supply_routine_mu_authority_input` is still used only for
+  receipt source-MU and route context.
+- Receipt ledger rows: 182.
+- Receipt rows with target-list key: 182.
+- Target-HF code/name/method/status mismatches versus the old authority input:
+  0.
+- Authority-status mismatches versus the old authority input: 0.
+
 ## Current Boundary
 
 `ref_core.relationship` intentionally exposes raw platform `assignment_scope`.

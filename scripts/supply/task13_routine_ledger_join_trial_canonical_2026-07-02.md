@@ -22,8 +22,9 @@ questions separate:
 | question | input in this trial |
 | --- | --- |
 | observed work | `supply_regular_stock_event_fact_canonical_trial` |
-| planned receipt scope/source MU authority | `supply_routine_mu_authority_input` |
-| target HF identity bridge | `dims.dim_health_facilities` or explicit MVP platform-org-unit-code bridge |
+| planned receipt target HF | `ref_core.target_list` with `source_authority_key = 'supply_routine_receipt_scope'` |
+| receipt source MU / route context | `supply_routine_mu_authority_input` |
+| stocktake target HF identity bridge | stock org-unit code to `dims.dim_health_facilities` or explicit MVP platform-org-unit-code bridge |
 
 ## Result
 
@@ -57,6 +58,18 @@ Target HF bridge methods:
 | stocktake | `platform_org_unit_code_mvp_bridge` | 1,289 | 47 |
 
 There are no unresolved rows.
+
+Receipt target-list pressure test:
+
+| check | result |
+| --- | ---: |
+| receipt detail rows | 182 |
+| rows with `ref_core.target_list` key | 182 |
+| distinct receipt target-list keys | 74 |
+| rows with expected source authority | 182 |
+| rows missing target-list key | 0 |
+| target HF code/name/method/status mismatches vs old authority input | 0 |
+| authority status mismatches vs old authority input | 0 |
 
 ## Closure Evidence From Completed Authority Check
 

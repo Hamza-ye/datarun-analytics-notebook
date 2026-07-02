@@ -49,6 +49,11 @@ Canonical MVP join surface:
 - [24_build_supply_routine_ledger_join_trial_canonical.sql](/home/hamza/datarun_analytics/scripts/supply/24_build_supply_routine_ledger_join_trial_canonical.sql)
 - [25_check_supply_routine_ledger_join_trial_canonical.sql](/home/hamza/datarun_analytics/scripts/supply/25_check_supply_routine_ledger_join_trial_canonical.sql)
 
+Receipt target-HF identity in this join now comes from `ref_core.target_list`
+with `source_authority_key = 'supply_routine_receipt_scope'`. The
+`supply_routine_mu_authority_input` table remains a candidate only for receipt
+source-MU and route context until that relationship is promoted separately.
+
 Canonical downstream marts already rebuilt from observed work:
 
 - [09_build_supply_facility_commodity_period_fact.sql](/home/hamza/datarun_analytics/scripts/supply/09_build_supply_facility_commodity_period_fact.sql)
