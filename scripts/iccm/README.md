@@ -49,6 +49,9 @@ from the ICCM workflow:
 - [31_profile_iccm_unresolved_tfc_chv_targets.sql](/home/hamza/datarun_analytics/scripts/iccm/31_profile_iccm_unresolved_tfc_chv_targets.sql)
   profiles unresolved TFC target CHV org units before any manual bridge or
   exception decision.
+- [32_profile_iccm_chv_admin_district_candidate.sql](/home/hamza/datarun_analytics/scripts/iccm/32_profile_iccm_chv_admin_district_candidate.sql)
+  validates legacy/code-prefix CHV admin district as the candidate durable
+  authority before a registry build.
 
 ## Historical Source Stance
 
@@ -80,7 +83,7 @@ external upstream evidence without flattening them into one implied source.
 | Catchment | Catchment is the CHV assignment geography. A catchment belongs to a district through org-unit hierarchy. A catchment can have many CHVs; a CHV can have many catchments. |
 | HF | HF is a separate CHV administration/service-area context currently inferred through catchment-to-HF bridge evidence until a more explicit list is brought. It is not the same boundary as TFC. |
 | TFC | TFC is a district/coordinator responsibility relationship. Current platform evidence comes from eligible assignments, target CHV org units, and team/form permissions; durable responsibility and admin district truth must be declared through the upstream reference-layer contract. |
-| Legacy monthly ICCM | `iccm.chv_malaria_data` is CHV/month history. It supports CHV/month continuity by code, but not event, assignment, catchment, HF, or TFC source-row contracts. |
+| Legacy monthly ICCM | `iccm.chv_malaria_data` is CHV/month history. It supports CHV/month continuity by code and is the current candidate durable CHV admin-district authority for legacy-overlap CHVs. It is not event, assignment, catchment, HF, or TFC source-row authority. |
 | Population | Population is yearly reference data. Use only at compatible geography/year grain; do not let Superset duplicate yearly denominators across monthly rows. |
 
 Stable rule: facts stay source-faithful. Inferred relationships are allowed,
@@ -139,6 +142,7 @@ should not be required as the root context for a new agent run.
 
 Current provenance notes include:
 
+- [task13_chv_admin_district_candidate_profile_2026-07-02.md](/home/hamza/datarun_analytics/scripts/iccm/provenance/task13_chv_admin_district_candidate_profile_2026-07-02.md)
 - [task12_unresolved_tfc_chv_target_probe_2026-07-02.md](/home/hamza/datarun_analytics/scripts/iccm/provenance/task12_unresolved_tfc_chv_target_probe_2026-07-02.md)
 - [task11_iccm_chv_tfc_authority_inputs_2026-07-02.md](/home/hamza/datarun_analytics/scripts/iccm/provenance/task11_iccm_chv_tfc_authority_inputs_2026-07-02.md)
 - [task10_tfc_chv_reference_slice_profile_2026-07-02.md](/home/hamza/datarun_analytics/scripts/iccm/provenance/task10_tfc_chv_reference_slice_profile_2026-07-02.md)

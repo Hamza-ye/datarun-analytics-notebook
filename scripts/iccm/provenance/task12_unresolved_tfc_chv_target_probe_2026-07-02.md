@@ -97,18 +97,17 @@ For this MVP, the safest classification is:
 - Keep all 19 rows in `iccm_tfc_chv_authority_input` as
   `unresolved_no_chv_team_code_match`.
 - Do not infer current CHV actor identity from TFC target org units alone.
-- Treat `171927` as stronger domain identity evidence because it exists in
-  legacy monthly CHV history and as a supply target, but still not as a current
-  CHV team-position until an authority declares the bridge.
-- Treat the other 18 as target-org-unit-only evidence until a current CHV team,
-  legacy/admin row, or manual authority confirms their durable CHV identity.
+- Keep `171927` target-only for now. It has stronger domain evidence because it
+  exists in legacy monthly CHV history and as a supply target, but that is not a
+  current CHV actor/team-position bridge.
+- Treat the other 18 as planned/new durable CHV identities later, but target-only
+  in this MVP until a current CHV team, registry row, or manual authority
+  declares their identity bridge.
+- Keep unresolved TFC targets visible in the responsibility surface, but do not
+  join them into CHV observed-work facts through guessed district/name/code
+  inference. They can join to observed CHV work only after a CHV identity bridge
+  exists.
 
 ## Questions for Hamza
 
-1. Is `171927` an existing CHV whose current CHV team-position is missing, or
-   should it stay target-only until a current actor identity exists?
-2. Are the 18 no-legacy/no-team targets planned/new CHVs that should become
-   durable CHV identities, or should they remain TFC target-only evidence for
-   now?
-3. Should unresolved TFC target rows remain in the responsibility surface, but
-   be blocked from CHV observed-work joins until a bridge is declared?
+None for this pass.
