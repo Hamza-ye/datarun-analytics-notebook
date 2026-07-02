@@ -46,6 +46,9 @@ from the ICCM workflow:
   and observed participation.
 - [../upstream/ICCM_TFC_CHV_SOURCE_AUTHORITY_WORKSHEET.md](/home/hamza/datarun_analytics/scripts/upstream/ICCM_TFC_CHV_SOURCE_AUTHORITY_WORKSHEET.md)
   is the current source-authority worksheet for the ICCM/TFC/CHV second slice.
+- [31_profile_iccm_unresolved_tfc_chv_targets.sql](/home/hamza/datarun_analytics/scripts/iccm/31_profile_iccm_unresolved_tfc_chv_targets.sql)
+  profiles unresolved TFC target CHV org units before any manual bridge or
+  exception decision.
 
 ## Historical Source Stance
 
@@ -136,6 +139,7 @@ should not be required as the root context for a new agent run.
 
 Current provenance notes include:
 
+- [task12_unresolved_tfc_chv_target_probe_2026-07-02.md](/home/hamza/datarun_analytics/scripts/iccm/provenance/task12_unresolved_tfc_chv_target_probe_2026-07-02.md)
 - [task11_iccm_chv_tfc_authority_inputs_2026-07-02.md](/home/hamza/datarun_analytics/scripts/iccm/provenance/task11_iccm_chv_tfc_authority_inputs_2026-07-02.md)
 - [task10_tfc_chv_reference_slice_profile_2026-07-02.md](/home/hamza/datarun_analytics/scripts/iccm/provenance/task10_tfc_chv_reference_slice_profile_2026-07-02.md)
 - [INCIDENCE_CONTEXT_NOTE.md](/home/hamza/datarun_analytics/scripts/iccm/provenance/INCIDENCE_CONTEXT_NOTE.md)
