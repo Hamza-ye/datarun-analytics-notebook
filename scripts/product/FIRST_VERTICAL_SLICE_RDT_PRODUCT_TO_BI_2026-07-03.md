@@ -25,7 +25,8 @@ This is the right first slice because:
   values are cassette/test-unit coded;
 - the product meaning and multipliers are already the least ambiguous part of
   the product profile;
-- PMQ uncertainty can stay gated instead of blocking the strategy;
+- it proves the bridge/multiplier/projection mechanics before widening the
+  surface to products with open decisions;
 - the result is useful later for RDT tests versus RDT consumption, without
   building that downstream analysis now.
 
@@ -40,6 +41,12 @@ This is the right first slice because:
 | 5 | inventory/ledger layer | product-aware receipts and stocktakes | selected stocktake snapshots and receipt-between-snapshot inputs | Do not call the output final consumption until selection/reconciliation rules are accepted. |
 | 6 | analytics layer | accepted inventory/ledger or projection outputs | aggregate monitoring tables or views | Do not redefine product/unit or target-list authority here. |
 | 7 | BI layer | analytics outputs | metrics, filters, dashboards | BI uses named metrics and ratio-of-sums; it does not encode product bridges or ledger rules. |
+
+Issue/audit surfaces are separate from the main path. This slice should expose
+only the minimal status needed to know whether a product row joined and whether
+the base-unit quantity is usable. It should not add broad audit columns for
+every possible inconsistency. If a richer review queue is needed, that becomes
+its own issue/audit contract later.
 
 ## What We Prove First
 
@@ -59,7 +66,7 @@ answers whether the slice can safely reach BI later:
 - receipt pack rows converted to cassette base units;
 - stocktake cassette rows kept as cassette base units;
 - raw quantities preserved beside base-unit quantities;
-- unmapped or low-confidence product rows visible;
+- unmapped or low-confidence product rows minimally visible;
 - no hidden product CASE logic remains in the projection path being tested.
 
 ## Intended Artifact Order
@@ -91,7 +98,7 @@ and the contract is accepted.
 Do not:
 
 - build a full product master for all commodities;
-- resolve PMQ gates;
+- resolve PMQ gates or pull PMQ into this slice;
 - build stock consumption;
 - infer ledger balances;
 - recreate retired period marts;
@@ -116,6 +123,11 @@ quantity_normalization_status
 
 Those meanings should come from the product bridge or the product-aware
 projection once the first product contract is accepted.
+
+This does not mean product problems should be hidden. It means a product issue
+is surfaced once, at the owning bridge/projection boundary, with enough status
+to route or exclude it. After the lower layer is fixed, downstream products
+inherit the corrected row instead of carrying permanent workaround columns.
 
 ## Parking Criteria For The Slice
 
