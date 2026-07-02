@@ -51,7 +51,11 @@ It does not answer:
 - Observed pre-2026 reports remain in
   `supply_work.supply_hf_reporting_observed_overlay`. They are not discarded.
 - Generated expected/missing denominator rows use the current active assignment
-  scope across the observed non-future reporting-month window.
+  scope across the declared current monitoring reporting-month window. For now
+  that starts at 2026-01.
+- Pre-2026 observed reporting months remain in the observed overlay as
+  back-entry/source evidence, but they do not generate expected/missing rows in
+  the current monitoring surface.
 - `assignment.created_date` is platform record setup evidence, not reporting
   effectivity. In this data, 1,496 of 1,512 active eligible assignments were
   created on 2026-01-21, and later-created assignment rows can already have
@@ -96,15 +100,15 @@ Generated objects:
 | active stocktake detail events | 35,830 |
 | active stocktake tall rows | 124,751 |
 | observed reporting months in overlay | 20, including future-dated warnings |
-| non-future observed reporting window | 2024-11 through 2026-07 |
+| declared current monitoring window | 2026-01 through 2026-07 |
 | active assignments created on 2026-01-21 | 1,496 of 1,512 |
 | active assignments created after 2026-01-21 | 16 |
-| corrected expected rows, 2024-11 through 2026-07 | 31,752 |
-| corrected complete-month denominator rows, 2024-11 through 2026-06 | 30,240 |
-| corrected complete-month reported rows | 4,516 |
-| corrected complete-month missing rows | 25,724 |
-| corrected current-month pending rows, July 2026 | 1,504 |
-| observed non-future roots outside current scope | 2 |
+| expected rows, 2026-01 through 2026-07 | 10,584 |
+| complete-month denominator rows, 2026-01 through 2026-06 | 9,072 |
+| complete-month reported rows | 4,502 |
+| complete-month missing rows | 4,570 |
+| current-month pending rows, July 2026 | 1,504 |
+| observed roots inside monitoring window outside current scope | 1 |
 
 ## Fillable Source-Authority Declarations
 
@@ -113,7 +117,7 @@ Generated objects:
 | Which HFs are expected to submit routine stocktake reports? | active `public.assignment` rows for `hf_msr`, after assignment form and team permission eligibility | use as current target-list/denominator authority across the declared reporting-month window | `valid` / `valid_with_warning` / `unresolved` | Future supply inclusion is expected to appear as assignment rows. |
 | Which health facility does the assignment target refer to? | `dims.dim_health_facilities.hf_code = public.org_unit.code` | use exact `dims` bridge when present; keep platform-code bridge as warning when missing; never use full `dims` as denominator | `valid` / `valid_with_warning` | Route 51 platform-code bridge rows through the HF bridge decision gate; do not patch automatically. |
 | What observed work counts as a stocktake report? | active root event for `hf_msr` / `wh_stocktake_hf_901`, joined to active submission state | use active root event as observed reporting numerator | `valid` / `valid_with_warning` | Future/pre-2025 business dates remain observed warnings and do not silently move into denominator months. |
-| How is monthly reporting completeness calculated? | assignment scope x reporting month, left joined to observed root events by assignment and reporting month | use current MVP month surface from the earliest observed non-future reporting month through the current month | `valid` / `valid_with_warning` | Do not use assignment `created_date` or `start_day` as HF monthly reporting effectivity. |
+| How is monthly reporting completeness calculated? | assignment scope x reporting month, left joined to observed root events by assignment and reporting month | use current MVP month surface from the declared current monitoring start month through the current month | `valid` / `valid_with_warning` | Do not use assignment `created_date`, `start_day`, or old observed back-entry months as HF monthly reporting effectivity. |
 
 ## Minimal Relationship Shapes
 

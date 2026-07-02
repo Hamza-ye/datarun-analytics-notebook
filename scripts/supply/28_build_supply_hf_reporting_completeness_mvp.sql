@@ -7,8 +7,8 @@
 --   date/tall evidence;
 -- - DateOnly is normalized to reporting month, not stock-count day;
 -- - month reporting completeness joins planned scope to observed participation.
--- - expected/missing rows use the current assignment scope across the observed
---   non-future reporting-month window.
+-- - expected/missing rows use the current assignment scope across the declared
+--   current monitoring reporting-month window.
 --
 -- It is not a stock ledger and does not use pivots or raw form_data.
 
@@ -514,26 +514,14 @@ CREATE INDEX supply_hf_reporting_observed_overlay_assignment_month_idx
     ON supply_work.supply_hf_reporting_observed_overlay (assignment_uid, business_month);
 
 CREATE TABLE supply_work.supply_hf_reporting_completeness_month_mvp AS
-WITH observed_window AS (
+WITH params AS (
     SELECT
-        min(business_month)::date
-            AS data_start_month
-    FROM supply_work.supply_hf_reporting_observed_overlay
-    WHERE business_month IS NOT NULL
-      AND business_month <= date_trunc('month', CURRENT_DATE)::date
-),
-params AS (
-    SELECT
-        COALESCE(
-            ow.data_start_month,
-            date_trunc('month', CURRENT_DATE)::date
-        ) AS data_start_month,
+        DATE '2026-01-01' AS data_start_month,
         date_trunc('month', CURRENT_DATE)::date AS data_end_month,
         CURRENT_DATE::date AS as_of_date,
         date_trunc('month', CURRENT_DATE)::date AS current_month,
-        'current_assignment_scope_x_observed_reporting_month_window'::text
+        'declared_current_monitoring_window_2026_01'::text
             AS reporting_window_policy
-    FROM observed_window ow
 ),
 month_spine AS (
     SELECT

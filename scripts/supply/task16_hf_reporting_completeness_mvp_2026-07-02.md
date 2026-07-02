@@ -82,9 +82,8 @@ reporting, a late/back-entered stocktake can still be valid evidence for the
 selected reporting month.
 
 Observed pre-2026 reports are kept in
-`supply_work.supply_hf_reporting_observed_overlay`. They are included in the
-expected/missing surface by applying the current active assignment scope across
-the observed non-future reporting-month window.
+`supply_work.supply_hf_reporting_observed_overlay`. They are not included in
+the expected/missing surface for the current monitoring slice.
 
 `assignment.created_date` is not reporting effectivity. It is platform record
 setup evidence. `assignment.start_day` is not used for this HF monthly
@@ -104,8 +103,7 @@ Observed pre-2026 reporting months currently present in the overlay:
 | 2025-07 | 1 | 1 |
 | 2025-12 | 2 | 2 |
 
-Reporting completeness month MVP from the original January 2026 window,
-superseded by the created-date correction below:
+Reporting completeness month MVP:
 
 | measure | count |
 | --- | ---: |
@@ -131,7 +129,7 @@ The one observed January-July root outside current scope belongs to deleted
 assignment `jZYtQZss2Sz` for org unit `1704016`; it remains observed evidence
 and is not part of the current denominator.
 
-## Created-Date Correction
+## Created-Date And Window Correction
 
 `assignment.created_date` was profiled after review. It is platform row setup
 timing, not expectation-start timing:
@@ -150,29 +148,34 @@ timing, not expectation-start timing:
 | 2026-06-25 | 1 |
 
 Some later-created assignment rows already have observed reports for earlier
-reporting months. Therefore the corrected MVP policy is:
+reporting months. Therefore the current MVP policy is:
 
 ```text
 current active assignment scope
-x observed non-future reporting-month window
+x declared current monitoring reporting-month window
 ```
 
 `assignment.start_day` is not used for this HF monthly reporting slice.
+Pre-2026 observed stocktake months stay in the observed overlay as back-entry
+source rows, but they do not generate missing-report rows in the current
+monitoring surface.
 
-Corrected expected-row counts from the rebuilt table checks:
+Current monitoring-window counts from the rebuilt table checks:
 
 | measure | count |
 | --- | ---: |
-| reporting window | 2024-11 through 2026-07 |
-| expected rows | 31,752 |
-| complete-month denominator rows, 2024-11 through 2026-06 | 30,240 |
-| complete-month reported rows | 4,516 |
-| complete-month missing rows | 25,724 |
+| reporting window | 2026-01 through 2026-07 |
+| expected rows | 10,584 |
+| complete-month denominator rows, 2026-01 through 2026-06 | 9,072 |
+| complete-month reported rows | 4,502 |
+| complete-month missing rows | 4,570 |
 | current-month pending rows, July 2026 | 1,504 |
-| observed non-future roots outside current scope | 2 |
+| observed roots inside monitoring window outside current scope | 1 |
 
-The two observed non-future roots outside current scope are both deleted
-assignment `jZYtQZss2Sz`, for reporting months 2025-12 and 2026-01.
+The observed root inside the monitoring window but outside current scope is
+deleted assignment `jZYtQZss2Sz`, for reporting month 2026-01. The 2025-12 row
+for the same deleted assignment remains in the observed overlay but is outside
+the current monitoring completeness window.
 
 The remote `supply_work.supply_hf_reporting_completeness_month_mvp` table was
 rebuilt with this corrected policy, and the check script returned `0`
@@ -207,8 +210,8 @@ This slice passes the MVP separation test:
 Including pre-2026 observed stocktake months has no problem at the observed
 overlay layer. The denominator remains the current active assignment scope, not
 the full `dims.dim_health_facilities` registry. The reporting-month window is a
-declared policy surface and must not be inferred from assignment `created_date`
-or `start_day`.
+declared policy surface and must not be inferred from assignment
+`created_date`, `start_day`, or old observed back-entry months.
 
 ## Questions for Hamza
 
