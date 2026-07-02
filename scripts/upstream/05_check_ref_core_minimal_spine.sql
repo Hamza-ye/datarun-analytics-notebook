@@ -360,3 +360,91 @@ SELECT
 FROM ref_core_supply_target_list_check_stage
 WHERE source_authority_key = 'supply_hf_stocktake_reporting_scope'
 GROUP BY source_authority_key, target_list_name;
+
+\echo '10) source-MU relationship summary'
+SELECT
+    relationship_type,
+    source_authority,
+    activity_uid,
+    template_uid,
+    quality_status,
+    notes,
+    count(*) AS rows,
+    count(DISTINCT team_uid) AS teams,
+    count(DISTINCT target_org_unit_uid) AS source_mu_org_units
+FROM ref_core.relationship
+WHERE relationship_type = 'team_position_source_mu_context'
+GROUP BY
+    relationship_type,
+    source_authority,
+    activity_uid,
+    template_uid,
+    quality_status,
+    notes
+ORDER BY rows DESC;
+
+\echo '11) source-MU relationship parity with current routine MU candidate'
+WITH ref_rows AS (
+    SELECT
+        team_uid,
+        target_org_unit_uid AS mu_org_unit_uid,
+        target_org_unit_code AS mu_org_unit_code,
+        target_org_unit_name AS mu_org_unit_name,
+        CASE
+            WHEN quality_status = 'valid' THEN 'valid'
+            WHEN quality_status = 'ambiguous' THEN 'ambiguous'
+            WHEN notes = 'no_team_user' THEN 'no_team_user'
+            WHEN notes = 'no_mu_user_group' THEN 'no_mu_user_group'
+            ELSE 'unresolved'
+        END AS mu_context_status
+    FROM ref_core.relationship
+    WHERE relationship_type = 'team_position_source_mu_context'
+      AND source_authority = 'supply_routine_receipt_source_mu_context'
+),
+candidate_rows AS (
+    SELECT DISTINCT
+        team_uid,
+        mu_org_unit_uid,
+        mu_org_unit_code,
+        mu_org_unit_name,
+        mu_context_status
+    FROM supply_work.supply_routine_mu_authority_input
+)
+SELECT
+    count(*) AS candidate_team_rows,
+    count(*) FILTER (WHERE r.team_uid IS NOT NULL)
+        AS rows_with_ref_relationship,
+    count(*) FILTER (WHERE r.team_uid IS NULL)
+        AS rows_missing_ref_relationship,
+    count(*) FILTER (
+        WHERE r.mu_org_unit_uid IS DISTINCT FROM c.mu_org_unit_uid
+    ) AS mu_org_unit_uid_mismatches,
+    count(*) FILTER (
+        WHERE r.mu_org_unit_code IS DISTINCT FROM c.mu_org_unit_code
+    ) AS mu_org_unit_code_mismatches,
+    count(*) FILTER (
+        WHERE r.mu_org_unit_name IS DISTINCT FROM c.mu_org_unit_name
+    ) AS mu_org_unit_name_mismatches,
+    count(*) FILTER (
+        WHERE r.mu_context_status IS DISTINCT FROM c.mu_context_status
+    ) AS mu_context_status_mismatches,
+    CASE
+        WHEN count(*) FILTER (WHERE r.team_uid IS NULL) = 0
+         AND count(*) FILTER (
+             WHERE r.mu_org_unit_uid IS DISTINCT FROM c.mu_org_unit_uid
+         ) = 0
+         AND count(*) FILTER (
+             WHERE r.mu_org_unit_code IS DISTINCT FROM c.mu_org_unit_code
+         ) = 0
+         AND count(*) FILTER (
+             WHERE r.mu_org_unit_name IS DISTINCT FROM c.mu_org_unit_name
+         ) = 0
+         AND count(*) FILTER (
+             WHERE r.mu_context_status IS DISTINCT FROM c.mu_context_status
+         ) = 0
+            THEN 'pass'
+        ELSE 'review'
+    END AS parity_status
+FROM candidate_rows c
+LEFT JOIN ref_rows r
+    ON r.team_uid = c.team_uid;

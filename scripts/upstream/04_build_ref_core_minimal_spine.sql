@@ -38,6 +38,20 @@ FROM (
             'candidate_mvp'
         ),
         (
+            'supply_routine_receipt_source_mu_context',
+            'supply',
+            'routine_mu_hf_receipt',
+            'Which MU/source org unit context does the routine receipt team-position represent?',
+            'responsibility_context',
+            'public.team, public.team_user, public.app_user, public.user_group_users, public.user_group, public.org_unit_group',
+            'enabled team-position for activity OKP7MWeEEZe where team.form_permissions allow template z0xxGWenaov, linked through team_user/user_group membership to MU org-unit groups whose properties_map declares ou_uid',
+            'platform_org_unit',
+            'team_position_source_mu_context',
+            'observed stock movement values come from active public.events + public.tall_canonical under PLATFORM_CANONICAL_SOURCE_CONTRACT.md',
+            'valid only when the team-position resolves to exactly one MU org unit; missing and ambiguous cases stay visible',
+            'candidate_mvp'
+        ),
+        (
             'supply_hf_stocktake_reporting_scope',
             'supply',
             'hf_stocktake_reporting',
@@ -563,10 +577,288 @@ SELECT
     false AS is_primary,
     NULL::numeric AS weight,
     tuo.quality_reason AS notes
-FROM ref_core.team_user_occupancy tuo;
+FROM ref_core.team_user_occupancy tuo
+
+UNION ALL
+
+SELECT
+    rm.relationship_key,
+    rm.relationship_type,
+    rm.left_entity_type,
+    rm.left_entity_key,
+    rm.right_entity_type,
+    rm.right_entity_key,
+    rm.activity_uid,
+    rm.template_uid,
+    rm.source_authority,
+    rm.source_table,
+    rm.source_key,
+    rm.source_code,
+    rm.source_name,
+    rm.assignment_uid,
+    rm.assignment_status,
+    rm.assignment_forms_json,
+    rm.team_form_permissions_json,
+    rm.team_uid,
+    rm.team_code,
+    rm.target_org_unit_uid,
+    rm.target_org_unit_code,
+    rm.target_org_unit_name,
+    rm.target_org_unit_level,
+    rm.valid_from,
+    rm.valid_to,
+    rm.current_flag,
+    rm.relationship_status,
+    rm.quality_status,
+    rm.is_primary,
+    rm.weight,
+    rm.notes
+FROM (
+    WITH routine_scope AS (
+        SELECT
+            a.id AS activity_id,
+            a.uid AS activity_uid,
+            dt.uid AS template_uid
+        FROM public.activity a
+        JOIN public.data_template dt
+            ON dt.uid = 'z0xxGWenaov'
+        WHERE a.uid = 'OKP7MWeEEZe'
+          AND NOT COALESCE(a.disabled, false)
+          AND NOT COALESCE(dt.deleted, false)
+    ),
+    mu_org_unit_group AS (
+        SELECT
+            g.id AS org_unit_group_id,
+            g.uid AS org_unit_group_uid,
+            g.code AS org_unit_group_code,
+            g.name AS org_unit_group_name,
+            g.properties_map::jsonb ->> 'ou_uid' AS mu_org_unit_uid,
+            g.properties_map::jsonb ->> 'ou_code' AS mu_org_unit_code,
+            regexp_replace(
+                lower(g.code),
+                '^(oug_mu_)|(_staff$)|(_unit$)|[^a-z0-9]+',
+                '',
+                'g'
+            ) AS norm_code,
+            regexp_replace(
+                lower(g.name),
+                '(malaria|unit|staff|[^a-z0-9]+)',
+                '',
+                'g'
+            ) AS norm_name
+        FROM public.org_unit_group g
+        WHERE g.code LIKE 'oug_mu_%'
+          AND g.properties_map IS NOT NULL
+          AND g.properties_map <> '{}'
+    ),
+    mu_org_unit AS (
+        SELECT
+            mog.*,
+            ou.name AS mu_org_unit_name,
+            ou.level AS mu_org_unit_level
+        FROM mu_org_unit_group mog
+        LEFT JOIN public.org_unit ou
+            ON ou.uid = mog.mu_org_unit_uid
+    ),
+    mu_user_group_candidates AS (
+        SELECT
+            ug.id AS user_group_id,
+            ug.uid AS user_group_uid,
+            ug.code AS user_group_code,
+            ug.name AS user_group_name,
+            mou.org_unit_group_uid,
+            mou.org_unit_group_code,
+            mou.org_unit_group_name,
+            mou.mu_org_unit_uid,
+            mou.mu_org_unit_code,
+            mou.mu_org_unit_name,
+            mou.mu_org_unit_level,
+            CASE
+                WHEN regexp_replace(
+                        lower(ug.code),
+                        '^(ug_mu_)|(_staff$)|(_unit$)|[^a-z0-9]+',
+                        '',
+                        'g'
+                     ) = mou.norm_code THEN 'user_group_code_norm'
+                WHEN regexp_replace(
+                        lower(ug.name),
+                        '(malaria|unit|staff|[^a-z0-9]+)',
+                        '',
+                        'g'
+                     ) = mou.norm_name THEN 'user_group_name_norm'
+            END AS user_group_mu_match_method,
+            row_number() OVER (
+                PARTITION BY ug.uid
+                ORDER BY
+                    CASE
+                        WHEN regexp_replace(
+                                lower(ug.code),
+                                '^(ug_mu_)|(_staff$)|(_unit$)|[^a-z0-9]+',
+                                '',
+                                'g'
+                             ) = mou.norm_code THEN 1
+                        ELSE 2
+                    END,
+                    mou.org_unit_group_code
+            ) AS match_rank
+        FROM public.user_group ug
+        LEFT JOIN mu_org_unit mou
+            ON regexp_replace(
+                   lower(ug.code),
+                   '^(ug_mu_)|(_staff$)|(_unit$)|[^a-z0-9]+',
+                   '',
+                   'g'
+               ) = mou.norm_code
+            OR regexp_replace(
+                   lower(ug.name),
+                   '(malaria|unit|staff|[^a-z0-9]+)',
+                   '',
+                   'g'
+               ) = mou.norm_name
+        WHERE ug.code LIKE 'ug_mu_%'
+    ),
+    mu_user_group AS (
+        SELECT *
+        FROM mu_user_group_candidates
+        WHERE match_rank = 1
+    ),
+    routine_team_users AS (
+        SELECT
+            t.id AS team_id,
+            t.uid AS team_uid,
+            t.code AS team_code,
+            t.name AS team_name,
+            au.uid AS app_user_uid,
+            au.login AS app_user_login,
+            mug.user_group_uid,
+            mug.user_group_code,
+            mug.user_group_name,
+            mug.org_unit_group_uid,
+            mug.org_unit_group_code,
+            mug.org_unit_group_name,
+            mug.mu_org_unit_uid,
+            mug.mu_org_unit_code,
+            mug.mu_org_unit_name,
+            mug.mu_org_unit_level,
+            mug.user_group_mu_match_method
+        FROM routine_scope rs
+        JOIN public.team t
+            ON t.activity_id = rs.activity_id
+           AND NOT COALESCE(t.disabled, false)
+        LEFT JOIN public.team_user tu
+            ON tu.team_id = t.id
+        LEFT JOIN public.app_user au
+            ON au.id = tu.user_id
+        LEFT JOIN public.user_group_users ugu
+            ON ugu.user_id = au.id
+        LEFT JOIN mu_user_group mug
+            ON mug.user_group_id = ugu.user_group_id
+    ),
+    team_mu_evidence AS (
+        SELECT
+            team_uid,
+            team_code,
+            team_name,
+            count(DISTINCT app_user_uid)
+                FILTER (WHERE app_user_uid IS NOT NULL) AS team_user_count,
+            count(DISTINCT user_group_uid)
+                FILTER (WHERE user_group_uid IS NOT NULL)
+                AS mu_user_group_count,
+            count(DISTINCT mu_org_unit_uid)
+                FILTER (WHERE mu_org_unit_uid IS NOT NULL)
+                AS mu_org_unit_count,
+            min(user_group_code) FILTER (WHERE user_group_code IS NOT NULL)
+                AS mu_user_group_code,
+            min(user_group_name) FILTER (WHERE user_group_name IS NOT NULL)
+                AS mu_user_group_name,
+            min(org_unit_group_code)
+                FILTER (WHERE org_unit_group_code IS NOT NULL)
+                AS mu_org_unit_group_code,
+            min(org_unit_group_name)
+                FILTER (WHERE org_unit_group_name IS NOT NULL)
+                AS mu_org_unit_group_name,
+            min(mu_org_unit_uid) FILTER (WHERE mu_org_unit_uid IS NOT NULL)
+                AS mu_org_unit_uid,
+            min(mu_org_unit_code) FILTER (WHERE mu_org_unit_code IS NOT NULL)
+                AS mu_org_unit_code,
+            min(mu_org_unit_name) FILTER (WHERE mu_org_unit_name IS NOT NULL)
+                AS mu_org_unit_name,
+            min(mu_org_unit_level) FILTER (WHERE mu_org_unit_level IS NOT NULL)
+                AS mu_org_unit_level,
+            min(user_group_mu_match_method)
+                FILTER (WHERE user_group_mu_match_method IS NOT NULL)
+                AS mu_context_match_method
+        FROM routine_team_users
+        GROUP BY team_uid, team_code, team_name
+    )
+    SELECT
+        md5(
+            'relationship:supply_routine_receipt_source_mu_context:' || t.uid
+        ) AS relationship_key,
+        'team_position_source_mu_context'::text AS relationship_type,
+        'team_position'::text AS left_entity_type,
+        t.uid AS left_entity_key,
+        'platform_org_unit'::text AS right_entity_type,
+        tme.mu_org_unit_uid AS right_entity_key,
+        rs.activity_uid,
+        rs.template_uid,
+        'supply_routine_receipt_source_mu_context'::text
+            AS source_authority,
+        'public.team_user:user_group_users:user_group:org_unit_group'::text
+            AS source_table,
+        t.uid AS source_key,
+        t.code AS source_code,
+        t.name AS source_name,
+        NULL::text AS assignment_uid,
+        NULL::text AS assignment_status,
+        NULL::jsonb AS assignment_forms_json,
+        COALESCE(NULLIF(t.form_permissions, '')::jsonb, '[]'::jsonb)
+            AS team_form_permissions_json,
+        t.uid AS team_uid,
+        t.code AS team_code,
+        tme.mu_org_unit_uid AS target_org_unit_uid,
+        tme.mu_org_unit_code AS target_org_unit_code,
+        tme.mu_org_unit_name AS target_org_unit_name,
+        tme.mu_org_unit_level AS target_org_unit_level,
+        t.created_date AS valid_from,
+        NULL::timestamp without time zone AS valid_to,
+        true AS current_flag,
+        'active'::text AS relationship_status,
+        CASE
+            WHEN COALESCE(tme.team_user_count, 0) = 0 THEN 'unresolved'
+            WHEN COALESCE(tme.mu_user_group_count, 0) = 0 THEN 'unresolved'
+            WHEN tme.mu_org_unit_count = 1 THEN 'valid'
+            ELSE 'ambiguous'
+        END AS quality_status,
+        true AS is_primary,
+        NULL::numeric AS weight,
+        CASE
+            WHEN COALESCE(tme.team_user_count, 0) = 0 THEN 'no_team_user'
+            WHEN COALESCE(tme.mu_user_group_count, 0) = 0
+                THEN 'no_mu_user_group'
+            WHEN tme.mu_org_unit_count = 1
+                THEN COALESCE(tme.mu_context_match_method, 'resolved')
+            ELSE 'multiple_mu_org_units'
+        END AS notes
+    FROM routine_scope rs
+    JOIN public.team t
+        ON t.activity_id = rs.activity_id
+       AND NOT COALESCE(t.disabled, false)
+       AND EXISTS (
+           SELECT 1
+           FROM jsonb_array_elements(
+               COALESCE(NULLIF(t.form_permissions, '')::jsonb, '[]'::jsonb)
+           ) AS fp(form_permission)
+           WHERE fp.form_permission ->> 'form' = rs.template_uid
+             AND COALESCE(fp.form_permission -> 'permissions', '[]'::jsonb)
+                 ? 'ADD_SUBMISSIONS'
+       )
+    LEFT JOIN team_mu_evidence tme
+        ON tme.team_uid = t.uid
+) rm;
 
 COMMENT ON VIEW ref_core.relationship IS
-    'Generic relationship registry MVP with assignment_scope and team_user_occupancy rows.';
+    'Generic relationship registry MVP with assignment_scope, team_user_occupancy, and declared source-context rows.';
 
 DO $$
 DECLARE

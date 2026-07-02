@@ -22,7 +22,8 @@ This checkpoint creates views for:
 - platform registries: activity, app user, team position, org unit.
 - shared/domain registries: health facility and admin area.
 - exact identifier bridges: HF code and admin org-unit mappings.
-- generic relationships: assignment scope and team-user occupancy.
+- generic relationships: assignment scope, team-user occupancy, and declared
+  source-context rows.
 
 It creates one materialized view:
 
@@ -56,8 +57,8 @@ the candidate path has failed and must be fixed before more surfaces are added.
 
 Checked on 2026-07-02 against `datarun_meta`.
 
-- `ref_core` contains 10 views and no tables.
-- Source-authority declarations: 5.
+- `ref_core` contains 10 views, 1 materialized view, and no tables.
+- Source-authority declarations: 6.
 - Assignment-scope parity passed for:
   - supply routine receipt scope: 2,476 rows.
   - supply HF stocktake reporting scope: 1,512 rows.
@@ -72,7 +73,7 @@ Checked on 2026-07-02 against `datarun_meta`.
 
 Second check after adding `ref_core.target_list`:
 
-- `ref_core` contains 11 views and no tables.
+- `ref_core` contains 10 views, 1 materialized view, and no tables.
 - `ref_core.target_list` contains 3,988 supply HF target rows.
 - Supply routine receipt target list matched
   `supply_work.supply_routine_mu_authority_input` exactly:
@@ -105,12 +106,23 @@ Routine receipt pressure test:
 - `supply_work.supply_routine_ledger_join_trial_canonical` now reads receipt
   target-HF identity from `ref_core.target_list` with
   `source_authority_key = 'supply_routine_receipt_scope'`.
+- `ref_core.relationship` now carries receipt source-MU context with
+  `relationship_type = 'team_position_source_mu_context'` and
+  `source_authority = 'supply_routine_receipt_source_mu_context'`.
 - `supply_work.supply_routine_mu_authority_input` is still used only for
-  receipt source-MU and route context.
+  receipt route/catchment context.
+- Source-MU relationship parity versus the old authority input passed for 22
+  candidate team-position rows, with 0 missing relationships and 0 MU
+  uid/code/name/status mismatches.
+- Source-MU relationship summary: 19 valid `user_group_code_norm` rows, 2
+  valid `user_group_name_norm` rows, plus 1 visible `no_mu_user_group`
+  unresolved context.
 - Receipt ledger rows: 182.
 - Receipt rows with target-list key: 182.
+- Receipt rows with source-MU relationship key: 182.
 - Target-HF code/name/method/status mismatches versus the old authority input:
   0.
+- Source-MU code/name/status mismatches versus the old authority input: 0.
 - Authority-status mismatches versus the old authority input: 0.
 
 ## Current Boundary

@@ -6,7 +6,8 @@
 -- Separation of concerns:
 -- - observed work comes from canonical event/value projections.
 -- - planned receipt target HF comes from ref_core.target_list.
--- - receipt source MU and route context still come from
+-- - receipt source MU comes from ref_core.relationship.
+-- - receipt route/catchment context still comes from
 --   supply_routine_mu_authority_input until promoted separately.
 -- - stocktake target HF identity still comes from the stock org unit bridge.
 --
@@ -57,6 +58,26 @@ receipt_target AS (
         tl.quality_status AS target_hf_status
     FROM ref_core.target_list tl
     WHERE tl.source_authority_key = 'supply_routine_receipt_scope'
+),
+receipt_source_mu AS (
+    SELECT
+        r.relationship_key,
+        r.source_authority,
+        r.team_uid,
+        r.target_org_unit_uid AS source_mu_org_unit_uid,
+        r.target_org_unit_code AS source_mu_org_unit_code,
+        r.target_org_unit_name AS source_mu_org_unit_name,
+        CASE
+            WHEN r.quality_status = 'valid' THEN 'valid'
+            WHEN r.quality_status = 'ambiguous' THEN 'ambiguous'
+            WHEN r.notes = 'no_team_user' THEN 'no_team_user'
+            WHEN r.notes = 'no_mu_user_group' THEN 'no_mu_user_group'
+            ELSE 'unresolved'
+        END AS source_mu_context_status
+    FROM ref_core.relationship r
+    WHERE r.relationship_type = 'team_position_source_mu_context'
+      AND r.activity_uid = 'OKP7MWeEEZe'
+      AND r.template_uid = 'z0xxGWenaov'
 )
 SELECT
     f.source_row_id AS ledger_trial_key,
@@ -73,11 +94,11 @@ SELECT
     f.stock_org_unit_uid,
     f.stock_org_unit_code,
     f.stock_org_unit_name,
-    CASE WHEN f.movement_type = 'receipt' THEN a.mu_org_unit_uid END
+    CASE WHEN f.movement_type = 'receipt' THEN rsm.source_mu_org_unit_uid END
         AS source_mu_org_unit_uid,
-    CASE WHEN f.movement_type = 'receipt' THEN a.mu_org_unit_code END
+    CASE WHEN f.movement_type = 'receipt' THEN rsm.source_mu_org_unit_code END
         AS source_mu_org_unit_code,
-    CASE WHEN f.movement_type = 'receipt' THEN a.mu_org_unit_name END
+    CASE WHEN f.movement_type = 'receipt' THEN rsm.source_mu_org_unit_name END
         AS source_mu_org_unit_name,
     CASE
         WHEN f.movement_type = 'receipt' THEN rt.target_hf_code
@@ -99,7 +120,11 @@ SELECT
         AS target_list_key,
     CASE WHEN f.movement_type = 'receipt' THEN rt.source_authority_key END
         AS target_list_source_authority_key,
-    CASE WHEN f.movement_type = 'receipt' THEN a.mu_context_status END
+    CASE WHEN f.movement_type = 'receipt' THEN rsm.relationship_key END
+        AS source_mu_relationship_key,
+    CASE WHEN f.movement_type = 'receipt' THEN rsm.source_authority END
+        AS source_mu_source_authority_key,
+    CASE WHEN f.movement_type = 'receipt' THEN rsm.source_mu_context_status END
         AS source_mu_context_status,
     CASE WHEN f.movement_type = 'receipt' THEN a.route_context_status END
         AS route_context_status,
@@ -114,11 +139,11 @@ SELECT
     f.quantity_metric_eligible_flag,
     CASE
         WHEN f.movement_type = 'receipt'
-         AND COALESCE(a.mu_context_status, 'unresolved') = 'valid'
+         AND COALESCE(rsm.source_mu_context_status, 'unresolved') = 'valid'
          AND COALESCE(rt.target_hf_status, 'unresolved') = 'valid'
          AND a.route_context_status = 'same_mu' THEN 'valid'
         WHEN f.movement_type = 'receipt'
-         AND COALESCE(a.mu_context_status, 'unresolved') = 'valid'
+         AND COALESCE(rsm.source_mu_context_status, 'unresolved') = 'valid'
          AND COALESCE(rt.target_hf_status, 'unresolved') IN (
              'valid',
              'valid_with_warning'
@@ -132,7 +157,7 @@ SELECT
     END AS authority_status,
     CASE
         WHEN f.movement_type = 'receipt'
-            THEN 'ref_core.target_list + supply_routine_mu_authority_input'
+            THEN 'ref_core.target_list + ref_core.relationship + supply_routine_mu_authority_input_route_context'
         WHEN f.movement_type = 'stocktake'
             THEN 'stocktake_assignment_org_unit_hf_bridge'
     END AS authority_source,
@@ -149,6 +174,9 @@ LEFT JOIN supply_work.supply_routine_mu_authority_input a
    AND f.movement_type = 'receipt'
 LEFT JOIN receipt_target rt
     ON rt.assignment_uid = f.assigned_assignment_uid
+   AND f.movement_type = 'receipt'
+LEFT JOIN receipt_source_mu rsm
+    ON rsm.team_uid = f.assigned_team_uid
    AND f.movement_type = 'receipt'
 LEFT JOIN stocktake_target st
     ON st.source_row_id = f.source_row_id

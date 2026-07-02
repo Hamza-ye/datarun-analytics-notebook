@@ -18,6 +18,8 @@ Main current surfaces:
 
 - `ref_core.target_list` for
   `source_authority_key = 'supply_routine_receipt_scope'`
+- `ref_core.relationship` for
+  `relationship_type = 'team_position_source_mu_context'`
 - `supply_work.supply_routine_mu_authority_input`
 - `supply_work.supply_routine_hf_bridge_review`
 - `supply_work.supply_regular_stock_event_fact_canonical_trial`
@@ -84,7 +86,7 @@ Reusable parts:
 | concern | supply slice observation | ICCM slice observation | HF reporting slice observation | candidate reusable rule |
 | --- | --- | --- | --- | --- |
 | activity/template scope | receipt and stocktake are activity + template + eligibility | CHV direct and TFC monthly are activity + template + eligibility | expected HF stocktake reporting is `hf_msr` + `wh_stocktake_hf_901` + eligibility | Activity alone is not enough when forms/templates differ. |
-| team semantics | team is MU/persona context only after user-group bridge | team is CHV or TFC persona only in activity context | team is reporting persona only; denominator comes from assignment target | `team` is platform persona/position; domain role is declared per relationship. |
+| team semantics | team is MU/persona context only after declared source-MU relationship through user-group bridge | team is CHV or TFC persona only in activity context | team is reporting persona only; denominator comes from assignment target | `team` is platform persona/position; domain role is declared per relationship. |
 | planned scope | assignment target is destination/snapshot scope | assignment target is CHV catchment or TFC target scope | assignment target is expected HF reporting membership | `assignment` is planned operational scope, not observed work. |
 | identity bridge | target HF bridges to `dims` or explicit MVP bridge | TFC target CHV bridges to current CHV team by normalized code when available | HF target bridges through `dims` or platform-code warning bridge; full `dims` is not the denominator | Identifier bridges need method, quality, and unresolved behavior; identity registries do not imply target-list membership. |
 | source/admin/custody separation | route/catchment cannot fill missing source MU | assignment/TFC target district cannot override CHV admin district | reporting denominator does not imply stock custody or consumption authority | Nearby scope evidence must not silently become authority for another question. |
