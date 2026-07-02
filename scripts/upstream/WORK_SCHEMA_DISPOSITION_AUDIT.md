@@ -5,6 +5,9 @@ Date: 2026-07-02
 Status: hard disposition audit under
 [REFERENCE_LIST_LAYERING_CONTRACT.md](/home/hamza/datarun_analytics/scripts/upstream/REFERENCE_LIST_LAYERING_CONTRACT.md).
 
+Read-only check:
+[03_check_work_schema_disposition.sql](/home/hamza/datarun_analytics/scripts/upstream/03_check_work_schema_disposition.sql).
+
 Disposition values:
 
 - `candidate`: current candidate for the durable upstream/reference path.
@@ -74,6 +77,13 @@ ICCM stop conditions:
   those sections for new candidate work without patching the script.
 
 ## Current Direction
+
+Latest DB check result:
+
+- unclassified live work-schema objects: 0
+- candidate objects: 14, total size 179 MB
+- removal-bound objects: 14, total size 133 MB
+- database view dependencies on removal-bound objects: 0
 
 Do not add more work-schema objects until the candidate set is collapsed toward
 the reference-layer contract. The next viable step is to create the first
