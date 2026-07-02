@@ -134,6 +134,29 @@ Routine receipt pressure test:
   mismatches after mapping old `*_catchment` labels to the new
   `*_route_group` labels.
 
+Narrow spine validation on 2026-07-03:
+
+- Rebuild passed against `datarun_meta`; `ref_core.target_list` rebuilt with
+  3,988 rows.
+- `ref_core` contains 10 views, 1 materialized view, and no tables.
+- Source-authority declarations: 7.
+- Assignment-scope parity passed for:
+  - supply routine receipt scope: 2,476 rows.
+  - supply HF stocktake reporting scope: 1,512 rows.
+  - ICCM TFC -> CHV target scope: 1,699 rows.
+  - ICCM CHV catchment scope: 2,666 rows.
+- Exact HF bridge coverage through `ref_core.identifier_bridge`:
+  - supply HF stocktake reporting: 1,461 exact, 51 warning bridge rows.
+  - supply routine receipt: 2,392 exact, 84 warning bridge rows across 36
+    target org units.
+- Routine receipt source-MU context covers all 22 target-list teams: 21 valid
+  source-MU relationships and 1 visible `no_mu_user_group` unresolved row.
+- Routine receipt target-HF route/group context remains unchanged: 2,462 rows
+  with one route group, 14 rows across 7 target org units with no route group,
+  and 0 rows with multiple route groups.
+- Work-schema disposition check returned 0 unclassified live objects, 0 live
+  removal-bound objects, and 0 dependencies on removal-bound objects.
+
 ## Current Boundary
 
 `ref_core.relationship` intentionally exposes raw platform `assignment_scope`.
@@ -144,6 +167,17 @@ filters such as activity, template, `assignment.forms`, and
 `ref_core.identifier_bridge` intentionally contains exact mappings only. The
 unresolved HF bridge cases remain decision-triggered work. They should not be
 silently patched or guessed.
+
+The current narrow spine is limited to source-authority declarations,
+registries, exact identifier bridges, assignment/occupancy/source-context
+relationships, and named supply HF target-list membership. Observed overlays,
+product/unit bridges, stock ledgers, correlation metrics, BI products, campaign
+custody policy, and case-stock overlap analysis remain outside this spine until
+their own slice is profiled and accepted.
+
+The future HF/CHV case-stock overlap readiness slice may consume this spine for
+identity, bridge, and scope membership. It must not add consumption,
+reconciliation, period-alignment, or correlation rules to `ref_core`.
 
 ## Questions for Hamza
 

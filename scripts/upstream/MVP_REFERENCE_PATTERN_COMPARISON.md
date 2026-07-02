@@ -143,7 +143,7 @@ reference-contract patch:
 8. Reporting-month windows and effectivity policy should be declared source
    authority, not hidden constants in facts.
 
-## Future Slice Tests Before Contract Promotion
+## Future Slice Tests Before Expanding The Spine
 
 Useful next slices should stress different risks:
 
@@ -152,6 +152,7 @@ Useful next slices should stress different risks:
 | supervision/support visit where CHV is target | Tests target entity context where observed actor is neither CHV nor TFC monthly actor. |
 | campaign custody / temporary store team | Tests temporary responsibility and stock custody that should not inherit routine MU rules. |
 | village/catchment boundary mapping | Tests many-to-many admin/service relationships and whether weights/primary flags are needed. |
+| HF/CHV case-stock overlap identity and scope readiness | Tests whether case and stock sources can share facility/CHV identities and in-scope membership before any consumption, reconciliation, period alignment, correlation, or BI metric is designed. |
 
 ## Current Recommendation
 
@@ -160,7 +161,7 @@ work, and coverage/denominator membership. They still do not prove one generic
 physical surface shape, because movement projection rows, root-event overlays, and
 target/month coverage rows have different grains.
 
-The next durable move is a minimal `ref_core` spine of views for the shared
+The next durable move was a minimal `ref_core` spine of views for the shared
 parts only, not a full domain implementation:
 
 - source authority record shape;
@@ -171,11 +172,16 @@ parts only, not a full domain implementation:
 - exact identifier bridges.
 
 Observed overlays, stock ledgers, CHV admin policy, target-list/month coverage
-outputs, campaign custody, and village/catchment boundary mapping stay outside
-that first spine until a slice proves the exact reusable grain.
+outputs, campaign custody, product/unit normalization, case-stock overlap, and
+village/catchment boundary mapping stay outside that first spine until a slice
+proves the exact reusable grain.
 
 The first checkpoint is
 [REF_CORE_MINIMAL_SPINE_MVP.md](/home/hamza/datarun_analytics/scripts/upstream/REF_CORE_MINIMAL_SPINE_MVP.md).
+
+Future slices should expand or revise the spine only where they prove reusable
+identity, bridge, target-list, source-authority, or relationship behavior. They
+should not push downstream metric, ledger, or BI rules into `ref_core`.
 
 ## Questions for Hamza
 
