@@ -8,9 +8,11 @@ Provenance documents may change when upstream data changes or when a better
 assumption is confirmed. The stable root context should stay in:
 
 - `../README.md`
-- `../SURFACE_GUIDE.md`
-- `../LINEAGE_AND_RELATIONAL_MODEL.md`
 - active numbered SQL build/check scripts
+
+Old BI surface guides, lineage manuals, and dashboard notes that depended on
+pre-contract `iccm_work.chv_*` tables are archived under
+`../archive/2026-07-02_pre_upstream_contract_work/`.
 
 Use provenance to support a decision, not as the primary contract surface for
 new dashboard or ETL work.
@@ -21,6 +23,6 @@ Current contents include:
   `WORK_STRATEGY_AND_PLAN.md`.
 - deferred design notes: `INCIDENCE_CONTEXT_NOTE.md`,
   `LEGACY_MONTHLY_CONTINUITY_NOTE.md`.
-- dated task notes: `task*_2026-06-29.md`.
+- dated task notes: `task*_2026-06-29.md` and `task*_2026-07-02.md`.
 - replacement/investigation notes such as
   `stock_pressure_replacement_waves_2026-06-30.md`.

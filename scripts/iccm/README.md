@@ -39,23 +39,14 @@ from the ICCM workflow:
 
 ## Start Here
 
-- [SURFACE_GUIDE.md](/home/hamza/datarun_analytics/scripts/iccm/SURFACE_GUIDE.md)
-  is the user-facing analytics guide for Superset and other BI tools.
-- [LINEAGE_AND_RELATIONAL_MODEL.md](/home/hamza/datarun_analytics/scripts/iccm/LINEAGE_AND_RELATIONAL_MODEL.md)
-  documents the current table lineage, grains, relationship cardinality, and
-  final-column derivations.
-- [dashboards/README.md](/home/hamza/datarun_analytics/scripts/iccm/dashboards/README.md)
-  defines the dashboard decision contracts and the first operational Superset
-  build order.
 - [01_profile_iccm_context.sql](/home/hamza/datarun_analytics/scripts/iccm/01_profile_iccm_context.sql)
   is a read-only profiling script to refresh the key counts and consistency
   checks before implementation work.
 - [26_profile_iccm_tfc_chv_reference_slice.sql](/home/hamza/datarun_analytics/scripts/iccm/26_profile_iccm_tfc_chv_reference_slice.sql)
   is the read-only second-slice profile for the upstream reference-list
   strategy: CHV identity, CHV catchment scope, TFC target scope, bridge quality,
-  and observed participation. Its old comparison sections reference
-  removal-bound `chv_*` objects and must not be used for new candidate work
-  until patched.
+  and observed participation. Its old `chv_*` comparison section has been
+  replaced with a removal-bound absence gate.
 - [../upstream/ICCM_TFC_CHV_SOURCE_AUTHORITY_WORKSHEET.md](/home/hamza/datarun_analytics/scripts/upstream/ICCM_TFC_CHV_SOURCE_AUTHORITY_WORKSHEET.md)
   is the current source-authority worksheet for the ICCM/TFC/CHV second slice.
 - [31_profile_iccm_unresolved_tfc_chv_targets.sql](/home/hamza/datarun_analytics/scripts/iccm/31_profile_iccm_unresolved_tfc_chv_targets.sql)
@@ -71,6 +62,30 @@ from the ICCM workflow:
   builds the generated MVP observed-work overlay from active events and
   `tall_canonical`, with direct CHV work joined only through current CHV actor
   identity.
+- [37_check_iccm_legacy_removal_dependencies.sql](/home/hamza/datarun_analytics/scripts/iccm/37_check_iccm_legacy_removal_dependencies.sql)
+  checks whether removal-bound ICCM `chv_*` objects have PostgreSQL
+  dependencies.
+- [38_drop_iccm_removal_bound_objects.sql](/home/hamza/datarun_analytics/scripts/iccm/38_drop_iccm_removal_bound_objects.sql)
+  drops removal-bound ICCM `chv_*` objects without `CASCADE`.
+
+Archived pre-upstream-contract scripts and dashboard notes live under
+[archive/2026-07-02_pre_upstream_contract_work/](/home/hamza/datarun_analytics/scripts/iccm/archive/2026-07-02_pre_upstream_contract_work).
+They are historical context only and must not be used as active build, BI, or
+source-authority instructions.
+
+## Active First-Layer Naming
+
+This is naming hygiene for the current MVP path, not a new conceptual contract:
+
+- `*_scope_input`: generated planned-scope or identity candidate.
+- `*_authority_input`: generated target/responsibility relationship candidate.
+- `*_admin_district_input`: generated admin-identity candidate.
+- `*_observed_work_overlay`: generated observed submitted-work overlay.
+- `*_removal_dependencies` and `drop_*_removal_bound_objects`: cleanup gates.
+
+Do not name current reference-layer candidates as final facts, marts,
+readiness/completeness products, stock ledgers, or BI datasets until a
+downstream contract accepts that grain and purpose.
 
 ## Historical Source Stance
 
@@ -117,8 +132,7 @@ Current candidate ICCM objects in `iccm_work`:
 - `iccm_chv_admin_district_input`
 - `iccm_observed_work_overlay`
 
-Removal-bound for the current reference-layer path unless explicitly reselected
-by the disposition audit:
+Removal-bound and dropped from `datarun_meta`:
 
 - `chv_assignment_roster`
 - `chv_submitted_work_fact`
@@ -139,9 +153,8 @@ reason to promote the old surface.
 Keep root ICCM documents focused on stable context and active build/use:
 
 - `README.md`: stable anchor contracts and current entry points.
-- `SURFACE_GUIDE.md`: BI/Superset usage rules and safe joins.
-- `LINEAGE_AND_RELATIONAL_MODEL.md`: table lineage, grains, and join contracts.
-- numbered SQL scripts: active builds, checks, and focused profiles.
+- numbered SQL scripts: active candidate builds, checks, focused profiles, and
+  cleanup gates.
 
 Changing investigations, anomaly notes, dated task notes, and exploratory
 analysis are not source surfaces for new work. If a candidate contract depends
@@ -150,6 +163,7 @@ failed.
 
 Current provenance notes include:
 
+- [task16_iccm_removal_bound_cleanup_2026-07-02.md](/home/hamza/datarun_analytics/scripts/iccm/provenance/task16_iccm_removal_bound_cleanup_2026-07-02.md)
 - [task15_observed_work_overlay_2026-07-02.md](/home/hamza/datarun_analytics/scripts/iccm/provenance/task15_observed_work_overlay_2026-07-02.md)
 - [task14_chv_admin_district_input_2026-07-02.md](/home/hamza/datarun_analytics/scripts/iccm/provenance/task14_chv_admin_district_input_2026-07-02.md)
 - [task13_chv_admin_district_candidate_profile_2026-07-02.md](/home/hamza/datarun_analytics/scripts/iccm/provenance/task13_chv_admin_district_candidate_profile_2026-07-02.md)

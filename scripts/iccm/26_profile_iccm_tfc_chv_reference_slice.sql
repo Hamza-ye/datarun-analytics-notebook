@@ -691,35 +691,34 @@ LEFT JOIN observed o
     ON o.activity_uid = s.activity_uid
 ORDER BY s.activity_code;
 
-\echo '10) Current iccm_work surfaces as historical evidence'
+\echo '10) Removal-bound iccm_work surfaces are absent'
+WITH removal_bound AS (
+    SELECT *
+    FROM (
+        VALUES
+            ('chv_assignment_roster'),
+            ('chv_submitted_work_fact'),
+            ('chv_service_volume_month_fact'),
+            ('chv_stock_pressure_month_fact'),
+            ('chv_reporting_readiness_month_fact'),
+            ('chv_supervision_visit_fact'),
+            ('chv_monthly_tfc_support_fact'),
+            ('chv_hf_catchment_support_slice'),
+            ('chv_admin_context')
+    ) AS t(object_name)
+),
+live AS (
+    SELECT table_name
+    FROM information_schema.tables
+    WHERE table_schema = 'iccm_work'
+)
 SELECT
-    'iccm_work.chv_assignment_roster' AS surface,
-    count(*) AS rows,
-    count(DISTINCT chv_team_uid) AS chv_teams,
-    count(DISTINCT assignment_uid) FILTER (WHERE assignment_uid IS NOT NULL)
-        AS assignments,
-    count(DISTINCT catchment_org_unit_uid) FILTER (WHERE catchment_org_unit_uid IS NOT NULL)
-        AS org_units
-FROM iccm_work.chv_assignment_roster
-UNION ALL
-SELECT
-    'iccm_work.chv_admin_context',
-    count(*),
-    count(DISTINCT chv_team_uid),
-    count(DISTINCT tfc_assignment_uid) FILTER (WHERE tfc_assignment_uid IS NOT NULL),
-    count(DISTINCT tfc_target_org_unit_uid) FILTER (WHERE tfc_target_org_unit_uid IS NOT NULL)
-FROM iccm_work.chv_admin_context
-UNION ALL
-SELECT
-    'iccm_work.chv_monthly_tfc_support_fact',
-    count(*),
-    count(DISTINCT target_current_chv_team_uid)
-        FILTER (WHERE target_current_chv_team_uid IS NOT NULL),
-    count(DISTINCT coordinator_assignment_uid)
-        FILTER (WHERE coordinator_assignment_uid IS NOT NULL),
-    count(DISTINCT target_chv_org_unit_uid)
-        FILTER (WHERE target_chv_org_unit_uid IS NOT NULL)
-FROM iccm_work.chv_monthly_tfc_support_fact
+    'iccm_work.' || rb.object_name AS surface,
+    CASE WHEN live.table_name IS NULL THEN 'absent' ELSE 'unexpected_live' END
+        AS removal_status
+FROM removal_bound rb
+LEFT JOIN live
+    ON live.table_name = rb.object_name
 ORDER BY surface;
 
 \echo '11) Active submission to active event/tall projection coverage'

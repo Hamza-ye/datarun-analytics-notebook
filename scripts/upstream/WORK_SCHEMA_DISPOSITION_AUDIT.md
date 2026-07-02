@@ -63,15 +63,15 @@ Supply stop conditions:
 | `iccm_work.iccm_tfc_chv_authority_input` | `candidate` | Current TFC target responsibility candidate. | Collapse into TFC/CHV relationship view. |
 | `iccm_work.iccm_chv_admin_district_input` | `candidate` | Candidate CHV durable admin-district input from legacy/code-prefix rule. | Collapse into admin relationship/bridge view. |
 | `iccm_work.iccm_observed_work_overlay` | `candidate` | Current observed-work overlay from active events and tall canonical. | Collapse into observed participation view. |
-| `iccm_work.chv_assignment_roster` | `removal_bound` | Pre-contract roster replaced by `iccm_chv_scope_input`. | Drop after dependency check. |
-| `iccm_work.chv_submitted_work_fact` | `removal_bound` | Pre-contract observed fact built from old path. | Rebuild later from `iccm_observed_work_overlay` if needed. |
-| `iccm_work.chv_service_volume_month_fact` | `removal_bound` | Downstream mart on old fact chain. | Rebuild later from accepted durable observed-work surface if needed. |
-| `iccm_work.chv_stock_pressure_month_fact` | `removal_bound` | Downstream mart on old fact chain. | Rebuild later from accepted durable observed-work surface if needed. |
-| `iccm_work.chv_reporting_readiness_month_fact` | `removal_bound` | Old readiness/completeness surface with mixed concerns. | Rebuild later from accepted target-list and observed-participation surfaces if needed. |
-| `iccm_work.chv_supervision_visit_fact` | `removal_bound` | Pre-contract support fact. | Rebuild later as a separate observed/target slice if needed. |
-| `iccm_work.chv_monthly_tfc_support_fact` | `removal_bound` | Pre-contract TFC support fact. | Rebuild later from accepted TFC/CHV target relationship and observed-participation surfaces if needed. |
-| `iccm_work.chv_hf_catchment_support_slice` | `removal_bound` | Pre-contract catchment/HF support slice. | Rebuild later only after a village/catchment/HF relationship contract is accepted. |
-| `iccm_work.chv_admin_context` | `removal_bound` | Pre-contract joined admin context. | Rebuild later as a profile view only after relationships are accepted. |
+| `iccm_work.chv_assignment_roster` | `removal_bound` | Pre-contract roster replaced by `iccm_chv_scope_input`. | Dropped from `datarun_meta`; do not recreate. |
+| `iccm_work.chv_submitted_work_fact` | `removal_bound` | Pre-contract observed fact built from old path. | Dropped from `datarun_meta`; rebuild later only from accepted observed-work overlay if needed. |
+| `iccm_work.chv_service_volume_month_fact` | `removal_bound` | Downstream mart on old fact chain. | Dropped from `datarun_meta`; rebuild later only from accepted downstream contract. |
+| `iccm_work.chv_stock_pressure_month_fact` | `removal_bound` | Downstream mart on old fact chain. | Dropped from `datarun_meta`; rebuild later only from accepted downstream contract. |
+| `iccm_work.chv_reporting_readiness_month_fact` | `removal_bound` | Old readiness/completeness surface with mixed concerns. | Dropped from `datarun_meta`; rebuild later only after target-list and observed-participation semantics are accepted. |
+| `iccm_work.chv_supervision_visit_fact` | `removal_bound` | Pre-contract support fact. | Dropped from `datarun_meta`; rebuild later only as a separate observed/target slice if needed. |
+| `iccm_work.chv_monthly_tfc_support_fact` | `removal_bound` | Pre-contract TFC support fact. | Dropped from `datarun_meta`; rebuild later only from accepted TFC/CHV target relationship and observed-participation surfaces if needed. |
+| `iccm_work.chv_hf_catchment_support_slice` | `removal_bound` | Pre-contract catchment/HF support slice. | Dropped from `datarun_meta`; rebuild later only after a village/catchment/HF relationship contract is accepted. |
+| `iccm_work.chv_admin_context` | `removal_bound` | Pre-contract joined admin context. | Dropped from `datarun_meta`; rebuild later only as a profile view after relationships are accepted. |
 
 ICCM stop conditions:
 
@@ -79,9 +79,8 @@ ICCM stop conditions:
   four-table path is incomplete.
 - If the current dashboard still needs `chv_*` tables, that is a migration gap,
   not a reason to promote those tables.
-- `scripts/iccm/26_profile_iccm_tfc_chv_reference_slice.sql` contains old
-  comparison sections that reference removal-bound `chv_*` objects; do not use
-  those sections for new candidate work without patching the script.
+- `scripts/iccm/26_profile_iccm_tfc_chv_reference_slice.sql` now checks that
+  removal-bound `chv_*` objects are absent instead of querying them.
 
 ## Current Direction
 
@@ -89,12 +88,12 @@ Latest DB check result:
 
 - unclassified live work-schema objects: 0
 - candidate objects: 10, total size 122 MB
-- removal-bound objects: 9, total size 50 MB
+- live removal-bound objects: 0
 - database view dependencies on removal-bound objects: 0
 
-All registered supply removal-bound objects are absent from `datarun_meta`
-after the non-cascading cleanup script. They remain listed as `removal_bound`
-so they cannot re-enter as active surfaces.
+All registered supply and ICCM removal-bound objects are absent from
+`datarun_meta` after the non-cascading cleanup scripts. They remain listed as
+`removal_bound` so they cannot re-enter as active surfaces.
 
 Do not add more work-schema objects until the candidate set is collapsed toward
 the reference-layer contract. `ref_core.target_list` and `ref_core.relationship`
