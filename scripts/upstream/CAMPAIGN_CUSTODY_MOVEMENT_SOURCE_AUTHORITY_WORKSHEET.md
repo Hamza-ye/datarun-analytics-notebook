@@ -240,6 +240,24 @@ assignment target org unit, with `team_managed_teams` applying to manager-side
 issue/review templates. Observed movement values must wait until ITN
 submissions/events/tall are synced.
 
+ITN Phase 3 planned-scope pressure test on 2026-07-03:
+
+- `5,846` eligible template-assignment rows across the four scoped templates.
+- `5,778` distinct active assignments.
+- `336` eligible teams.
+- `5,458` resolved target org units.
+- `0` active ITN submissions/events/tall rows in this database.
+- `0` assignment/team properties-map rows in the scoped eligibility rows.
+- Manager-side issue/review lanes reach `270` managed teams.
+- Field-side holder receipt/distribution lanes have `273` teams each; teams
+  `496`, `497`, `498`, and `499` are eligible field teams but are not reachable
+  from any manager-side `team_managed_teams` link.
+
+This pressure test supports the same broad campaign boundary as AMDD, but not a
+single forced source path. AMDD can test observed overlay now. ITN can test
+planned scope and managed-team structure only until observed ITN projections are
+synced.
+
 Pivot context remains compatibility/provenance only. In the profile,
 `fact_wh_stocktake_hf_901` lagged active public events by 1,706 rows while the
 other named pivots matched current public event counts.
@@ -257,9 +275,9 @@ other named pivots matched current public event counts.
 | Which movement direction applies? | template declaration, for example team receipt vs team return | candidate relationship role; no stock balance rule yet |
 | Which final stock custody owner should be used? | not decided | deferred downstream/custody policy |
 
-## Recommended MVP Pass
+## Current MVP Pattern
 
-Yes, use an MVP similar to the earlier slices, but keep it narrower:
+The current campaign MVP pattern is:
 
 ```text
 campaign activity/template scope
@@ -273,25 +291,16 @@ campaign activity/template scope
 -> authority-annotated projection, not a ledger
 ```
 
-Ordered tasks:
+Current status:
 
-1. Lock AMDD team receipt/return scope from metadata, assignment forms, team
-   form permissions, and active submissions.
-2. Build a generated evidence input for submitting team, resolved assignment
-   target, observed submission org unit, AMDD properties when present, selected
-   Team field, and `team_managed_teams`.
-3. Classify rows as `valid`, `valid_with_warning`, `ambiguous`, or
-   `unresolved` for store/work context, store-point type, selected-team
-   relation, and managed-team relation.
-4. Build an observed movement overlay from active `events`/`tall_canonical`
-   values for those two templates.
-5. Keep ITN Phase 3 as the comparison probe for the same authority lanes, but
-   defer observed ITN movement overlay until submissions/events/tall are synced.
-6. Join evidence to observed rows as a domain projection candidate. Do not name
-   it ledger, custody fact, closeout, balance, denominator, or mart.
-7. Compare the managed-team relationship against ITN assignment scope before
-   promoting a generic custody relationship into `ref_core`. Do not require ITN
-   observed movement parity unless a current observed source is found.
+1. AMDD team receipt/return has an observed domain projection candidate from
+   active submissions/events/tall.
+2. ITN Phase 3 has a planned-scope metadata pressure test only.
+3. Observed ITN movement remains deferred until submissions/events/tall are
+   synced.
+4. Generic `ref_core` promotion remains deferred until the four ITN field teams
+   outside manager-side managed-team links are explained and observed ITN
+   movement is profiled when available.
 
 ## Current MVP Implementation
 
@@ -307,9 +316,16 @@ one observed Team-reference row per active `wh_team_receipt_902` /
 submission org unit, AMDD property corroboration, selected Team, and
 managed-team relation as separate columns.
 
-Do not promote this into `ref_core` yet. A second campaign slice, likely ITN
-after observed submissions/projections are available, should pressure-test the
-same lanes before a reusable relationship shape is extracted.
+Implemented ITN planned-scope profile:
+
+- [../supply/33_profile_itn_phase3_campaign_planned_scope.sql](/home/hamza/datarun_analytics/scripts/supply/33_profile_itn_phase3_campaign_planned_scope.sql)
+- [../supply/task19_itn_phase3_campaign_planned_scope_2026-07-03.md](/home/hamza/datarun_analytics/scripts/supply/task19_itn_phase3_campaign_planned_scope_2026-07-03.md)
+
+Do not promote this into `ref_core` yet. AMDD plus ITN now support a candidate
+campaign relationship shape, but ITN still lacks observed projection rows in
+this database. A reusable relationship should be extracted only after deciding
+how to represent the four ITN field teams outside manager-side managed-team
+links, and after observed ITN movement is profiled when synced.
 
 ## Deferred Decisions
 
@@ -320,11 +336,11 @@ same lanes before a reusable relationship shape is extracted.
 - How HF returns for expired/corrupted stock relate to campaign team returns.
 - Whether ITN movement uses the same shape or needs a different authority
   declaration.
-- Whether ITN should wait for public-schema sync, or whether another current
-  source should be declared for historical observed movement submissions.
+- Whether the four ITN field teams outside manager-side managed-team links are
+  intentional exceptions or source-maintenance gaps.
 
 ## Questions for Hamza
 
-1. Should ITN observed submissions/projections be synced into this database
-   before using ITN as an observed campaign movement pressure test, or should
-   ITN remain a planned-scope/metadata comparison until that sync exists?
+1. Are ITN teams `496`, `497`, `498`, and `499` intentionally eligible field
+   teams outside manager-side `team_managed_teams`, or should they be managed
+   by the issue/review manager teams?

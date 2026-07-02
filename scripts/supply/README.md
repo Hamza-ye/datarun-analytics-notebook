@@ -75,12 +75,17 @@ Campaign team movement authority projection:
 
 - [31_build_supply_campaign_team_movement_authority_projection.sql](/home/hamza/datarun_analytics/scripts/supply/31_build_supply_campaign_team_movement_authority_projection.sql)
 - [32_check_supply_campaign_team_movement_authority_projection.sql](/home/hamza/datarun_analytics/scripts/supply/32_check_supply_campaign_team_movement_authority_projection.sql)
+- [33_profile_itn_phase3_campaign_planned_scope.sql](/home/hamza/datarun_analytics/scripts/supply/33_profile_itn_phase3_campaign_planned_scope.sql)
 
 The current campaign slice is AMDD-only and covers `wh_team_receipt_902` and
 `wh_team_returns_904`. It is a domain projection candidate used to pressure-test
 assignment target store/work context, observed submission org unit, AMDD
 property corroboration, selected Team, and `team_managed_teams`. It is not a
 ledger, stock balance, closeout, or final custody policy.
+
+ITN Phase 3 is profiled as planned-scope metadata only. Do not build observed
+ITN movement until its submissions/events/tall projections are synced into this
+database.
 
 Retired downstream marts:
 
@@ -108,6 +113,7 @@ Removal-bound legacy cleanup gate:
 
 ## Current Notes
 
+- [task19_itn_phase3_campaign_planned_scope_2026-07-03.md](/home/hamza/datarun_analytics/scripts/supply/task19_itn_phase3_campaign_planned_scope_2026-07-03.md)
 - [task18_campaign_team_movement_authority_projection_2026-07-03.md](/home/hamza/datarun_analytics/scripts/supply/task18_campaign_team_movement_authority_projection_2026-07-03.md)
 - [task17_drop_supply_removal_bound_objects_2026-07-02.md](/home/hamza/datarun_analytics/scripts/supply/task17_drop_supply_removal_bound_objects_2026-07-02.md)
 - [task16_hf_reporting_completeness_mvp_2026-07-02.md](/home/hamza/datarun_analytics/scripts/supply/task16_hf_reporting_completeness_mvp_2026-07-02.md)
