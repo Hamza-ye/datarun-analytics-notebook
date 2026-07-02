@@ -55,6 +55,10 @@ from the ICCM workflow:
 - [33_build_iccm_chv_admin_district_input.sql](/home/hamza/datarun_analytics/scripts/iccm/33_build_iccm_chv_admin_district_input.sql)
   builds the generated MVP CHV admin-district input from legacy/code-prefix
   policy without treating assignment or TFC target district as admin truth.
+- [35_build_iccm_observed_work_overlay.sql](/home/hamza/datarun_analytics/scripts/iccm/35_build_iccm_observed_work_overlay.sql)
+  builds the generated MVP observed-work overlay from active events and
+  `tall_canonical`, with direct CHV work joined only through current CHV actor
+  identity.
 
 ## Historical Source Stance
 
@@ -100,6 +104,7 @@ Built ICCM objects in `iccm_work`:
 - `iccm_chv_scope_input`
 - `iccm_tfc_chv_authority_input`
 - `iccm_chv_admin_district_input`
+- `iccm_observed_work_overlay`
 - `chv_assignment_roster`
 - `chv_submitted_work_fact`
 - `chv_service_volume_month_fact`
@@ -146,6 +151,7 @@ should not be required as the root context for a new agent run.
 
 Current provenance notes include:
 
+- [task15_observed_work_overlay_2026-07-02.md](/home/hamza/datarun_analytics/scripts/iccm/provenance/task15_observed_work_overlay_2026-07-02.md)
 - [task14_chv_admin_district_input_2026-07-02.md](/home/hamza/datarun_analytics/scripts/iccm/provenance/task14_chv_admin_district_input_2026-07-02.md)
 - [task13_chv_admin_district_candidate_profile_2026-07-02.md](/home/hamza/datarun_analytics/scripts/iccm/provenance/task13_chv_admin_district_candidate_profile_2026-07-02.md)
 - [task12_unresolved_tfc_chv_target_probe_2026-07-02.md](/home/hamza/datarun_analytics/scripts/iccm/provenance/task12_unresolved_tfc_chv_target_probe_2026-07-02.md)

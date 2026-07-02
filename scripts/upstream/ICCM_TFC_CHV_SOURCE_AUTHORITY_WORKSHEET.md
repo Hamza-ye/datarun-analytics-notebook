@@ -64,6 +64,7 @@ Generated MVP inputs:
 - [../iccm/27_build_iccm_chv_scope_input.sql](/home/hamza/datarun_analytics/scripts/iccm/27_build_iccm_chv_scope_input.sql)
 - [../iccm/29_build_iccm_tfc_chv_authority_input.sql](/home/hamza/datarun_analytics/scripts/iccm/29_build_iccm_tfc_chv_authority_input.sql)
 - [../iccm/33_build_iccm_chv_admin_district_input.sql](/home/hamza/datarun_analytics/scripts/iccm/33_build_iccm_chv_admin_district_input.sql)
+- [../iccm/35_build_iccm_observed_work_overlay.sql](/home/hamza/datarun_analytics/scripts/iccm/35_build_iccm_observed_work_overlay.sql)
 
 Key counts:
 
@@ -88,6 +89,10 @@ Key counts:
 | CHV admin-district input rows valid | 2,643 |
 | CHV admin-district input rows valid with warning | 46 |
 | CHV admin-district input rows unresolved or ambiguous | 0 |
+| observed-work overlay rows | 7,204 |
+| observed direct CHV rows | 5,902 |
+| observed TFC monthly support rows | 1,302 |
+| active CHV submissions without active root event | 11 |
 
 ## Fillable Source-Authority Declarations
 
@@ -100,7 +105,7 @@ Key counts:
 | Which TFC/coordinator is responsible for a CHV now? | non-deleted `public.assignment` rows for `chvs_monthly_reports_tfc`, after form/team eligibility | use as current TFC responsibility evidence only | `valid`, `valid_with_warning`, `unresolved` | Do not infer TFC responsibility for CHVs missing current TFC assignment evidence. |
 | Is `team_managed_teams` an authority for TFC responsibility? | `public.team_managed_teams` | not usable now; no relevant rows | no evidence | Can become authority only if maintained and declared. |
 | What was reported historically before per-patient CHV submissions? | `iccm.chv_malaria_data` | historical continuity evidence by CHV/month/code/district | evidence only | Later continuity surface; not a TFC relationship authority. |
-| What was observed in current submissions? | active `public.events` / `public.tall_canonical` with `data_submission` state | deferred observed overlay | projection gaps visible | Do not use pivots as source authority. |
+| What was observed in current submissions? | active `public.events` / `public.tall_canonical` with `data_submission` state | generated MVP observed overlay built | `valid` / `valid_with_warning`; projection gaps visible | Direct CHV work joins only through current CHV actor identity; TFC target context stays separate. |
 
 ## Minimal Relationship Shapes
 
@@ -166,7 +171,8 @@ Candidate authorities for `chv_admin_district`:
    and kept assignment/TFC target mismatches as warnings.
 5. Add the smallest manual exception layer only for unresolved or approved
    overrides.
-6. Build observed overlays from `events` / `tall_canonical`, not pivots.
+6. Built observed overlay from active `events` / `tall_canonical`, not pivots;
+   direct CHV observed work joins only through current CHV actor identity.
 7. Compare this second slice to the supply MVP and update
    `REFERENCE_LIST_LAYERING_CONTRACT.md` only where both slices prove reusable
    patterns.
