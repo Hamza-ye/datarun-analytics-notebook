@@ -95,7 +95,8 @@ semantics are declared.
 
 Routine and AMDD campaign category values share product meaning. Product/unit
 conventions are tracked as a separate boundary before quantity projection or BI
-work.
+work. Open product/unit decisions are tracked in
+[../upstream/DECISION_GATE_REGISTER.md](/home/hamza/datarun_analytics/scripts/upstream/DECISION_GATE_REGISTER.md).
 
 Retired downstream marts:
 

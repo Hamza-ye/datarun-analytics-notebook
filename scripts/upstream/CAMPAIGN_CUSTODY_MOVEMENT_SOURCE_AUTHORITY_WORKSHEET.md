@@ -365,6 +365,8 @@ Current result:
 - Hamza confirmed AMDD campaign and routine categories share product meaning.
   The remaining risk is unit convention, especially pack-to-base multipliers
   and PMQ cutover.
+- PMQ confirmation is tracked as a non-blocking decision gate in
+  [DECISION_GATE_REGISTER.md](/home/hamza/datarun_analytics/scripts/upstream/DECISION_GATE_REGISTER.md).
 
 Implication: keep product/quantity evidence out of the campaign authority
 projection for now. A future quantity projection or ledger-like downstream
@@ -382,9 +384,9 @@ semantics.
   declaration.
 - Whether the four ITN field teams outside manager-side managed-team links are
   intentional field-team-as-store edge cases or source-maintenance gaps.
-- PMQ unit policy before accepting a shared product/unit bridge.
+- PMQ gates before accepting a shared product/unit bridge.
 
 ## Questions for Hamza
 
-1. For PMQ, should `PMQ15MGTape10Tablets` and `Primaquin_15_mg_tablet` both
-   use multiplier `1`, or should one represent a strip/pack of 10 tablets?
+None blocking for campaign custody. PMQ confirmation is registered for later
+product/unit bridge work.

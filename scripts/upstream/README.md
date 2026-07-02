@@ -4,9 +4,10 @@ This folder defines the upstream and reference-layer working surface for
 downstream analytics.
 
 Keep this README stable. It is an index and routing guide, not a progress log.
-Use `checkpoints/` for dated snapshots, open decisions, and parking-point
-status. Update this file only when the document map or governance pattern
-changes.
+Use [DECISION_GATE_REGISTER.md](/home/hamza/datarun_analytics/scripts/upstream/DECISION_GATE_REGISTER.md)
+for active non-blocking decision gates. Use `checkpoints/` for dated snapshots
+and parking-point status. Update this file only when the document map or
+governance pattern changes.
 
 ## Authority Order
 
@@ -39,6 +40,10 @@ contract is deliberately patched.
 - [MVP_REFERENCE_PATTERN_COMPARISON.md](/home/hamza/datarun_analytics/scripts/upstream/MVP_REFERENCE_PATTERN_COMPARISON.md): cross-slice comparison note.
 - [CAMPAIGN_CUSTODY_MOVEMENT_SOURCE_AUTHORITY_WORKSHEET.md](/home/hamza/datarun_analytics/scripts/upstream/CAMPAIGN_CUSTODY_MOVEMENT_SOURCE_AUTHORITY_WORKSHEET.md): campaign custody/team movement boundary probe.
 
+2026-07-03:
+
+- [DECISION_GATE_REGISTER.md](/home/hamza/datarun_analytics/scripts/upstream/DECISION_GATE_REGISTER.md): non-contract register for provisional decisions that should be triggered by later durable work.
+
 SQL checks and builds:
 
 - `01_check_platform_canonical_contract.sql`
@@ -64,6 +69,9 @@ Patch contracts only when the durable rule changes or an existing detail is
 outdated.
 
 Patch worksheets when slice evidence changes.
+
+Patch the decision gate register when a provisional decision must be triggered,
+closed, or carried forward.
 
 Add checkpoints for dated status, Git reconciliation, parking-point summaries,
 and next-action notes.

@@ -159,8 +159,8 @@ VALUES
         'current_convention_unit',
         'current_convention_unit',
         1,
-        'unit_policy_needs_cutover_decision',
-        'Hamza: probably same product as Primaquin_15_mg_tablet; unit multiplier still needs explicit cutover decision.'
+        'provisional_multiplier_1_pending_confirmation',
+        'Hamza is about 80 percent sure PMQ15MGTape10Tablets and Primaquin_15_mg_tablet both use multiplier 1; confirm before durable bridge acceptance.'
     ),
     (
         'Primaquin_15_mg_tablet',
@@ -169,28 +169,28 @@ VALUES
         'current_convention_unit',
         'current_convention_unit',
         1,
-        'unit_policy_needs_cutover_decision',
-        'Hamza: probably same product as PMQ15MGTape10Tablets; unit multiplier still needs explicit cutover decision.'
+        'provisional_multiplier_1_pending_confirmation',
+        'Hamza is about 80 percent sure PMQ15MGTape10Tablets and Primaquin_15_mg_tablet both use multiplier 1; confirm before durable bridge acceptance.'
     ),
     (
         'PMQTape10Tablets',
-        'primaquine_other_or_7_5mg',
+        'primaquine_7_5mg_candidate',
         'primaquine',
         'current_convention_unit',
         'current_convention_unit',
         1,
-        'unit_policy_needs_cutover_decision',
-        'Existing routine MVP convention maps PMQTape10Tablets with Primaquin_7.5_mg_tablet; confirm before durable bridge.'
+        'rename_or_split_pending_confirmation',
+        'Hamza vaguely recalls PMQTape10Tablets and Primaquin_7.5_mg_tablet were handled as renamed/split; confirm identity and unit before durable bridge acceptance.'
     ),
     (
         'Primaquin_7.5_mg_tablet',
-        'primaquine_other_or_7_5mg',
+        'primaquine_7_5mg_candidate',
         'primaquine',
         'current_convention_unit',
         'current_convention_unit',
         1,
-        'unit_policy_needs_cutover_decision',
-        'Existing routine MVP convention maps PMQTape10Tablets with Primaquin_7.5_mg_tablet; confirm before durable bridge.'
+        'rename_or_split_pending_confirmation',
+        'Hamza vaguely recalls PMQTape10Tablets and Primaquin_7.5_mg_tablet were handled as renamed/split; confirm identity and unit before durable bridge acceptance.'
     ),
     (
         'ARTINJ',
@@ -536,11 +536,26 @@ WITH checks AS (
         ON c.source_category_value = o.category_value_text
     WHERE c.base_unit_multiplier <> 1
     UNION ALL
-    SELECT 'rows_needing_unit_policy_cutover_decision', count(*)
+    SELECT 'rows_with_open_product_unit_gate', count(*)
     FROM supply_product_unit_observed_rows o
     JOIN supply_product_unit_candidate_convention c
         ON c.source_category_value = o.category_value_text
-    WHERE c.convention_status = 'unit_policy_needs_cutover_decision'
+    WHERE c.convention_status IN (
+        'provisional_multiplier_1_pending_confirmation',
+        'rename_or_split_pending_confirmation'
+    )
+    UNION ALL
+    SELECT 'rows_with_pmq15_provisional_multiplier_1', count(*)
+    FROM supply_product_unit_observed_rows o
+    JOIN supply_product_unit_candidate_convention c
+        ON c.source_category_value = o.category_value_text
+    WHERE c.convention_status = 'provisional_multiplier_1_pending_confirmation'
+    UNION ALL
+    SELECT 'rows_with_pmq_7_5_rename_or_split_gate', count(*)
+    FROM supply_product_unit_observed_rows o
+    JOIN supply_product_unit_candidate_convention c
+        ON c.source_category_value = o.category_value_text
+    WHERE c.convention_status = 'rename_or_split_pending_confirmation'
     UNION ALL
     SELECT 'option_values_without_resolved_option_uid', count(*)
     FROM supply_product_unit_observed_rows
@@ -574,7 +589,10 @@ FROM supply_product_unit_observed_rows o
 LEFT JOIN supply_product_unit_candidate_convention c
     ON c.source_category_value = o.category_value_text
 WHERE c.source_category_value IS NULL
-   OR c.convention_status = 'unit_policy_needs_cutover_decision'
+   OR c.convention_status IN (
+       'provisional_multiplier_1_pending_confirmation',
+       'rename_or_split_pending_confirmation'
+   )
    OR o.quantity_raw IS NULL
    OR o.category_value_text IS NULL
    OR o.uom_value_text IS NOT NULL
