@@ -2,9 +2,10 @@
 
 Date started: 2026-06-29
 
-This folder now contains only the active supply MVP surface and current notes.
-Archived pre-contract and JSON-backed work lives under
-[archive/2026-07-02_legacy_json_path/](/home/hamza/datarun_analytics/scripts/supply/archive/2026-07-02_legacy_json_path).
+This folder contains the current supply MVP candidate scripts and notes.
+Pre-contract and JSON-backed work under
+[archive/2026-07-02_legacy_json_path/](/home/hamza/datarun_analytics/scripts/supply/archive/2026-07-02_legacy_json_path)
+is removal-bound for the current path.
 
 The current authority is upstream:
 
@@ -14,6 +15,15 @@ The current authority is upstream:
 Active supply MVP work must keep identity, planned scope, and observed work
 separate. Observed submitted values come from metadata + `public.events` +
 `public.tall_canonical`, not `public.data_submission.form_data`.
+
+Work-schema objects have only two dispositions:
+
+- `candidate`: current candidate for the durable upstream/reference path.
+- `removal_bound`: not a candidate and not allowed as input to new work.
+
+There is no standing evidence-only or superseded category. If new supply work
+still needs a `removal_bound` object, stop and fix the candidate path instead
+of carrying the old surface forward.
 
 ## Active Scripts
 
@@ -69,7 +79,7 @@ Removal-bound legacy cleanup gate:
 
 ## Object Disposition
 
-Active:
+Candidate:
 
 - `supply_work.supply_regular_assignment_roster`
 - `supply_work.supply_regular_stock_canonical_value_projection`
@@ -85,11 +95,10 @@ Active:
 - `supply_work.supply_hf_reporting_observed_overlay`
 - `supply_work.supply_hf_reporting_completeness_month_mvp`
 
-Removal-bound historical artifacts:
+Removal-bound:
 
 - `supply_work.supply_regular_stock_event_fact`
 - `supply_work.supply_routine_ledger_join_trial`
 
 Do not re-open the JSON-backed path for validation, comparison, or downstream
-input. Historical files in the archive are evidence only where they do not
-conflict with `scripts/upstream/`.
+input. Archived files are not candidates for the current path.

@@ -78,10 +78,10 @@ domain question
 
 Reusable parts:
 
-| concern | supply evidence | ICCM evidence | HF reporting evidence | candidate reusable rule |
+| concern | supply slice observation | ICCM slice observation | HF reporting slice observation | candidate reusable rule |
 | --- | --- | --- | --- | --- |
 | activity/template scope | receipt and stocktake are activity + template + eligibility | CHV direct and TFC monthly are activity + template + eligibility | expected HF stocktake reporting is `hf_msr` + `wh_stocktake_hf_901` + eligibility | Activity alone is not enough when forms/templates differ. |
-| team semantics | team is MU/persona evidence only after user-group bridge | team is CHV or TFC persona only in activity context | team is reporting persona only; denominator comes from assignment target | `team` is platform persona/position; domain role is declared per relationship. |
+| team semantics | team is MU/persona context only after user-group bridge | team is CHV or TFC persona only in activity context | team is reporting persona only; denominator comes from assignment target | `team` is platform persona/position; domain role is declared per relationship. |
 | planned scope | assignment target is destination/snapshot scope | assignment target is CHV catchment or TFC target scope | assignment target is expected HF reporting membership | `assignment` is planned operational scope, not observed work. |
 | identity bridge | target HF bridges to `dims` or explicit MVP bridge | TFC target CHV bridges to current CHV team by normalized code when available | HF target bridges through `dims` or platform-code warning bridge; full `dims` is not the denominator | Identifier bridges need method, quality, and unresolved behavior; identity registries do not imply target-list membership. |
 | source/admin/custody separation | route/catchment cannot fill missing source MU | assignment/TFC target district cannot override CHV admin district | reporting denominator does not imply stock custody or consumption authority | Nearby scope evidence must not silently become authority for another question. |
@@ -117,7 +117,7 @@ Do not promote these as generic rules yet:
 
 ## Candidate Contract Ideas To Revisit Later
 
-These ideas now have evidence from three slices and are candidates for the next
+These ideas now have observations from three slices and are candidates for the next
 reference-contract patch:
 
 1. `source_authority_registry` should register a domain question, not just a

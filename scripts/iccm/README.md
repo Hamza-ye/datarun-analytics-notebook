@@ -2,12 +2,18 @@
 
 Date started: 2026-06-29
 
-This folder is the working place for ICCM/CHV source understanding, ETL context,
-and future canonical-surface work.
+This folder is the working place for ICCM/CHV source understanding and current
+candidate canonical-surface work.
 
-This folder contains older pre-upstream-contract work. Treat ICCM notes and
-surfaces as evidence and context, not as authority for durable platform source
-precedence, role semantics, or reusable reference-layer strategy.
+This folder contains older pre-upstream-contract work. For the current
+reference-layer path, work-schema surfaces have only two dispositions:
+
+- `candidate`: current candidate for the durable upstream/reference path.
+- `removal_bound`: not a candidate and not allowed as input to new work.
+
+There is no standing evidence-only or superseded category. If new ICCM work
+still needs a `removal_bound` object, stop and fix the candidate path instead
+of carrying the old surface forward.
 
 The upstream contracts in [../upstream/](/home/hamza/datarun_analytics/scripts/upstream)
 are the current authority for future ICCM and cross-domain work. Future durable
@@ -21,8 +27,9 @@ from the ICCM workflow:
 - CHV-submitted work is the canonical grain source.
 - Supervision visits are supporting work where the CHV is the target.
 - District/monthly TFC reports are supporting summary/reconciliation work.
-- Reporting/readiness analytics use an active-current-CHV/month denominator
-  surface, with TFC reports kept as support evidence beside direct CHV
+- Reporting/completeness or service-volume analytics must declare their
+  denominator and observed-work authority. TFC reports are candidate supporting
+  inputs only when a current contract names their role beside direct CHV
   submissions.
 - Legacy `iccm` tables are pre-2026 history and enrichment context, not the
   current source of operational identity.
@@ -71,25 +78,24 @@ from `pivot` together:
 - New MVP and durable ICCM work should not use pivots as the observed-work
   source. Use metadata + active `public.events` + `public.tall_canonical` under
   the upstream canonical source contract.
-- Pivots may explain old `iccm_work` behavior or historical dashboards, but
-  they are not source authority for the second reference-list slice.
-
-That stance is now evidence of prior work, not the default durable extraction
-strategy for new surfaces.
+- Pivots are not source authority for the second reference-list slice and are
+  removal-bound for the new durable path unless a specific future contract
+  declares them as candidate inputs.
 
 ## Core Anchor Contracts
 
 The ICCM durable layer integrates current Datarun system state with legacy and
-external upstream evidence without flattening them into one implied source.
+external upstream candidate inputs without flattening them into one implied
+source.
 
 | anchor | stable contract |
 | --- | --- |
 | Current Datarun system | `public` is the current running-system state synced by Airbyte. Current cardinality and referential integrity are trusted unless validation shows otherwise. |
-| Pivot facts | Historical/manual-refresh evidence for older `iccm_work` behavior and dashboard reconciliation. Do not use as source authority for new MVP or durable observed-work surfaces. |
-| CHV | Current platform CHV actor identity is the CHV/team code. The code carries district-prefix evidence and is the high-confidence bridge to legacy monthly CHV rows. A CHV can have many catchments. |
+| Pivot facts | Manual-refresh outputs. Do not use as source authority for new MVP or durable observed-work surfaces unless explicitly reselected as candidate inputs. |
+| CHV | Current platform CHV actor identity is the CHV/team code. The code carries district-prefix context and is the high-confidence bridge to legacy monthly CHV rows. A CHV can have many catchments. |
 | Catchment | Catchment is the CHV assignment geography. A catchment belongs to a district through org-unit hierarchy. A catchment can have many CHVs; a CHV can have many catchments. |
 | HF | HF is a separate CHV administration/service-area context currently inferred through catchment-to-HF bridge evidence until a more explicit list is brought. It is not the same boundary as TFC. |
-| TFC | TFC is a district/coordinator responsibility relationship. Current platform evidence comes from eligible assignments, target CHV org units, and team/form permissions; durable responsibility and admin district truth must be declared through the upstream reference-layer contract. |
+| TFC | TFC is a district/coordinator responsibility relationship. Current platform candidate inputs are eligible assignments, target CHV org units, and team/form permissions; durable responsibility and admin district truth must be declared through the upstream reference-layer contract. |
 | Legacy monthly ICCM | `iccm.chv_malaria_data` is CHV/month history. It supports CHV/month continuity by code and is the current candidate durable CHV admin-district authority for legacy-overlap CHVs. It is not event, assignment, catchment, HF, or TFC source-row authority. |
 | Population | Population is yearly reference data. Use only at compatible geography/year grain; do not let Superset duplicate yearly denominators across monthly rows. |
 
@@ -99,12 +105,16 @@ fact contract.
 
 ## Current Objects
 
-Built ICCM objects in `iccm_work`:
+Current candidate ICCM objects in `iccm_work`:
 
 - `iccm_chv_scope_input`
 - `iccm_tfc_chv_authority_input`
 - `iccm_chv_admin_district_input`
 - `iccm_observed_work_overlay`
+
+Removal-bound for the current reference-layer path unless explicitly reselected
+by the disposition audit:
+
 - `chv_assignment_roster`
 - `chv_submitted_work_fact`
 - `chv_service_volume_month_fact`
@@ -115,26 +125,9 @@ Built ICCM objects in `iccm_work`:
 - `chv_hf_catchment_support_slice`
 - `chv_admin_context`
 
-Current dashboard work starts from `chv_service_volume_month_fact` for monthly
-case/awareness service volume and `chv_stock_pressure_month_fact` for stock pressure and latest known RDT/ACT position. Use `chv_submitted_work_fact` for
-source drilldown and new surface design. Use
-`chv_reporting_readiness_month_fact` for active-current-CHV denominators,
-direct-submission rates, current user linkage, no-reporting-evidence CHVs, and
-TFC admin/support evidence beside direct CHV reporting. Use `chv_admin_context`
-when a view needs one-row-per-CHV
-administration filters for inferred administering HF or TFC/coordinator
-context.
-
-Use `chv_hf_catchment_support_slice` only for catchment-HF relationship
-attribution after CHV metrics are already at CHV/catchment grain. It can expand
-one CHV/catchment row to multiple HF rows if the bridge has multiple serving
-HFs.
-
-CHV name display text is available as `chv_app_user_first_names` on submitted
-work, monthly service, monthly stock-pressure, reporting/readiness, and
-admin-context surfaces. TFC name display text is available as
-`tfc_app_user_first_names` on `chv_admin_context` and the
-reporting/readiness surface.
+Do not use removal-bound ICCM objects for new reference-layer work. If a
+dashboard still depends on one, treat that dependency as a migration gap, not a
+reason to promote the old surface.
 
 ## Documentation Surface
 
@@ -145,9 +138,10 @@ Keep root ICCM documents focused on stable context and active build/use:
 - `LINEAGE_AND_RELATIONAL_MODEL.md`: table lineage, grains, and join contracts.
 - numbered SQL scripts: active builds, checks, and focused profiles.
 
-Keep changing investigations, anomaly notes, dated task notes, and exploratory
-analysis as provenance. They can explain why a contract was chosen, but they
-should not be required as the root context for a new agent run.
+Changing investigations, anomaly notes, dated task notes, and exploratory
+analysis are not source surfaces for new work. If a candidate contract depends
+on one, promote the needed rule into the root contract or mark the candidate as
+failed.
 
 Current provenance notes include:
 

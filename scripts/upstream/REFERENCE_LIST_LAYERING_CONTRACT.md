@@ -32,8 +32,20 @@ downstream work.
 ## Review Status
 
 This contract is a proposed durable strategy under active review. Domain MVPs
-such as the routine supply authority slice are evidence used to test and refine
-the strategy; they are not automatic `ref_core` implementations.
+such as the routine supply authority slice are candidate tests used to decide
+what can enter the durable path; they are not automatic `ref_core`
+implementations.
+
+There is no permanent evidence-only or superseded bucket for `supply_work`,
+`iccm_work`, or similar work-schema surfaces. A work surface has only two valid
+dispositions:
+
+- `candidate`: it is a current candidate for the durable contract path.
+- `removal_bound`: it is not a candidate and must not be used by new work.
+
+If a `removal_bound` surface is still required to build, validate, or explain a
+candidate, the MVP has failed to produce a clean durable path. Stop and fix the
+contract or the candidate shape before adding more surfaces.
 
 Do not promote an MVP work surface into the durable reference layer just because
 it produced useful rows. Promote only the reusable parts that survive review:
@@ -87,9 +99,9 @@ them for comparison:
 
 If a surface joins these questions, it is a convenience surface, not a new
 source authority. It must name which input answers each question and preserve
-enough source lineage to undo the join. Old pre-contract surfaces may be used
-as reconciliation evidence, but they must not become inputs to new durable work
-unless they are explicitly marked as temporary and removal-bound.
+enough source lineage to undo the join. Old pre-contract surfaces must be
+classified as either `candidate` or `removal_bound`. They must not be kept as
+standing reconciliation context for new durable work.
 
 Common questions that must stay separate:
 
@@ -155,8 +167,8 @@ External design anchors:
 | Platform data source | `public.data_submission`, `events`, `tall_canonical` | Observed participation and submitted facts. Not target-list authority. |
 | Platform classification overlays | `public.org_unit_group*`, `org_unit_geoms` | Optional classifications, curated groups, geometry evidence. Not globally authoritative unless declared for a specific list. |
 | Shared/domain dimensions | `dims.dim_health_facilities`, `dims.district_codes_mapping`, `dims.hfs_catchments`, `dims.m_villages_locations`, `dims.dim_chv_list` | Conformed domain identities, geography mappings, facility/catchment/village/population context, historical continuity. |
-| Domain work surfaces | `supply_work.*`, `iccm_work.*`, `analytics.*` | Outputs or interim surfaces. They may validate the model but must not define upstream identity rules. |
-| Pivots | `pivot.*` | Provenance and legacy comparison only. |
+| Domain work surfaces | `supply_work.*`, `iccm_work.*`, `analytics.*` | Candidate outputs only when explicitly declared. Otherwise removal-bound. They must not define upstream identity rules. |
+| Pivots | `pivot.*` | Manual-refresh outputs. Not source authority for new durable work. Use only when explicitly declared as a current candidate input; otherwise removal-bound for the new path. |
 
 ## Layer Contract
 
