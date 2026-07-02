@@ -506,7 +506,7 @@ Current candidate implementation checkpoint:
 Question:
 
 ```text
-Which health facilities are targeted by regular supply?
+Which health facilities are targeted by routine supply?
 ```
 
 Model:

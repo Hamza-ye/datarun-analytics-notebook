@@ -64,7 +64,7 @@ Rules for this worksheet:
 
 ## MVP Slice Boundary
 
-Focus first on routine regular work:
+Focus first on routine stock work:
 
 ```text
 malariaunits_hfs / hf_receipt_902: routine MU -> HF dispatch
@@ -105,12 +105,12 @@ Candidate mapping inputs:
 
 | source | observed evidence | initial reading |
 | --- | --- | --- |
-| `dims.dim_malaria_unit_assigned_ous` | materialized view; 29,474 unique org units, 11 malaria-unit groups, covers 1,098 of 1,105 regular receipt target org units | Strong destination route/group evidence. Not automatically source-store identity. Freshness must be validated before authority. |
-| `dims.dim_malaria_unit_user_group` | table; 33 users, latest source modification `2025-10-31`, Airbyte extraction `2025-12-06`; regular receipt teams have 22 team-user rows, 21 match a malaria-unit user group across 11 groups | Strong team-user-to-MU evidence. Candidate source for routine submitting persona's MU context if approved or merged into a validated authority surface. |
+| `dims.dim_malaria_unit_assigned_ous` | materialized view; 29,474 unique org units, 11 malaria-unit groups, covers 1,098 of 1,105 routine receipt target org units | Strong destination route/group evidence. Not automatically source-store identity. Freshness must be validated before authority. |
+| `dims.dim_malaria_unit_user_group` | table; 33 users, latest source modification `2025-10-31`, Airbyte extraction `2025-12-06`; routine receipt teams have 22 team-user rows, 21 match a malaria-unit user group across 11 groups | Strong team-user-to-MU evidence. Candidate source for routine submitting persona's MU context if approved or merged into a validated authority surface. |
 | `public.assignment.forms` + `public.team.form_permissions` | all 2,476 current `malariaunits_hfs` assignments are eligible for `hf_receipt_902`; team `1202` also has `ADD_SUBMISSIONS` for `hf_receipt_902` | Required form-scope guard. Activity alone is not enough to define a receipt slice. |
-| `public.team_user` | MU user-group rows join to 288 `team_user` rows across 280 teams and 22 activities; regular receipt has 22 team-user rows, 21 matched to MU groups | Required bridge from platform team-position to MU user-group evidence. Must be activity-scoped. |
-| `public.team.properties_map` | 0 of 22 regular receipt teams currently populated | Not usable for regular receipt now; can remain a future authority type. |
-| `public.team_managed_teams` | 0 rows touching the 22 regular receipt teams | Not usable for regular receipt now; can remain a future custody/supervision authority type. |
+| `public.team_user` | MU user-group rows join to 288 `team_user` rows across 280 teams and 22 activities; routine receipt has 22 team-user rows, 21 matched to MU groups | Required bridge from platform team-position to MU user-group evidence. Must be activity-scoped. |
+| `public.team.properties_map` | 0 of 22 routine receipt teams currently populated | Not usable for routine receipt now; can remain a future authority type. |
+| `public.team_managed_teams` | 0 rows touching the 22 routine receipt teams | Not usable for routine receipt now; can remain a future custody/supervision authority type. |
 
 Candidate source behavior by movement activity:
 
@@ -150,7 +150,7 @@ public.team
 The `dims` tables remain useful comparison/evidence tables. They are not the
 primary generation source for the MVP authority input.
 
-Sample regular receipt team-user matches:
+Sample routine receipt team-user matches:
 
 | team code | user group code | user group name |
 | --- | --- | --- |
@@ -170,9 +170,9 @@ Overall `team_user` overlap:
 | MU users linked through `public.team_user` | 32 |
 | matched platform teams | 280 |
 | matched activities | 22 |
-| regular receipt teams with one team-user row | 22 |
-| regular receipt teams whose user matches an MU group | 21 |
-| regular receipt teams with user but no MU group match | 1 |
+| routine receipt teams with one team-user row | 22 |
+| routine receipt teams whose user matches an MU group | 21 |
+| routine receipt teams with user but no MU group match | 1 |
 
 Because the same MU users appear in many teams and activities, `team_user`
 evidence must always be scoped to the relevant `activity_uid` and team-position.
@@ -180,7 +180,7 @@ It should not be used as a global user-to-store shortcut.
 
 Sample assigned-target OU evidence:
 
-| regular receipt team code | target assignments | mapped MU route groups |
+| routine receipt team code | target assignments | mapped MU route groups |
 | --- | ---: | ---: |
 | `1102`, `1103` | 139 each | 1 each |
 | `1402`, `1403` | 157 each | 4 each |
@@ -208,10 +208,10 @@ become one or more `source_authority_registry`, `identifier_bridge`, and
 
 | domain question | candidate authority | current decision | quality state | next fill |
 | --- | --- | --- | --- | --- |
-| Which HF/store is the destination of regular MU dispatch? | `ref_core.target_list` from `public.assignment.org_unit_id` for `malariaunits_hfs`, after `assignment.forms` and `team.form_permissions` allow `hf_receipt_902`, bridged to health facility | Use as current destination target-list authority | `valid` / `valid_with_warning` / `unresolved` | Route missing dim HFs through the generated HF bridge gate; patch dims or approve `target_hf_bridge` only after review. |
+| Which HF/store is the destination of routine MU dispatch? | `ref_core.target_list` from `public.assignment.org_unit_id` for `malariaunits_hfs`, after `assignment.forms` and `team.form_permissions` allow `hf_receipt_902`, bridged to health facility | Use as current destination target-list authority | `valid` / `valid_with_warning` / `unresolved` | Route missing dim HFs through the generated HF bridge gate; patch dims or approve `target_hf_bridge` only after review. |
 | Which MU context does the routine submitting team-position represent? | `ref_core.relationship` with `relationship_type = 'team_position_source_mu_context'`, built from `team_user -> app_user -> user_group_users -> user_group` and bridged to MU org unit through `org_unit_group.properties_map` | Use as current source-MU context authority only when the team-position resolves to one MU group | `valid` / `ambiguous` / `unresolved` | Keep missing or ambiguous team-position context visible; only a reviewed exception may supply source MU. |
 | Which MU route/group is a target HF in? | `ref_core.relationship` with `relationship_type = 'target_org_unit_mu_route_group_context'`, built from `public.org_unit_group_members` through MU `org_unit_group.properties_map` | Use as route/group evidence for MVP; cross-MU rows stay `valid_with_warning` | `valid` / `valid_with_warning` / `unresolved` | Keep route warnings visible and add manual exceptions only when needed. |
-| Which source stock location/store issued regular `hf_receipt_902` stock? | current routine source-MU context from `ref_core.relationship`, with manual exceptions only after review | Provisional MVP source location is the team-position MU context; route/group remains separate warning evidence | `valid` / `valid_with_warning` / `unresolved` | Do not infer source MU from target route/group alone. |
+| Which source stock location/store issued routine `hf_receipt_902` stock? | current routine source-MU context from `ref_core.relationship`, with manual exceptions only after review | Provisional MVP source location is the team-position MU context; route/group remains separate warning evidence | `valid` / `valid_with_warning` / `unresolved` | Do not infer source MU from target route/group alone. |
 | Which HF stock location reports `hf_msr` stocktake? | `public.assignment.org_unit_id` for `hf_msr`, bridged to health facility | Use as initial snapshot-location authority | `valid_with_warning` until HF bridge is checked | Fill HF bridge rule and assignment lifecycle policy. |
 | Is stocktake `consumed_quantity` trusted as consumption? | `wh_stocktake_hf_901` detail field | Provenance only for now | `valid_with_warning` | Later consumption surface should use cases/treatments as authority. |
 
@@ -219,7 +219,7 @@ become one or more `source_authority_registry`, `identifier_bridge`, and
 
 These are target shapes, not final SQL.
 
-### Regular Dispatch Destination
+### Routine Dispatch Destination
 
 ```text
 relationship_type: supply_dispatch_destination
@@ -305,7 +305,7 @@ quality_status: valid_with_warning
    evidence and target-HF MU route/group evidence.
 3. Prepare a small manual exception/merge layer for stale, missing, or
    conflicting evidence.
-4. Bridge regular receipt assignment target org units to canonical HFs.
+4. Bridge routine receipt assignment target org units to canonical HFs.
 5. Compare the team-user MU context against assigned-target OU route groups
    as route validation, not as silent source-store identity.
 6. Promote only reviewed rows to the validated routine authority surface; keep

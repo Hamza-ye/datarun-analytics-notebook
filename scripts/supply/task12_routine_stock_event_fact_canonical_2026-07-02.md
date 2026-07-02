@@ -1,20 +1,19 @@
-# Task 12 Regular Stock Event Fact Canonical Trial
+# Task 12 Routine Stock Event Fact Canonical
 
 Date: 2026-07-02
 
-Created objects:
+Created object:
 
-- `supply_work.supply_regular_stock_canonical_value_projection`
-- `supply_work.supply_regular_stock_event_fact_canonical_trial`
+- `supply_work.supply_routine_stock_event_fact_canonical`
 
 Scripts:
 
-- [22_build_supply_regular_stock_event_fact_canonical_trial.sql](/home/hamza/datarun_analytics/scripts/supply/22_build_supply_regular_stock_event_fact_canonical_trial.sql)
-- [23_check_supply_regular_stock_event_fact_canonical_trial.sql](/home/hamza/datarun_analytics/scripts/supply/23_check_supply_regular_stock_event_fact_canonical_trial.sql)
+- [22_build_supply_routine_stock_event_fact_canonical.sql](/home/hamza/datarun_analytics/scripts/supply/22_build_supply_routine_stock_event_fact_canonical.sql)
+- [23_check_supply_routine_stock_event_fact_canonical.sql](/home/hamza/datarun_analytics/scripts/supply/23_check_supply_routine_stock_event_fact_canonical.sql)
 
 ## Purpose
 
-This established the canonical observed-work source for regular receipt and
+This established the canonical observed-work source for routine receipt and
 stocktake.
 
 The legacy `supply_regular_stock_event_fact` is now closed as a removal-bound
@@ -22,20 +21,21 @@ historical artifact. It must not be used as an input for active MVP work.
 
 ## Build Shape
 
-The build creates a narrow canonical projection first:
+The build creates a narrow temporary canonical projection first:
 
 | object | role |
 | --- | --- |
-| `supply_regular_stock_canonical_value_projection` | One row per relevant regular stock field value from `tall_canonical`, with field role, `canonical_element_id`, `canonical_path`, typed value, and option resolution. |
-| `supply_regular_stock_event_fact_canonical_trial` | One row per regular receipt/stocktake event, with root/detail lineage from `events`, business values from the narrow canonical projection, and assignment-scope enrichment from `ref_core.relationship`. |
+| `routine_stock_canonical_value_projection_stage` | Temporary build stage with one row per relevant routine stock field value from `tall_canonical`, with field role, `canonical_element_id`, `canonical_path`, typed value, and option resolution. |
+| `supply_routine_stock_event_fact_canonical` | One row per routine receipt/stocktake event, with root/detail lineage from `events`, business values from the temporary canonical projection, and assignment-scope enrichment from `ref_core.relationship`. |
 
 The support projection is indexed by:
 
 - `(submission_uid, instance_key, movement_type, field_role)`
 - `(movement_type, field_role, canonical_element_id)`
 
-This is a domain-local performance tactic for the trial. It does not change the
-source contract or create a shared authority layer.
+This is a domain-local performance tactic for the build. The stage is not
+persisted as a `supply_work` surface, does not change the source contract, and
+does not create a shared authority layer.
 
 ## Result
 
@@ -43,8 +43,8 @@ Build output:
 
 | object | rows |
 | --- | ---: |
-| `supply_regular_stock_canonical_value_projection` | 89,492 |
-| `supply_regular_stock_event_fact_canonical_trial` | 42,218 |
+| temporary projection stage | 89,492 |
+| `supply_routine_stock_event_fact_canonical` | 42,218 |
 
 Event coverage matches the active source events exactly:
 
@@ -99,11 +99,16 @@ surfaces.
 
 ## Decision
 
-The canonical-source path is viable for this regular receipt/stocktake slice.
+The canonical-source path is viable for this routine receipt/stocktake slice.
 
-Use `supply_regular_stock_event_fact_canonical_trial` as the observed-work
+Use `supply_routine_stock_event_fact_canonical` as the observed-work
 source for active MVP work. The JSON-backed fact is removal-bound historical
 evidence only.
+
+The old persistent `supply_regular_stock_canonical_value_projection` and
+`supply_regular_stock_event_fact_canonical_trial` names are removal-bound. The
+active object uses `routine` because this slice follows the routine stock-work
+authority path, not a campaign or temporary custody path.
 
 Latest rebuild now sources assignment-scope enrichment from
 `ref_core.relationship`, not `supply_work.supply_regular_assignment_roster`.

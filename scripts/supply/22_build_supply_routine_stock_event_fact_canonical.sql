@@ -1,15 +1,17 @@
--- Build the canonical-source version of the regular supply stock event fact.
+-- Build the canonical-source version of the routine supply stock event fact.
 --
--- This is the active observed-work source for regular receipt/stocktake MVP
+-- This is the active observed-work source for routine receipt/stocktake MVP
 -- work. The legacy JSON-backed supply_regular_stock_event_fact is closed as a
 -- removal-bound historical artifact and must not be used as an input.
 
 CREATE SCHEMA IF NOT EXISTS supply_work;
 
+DROP TABLE IF EXISTS supply_work.supply_routine_stock_event_fact_canonical;
 DROP TABLE IF EXISTS supply_work.supply_regular_stock_event_fact_canonical_trial;
 DROP TABLE IF EXISTS supply_work.supply_regular_stock_canonical_value_projection;
+DROP TABLE IF EXISTS supply_work.routine_stock_canonical_value_projection_stage;
 
-CREATE TABLE supply_work.supply_regular_stock_canonical_value_projection AS
+CREATE TEMP TABLE routine_stock_canonical_value_projection_stage AS
 WITH field_dictionary AS (
     SELECT
         CASE ce.template_uid
@@ -152,17 +154,17 @@ SELECT
 FROM ranked_values
 WHERE source_value_rank = 1;
 
-CREATE INDEX supply_regular_stock_canon_proj_instance_field_idx
-    ON supply_work.supply_regular_stock_canonical_value_projection
+CREATE INDEX routine_stock_canon_proj_stage_instance_field_idx
+    ON routine_stock_canonical_value_projection_stage
     (submission_uid, instance_key, movement_type, field_role);
 
-CREATE INDEX supply_regular_stock_canon_proj_field_idx
-    ON supply_work.supply_regular_stock_canonical_value_projection
+CREATE INDEX routine_stock_canon_proj_stage_field_idx
+    ON routine_stock_canonical_value_projection_stage
     (movement_type, field_role, canonical_element_id);
 
-ANALYZE supply_work.supply_regular_stock_canonical_value_projection;
+ANALYZE routine_stock_canonical_value_projection_stage;
 
-CREATE TABLE supply_work.supply_regular_stock_event_fact_canonical_trial AS
+CREATE TABLE supply_work.supply_routine_stock_event_fact_canonical AS
 WITH selected_events AS (
     SELECT
         e.event_id,
@@ -246,6 +248,7 @@ form_values AS (
         root_voucher.source_layer AS receipt_voucher_source_layer,
         root_voucher.canonical_element_id AS receipt_voucher_canonical_element_id,
         root_voucher.canonical_path AS receipt_voucher_canonical_path,
+        root_voucher.source_value_count AS receipt_voucher_source_value_count,
         detail_commodity.tall_id AS commodity_tall_id,
         detail_commodity.source_layer AS commodity_source_layer,
         detail_commodity.canonical_element_id AS commodity_canonical_element_id,
@@ -282,29 +285,29 @@ form_values AS (
     FROM event_submission es
     LEFT JOIN public.data_template dt
         ON dt.uid = es.template_uid
-    LEFT JOIN supply_work.supply_regular_stock_canonical_value_projection root_date
+    LEFT JOIN routine_stock_canonical_value_projection_stage root_date
         ON root_date.submission_uid = es.submission_uid
        AND root_date.instance_key = es.root_event_id
        AND root_date.movement_type = es.movement_type
        AND root_date.field_role = 'business_date'
-    LEFT JOIN supply_work.supply_regular_stock_canonical_value_projection root_voucher
+    LEFT JOIN routine_stock_canonical_value_projection_stage root_voucher
         ON root_voucher.submission_uid = es.submission_uid
        AND root_voucher.instance_key = es.root_event_id
        AND root_voucher.movement_type = es.movement_type
        AND root_voucher.field_role = 'receipt_voucher_number'
-    LEFT JOIN supply_work.supply_regular_stock_canonical_value_projection detail_commodity
+    LEFT JOIN routine_stock_canonical_value_projection_stage detail_commodity
         ON es.row_role = 'detail'
        AND detail_commodity.submission_uid = es.submission_uid
        AND detail_commodity.instance_key = es.event_id
        AND detail_commodity.movement_type = es.movement_type
        AND detail_commodity.field_role = 'commodity'
-    LEFT JOIN supply_work.supply_regular_stock_canonical_value_projection detail_quantity
+    LEFT JOIN routine_stock_canonical_value_projection_stage detail_quantity
         ON es.row_role = 'detail'
        AND detail_quantity.submission_uid = es.submission_uid
        AND detail_quantity.instance_key = es.event_id
        AND detail_quantity.movement_type = es.movement_type
        AND detail_quantity.field_role = 'quantity'
-    LEFT JOIN supply_work.supply_regular_stock_canonical_value_projection detail_consumed
+    LEFT JOIN routine_stock_canonical_value_projection_stage detail_consumed
         ON es.row_role = 'detail'
        AND detail_consumed.submission_uid = es.submission_uid
        AND detail_consumed.instance_key = es.event_id
@@ -418,7 +421,7 @@ quality_values AS (
         END AS commodity_quality_flag
     FROM mapped_values mv
 ),
-regular_assignment_scope AS (
+routine_assignment_scope AS (
     SELECT
         r.activity_uid || ':' || r.assignment_uid AS assignment_scope_key,
         r.activity_uid,
@@ -569,6 +572,7 @@ SELECT
     qv.receipt_voucher_tall_id,
     qv.receipt_voucher_canonical_element_id,
     qv.receipt_voucher_canonical_path,
+    qv.receipt_voucher_source_value_count,
     qv.detail_index,
     qv.detail_parent_event_id,
     qv.detail_repeat_instance_id,
@@ -632,25 +636,22 @@ SELECT
         AS active_filter_contract,
     now() AS fact_build_timestamp
 FROM quality_values qv
-LEFT JOIN regular_assignment_scope r
+LEFT JOIN routine_assignment_scope r
     ON r.activity_uid = qv.activity_uid
    AND r.assignment_uid = qv.assignment_uid;
 
-CREATE UNIQUE INDEX supply_regular_stock_event_fact_canon_source_row_idx
-    ON supply_work.supply_regular_stock_event_fact_canonical_trial (source_row_id);
+CREATE UNIQUE INDEX supply_routine_stock_event_fact_canon_source_row_idx
+    ON supply_work.supply_routine_stock_event_fact_canonical (source_row_id);
 
-CREATE INDEX supply_regular_stock_event_fact_canon_event_idx
-    ON supply_work.supply_regular_stock_event_fact_canonical_trial (event_id);
+CREATE INDEX supply_routine_stock_event_fact_canon_event_idx
+    ON supply_work.supply_routine_stock_event_fact_canonical (event_id);
 
-CREATE INDEX supply_regular_stock_event_fact_canon_month_idx
-    ON supply_work.supply_regular_stock_event_fact_canonical_trial (business_month);
+CREATE INDEX supply_routine_stock_event_fact_canon_month_idx
+    ON supply_work.supply_routine_stock_event_fact_canonical (business_month);
 
-CREATE INDEX supply_regular_stock_event_fact_canon_org_commodity_idx
-    ON supply_work.supply_regular_stock_event_fact_canonical_trial
+CREATE INDEX supply_routine_stock_event_fact_canon_org_commodity_idx
+    ON supply_work.supply_routine_stock_event_fact_canonical
     (stock_org_unit_uid, commodity_key);
 
-COMMENT ON TABLE supply_work.supply_regular_stock_canonical_value_projection IS
-    'Narrow canonical projection for regular supply receipt/stocktake fields. Support object for canonical trial builds; not a domain authority layer.';
-
-COMMENT ON TABLE supply_work.supply_regular_stock_event_fact_canonical_trial IS
-    'Active canonical observed-work source for regular supply receipt and stocktake. Built from public.events plus public.tall_canonical field values.';
+COMMENT ON TABLE supply_work.supply_routine_stock_event_fact_canonical IS
+    'Active canonical observed-work source for routine supply receipt and stocktake. Built from public.events plus public.tall_canonical field values.';

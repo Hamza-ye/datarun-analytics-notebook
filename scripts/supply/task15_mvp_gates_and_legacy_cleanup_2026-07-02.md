@@ -24,15 +24,26 @@ Active checks were re-run against `datarun_meta`.
 
 | surface | result |
 | --- | --- |
-| `supply_routine_mu_authority_input` | Historical pre-split checkpoint: `2,476` assignment rows, `22` teams, `1,105` target HFs. This combined input is now removal-bound after target-HF, source-MU, and route/group context moved to `ref_core`. |
 | `supply_routine_authority_exception` | `0` manual exceptions; no conflicting active exceptions. |
-| `supply_regular_stock_event_fact_canonical_trial` | `42,218` rows; receipt and stocktake root/detail events match active source events with `0` delta; no missing canonical values, duplicate event/source keys, or missing assignment-scope matches. |
+| `supply_routine_stock_event_fact_canonical` | `42,218` rows; receipt and stocktake root/detail events match active source events with `0` delta; no missing canonical values, duplicate event/source keys, or missing assignment-scope matches. |
 | `supply_routine_ledger_join_trial_canonical` | `36,179` detail rows; `0` unresolved ledger rows; warnings remain explicit. |
-| `supply_facility_commodity_period_fact` | `27,854` rows; atomic-to-period detail and event deltas are `0`. Date-quality and multi-stocktake flags remain visible. |
-| `supply_stocktake_completeness_fact` | `10,584` rows; duplicate keys/grain `0`; active-scope root/submission delta `0`. |
 
-No rebuild was needed for canonical observed work or downstream marts in this
-pass.
+The routine observed-work fact was rebuilt under the durable routine name:
+`supply_routine_stock_event_fact_canonical`. The old persistent
+`supply_regular_stock_canonical_value_projection` and
+`supply_regular_stock_event_fact_canonical_trial` tables are absent from the
+database after the rebuild.
+
+The period and stocktake-completeness marts are removal-bound downstream
+artifacts. Their scripts are archived and should not be used as active inputs.
+
+Removal-bound closure evidence from earlier checks:
+
+| surface | closure evidence |
+| --- | --- |
+| `supply_routine_mu_authority_input` | Historical pre-split checkpoint: `2,476` assignment rows, `22` teams, `1,105` target HFs. This combined input is now removal-bound after target-HF, source-MU, and route/group context moved to `ref_core`. |
+| `supply_facility_commodity_period_fact` | `27,854` rows; atomic-to-period detail and event deltas were `0` during closure. Date-quality and multi-stocktake flags remained visible. |
+| `supply_stocktake_completeness_fact` | `10,584` rows; duplicate keys/grain were `0`; active-scope root/submission delta was `0` during closure. |
 
 ## HF Bridge Gate
 
@@ -85,9 +96,13 @@ Removal-bound objects still exist:
 
 | object | size | status |
 | --- | ---: | --- |
+| `supply_work.supply_regular_assignment_roster` | 3560 kB | removal-bound assignment roster |
 | `supply_work.supply_regular_stock_event_fact` | 46 MB | removal-bound historical artifact |
-| `supply_work.supply_routine_mu_authority_input` | historical | removal-bound combined authority input |
+| `supply_work.supply_routine_mu_authority_input` | 2048 kB | removal-bound combined authority input |
+| `supply_work.supply_routine_hf_bridge_review` | 56 kB | removal-bound decision gate |
 | `supply_work.supply_routine_ledger_join_trial` | 16 MB | removal-bound historical artifact |
+| `supply_work.supply_facility_commodity_period_fact` | 12 MB | removal-bound downstream mart |
+| `supply_work.supply_stocktake_completeness_fact` | 9088 kB | removal-bound downstream mart |
 
 PostgreSQL dependency result:
 
@@ -95,6 +110,10 @@ PostgreSQL dependency result:
 | --- | ---: |
 | view/materialized view/function text references | 0 |
 | PostgreSQL rewrite dependencies | 0 |
+
+The work-schema disposition audit also returned `0` unclassified live objects,
+`10` candidate objects totaling 122 MB, `16` live removal-bound objects totaling
+138 MB, and `0` database dependencies on removal-bound objects.
 
 Gate status:
 

@@ -19,8 +19,8 @@ Objects and scripts that depended on the JSON-backed fact were found and handled
 | --- | --- |
 | `supply_work.supply_regular_stock_event_fact` | Marked removal-bound historical artifact. |
 | `supply_work.supply_routine_ledger_join_trial` | Marked removal-bound historical artifact. |
-| `supply_work.supply_facility_commodity_period_fact` | Rebuilt from `supply_regular_stock_event_fact_canonical_trial`. |
-| `supply_work.supply_stocktake_completeness_fact` | Rebuilt from `supply_regular_stock_event_fact_canonical_trial`. |
+| `supply_work.supply_facility_commodity_period_fact` | Rebuilt during the closure pass, then marked removal-bound as a downstream mart. |
+| `supply_work.supply_stocktake_completeness_fact` | Rebuilt during the closure pass, then marked removal-bound as a downstream mart. |
 | `11_profile_supply_inferred_consumption_path.sql` | Switched to canonical observed work, validated, then archived as not part of the active MVP surface. |
 | Canonical check scripts | Removed old-table parity joins from active validation. |
 | Pre-contract profiles and notes | Moved to `archive/2026-07-02_legacy_json_path/`. |
@@ -75,10 +75,12 @@ Do not use these as active inputs:
 
 Use these for active MVP work:
 
-- `supply_work.supply_regular_stock_event_fact_canonical_trial`
+- `supply_work.supply_routine_stock_event_fact_canonical`
 - `supply_work.supply_routine_ledger_join_trial_canonical`
-- `supply_work.supply_facility_commodity_period_fact`
-- `supply_work.supply_stocktake_completeness_fact`
+
+Do not use the rebuilt period/completeness marts as active inputs. They are
+downstream artifacts and are now removal-bound until rebuilt from accepted
+durable surfaces.
 
 Historical notes and old profiles under `scripts/supply/` are context only.
 They now live under `archive/2026-07-02_legacy_json_path/` and are not

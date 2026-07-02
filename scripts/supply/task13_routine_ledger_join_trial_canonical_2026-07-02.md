@@ -21,7 +21,7 @@ questions separate:
 
 | question | input in this trial |
 | --- | --- |
-| observed work | `supply_regular_stock_event_fact_canonical_trial` |
+| observed work | `supply_routine_stock_event_fact_canonical` |
 | planned receipt target HF | `ref_core.target_list` with `source_authority_key = 'supply_routine_receipt_scope'` |
 | receipt source MU | `ref_core.relationship` with `relationship_type = 'team_position_source_mu_context'` |
 | receipt target-HF to MU route/group context | `ref_core.relationship` with `relationship_type = 'target_org_unit_mu_route_group_context'` |

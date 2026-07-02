@@ -1,5 +1,5 @@
--- Check the canonical-source regular stock event fact trial after running
--- 22_build_supply_regular_stock_event_fact_canonical_trial.sql.
+-- Check the canonical-source routine stock event fact after running
+-- 22_build_supply_routine_stock_event_fact_canonical.sql.
 
 \pset null 'NULL'
 
@@ -35,7 +35,7 @@ fact_counts AS (
         row_role,
         count(*) AS fact_events,
         count(DISTINCT submission_uid) AS fact_submissions
-    FROM supply_work.supply_regular_stock_event_fact_canonical_trial
+    FROM supply_work.supply_routine_stock_event_fact_canonical
     GROUP BY 1, 2
 )
 SELECT
@@ -52,6 +52,69 @@ FULL OUTER JOIN fact_counts fc
    AND fc.row_role = sc.row_role
 ORDER BY movement_type, row_role;
 
+WITH field_rows AS (
+    SELECT
+        movement_type,
+        'business_date'::text AS field_role,
+        submission_uid,
+        root_event_id::text AS instance_key,
+        business_date_raw AS value_text,
+        NULL::numeric AS value_number,
+        NULL::text AS value_ref_uid,
+        business_date_source_value_count AS source_value_count
+    FROM supply_work.supply_routine_stock_event_fact_canonical
+    WHERE row_role = 'root'
+    UNION ALL
+    SELECT
+        movement_type,
+        'receipt_voucher_number'::text AS field_role,
+        submission_uid,
+        root_event_id::text AS instance_key,
+        receipt_voucher_number_raw AS value_text,
+        receipt_voucher_number AS value_number,
+        NULL::text AS value_ref_uid,
+        receipt_voucher_source_value_count AS source_value_count
+    FROM supply_work.supply_routine_stock_event_fact_canonical
+    WHERE row_role = 'root'
+      AND movement_type = 'receipt'
+    UNION ALL
+    SELECT
+        movement_type,
+        'commodity'::text AS field_role,
+        submission_uid,
+        event_id::text AS instance_key,
+        commodity_value_text AS value_text,
+        NULL::numeric AS value_number,
+        commodity_value_ref_uid AS value_ref_uid,
+        commodity_source_value_count AS source_value_count
+    FROM supply_work.supply_routine_stock_event_fact_canonical
+    WHERE row_role = 'detail'
+    UNION ALL
+    SELECT
+        movement_type,
+        'quantity'::text AS field_role,
+        submission_uid,
+        event_id::text AS instance_key,
+        quantity_raw_text AS value_text,
+        quantity_raw AS value_number,
+        NULL::text AS value_ref_uid,
+        quantity_source_value_count AS source_value_count
+    FROM supply_work.supply_routine_stock_event_fact_canonical
+    WHERE row_role = 'detail'
+    UNION ALL
+    SELECT
+        movement_type,
+        'consumed_quantity'::text AS field_role,
+        submission_uid,
+        event_id::text AS instance_key,
+        consumed_quantity_raw_text AS value_text,
+        consumed_quantity_raw AS value_number,
+        NULL::text AS value_ref_uid,
+        consumed_quantity_source_value_count AS source_value_count
+    FROM supply_work.supply_routine_stock_event_fact_canonical
+    WHERE row_role = 'detail'
+      AND consumed_quantity_tall_id IS NOT NULL
+)
 SELECT
     movement_type,
     field_role,
@@ -62,18 +125,18 @@ SELECT
     count(*) FILTER (WHERE value_number IS NOT NULL) AS value_number_rows,
     count(*) FILTER (WHERE value_ref_uid IS NOT NULL) AS value_ref_uid_rows,
     count(*) FILTER (WHERE source_value_count > 1) AS duplicate_value_groups
-FROM supply_work.supply_regular_stock_canonical_value_projection
+FROM field_rows
 GROUP BY movement_type, field_role
 ORDER BY movement_type, field_role;
 
 WITH checks AS (
     SELECT 'fact_rows' AS check_name, count(*) AS issue_count
-    FROM supply_work.supply_regular_stock_event_fact_canonical_trial
+    FROM supply_work.supply_routine_stock_event_fact_canonical
     UNION ALL
     SELECT 'duplicate_event_id', count(*)
     FROM (
         SELECT event_id
-        FROM supply_work.supply_regular_stock_event_fact_canonical_trial
+        FROM supply_work.supply_routine_stock_event_fact_canonical
         GROUP BY event_id
         HAVING count(*) > 1
     ) d
@@ -81,41 +144,41 @@ WITH checks AS (
     SELECT 'duplicate_source_row_id', count(*)
     FROM (
         SELECT source_row_id
-        FROM supply_work.supply_regular_stock_event_fact_canonical_trial
+        FROM supply_work.supply_routine_stock_event_fact_canonical
         GROUP BY source_row_id
         HAVING count(*) > 1
     ) d
     UNION ALL
     SELECT 'rows_without_assignment_scope_match', count(*)
-    FROM supply_work.supply_regular_stock_event_fact_canonical_trial
+    FROM supply_work.supply_routine_stock_event_fact_canonical
     WHERE NOT roster_match_flag
     UNION ALL
     SELECT 'root_rows_without_business_date_tall', count(*)
-    FROM supply_work.supply_regular_stock_event_fact_canonical_trial
+    FROM supply_work.supply_routine_stock_event_fact_canonical
     WHERE row_role = 'root'
       AND business_date_tall_id IS NULL
     UNION ALL
     SELECT 'detail_rows_without_commodity_tall', count(*)
-    FROM supply_work.supply_regular_stock_event_fact_canonical_trial
+    FROM supply_work.supply_routine_stock_event_fact_canonical
     WHERE row_role = 'detail'
       AND commodity_tall_id IS NULL
     UNION ALL
     SELECT 'detail_rows_without_quantity_tall', count(*)
-    FROM supply_work.supply_regular_stock_event_fact_canonical_trial
+    FROM supply_work.supply_routine_stock_event_fact_canonical
     WHERE row_role = 'detail'
       AND quantity_tall_id IS NULL
     UNION ALL
     SELECT 'detail_rows_missing_canonical_value', count(*)
-    FROM supply_work.supply_regular_stock_event_fact_canonical_trial
+    FROM supply_work.supply_routine_stock_event_fact_canonical
     WHERE detail_payload_quality_flag = 'MISSING_CANONICAL_VALUE'
     UNION ALL
     SELECT 'quantity_metric_ineligible_detail_rows', count(*)
-    FROM supply_work.supply_regular_stock_event_fact_canonical_trial
+    FROM supply_work.supply_routine_stock_event_fact_canonical
     WHERE row_role = 'detail'
       AND NOT quantity_metric_eligible_flag
     UNION ALL
     SELECT 'rows_without_business_date', count(*)
-    FROM supply_work.supply_regular_stock_event_fact_canonical_trial
+    FROM supply_work.supply_routine_stock_event_fact_canonical
     WHERE business_date IS NULL
 )
 SELECT check_name, issue_count
@@ -129,7 +192,7 @@ SELECT
     quantity_quality_flag,
     commodity_quality_flag,
     count(*) AS rows
-FROM supply_work.supply_regular_stock_event_fact_canonical_trial
+FROM supply_work.supply_routine_stock_event_fact_canonical
 GROUP BY
     movement_type,
     row_role,
@@ -152,7 +215,7 @@ SELECT
     sum(quantity_raw) AS quantity_raw_sum,
     sum(quantity_convention_units) AS quantity_convention_units_sum,
     sum(consumed_quantity_raw) AS consumed_quantity_sum
-FROM supply_work.supply_regular_stock_event_fact_canonical_trial
+FROM supply_work.supply_routine_stock_event_fact_canonical
 WHERE row_role = 'detail'
   AND quantity_metric_eligible_flag
 GROUP BY

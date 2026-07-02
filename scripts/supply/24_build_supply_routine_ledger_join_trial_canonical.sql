@@ -1,7 +1,7 @@
 -- Build the canonical-backed routine ledger join trial.
 --
 -- Grain:
--- - one detail row from supply_regular_stock_event_fact_canonical_trial.
+-- - one detail row from supply_routine_stock_event_fact_canonical.
 --
 -- Separation of concerns:
 -- - observed work comes from canonical event/value projections.
@@ -40,7 +40,7 @@ stocktake_target AS (
             WHEN f.stock_org_unit_code IS NOT NULL THEN 'valid_with_warning'
             ELSE 'unresolved'
         END AS target_hf_status
-    FROM supply_work.supply_regular_stock_event_fact_canonical_trial f
+    FROM supply_work.supply_routine_stock_event_fact_canonical f
     LEFT JOIN hf_registry hf
         ON hf.hf_code = f.stock_org_unit_code::text
     WHERE f.movement_type = 'stocktake'
@@ -107,7 +107,7 @@ receipt_target_mu_route_group AS (
 )
 SELECT
     f.source_row_id AS ledger_trial_key,
-    'supply_regular_stock_event_fact_canonical_trial'::text
+    'supply_routine_stock_event_fact_canonical'::text
         AS observed_work_source_surface,
     f.source_layer AS observed_work_source_layer,
     f.movement_type,
@@ -228,7 +228,7 @@ SELECT
             THEN 'planned_scope:stocktake_assignment_target_only'
     END AS planned_scope_policy,
     now() AS trial_build_timestamp
-FROM supply_work.supply_regular_stock_event_fact_canonical_trial f
+FROM supply_work.supply_routine_stock_event_fact_canonical f
 LEFT JOIN receipt_target rt
     ON rt.assignment_uid = f.assigned_assignment_uid
    AND f.movement_type = 'receipt'
@@ -258,4 +258,4 @@ CREATE INDEX supply_routine_ledger_join_trial_canon_hf_commodity_idx
     );
 
 COMMENT ON TABLE supply_work.supply_routine_ledger_join_trial_canonical IS
-    'Active canonical-backed MVP join surface from observed regular stock events to routine authority context. Detail rows only; not a final ledger.';
+    'Active canonical-backed MVP join surface from observed routine stock events to routine authority context. Detail rows only; not a final ledger.';

@@ -36,8 +36,8 @@ of carrying the old surface forward.
 
 Observed work:
 
-- [22_build_supply_regular_stock_event_fact_canonical_trial.sql](/home/hamza/datarun_analytics/scripts/supply/22_build_supply_regular_stock_event_fact_canonical_trial.sql)
-- [23_check_supply_regular_stock_event_fact_canonical_trial.sql](/home/hamza/datarun_analytics/scripts/supply/23_check_supply_regular_stock_event_fact_canonical_trial.sql)
+- [22_build_supply_routine_stock_event_fact_canonical.sql](/home/hamza/datarun_analytics/scripts/supply/22_build_supply_routine_stock_event_fact_canonical.sql)
+- [23_check_supply_routine_stock_event_fact_canonical.sql](/home/hamza/datarun_analytics/scripts/supply/23_check_supply_routine_stock_event_fact_canonical.sql)
 
 Planned assignment/scope and authority:
 
@@ -58,12 +58,12 @@ MU route/group context comes from `ref_core.relationship` with
 this route/group relation catchment in active supply docs; catchment is reserved
 for village/population work unless a source explicitly uses it.
 
-Canonical downstream marts already rebuilt from observed work:
+Retired downstream marts:
 
-- [09_build_supply_facility_commodity_period_fact.sql](/home/hamza/datarun_analytics/scripts/supply/09_build_supply_facility_commodity_period_fact.sql)
-- [10_check_supply_facility_commodity_period_fact.sql](/home/hamza/datarun_analytics/scripts/supply/10_check_supply_facility_commodity_period_fact.sql)
-- [12_build_supply_stocktake_completeness_fact.sql](/home/hamza/datarun_analytics/scripts/supply/12_build_supply_stocktake_completeness_fact.sql)
-- [13_check_supply_stocktake_completeness_fact.sql](/home/hamza/datarun_analytics/scripts/supply/13_check_supply_stocktake_completeness_fact.sql)
+- [archive/2026-07-02_downstream_marts_retired/](/home/hamza/datarun_analytics/scripts/supply/archive/2026-07-02_downstream_marts_retired)
+
+These scripts are removal-bound. Rebuild period or completeness outputs later
+from accepted durable surfaces instead of reusing the old mart path.
 
 HF reporting completeness denominator MVP:
 
@@ -87,15 +87,14 @@ Removal-bound legacy cleanup gate:
 - [task15_mvp_gates_and_legacy_cleanup_2026-07-02.md](/home/hamza/datarun_analytics/scripts/supply/task15_mvp_gates_and_legacy_cleanup_2026-07-02.md)
 - [task14_close_legacy_json_path_2026-07-02.md](/home/hamza/datarun_analytics/scripts/supply/task14_close_legacy_json_path_2026-07-02.md)
 - [task13_routine_ledger_join_trial_canonical_2026-07-02.md](/home/hamza/datarun_analytics/scripts/supply/task13_routine_ledger_join_trial_canonical_2026-07-02.md)
-- [task12_regular_stock_event_fact_canonical_trial_2026-07-02.md](/home/hamza/datarun_analytics/scripts/supply/task12_regular_stock_event_fact_canonical_trial_2026-07-02.md)
+- [task12_routine_stock_event_fact_canonical_2026-07-02.md](/home/hamza/datarun_analytics/scripts/supply/task12_routine_stock_event_fact_canonical_2026-07-02.md)
 - [task8_routine_authority_exceptions_2026-07-02.md](/home/hamza/datarun_analytics/scripts/supply/task8_routine_authority_exceptions_2026-07-02.md)
 
 ## Object Disposition
 
 Candidate:
 
-- `supply_work.supply_regular_stock_canonical_value_projection`
-- `supply_work.supply_regular_stock_event_fact_canonical_trial`
+- `supply_work.supply_routine_stock_event_fact_canonical`
 - `supply_work.supply_routine_authority_exception`
 - `supply_work.supply_routine_authority_exception_active`
 - `supply_work.supply_routine_ledger_join_trial_canonical`
@@ -105,6 +104,8 @@ Candidate:
 Removal-bound:
 
 - `supply_work.supply_regular_assignment_roster`
+- `supply_work.supply_regular_stock_canonical_value_projection`
+- `supply_work.supply_regular_stock_event_fact_canonical_trial`
 - `supply_work.supply_regular_stock_event_fact`
 - `supply_work.supply_routine_mu_authority_input`
 - `supply_work.supply_routine_ledger_join_trial`

@@ -1,4 +1,4 @@
--- Check whether removal-bound legacy supply JSON-path objects still have
+-- Check whether removal-bound legacy supply objects still have
 -- PostgreSQL dependencies.
 --
 -- This is read-only. It does not drop anything.
@@ -17,8 +17,16 @@ JOIN pg_namespace n
     ON n.oid = c.relnamespace
 WHERE n.nspname = 'supply_work'
   AND c.relname IN (
+      'supply_regular_assignment_roster',
       'supply_regular_stock_event_fact',
-      'supply_routine_ledger_join_trial'
+      'supply_regular_stock_canonical_value_projection',
+      'supply_regular_stock_event_fact_canonical_trial',
+      'supply_routine_mu_authority_input',
+      'supply_routine_ledger_join_trial',
+      'supply_routine_hf_bridge_review',
+      'supply_hf_reporting_scope_input',
+      'supply_facility_commodity_period_fact',
+      'supply_stocktake_completeness_fact'
   )
 ORDER BY c.relname;
 
@@ -31,7 +39,14 @@ WITH view_refs AS (
         NULL::text AS dependent_kind
     FROM pg_views
     WHERE definition ILIKE '%supply_regular_stock_event_fact%'
+       OR definition ILIKE '%supply_regular_assignment_roster%'
+       OR definition ILIKE '%supply_regular_stock_canonical_value_projection%'
+       OR definition ILIKE '%supply_routine_mu_authority_input%'
        OR definition ILIKE '%supply_routine_ledger_join_trial%'
+       OR definition ILIKE '%supply_routine_hf_bridge_review%'
+       OR definition ILIKE '%supply_hf_reporting_scope_input%'
+       OR definition ILIKE '%supply_facility_commodity_period_fact%'
+       OR definition ILIKE '%supply_stocktake_completeness_fact%'
 
     UNION ALL
 
@@ -42,7 +57,14 @@ WITH view_refs AS (
         NULL::text
     FROM pg_matviews
     WHERE definition ILIKE '%supply_regular_stock_event_fact%'
+       OR definition ILIKE '%supply_regular_assignment_roster%'
+       OR definition ILIKE '%supply_regular_stock_canonical_value_projection%'
+       OR definition ILIKE '%supply_routine_mu_authority_input%'
        OR definition ILIKE '%supply_routine_ledger_join_trial%'
+       OR definition ILIKE '%supply_routine_hf_bridge_review%'
+       OR definition ILIKE '%supply_hf_reporting_scope_input%'
+       OR definition ILIKE '%supply_facility_commodity_period_fact%'
+       OR definition ILIKE '%supply_stocktake_completeness_fact%'
 ),
 proc_refs AS (
     SELECT
@@ -54,7 +76,14 @@ proc_refs AS (
     JOIN pg_namespace np
         ON np.oid = p.pronamespace
     WHERE p.prosrc ILIKE '%supply_regular_stock_event_fact%'
+       OR p.prosrc ILIKE '%supply_regular_assignment_roster%'
+       OR p.prosrc ILIKE '%supply_regular_stock_canonical_value_projection%'
+       OR p.prosrc ILIKE '%supply_routine_mu_authority_input%'
        OR p.prosrc ILIKE '%supply_routine_ledger_join_trial%'
+       OR p.prosrc ILIKE '%supply_routine_hf_bridge_review%'
+       OR p.prosrc ILIKE '%supply_hf_reporting_scope_input%'
+       OR p.prosrc ILIKE '%supply_facility_commodity_period_fact%'
+       OR p.prosrc ILIKE '%supply_stocktake_completeness_fact%'
 )
 SELECT *
 FROM view_refs
@@ -74,8 +103,16 @@ WITH legacy AS (
         ON n.oid = c.relnamespace
     WHERE n.nspname = 'supply_work'
       AND c.relname IN (
+          'supply_regular_assignment_roster',
           'supply_regular_stock_event_fact',
-          'supply_routine_ledger_join_trial'
+          'supply_regular_stock_canonical_value_projection',
+          'supply_regular_stock_event_fact_canonical_trial',
+          'supply_routine_mu_authority_input',
+          'supply_routine_ledger_join_trial',
+          'supply_routine_hf_bridge_review',
+          'supply_hf_reporting_scope_input',
+          'supply_facility_commodity_period_fact',
+          'supply_stocktake_completeness_fact'
       )
 )
 SELECT
@@ -100,21 +137,42 @@ WITH refs AS (
     SELECT 1
     FROM pg_views
     WHERE definition ILIKE '%supply_regular_stock_event_fact%'
+       OR definition ILIKE '%supply_regular_assignment_roster%'
+       OR definition ILIKE '%supply_regular_stock_canonical_value_projection%'
+       OR definition ILIKE '%supply_routine_mu_authority_input%'
        OR definition ILIKE '%supply_routine_ledger_join_trial%'
+       OR definition ILIKE '%supply_routine_hf_bridge_review%'
+       OR definition ILIKE '%supply_hf_reporting_scope_input%'
+       OR definition ILIKE '%supply_facility_commodity_period_fact%'
+       OR definition ILIKE '%supply_stocktake_completeness_fact%'
 
     UNION ALL
 
     SELECT 1
     FROM pg_matviews
     WHERE definition ILIKE '%supply_regular_stock_event_fact%'
+       OR definition ILIKE '%supply_regular_assignment_roster%'
+       OR definition ILIKE '%supply_regular_stock_canonical_value_projection%'
+       OR definition ILIKE '%supply_routine_mu_authority_input%'
        OR definition ILIKE '%supply_routine_ledger_join_trial%'
+       OR definition ILIKE '%supply_routine_hf_bridge_review%'
+       OR definition ILIKE '%supply_hf_reporting_scope_input%'
+       OR definition ILIKE '%supply_facility_commodity_period_fact%'
+       OR definition ILIKE '%supply_stocktake_completeness_fact%'
 
     UNION ALL
 
     SELECT 1
     FROM pg_proc p
     WHERE p.prosrc ILIKE '%supply_regular_stock_event_fact%'
+       OR p.prosrc ILIKE '%supply_regular_assignment_roster%'
+       OR p.prosrc ILIKE '%supply_regular_stock_canonical_value_projection%'
+       OR p.prosrc ILIKE '%supply_routine_mu_authority_input%'
        OR p.prosrc ILIKE '%supply_routine_ledger_join_trial%'
+       OR p.prosrc ILIKE '%supply_routine_hf_bridge_review%'
+       OR p.prosrc ILIKE '%supply_hf_reporting_scope_input%'
+       OR p.prosrc ILIKE '%supply_facility_commodity_period_fact%'
+       OR p.prosrc ILIKE '%supply_stocktake_completeness_fact%'
 
     UNION ALL
 
@@ -128,8 +186,16 @@ WITH refs AS (
         ON rw.oid = dep.objid
     WHERE n.nspname = 'supply_work'
       AND c.relname IN (
+          'supply_regular_assignment_roster',
           'supply_regular_stock_event_fact',
-          'supply_routine_ledger_join_trial'
+          'supply_regular_stock_canonical_value_projection',
+          'supply_regular_stock_event_fact_canonical_trial',
+          'supply_routine_mu_authority_input',
+          'supply_routine_ledger_join_trial',
+          'supply_routine_hf_bridge_review',
+          'supply_hf_reporting_scope_input',
+          'supply_facility_commodity_period_fact',
+          'supply_stocktake_completeness_fact'
       )
       AND dep.deptype IN ('n', 'a')
 )

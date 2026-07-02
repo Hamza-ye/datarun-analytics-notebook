@@ -61,7 +61,7 @@ Profile script:
 Existing domain evidence used:
 
 - [task0_source_profile_2026-06-29.md](/home/hamza/datarun_analytics/scripts/supply/task0_source_profile_2026-06-29.md)
-  shows supply regular lanes resolving through `activity`, `team`,
+  shows supply routine lanes resolving through `activity`, `team`,
   `assignment`, and `org_unit`.
 - [task3_regular_assignment_roster_2026-06-29.md](/home/hamza/datarun_analytics/scripts/supply/archive/2026-07-02_assignment_roster_retired/task3_regular_assignment_roster_2026-06-29.md)
   shows supply target context built at assignment grain.
@@ -434,8 +434,8 @@ snapshot repeatability requires it.
 | question | recommended source | reason |
 | --- | --- | --- |
 | health facilities available in platform | `org_unit_registry` + `org_unit_classification` group `health_facilities` | classification list exists and is curated |
-| health facilities targeted by regular supply stocktake | active `assignment_scope_registry` for `hf_msr` | target list includes non-reporting HFs |
-| health facilities targeted by regular supply receipt | active `assignment_scope_registry` for `malariaunits_hfs` | assignment binds malaria-unit teams to HF org units |
+| health facilities targeted by routine supply stocktake | active `assignment_scope_registry` for `hf_msr` | target list includes non-reporting HFs |
+| health facilities targeted by routine supply receipt | active `assignment_scope_registry` for `malariaunits_hfs` | assignment binds malaria-unit teams to HF org units |
 | CHVs configured for CHV-submitted work | `team_position_registry` for `chvsreports`, enriched by assignment scope | CHV is modeled as team/persona |
 | CHV catchments for CHV-submitted work | active `assignment_scope_registry` for `chvsreports` | assignments bind CHV teams to level-5 catchments |
 | CHVs targeted by TFC monthly support | active `assignment_scope_registry` for `chvs_monthly_reports_tfc` | target CHVs are modeled as org units in that lane |

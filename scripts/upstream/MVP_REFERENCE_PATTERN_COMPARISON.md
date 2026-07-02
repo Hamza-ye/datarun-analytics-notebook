@@ -22,7 +22,7 @@ Main current surfaces:
   `relationship_type = 'team_position_source_mu_context'`
 - `ref_core.relationship` for
   `relationship_type = 'target_org_unit_mu_route_group_context'`
-- `supply_work.supply_regular_stock_event_fact_canonical_trial`
+- `supply_work.supply_routine_stock_event_fact_canonical`
 - `supply_work.supply_routine_ledger_join_trial_canonical`
 
 Question being tested:
