@@ -71,6 +71,17 @@ MU route/group context comes from `ref_core.relationship` with
 this a catchment relation in active supply docs; catchment is reserved for
 village/population work unless a source explicitly uses it.
 
+Campaign team movement authority projection:
+
+- [31_build_supply_campaign_team_movement_authority_projection.sql](/home/hamza/datarun_analytics/scripts/supply/31_build_supply_campaign_team_movement_authority_projection.sql)
+- [32_check_supply_campaign_team_movement_authority_projection.sql](/home/hamza/datarun_analytics/scripts/supply/32_check_supply_campaign_team_movement_authority_projection.sql)
+
+The current campaign slice is AMDD-only and covers `wh_team_receipt_902` and
+`wh_team_returns_904`. It is a domain projection candidate used to pressure-test
+assignment target store/work context, observed submission org unit, AMDD
+property corroboration, selected Team, and `team_managed_teams`. It is not a
+ledger, stock balance, closeout, or final custody policy.
+
 Retired downstream marts:
 
 - [archive/2026-07-02_downstream_marts_retired/](/home/hamza/datarun_analytics/scripts/supply/archive/2026-07-02_downstream_marts_retired)
@@ -97,6 +108,7 @@ Removal-bound legacy cleanup gate:
 
 ## Current Notes
 
+- [task18_campaign_team_movement_authority_projection_2026-07-03.md](/home/hamza/datarun_analytics/scripts/supply/task18_campaign_team_movement_authority_projection_2026-07-03.md)
 - [task17_drop_supply_removal_bound_objects_2026-07-02.md](/home/hamza/datarun_analytics/scripts/supply/task17_drop_supply_removal_bound_objects_2026-07-02.md)
 - [task16_hf_reporting_completeness_mvp_2026-07-02.md](/home/hamza/datarun_analytics/scripts/supply/task16_hf_reporting_completeness_mvp_2026-07-02.md)
 - [task15_mvp_gates_and_legacy_cleanup_2026-07-02.md](/home/hamza/datarun_analytics/scripts/supply/task15_mvp_gates_and_legacy_cleanup_2026-07-02.md)
@@ -113,6 +125,7 @@ Candidate:
 - `supply_work.supply_routine_authority_exception`
 - `supply_work.supply_routine_authority_exception_active`
 - `supply_work.supply_routine_stock_movement_authority_projection`
+- `supply_work.supply_campaign_team_movement_authority_projection`
 - `supply_work.supply_hf_reporting_observed_overlay`
 - `supply_work.supply_hf_reporting_completeness_month_mvp`
 

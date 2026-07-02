@@ -38,6 +38,7 @@ more surfaces are added.
 | `supply_work.supply_routine_authority_exception` | `candidate` | `reference_candidate` | Small controlled exception artifact. | Keep only if converted into the curated exception layer. |
 | `supply_work.supply_routine_authority_exception_active` | `candidate` | `reference_candidate` | Current active view over controlled exceptions. | Keep only as exception-layer view. |
 | `supply_work.supply_routine_stock_movement_authority_projection` | `candidate` | `domain_projection_candidate` | Authority-annotated routine stock movement projection from observed stock detail rows plus reference-layer context. | Keep as movement projection candidate; do not treat as an inventory ledger or custody ledger. |
+| `supply_work.supply_campaign_team_movement_authority_projection` | `candidate` | `domain_projection_candidate` | AMDD-only campaign team movement authority projection from observed Team-reference movement rows plus planned assignment target, observed submission org unit, AMDD property corroboration, selected Team, and managed-team relation. | Keep as campaign movement projection candidate; do not treat as a ledger, balance, closeout, or final custody policy. |
 | `supply_work.supply_hf_reporting_observed_overlay` | `candidate` | `observed_work_candidate` | HF stocktake observed-participation input. | Collapse into observed participation view. |
 | `supply_work.supply_hf_reporting_completeness_month_mvp` | `candidate` | `downstream_contract_candidate` | Current monitoring completeness output for 2026-01 onward. | Keep only as a downstream contract candidate if the declared monitoring-window policy remains accepted. |
 | `supply_work.supply_regular_assignment_roster` | `removal_bound` | `removal_bound` | Old regular-supply assignment enrichment table. Active observed stock work now reads assignment scope from `ref_core.relationship`. | Dropped from `datarun_meta`; do not recreate or use as validation/comparison input. |
@@ -100,8 +101,8 @@ ICCM stop conditions:
 Latest DB check result:
 
 - unclassified live work-schema objects: 0
-- candidate objects: 10, total size 122 MB
-- candidate surface lanes: 5 reference, 3 observed work, 1 domain projection, 1
+- candidate objects: 11, total size approximately 123 MB
+- candidate surface lanes: 5 reference, 3 observed work, 2 domain projection, 1
   downstream contract
 - live removal-bound objects: 0
 - database view dependencies on removal-bound objects: 0
@@ -110,9 +111,10 @@ All registered supply and ICCM removal-bound objects are absent from
 `datarun_meta` after the non-cascading cleanup scripts. They remain listed as
 `removal_bound` so they cannot re-enter as active surfaces.
 
-Do not add more work-schema objects until the candidate set is collapsed toward
-the reference-layer contract. `ref_core.target_list` and `ref_core.relationship`
-now cover the routine receipt target-HF, source-MU, and target-HF route/group
-authority questions, plus routine assignment-scope enrichment for observed
-stock work. The next viable step is to collapse remaining candidate work-schema
-objects toward accepted source projections or mark them `removal_bound`.
+Do not add more work-schema objects without an explicit slice boundary and
+disposition update. `ref_core.target_list` and `ref_core.relationship` now cover
+the routine receipt target-HF, source-MU, and target-HF route/group authority
+questions, plus routine assignment-scope enrichment for observed stock work.
+The new AMDD campaign team movement projection is a narrow domain projection
+candidate used to pressure-test the campaign boundary before any generic
+`ref_core` promotion.

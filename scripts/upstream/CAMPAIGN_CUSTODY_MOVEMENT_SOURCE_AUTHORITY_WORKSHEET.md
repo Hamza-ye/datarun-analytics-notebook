@@ -293,24 +293,23 @@ Ordered tasks:
    promoting a generic custody relationship into `ref_core`. Do not require ITN
    observed movement parity unless a current observed source is found.
 
-## Repo Changes Needed
+## Current MVP Implementation
 
-For this pass:
+Implemented AMDD projection:
 
-- keep this worksheet;
-- keep the read-only profile script;
-- do not add durable database objects yet;
-- do not patch `REFERENCE_LIST_LAYERING_CONTRACT.md` until the AMDD slice and a
-  second campaign slice prove the reusable relationship grain.
+- [../supply/31_build_supply_campaign_team_movement_authority_projection.sql](/home/hamza/datarun_analytics/scripts/supply/31_build_supply_campaign_team_movement_authority_projection.sql)
+- [../supply/32_check_supply_campaign_team_movement_authority_projection.sql](/home/hamza/datarun_analytics/scripts/supply/32_check_supply_campaign_team_movement_authority_projection.sql)
+- `supply_work.supply_campaign_team_movement_authority_projection`
 
-Potential next repo changes after review:
+The current object is a `domain_projection_candidate`. It is AMDD-only and uses
+one observed Team-reference row per active `wh_team_receipt_902` /
+`wh_team_returns_904` submission. It keeps planned assignment target, observed
+submission org unit, AMDD property corroboration, selected Team, and
+managed-team relation as separate columns.
 
-- add a narrow AMDD campaign custody evidence build/check pair under
-  `scripts/supply/`;
-- register any live candidate objects in
-  `WORK_SCHEMA_DISPOSITION_AUDIT.md` with explicit surface lanes;
-- update `REF_CORE_MINIMAL_SPINE_MVP.md` only if a relationship shape is
-  promoted after pressure testing.
+Do not promote this into `ref_core` yet. A second campaign slice, likely ITN
+after observed submissions/projections are available, should pressure-test the
+same lanes before a reusable relationship shape is extracted.
 
 ## Deferred Decisions
 
