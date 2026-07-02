@@ -28,12 +28,12 @@ more surfaces are added.
 | `supply_work.supply_routine_authority_exception` | `candidate` | Small controlled exception artifact. | Keep only if converted into the curated exception layer. |
 | `supply_work.supply_routine_authority_exception_active` | `candidate` | Current active view over controlled exceptions. | Keep only as exception-layer view. |
 | `supply_work.supply_routine_ledger_join_trial_canonical` | `candidate` | Current canonical join candidate for stock detail rows plus authority context. | Must be renamed/reframed before durable promotion; "trial" is not a durable surface name. |
-| `supply_work.supply_hf_reporting_scope_input` | `candidate` | HF stocktake reporting target-list input. | Collapse into assignment-scope/target-list views. |
 | `supply_work.supply_hf_reporting_observed_overlay` | `candidate` | HF stocktake observed-participation input. | Collapse into observed participation view. |
 | `supply_work.supply_hf_reporting_completeness_month_mvp` | `candidate` | Current monitoring completeness output for 2026-01 onward. | Keep only if the declared monitoring-window policy remains accepted. |
 | `supply_work.supply_regular_stock_event_fact` | `removal_bound` | Legacy JSON-backed observed stock fact. | Drop after dependency check. |
 | `supply_work.supply_routine_ledger_join_trial` | `removal_bound` | Legacy join over JSON-backed stock fact. | Drop after dependency check. |
 | `supply_work.supply_routine_hf_bridge_review` | `removal_bound` | Decision gate, not a runtime/reference surface. | Move unresolved bridge decisions into identifier bridge/exception path or stop if still needed. |
+| `supply_work.supply_hf_reporting_scope_input` | `removal_bound` | Replaced by `ref_core.target_list` for the HF stocktake reporting target-list question. | Build script drops it; do not use it as a downstream input. |
 | `supply_work.supply_facility_commodity_period_fact` | `removal_bound` | Downstream mart, not an upstream/reference candidate. | Rebuild later from accepted durable surfaces if still needed. |
 | `supply_work.supply_stocktake_completeness_fact` | `removal_bound` | Overlaps with the current HF reporting completeness candidate and is not a separate candidate. | Drop or rebuild later from accepted durable surfaces if still needed. |
 
@@ -81,7 +81,7 @@ ICCM stop conditions:
 Latest DB check result:
 
 - unclassified live work-schema objects: 0
-- candidate objects: 14, total size 179 MB
+- candidate objects: 13, total size 178 MB
 - removal-bound objects: 14, total size 133 MB
 - database view dependencies on removal-bound objects: 0
 

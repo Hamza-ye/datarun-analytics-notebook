@@ -3,8 +3,24 @@
 
 \pset null 'NULL'
 
-\echo '1) Scope input counts'
+DROP TABLE IF EXISTS hf_reporting_target_list_check_stage;
+
+CREATE TEMP TABLE hf_reporting_target_list_check_stage AS
+SELECT *
+FROM ref_core.target_list
+WHERE source_authority_key = 'supply_hf_stocktake_reporting_scope';
+
+CREATE UNIQUE INDEX hf_reporting_target_list_check_stage_key_idx
+    ON hf_reporting_target_list_check_stage (target_list_key);
+
+CREATE UNIQUE INDEX hf_reporting_target_list_check_stage_assignment_idx
+    ON hf_reporting_target_list_check_stage (assignment_uid);
+
+ANALYZE hf_reporting_target_list_check_stage;
+
+\echo '1) Target-list denominator counts'
 SELECT
+    source_authority_key,
     authority_slice,
     target_list_name,
     source_authority,
@@ -12,30 +28,29 @@ SELECT
     count(DISTINCT assignment_uid) AS assignments,
     count(DISTINCT team_uid) AS teams,
     count(DISTINCT target_org_unit_uid) AS target_org_units,
-    count(DISTINCT target_hf_code) AS target_hfs,
-    count(*) FILTER (WHERE scope_status = 'valid') AS valid_rows,
-    count(*) FILTER (WHERE scope_status = 'valid_with_warning') AS warning_rows,
-    count(*) FILTER (WHERE scope_status = 'unresolved') AS unresolved_rows
-FROM supply_work.supply_hf_reporting_scope_input
-GROUP BY authority_slice, target_list_name, source_authority
+    count(DISTINCT target_entity_code) AS target_hfs,
+    count(*) FILTER (WHERE quality_status = 'valid') AS valid_rows,
+    count(*) FILTER (WHERE quality_status = 'valid_with_warning') AS warning_rows,
+    count(*) FILTER (WHERE quality_status = 'unresolved') AS unresolved_rows
+FROM hf_reporting_target_list_check_stage
+GROUP BY source_authority_key, authority_slice, target_list_name, source_authority
 ORDER BY authority_slice, target_list_name;
 
 \echo '2) HF bridge methods'
 SELECT
-    target_hf_bridge_method,
-    hf_identity_status,
-    scope_status,
-    scope_quality_status,
+    target_bridge_method AS target_hf_bridge_method,
+    quality_status AS hf_identity_status,
+    quality_status AS scope_status,
+    quality_reason AS scope_quality_status,
     count(*) AS assignment_rows,
     count(DISTINCT team_uid) AS teams,
     count(DISTINCT target_org_unit_uid) AS target_org_units,
-    count(DISTINCT target_hf_code) AS target_hfs
-FROM supply_work.supply_hf_reporting_scope_input
+    count(DISTINCT target_entity_code) AS target_hfs
+FROM hf_reporting_target_list_check_stage
 GROUP BY
-    target_hf_bridge_method,
-    hf_identity_status,
-    scope_status,
-    scope_quality_status
+    target_bridge_method,
+    quality_status,
+    quality_reason
 ORDER BY assignment_rows DESC;
 
 \echo '3) Observed overlay counts'
@@ -146,8 +161,8 @@ in_scope AS (
     SELECT
         oo.*
     FROM observed oo
-    JOIN supply_work.supply_hf_reporting_scope_input si
-        ON si.assignment_uid = oo.assignment_uid
+    JOIN hf_reporting_target_list_check_stage tl
+        ON tl.assignment_uid = oo.assignment_uid
 ),
 completeness_covered AS (
     SELECT
@@ -178,25 +193,34 @@ GROUP BY completeness_covered.root_events, completeness_covered.submissions;
 
 \echo '9) Duplicate and invariant checks'
 WITH checks AS (
-    SELECT 'duplicate_scope_input_key' AS check_name, count(*) AS issue_count
+    SELECT 'duplicate_target_list_key' AS check_name, count(*) AS issue_count
     FROM (
-        SELECT scope_input_key
-        FROM supply_work.supply_hf_reporting_scope_input
-        GROUP BY scope_input_key
+        SELECT target_list_key
+        FROM hf_reporting_target_list_check_stage
+        GROUP BY target_list_key
         HAVING count(*) > 1
     ) d
     UNION ALL
-    SELECT 'duplicate_scope_assignment_uid', count(*)
+    SELECT 'duplicate_target_list_assignment_uid', count(*)
     FROM (
         SELECT assignment_uid
-        FROM supply_work.supply_hf_reporting_scope_input
+        FROM hf_reporting_target_list_check_stage
         GROUP BY assignment_uid
         HAVING count(*) > 1
     ) d
     UNION ALL
-    SELECT 'scope_rows_without_target_org_unit', count(*)
-    FROM supply_work.supply_hf_reporting_scope_input
+    SELECT 'target_list_rows_without_target_org_unit', count(*)
+    FROM hf_reporting_target_list_check_stage
     WHERE target_org_unit_uid IS NULL
+    UNION ALL
+    SELECT 'target_list_unresolved_rows', count(*)
+    FROM hf_reporting_target_list_check_stage
+    WHERE quality_status = 'unresolved'
+    UNION ALL
+    SELECT 'dropped_scope_input_table_exists', count(*)
+    FROM information_schema.tables
+    WHERE table_schema = 'supply_work'
+      AND table_name = 'supply_hf_reporting_scope_input'
     UNION ALL
     SELECT 'duplicate_observed_overlay_key', count(*)
     FROM (

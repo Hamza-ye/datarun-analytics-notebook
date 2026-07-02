@@ -62,6 +62,12 @@ HF reporting completeness denominator MVP:
 - [28_build_supply_hf_reporting_completeness_mvp.sql](/home/hamza/datarun_analytics/scripts/supply/28_build_supply_hf_reporting_completeness_mvp.sql)
 - [29_check_supply_hf_reporting_completeness_mvp.sql](/home/hamza/datarun_analytics/scripts/supply/29_check_supply_hf_reporting_completeness_mvp.sql)
 
+The HF stocktake reporting denominator now comes from
+`ref_core.target_list` with `source_authority_key =
+'supply_hf_stocktake_reporting_scope'`. The old
+`supply_work.supply_hf_reporting_scope_input` table is removal-bound and is
+dropped by the build.
+
 Removal-bound legacy cleanup gate:
 
 - [26_check_supply_legacy_removal_dependencies.sql](/home/hamza/datarun_analytics/scripts/supply/26_check_supply_legacy_removal_dependencies.sql)
@@ -89,7 +95,6 @@ Candidate:
 - `supply_work.supply_routine_authority_exception`
 - `supply_work.supply_routine_authority_exception_active`
 - `supply_work.supply_routine_ledger_join_trial_canonical`
-- `supply_work.supply_hf_reporting_scope_input`
 - `supply_work.supply_hf_reporting_observed_overlay`
 - `supply_work.supply_hf_reporting_completeness_month_mvp`
 
@@ -98,6 +103,7 @@ Removal-bound:
 - `supply_work.supply_regular_stock_event_fact`
 - `supply_work.supply_routine_ledger_join_trial`
 - `supply_work.supply_routine_hf_bridge_review`
+- `supply_work.supply_hf_reporting_scope_input`
 - `supply_work.supply_facility_commodity_period_fact`
 - `supply_work.supply_stocktake_completeness_fact`
 

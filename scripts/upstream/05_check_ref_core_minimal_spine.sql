@@ -6,6 +6,21 @@
 
 \pset null 'NULL'
 
+DROP TABLE IF EXISTS ref_core_supply_target_list_check_stage;
+
+CREATE TEMP TABLE ref_core_supply_target_list_check_stage AS
+SELECT *
+FROM ref_core.target_list
+WHERE domain_area = 'supply';
+
+CREATE INDEX ref_core_supply_target_list_check_stage_key_idx
+    ON ref_core_supply_target_list_check_stage (source_authority_key);
+
+CREATE INDEX ref_core_supply_target_list_check_stage_assignment_idx
+    ON ref_core_supply_target_list_check_stage (assignment_uid);
+
+ANALYZE ref_core_supply_target_list_check_stage;
+
 \echo '1) ref_core objects'
 SELECT
     n.nspname AS schema_name,
@@ -20,6 +35,7 @@ FROM pg_class c
 JOIN pg_namespace n
     ON n.oid = c.relnamespace
 WHERE n.nspname = 'ref_core'
+  AND c.relkind IN ('r', 'v', 'm', 'p')
 ORDER BY c.relname;
 
 \echo '2) row counts'
@@ -136,7 +152,8 @@ candidate_counts AS (
         count(*),
         count(DISTINCT assignment_uid),
         count(DISTINCT target_org_unit_uid)
-    FROM supply_work.supply_hf_reporting_scope_input
+    FROM ref_core_supply_target_list_check_stage
+    WHERE source_authority_key = 'supply_hf_stocktake_reporting_scope'
     UNION ALL
     SELECT
         'iccm_tfc_chv_target_scope',
@@ -249,11 +266,11 @@ SELECT
     ) AS platform_code_bridge_warning_rows,
     count(*) FILTER (WHERE target_bridge_method = 'unresolved')
         AS unresolved_rows
-FROM ref_core.target_list
+FROM ref_core_supply_target_list_check_stage
 GROUP BY source_authority_key, target_list_name
 ORDER BY source_authority_key, target_list_name;
 
-\echo '8) ref_core.target_list parity with supply candidate scope inputs'
+\echo '8) ref_core.target_list parity with remaining supply candidate scope input'
 WITH ref_counts AS (
     SELECT
         source_authority_key,
@@ -269,7 +286,8 @@ WITH ref_counts AS (
         ) AS ref_platform_bridge_rows,
         count(*) FILTER (WHERE target_bridge_method = 'unresolved')
             AS ref_unresolved_rows
-    FROM ref_core.target_list
+    FROM ref_core_supply_target_list_check_stage
+    WHERE source_authority_key = 'supply_routine_receipt_scope'
     GROUP BY source_authority_key, target_list_name
 ),
 candidate_counts AS (
@@ -288,20 +306,6 @@ candidate_counts AS (
         count(*) FILTER (WHERE target_hf_match_method = 'unresolved')
             AS candidate_unresolved_rows
     FROM supply_work.supply_routine_mu_authority_input
-    UNION ALL
-    SELECT
-        'supply_hf_stocktake_reporting_scope',
-        'hf_stocktake_reporting_target',
-        count(*),
-        count(DISTINCT assignment_uid),
-        count(DISTINCT target_org_unit_uid),
-        count(DISTINCT target_hf_code),
-        count(*) FILTER (WHERE target_hf_bridge_method = 'dims_hf_code'),
-        count(*) FILTER (
-            WHERE target_hf_bridge_method = 'platform_org_unit_code_mvp_bridge'
-        ),
-        count(*) FILTER (WHERE target_hf_bridge_method = 'unresolved')
-    FROM supply_work.supply_hf_reporting_scope_input
 )
 SELECT
     COALESCE(r.source_authority_key, c.source_authority_key)
@@ -337,3 +341,22 @@ FULL JOIN candidate_counts c
     ON c.source_authority_key = r.source_authority_key
    AND c.target_list_name = r.target_list_name
 ORDER BY source_authority_key, target_list_name;
+
+\echo '9) ref_core.target_list promoted stocktake scope'
+SELECT
+    source_authority_key,
+    target_list_name,
+    count(*) AS ref_rows,
+    count(DISTINCT assignment_uid) AS assignments,
+    count(DISTINCT target_org_unit_uid) AS target_org_units,
+    count(DISTINCT target_entity_code) AS target_entity_codes,
+    count(*) FILTER (WHERE target_bridge_method = 'dims_hf_code')
+        AS exact_hf_bridge_rows,
+    count(*) FILTER (
+        WHERE target_bridge_method = 'platform_org_unit_code_mvp_bridge'
+    ) AS platform_bridge_rows,
+    count(*) FILTER (WHERE target_bridge_method = 'unresolved')
+        AS unresolved_rows
+FROM ref_core_supply_target_list_check_stage
+WHERE source_authority_key = 'supply_hf_stocktake_reporting_scope'
+GROUP BY source_authority_key, target_list_name;

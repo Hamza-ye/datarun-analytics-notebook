@@ -19,204 +19,6 @@ DROP TABLE IF EXISTS supply_work.supply_hf_reporting_readiness_month_mvp;
 DROP TABLE IF EXISTS supply_work.supply_hf_reporting_observed_overlay;
 DROP TABLE IF EXISTS supply_work.supply_hf_reporting_scope_input;
 
-CREATE TABLE supply_work.supply_hf_reporting_scope_input AS
-WITH scope AS (
-    SELECT
-        a.id AS activity_id,
-        a.uid AS activity_uid,
-        a.code AS activity_code,
-        a.name AS activity_name,
-        dt.uid AS template_uid,
-        dt.code AS template_code,
-        dt.name AS template_name
-    FROM public.activity a
-    JOIN public.data_template dt
-        ON dt.uid = 'eKCIxhng48k'
-    WHERE a.uid = 'c1bnCUk9Ywi'
-      AND NOT COALESCE(a.disabled, false)
-      AND NOT COALESCE(dt.deleted, false)
-),
-hf_registry AS (
-    SELECT
-        hf_code::text AS hf_code,
-        min(hf_name) AS hf_name
-    FROM dims.dim_health_facilities
-    GROUP BY hf_code::text
-),
-eligible_assignment AS (
-    SELECT
-        s.*,
-        ass.id AS assignment_id,
-        ass.uid AS assignment_uid,
-        ass.code AS assignment_code,
-        ass.name AS assignment_name,
-        ass.status AS assignment_status,
-        ass.created_date AS assignment_created_date,
-        ass.last_modified_date AS assignment_last_modified_date,
-        t.id AS team_id,
-        t.uid AS team_uid,
-        t.code AS team_code,
-        t.name AS team_name,
-        ou.id AS target_org_unit_id,
-        ou.uid AS target_org_unit_uid,
-        ou.code AS target_org_unit_code,
-        ou.name AS target_org_unit_name,
-        ou.level AS target_org_unit_level,
-        ou.path AS target_org_unit_path,
-        p1.uid AS parent_org_unit_uid,
-        p1.code AS parent_org_unit_code,
-        p1.name AS parent_org_unit_name,
-        p1.level AS parent_org_unit_level,
-        p2.uid AS grandparent_org_unit_uid,
-        p2.code AS grandparent_org_unit_code,
-        p2.name AS grandparent_org_unit_name,
-        p2.level AS grandparent_org_unit_level,
-        p3.uid AS great_grandparent_org_unit_uid,
-        p3.code AS great_grandparent_org_unit_code,
-        p3.name AS great_grandparent_org_unit_name,
-        p3.level AS great_grandparent_org_unit_level
-    FROM scope s
-    JOIN public.assignment ass
-        ON ass.activity_id = s.activity_id
-    LEFT JOIN public.team t
-        ON t.id = ass.team_id
-    LEFT JOIN public.org_unit ou
-        ON ou.id = ass.org_unit_id
-    LEFT JOIN public.org_unit p1
-        ON p1.id = ou.parent_id
-    LEFT JOIN public.org_unit p2
-        ON p2.id = p1.parent_id
-    LEFT JOIN public.org_unit p3
-        ON p3.id = p2.parent_id
-    WHERE NOT COALESCE(ass.deleted, false)
-      AND ass.deleted_at IS NULL
-      AND NOT COALESCE(t.disabled, false)
-      AND COALESCE(NULLIF(ass.forms, '')::jsonb, '[]'::jsonb) ? s.template_uid
-      AND EXISTS (
-          SELECT 1
-          FROM jsonb_array_elements(
-              COALESCE(NULLIF(t.form_permissions, '')::jsonb, '[]'::jsonb)
-          ) AS fp(form_permission)
-          WHERE fp.form_permission ->> 'form' = s.template_uid
-            AND COALESCE(fp.form_permission -> 'permissions', '[]'::jsonb)
-                ? 'ADD_SUBMISSIONS'
-      )
-),
-with_rollups AS (
-    SELECT
-        ea.*,
-        CASE
-            WHEN ea.target_org_unit_level = 3 THEN ea.target_org_unit_uid
-            WHEN ea.parent_org_unit_level = 3 THEN ea.parent_org_unit_uid
-            WHEN ea.grandparent_org_unit_level = 3 THEN ea.grandparent_org_unit_uid
-            WHEN ea.great_grandparent_org_unit_level = 3 THEN ea.great_grandparent_org_unit_uid
-        END AS district_org_unit_uid,
-        CASE
-            WHEN ea.target_org_unit_level = 3 THEN ea.target_org_unit_code
-            WHEN ea.parent_org_unit_level = 3 THEN ea.parent_org_unit_code
-            WHEN ea.grandparent_org_unit_level = 3 THEN ea.grandparent_org_unit_code
-            WHEN ea.great_grandparent_org_unit_level = 3 THEN ea.great_grandparent_org_unit_code
-        END AS district_org_unit_code,
-        CASE
-            WHEN ea.target_org_unit_level = 3 THEN ea.target_org_unit_name
-            WHEN ea.parent_org_unit_level = 3 THEN ea.parent_org_unit_name
-            WHEN ea.grandparent_org_unit_level = 3 THEN ea.grandparent_org_unit_name
-            WHEN ea.great_grandparent_org_unit_level = 3 THEN ea.great_grandparent_org_unit_name
-        END AS district_org_unit_name,
-        CASE
-            WHEN ea.target_org_unit_level = 2 THEN ea.target_org_unit_uid
-            WHEN ea.parent_org_unit_level = 2 THEN ea.parent_org_unit_uid
-            WHEN ea.grandparent_org_unit_level = 2 THEN ea.grandparent_org_unit_uid
-            WHEN ea.great_grandparent_org_unit_level = 2 THEN ea.great_grandparent_org_unit_uid
-        END AS governorate_org_unit_uid,
-        CASE
-            WHEN ea.target_org_unit_level = 2 THEN ea.target_org_unit_code
-            WHEN ea.parent_org_unit_level = 2 THEN ea.parent_org_unit_code
-            WHEN ea.grandparent_org_unit_level = 2 THEN ea.grandparent_org_unit_code
-            WHEN ea.great_grandparent_org_unit_level = 2 THEN ea.great_grandparent_org_unit_code
-        END AS governorate_org_unit_code,
-        CASE
-            WHEN ea.target_org_unit_level = 2 THEN ea.target_org_unit_name
-            WHEN ea.parent_org_unit_level = 2 THEN ea.parent_org_unit_name
-            WHEN ea.grandparent_org_unit_level = 2 THEN ea.grandparent_org_unit_name
-            WHEN ea.great_grandparent_org_unit_level = 2 THEN ea.great_grandparent_org_unit_name
-        END AS governorate_org_unit_name
-    FROM eligible_assignment ea
-)
-SELECT
-    md5('hf_reporting_scope:' || wr.activity_uid || ':' || wr.assignment_uid)
-        AS scope_input_key,
-    'hf_stocktake_reporting_completeness'::text AS authority_slice,
-    'hf_stocktake_reporting_target'::text AS target_list_name,
-    'assignment_scope'::text AS relationship_type,
-    wr.activity_uid,
-    wr.activity_code,
-    wr.activity_name,
-    wr.template_uid,
-    wr.template_code,
-    wr.template_name,
-    wr.assignment_id,
-    wr.assignment_uid,
-    wr.assignment_code,
-    wr.assignment_name,
-    wr.assignment_status,
-    wr.assignment_created_date,
-    wr.assignment_last_modified_date,
-    wr.team_uid,
-    wr.team_code,
-    wr.team_name,
-    wr.target_org_unit_uid,
-    wr.target_org_unit_code,
-    wr.target_org_unit_name,
-    wr.target_org_unit_level,
-    wr.target_org_unit_path,
-    wr.district_org_unit_uid,
-    wr.district_org_unit_code,
-    wr.district_org_unit_name,
-    wr.governorate_org_unit_uid,
-    wr.governorate_org_unit_code,
-    wr.governorate_org_unit_name,
-    COALESCE(hfr.hf_code, wr.target_org_unit_code::text) AS target_hf_code,
-    COALESCE(hfr.hf_name, wr.target_org_unit_name) AS target_hf_name,
-    CASE
-        WHEN hfr.hf_code IS NOT NULL THEN 'dims_hf_code'
-        WHEN wr.target_org_unit_code IS NOT NULL THEN 'platform_org_unit_code_mvp_bridge'
-        ELSE 'unresolved'
-    END AS target_hf_bridge_method,
-    CASE
-        WHEN hfr.hf_code IS NOT NULL THEN 'valid'
-        WHEN wr.target_org_unit_code IS NOT NULL THEN 'valid_with_warning'
-        ELSE 'unresolved'
-    END AS hf_identity_status,
-    CASE
-        WHEN hfr.hf_code IS NOT NULL THEN 'valid'
-        WHEN wr.target_org_unit_code IS NOT NULL THEN 'valid_with_warning'
-        ELSE 'unresolved'
-    END AS scope_status,
-    CASE
-        WHEN hfr.hf_code IS NOT NULL
-            THEN 'target_org_unit_code_matches_dim_health_facilities_hf_code'
-        WHEN wr.target_org_unit_code IS NOT NULL
-            THEN 'target_org_unit_code_used_as_mvp_hf_bridge_until_dim_review'
-        ELSE 'target_org_unit_missing_or_unbridgeable'
-    END AS scope_quality_status,
-    'public.assignment'::text AS source_authority,
-    'active assignment where assignment.forms and team.form_permissions allow wh_stocktake_hf_901'::text
-        AS source_filter_policy,
-    now() AS built_at
-FROM with_rollups wr
-LEFT JOIN hf_registry hfr
-    ON hfr.hf_code = wr.target_org_unit_code::text;
-
-CREATE UNIQUE INDEX supply_hf_reporting_scope_input_key_idx
-    ON supply_work.supply_hf_reporting_scope_input (scope_input_key);
-
-CREATE UNIQUE INDEX supply_hf_reporting_scope_input_assignment_idx
-    ON supply_work.supply_hf_reporting_scope_input (assignment_uid);
-
-CREATE INDEX supply_hf_reporting_scope_input_hf_idx
-    ON supply_work.supply_hf_reporting_scope_input (target_hf_code, target_hf_bridge_method);
-
 CREATE TEMP TABLE hf_reporting_active_submission_stage AS
 SELECT
     a.id AS activity_id,
@@ -534,6 +336,86 @@ month_spine AS (
         INTERVAL '1 month'
     ) AS gs(period_start_date)
 ),
+target_scope AS (
+    SELECT
+        tl.target_list_key AS scope_input_key,
+        tl.source_authority_key,
+        'hf_stocktake_reporting_completeness'::text AS authority_slice,
+        tl.target_list_name,
+        tl.source_relationship_type AS relationship_type,
+        tl.activity_uid,
+        a.activity_code,
+        a.activity_name,
+        tl.template_uid,
+        dt.code AS template_code,
+        dt.name AS template_name,
+        tl.assignment_uid,
+        tl.assignment_status,
+        tl.team_uid,
+        tl.team_code,
+        tl.target_org_unit_uid,
+        tl.target_org_unit_code,
+        tl.target_org_unit_name,
+        tl.target_org_unit_level,
+        CASE
+            WHEN ou.org_unit_level = 3 THEN ou.org_unit_uid
+            WHEN p1.org_unit_level = 3 THEN p1.org_unit_uid
+            WHEN p2.org_unit_level = 3 THEN p2.org_unit_uid
+            WHEN p3.org_unit_level = 3 THEN p3.org_unit_uid
+        END AS district_org_unit_uid,
+        CASE
+            WHEN ou.org_unit_level = 3 THEN ou.org_unit_code
+            WHEN p1.org_unit_level = 3 THEN p1.org_unit_code
+            WHEN p2.org_unit_level = 3 THEN p2.org_unit_code
+            WHEN p3.org_unit_level = 3 THEN p3.org_unit_code
+        END AS district_org_unit_code,
+        CASE
+            WHEN ou.org_unit_level = 3 THEN ou.org_unit_name
+            WHEN p1.org_unit_level = 3 THEN p1.org_unit_name
+            WHEN p2.org_unit_level = 3 THEN p2.org_unit_name
+            WHEN p3.org_unit_level = 3 THEN p3.org_unit_name
+        END AS district_org_unit_name,
+        CASE
+            WHEN ou.org_unit_level = 2 THEN ou.org_unit_uid
+            WHEN p1.org_unit_level = 2 THEN p1.org_unit_uid
+            WHEN p2.org_unit_level = 2 THEN p2.org_unit_uid
+            WHEN p3.org_unit_level = 2 THEN p3.org_unit_uid
+        END AS governorate_org_unit_uid,
+        CASE
+            WHEN ou.org_unit_level = 2 THEN ou.org_unit_code
+            WHEN p1.org_unit_level = 2 THEN p1.org_unit_code
+            WHEN p2.org_unit_level = 2 THEN p2.org_unit_code
+            WHEN p3.org_unit_level = 2 THEN p3.org_unit_code
+        END AS governorate_org_unit_code,
+        CASE
+            WHEN ou.org_unit_level = 2 THEN ou.org_unit_name
+            WHEN p1.org_unit_level = 2 THEN p1.org_unit_name
+            WHEN p2.org_unit_level = 2 THEN p2.org_unit_name
+            WHEN p3.org_unit_level = 2 THEN p3.org_unit_name
+        END AS governorate_org_unit_name,
+        tl.target_entity_code AS target_hf_code,
+        tl.target_entity_name AS target_hf_name,
+        tl.target_bridge_method AS target_hf_bridge_method,
+        tl.quality_status AS hf_identity_status,
+        tl.quality_status AS scope_status,
+        tl.quality_reason AS scope_quality_status,
+        tl.source_authority,
+        tl.source_filter_policy
+    FROM ref_core.target_list tl
+    LEFT JOIN ref_core.activity a
+        ON a.activity_uid = tl.activity_uid
+    LEFT JOIN public.data_template dt
+        ON dt.uid = tl.template_uid
+    LEFT JOIN ref_core.platform_org_unit ou
+        ON ou.org_unit_uid = tl.target_org_unit_uid
+    LEFT JOIN ref_core.platform_org_unit p1
+        ON p1.org_unit_uid = ou.parent_org_unit_uid
+    LEFT JOIN ref_core.platform_org_unit p2
+        ON p2.org_unit_uid = p1.parent_org_unit_uid
+    LEFT JOIN ref_core.platform_org_unit p3
+        ON p3.org_unit_uid = p2.parent_org_unit_uid
+    WHERE tl.source_authority_key = 'supply_hf_stocktake_reporting_scope'
+),
 expected_rows AS (
     SELECT
         si.*,
@@ -545,7 +427,7 @@ expected_rows AS (
         ms.period_end_date,
         ms.period_start_date < p.current_month AS period_complete_flag,
         1::integer AS expected_report_count
-    FROM supply_work.supply_hf_reporting_scope_input si
+    FROM target_scope si
     CROSS JOIN params p
     JOIN month_spine ms
         ON ms.period_start_date BETWEEN p.data_start_month AND p.data_end_month
@@ -666,7 +548,7 @@ SELECT
             THEN 'valid_with_warning'
         ELSE 'valid'
     END AS reporting_completeness_quality_status,
-    'public.assignment'::text AS denominator_source_authority,
+    'ref_core.target_list/public.assignment'::text AS denominator_source_authority,
     'public.events/public.tall_canonical'::text AS numerator_source_authority,
     now() AS built_at
 FROM expected_rows er
@@ -689,11 +571,8 @@ CREATE INDEX supply_hf_reporting_completeness_month_period_idx
 CREATE INDEX supply_hf_reporting_completeness_month_hf_idx
     ON supply_work.supply_hf_reporting_completeness_month_mvp (target_hf_code);
 
-COMMENT ON TABLE supply_work.supply_hf_reporting_scope_input IS
-    'MVP HF stocktake reporting target-list input. One row per active form-eligible hf_msr assignment target; denominator source, not observed work.';
-
 COMMENT ON TABLE supply_work.supply_hf_reporting_observed_overlay IS
     'MVP HF stocktake observed-reporting overlay. One row per active root stocktake event/submission from public.events and public.tall_canonical; numerator source, not denominator.';
 
 COMMENT ON TABLE supply_work.supply_hf_reporting_completeness_month_mvp IS
-    'MVP monthly HF stocktake reporting completeness surface. Grain is current eligible assignment target plus month; separates assignment denominator from observed root-event numerator.';
+    'MVP monthly HF stocktake reporting completeness surface. Grain is ref_core.target_list HF target plus month; separates target-list denominator from observed root-event numerator.';

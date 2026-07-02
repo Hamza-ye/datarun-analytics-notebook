@@ -80,9 +80,24 @@ It does not answer:
 
 Generated objects:
 
-- `supply_work.supply_hf_reporting_scope_input`
+- `ref_core.target_list` with
+  `source_authority_key = 'supply_hf_stocktake_reporting_scope'`
 - `supply_work.supply_hf_reporting_observed_overlay`
 - `supply_work.supply_hf_reporting_completeness_month_mvp`
+
+Removed/replaced object:
+
+- `supply_work.supply_hf_reporting_scope_input` is removal-bound. The build
+  drops it and reads the denominator target list from `ref_core.target_list`.
+
+Current build result after the migration:
+
+- `supply_work.supply_hf_reporting_scope_input` does not exist.
+- `ref_core.target_list` is the denominator source for this slice.
+- completeness rows remain 10,584 for 2026-01 through 2026-07.
+- complete-month denominator rows remain 9,072.
+- complete-month reported rows remain 4,502 and missing rows remain 4,570.
+- invariant checks returned 0 issues.
 
 ## Evidence Snapshot
 

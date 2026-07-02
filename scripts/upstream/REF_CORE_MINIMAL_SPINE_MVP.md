@@ -16,14 +16,22 @@ Create the smallest shared `ref_core` candidate that can replace repeated
 source-reading logic in supply and ICCM work without promoting old domain
 surfaces by accident.
 
-This checkpoint only creates views for:
+This checkpoint creates views for:
 
 - source-authority declarations.
 - platform registries: activity, app user, team position, org unit.
 - shared/domain registries: health facility and admin area.
 - exact identifier bridges: HF code and admin org-unit mappings.
 - generic relationships: assignment scope and team-user occupancy.
-- named supply HF target-list membership.
+
+It creates one materialized view:
+
+- `ref_core.target_list`, currently for named supply HF target-list membership.
+
+`target_list` started as a view, but repeated validation and the first
+downstream consumer migration showed the raw view was too slow. It is
+materialized and indexed under the contract rule that views are preferred until
+performance or reproducibility requires materialization.
 
 It does not create a stock ledger, CHV registry, MU custody rule, reporting
 completeness table, or campaign/custody policy.
@@ -78,6 +86,19 @@ Second check after adding `ref_core.target_list`:
 This proves the target-list part of both supply candidate scope inputs can move
 to `ref_core.target_list`. The next proof is to migrate a downstream consumer
 off the work-schema scope input before changing that object's disposition.
+
+Consumer migration check:
+
+- `supply_work.supply_hf_reporting_completeness_month_mvp` now builds from
+  `ref_core.target_list`, not `supply_work.supply_hf_reporting_scope_input`.
+- `supply_work.supply_hf_reporting_scope_input` is dropped by the build and is
+  removal-bound.
+- Current completeness result is unchanged at the monitored grain:
+  10,584 rows for 2026-01 through 2026-07, 9,072 complete-month denominator
+  rows, 4,502 reported complete-month rows, 4,570 missing complete-month rows,
+  and 1 observed root inside the monitoring window outside current scope.
+- The HF completeness invariant check has 0 issues, including
+  `dropped_scope_input_table_exists = 0`.
 
 ## Current Boundary
 

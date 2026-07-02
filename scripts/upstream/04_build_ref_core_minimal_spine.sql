@@ -568,7 +568,29 @@ FROM ref_core.team_user_occupancy tuo;
 COMMENT ON VIEW ref_core.relationship IS
     'Generic relationship registry MVP with assignment_scope and team_user_occupancy rows.';
 
-CREATE OR REPLACE VIEW ref_core.target_list AS
+DO $$
+DECLARE
+    existing_relkind "char";
+BEGIN
+    SELECT c.relkind
+    INTO existing_relkind
+    FROM pg_class c
+    JOIN pg_namespace n
+        ON n.oid = c.relnamespace
+    WHERE n.nspname = 'ref_core'
+      AND c.relname = 'target_list';
+
+    IF existing_relkind = 'v' THEN
+        EXECUTE 'DROP VIEW ref_core.target_list';
+    ELSIF existing_relkind = 'm' THEN
+        EXECUTE 'DROP MATERIALIZED VIEW ref_core.target_list';
+    ELSIF existing_relkind IS NOT NULL THEN
+        RAISE EXCEPTION 'ref_core.target_list exists with unsupported relkind %',
+            existing_relkind;
+    END IF;
+END $$;
+
+CREATE MATERIALIZED VIEW ref_core.target_list AS
 WITH supply_hf_rule AS (
     SELECT *
     FROM (
@@ -711,5 +733,22 @@ LEFT JOIN ref_core.identifier_bridge ib
 LEFT JOIN ref_core.health_facility hf
     ON hf.health_facility_key = ib.canonical_entity_key;
 
-COMMENT ON VIEW ref_core.target_list IS
+CREATE UNIQUE INDEX ref_core_target_list_key_idx
+    ON ref_core.target_list (target_list_key);
+
+CREATE INDEX ref_core_target_list_source_authority_idx
+    ON ref_core.target_list (source_authority_key);
+
+CREATE INDEX ref_core_target_list_assignment_idx
+    ON ref_core.target_list (assignment_uid);
+
+CREATE INDEX ref_core_target_list_target_org_unit_idx
+    ON ref_core.target_list (target_org_unit_uid);
+
+CREATE INDEX ref_core_target_list_target_entity_idx
+    ON ref_core.target_list (target_entity_type, target_entity_code);
+
+ANALYZE ref_core.target_list;
+
+COMMENT ON MATERIALIZED VIEW ref_core.target_list IS
     'Named target-list membership MVP generated from source-authority declarations, assignment-scope relationships, and explicit identifier bridges.';

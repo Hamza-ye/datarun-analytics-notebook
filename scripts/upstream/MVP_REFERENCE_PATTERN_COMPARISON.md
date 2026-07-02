@@ -50,7 +50,8 @@ target responsibility, and observed work?
 
 Main current surfaces:
 
-- `supply_work.supply_hf_reporting_scope_input`
+- `ref_core.target_list` for
+  `source_authority_key = 'supply_hf_stocktake_reporting_scope'`
 - `supply_work.supply_hf_reporting_observed_overlay`
 - `supply_work.supply_hf_reporting_completeness_month_mvp`
 

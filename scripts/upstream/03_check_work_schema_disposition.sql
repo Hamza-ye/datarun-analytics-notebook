@@ -16,12 +16,12 @@ WITH disposition AS (
             ('supply_work', 'supply_routine_authority_exception', 'candidate'),
             ('supply_work', 'supply_routine_authority_exception_active', 'candidate'),
             ('supply_work', 'supply_routine_ledger_join_trial_canonical', 'candidate'),
-            ('supply_work', 'supply_hf_reporting_scope_input', 'candidate'),
             ('supply_work', 'supply_hf_reporting_observed_overlay', 'candidate'),
             ('supply_work', 'supply_hf_reporting_completeness_month_mvp', 'candidate'),
             ('supply_work', 'supply_regular_stock_event_fact', 'removal_bound'),
             ('supply_work', 'supply_routine_ledger_join_trial', 'removal_bound'),
             ('supply_work', 'supply_routine_hf_bridge_review', 'removal_bound'),
+            ('supply_work', 'supply_hf_reporting_scope_input', 'removal_bound'),
             ('supply_work', 'supply_facility_commodity_period_fact', 'removal_bound'),
             ('supply_work', 'supply_stocktake_completeness_fact', 'removal_bound'),
             ('iccm_work', 'iccm_chv_scope_input', 'candidate'),
@@ -67,8 +67,11 @@ FROM live_object l
 FULL JOIN disposition d
     ON d.schema_name = l.schema_name
    AND d.object_name = l.object_name
-WHERE l.object_name IS NULL
-   OR d.object_name IS NULL
+WHERE d.object_name IS NULL
+   OR (
+       l.object_name IS NULL
+       AND d.disposition = 'candidate'
+   )
 ORDER BY schema_name, object_name;
 
 \echo '2) Size by disposition'
@@ -83,12 +86,12 @@ WITH disposition AS (
             ('supply_work', 'supply_routine_authority_exception', 'candidate'),
             ('supply_work', 'supply_routine_authority_exception_active', 'candidate'),
             ('supply_work', 'supply_routine_ledger_join_trial_canonical', 'candidate'),
-            ('supply_work', 'supply_hf_reporting_scope_input', 'candidate'),
             ('supply_work', 'supply_hf_reporting_observed_overlay', 'candidate'),
             ('supply_work', 'supply_hf_reporting_completeness_month_mvp', 'candidate'),
             ('supply_work', 'supply_regular_stock_event_fact', 'removal_bound'),
             ('supply_work', 'supply_routine_ledger_join_trial', 'removal_bound'),
             ('supply_work', 'supply_routine_hf_bridge_review', 'removal_bound'),
+            ('supply_work', 'supply_hf_reporting_scope_input', 'removal_bound'),
             ('supply_work', 'supply_facility_commodity_period_fact', 'removal_bound'),
             ('supply_work', 'supply_stocktake_completeness_fact', 'removal_bound'),
             ('iccm_work', 'iccm_chv_scope_input', 'candidate'),
@@ -136,6 +139,7 @@ WITH disposition AS (
             ('supply_work', 'supply_regular_stock_event_fact'),
             ('supply_work', 'supply_routine_ledger_join_trial'),
             ('supply_work', 'supply_routine_hf_bridge_review'),
+            ('supply_work', 'supply_hf_reporting_scope_input'),
             ('supply_work', 'supply_facility_commodity_period_fact'),
             ('supply_work', 'supply_stocktake_completeness_fact'),
             ('iccm_work', 'chv_assignment_roster'),

@@ -2,11 +2,20 @@
 
 Date: 2026-07-02
 
-Created objects:
+Current objects:
 
-- `supply_work.supply_hf_reporting_scope_input`
+- `ref_core.target_list` with
+  `source_authority_key = 'supply_hf_stocktake_reporting_scope'`
 - `supply_work.supply_hf_reporting_observed_overlay`
 - `supply_work.supply_hf_reporting_completeness_month_mvp`
+
+Historical note: the first pass created
+`supply_work.supply_hf_reporting_scope_input`. It has been replaced by
+`ref_core.target_list` and is removal-bound.
+
+Current build note: `28_build_supply_hf_reporting_completeness_mvp.sql` drops
+`supply_work.supply_hf_reporting_scope_input`; the check confirms the table no
+longer exists.
 
 Scripts:
 
@@ -44,7 +53,7 @@ reporting.
 
 ## Result
 
-Scope input:
+Target-list denominator:
 
 | measure | count |
 | --- | ---: |
