@@ -1,0 +1,159 @@
+# ICCM TFC CHV Source Authority Worksheet
+
+Date: 2026-07-02
+
+Status: second-slice MVP worksheet under
+[REFERENCE_LIST_LAYERING_CONTRACT.md](/home/hamza/datarun_analytics/scripts/upstream/REFERENCE_LIST_LAYERING_CONTRACT.md).
+
+This document applies the generic reference-layer mechanism to the ICCM
+CHV/TFC/admin situation. It is evidence for the reusable DataRun
+identity/scope/relationship strategy, not a final `ref_core` design.
+
+## Slice Boundary
+
+Focus first on the current CHV and TFC routine reporting lanes:
+
+```text
+chvsreports: CHV as actor/team-position, assigned to work-area catchments
+chvs_monthly_reports_tfc: TFC/coordinator as actor/team-position, assigned to CHV targets
+```
+
+Do not collapse supervision, legacy monthly continuity, direct CHV observed
+facts, TFC support reports, CHV catchments, and admin districts into one
+authority decision.
+
+## Domain Semantics
+
+- CHV identity is a domain identity represented operationally as a `public.team`
+  when the CHV submits work.
+- A CHV may also appear as a `public.org_unit` when it is the target or subject
+  of another role's work, such as TFC support.
+- TFC is a district/coordinator responsibility relationship. It is not the
+  universal CHV admin identity.
+- Not every CHV must have current TFC assignment evidence.
+- Every CHV should have a domain district/admin context, even if a current
+  work-area catchment assignment points to a boundary or neighboring district.
+- CHV assignment catchments represent working/service areas where CHVs test and
+  treat cases. They are not automatically the CHV's durable administrative
+  home.
+- Legacy `iccm.chv_malaria_data` is CHV/month historical reporting continuity
+  by CHV code and district. It does not encode TFC, but it is useful identity
+  and admin-continuity evidence.
+- `public.team_managed_teams` can become an explicit responsibility authority
+  if maintained, but current profiling found no relevant CHV/TFC rows.
+
+## Current Evidence Snapshot
+
+Profile:
+
+- [../iccm/26_profile_iccm_tfc_chv_reference_slice.sql](/home/hamza/datarun_analytics/scripts/iccm/26_profile_iccm_tfc_chv_reference_slice.sql)
+- [../iccm/provenance/task10_tfc_chv_reference_slice_profile_2026-07-02.md](/home/hamza/datarun_analytics/scripts/iccm/provenance/task10_tfc_chv_reference_slice_profile_2026-07-02.md)
+
+Generated MVP inputs:
+
+- [../iccm/27_build_iccm_chv_scope_input.sql](/home/hamza/datarun_analytics/scripts/iccm/27_build_iccm_chv_scope_input.sql)
+- [../iccm/29_build_iccm_tfc_chv_authority_input.sql](/home/hamza/datarun_analytics/scripts/iccm/29_build_iccm_tfc_chv_authority_input.sql)
+
+Key counts:
+
+| evidence | result |
+| --- | ---: |
+| enabled CHV teams | 2,048 |
+| active CHV catchment assignments | 2,666 |
+| CHV teams with active assignment | 2,019 |
+| CHV teams without active assignment | 29 |
+| active CHV catchments | 2,403 |
+| active TFC assignment targets | 1,699 |
+| TFC target rows bridged to CHV teams | 1,680 |
+| TFC target rows unresolved by CHV team code | 19 |
+| TFC target rows with warning | 15 |
+| `team_managed_teams` rows touching CHV/TFC activities | 0 |
+| legacy CHV codes | 2,450 |
+| legacy CHV codes overlapping current CHV teams | 1,827 |
+| legacy CHV codes with multiple legacy district codes | 0 |
+
+## Fillable Source-Authority Declarations
+
+| domain question | candidate authority | current MVP decision | quality state | next fill |
+| --- | --- | --- | --- | --- |
+| What is the current CHV team-position identity? | enabled `public.team` rows for `chvsreports` | use as current platform CHV actor identity | `valid` unless disabled/duplicate/missing code appears | Later bridge to durable CHV registry if needed. |
+| What is the CHV work-area/catchment scope? | non-deleted `public.assignment` rows for `chvsreports` | use as current work-area scope | `valid` / `valid_with_warning` / `unresolved_no_active_assignment` | Keep boundary/multi-district rows visible; do not force into one admin district. |
+| What is the CHV durable admin district? | CHV code prefix, legacy monthly district, curated admin list, and assignment district evidence | not final in this MVP | unresolved until authority is declared | Decide whether code/legacy district is enough, or whether a small external CHV admin list is needed. |
+| Which CHV does a TFC target org unit refer to? | normalized TFC target `org_unit.code` to CHV `team.code` | use as MVP bridge | `valid`, `valid_with_warning`, `unresolved` | Review 19 unresolved target codes and 15 warnings. |
+| Which TFC/coordinator is responsible for a CHV now? | non-deleted `public.assignment` rows for `chvs_monthly_reports_tfc`, after form/team eligibility | use as current TFC responsibility evidence only | `valid`, `valid_with_warning`, `unresolved` | Do not infer TFC responsibility for CHVs missing current TFC assignment evidence. |
+| Is `team_managed_teams` an authority for TFC responsibility? | `public.team_managed_teams` | not usable now; no relevant rows | no evidence | Can become authority only if maintained and declared. |
+| What was reported historically before per-patient CHV submissions? | `iccm.chv_malaria_data` | historical continuity evidence by CHV/month/code/district | evidence only | Later continuity surface; not a TFC relationship authority. |
+| What was observed in current submissions? | active `public.events` / `public.tall_canonical` with `data_submission` state | deferred observed overlay | projection gaps visible | Do not use pivots as source authority. |
+
+## Minimal Relationship Shapes
+
+### CHV Work-Area Catchment
+
+```text
+relationship_type: chv_catchment
+left_entity_type: chv_team_position
+left_entity_key: public.team.uid
+right_entity_type: platform_org_unit
+right_entity_key: public.org_unit.uid
+activity_uid: ukOZze4TzAU
+source_authority: public.assignment
+quality_status: valid / valid_with_warning / unresolved
+```
+
+### TFC Target CHV
+
+```text
+relationship_type: tfc_chv_target
+left_entity_type: tfc_team_position
+left_entity_key: public.team.uid
+right_entity_type: chv_team_position
+right_entity_key: bridged public.team.uid
+activity_uid: XOfojOXGhhn
+source_authority: public.assignment
+bridge_method: strip one leading 9 from target org_unit.code and match chv team.code
+quality_status: valid / valid_with_warning / unresolved
+```
+
+### CHV Admin District
+
+```text
+relationship_type: chv_admin_district
+left_entity_type: chv_identity
+left_entity_key: filled by durable CHV registry or current team-position key
+right_entity_type: admin_area
+right_entity_key: district code / district registry key
+source_authority: pending
+quality_status: unresolved
+```
+
+Candidate authorities for `chv_admin_district`:
+
+- CHV code prefix.
+- legacy `iccm.chv_malaria_data.district_code`.
+- curated external CHV admin list.
+- platform assignment district as evidence, not silent override.
+
+## Working Pass Order
+
+1. Keep CHV identity, CHV catchment/work-area scope, TFC responsibility, admin
+   district, and observed work separate.
+2. Build generated CHV scope input from `public.team` and active
+   `public.assignment`.
+3. Build generated TFC target input from active TFC assignments and explicit
+   normalized-code bridge.
+4. Add the smallest manual exception layer only for unresolved or approved
+   overrides.
+5. Build observed overlays from `events` / `tall_canonical`, not pivots.
+6. Compare this second slice to the supply MVP and update
+   `REFERENCE_LIST_LAYERING_CONTRACT.md` only where both slices prove reusable
+   patterns.
+
+## Questions for Hamza
+
+1. Should the durable CHV admin district default to CHV code prefix plus legacy
+   district evidence, with assignment district used as warning/evidence only?
+2. Are the 19 TFC target CHV codes with no current CHV team expected inactive,
+   missing current teams, or should they be manually bridged to another identity?
+3. Should district mismatch and multi-district CHV assignment cases stay
+   `valid_with_warning` for TFC responsibility, or should any of them block the
+   relationship?

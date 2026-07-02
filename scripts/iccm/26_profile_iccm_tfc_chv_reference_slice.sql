@@ -815,3 +815,332 @@ LEFT JOIN tall_event te
    AND te.event_id = e.event_id
 GROUP BY a.code, dt.code
 ORDER BY a.code, dt.code;
+
+\echo '12) team_managed_teams activity-role profile'
+SELECT
+    manager_activity.uid AS manager_activity_uid,
+    manager_activity.code AS manager_activity_code,
+    managed_activity.uid AS managed_activity_uid,
+    managed_activity.code AS managed_activity_code,
+    count(*) AS relationship_rows,
+    count(DISTINCT manager_team.uid) AS manager_teams,
+    count(DISTINCT managed_team.uid) AS managed_teams
+FROM public.team_managed_teams tmt
+LEFT JOIN public.team manager_team
+    ON manager_team.id = tmt.team_id
+LEFT JOIN public.activity manager_activity
+    ON manager_activity.id = manager_team.activity_id
+LEFT JOIN public.team managed_team
+    ON managed_team.id = tmt.managed_team_id
+LEFT JOIN public.activity managed_activity
+    ON managed_activity.id = managed_team.activity_id
+WHERE manager_activity.uid IN ('ukOZze4TzAU', 'XOfojOXGhhn', 'RXcOzWO4HhD')
+   OR managed_activity.uid IN ('ukOZze4TzAU', 'XOfojOXGhhn', 'RXcOzWO4HhD')
+GROUP BY
+    manager_activity.uid,
+    manager_activity.code,
+    managed_activity.uid,
+    managed_activity.code
+ORDER BY relationship_rows DESC;
+
+\echo '13) TFC assignment target org-unit admin/prefix profile'
+WITH tfc_activity AS (
+    SELECT id
+    FROM public.activity
+    WHERE uid = 'XOfojOXGhhn'
+),
+tfc_assignment AS (
+    SELECT
+        ass.uid AS assignment_uid,
+        t.uid AS tfc_team_uid,
+        t.code AS tfc_team_code,
+        CASE
+            WHEN regexp_replace(t.code::text, '[^0-9]', '', 'g') LIKE '9%'
+                THEN substr(regexp_replace(t.code::text, '[^0-9]', '', 'g'), 2)
+            ELSE regexp_replace(t.code::text, '[^0-9]', '', 'g')
+        END AS tfc_team_code_norm,
+        ou.uid AS target_org_unit_uid,
+        ou.code AS target_org_unit_code,
+        ou.level AS target_org_unit_level,
+        CASE
+            WHEN regexp_replace(ou.code::text, '[^0-9]', '', 'g') LIKE '9%'
+                THEN substr(regexp_replace(ou.code::text, '[^0-9]', '', 'g'), 2)
+            ELSE regexp_replace(ou.code::text, '[^0-9]', '', 'g')
+        END AS target_chv_code_norm,
+        p1.level AS parent_level,
+        p2.level AS grandparent_level,
+        CASE
+            WHEN ou.level = 3 THEN ou.code
+            WHEN p1.level = 3 THEN p1.code
+            WHEN p2.level = 3 THEN p2.code
+        END AS target_parent_district_code
+    FROM public.assignment ass
+    JOIN tfc_activity a
+        ON a.id = ass.activity_id
+    LEFT JOIN public.team t
+        ON t.id = ass.team_id
+    LEFT JOIN public.org_unit ou
+        ON ou.id = ass.org_unit_id
+    LEFT JOIN public.org_unit p1
+        ON p1.id = ou.parent_id
+    LEFT JOIN public.org_unit p2
+        ON p2.id = p1.parent_id
+    WHERE NOT COALESCE(ass.deleted, false)
+      AND NOT COALESCE(t.disabled, false)
+)
+SELECT
+    target_org_unit_level,
+    parent_level,
+    grandparent_level,
+    count(*) AS assignment_rows,
+    count(DISTINCT tfc_team_uid) AS tfc_teams,
+    count(DISTINCT target_org_unit_uid) AS target_org_units,
+    count(*) FILTER (
+        WHERE left(target_chv_code_norm, 4) = target_parent_district_code
+    ) AS target_code_prefix_matches_parent_district,
+    count(*) FILTER (
+        WHERE target_parent_district_code IS NULL
+    ) AS target_parent_district_missing,
+    count(*) FILTER (
+        WHERE left(tfc_team_code_norm, 4) = left(target_chv_code_norm, 4)
+    ) AS tfc_prefix_matches_target_chv_prefix
+FROM tfc_assignment
+GROUP BY
+    target_org_unit_level,
+    parent_level,
+    grandparent_level
+ORDER BY assignment_rows DESC;
+
+\echo '14) CHV active assignment district-prefix profile'
+WITH chv_activity AS (
+    SELECT id
+    FROM public.activity
+    WHERE uid = 'ukOZze4TzAU'
+),
+chv_assignment AS (
+    SELECT
+        t.uid AS chv_team_uid,
+        t.code AS chv_team_code,
+        NULLIF(regexp_replace(t.code::text, '[^0-9]', '', 'g'), '') AS chv_code_norm,
+        ass.uid AS assignment_uid,
+        CASE
+            WHEN ou.level = 3 THEN ou.code
+            WHEN p1.level = 3 THEN p1.code
+            WHEN p2.level = 3 THEN p2.code
+        END AS assignment_district_code
+    FROM public.team t
+    JOIN chv_activity a
+        ON a.id = t.activity_id
+    LEFT JOIN public.assignment ass
+        ON ass.team_id = t.id
+       AND ass.activity_id = a.id
+    LEFT JOIN public.org_unit ou
+        ON ou.id = ass.org_unit_id
+    LEFT JOIN public.org_unit p1
+        ON p1.id = ou.parent_id
+    LEFT JOIN public.org_unit p2
+        ON p2.id = p1.parent_id
+    WHERE NOT COALESCE(t.disabled, false)
+      AND ass.uid IS NOT NULL
+      AND NOT COALESCE(ass.deleted, false)
+),
+by_team AS (
+    SELECT
+        chv_team_uid,
+        min(chv_team_code) AS chv_team_code,
+        min(chv_code_norm) AS chv_code_norm,
+        count(DISTINCT assignment_uid) AS active_assignment_count,
+        count(DISTINCT assignment_district_code) AS active_district_count,
+        min(assignment_district_code) AS min_assignment_district_code,
+        max(assignment_district_code) AS max_assignment_district_code
+    FROM chv_assignment
+    GROUP BY chv_team_uid
+)
+SELECT
+    CASE
+        WHEN active_district_count = 0 THEN 'no_assignment_district'
+        WHEN active_district_count = 1
+         AND left(chv_code_norm, 4) = min_assignment_district_code
+            THEN 'one_district_code_prefix_matches'
+        WHEN active_district_count = 1
+            THEN 'one_district_code_prefix_mismatch'
+        WHEN active_district_count > 1
+         AND left(chv_code_norm, 4) IN (
+             min_assignment_district_code,
+             max_assignment_district_code
+         )
+            THEN 'multiple_districts_prefix_matches_one'
+        ELSE 'multiple_districts_prefix_mismatch'
+    END AS chv_admin_prefix_status,
+    count(*) AS chv_teams,
+    sum(active_assignment_count) AS active_assignment_rows
+FROM by_team
+GROUP BY
+    CASE
+        WHEN active_district_count = 0 THEN 'no_assignment_district'
+        WHEN active_district_count = 1
+         AND left(chv_code_norm, 4) = min_assignment_district_code
+            THEN 'one_district_code_prefix_matches'
+        WHEN active_district_count = 1
+            THEN 'one_district_code_prefix_mismatch'
+        WHEN active_district_count > 1
+         AND left(chv_code_norm, 4) IN (
+             min_assignment_district_code,
+             max_assignment_district_code
+         )
+            THEN 'multiple_districts_prefix_matches_one'
+        ELSE 'multiple_districts_prefix_mismatch'
+    END
+ORDER BY chv_teams DESC;
+
+\echo '15) Legacy monthly CHV code coverage'
+WITH legacy AS (
+    SELECT
+        NULLIF(regexp_replace(chv_code::text, '[^0-9]', '', 'g'), '') AS chv_code_norm,
+        min(period_start_date) AS min_period_start,
+        max(period_start_date) AS max_period_start,
+        count(*) AS monthly_rows,
+        count(DISTINCT district_code) AS legacy_district_codes
+    FROM iccm.chv_malaria_data
+    GROUP BY NULLIF(regexp_replace(chv_code::text, '[^0-9]', '', 'g'), '')
+),
+chv_team AS (
+    SELECT
+        NULLIF(regexp_replace(t.code::text, '[^0-9]', '', 'g'), '') AS chv_code_norm,
+        count(DISTINCT t.uid) AS chv_team_count
+    FROM public.team t
+    JOIN public.activity a
+        ON a.id = t.activity_id
+       AND a.uid = 'ukOZze4TzAU'
+    WHERE NOT COALESCE(t.disabled, false)
+    GROUP BY NULLIF(regexp_replace(t.code::text, '[^0-9]', '', 'g'), '')
+),
+tfc_target AS (
+    SELECT
+        CASE
+            WHEN regexp_replace(ou.code::text, '[^0-9]', '', 'g') LIKE '9%'
+                THEN substr(regexp_replace(ou.code::text, '[^0-9]', '', 'g'), 2)
+            ELSE regexp_replace(ou.code::text, '[^0-9]', '', 'g')
+        END AS chv_code_norm,
+        count(DISTINCT ass.uid) AS tfc_assignment_count
+    FROM public.assignment ass
+    JOIN public.activity a
+        ON a.id = ass.activity_id
+       AND a.uid = 'XOfojOXGhhn'
+    LEFT JOIN public.org_unit ou
+        ON ou.id = ass.org_unit_id
+    WHERE NOT COALESCE(ass.deleted, false)
+    GROUP BY
+        CASE
+            WHEN regexp_replace(ou.code::text, '[^0-9]', '', 'g') LIKE '9%'
+                THEN substr(regexp_replace(ou.code::text, '[^0-9]', '', 'g'), 2)
+            ELSE regexp_replace(ou.code::text, '[^0-9]', '', 'g')
+        END
+)
+SELECT
+    count(*) AS legacy_chv_codes,
+    count(*) FILTER (WHERE ct.chv_code_norm IS NOT NULL) AS overlap_current_chv_teams,
+    count(*) FILTER (WHERE tt.chv_code_norm IS NOT NULL) AS overlap_current_tfc_targets,
+    count(*) FILTER (
+        WHERE ct.chv_code_norm IS NOT NULL
+          AND tt.chv_code_norm IS NOT NULL
+    ) AS overlap_current_chv_and_tfc_target,
+    min(l.min_period_start) AS min_legacy_period,
+    max(l.max_period_start) AS max_legacy_period,
+    count(*) FILTER (WHERE l.legacy_district_codes > 1)
+        AS legacy_codes_with_multiple_district_codes
+FROM legacy l
+LEFT JOIN chv_team ct
+    ON ct.chv_code_norm = l.chv_code_norm
+LEFT JOIN tfc_target tt
+    ON tt.chv_code_norm = l.chv_code_norm;
+
+\echo '16) Candidate unresolved/exception queues by source'
+WITH chv_activity AS (
+    SELECT id
+    FROM public.activity
+    WHERE uid = 'ukOZze4TzAU'
+),
+tfc_activity AS (
+    SELECT id
+    FROM public.activity
+    WHERE uid = 'XOfojOXGhhn'
+),
+chv_team AS (
+    SELECT
+        t.uid AS chv_team_uid,
+        t.code AS chv_team_code,
+        NULLIF(regexp_replace(t.code::text, '[^0-9]', '', 'g'), '') AS chv_code_norm,
+        count(DISTINCT ass.uid) FILTER (WHERE NOT COALESCE(ass.deleted, false))
+            AS active_assignment_count,
+        count(DISTINCT CASE
+            WHEN ou.level = 3 THEN ou.uid
+            WHEN p1.level = 3 THEN p1.uid
+            WHEN p2.level = 3 THEN p2.uid
+        END) FILTER (WHERE NOT COALESCE(ass.deleted, false)) AS active_district_count
+    FROM public.team t
+    JOIN chv_activity a
+        ON a.id = t.activity_id
+    LEFT JOIN public.assignment ass
+        ON ass.team_id = t.id
+       AND ass.activity_id = a.id
+    LEFT JOIN public.org_unit ou
+        ON ou.id = ass.org_unit_id
+    LEFT JOIN public.org_unit p1
+        ON p1.id = ou.parent_id
+    LEFT JOIN public.org_unit p2
+        ON p2.id = p1.parent_id
+    WHERE NOT COALESCE(t.disabled, false)
+    GROUP BY t.uid, t.code
+),
+tfc_target AS (
+    SELECT
+        ass.uid AS tfc_assignment_uid,
+        CASE
+            WHEN regexp_replace(ou.code::text, '[^0-9]', '', 'g') LIKE '9%'
+                THEN substr(regexp_replace(ou.code::text, '[^0-9]', '', 'g'), 2)
+            ELSE regexp_replace(ou.code::text, '[^0-9]', '', 'g')
+        END AS target_chv_code_norm
+    FROM public.assignment ass
+    JOIN tfc_activity a
+        ON a.id = ass.activity_id
+    LEFT JOIN public.org_unit ou
+        ON ou.id = ass.org_unit_id
+    WHERE NOT COALESCE(ass.deleted, false)
+),
+tfc_bridge AS (
+    SELECT
+        tt.tfc_assignment_uid,
+        count(ct.chv_team_uid) AS matched_chv_team_count,
+        max(ct.active_assignment_count) AS matched_active_assignment_count,
+        max(ct.active_district_count) AS matched_active_district_count
+    FROM tfc_target tt
+    LEFT JOIN chv_team ct
+        ON ct.chv_code_norm = tt.target_chv_code_norm
+    GROUP BY tt.tfc_assignment_uid
+)
+SELECT
+    'chv_registry_without_active_assignment' AS queue_name,
+    count(*) AS rows
+FROM chv_team
+WHERE active_assignment_count = 0
+UNION ALL
+SELECT
+    'chv_registry_multiple_assignment_districts',
+    count(*)
+FROM chv_team
+WHERE active_district_count > 1
+UNION ALL
+SELECT
+    'tfc_target_without_chv_team_match',
+    count(*)
+FROM tfc_bridge
+WHERE matched_chv_team_count = 0
+UNION ALL
+SELECT
+    'tfc_target_to_chv_multiple_district_warning',
+    count(*)
+FROM tfc_bridge
+WHERE matched_chv_team_count = 1
+  AND matched_active_district_count > 1
+ORDER BY queue_name;

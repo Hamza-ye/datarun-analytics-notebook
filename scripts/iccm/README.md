@@ -44,6 +44,8 @@ from the ICCM workflow:
   is the read-only second-slice profile for the upstream reference-list
   strategy: CHV identity, CHV catchment scope, TFC target scope, bridge quality,
   and observed participation.
+- [../upstream/ICCM_TFC_CHV_SOURCE_AUTHORITY_WORKSHEET.md](/home/hamza/datarun_analytics/scripts/upstream/ICCM_TFC_CHV_SOURCE_AUTHORITY_WORKSHEET.md)
+  is the current source-authority worksheet for the ICCM/TFC/CHV second slice.
 
 ## Historical Source Stance
 
@@ -71,10 +73,10 @@ external upstream evidence without flattening them into one implied source.
 | --- | --- |
 | Current Datarun system | `public` is the current running-system state synced by Airbyte. Current cardinality and referential integrity are trusted unless validation shows otherwise. |
 | Pivot facts | Historical/manual-refresh evidence for older `iccm_work` behavior and dashboard reconciliation. Do not use as source authority for new MVP or durable observed-work surfaces. |
-| CHV | Current CHV identity is the CHV/team code. The code encodes district prefix and is the high-confidence bridge to legacy monthly CHV rows. A CHV can have many catchments. |
+| CHV | Current platform CHV actor identity is the CHV/team code. The code carries district-prefix evidence and is the high-confidence bridge to legacy monthly CHV rows. A CHV can have many catchments. |
 | Catchment | Catchment is the CHV assignment geography. A catchment belongs to a district through org-unit hierarchy. A catchment can have many CHVs; a CHV can have many catchments. |
 | HF | HF is a separate CHV administration/service-area context currently inferred through catchment-to-HF bridge evidence until a more explicit list is brought. It is not the same boundary as TFC. |
-| TFC | TFC is the district/coordinator responsibility boundary. TFC team code and target CHV code normally encode the same district prefix, but the source truth is the assignment -> org-unit hierarchy. A TFC can cover many HFs through its CHVs. |
+| TFC | TFC is a district/coordinator responsibility relationship. Current platform evidence comes from eligible assignments, target CHV org units, and team/form permissions; durable responsibility and admin district truth must be declared through the upstream reference-layer contract. |
 | Legacy monthly ICCM | `iccm.chv_malaria_data` is CHV/month history. It supports CHV/month continuity by code, but not event, assignment, catchment, HF, or TFC source-row contracts. |
 | Population | Population is yearly reference data. Use only at compatible geography/year grain; do not let Superset duplicate yearly denominators across monthly rows. |
 
@@ -86,6 +88,8 @@ fact contract.
 
 Built ICCM objects in `iccm_work`:
 
+- `iccm_chv_scope_input`
+- `iccm_tfc_chv_authority_input`
 - `chv_assignment_roster`
 - `chv_submitted_work_fact`
 - `chv_service_volume_month_fact`
@@ -132,6 +136,8 @@ should not be required as the root context for a new agent run.
 
 Current provenance notes include:
 
+- [task11_iccm_chv_tfc_authority_inputs_2026-07-02.md](/home/hamza/datarun_analytics/scripts/iccm/provenance/task11_iccm_chv_tfc_authority_inputs_2026-07-02.md)
+- [task10_tfc_chv_reference_slice_profile_2026-07-02.md](/home/hamza/datarun_analytics/scripts/iccm/provenance/task10_tfc_chv_reference_slice_profile_2026-07-02.md)
 - [INCIDENCE_CONTEXT_NOTE.md](/home/hamza/datarun_analytics/scripts/iccm/provenance/INCIDENCE_CONTEXT_NOTE.md)
 - [LEGACY_MONTHLY_CONTINUITY_NOTE.md](/home/hamza/datarun_analytics/scripts/iccm/provenance/LEGACY_MONTHLY_CONTINUITY_NOTE.md)
 - [CHV_CONTEXT.md](/home/hamza/datarun_analytics/scripts/iccm/provenance/CHV_CONTEXT.md)

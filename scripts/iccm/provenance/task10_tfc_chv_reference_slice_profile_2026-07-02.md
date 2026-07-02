@@ -48,6 +48,34 @@ The same separation used by the supply MVP appears to fit this slice:
 Observed reporting is much smaller than planned scope, so it cannot be the
 target-list authority.
 
+## Clarified Domain Semantics
+
+CHV, TFC, district administration, and work-area catchments must not be collapsed
+into one role.
+
+- A CHV is a `team` when acting as the reporting actor that receives templates,
+  assignments, and access.
+- A CHV can also be an `org_unit` when another role, such as a TFC, targets that
+  CHV as the subject/scope of work.
+- Current TFC target org-unit codes use a leading `9` before the CHV code. The
+  MVP bridge can strip one leading `9` and match to CHV `team.code`, but this
+  remains an explicit bridge rule, not implicit identity collapse.
+- Every CHV has a district administrative context in the domain, even when the
+  current DataRun assignment catchment crosses or falls under another district.
+- CHV assignments represent working/service area villages/catchments where
+  CHVs test and treat cases. They are not automatically the CHV's durable
+  administrative home.
+- TFC responsibility is a district/coordinator relationship and may not cover
+  every CHV. Missing current TFC assignment evidence is not proof that a CHV has
+  no administrative district.
+- `public.team_managed_teams` can be a future explicit responsibility source if
+  maintained for this domain, but current profiling found no relevant CHV/TFC
+  rows.
+- Legacy paper monthly rows in `iccm.chv_malaria_data` are historical
+  CHV/month reporting continuity by CHV code and district. They do not encode
+  TFC, but they are useful evidence for stable CHV identity and district
+  continuity.
+
 ## Key Counts
 
 Current activity scope:
@@ -105,6 +133,21 @@ TFC target-to-CHV bridge:
 | `valid_with_warning_chv_multiple_districts` | 9 | 4 | 9 | 9 |
 | `valid_with_warning_target_vs_chv_district_mismatch` | 6 | 3 | 6 | 6 |
 
+Additional identity/admin evidence:
+
+| evidence | result |
+| --- | ---: |
+| `public.team_managed_teams` rows touching CHV/TFC/supervision activities | 0 |
+| TFC target rows whose target-code prefix matches parent district | 1,698 of 1,699 |
+| TFC target rows whose TFC-code prefix matches target-CHV-code prefix | 1,696 of 1,699 |
+| CHV teams with one assignment district and matching CHV-code prefix | 1,992 |
+| CHV teams with one assignment district but prefix mismatch | 18 |
+| CHV teams with multiple assignment districts and prefix matching one | 9 |
+| legacy `iccm.chv_malaria_data` CHV codes | 2,450 |
+| legacy CHV codes overlapping current CHV teams | 1,827 |
+| legacy CHV codes overlapping current TFC targets | 1,487 |
+| legacy CHV codes with multiple legacy district codes | 0 |
+
 Projection coverage:
 
 | template | active submissions | submissions without active root event | active events without tall values |
@@ -124,18 +167,23 @@ submissions without active root events in CHV-submitted templates.
 Do not build a final shared `ref_core` layer yet. For the second slice, the
 small MVP should mirror the supply approach:
 
-1. `iccm_tfc_chv_scope_input`
+1. `iccm_chv_scope_input`
+   - one active CHV catchment assignment row.
+   - plus one unresolved registry row for each enabled CHV team-position with
+     no active assignment.
+   - keeps CHV identity, work-area catchment scope, and assignment-derived
+     district evidence visible but not treated as final admin truth.
+
+2. `iccm_tfc_chv_authority_input`
    - one active TFC assignment target row.
    - carries TFC team-position, target platform org unit, normalized CHV code,
      matched CHV team-position if present, and bridge/admin quality status.
+   - represents current TFC target responsibility evidence only.
 
-2. `iccm_tfc_chv_authority_exception`
+3. `iccm_tfc_chv_authority_exception`
    - small reviewed exception layer only for unresolved/ambiguous TFC target
-     bridges, explicit excludes, or approved district/admin overrides.
-
-3. `iccm_chv_scope_input`
-   - one CHV team-position/catchment assignment row, plus optionally enabled
-     CHV teams without assignment as unresolved identity/scope rows.
+     bridges, explicit excludes, approved district/admin overrides, or future
+     maintained source decisions.
 
 4. Later observed overlay
    - active event/tall participation by CHV/TFC template, joined to the scope
@@ -152,22 +200,21 @@ The second slice supports the generic contract:
 - admin district is a relationship quality signal, not the identity key.
 
 The old `iccm_work.chv_admin_context` already points in this direction, but it
-is an inferred final context surface. The MVP should rebuild the authority input
-from `public` with smaller fields and clearer quality states before promoting
+is an inferred final context surface. The MVP rebuilds the authority inputs from
+`public` with smaller fields and clearer quality states before promoting
 anything generic.
 
 ## Questions for Hamza
 
-1. For the MVP CHV denominator/scope, should enabled CHV teams without active
-   assignment be included as `unresolved_no_assignment`, or should the active
-   scope surface include only the 2,019 CHV teams with active assignment and
-   keep the 29 teams as registry-only issues?
-2. Is the normalized TFC target bridge approved for MVP use:
-   `target org_unit.code` strips one leading `9` and matches CHV
-   `team.code`?
-3. Should the 15 matched-but-warning TFC target rows stay
-   `valid_with_warning` for MVP, while the 19 no-CHV-team matches stay
-   `unresolved`, or should any district mismatch block the relationship?
+1. I kept the 29 enabled CHV teams without active assignment as unresolved
+   registry/scope rows, not as active catchment rows. Confirm if that is the
+   right MVP behavior.
+2. I used the normalized TFC target bridge for MVP: strip one leading `9` from
+   target `org_unit.code` and match to CHV `team.code`. Confirm if this is
+   approved as the current bridge rule.
+3. I kept the 15 matched-but-warning TFC target rows as `valid_with_warning`
+   and the 19 no-CHV-team matches as `unresolved`. Confirm if district
+   mismatch should stay warning rather than blocking the relationship.
 4. Should the 11 active CHV submissions without active root events be treated
    as projection gaps and excluded from observed facts until events appear, or
    should we investigate them before building the observed overlay?
