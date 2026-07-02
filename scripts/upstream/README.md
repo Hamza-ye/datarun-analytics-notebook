@@ -37,6 +37,7 @@ contract is deliberately patched.
 - [ICCM_TFC_CHV_SOURCE_AUTHORITY_WORKSHEET.md](/home/hamza/datarun_analytics/scripts/upstream/ICCM_TFC_CHV_SOURCE_AUTHORITY_WORKSHEET.md): ICCM/TFC/CHV authority slice evidence.
 - [HF_REPORTING_COMPLETENESS_SOURCE_AUTHORITY_WORKSHEET.md](/home/hamza/datarun_analytics/scripts/upstream/HF_REPORTING_COMPLETENESS_SOURCE_AUTHORITY_WORKSHEET.md): HF stocktake reporting denominator slice evidence.
 - [MVP_REFERENCE_PATTERN_COMPARISON.md](/home/hamza/datarun_analytics/scripts/upstream/MVP_REFERENCE_PATTERN_COMPARISON.md): cross-slice comparison note.
+- [CAMPAIGN_CUSTODY_MOVEMENT_SOURCE_AUTHORITY_WORKSHEET.md](/home/hamza/datarun_analytics/scripts/upstream/CAMPAIGN_CUSTODY_MOVEMENT_SOURCE_AUTHORITY_WORKSHEET.md): campaign custody/team movement boundary probe.
 
 SQL checks and builds:
 
@@ -45,6 +46,7 @@ SQL checks and builds:
 - `03_check_work_schema_disposition.sql`
 - `04_build_ref_core_minimal_spine.sql`
 - `05_check_ref_core_minimal_spine.sql`
+- `06_profile_campaign_custody_boundary.sql`
 
 ## Working Boundary
 
