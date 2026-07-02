@@ -7,8 +7,8 @@
 --   date/tall evidence;
 -- - DateOnly is normalized to reporting month, not stock-count day;
 -- - month reporting completeness joins planned scope to observed participation.
--- - observed pre-2026 reports stay in the observed overlay; expected/missing
---   rows start at the current active assignment scope's min created month.
+-- - expected/missing rows use the current assignment scope across the observed
+--   non-future reporting-month window.
 --
 -- It is not a stock ledger and does not use pivots or raw form_data.
 
@@ -51,7 +51,6 @@ eligible_assignment AS (
         ass.code AS assignment_code,
         ass.name AS assignment_name,
         ass.status AS assignment_status,
-        ass.start_day AS assignment_start_day,
         ass.created_date AS assignment_created_date,
         ass.last_modified_date AS assignment_last_modified_date,
         t.id AS team_id,
@@ -161,7 +160,6 @@ SELECT
     wr.assignment_code,
     wr.assignment_name,
     wr.assignment_status,
-    wr.assignment_start_day,
     wr.assignment_created_date,
     wr.assignment_last_modified_date,
     wr.team_uid,
@@ -516,24 +514,26 @@ CREATE INDEX supply_hf_reporting_observed_overlay_assignment_month_idx
     ON supply_work.supply_hf_reporting_observed_overlay (assignment_uid, business_month);
 
 CREATE TABLE supply_work.supply_hf_reporting_completeness_month_mvp AS
-WITH scope_window AS (
+WITH observed_window AS (
     SELECT
-        date_trunc('month', min(assignment_created_date))::date
+        min(business_month)::date
             AS data_start_month
-    FROM supply_work.supply_hf_reporting_scope_input
+    FROM supply_work.supply_hf_reporting_observed_overlay
+    WHERE business_month IS NOT NULL
+      AND business_month <= date_trunc('month', CURRENT_DATE)::date
 ),
 params AS (
     SELECT
         COALESCE(
-            sw.data_start_month,
+            ow.data_start_month,
             date_trunc('month', CURRENT_DATE)::date
         ) AS data_start_month,
         date_trunc('month', CURRENT_DATE)::date AS data_end_month,
         CURRENT_DATE::date AS as_of_date,
         date_trunc('month', CURRENT_DATE)::date AS current_month,
-        'current_active_assignment_scope_min_created_month'::text
+        'current_assignment_scope_x_observed_reporting_month_window'::text
             AS reporting_window_policy
-    FROM scope_window sw
+    FROM observed_window ow
 ),
 month_spine AS (
     SELECT

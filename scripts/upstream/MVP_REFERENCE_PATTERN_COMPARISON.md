@@ -101,9 +101,11 @@ Do not promote these as generic rules yet:
   other role types.
 - Normalized leading-`9` CHV target code matching. It is an ICCM CHV bridge
   rule, not a general platform code normalization rule.
-- HF reporting's January 2026 expected-row start. It comes from the current
-  active assignment scope's minimum assignment-created month in this data; it
-  is not a generic rule and should not be used to backfill earlier months.
+- HF reporting assignment `created_date` as effectivity. It is platform record
+  setup evidence here, not the reporting expectation start.
+- HF reporting assignment `start_day` as effectivity. It is not meaningful for
+  the monthly HF stocktake reporting slice, though it can matter in campaign
+  mechanics.
 - Full health-facility registries as reporting denominators. For supply
   stocktake, only assignment scope says which HFs are expected to report.
 - `valid_with_warning` meaning by itself. The status is shared, but each warning

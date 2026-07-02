@@ -55,6 +55,8 @@ Scope input:
 | platform org-unit-code MVP bridge rows | 51 |
 | unresolved scope rows | 0 |
 | current scope min/max assignment created date | 2026-01-21 / 2026-06-25 |
+| active assignments created on 2026-01-21 | 1,496 of 1,512 |
+| active assignments created after 2026-01-21 | 16 |
 
 Observed overlay:
 
@@ -80,9 +82,13 @@ reporting, a late/back-entered stocktake can still be valid evidence for the
 selected reporting month.
 
 Observed pre-2026 reports are kept in
-`supply_work.supply_hf_reporting_observed_overlay`. They are not used to create
-expected/missing denominator rows because the current active assignment scope
-was created from January 2026 onward.
+`supply_work.supply_hf_reporting_observed_overlay`. They are included in the
+expected/missing surface by applying the current active assignment scope across
+the observed non-future reporting-month window.
+
+`assignment.created_date` is not reporting effectivity. It is platform record
+setup evidence. `assignment.start_day` is not used for this HF monthly
+reporting slice.
 
 Observed pre-2026 reporting months currently present in the overlay:
 
@@ -98,7 +104,8 @@ Observed pre-2026 reporting months currently present in the overlay:
 | 2025-07 | 1 | 1 |
 | 2025-12 | 2 | 2 |
 
-Reporting completeness month MVP:
+Reporting completeness month MVP from the original January 2026 window,
+superseded by the created-date correction below:
 
 | measure | count |
 | --- | ---: |
@@ -123,6 +130,55 @@ Complete-month reporting rates:
 The one observed January-July root outside current scope belongs to deleted
 assignment `jZYtQZss2Sz` for org unit `1704016`; it remains observed evidence
 and is not part of the current denominator.
+
+## Created-Date Correction
+
+`assignment.created_date` was profiled after review. It is platform row setup
+timing, not expectation-start timing:
+
+| created date | active eligible assignments |
+| --- | ---: |
+| 2026-01-21 | 1,496 |
+| 2026-02-15 | 1 |
+| 2026-03-29 | 1 |
+| 2026-04-08 | 3 |
+| 2026-04-30 | 1 |
+| 2026-05-02 | 6 |
+| 2026-05-04 | 1 |
+| 2026-05-12 | 1 |
+| 2026-05-15 | 1 |
+| 2026-06-25 | 1 |
+
+Some later-created assignment rows already have observed reports for earlier
+reporting months. Therefore the corrected MVP policy is:
+
+```text
+current active assignment scope
+x observed non-future reporting-month window
+```
+
+`assignment.start_day` is not used for this HF monthly reporting slice.
+
+Corrected expected-row counts from a compact SQL probe:
+
+| measure | count |
+| --- | ---: |
+| reporting window | 2024-11 through 2026-07 |
+| expected rows | 31,752 |
+| complete-month denominator rows, 2024-11 through 2026-06 | 30,240 |
+| complete-month reported rows | 4,516 |
+| complete-month missing rows | 25,724 |
+| current-month pending rows, July 2026 | 1,504 |
+| observed non-future roots outside current scope | 2 |
+
+The two observed non-future roots outside current scope are both deleted
+assignment `jZYtQZss2Sz`, for reporting months 2025-12 and 2026-01.
+
+Physical rebuild note: the SQL build script has been corrected, but the remote
+`supply_work.supply_hf_reporting_completeness_month_mvp` table still needs a
+full rebuild if the database object must reflect this corrected policy. The
+counts in this section come from a compact SQL probe against the existing scope
+and observed overlay tables.
 
 ## Checks
 
@@ -151,10 +207,10 @@ This slice passes the MVP separation test:
   surface.
 
 Including pre-2026 observed stocktake months has no problem at the observed
-overlay layer. Including pre-2026 expected/missing rows would require a
-historical supply-assignment scope for those months; projecting today's 1,512
-active assignments backward would manufacture false historical misses. The
-full `dims.dim_health_facilities` registry is not valid for that denominator.
+overlay layer. The denominator remains the current active assignment scope, not
+the full `dims.dim_health_facilities` registry. The reporting-month window is a
+declared policy surface and must not be inferred from assignment `created_date`
+or `start_day`.
 
 ## Questions for Hamza
 
