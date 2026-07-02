@@ -155,19 +155,22 @@ work, and coverage/denominator membership. They still do not prove one generic
 physical surface shape, because ledger rows, root-event overlays, and
 target/month coverage rows have different grains.
 
-The next durable move should be a reference-contract patch for shared naming
-and required fields, not a full `ref_core` implementation:
+The next durable move is a minimal `ref_core` spine of views for the shared
+parts only, not a full domain implementation:
 
 - source authority record shape;
 - bridge record shape;
 - relationship record shape;
-- observed overlay / observed participation minimum columns;
-- target-list and coverage denominator minimum columns;
-- quality-state vocabulary.
+- core platform and shared registries;
+- assignment-scope and team-user occupancy relationships;
+- exact identifier bridges.
 
-Then use the next slice, likely village/catchment boundary mapping or campaign
-custody, to test the patched contract rather than inventing a new surface from
-scratch.
+Observed overlays, stock ledgers, CHV admin policy, target-list/month coverage
+outputs, campaign custody, and village/catchment boundary mapping stay outside
+that first spine until a slice proves the exact reusable grain.
+
+The first checkpoint is
+[REF_CORE_MINIMAL_SPINE_MVP.md](/home/hamza/datarun_analytics/scripts/upstream/REF_CORE_MINIMAL_SPINE_MVP.md).
 
 ## Questions for Hamza
 

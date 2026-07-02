@@ -481,6 +481,10 @@ exceptions.
 Use views first. Materialize only when performance or reproducibility requires
 it.
 
+Current candidate implementation checkpoint:
+
+- [REF_CORE_MINIMAL_SPINE_MVP.md](/home/hamza/datarun_analytics/scripts/upstream/REF_CORE_MINIMAL_SPINE_MVP.md)
+
 | surface | grain | purpose |
 | --- | --- | --- |
 | `ref_core.source_authority_registry` | one row per domain question/source authority | Documents which source can answer which list/profile question. |
