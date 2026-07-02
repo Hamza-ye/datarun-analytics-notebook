@@ -90,13 +90,14 @@ category values do not resolve to `public.option_value.uid`.
 1. Keep `34_profile_campaign_movement_value_lanes.sql` as a read-only profile.
 2. Do not add quantity/product columns to
    `supply_campaign_team_movement_authority_projection` yet.
-3. When downstream stock movement quantities are actually needed, define a
-   small product/commodity bridge first, then test whether AMDD and routine
-   supply can share the same product identity/unit rules.
+3. Use the shared supply product/unit convention profile before any downstream
+   stock movement quantity work:
+   [task21_supply_product_unit_conventions_2026-07-03.md](/home/hamza/datarun_analytics/scripts/supply/task21_supply_product_unit_conventions_2026-07-03.md).
 4. Re-run this profile after ITN submissions/events/tall are synced before
    deciding whether ITN uses the same quantity/value shape.
 
 ## Questions for Hamza
 
-1. Should AMDD campaign category values share the routine supply commodity/unit
-   bridge, or should campaign movement use a separate product bridge?
+None. Hamza answered that AMDD campaign and routine categories share product
+meaning. Remaining PMQ unit-policy questions are tracked in
+[task21_supply_product_unit_conventions_2026-07-03.md](/home/hamza/datarun_analytics/scripts/supply/task21_supply_product_unit_conventions_2026-07-03.md).

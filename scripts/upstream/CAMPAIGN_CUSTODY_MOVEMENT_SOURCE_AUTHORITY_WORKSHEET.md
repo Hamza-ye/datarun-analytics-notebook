@@ -350,6 +350,9 @@ Read-only profile:
 Task note:
 [../supply/task20_campaign_movement_value_lanes_2026-07-03.md](/home/hamza/datarun_analytics/scripts/supply/task20_campaign_movement_value_lanes_2026-07-03.md).
 
+Related product/unit convention profile:
+[../supply/task21_supply_product_unit_conventions_2026-07-03.md](/home/hamza/datarun_analytics/scripts/supply/task21_supply_product_unit_conventions_2026-07-03.md).
+
 Current result:
 
 - AMDD team receipt/return has observed detail quantity fields under
@@ -359,6 +362,9 @@ Current result:
   values are text values with `value_ref_type = 'Option'`.
 - ITN Phase 3 metadata has quantity/value lanes, but observed ITN
   submissions/events/tall are not synced in this database.
+- Hamza confirmed AMDD campaign and routine categories share product meaning.
+  The remaining risk is unit convention, especially pack-to-base multipliers
+  and PMQ cutover.
 
 Implication: keep product/quantity evidence out of the campaign authority
 projection for now. A future quantity projection or ledger-like downstream
@@ -376,10 +382,9 @@ semantics.
   declaration.
 - Whether the four ITN field teams outside manager-side managed-team links are
   intentional field-team-as-store edge cases or source-maintenance gaps.
-- Whether campaign category values share the routine supply commodity/unit
-  bridge or require a separate product bridge.
+- PMQ unit policy before accepting a shared product/unit bridge.
 
 ## Questions for Hamza
 
-1. Should AMDD campaign category values share the routine supply commodity/unit
-   bridge, or should campaign movement use a separate product bridge?
+1. For PMQ, should `PMQ15MGTape10Tablets` and `Primaquin_15_mg_tablet` both
+   use multiplier `1`, or should one represent a strip/pack of 10 tablets?
