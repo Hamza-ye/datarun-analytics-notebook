@@ -754,3 +754,102 @@ LEFT JOIN public.data_template dt
 LEFT JOIN field_counts fc
     ON fc.template_uid = f.form_uid
 ORDER BY f.form_uid;
+
+\echo '12) AMDD wh_org_unit_uid row-weighted classification'
+WITH amdd_team_movement AS (
+    SELECT
+        dt.code AS template_code,
+        ds.uid AS submission_uid,
+        ds.org_unit_uid AS submission_org_unit_uid,
+        ass.uid AS assignment_uid,
+        NULLIF(ass.properties_map, '')::jsonb ->> 'wh_org_unit_uid'
+            AS assignment_wh_org_unit_uid,
+        t.uid AS submitting_team_uid,
+        t.code AS submitting_team_code,
+        NULLIF(t.properties_map, '')::jsonb ->> 'wh_org_unit_uid'
+            AS team_wh_org_unit_uid
+    FROM public.data_submission ds
+    JOIN public.activity act
+        ON act.uid = ds.activity_uid
+    JOIN public.data_template dt
+        ON dt.uid = ds.template_uid
+    LEFT JOIN public.assignment ass
+        ON ass.uid = ds.assignment_uid
+    LEFT JOIN public.team t
+        ON t.uid = ds.team_uid
+    WHERE COALESCE(ds.deleted, false) = false
+      AND ds.deleted_at IS NULL
+      AND act.code = 'amdd202601'
+      AND dt.code IN ('wh_team_receipt_902', 'wh_team_returns_904')
+),
+wh_rows AS (
+    SELECT
+        template_code,
+        submission_uid,
+        submitting_team_uid,
+        submitting_team_code,
+        submission_org_unit_uid AS wh_org_unit_uid,
+        assignment_wh_org_unit_uid,
+        team_wh_org_unit_uid
+    FROM amdd_team_movement
+),
+mu_org_units AS (
+    SELECT DISTINCT
+        g.properties_map::jsonb ->> 'ou_uid' AS mu_org_unit_uid,
+        g.code AS mu_group_code,
+        g.name AS mu_group_name
+    FROM public.org_unit_group g
+    WHERE g.properties_map IS NOT NULL
+      AND g.properties_map NOT IN ('', '{}')
+      AND g.properties_map::jsonb ? 'ou_uid'
+),
+hf_bridge AS (
+    SELECT DISTINCT
+        source_identifier_value AS org_unit_uid
+    FROM ref_core.identifier_bridge
+    WHERE entity_type = 'health_facility'
+      AND source_table = 'public.org_unit'
+      AND source_identifier_type = 'org_unit_uid'
+      AND quality_status IN ('valid', 'valid_with_warning')
+),
+classified AS (
+    SELECT
+        wr.*,
+        ou.code AS wh_org_unit_code,
+        ou.name AS wh_org_unit_name,
+        ou.level AS wh_org_unit_level,
+        mu.mu_group_code,
+        CASE
+            WHEN mu.mu_org_unit_uid IS NOT NULL
+                THEN 'mu_group_match'
+            WHEN ou.name ILIKE '%malaria%' OR ou.name LIKE '%ملاريا%'
+                THEN 'name_suggests_mu_without_group'
+            WHEN hf.org_unit_uid IS NOT NULL
+                THEN 'health_facility_bridge'
+            WHEN ou.level <= 2
+                THEN 'admin_level_org_unit'
+            WHEN ou.uid IS NOT NULL
+                THEN 'other_platform_org_unit'
+            ELSE 'unresolved_org_unit'
+        END AS wh_org_unit_class
+    FROM wh_rows wr
+    LEFT JOIN public.org_unit ou
+        ON ou.uid = wr.wh_org_unit_uid
+    LEFT JOIN mu_org_units mu
+        ON mu.mu_org_unit_uid = wr.wh_org_unit_uid
+    LEFT JOIN hf_bridge hf
+        ON hf.org_unit_uid = wr.wh_org_unit_uid
+)
+SELECT
+    template_code,
+    wh_org_unit_class,
+    count(*) AS submission_rows,
+    count(DISTINCT wh_org_unit_uid) AS wh_org_units,
+    count(DISTINCT submitting_team_uid) AS submitting_teams,
+    string_agg(
+        DISTINCT wh_org_unit_code || ':' || wh_org_unit_name,
+        ' | ' ORDER BY wh_org_unit_code || ':' || wh_org_unit_name
+    ) AS org_unit_samples
+FROM classified
+GROUP BY template_code, wh_org_unit_class
+ORDER BY template_code, submission_rows DESC, wh_org_unit_class;

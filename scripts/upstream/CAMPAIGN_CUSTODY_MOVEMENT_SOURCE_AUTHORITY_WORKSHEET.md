@@ -45,8 +45,8 @@ closeout in the first custody slice.
 
 Use ITN activities as a comparison probe for planned scope and managed-team
 structure, not as the first observed movement slice, because current public
-submissions/events/tall rows are absent for the ITN activities found in this
-profile.
+submissions/events/tall rows have not yet been synced into this database for
+the ITN activities found in this profile.
 
 ## Boundary Contract
 
@@ -142,9 +142,35 @@ Store/location alignment for AMDD team receipt/return:
 | `wh_team_returns_904` | 31 | 0 | 31 | 31 |
 
 Implication: for AMDD team receipt/return, `assignment.org_unit_id` alone is not
-the store-location source. The candidate store/location source is the recorded
+the store-location source. The current MVP store-point source is the recorded
 submission org unit plus matching `wh_org_unit_uid` in assignment/team
-properties. This is source evidence, not yet final custody policy.
+properties.
+
+AMDD `wh_org_unit_uid` store-point classification:
+
+| template | class | submission rows | store points |
+| --- | --- | ---: | ---: |
+| `wh_team_receipt_902` | `mu_group_match` | 50 | 10 |
+| `wh_team_receipt_902` | `name_suggests_mu_without_group` | 4 | 1 |
+| `wh_team_receipt_902` | `admin_level_org_unit` | 20 | 6 |
+| `wh_team_receipt_902` | `health_facility_bridge` | 10 | 4 |
+| `wh_team_returns_904` | `mu_group_match` | 24 | 7 |
+| `wh_team_returns_904` | `name_suggests_mu_without_group` | 1 | 1 |
+| `wh_team_returns_904` | `admin_level_org_unit` | 3 | 3 |
+| `wh_team_returns_904` | `health_facility_bridge` | 3 | 2 |
+
+Implication: `wh_org_unit_uid` should be treated as the source store point even
+when the platform org unit is not a malaria-unit org-unit-group match. Store
+point type/classification remains separate relationship/profile evidence. Do
+not reject a store point because it is a facility-like, admin-like, or temporary
+building org unit.
+
+Operational note from Hamza: malaria units are rarely used as distribution
+points unless their location is optimal as a distribution site store. Therefore,
+for campaign custody, do not model "store point" as "malaria unit". Model store
+point identity first; classify it separately as MU, health facility,
+admin-level/area placeholder, temporary building, or other platform org unit
+only when evidence supports that classification.
 
 `public.team_managed_teams` is used beyond AMDD:
 
@@ -183,9 +209,10 @@ ITN form references resolve to `public.data_template.uid`, but only
 
 Implication: ITN can pressure-test assignment scope and `team_managed_teams`
 relationships, but it cannot currently pressure-test observed movement values
-through active public submissions/events/tall. If ITN historical work must be
-analyzed, that will need a separate source-readiness decision instead of being
-folded into the AMDD observed movement MVP.
+through active public submissions/events/tall in this database. This is a
+source-readiness gap, not proof that ITN has no observed work. If ITN is used as
+the second campaign movement pressure test, sync the relevant template metadata
+and observed submission/projection sources first.
 
 Pivot context remains compatibility/provenance only. In the profile,
 `fact_wh_stocktake_hf_901` lagged active public events by 1,706 rows while the
@@ -196,8 +223,8 @@ other named pivots matched current public event counts.
 | domain question | candidate source | current decision |
 | --- | --- | --- |
 | Which team-position submitted the movement? | `data_submission.team_uid`, active `events`/`tall_canonical` lineage | observed work only |
-| Which store/location did the submitting team operate from? | `data_submission.org_unit_uid` plus matching `team.properties_map.wh_org_unit_uid` and `assignment.properties_map.wh_org_unit_uid` | candidate store/location context for AMDD team receipt/return |
-| Which team-position was selected as counterparty? | `tall_canonical.value_ref_uid` where field semantic type is `Team` | observed selected-team evidence |
+| Which store point did the submitting team operate from? | `data_submission.org_unit_uid` plus matching `team.properties_map.wh_org_unit_uid` and `assignment.properties_map.wh_org_unit_uid` | use as AMDD MVP store-point source |
+| Which team-position was selected as counterparty? | `tall_canonical.value_ref_uid` where field semantic type is `Team` | for AMDD MVP, selected team is the stock-holding team named by the movement |
 | Which selected teams are allowed/managed by the submitting team? | `public.team_managed_teams` | candidate managed-team relationship; meaning is activity-specific |
 | Which movement direction applies? | template declaration, for example team receipt vs team return | candidate relationship role; no stock balance rule yet |
 | Which final stock custody owner should be used? | not decided | deferred downstream/custody policy |
@@ -210,8 +237,8 @@ Yes, use an MVP similar to the earlier slices, but keep it narrower:
 campaign activity/template scope
 -> form eligibility
 -> submitting team-position
--> submitted store/location context
--> selected Team field counterparty
+-> submitted store-point context
+-> selected Team stock-holder/counterparty
 -> managed-team relationship evidence
 -> observed movement overlay
 -> authority-annotated projection, not a ledger
@@ -221,11 +248,12 @@ Ordered tasks:
 
 1. Lock AMDD team receipt/return scope from metadata, assignment forms, team
    form permissions, and active submissions.
-2. Build a generated evidence input for submitting team, submission org unit,
+2. Build a generated evidence input for submitting team, store point,
    assignment properties, team properties, selected team field, and
    `team_managed_teams`.
 3. Classify rows as `valid`, `valid_with_warning`, `ambiguous`, or
-   `unresolved` for store/location context and selected-team relation.
+   `unresolved` for store-point context, store-point type, and selected-team
+   relation.
 4. Build an observed movement overlay from active `events`/`tall_canonical`
    values for those two templates.
 5. Join evidence to observed rows as a domain projection candidate. Do not name
@@ -257,29 +285,16 @@ Potential next repo changes after review:
 
 - Whether `team_managed_teams` means custody responsibility, selectable
   counterparty, supervision, or only UI permission for each activity.
-- Whether `wh_org_unit_uid` is the durable store-location source for all
-  campaign team movement activities or only AMDD.
-- Whether selected team in `wh_team_receipt_902` is always the receiving
-  stock-holding team.
-- Whether selected team in `wh_team_returns_904` is always the returning
-  stock-holding team.
+- Whether `wh_org_unit_uid` is the durable store-point source for all campaign
+  team movement activities or only AMDD.
 - How HF returns for expired/corrupted stock relate to campaign team returns.
 - Whether ITN movement uses the same shape or needs a different authority
   declaration.
-- Whether ITN should be treated as planning/assignment scope only in the current
-  public schema, or whether another source contains historical observed movement
-  submissions.
+- Whether ITN should wait for public-schema sync, or whether another current
+  source should be declared for historical observed movement submissions.
 
 ## Questions for Hamza
 
-1. For AMDD `wh_team_receipt_902`, should the selected `Team` field be treated
-   as the receiving stock-holding team for the MVP, or only as selected
-   counterparty until quantities are modeled?
-2. For AMDD `wh_team_returns_904`, should the selected `Team` field be treated
-   as the returning stock-holding team for the MVP?
-3. Should `wh_org_unit_uid` in assignment/team properties be the candidate
-   store-location source for AMDD team receipt/return, given it matches
-   `data_submission.org_unit_uid` while `assignment.org_unit_id` does not?
-4. Are the ITN activities currently expected to have observed submissions in
-   `public.data_submission` / `events` / `tall_canonical`, or are they only
-   planning/assignment scope in this synced database?
+1. Should ITN template metadata and observed submissions/projections be synced
+   into this database before using ITN as the second campaign movement pressure
+   test?
