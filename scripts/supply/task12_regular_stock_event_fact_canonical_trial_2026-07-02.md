@@ -27,7 +27,7 @@ The build creates a narrow canonical projection first:
 | object | role |
 | --- | --- |
 | `supply_regular_stock_canonical_value_projection` | One row per relevant regular stock field value from `tall_canonical`, with field role, `canonical_element_id`, `canonical_path`, typed value, and option resolution. |
-| `supply_regular_stock_event_fact_canonical_trial` | One row per regular receipt/stocktake event, with root/detail lineage from `events` and business values from the narrow canonical projection. |
+| `supply_regular_stock_event_fact_canonical_trial` | One row per regular receipt/stocktake event, with root/detail lineage from `events`, business values from the narrow canonical projection, and assignment-scope enrichment from `ref_core.relationship`. |
 
 The support projection is indexed by:
 
@@ -43,8 +43,8 @@ Build output:
 
 | object | rows |
 | --- | ---: |
-| `supply_regular_stock_canonical_value_projection` | 88,521 |
-| `supply_regular_stock_event_fact_canonical_trial` | 41,863 |
+| `supply_regular_stock_canonical_value_projection` | 89,492 |
+| `supply_regular_stock_event_fact_canonical_trial` | 42,218 |
 
 Event coverage matches the active source events exactly:
 
@@ -52,8 +52,8 @@ Event coverage matches the active source events exactly:
 | --- | --- | ---: | ---: | ---: |
 | receipt | root | 76 | 76 | 0 |
 | receipt | detail | 182 | 182 | 0 |
-| stocktake | root | 5,916 | 5,916 | 0 |
-| stocktake | detail | 35,689 | 35,689 | 0 |
+| stocktake | root | 5,963 | 5,963 | 0 |
+| stocktake | detail | 35,997 | 35,997 | 0 |
 
 Projection field coverage:
 
@@ -63,10 +63,10 @@ Projection field coverage:
 | receipt | `commodity` | 182 | 76 | 182 |
 | receipt | `quantity` | 182 | 76 | 182 |
 | receipt | `receipt_voucher_number` | 76 | 76 | 76 |
-| stocktake | `business_date` | 5,916 | 5,916 | 5,916 |
-| stocktake | `commodity` | 35,689 | 5,446 | 35,689 |
-| stocktake | `consumed_quantity` | 10,711 | 1,614 | 10,711 |
-| stocktake | `quantity` | 35,689 | 5,446 | 35,689 |
+| stocktake | `business_date` | 5,963 | 5,963 | 5,963 |
+| stocktake | `commodity` | 35,997 | 5,492 | 35,997 |
+| stocktake | `consumed_quantity` | 11,019 | 1,660 | 11,019 |
+| stocktake | `quantity` | 35,997 | 5,492 | 35,997 |
 
 No duplicate value groups were observed in this projection.
 
@@ -104,6 +104,12 @@ The canonical-source path is viable for this regular receipt/stocktake slice.
 Use `supply_regular_stock_event_fact_canonical_trial` as the observed-work
 source for active MVP work. The JSON-backed fact is removal-bound historical
 evidence only.
+
+Latest rebuild now sources assignment-scope enrichment from
+`ref_core.relationship`, not `supply_work.supply_regular_assignment_roster`.
+One-time closure parity against the retired roster passed for 42,218 fact rows
+with 0 mismatches across assignment key, team, target org unit, district,
+governorate, and assignment active/deleted flags.
 
 ## Questions for Hamza
 

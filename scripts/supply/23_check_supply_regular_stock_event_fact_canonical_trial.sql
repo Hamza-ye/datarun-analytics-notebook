@@ -86,7 +86,7 @@ WITH checks AS (
         HAVING count(*) > 1
     ) d
     UNION ALL
-    SELECT 'rows_without_roster_match', count(*)
+    SELECT 'rows_without_assignment_scope_match', count(*)
     FROM supply_work.supply_regular_stock_event_fact_canonical_trial
     WHERE NOT roster_match_flag
     UNION ALL

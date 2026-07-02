@@ -9,6 +9,9 @@ is removal-bound for the current path.
 The retired combined routine authority input scripts under
 [archive/2026-07-02_combined_authority_input_retired/](/home/hamza/datarun_analytics/scripts/supply/archive/2026-07-02_combined_authority_input_retired)
 are also removal-bound and must not be used as active inputs.
+The retired assignment roster scripts under
+[archive/2026-07-02_assignment_roster_retired/](/home/hamza/datarun_analytics/scripts/supply/archive/2026-07-02_assignment_roster_retired)
+are removal-bound; assignment scope now comes from `ref_core.relationship`.
 
 The current authority is upstream:
 
@@ -38,8 +41,6 @@ Observed work:
 
 Planned assignment/scope and authority:
 
-- [05_build_supply_regular_assignment_roster.sql](/home/hamza/datarun_analytics/scripts/supply/05_build_supply_regular_assignment_roster.sql)
-- [06_check_supply_regular_assignment_roster.sql](/home/hamza/datarun_analytics/scripts/supply/06_check_supply_regular_assignment_roster.sql)
 - [16_create_supply_routine_authority_exceptions.sql](/home/hamza/datarun_analytics/scripts/supply/16_create_supply_routine_authority_exceptions.sql)
 - [17_check_supply_routine_authority_exceptions.sql](/home/hamza/datarun_analytics/scripts/supply/17_check_supply_routine_authority_exceptions.sql)
 
@@ -88,13 +89,11 @@ Removal-bound legacy cleanup gate:
 - [task13_routine_ledger_join_trial_canonical_2026-07-02.md](/home/hamza/datarun_analytics/scripts/supply/task13_routine_ledger_join_trial_canonical_2026-07-02.md)
 - [task12_regular_stock_event_fact_canonical_trial_2026-07-02.md](/home/hamza/datarun_analytics/scripts/supply/task12_regular_stock_event_fact_canonical_trial_2026-07-02.md)
 - [task8_routine_authority_exceptions_2026-07-02.md](/home/hamza/datarun_analytics/scripts/supply/task8_routine_authority_exceptions_2026-07-02.md)
-- [task3_regular_assignment_roster_2026-06-29.md](/home/hamza/datarun_analytics/scripts/supply/task3_regular_assignment_roster_2026-06-29.md)
 
 ## Object Disposition
 
 Candidate:
 
-- `supply_work.supply_regular_assignment_roster`
 - `supply_work.supply_regular_stock_canonical_value_projection`
 - `supply_work.supply_regular_stock_event_fact_canonical_trial`
 - `supply_work.supply_routine_authority_exception`
@@ -105,6 +104,7 @@ Candidate:
 
 Removal-bound:
 
+- `supply_work.supply_regular_assignment_roster`
 - `supply_work.supply_regular_stock_event_fact`
 - `supply_work.supply_routine_mu_authority_input`
 - `supply_work.supply_routine_ledger_join_trial`

@@ -29,14 +29,14 @@ questions separate:
 
 ## Result
 
-Build output: `35,871` detail rows.
+Build output: `36,179` detail rows.
 
 Movement grain:
 
 | movement | detail rows | submissions | assignments | target HFs | commodities |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | receipt | 182 | 76 | 74 | 74 | 9 |
-| stocktake | 35,689 | 5,446 | 1,270 | 1,270 | 9 |
+| stocktake | 35,997 | 5,492 | 1,271 | 1,271 | 9 |
 
 Authority status:
 
@@ -46,8 +46,8 @@ Authority status:
 | receipt | `valid_with_warning` | `valid` | `no_target_mu_route_group` | 5 |
 | receipt | `valid_with_warning` | `valid` | `cross_mu_route` | 3 |
 | receipt | `valid_with_warning` | `valid_with_warning` | `no_target_mu_route_group` | 2 |
-| stocktake | `valid` | `valid` | null | 34,400 |
-| stocktake | `valid_with_warning` | `valid_with_warning` | null | 1,289 |
+| stocktake | `valid` | `valid` | null | 34,696 |
+| stocktake | `valid_with_warning` | `valid_with_warning` | null | 1,301 |
 
 Target HF bridge methods:
 
@@ -55,8 +55,8 @@ Target HF bridge methods:
 | --- | --- | ---: | ---: |
 | receipt | `dims_hf_code` | 180 | 73 |
 | receipt | `platform_org_unit_code_mvp_bridge` | 2 | 1 |
-| stocktake | `dims_hf_code` | 34,400 | 1,223 |
-| stocktake | `platform_org_unit_code_mvp_bridge` | 1,289 | 47 |
+| stocktake | `dims_hf_code` | 34,696 | 1,224 |
+| stocktake | `platform_org_unit_code_mvp_bridge` | 1,301 | 47 |
 
 There are no unresolved rows.
 

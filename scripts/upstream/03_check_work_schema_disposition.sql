@@ -9,7 +9,6 @@ WITH disposition AS (
     SELECT *
     FROM (
         VALUES
-            ('supply_work', 'supply_regular_assignment_roster', 'candidate'),
             ('supply_work', 'supply_regular_stock_canonical_value_projection', 'candidate'),
             ('supply_work', 'supply_regular_stock_event_fact_canonical_trial', 'candidate'),
             ('supply_work', 'supply_routine_authority_exception', 'candidate'),
@@ -17,6 +16,7 @@ WITH disposition AS (
             ('supply_work', 'supply_routine_ledger_join_trial_canonical', 'candidate'),
             ('supply_work', 'supply_hf_reporting_observed_overlay', 'candidate'),
             ('supply_work', 'supply_hf_reporting_completeness_month_mvp', 'candidate'),
+            ('supply_work', 'supply_regular_assignment_roster', 'removal_bound'),
             ('supply_work', 'supply_regular_stock_event_fact', 'removal_bound'),
             ('supply_work', 'supply_routine_mu_authority_input', 'removal_bound'),
             ('supply_work', 'supply_routine_ledger_join_trial', 'removal_bound'),
@@ -79,7 +79,6 @@ WITH disposition AS (
     SELECT *
     FROM (
         VALUES
-            ('supply_work', 'supply_regular_assignment_roster', 'candidate'),
             ('supply_work', 'supply_regular_stock_canonical_value_projection', 'candidate'),
             ('supply_work', 'supply_regular_stock_event_fact_canonical_trial', 'candidate'),
             ('supply_work', 'supply_routine_authority_exception', 'candidate'),
@@ -87,6 +86,7 @@ WITH disposition AS (
             ('supply_work', 'supply_routine_ledger_join_trial_canonical', 'candidate'),
             ('supply_work', 'supply_hf_reporting_observed_overlay', 'candidate'),
             ('supply_work', 'supply_hf_reporting_completeness_month_mvp', 'candidate'),
+            ('supply_work', 'supply_regular_assignment_roster', 'removal_bound'),
             ('supply_work', 'supply_regular_stock_event_fact', 'removal_bound'),
             ('supply_work', 'supply_routine_mu_authority_input', 'removal_bound'),
             ('supply_work', 'supply_routine_ledger_join_trial', 'removal_bound'),
@@ -136,6 +136,7 @@ WITH disposition AS (
     SELECT *
     FROM (
         VALUES
+            ('supply_work', 'supply_regular_assignment_roster'),
             ('supply_work', 'supply_regular_stock_event_fact'),
             ('supply_work', 'supply_routine_mu_authority_input'),
             ('supply_work', 'supply_routine_ledger_join_trial'),

@@ -417,6 +417,81 @@ quality_values AS (
             ELSE 'OK'
         END AS commodity_quality_flag
     FROM mapped_values mv
+),
+regular_assignment_scope AS (
+    SELECT
+        r.activity_uid || ':' || r.assignment_uid AS assignment_scope_key,
+        r.activity_uid,
+        r.assignment_uid,
+        r.team_uid AS actor_team_uid,
+        r.team_code AS actor_team_code,
+        tp.team_name AS actor_team_name,
+        COALESCE(tp.disabled_flag, false) AS actor_team_disabled_flag,
+        r.target_org_unit_uid AS stock_org_unit_uid,
+        r.target_org_unit_code AS stock_org_unit_code,
+        r.target_org_unit_name AS stock_org_unit_name,
+        r.target_org_unit_level AS stock_org_unit_level,
+        CASE
+            WHEN ou.level = 3 THEN ou.uid
+            WHEN p1.level = 3 THEN p1.uid
+            WHEN p2.level = 3 THEN p2.uid
+            WHEN p3.level = 3 THEN p3.uid
+            WHEN p4.level = 3 THEN p4.uid
+        END AS district_org_unit_uid,
+        CASE
+            WHEN ou.level = 3 THEN ou.code
+            WHEN p1.level = 3 THEN p1.code
+            WHEN p2.level = 3 THEN p2.code
+            WHEN p3.level = 3 THEN p3.code
+            WHEN p4.level = 3 THEN p4.code
+        END AS district_org_unit_code,
+        CASE
+            WHEN ou.level = 3 THEN ou.name
+            WHEN p1.level = 3 THEN p1.name
+            WHEN p2.level = 3 THEN p2.name
+            WHEN p3.level = 3 THEN p3.name
+            WHEN p4.level = 3 THEN p4.name
+        END AS district_org_unit_name,
+        CASE
+            WHEN ou.level = 2 THEN ou.uid
+            WHEN p1.level = 2 THEN p1.uid
+            WHEN p2.level = 2 THEN p2.uid
+            WHEN p3.level = 2 THEN p3.uid
+            WHEN p4.level = 2 THEN p4.uid
+        END AS governorate_org_unit_uid,
+        CASE
+            WHEN ou.level = 2 THEN ou.code
+            WHEN p1.level = 2 THEN p1.code
+            WHEN p2.level = 2 THEN p2.code
+            WHEN p3.level = 2 THEN p3.code
+            WHEN p4.level = 2 THEN p4.code
+        END AS governorate_org_unit_code,
+        CASE
+            WHEN ou.level = 2 THEN ou.name
+            WHEN p1.level = 2 THEN p1.name
+            WHEN p2.level = 2 THEN p2.name
+            WHEN p3.level = 2 THEN p3.name
+            WHEN p4.level = 2 THEN p4.name
+        END AS governorate_org_unit_name,
+        r.relationship_status = 'inactive_deleted_assignment'
+            AS assignment_deleted,
+        r.relationship_status <> 'inactive_deleted_assignment'
+            AS assignment_active_flag
+    FROM ref_core.relationship r
+    LEFT JOIN ref_core.team_position tp
+        ON tp.team_uid = r.team_uid
+    LEFT JOIN public.org_unit ou
+        ON ou.uid = r.target_org_unit_uid
+    LEFT JOIN public.org_unit p1
+        ON p1.id = ou.parent_id
+    LEFT JOIN public.org_unit p2
+        ON p2.id = p1.parent_id
+    LEFT JOIN public.org_unit p3
+        ON p3.id = p2.parent_id
+    LEFT JOIN public.org_unit p4
+        ON p4.id = p3.parent_id
+    WHERE r.relationship_type = 'assignment_scope'
+      AND r.activity_uid IN ('OKP7MWeEEZe', 'c1bnCUk9Ywi')
 )
 SELECT
     'datarun_public'::text AS source_system,
@@ -557,7 +632,7 @@ SELECT
         AS active_filter_contract,
     now() AS fact_build_timestamp
 FROM quality_values qv
-LEFT JOIN supply_work.supply_regular_assignment_roster r
+LEFT JOIN regular_assignment_scope r
     ON r.activity_uid = qv.activity_uid
    AND r.assignment_uid = qv.assignment_uid;
 

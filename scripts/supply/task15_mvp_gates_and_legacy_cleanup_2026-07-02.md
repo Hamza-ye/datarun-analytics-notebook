@@ -26,8 +26,8 @@ Active checks were re-run against `datarun_meta`.
 | --- | --- |
 | `supply_routine_mu_authority_input` | Historical pre-split checkpoint: `2,476` assignment rows, `22` teams, `1,105` target HFs. This combined input is now removal-bound after target-HF, source-MU, and route/group context moved to `ref_core`. |
 | `supply_routine_authority_exception` | `0` manual exceptions; no conflicting active exceptions. |
-| `supply_regular_stock_event_fact_canonical_trial` | `41,863` rows; receipt and stocktake root/detail events match active source events with `0` delta; no missing canonical values or duplicate event/source keys. |
-| `supply_routine_ledger_join_trial_canonical` | `35,871` detail rows; `0` unresolved ledger rows; warnings remain explicit. |
+| `supply_regular_stock_event_fact_canonical_trial` | `42,218` rows; receipt and stocktake root/detail events match active source events with `0` delta; no missing canonical values, duplicate event/source keys, or missing assignment-scope matches. |
+| `supply_routine_ledger_join_trial_canonical` | `36,179` detail rows; `0` unresolved ledger rows; warnings remain explicit. |
 | `supply_facility_commodity_period_fact` | `27,854` rows; atomic-to-period detail and event deltas are `0`. Date-quality and multi-stocktake flags remain visible. |
 | `supply_stocktake_completeness_fact` | `10,584` rows; duplicate keys/grain `0`; active-scope root/submission delta `0`. |
 
