@@ -150,6 +150,10 @@ Rules:
 - Activity alone is not enough when forms are involved; include template and
   platform eligibility checks such as `assignment.forms` and
   `team.form_permissions` when they exist.
+- Assignment target scope must resolve `public.assignment.org_unit_id` through
+  `public.org_unit.id` before producing a platform org-unit entity key. Carry
+  the raw assignment org-unit ID for lineage, but use resolved `org_unit.uid`
+  for platform org-unit relationships, bridges, and target lists.
 - `team` is a platform persona/position. It becomes a domain role only through
   a declared relationship or authority rule.
 - `team_user` is occupancy/enrichment. It can support responsibility context,

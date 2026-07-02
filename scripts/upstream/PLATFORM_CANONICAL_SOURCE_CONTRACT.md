@@ -138,6 +138,34 @@ generic downstream contract.
 include concrete repeat indexes, for example `invoice.invoiceDetails[0]...`.
 Use it for debugging and source payload traceability, not for field identity.
 
+## Platform Relationship Keys
+
+Platform relationship tables commonly store internal primary keys rather than
+public UIDs.
+
+This is not org-unit specific. Relationship columns named `*_id`, such as
+assignment targets, team relationships, and org-unit group membership keys,
+should be treated as internal IDs unless the source column is explicitly named
+`*_uid`.
+
+`public.assignment.org_unit_id` is the foreign key to `public.org_unit.id`, not
+to `public.org_unit.uid`.
+
+Submission and projection context columns such as
+`data_submission.org_unit_uid`, `events.org_unit_uid`, and reference
+`value_ref_uid` columns carry public UIDs.
+
+Therefore, do not compare `assignment.org_unit_id` directly to a submission or
+projection org-unit UID. Resolve assignment targets through:
+
+```sql
+assignment.org_unit_id = org_unit.id
+```
+
+Then carry `org_unit.uid` as the platform org-unit entity key for downstream
+reference relationships and target lists. Keep the raw `assignment.org_unit_id`
+only as source lineage.
+
 ## Metadata Rules
 
 1. Treat `canonical_element` as the field dictionary.

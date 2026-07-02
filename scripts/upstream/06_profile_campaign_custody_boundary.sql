@@ -181,7 +181,8 @@ WITH assignment_template AS (
         rt.template_uid,
         rt.template_code,
         ass.uid AS assignment_uid,
-        ass.org_unit_id AS target_org_unit_uid,
+        ass.org_unit_id AS target_org_unit_id,
+        target_ou.uid AS target_org_unit_uid,
         t.uid AS team_uid,
         t.code AS team_code,
         COALESCE(ass.deleted, false) AS assignment_deleted,
@@ -197,6 +198,8 @@ WITH assignment_template AS (
         ON act.id = ass.activity_id
     JOIN public.team t
         ON t.id = ass.team_id
+    LEFT JOIN public.org_unit target_ou
+        ON target_ou.id = ass.org_unit_id
     CROSS JOIN custody_relevant_template rt
     WHERE COALESCE(NULLIF(ass.forms, '')::jsonb, '[]'::jsonb)
           ? rt.template_uid
@@ -244,6 +247,13 @@ SELECT
           AND NOT e.team_disabled
           AND e.team_can_add_submission
     ) AS form_eligible_target_org_units,
+    count(*) FILTER (
+        WHERE NOT e.assignment_deleted
+          AND e.deleted_at IS NULL
+          AND NOT e.team_disabled
+          AND e.team_can_add_submission
+          AND e.target_org_unit_uid IS NULL
+    ) AS form_eligible_rows_without_resolved_target_ou,
     count(*) FILTER (
         WHERE e.team_properties_map IS NOT NULL
           AND e.team_properties_map NOT IN ('', '{}')
@@ -502,7 +512,8 @@ WITH team_field_values AS (
         submit_team.code AS submitting_team_code,
         submit_team.properties_map AS submitting_team_properties_map,
         ds.org_unit_uid AS submission_org_unit_uid,
-        ass.org_unit_id AS assignment_org_unit_uid,
+        ass.org_unit_id AS assignment_target_org_unit_id,
+        assignment_target_ou.uid AS assignment_target_org_unit_uid,
         ass.properties_map AS assignment_properties_map,
         tc.value_ref_uid AS selected_team_uid,
         selected_team.id AS selected_team_id,
@@ -524,6 +535,8 @@ WITH team_field_values AS (
         ON ce.id = tc.canonical_element_id
     LEFT JOIN public.assignment ass
         ON ass.uid = ds.assignment_uid
+    LEFT JOIN public.org_unit assignment_target_ou
+        ON assignment_target_ou.id = ass.org_unit_id
     LEFT JOIN public.team submit_team
         ON submit_team.uid = ds.team_uid
     LEFT JOIN public.team selected_team
@@ -551,12 +564,12 @@ SELECT
     count(DISTINCT e.submitting_team_uid) AS submitting_teams,
     count(DISTINCT e.selected_team_uid) AS selected_teams,
     count(*) FILTER (
-        WHERE e.submission_org_unit_uid = e.assignment_org_unit_uid
-    ) AS rows_submission_ou_matches_assignment_ou,
+        WHERE e.submission_org_unit_uid = e.assignment_target_org_unit_uid
+    ) AS rows_submission_ou_matches_assignment_target_uid,
     count(*) FILTER (
         WHERE e.assignment_props ->> 'wh_org_unit_uid'
-              = e.assignment_org_unit_uid
-    ) AS rows_assignment_wh_uid_matches_assignment_ou,
+              = e.assignment_target_org_unit_uid
+    ) AS rows_assignment_wh_uid_matches_assignment_target_uid,
     count(*) FILTER (
         WHERE e.assignment_props ->> 'wh_org_unit_uid'
               = e.submission_org_unit_uid
@@ -853,3 +866,395 @@ SELECT
 FROM classified
 GROUP BY template_code, wh_org_unit_class
 ORDER BY template_code, submission_rows DESC, wh_org_unit_class;
+
+\echo '13) ITN Phase 3 post-sync template metadata'
+WITH target_template(template_uid) AS (
+    VALUES
+        ('oHpNiSgUOT4'),
+        ('A3Ao5Dsxyac'),
+        ('pBLU5LcKCVF'),
+        ('Tcf3Ks9ZRpB')
+),
+field_counts AS (
+    SELECT
+        ce.template_uid,
+        count(*) AS fields,
+        count(*) FILTER (WHERE ce.semantic_type = 'Team') AS team_fields,
+        count(*) FILTER (WHERE ce.semantic_type = 'OrgUnit') AS org_unit_fields,
+        count(*) FILTER (WHERE ce.semantic_type = 'Repeat') AS repeat_fields
+    FROM public.canonical_element ce
+    JOIN target_template tt
+        ON tt.template_uid = ce.template_uid
+    GROUP BY ce.template_uid
+),
+config_counts AS (
+    SELECT
+        ce.template_uid,
+        count(*) FILTER (WHERE COALESCE(cec.disabled, false) = false)
+            AS active_config_rows
+    FROM public.canonical_element ce
+    JOIN target_template tt
+        ON tt.template_uid = ce.template_uid
+    LEFT JOIN public.canonical_element_config cec
+        ON cec.canonical_element_id = ce.id
+    GROUP BY ce.template_uid
+)
+SELECT
+    dt.uid AS template_uid,
+    dt.code AS template_code,
+    dt.name AS template_name,
+    dt.version_number,
+    dt.deleted,
+    COALESCE(fc.fields, 0) AS fields,
+    COALESCE(fc.team_fields, 0) AS team_fields,
+    COALESCE(fc.org_unit_fields, 0) AS org_unit_fields,
+    COALESCE(fc.repeat_fields, 0) AS repeat_fields,
+    COALESCE(cc.active_config_rows, 0) AS active_config_rows
+FROM target_template tt
+LEFT JOIN public.data_template dt
+    ON dt.uid = tt.template_uid
+LEFT JOIN field_counts fc
+    ON fc.template_uid = tt.template_uid
+LEFT JOIN config_counts cc
+    ON cc.template_uid = tt.template_uid
+ORDER BY dt.code;
+
+\echo '14) ITN Phase 3 post-sync field dictionary'
+WITH target_template(template_uid) AS (
+    VALUES
+        ('oHpNiSgUOT4'),
+        ('A3Ao5Dsxyac'),
+        ('pBLU5LcKCVF'),
+        ('Tcf3Ks9ZRpB')
+)
+SELECT
+    dt.code AS template_code,
+    ce.id AS canonical_element_id,
+    ce.safe_name,
+    ce.canonical_path,
+    ce.display_label,
+    ce.data_type,
+    ce.semantic_type,
+    ce.parent_repeat_id,
+    COALESCE(cec.safe_name_override, cec.safe_name) AS pivot_output_name
+FROM target_template tt
+JOIN public.data_template dt
+    ON dt.uid = tt.template_uid
+JOIN public.canonical_element ce
+    ON ce.template_uid = dt.uid
+LEFT JOIN public.canonical_element_config cec
+    ON cec.canonical_element_id = ce.id
+   AND COALESCE(cec.disabled, false) = false
+ORDER BY dt.code, ce.parent_repeat_id NULLS FIRST, ce.canonical_path;
+
+\echo '15) ITN Phase 3 assignment/form eligibility by template'
+WITH target_activity AS (
+    SELECT id, uid, code, name, disabled, start_date, end_date, created_date
+    FROM public.activity
+    WHERE uid = 'fKKNnWExj5l'
+),
+target_template(template_uid) AS (
+    VALUES
+        ('oHpNiSgUOT4'),
+        ('A3Ao5Dsxyac'),
+        ('pBLU5LcKCVF'),
+        ('Tcf3Ks9ZRpB')
+),
+assignment_template AS (
+    SELECT
+        act.uid AS activity_uid,
+        act.code AS activity_code,
+        act.disabled AS activity_disabled,
+        dt.uid AS template_uid,
+        dt.code AS template_code,
+        ass.uid AS assignment_uid,
+        ass.org_unit_id AS assignment_target_org_unit_id,
+        target_ou.uid AS target_org_unit_uid,
+        target_ou.code AS target_org_unit_code,
+        target_ou.name AS target_org_unit_name,
+        target_ou.level AS target_org_unit_level,
+        t.uid AS team_uid,
+        t.id AS team_id,
+        t.code AS team_code,
+        COALESCE(ass.deleted, false) AS assignment_deleted,
+        ass.deleted_at,
+        COALESCE(t.disabled, false) AS team_disabled,
+        ass.properties_map AS assignment_properties_map,
+        t.properties_map AS team_properties_map,
+        COALESCE(NULLIF(t.form_permissions, '')::jsonb, '[]'::jsonb)
+            AS team_form_permissions_json
+    FROM target_activity act
+    JOIN public.assignment ass
+        ON ass.activity_id = act.id
+    JOIN public.team t
+        ON t.id = ass.team_id
+    LEFT JOIN public.org_unit target_ou
+        ON target_ou.id = ass.org_unit_id
+    JOIN target_template tt
+        ON COALESCE(NULLIF(ass.forms, '')::jsonb, '[]'::jsonb)
+           ? tt.template_uid
+    LEFT JOIN public.data_template dt
+        ON dt.uid = tt.template_uid
+),
+eligible AS (
+    SELECT
+        at.*,
+        EXISTS (
+            SELECT 1
+            FROM jsonb_array_elements(
+                COALESCE(team_form_permissions_json, '[]'::jsonb)
+            ) AS fp(form_permission)
+            WHERE fp.form_permission ->> 'form' = template_uid
+              AND COALESCE(fp.form_permission -> 'permissions', '[]'::jsonb)
+                  ? 'ADD_SUBMISSIONS'
+        ) AS team_can_add_submission
+    FROM assignment_template at
+)
+SELECT
+    activity_code,
+    activity_uid,
+    activity_disabled,
+    template_code,
+    template_uid,
+    count(*) AS assignment_form_rows,
+    count(*) FILTER (
+        WHERE NOT assignment_deleted
+          AND deleted_at IS NULL
+          AND NOT team_disabled
+    ) AS active_assignment_form_rows,
+    count(*) FILTER (
+        WHERE NOT assignment_deleted
+          AND deleted_at IS NULL
+          AND NOT team_disabled
+          AND team_can_add_submission
+    ) AS form_eligible_assignment_rows,
+    count(DISTINCT team_uid) FILTER (
+        WHERE NOT assignment_deleted
+          AND deleted_at IS NULL
+          AND NOT team_disabled
+          AND team_can_add_submission
+    ) AS form_eligible_teams,
+    count(DISTINCT target_org_unit_uid) FILTER (
+        WHERE NOT assignment_deleted
+          AND deleted_at IS NULL
+          AND NOT team_disabled
+          AND team_can_add_submission
+    ) AS form_eligible_target_org_units,
+    count(*) FILTER (
+        WHERE NOT assignment_deleted
+          AND deleted_at IS NULL
+          AND NOT team_disabled
+          AND team_can_add_submission
+          AND target_org_unit_uid IS NULL
+    ) AS form_eligible_rows_without_resolved_target_ou,
+    string_agg(
+        DISTINCT target_org_unit_level::text,
+        ', ' ORDER BY target_org_unit_level::text
+    ) FILTER (
+        WHERE NOT assignment_deleted
+          AND deleted_at IS NULL
+          AND NOT team_disabled
+          AND team_can_add_submission
+    ) AS target_org_unit_levels,
+    count(*) FILTER (
+        WHERE assignment_properties_map IS NOT NULL
+          AND assignment_properties_map NOT IN ('', '{}')
+    ) AS rows_with_assignment_properties_map,
+    count(*) FILTER (
+        WHERE team_properties_map IS NOT NULL
+          AND team_properties_map NOT IN ('', '{}')
+    ) AS rows_with_team_properties_map
+FROM eligible
+GROUP BY
+    activity_code,
+    activity_uid,
+    activity_disabled,
+    template_code,
+    template_uid
+ORDER BY template_code;
+
+\echo '16) ITN Phase 3 managed-team coverage by eligible template'
+WITH target_activity AS (
+    SELECT id, uid, code
+    FROM public.activity
+    WHERE uid = 'fKKNnWExj5l'
+),
+target_template(template_uid) AS (
+    VALUES
+        ('oHpNiSgUOT4'),
+        ('A3Ao5Dsxyac'),
+        ('pBLU5LcKCVF'),
+        ('Tcf3Ks9ZRpB')
+),
+eligible AS (
+    SELECT
+        act.code AS activity_code,
+        dt.uid AS template_uid,
+        dt.code AS template_code,
+        t.id AS team_id,
+        t.uid AS team_uid,
+        EXISTS (
+            SELECT 1
+            FROM jsonb_array_elements(
+                COALESCE(NULLIF(t.form_permissions, '')::jsonb, '[]'::jsonb)
+            ) AS fp(form_permission)
+            WHERE fp.form_permission ->> 'form' = dt.uid
+              AND COALESCE(fp.form_permission -> 'permissions', '[]'::jsonb)
+                  ? 'ADD_SUBMISSIONS'
+        ) AS team_can_add_submission
+    FROM target_activity act
+    JOIN public.assignment ass
+        ON ass.activity_id = act.id
+    JOIN public.team t
+        ON t.id = ass.team_id
+    JOIN target_template tt
+        ON COALESCE(NULLIF(ass.forms, '')::jsonb, '[]'::jsonb)
+           ? tt.template_uid
+    JOIN public.data_template dt
+        ON dt.uid = tt.template_uid
+    WHERE COALESCE(ass.deleted, false) = false
+      AND ass.deleted_at IS NULL
+      AND COALESCE(t.disabled, false) = false
+),
+eligible_team AS (
+    SELECT DISTINCT
+        activity_code,
+        template_uid,
+        template_code,
+        team_id,
+        team_uid
+    FROM eligible
+    WHERE team_can_add_submission
+)
+SELECT
+    et.activity_code,
+    et.template_code,
+    et.template_uid,
+    count(DISTINCT et.team_uid) AS teams_can_add,
+    count(DISTINCT et.team_uid) FILTER (
+        WHERE tmt.team_id IS NOT NULL
+    ) AS teams_with_managed_teams,
+    count(DISTINCT tmt.managed_team_id) AS reachable_managed_teams,
+    count(DISTINCT et.team_uid) FILTER (
+        WHERE tmt.team_id IS NULL
+    ) AS teams_without_managed_teams
+FROM eligible_team et
+LEFT JOIN public.team_managed_teams tmt
+    ON tmt.team_id = et.team_id
+GROUP BY et.activity_code, et.template_code, et.template_uid
+ORDER BY et.template_code;
+
+\echo '17) ITN Phase 3 eligible target org-unit levels'
+WITH target_activity AS (
+    SELECT id, uid, code
+    FROM public.activity
+    WHERE uid = 'fKKNnWExj5l'
+),
+target_template(template_uid) AS (
+    VALUES
+        ('oHpNiSgUOT4'),
+        ('A3Ao5Dsxyac'),
+        ('pBLU5LcKCVF'),
+        ('Tcf3Ks9ZRpB')
+),
+eligible AS (
+    SELECT
+        act.code AS activity_code,
+        dt.uid AS template_uid,
+        dt.code AS template_code,
+        ass.uid AS assignment_uid,
+        t.uid AS team_uid,
+        ou.uid AS target_org_unit_uid,
+        ou.code AS target_org_unit_code,
+        ou.name AS target_org_unit_name,
+        ou.level AS target_org_unit_level,
+        EXISTS (
+            SELECT 1
+            FROM jsonb_array_elements(
+                COALESCE(NULLIF(t.form_permissions, '')::jsonb, '[]'::jsonb)
+            ) AS fp(form_permission)
+            WHERE fp.form_permission ->> 'form' = dt.uid
+              AND COALESCE(fp.form_permission -> 'permissions', '[]'::jsonb)
+                  ? 'ADD_SUBMISSIONS'
+        ) AS team_can_add_submission
+    FROM target_activity act
+    JOIN public.assignment ass
+        ON ass.activity_id = act.id
+    JOIN public.team t
+        ON t.id = ass.team_id
+    LEFT JOIN public.org_unit ou
+        ON ou.id = ass.org_unit_id
+    JOIN target_template tt
+        ON COALESCE(NULLIF(ass.forms, '')::jsonb, '[]'::jsonb)
+           ? tt.template_uid
+    JOIN public.data_template dt
+        ON dt.uid = tt.template_uid
+    WHERE COALESCE(ass.deleted, false) = false
+      AND ass.deleted_at IS NULL
+      AND COALESCE(t.disabled, false) = false
+)
+SELECT
+    activity_code,
+    template_code,
+    template_uid,
+    target_org_unit_level,
+    count(*) AS eligible_assignment_rows,
+    count(DISTINCT target_org_unit_uid) AS target_org_units,
+    count(DISTINCT team_uid) AS teams,
+    count(*) FILTER (WHERE target_org_unit_uid IS NULL)
+        AS rows_without_resolved_target_ou,
+    min(target_org_unit_code) AS min_target_org_unit_code,
+    max(target_org_unit_code) AS max_target_org_unit_code
+FROM eligible
+WHERE team_can_add_submission
+GROUP BY
+    activity_code,
+    template_code,
+    template_uid,
+    target_org_unit_level
+ORDER BY template_code, target_org_unit_level NULLS LAST;
+
+\echo '18) Assignment org-unit key resolution across current slices'
+WITH slice(activity_uid, label) AS (
+    VALUES
+        ('JD0PHjVL1r5', 'amdd'),
+        ('OKP7MWeEEZe', 'routine_supply'),
+        ('c1bnCUk9Ywi', 'hf_stocktake'),
+        ('XOfojOXGhhn', 'iccm'),
+        ('ukOZze4TzAU', 'iccm_tfc'),
+        ('fKKNnWExj5l', 'itn_phase_3')
+),
+assignment_rows AS (
+    SELECT
+        s.label,
+        s.activity_uid,
+        ass.uid AS assignment_uid,
+        ass.org_unit_id
+    FROM slice s
+    JOIN public.activity act
+        ON act.uid = s.activity_uid
+    JOIN public.assignment ass
+        ON ass.activity_id = act.id
+    WHERE COALESCE(ass.deleted, false) = false
+      AND ass.deleted_at IS NULL
+)
+SELECT
+    label,
+    activity_uid,
+    count(*) AS active_assignments,
+    count(*) FILTER (WHERE ou_id.id IS NOT NULL)
+        AS rows_resolve_org_unit_id,
+    count(*) FILTER (WHERE ou_uid.uid IS NOT NULL)
+        AS rows_resolve_org_unit_uid,
+    count(*) FILTER (
+        WHERE ou_id.id IS NULL
+          AND ou_uid.uid IS NULL
+    ) AS rows_unresolved,
+    count(DISTINCT ou_id.uid) AS resolved_target_org_unit_uids
+FROM assignment_rows ar
+LEFT JOIN public.org_unit ou_id
+    ON ou_id.id = ar.org_unit_id
+LEFT JOIN public.org_unit ou_uid
+    ON ou_uid.uid = ar.org_unit_id
+GROUP BY label, activity_uid
+ORDER BY label;
