@@ -94,9 +94,11 @@ campaign authority projection until a product/commodity bridge and unit
 semantics are declared.
 
 Routine and AMDD campaign category values share product meaning. Product/unit
-conventions are tracked as a separate boundary before quantity projection or BI
-work. Open product/unit decisions are tracked in
-[../upstream/DECISION_GATE_REGISTER.md](/home/hamza/datarun_analytics/scripts/upstream/DECISION_GATE_REGISTER.md).
+conventions are now tracked as a separate boundary under
+[../product/](/home/hamza/datarun_analytics/scripts/product) before quantity
+projection or BI work. Open product/unit decisions are currently recorded in
+[../upstream/DECISION_GATE_REGISTER.md](/home/hamza/datarun_analytics/scripts/upstream/DECISION_GATE_REGISTER.md)
+until product-specific gate ownership is settled.
 
 Retired downstream marts:
 

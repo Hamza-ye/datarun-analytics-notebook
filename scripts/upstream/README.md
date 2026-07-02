@@ -63,6 +63,9 @@ Do not put final downstream marts, dashboards, inventory ledgers, campaign
 custody policy, or metric-specific calculation rules here unless they are
 needed to clarify the upstream contract boundary.
 
+Product identity, submitted category bridges, unit conventions, and base-unit
+multipliers belong in [../product/](/home/hamza/datarun_analytics/scripts/product).
+
 ## Update Rule
 
 Patch contracts only when the durable rule changes or an existing detail is
