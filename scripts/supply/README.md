@@ -80,9 +80,11 @@ dropped by the build.
 Removal-bound legacy cleanup gate:
 
 - [26_check_supply_legacy_removal_dependencies.sql](/home/hamza/datarun_analytics/scripts/supply/26_check_supply_legacy_removal_dependencies.sql)
+- [30_drop_supply_removal_bound_objects.sql](/home/hamza/datarun_analytics/scripts/supply/30_drop_supply_removal_bound_objects.sql)
 
 ## Current Notes
 
+- [task17_drop_supply_removal_bound_objects_2026-07-02.md](/home/hamza/datarun_analytics/scripts/supply/task17_drop_supply_removal_bound_objects_2026-07-02.md)
 - [task16_hf_reporting_completeness_mvp_2026-07-02.md](/home/hamza/datarun_analytics/scripts/supply/task16_hf_reporting_completeness_mvp_2026-07-02.md)
 - [task15_mvp_gates_and_legacy_cleanup_2026-07-02.md](/home/hamza/datarun_analytics/scripts/supply/task15_mvp_gates_and_legacy_cleanup_2026-07-02.md)
 - [task14_close_legacy_json_path_2026-07-02.md](/home/hamza/datarun_analytics/scripts/supply/task14_close_legacy_json_path_2026-07-02.md)
@@ -101,7 +103,7 @@ Candidate:
 - `supply_work.supply_hf_reporting_observed_overlay`
 - `supply_work.supply_hf_reporting_completeness_month_mvp`
 
-Removal-bound:
+Removal-bound and dropped from `datarun_meta`:
 
 - `supply_work.supply_regular_assignment_roster`
 - `supply_work.supply_regular_stock_canonical_value_projection`

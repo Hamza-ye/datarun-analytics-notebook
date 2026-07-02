@@ -91,8 +91,9 @@ Interpretation:
 Added script:
 
 - [26_check_supply_legacy_removal_dependencies.sql](/home/hamza/datarun_analytics/scripts/supply/26_check_supply_legacy_removal_dependencies.sql)
+- [30_drop_supply_removal_bound_objects.sql](/home/hamza/datarun_analytics/scripts/supply/30_drop_supply_removal_bound_objects.sql)
 
-Removal-bound objects still exist:
+Removal-bound objects dropped from `datarun_meta`:
 
 | object | size | status |
 | --- | ---: | --- |
@@ -112,17 +113,17 @@ PostgreSQL dependency result:
 | PostgreSQL rewrite dependencies | 0 |
 
 The work-schema disposition audit also returned `0` unclassified live objects,
-`10` candidate objects totaling 122 MB, `16` live removal-bound objects totaling
-138 MB, and `0` database dependencies on removal-bound objects.
+`10` candidate objects totaling 122 MB, `9` live removal-bound objects totaling
+50 MB, and `0` database dependencies on removal-bound objects.
 
 Gate status:
 
 ```text
-drop_ready_after_external_consumers_are_checked
+removed_without_cascade
 ```
 
-No drop was executed in this pass. Before dropping, re-run the dependency check
-and confirm no external consumer outside PostgreSQL depends on the old tables.
+The drop script ran without `CASCADE`. Post-drop supply dependency check found
+`0` live supply removal-bound objects and `0` database dependencies.
 
 ## Questions for Hamza
 

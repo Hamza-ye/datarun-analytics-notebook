@@ -27,32 +27,32 @@ more surfaces are added.
 | `supply_work.supply_routine_ledger_join_trial_canonical` | `candidate` | Current canonical join candidate for stock detail rows plus authority context. | Must be renamed/reframed before durable promotion; "trial" is not a durable surface name. |
 | `supply_work.supply_hf_reporting_observed_overlay` | `candidate` | HF stocktake observed-participation input. | Collapse into observed participation view. |
 | `supply_work.supply_hf_reporting_completeness_month_mvp` | `candidate` | Current monitoring completeness output for 2026-01 onward. | Keep only if the declared monitoring-window policy remains accepted. |
-| `supply_work.supply_regular_assignment_roster` | `removal_bound` | Old regular-supply assignment enrichment table. Active observed stock work now reads assignment scope from `ref_core.relationship`. | Drop after dependency check; do not use as validation, comparison, or downstream input. |
-| `supply_work.supply_regular_stock_canonical_value_projection` | `removal_bound` | Old persistent support table. The active routine observed-work build now uses a temporary projection stage. | Drop after dependency check; do not use as validation, comparison, or downstream input. |
-| `supply_work.supply_regular_stock_event_fact_canonical_trial` | `removal_bound` | Old regular-named canonical trial. Replaced by `supply_routine_stock_event_fact_canonical`. | Drop after dependency check; do not use as validation, comparison, or downstream input. |
-| `supply_work.supply_regular_stock_event_fact` | `removal_bound` | Legacy JSON-backed observed stock fact. | Drop after dependency check. |
-| `supply_work.supply_routine_mu_authority_input` | `removal_bound` | Old combined routine authority input. Its target-HF, source-MU, and target-HF route/group responsibilities have moved to `ref_core.target_list` and `ref_core.relationship`. | Drop after dependency check; do not use as validation, comparison, or downstream input. |
-| `supply_work.supply_routine_ledger_join_trial` | `removal_bound` | Legacy join over JSON-backed stock fact. | Drop after dependency check. |
-| `supply_work.supply_routine_hf_bridge_review` | `removal_bound` | Decision gate, not a runtime/reference surface. | Move unresolved bridge decisions into identifier bridge/exception path or stop if still needed. |
-| `supply_work.supply_hf_reporting_scope_input` | `removal_bound` | Replaced by `ref_core.target_list` for the HF stocktake reporting target-list question. | Build script drops it; do not use it as a downstream input. |
-| `supply_work.supply_facility_commodity_period_fact` | `removal_bound` | Downstream mart, not an upstream/reference candidate. | Rebuild later from accepted durable surfaces if still needed. |
-| `supply_work.supply_stocktake_completeness_fact` | `removal_bound` | Overlaps with the current HF reporting completeness candidate and is not a separate candidate. | Drop or rebuild later from accepted durable surfaces if still needed. |
+| `supply_work.supply_regular_assignment_roster` | `removal_bound` | Old regular-supply assignment enrichment table. Active observed stock work now reads assignment scope from `ref_core.relationship`. | Dropped from `datarun_meta`; do not recreate or use as validation/comparison input. |
+| `supply_work.supply_regular_stock_canonical_value_projection` | `removal_bound` | Old persistent support table. The active routine observed-work build now uses a temporary projection stage. | Absent from `datarun_meta`; do not recreate. |
+| `supply_work.supply_regular_stock_event_fact_canonical_trial` | `removal_bound` | Old regular-named canonical trial. Replaced by `supply_routine_stock_event_fact_canonical`. | Absent from `datarun_meta`; do not recreate. |
+| `supply_work.supply_regular_stock_event_fact` | `removal_bound` | Legacy JSON-backed observed stock fact. | Dropped from `datarun_meta`; do not recreate. |
+| `supply_work.supply_routine_mu_authority_input` | `removal_bound` | Old combined routine authority input. Its target-HF, source-MU, and target-HF route/group responsibilities have moved to `ref_core.target_list` and `ref_core.relationship`. | Dropped from `datarun_meta`; do not recreate or use as validation/comparison input. |
+| `supply_work.supply_routine_ledger_join_trial` | `removal_bound` | Legacy join over JSON-backed stock fact. | Dropped from `datarun_meta`; do not recreate. |
+| `supply_work.supply_routine_hf_bridge_review` | `removal_bound` | Decision gate, not a runtime/reference surface. | Dropped from `datarun_meta`; use `ref_core.identifier_bridge`/exception paths for future bridge decisions. |
+| `supply_work.supply_hf_reporting_scope_input` | `removal_bound` | Replaced by `ref_core.target_list` for the HF stocktake reporting target-list question. | Absent from `datarun_meta`; do not recreate. |
+| `supply_work.supply_facility_commodity_period_fact` | `removal_bound` | Downstream mart, not an upstream/reference candidate. | Dropped from `datarun_meta`; rebuild later only from accepted durable surfaces. |
+| `supply_work.supply_stocktake_completeness_fact` | `removal_bound` | Overlaps with the current HF reporting completeness candidate and is not a separate candidate. | Dropped from `datarun_meta`; rebuild later only from accepted durable surfaces. |
 
 Supply stop conditions:
 
-- If `supply_routine_hf_bridge_review` is still needed as a table, the
+- If new work requires recreating `supply_routine_hf_bridge_review`, the
   identifier-bridge path is incomplete.
-- If `supply_routine_mu_authority_input` is still needed as a table, the
+- If new work requires recreating `supply_routine_mu_authority_input`, the
   routine receipt authority split failed and must be fixed in `ref_core`.
-- If `supply_regular_assignment_roster` is still needed as a table, the
+- If new work requires recreating `supply_regular_assignment_roster`, the
   assignment-scope split failed and must be fixed in `ref_core.relationship`.
 - If `supply_facility_commodity_period_fact` or
   `supply_stocktake_completeness_fact` is needed by new work before `ref_core`,
   the domain-output migration path is incomplete.
-- If `supply_regular_stock_canonical_value_projection` or
-  `supply_regular_stock_event_fact_canonical_trial` is still needed as a table,
-  the routine observed-work rename/closure failed and must be fixed before
-  building downstream surfaces.
+- If new work requires recreating `supply_regular_stock_canonical_value_projection`
+  or `supply_regular_stock_event_fact_canonical_trial`, the routine
+  observed-work closure failed and must be fixed before building downstream
+  surfaces.
 
 ## ICCM Work
 
@@ -88,13 +88,12 @@ Latest DB check result:
 
 - unclassified live work-schema objects: 0
 - candidate objects: 10, total size 122 MB
-- removal-bound objects: 16, total size 138 MB
+- removal-bound objects: 9, total size 50 MB
 - database view dependencies on removal-bound objects: 0
 
-The old `supply_regular_stock_canonical_value_projection` and
-`supply_regular_stock_event_fact_canonical_trial` tables are absent from the
-database after the routine observed-work rebuild. They remain listed as
-`removal_bound` so they cannot re-enter as active surfaces.
+All registered supply removal-bound objects are absent from `datarun_meta`
+after the non-cascading cleanup script. They remain listed as `removal_bound`
+so they cannot re-enter as active surfaces.
 
 Do not add more work-schema objects until the candidate set is collapsed toward
 the reference-layer contract. `ref_core.target_list` and `ref_core.relationship`
