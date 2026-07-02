@@ -37,6 +37,9 @@ It does not answer:
   `team.form_permissions` allow `wh_stocktake_hf_901`.
 - Health-facility identity comes from `dims.dim_health_facilities` when the
   assignment target org-unit code matches `hf_code`.
+- `dims.dim_health_facilities` is not a reporting denominator. It contains the
+  wider HF identity universe, including facilities not targeted by supply.
+  Supply reporting expectation comes from assignment scope.
 - Assignment target org units missing from `dims.dim_health_facilities` can
   stay as `platform_org_unit_code_mvp_bridge` warnings until the HF bridge gate
   decides whether to patch `dims` or approve an explicit bridge.
@@ -52,9 +55,11 @@ It does not answer:
   January 2026, because the current `hf_msr` assignment scope was created from
   2026-01-21 onward. Projecting that current scope into 2024/2025 would create
   unsupported historical missing-report rows.
-- To produce pre-2026 expected/missing rows, this slice needs a historical
-  expected-HF scope authority for those months. Current active assignments are
-  not enough.
+- To produce pre-2026 expected/missing rows, this slice needs historical
+  supply-assignment scope for those months. That can come from reconstructable
+  platform assignment history or from a curated month-effective supply target
+  list that mirrors those assignments. The full HF registry is not valid for
+  this purpose.
 - A deleted or inactive assignment can still have observed historical work, but
   it is outside the current denominator.
 - Late entry is not a reporting warning here. A late/back-entered stocktake can
@@ -101,8 +106,8 @@ Generated objects:
 
 | domain question | candidate authority | current MVP decision | quality state | next fill |
 | --- | --- | --- | --- | --- |
-| Which HFs are expected to submit routine stocktake reports? | active `public.assignment` rows for `hf_msr`, after assignment form and team permission eligibility | use as current target-list/denominator authority from its assignment-created month forward | `valid` / `valid_with_warning` / `unresolved` | Add historical expected-HF scope only if pre-2026 expected/missing rows are needed. |
-| Which health facility does the assignment target refer to? | `dims.dim_health_facilities.hf_code = public.org_unit.code` | use exact `dims` bridge when present; keep platform-code bridge as warning when missing | `valid` / `valid_with_warning` | Route 51 platform-code bridge rows through the HF bridge decision gate; do not patch automatically. |
+| Which HFs are expected to submit routine stocktake reports? | active `public.assignment` rows for `hf_msr`, after assignment form and team permission eligibility | use as current target-list/denominator authority from its assignment-created month forward | `valid` / `valid_with_warning` / `unresolved` | Add historical assignment-scope authority only if pre-2026 expected/missing rows are needed. Future supply inclusion is expected to appear as assignment rows. |
+| Which health facility does the assignment target refer to? | `dims.dim_health_facilities.hf_code = public.org_unit.code` | use exact `dims` bridge when present; keep platform-code bridge as warning when missing; never use full `dims` as denominator | `valid` / `valid_with_warning` | Route 51 platform-code bridge rows through the HF bridge decision gate; do not patch automatically. |
 | What observed work counts as a stocktake report? | active root event for `hf_msr` / `wh_stocktake_hf_901`, joined to active submission state | use active root event as observed reporting numerator | `valid` / `valid_with_warning` | Future/pre-2025 business dates remain observed warnings and do not silently move into denominator months. |
 | How is monthly reporting completeness calculated? | assignment scope x reporting month, left joined to observed root events by assignment and reporting month | use current MVP month surface from January-July 2026 because current scope starts in January 2026 | `valid` / `valid_with_warning` | Do not backfill current scope into earlier months without historical scope authority. |
 

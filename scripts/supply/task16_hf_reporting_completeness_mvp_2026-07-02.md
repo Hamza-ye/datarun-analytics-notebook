@@ -27,6 +27,11 @@ This is not a stock ledger. It separates:
 | HF identity | `dims.dim_health_facilities.hf_code`, with platform org-unit-code bridge rows kept as warnings |
 | observed reporting numerator | active root stocktake events from `public.events` plus canonical date/projection evidence from `public.tall_canonical` |
 
+`dims.dim_health_facilities` is the wider HF identity universe, not the supply
+reporting denominator. Facilities become expected supply stocktake reporters
+through assignment scope; future supply inclusion should appear as assignment
+rows.
+
 The build follows
 [PLATFORM_CANONICAL_SOURCE_CONTRACT.md](/home/hamza/datarun_analytics/scripts/upstream/PLATFORM_CANONICAL_SOURCE_CONTRACT.md):
 no pivots and no raw `data_submission.form_data`.
@@ -147,8 +152,9 @@ This slice passes the MVP separation test:
 
 Including pre-2026 observed stocktake months has no problem at the observed
 overlay layer. Including pre-2026 expected/missing rows would require a
-historical expected-HF scope authority for those months; projecting today's
-1,512 active assignments backward would manufacture false historical misses.
+historical supply-assignment scope for those months; projecting today's 1,512
+active assignments backward would manufacture false historical misses. The
+full `dims.dim_health_facilities` registry is not valid for that denominator.
 
 ## Questions for Hamza
 

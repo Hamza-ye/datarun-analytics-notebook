@@ -83,7 +83,7 @@ Reusable parts:
 | activity/template scope | receipt and stocktake are activity + template + eligibility | CHV direct and TFC monthly are activity + template + eligibility | expected HF stocktake reporting is `hf_msr` + `wh_stocktake_hf_901` + eligibility | Activity alone is not enough when forms/templates differ. |
 | team semantics | team is MU/persona evidence only after user-group bridge | team is CHV or TFC persona only in activity context | team is reporting persona only; denominator comes from assignment target | `team` is platform persona/position; domain role is declared per relationship. |
 | planned scope | assignment target is destination/snapshot scope | assignment target is CHV catchment or TFC target scope | assignment target is expected HF reporting membership | `assignment` is planned operational scope, not observed work. |
-| identity bridge | target HF bridges to `dims` or explicit MVP bridge | TFC target CHV bridges to current CHV team by normalized code when available | HF target bridges through `dims` or platform-code warning bridge | Identifier bridges need method, quality, and unresolved behavior. |
+| identity bridge | target HF bridges to `dims` or explicit MVP bridge | TFC target CHV bridges to current CHV team by normalized code when available | HF target bridges through `dims` or platform-code warning bridge; full `dims` is not the denominator | Identifier bridges need method, quality, and unresolved behavior; identity registries do not imply target-list membership. |
 | source/admin/custody separation | route/catchment cannot fill missing source MU | assignment/TFC target district cannot override CHV admin district | reporting denominator does not imply stock custody or consumption authority | Nearby scope evidence must not silently become authority for another question. |
 | observed source | canonical stock events from `events`/`tall_canonical` | root-event observed overlay from `events`/`tall_canonical` | root stocktake observed overlay from `events`/`tall_canonical` | Observed overlays follow the platform canonical source contract, not pivots or raw JSON by default. |
 | coverage semantics | ledger join keeps missing authority visible | target-only rows do not become observed CHV work | missing reports are generated denominator rows with no observed numerator | Coverage denominator comes from target-list membership; numerator comes from observed participation. |
@@ -104,6 +104,8 @@ Do not promote these as generic rules yet:
 - HF reporting's January 2026 expected-row start. It comes from the current
   active assignment scope's minimum assignment-created month in this data; it
   is not a generic rule and should not be used to backfill earlier months.
+- Full health-facility registries as reporting denominators. For supply
+  stocktake, only assignment scope says which HFs are expected to report.
 - `valid_with_warning` meaning by itself. The status is shared, but each warning
   type must keep its domain-specific reason.
 - Join-trial table shapes. Supply needs detail movement rows, ICCM currently
