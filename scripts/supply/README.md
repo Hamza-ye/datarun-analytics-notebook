@@ -11,6 +11,7 @@ The current authority is upstream:
 
 - [../upstream/PLATFORM_CANONICAL_SOURCE_CONTRACT.md](/home/hamza/datarun_analytics/scripts/upstream/PLATFORM_CANONICAL_SOURCE_CONTRACT.md)
 - [../upstream/REFERENCE_LIST_LAYERING_CONTRACT.md](/home/hamza/datarun_analytics/scripts/upstream/REFERENCE_LIST_LAYERING_CONTRACT.md)
+- [../upstream/WORK_SCHEMA_DISPOSITION_AUDIT.md](/home/hamza/datarun_analytics/scripts/upstream/WORK_SCHEMA_DISPOSITION_AUDIT.md)
 
 Active supply MVP work must keep identity, planned scope, and observed work
 separate. Observed submitted values come from metadata + `public.events` +
@@ -87,10 +88,7 @@ Candidate:
 - `supply_work.supply_routine_mu_authority_input`
 - `supply_work.supply_routine_authority_exception`
 - `supply_work.supply_routine_authority_exception_active`
-- `supply_work.supply_routine_hf_bridge_review`
 - `supply_work.supply_routine_ledger_join_trial_canonical`
-- `supply_work.supply_facility_commodity_period_fact`
-- `supply_work.supply_stocktake_completeness_fact`
 - `supply_work.supply_hf_reporting_scope_input`
 - `supply_work.supply_hf_reporting_observed_overlay`
 - `supply_work.supply_hf_reporting_completeness_month_mvp`
@@ -99,6 +97,9 @@ Removal-bound:
 
 - `supply_work.supply_regular_stock_event_fact`
 - `supply_work.supply_routine_ledger_join_trial`
+- `supply_work.supply_routine_hf_bridge_review`
+- `supply_work.supply_facility_commodity_period_fact`
+- `supply_work.supply_stocktake_completeness_fact`
 
 Do not re-open the JSON-backed path for validation, comparison, or downstream
 input. Archived files are not candidates for the current path.

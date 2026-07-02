@@ -21,6 +21,9 @@ ICCM surfaces should follow the metadata + `public.tall_canonical` +
 `public.events` platform source contract unless a documented exception is
 approved.
 
+Current work-schema disposition is tracked in
+[../upstream/WORK_SCHEMA_DISPOSITION_AUDIT.md](/home/hamza/datarun_analytics/scripts/upstream/WORK_SCHEMA_DISPOSITION_AUDIT.md).
+
 It is intentionally not copied from the surveillance model. The CHV model starts
 from the ICCM workflow:
 
@@ -50,7 +53,9 @@ from the ICCM workflow:
 - [26_profile_iccm_tfc_chv_reference_slice.sql](/home/hamza/datarun_analytics/scripts/iccm/26_profile_iccm_tfc_chv_reference_slice.sql)
   is the read-only second-slice profile for the upstream reference-list
   strategy: CHV identity, CHV catchment scope, TFC target scope, bridge quality,
-  and observed participation.
+  and observed participation. Its old comparison sections reference
+  removal-bound `chv_*` objects and must not be used for new candidate work
+  until patched.
 - [../upstream/ICCM_TFC_CHV_SOURCE_AUTHORITY_WORKSHEET.md](/home/hamza/datarun_analytics/scripts/upstream/ICCM_TFC_CHV_SOURCE_AUTHORITY_WORKSHEET.md)
   is the current source-authority worksheet for the ICCM/TFC/CHV second slice.
 - [31_profile_iccm_unresolved_tfc_chv_targets.sql](/home/hamza/datarun_analytics/scripts/iccm/31_profile_iccm_unresolved_tfc_chv_targets.sql)
