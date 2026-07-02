@@ -75,7 +75,7 @@ Second check after adding `ref_core.target_list`:
 
 - `ref_core` contains 10 views, 1 materialized view, and no tables.
 - `ref_core.target_list` contains 3,988 supply HF target rows.
-- Supply routine receipt target list matched
+- Historical supply routine receipt target-list parity matched the now-retired
   `supply_work.supply_routine_mu_authority_input` exactly:
   2,476 rows, 1,105 target org units, 2,392 exact HF bridge rows, 84 warning
   bridge rows, 0 unresolved rows.
@@ -84,9 +84,9 @@ Second check after adding `ref_core.target_list`:
   1,512 rows, 1,512 target org units, 1,461 exact HF bridge rows, 51 warning
   bridge rows, 0 unresolved rows.
 
-This proves the target-list part of both supply candidate scope inputs can move
-to `ref_core.target_list`. The next proof is to migrate a downstream consumer
-off the work-schema scope input before changing that object's disposition.
+This proved the target-list part of both supply candidate scope inputs could
+move to `ref_core.target_list`. Downstream consumer migrations have since
+closed the work-schema scope input path.
 
 Consumer migration check:
 
@@ -109,21 +109,30 @@ Routine receipt pressure test:
 - `ref_core.relationship` now carries receipt source-MU context with
   `relationship_type = 'team_position_source_mu_context'` and
   `source_authority = 'supply_routine_receipt_source_mu_context'`.
-- `supply_work.supply_routine_mu_authority_input` is still used only for
-  receipt route/catchment context.
-- Source-MU relationship parity versus the old authority input passed for 22
-  candidate team-position rows, with 0 missing relationships and 0 MU
-  uid/code/name/status mismatches.
+- `ref_core.relationship` now carries receipt target-HF to MU route/group
+  context with
+  `relationship_type = 'target_org_unit_mu_route_group_context'` and
+  `source_authority = 'supply_routine_receipt_target_mu_route_group'`.
+- Historical source-MU relationship parity versus the old authority input
+  passed for 22 candidate team-position rows, with 0 missing relationships and
+  0 MU uid/code/name/status mismatches.
 - Source-MU relationship summary: 19 valid `user_group_code_norm` rows, 2
   valid `user_group_name_norm` rows, plus 1 visible `no_mu_user_group`
   unresolved context.
+- Target-HF route/group relationship summary: 29,474 valid group-membership
+  rows across 29,474 target org units and 11 MU org units.
+- Routine receipt target-list route/group coverage: 2,462 assignment rows with
+  one route group, 14 rows across 7 target org units with no route group, and
+  0 rows with multiple route groups.
 - Receipt ledger rows: 182.
 - Receipt rows with target-list key: 182.
 - Receipt rows with source-MU relationship key: 182.
-- Target-HF code/name/method/status mismatches versus the old authority input:
-  0.
-- Source-MU code/name/status mismatches versus the old authority input: 0.
-- Authority-status mismatches versus the old authority input: 0.
+- Receipt rows with route/group relationship key: 175, with the 7 missing rows
+  explained by `no_target_mu_route_group`.
+- One-time closure parity against the retired combined authority input passed:
+  0 target-HF, source-MU, target-route-MU, route-status, or authority-status
+  mismatches after mapping old `*_catchment` labels to the new
+  `*_route_group` labels.
 
 ## Current Boundary
 

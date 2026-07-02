@@ -24,7 +24,7 @@ Active checks were re-run against `datarun_meta`.
 
 | surface | result |
 | --- | --- |
-| `supply_routine_mu_authority_input` | `2,476` assignment rows, `22` teams, `1,105` target HFs. Team `1202` remains the only no-MU-user-group team and contributes `109` unresolved assignment rows. |
+| `supply_routine_mu_authority_input` | Historical pre-split checkpoint: `2,476` assignment rows, `22` teams, `1,105` target HFs. This combined input is now removal-bound after target-HF, source-MU, and route/group context moved to `ref_core`. |
 | `supply_routine_authority_exception` | `0` manual exceptions; no conflicting active exceptions. |
 | `supply_regular_stock_event_fact_canonical_trial` | `41,863` rows; receipt and stocktake root/detail events match active source events with `0` delta; no missing canonical values or duplicate event/source keys. |
 | `supply_routine_ledger_join_trial_canonical` | `35,871` detail rows; `0` unresolved ledger rows; warnings remain explicit. |
@@ -36,17 +36,18 @@ pass.
 
 ## HF Bridge Gate
 
-Updated object:
+Historical object:
 
 - `supply_work.supply_routine_hf_bridge_review`
 
-Updated scripts:
+Archived scripts:
 
-- [18_build_supply_routine_hf_bridge_review.sql](/home/hamza/datarun_analytics/scripts/supply/18_build_supply_routine_hf_bridge_review.sql)
-- [19_check_supply_routine_hf_bridge_review.sql](/home/hamza/datarun_analytics/scripts/supply/19_check_supply_routine_hf_bridge_review.sql)
+- [18_build_supply_routine_hf_bridge_review.sql](/home/hamza/datarun_analytics/scripts/supply/archive/2026-07-02_combined_authority_input_retired/18_build_supply_routine_hf_bridge_review.sql)
+- [19_check_supply_routine_hf_bridge_review.sql](/home/hamza/datarun_analytics/scripts/supply/archive/2026-07-02_combined_authority_input_retired/19_check_supply_routine_hf_bridge_review.sql)
 
-The review table remains generated. It does not patch `dims.dim_health_facilities`
-and does not insert manual exceptions.
+The review table is removal-bound. Current bridge evidence comes from
+`ref_core.target_list` plus `ref_core.identifier_bridge` checks. It does not
+patch `dims.dim_health_facilities` and does not insert manual exceptions.
 
 Current result:
 
@@ -85,6 +86,7 @@ Removal-bound objects still exist:
 | object | size | status |
 | --- | ---: | --- |
 | `supply_work.supply_regular_stock_event_fact` | 46 MB | removal-bound historical artifact |
+| `supply_work.supply_routine_mu_authority_input` | historical | removal-bound combined authority input |
 | `supply_work.supply_routine_ledger_join_trial` | 16 MB | removal-bound historical artifact |
 
 PostgreSQL dependency result:

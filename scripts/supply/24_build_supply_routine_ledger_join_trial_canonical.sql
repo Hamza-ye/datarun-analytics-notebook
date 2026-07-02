@@ -7,8 +7,7 @@
 -- - observed work comes from canonical event/value projections.
 -- - planned receipt target HF comes from ref_core.target_list.
 -- - receipt source MU comes from ref_core.relationship.
--- - receipt route/catchment context still comes from
---   supply_routine_mu_authority_input until promoted separately.
+-- - receipt route/group context comes from ref_core.relationship.
 -- - stocktake target HF identity still comes from the stock org unit bridge.
 --
 -- This is still an MVP join trial, not a final ledger.
@@ -52,6 +51,7 @@ receipt_target AS (
         tl.target_list_key,
         tl.source_authority_key,
         tl.assignment_uid,
+        tl.target_org_unit_uid,
         tl.target_entity_code AS target_hf_code,
         tl.target_entity_name AS target_hf_name,
         tl.target_bridge_method AS target_hf_match_method,
@@ -78,6 +78,32 @@ receipt_source_mu AS (
     WHERE r.relationship_type = 'team_position_source_mu_context'
       AND r.activity_uid = 'OKP7MWeEEZe'
       AND r.template_uid = 'z0xxGWenaov'
+),
+receipt_target_mu_route_group AS (
+    SELECT
+        r.left_entity_key AS target_org_unit_uid,
+        count(DISTINCT r.right_entity_key) FILTER (
+            WHERE r.right_entity_key IS NOT NULL
+        ) AS target_mu_route_group_count,
+        min(r.relationship_key) FILTER (WHERE r.right_entity_key IS NOT NULL)
+            AS route_group_relationship_key,
+        min(r.source_authority) FILTER (WHERE r.right_entity_key IS NOT NULL)
+            AS route_group_source_authority_key,
+        min(r.target_org_unit_uid) FILTER (WHERE r.right_entity_key IS NOT NULL)
+            AS target_route_mu_org_unit_uid,
+        min(r.target_org_unit_code) FILTER (
+            WHERE r.right_entity_key IS NOT NULL
+        ) AS target_route_mu_org_unit_code,
+        min(r.target_org_unit_name) FILTER (
+            WHERE r.right_entity_key IS NOT NULL
+        ) AS target_route_mu_org_unit_name
+    FROM ref_core.relationship r
+    WHERE r.relationship_type = 'target_org_unit_mu_route_group_context'
+      AND r.source_authority = 'supply_routine_receipt_target_mu_route_group'
+      AND r.activity_uid = 'OKP7MWeEEZe'
+      AND r.template_uid = 'z0xxGWenaov'
+      AND r.quality_status = 'valid'
+    GROUP BY r.left_entity_key
 )
 SELECT
     f.source_row_id AS ledger_trial_key,
@@ -126,7 +152,28 @@ SELECT
         AS source_mu_source_authority_key,
     CASE WHEN f.movement_type = 'receipt' THEN rsm.source_mu_context_status END
         AS source_mu_context_status,
-    CASE WHEN f.movement_type = 'receipt' THEN a.route_context_status END
+    CASE WHEN f.movement_type = 'receipt' THEN rtmg.route_group_relationship_key END
+        AS route_group_relationship_key,
+    CASE WHEN f.movement_type = 'receipt' THEN rtmg.route_group_source_authority_key END
+        AS route_group_source_authority_key,
+    CASE WHEN f.movement_type = 'receipt' THEN rtmg.target_route_mu_org_unit_uid END
+        AS target_route_mu_org_unit_uid,
+    CASE WHEN f.movement_type = 'receipt' THEN rtmg.target_route_mu_org_unit_code END
+        AS target_route_mu_org_unit_code,
+    CASE WHEN f.movement_type = 'receipt' THEN rtmg.target_route_mu_org_unit_name END
+        AS target_route_mu_org_unit_name,
+    CASE
+        WHEN f.movement_type <> 'receipt' THEN NULL
+        WHEN COALESCE(rtmg.target_mu_route_group_count, 0) > 1
+            THEN 'ambiguous_target_mu_route_group'
+        WHEN rtmg.target_route_mu_org_unit_uid IS NULL
+            THEN 'no_target_mu_route_group'
+        WHEN rsm.source_mu_org_unit_uid IS NULL
+            THEN 'no_team_mu_context'
+        WHEN rtmg.target_route_mu_org_unit_uid = rsm.source_mu_org_unit_uid
+            THEN 'same_mu'
+        ELSE 'cross_mu_route'
+    END
         AS route_context_status,
     f.business_date,
     f.business_month,
@@ -141,7 +188,20 @@ SELECT
         WHEN f.movement_type = 'receipt'
          AND COALESCE(rsm.source_mu_context_status, 'unresolved') = 'valid'
          AND COALESCE(rt.target_hf_status, 'unresolved') = 'valid'
-         AND a.route_context_status = 'same_mu' THEN 'valid'
+         AND (
+             CASE
+                 WHEN f.movement_type <> 'receipt' THEN NULL
+                 WHEN COALESCE(rtmg.target_mu_route_group_count, 0) > 1
+                     THEN 'ambiguous_target_mu_route_group'
+                 WHEN rtmg.target_route_mu_org_unit_uid IS NULL
+                     THEN 'no_target_mu_route_group'
+                 WHEN rsm.source_mu_org_unit_uid IS NULL
+                     THEN 'no_team_mu_context'
+                 WHEN rtmg.target_route_mu_org_unit_uid
+                    = rsm.source_mu_org_unit_uid THEN 'same_mu'
+                 ELSE 'cross_mu_route'
+             END
+         ) = 'same_mu' THEN 'valid'
         WHEN f.movement_type = 'receipt'
          AND COALESCE(rsm.source_mu_context_status, 'unresolved') = 'valid'
          AND COALESCE(rt.target_hf_status, 'unresolved') IN (
@@ -157,7 +217,7 @@ SELECT
     END AS authority_status,
     CASE
         WHEN f.movement_type = 'receipt'
-            THEN 'ref_core.target_list + ref_core.relationship + supply_routine_mu_authority_input_route_context'
+            THEN 'ref_core.target_list + ref_core.relationship'
         WHEN f.movement_type = 'stocktake'
             THEN 'stocktake_assignment_org_unit_hf_bridge'
     END AS authority_source,
@@ -169,14 +229,14 @@ SELECT
     END AS planned_scope_policy,
     now() AS trial_build_timestamp
 FROM supply_work.supply_regular_stock_event_fact_canonical_trial f
-LEFT JOIN supply_work.supply_routine_mu_authority_input a
-    ON a.assignment_uid = f.assigned_assignment_uid
-   AND f.movement_type = 'receipt'
 LEFT JOIN receipt_target rt
     ON rt.assignment_uid = f.assigned_assignment_uid
    AND f.movement_type = 'receipt'
 LEFT JOIN receipt_source_mu rsm
     ON rsm.team_uid = f.assigned_team_uid
+   AND f.movement_type = 'receipt'
+LEFT JOIN receipt_target_mu_route_group rtmg
+    ON rtmg.target_org_unit_uid = rt.target_org_unit_uid
    AND f.movement_type = 'receipt'
 LEFT JOIN stocktake_target st
     ON st.source_row_id = f.source_row_id

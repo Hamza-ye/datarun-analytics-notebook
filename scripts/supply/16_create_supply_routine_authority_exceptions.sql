@@ -1,6 +1,6 @@
 -- Create the minimal manual exception layer for the routine MU -> HF authority
 -- MVP. This table is intentionally small and should not duplicate generated
--- evidence from supply_routine_mu_authority_input.
+-- evidence from ref_core target-list or relationship surfaces.
 
 CREATE SCHEMA IF NOT EXISTS supply_work;
 

@@ -6,6 +6,9 @@ This folder contains the current supply MVP candidate scripts and notes.
 Pre-contract and JSON-backed work under
 [archive/2026-07-02_legacy_json_path/](/home/hamza/datarun_analytics/scripts/supply/archive/2026-07-02_legacy_json_path)
 is removal-bound for the current path.
+The retired combined routine authority input scripts under
+[archive/2026-07-02_combined_authority_input_retired/](/home/hamza/datarun_analytics/scripts/supply/archive/2026-07-02_combined_authority_input_retired)
+are also removal-bound and must not be used as active inputs.
 
 The current authority is upstream:
 
@@ -37,12 +40,8 @@ Planned assignment/scope and authority:
 
 - [05_build_supply_regular_assignment_roster.sql](/home/hamza/datarun_analytics/scripts/supply/05_build_supply_regular_assignment_roster.sql)
 - [06_check_supply_regular_assignment_roster.sql](/home/hamza/datarun_analytics/scripts/supply/06_check_supply_regular_assignment_roster.sql)
-- [14_build_supply_routine_mu_authority_input.sql](/home/hamza/datarun_analytics/scripts/supply/14_build_supply_routine_mu_authority_input.sql)
-- [15_check_supply_routine_mu_authority_input.sql](/home/hamza/datarun_analytics/scripts/supply/15_check_supply_routine_mu_authority_input.sql)
 - [16_create_supply_routine_authority_exceptions.sql](/home/hamza/datarun_analytics/scripts/supply/16_create_supply_routine_authority_exceptions.sql)
 - [17_check_supply_routine_authority_exceptions.sql](/home/hamza/datarun_analytics/scripts/supply/17_check_supply_routine_authority_exceptions.sql)
-- [18_build_supply_routine_hf_bridge_review.sql](/home/hamza/datarun_analytics/scripts/supply/18_build_supply_routine_hf_bridge_review.sql)
-- [19_check_supply_routine_hf_bridge_review.sql](/home/hamza/datarun_analytics/scripts/supply/19_check_supply_routine_hf_bridge_review.sql)
 
 Canonical MVP join surface:
 
@@ -52,9 +51,11 @@ Canonical MVP join surface:
 Receipt target-HF identity in this join now comes from `ref_core.target_list`
 with `source_authority_key = 'supply_routine_receipt_scope'`. Receipt source-MU
 context now comes from `ref_core.relationship` with
-`relationship_type = 'team_position_source_mu_context'`. The
-`supply_routine_mu_authority_input` table remains a candidate only for receipt
-route/catchment context until that relationship is promoted separately.
+`relationship_type = 'team_position_source_mu_context'`. Receipt target-HF to
+MU route/group context comes from `ref_core.relationship` with
+`relationship_type = 'target_org_unit_mu_route_group_context'`. Do not call
+this route/group relation catchment in active supply docs; catchment is reserved
+for village/population work unless a source explicitly uses it.
 
 Canonical downstream marts already rebuilt from observed work:
 
@@ -86,9 +87,7 @@ Removal-bound legacy cleanup gate:
 - [task14_close_legacy_json_path_2026-07-02.md](/home/hamza/datarun_analytics/scripts/supply/task14_close_legacy_json_path_2026-07-02.md)
 - [task13_routine_ledger_join_trial_canonical_2026-07-02.md](/home/hamza/datarun_analytics/scripts/supply/task13_routine_ledger_join_trial_canonical_2026-07-02.md)
 - [task12_regular_stock_event_fact_canonical_trial_2026-07-02.md](/home/hamza/datarun_analytics/scripts/supply/task12_regular_stock_event_fact_canonical_trial_2026-07-02.md)
-- [task9_routine_hf_bridge_review_2026-07-02.md](/home/hamza/datarun_analytics/scripts/supply/task9_routine_hf_bridge_review_2026-07-02.md)
 - [task8_routine_authority_exceptions_2026-07-02.md](/home/hamza/datarun_analytics/scripts/supply/task8_routine_authority_exceptions_2026-07-02.md)
-- [task7_routine_mu_authority_input_2026-07-01.md](/home/hamza/datarun_analytics/scripts/supply/task7_routine_mu_authority_input_2026-07-01.md)
 - [task3_regular_assignment_roster_2026-06-29.md](/home/hamza/datarun_analytics/scripts/supply/task3_regular_assignment_roster_2026-06-29.md)
 
 ## Object Disposition
@@ -98,7 +97,6 @@ Candidate:
 - `supply_work.supply_regular_assignment_roster`
 - `supply_work.supply_regular_stock_canonical_value_projection`
 - `supply_work.supply_regular_stock_event_fact_canonical_trial`
-- `supply_work.supply_routine_mu_authority_input`
 - `supply_work.supply_routine_authority_exception`
 - `supply_work.supply_routine_authority_exception_active`
 - `supply_work.supply_routine_ledger_join_trial_canonical`
@@ -108,11 +106,13 @@ Candidate:
 Removal-bound:
 
 - `supply_work.supply_regular_stock_event_fact`
+- `supply_work.supply_routine_mu_authority_input`
 - `supply_work.supply_routine_ledger_join_trial`
 - `supply_work.supply_routine_hf_bridge_review`
 - `supply_work.supply_hf_reporting_scope_input`
 - `supply_work.supply_facility_commodity_period_fact`
 - `supply_work.supply_stocktake_completeness_fact`
 
-Do not re-open the JSON-backed path for validation, comparison, or downstream
-input. Archived files are not candidates for the current path.
+Do not re-open the JSON-backed path or retired combined authority input for
+validation, comparison, or downstream input. Archived files are not candidates
+for the current path.

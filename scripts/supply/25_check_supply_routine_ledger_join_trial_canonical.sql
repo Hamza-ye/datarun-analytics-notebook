@@ -92,44 +92,52 @@ ORDER BY
     authority_status,
     quantity_metric_eligible_flag;
 
-\echo '7) Receipt parity against routine MU authority input'
+\echo '7) Receipt route/group relationship coverage'
 SELECT
     count(*) AS receipt_rows,
-    count(*) FILTER (WHERE l.source_mu_relationship_key IS NULL)
+    count(*) FILTER (WHERE route_group_relationship_key IS NOT NULL)
+        AS rows_with_route_group_relationship_key,
+    count(DISTINCT route_group_relationship_key)
+        AS route_group_relationship_keys,
+    count(*) FILTER (
+        WHERE route_group_source_authority_key
+            = 'supply_routine_receipt_target_mu_route_group'
+    ) AS rows_with_expected_route_group_source_authority,
+    count(*) FILTER (
+        WHERE route_group_relationship_key IS NULL
+          AND route_context_status NOT IN (
+              'no_target_mu_route_group',
+              'ambiguous_target_mu_route_group'
+          )
+    ) AS unexpected_missing_route_group_relationship_rows,
+    count(*) FILTER (WHERE route_context_status = 'same_mu')
+        AS same_mu_rows,
+    count(*) FILTER (WHERE route_context_status = 'cross_mu_route')
+        AS cross_mu_route_rows,
+    count(*) FILTER (WHERE route_context_status = 'no_target_mu_route_group')
+        AS no_target_mu_route_group_rows,
+    count(*) FILTER (
+        WHERE route_context_status = 'ambiguous_target_mu_route_group'
+    ) AS ambiguous_target_mu_route_group_rows
+FROM supply_work.supply_routine_ledger_join_trial_canonical
+WHERE movement_type = 'receipt';
+
+\echo '8) Receipt lineage completeness'
+SELECT
+    count(*) AS receipt_rows,
+    count(*) FILTER (WHERE target_list_key IS NULL)
+        AS missing_target_list_rows,
+    count(*) FILTER (WHERE source_mu_relationship_key IS NULL)
         AS missing_source_mu_relationship_rows,
     count(*) FILTER (
-        WHERE l.source_mu_org_unit_uid IS DISTINCT FROM a.mu_org_unit_uid
-    ) AS source_mu_uid_mismatches,
-    count(*) FILTER (
-        WHERE l.source_mu_org_unit_code IS DISTINCT FROM a.mu_org_unit_code
-    ) AS source_mu_code_mismatches,
-    count(*) FILTER (
-        WHERE l.source_mu_org_unit_name IS DISTINCT FROM a.mu_org_unit_name
-    ) AS source_mu_name_mismatches,
-    count(*) FILTER (
-        WHERE l.source_mu_context_status IS DISTINCT FROM a.mu_context_status
-    ) AS source_mu_context_status_mismatches,
-    count(*) FILTER (
-        WHERE l.target_hf_code IS DISTINCT FROM a.target_hf_code
-    ) AS target_hf_code_mismatches,
-    count(*) FILTER (
-        WHERE l.target_hf_name IS DISTINCT FROM a.target_hf_name
-    ) AS target_hf_name_mismatches,
-    count(*) FILTER (
-        WHERE l.target_hf_match_method IS DISTINCT FROM a.target_hf_match_method
-    ) AS target_hf_method_mismatches,
-    count(*) FILTER (
-        WHERE l.target_hf_status IS DISTINCT FROM a.target_hf_status
-    ) AS target_hf_status_mismatches,
-    count(*) FILTER (
-        WHERE l.authority_status IS DISTINCT FROM a.authority_status
-    ) AS authority_status_mismatches
-FROM supply_work.supply_routine_ledger_join_trial_canonical l
-LEFT JOIN supply_work.supply_routine_mu_authority_input a
-    ON a.assignment_uid = l.assignment_uid
-WHERE l.movement_type = 'receipt';
+        WHERE route_context_status IS NULL
+    ) AS missing_route_context_status_rows,
+    count(*) FILTER (WHERE authority_status = 'unresolved')
+        AS unresolved_authority_rows
+FROM supply_work.supply_routine_ledger_join_trial_canonical
+WHERE movement_type = 'receipt';
 
-\echo '8) Unresolved samples'
+\echo '9) Unresolved samples'
 SELECT
     movement_type,
     event_id,

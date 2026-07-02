@@ -24,13 +24,13 @@ more surfaces are added.
 | `supply_work.supply_regular_assignment_roster` | `candidate` | Current regular-supply assignment-scope extraction candidate. | Collapse into `ref_core.relationship` / target-list views when `ref_core` starts. |
 | `supply_work.supply_regular_stock_canonical_value_projection` | `candidate` | Persistent helper for canonical observed stock extraction. | Before durable promotion, either make it a `ref_core`/source projection view or turn it into a temp build step. |
 | `supply_work.supply_regular_stock_event_fact_canonical_trial` | `candidate` | Canonical observed stock event projection from `events` + `tall_canonical`. | Rename/promote only after the durable observed-work contract is accepted. |
-| `supply_work.supply_routine_mu_authority_input` | `candidate` | Current routine receipt route/catchment candidate. Receipt target-HF membership has moved to `ref_core.target_list`, and receipt source-MU context has moved to `ref_core.relationship`. | Collapse remaining route/catchment context into relationship/authority views or mark this object removal-bound. |
 | `supply_work.supply_routine_authority_exception` | `candidate` | Small controlled exception artifact. | Keep only if converted into the curated exception layer. |
 | `supply_work.supply_routine_authority_exception_active` | `candidate` | Current active view over controlled exceptions. | Keep only as exception-layer view. |
 | `supply_work.supply_routine_ledger_join_trial_canonical` | `candidate` | Current canonical join candidate for stock detail rows plus authority context. | Must be renamed/reframed before durable promotion; "trial" is not a durable surface name. |
 | `supply_work.supply_hf_reporting_observed_overlay` | `candidate` | HF stocktake observed-participation input. | Collapse into observed participation view. |
 | `supply_work.supply_hf_reporting_completeness_month_mvp` | `candidate` | Current monitoring completeness output for 2026-01 onward. | Keep only if the declared monitoring-window policy remains accepted. |
 | `supply_work.supply_regular_stock_event_fact` | `removal_bound` | Legacy JSON-backed observed stock fact. | Drop after dependency check. |
+| `supply_work.supply_routine_mu_authority_input` | `removal_bound` | Old combined routine authority input. Its target-HF, source-MU, and target-HF route/group responsibilities have moved to `ref_core.target_list` and `ref_core.relationship`. | Drop after dependency check; do not use as validation, comparison, or downstream input. |
 | `supply_work.supply_routine_ledger_join_trial` | `removal_bound` | Legacy join over JSON-backed stock fact. | Drop after dependency check. |
 | `supply_work.supply_routine_hf_bridge_review` | `removal_bound` | Decision gate, not a runtime/reference surface. | Move unresolved bridge decisions into identifier bridge/exception path or stop if still needed. |
 | `supply_work.supply_hf_reporting_scope_input` | `removal_bound` | Replaced by `ref_core.target_list` for the HF stocktake reporting target-list question. | Build script drops it; do not use it as a downstream input. |
@@ -41,6 +41,8 @@ Supply stop conditions:
 
 - If `supply_routine_hf_bridge_review` is still needed as a table, the
   identifier-bridge path is incomplete.
+- If `supply_routine_mu_authority_input` is still needed as a table, the
+  routine receipt authority split failed and must be fixed in `ref_core`.
 - If `supply_facility_commodity_period_fact` or
   `supply_stocktake_completeness_fact` is needed by new work before `ref_core`,
   the domain-output migration path is incomplete.
@@ -81,12 +83,13 @@ ICCM stop conditions:
 Latest DB check result:
 
 - unclassified live work-schema objects: 0
-- candidate objects: 13, total size 178 MB
-- removal-bound objects: 14, total size 133 MB
+- candidate objects: 12, total size 176 MB
+- removal-bound objects: 15, total size 135 MB
 - database view dependencies on removal-bound objects: 0
 
 Do not add more work-schema objects until the candidate set is collapsed toward
-the reference-layer contract. The next viable step is to create the first
-minimal `ref_core` views for shared registry/relationship/bridge concepts, then
-prove that the current candidate objects can either be replaced by those views
-or marked `removal_bound`.
+the reference-layer contract. `ref_core.target_list` and `ref_core.relationship`
+now cover the routine receipt target-HF, source-MU, and target-HF route/group
+authority questions. The next viable step is to collapse remaining candidate
+work-schema objects toward accepted source projections or mark them
+`removal_bound`.

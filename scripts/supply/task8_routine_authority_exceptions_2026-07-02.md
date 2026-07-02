@@ -17,7 +17,7 @@ Scripts:
 Create the smallest manual decision layer for the routine MU -> HF authority MVP.
 
 This layer is for reviewed exceptions only. It must not duplicate generated
-evidence from `supply_work.supply_routine_mu_authority_input`.
+evidence from `ref_core.target_list` or `ref_core.relationship`.
 
 Allowed MVP decision scopes:
 

@@ -20,8 +20,8 @@ Main current surfaces:
   `source_authority_key = 'supply_routine_receipt_scope'`
 - `ref_core.relationship` for
   `relationship_type = 'team_position_source_mu_context'`
-- `supply_work.supply_routine_mu_authority_input`
-- `supply_work.supply_routine_hf_bridge_review`
+- `ref_core.relationship` for
+  `relationship_type = 'target_org_unit_mu_route_group_context'`
 - `supply_work.supply_regular_stock_event_fact_canonical_trial`
 - `supply_work.supply_routine_ledger_join_trial_canonical`
 
@@ -29,7 +29,7 @@ Question being tested:
 
 ```text
 For routine MU -> HF stock movement, can we join observed stock events to
-planned scope, source MU context, target HF identity, and route/catchment
+planned scope, source MU context, target HF identity, and route/group
 evidence without turning any one source into hidden custody truth?
 ```
 
@@ -89,7 +89,7 @@ Reusable parts:
 | team semantics | team is MU/persona context only after declared source-MU relationship through user-group bridge | team is CHV or TFC persona only in activity context | team is reporting persona only; denominator comes from assignment target | `team` is platform persona/position; domain role is declared per relationship. |
 | planned scope | assignment target is destination/snapshot scope | assignment target is CHV catchment or TFC target scope | assignment target is expected HF reporting membership | `assignment` is planned operational scope, not observed work. |
 | identity bridge | target HF bridges to `dims` or explicit MVP bridge | TFC target CHV bridges to current CHV team by normalized code when available | HF target bridges through `dims` or platform-code warning bridge; full `dims` is not the denominator | Identifier bridges need method, quality, and unresolved behavior; identity registries do not imply target-list membership. |
-| source/admin/custody separation | route/catchment cannot fill missing source MU | assignment/TFC target district cannot override CHV admin district | reporting denominator does not imply stock custody or consumption authority | Nearby scope evidence must not silently become authority for another question. |
+| source/admin/custody separation | route/group cannot fill missing source MU | assignment/TFC target district cannot override CHV admin district | reporting denominator does not imply stock custody or consumption authority | Nearby scope evidence must not silently become authority for another question. |
 | observed source | canonical stock events from `events`/`tall_canonical` | root-event observed overlay from `events`/`tall_canonical` | root stocktake observed overlay from `events`/`tall_canonical` | Observed overlays follow the platform canonical source contract, not pivots or raw JSON by default. |
 | coverage semantics | ledger join keeps missing authority visible | target-only rows do not become observed CHV work | missing reports are generated denominator rows with no observed numerator | Coverage denominator comes from target-list membership; numerator comes from observed participation. |
 | quality states | valid, valid_with_warning, unresolved, bridge gate | valid, valid_with_warning, unresolved/target-only | valid, valid_with_warning, missing, pending current period | Warning/unresolved/missing states are data products, not debug leftovers. |

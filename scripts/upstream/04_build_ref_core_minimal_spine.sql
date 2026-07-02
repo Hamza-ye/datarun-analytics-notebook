@@ -52,6 +52,20 @@ FROM (
             'candidate_mvp'
         ),
         (
+            'supply_routine_receipt_target_mu_route_group',
+            'supply',
+            'routine_mu_hf_receipt',
+            'Which MU org-unit group includes the routine receipt target HF for route warning context?',
+            'route_group_context',
+            'public.org_unit_group_members, public.org_unit_group, public.org_unit',
+            'target org unit membership in MU org-unit groups whose properties_map declares ou_uid; this is HF-to-MU route/group evidence, not village/population catchment authority',
+            'platform_org_unit',
+            'target_org_unit_mu_route_group_context',
+            'observed stock movement values come from active public.events + public.tall_canonical under PLATFORM_CANONICAL_SOURCE_CONTRACT.md',
+            'valid per group membership row; consumers surface missing, multiple, same-MU, and cross-MU route context explicitly',
+            'candidate_mvp'
+        ),
+        (
             'supply_hf_stocktake_reporting_scope',
             'supply',
             'hf_stocktake_reporting',
@@ -855,7 +869,141 @@ FROM (
        )
     LEFT JOIN team_mu_evidence tme
         ON tme.team_uid = t.uid
-) rm;
+) rm
+
+UNION ALL
+
+SELECT
+    rg.relationship_key,
+    rg.relationship_type,
+    rg.left_entity_type,
+    rg.left_entity_key,
+    rg.right_entity_type,
+    rg.right_entity_key,
+    rg.activity_uid,
+    rg.template_uid,
+    rg.source_authority,
+    rg.source_table,
+    rg.source_key,
+    rg.source_code,
+    rg.source_name,
+    rg.assignment_uid,
+    rg.assignment_status,
+    rg.assignment_forms_json,
+    rg.team_form_permissions_json,
+    rg.team_uid,
+    rg.team_code,
+    rg.target_org_unit_uid,
+    rg.target_org_unit_code,
+    rg.target_org_unit_name,
+    rg.target_org_unit_level,
+    rg.valid_from,
+    rg.valid_to,
+    rg.current_flag,
+    rg.relationship_status,
+    rg.quality_status,
+    rg.is_primary,
+    rg.weight,
+    rg.notes
+FROM (
+    WITH routine_scope AS (
+        SELECT
+            a.uid AS activity_uid,
+            dt.uid AS template_uid
+        FROM public.activity a
+        JOIN public.data_template dt
+            ON dt.uid = 'z0xxGWenaov'
+        WHERE a.uid = 'OKP7MWeEEZe'
+          AND NOT COALESCE(a.disabled, false)
+          AND NOT COALESCE(dt.deleted, false)
+    ),
+    mu_org_unit_group AS (
+        SELECT
+            g.id AS org_unit_group_id,
+            g.uid AS org_unit_group_uid,
+            g.code AS org_unit_group_code,
+            g.name AS org_unit_group_name,
+            g.properties_map::jsonb ->> 'ou_uid' AS mu_org_unit_uid,
+            g.properties_map::jsonb ->> 'ou_code' AS mu_org_unit_code,
+            regexp_replace(
+                lower(g.code),
+                '^(oug_mu_)|(_staff$)|(_unit$)|[^a-z0-9]+',
+                '',
+                'g'
+            ) AS norm_code,
+            regexp_replace(
+                lower(g.name),
+                '(malaria|unit|staff|[^a-z0-9]+)',
+                '',
+                'g'
+            ) AS norm_name
+        FROM public.org_unit_group g
+        WHERE g.code LIKE 'oug_mu_%'
+          AND g.properties_map IS NOT NULL
+          AND g.properties_map <> '{}'
+    ),
+    mu_org_unit AS (
+        SELECT
+            mog.*,
+            ou.name AS mu_org_unit_name,
+            ou.level AS mu_org_unit_level
+        FROM mu_org_unit_group mog
+        LEFT JOIN public.org_unit ou
+            ON ou.uid = mog.mu_org_unit_uid
+    )
+    SELECT
+        md5(
+            'relationship:supply_routine_receipt_target_mu_route_group:' ||
+            COALESCE(target_ou.uid, gm.org_unit_id::text, '') || ':' ||
+            COALESCE(mou.org_unit_group_uid, gm.group_id::text, '')
+        ) AS relationship_key,
+        'target_org_unit_mu_route_group_context'::text AS relationship_type,
+        'platform_org_unit'::text AS left_entity_type,
+        target_ou.uid AS left_entity_key,
+        'platform_org_unit'::text AS right_entity_type,
+        mou.mu_org_unit_uid AS right_entity_key,
+        rs.activity_uid,
+        rs.template_uid,
+        'supply_routine_receipt_target_mu_route_group'::text
+            AS source_authority,
+        'public.org_unit_group_members:org_unit_group.properties_map'::text
+            AS source_table,
+        COALESCE(target_ou.uid, gm.org_unit_id::text, '') || ':' ||
+            COALESCE(mou.org_unit_group_uid, gm.group_id::text, '')
+            AS source_key,
+        mou.org_unit_group_code AS source_code,
+        mou.org_unit_group_name AS source_name,
+        NULL::text AS assignment_uid,
+        NULL::text AS assignment_status,
+        NULL::jsonb AS assignment_forms_json,
+        NULL::jsonb AS team_form_permissions_json,
+        NULL::text AS team_uid,
+        NULL::text AS team_code,
+        mou.mu_org_unit_uid AS target_org_unit_uid,
+        mou.mu_org_unit_code AS target_org_unit_code,
+        mou.mu_org_unit_name AS target_org_unit_name,
+        mou.mu_org_unit_level AS target_org_unit_level,
+        NULL::timestamp without time zone AS valid_from,
+        NULL::timestamp without time zone AS valid_to,
+        target_ou.uid IS NOT NULL
+          AND mou.mu_org_unit_uid IS NOT NULL AS current_flag,
+        'active'::text AS relationship_status,
+        CASE
+            WHEN target_ou.uid IS NULL OR mou.mu_org_unit_uid IS NULL
+                THEN 'unresolved'
+            ELSE 'valid'
+        END AS quality_status,
+        false AS is_primary,
+        NULL::numeric AS weight,
+        'mu_route_group_membership'::text AS notes
+    FROM routine_scope rs
+    JOIN public.org_unit_group_members gm
+        ON true
+    JOIN mu_org_unit mou
+        ON mou.org_unit_group_id = gm.group_id
+    LEFT JOIN public.org_unit target_ou
+        ON target_ou.id = gm.org_unit_id
+) rg;
 
 COMMENT ON VIEW ref_core.relationship IS
     'Generic relationship registry MVP with assignment_scope, team_user_occupancy, and declared source-context rows.';

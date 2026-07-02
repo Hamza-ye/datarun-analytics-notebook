@@ -145,7 +145,8 @@ candidate_counts AS (
         count(*) AS candidate_rows,
         count(DISTINCT assignment_uid) AS candidate_assignments,
         count(DISTINCT target_org_unit_uid) AS candidate_target_org_units
-    FROM supply_work.supply_routine_mu_authority_input
+    FROM ref_core_supply_target_list_check_stage
+    WHERE source_authority_key = 'supply_routine_receipt_scope'
     UNION ALL
     SELECT
         'supply_hf_stocktake_reporting_scope',
@@ -270,76 +271,24 @@ FROM ref_core_supply_target_list_check_stage
 GROUP BY source_authority_key, target_list_name
 ORDER BY source_authority_key, target_list_name;
 
-\echo '8) ref_core.target_list parity with remaining supply candidate scope input'
-WITH ref_counts AS (
-    SELECT
-        source_authority_key,
-        target_list_name,
-        count(*) AS ref_rows,
-        count(DISTINCT assignment_uid) AS ref_assignments,
-        count(DISTINCT target_org_unit_uid) AS ref_target_org_units,
-        count(DISTINCT target_entity_code) AS ref_target_entity_codes,
-        count(*) FILTER (WHERE target_bridge_method = 'dims_hf_code')
-            AS ref_exact_hf_bridge_rows,
-        count(*) FILTER (
-            WHERE target_bridge_method = 'platform_org_unit_code_mvp_bridge'
-        ) AS ref_platform_bridge_rows,
-        count(*) FILTER (WHERE target_bridge_method = 'unresolved')
-            AS ref_unresolved_rows
-    FROM ref_core_supply_target_list_check_stage
-    WHERE source_authority_key = 'supply_routine_receipt_scope'
-    GROUP BY source_authority_key, target_list_name
-),
-candidate_counts AS (
-    SELECT
-        'supply_routine_receipt_scope'::text AS source_authority_key,
-        'supply_routine_receipt_hf_target'::text AS target_list_name,
-        count(*) AS candidate_rows,
-        count(DISTINCT assignment_uid) AS candidate_assignments,
-        count(DISTINCT target_org_unit_uid) AS candidate_target_org_units,
-        count(DISTINCT target_hf_code) AS candidate_target_entity_codes,
-        count(*) FILTER (WHERE target_hf_match_method = 'dims_hf_code')
-            AS candidate_exact_hf_bridge_rows,
-        count(*) FILTER (
-            WHERE target_hf_match_method = 'platform_org_unit_code_mvp_bridge'
-        ) AS candidate_platform_bridge_rows,
-        count(*) FILTER (WHERE target_hf_match_method = 'unresolved')
-            AS candidate_unresolved_rows
-    FROM supply_work.supply_routine_mu_authority_input
-)
+\echo '8) ref_core.target_list promoted routine receipt scope'
 SELECT
-    COALESCE(r.source_authority_key, c.source_authority_key)
-        AS source_authority_key,
-    COALESCE(r.target_list_name, c.target_list_name) AS target_list_name,
-    r.ref_rows,
-    c.candidate_rows,
-    r.ref_assignments,
-    c.candidate_assignments,
-    r.ref_target_org_units,
-    c.candidate_target_org_units,
-    r.ref_target_entity_codes,
-    c.candidate_target_entity_codes,
-    r.ref_exact_hf_bridge_rows,
-    c.candidate_exact_hf_bridge_rows,
-    r.ref_platform_bridge_rows,
-    c.candidate_platform_bridge_rows,
-    r.ref_unresolved_rows,
-    c.candidate_unresolved_rows,
-    CASE
-        WHEN r.ref_rows = c.candidate_rows
-         AND r.ref_assignments = c.candidate_assignments
-         AND r.ref_target_org_units = c.candidate_target_org_units
-         AND r.ref_target_entity_codes = c.candidate_target_entity_codes
-         AND r.ref_exact_hf_bridge_rows = c.candidate_exact_hf_bridge_rows
-         AND r.ref_platform_bridge_rows = c.candidate_platform_bridge_rows
-         AND r.ref_unresolved_rows = c.candidate_unresolved_rows
-            THEN 'pass'
-        ELSE 'review'
-    END AS parity_status
-FROM ref_counts r
-FULL JOIN candidate_counts c
-    ON c.source_authority_key = r.source_authority_key
-   AND c.target_list_name = r.target_list_name
+    source_authority_key,
+    target_list_name,
+    count(*) AS ref_rows,
+    count(DISTINCT assignment_uid) AS assignments,
+    count(DISTINCT target_org_unit_uid) AS target_org_units,
+    count(DISTINCT target_entity_code) AS target_entity_codes,
+    count(*) FILTER (WHERE target_bridge_method = 'dims_hf_code')
+        AS exact_hf_bridge_rows,
+    count(*) FILTER (
+        WHERE target_bridge_method = 'platform_org_unit_code_mvp_bridge'
+    ) AS platform_bridge_rows,
+    count(*) FILTER (WHERE target_bridge_method = 'unresolved')
+        AS unresolved_rows
+FROM ref_core_supply_target_list_check_stage
+WHERE source_authority_key = 'supply_routine_receipt_scope'
+GROUP BY source_authority_key, target_list_name
 ORDER BY source_authority_key, target_list_name;
 
 \echo '9) ref_core.target_list promoted stocktake scope'
@@ -383,13 +332,10 @@ GROUP BY
     notes
 ORDER BY rows DESC;
 
-\echo '11) source-MU relationship parity with current routine MU candidate'
+\echo '11) source-MU relationship coverage for routine receipt target-list teams'
 WITH ref_rows AS (
     SELECT
         team_uid,
-        target_org_unit_uid AS mu_org_unit_uid,
-        target_org_unit_code AS mu_org_unit_code,
-        target_org_unit_name AS mu_org_unit_name,
         CASE
             WHEN quality_status = 'valid' THEN 'valid'
             WHEN quality_status = 'ambiguous' THEN 'ambiguous'
@@ -401,50 +347,79 @@ WITH ref_rows AS (
     WHERE relationship_type = 'team_position_source_mu_context'
       AND source_authority = 'supply_routine_receipt_source_mu_context'
 ),
-candidate_rows AS (
+target_list_teams AS (
     SELECT DISTINCT
-        team_uid,
-        mu_org_unit_uid,
-        mu_org_unit_code,
-        mu_org_unit_name,
-        mu_context_status
-    FROM supply_work.supply_routine_mu_authority_input
+        team_uid
+    FROM ref_core.target_list
+    WHERE source_authority_key = 'supply_routine_receipt_scope'
 )
 SELECT
-    count(*) AS candidate_team_rows,
+    count(*) AS receipt_target_list_teams,
     count(*) FILTER (WHERE r.team_uid IS NOT NULL)
-        AS rows_with_ref_relationship,
+        AS teams_with_source_mu_relationship,
     count(*) FILTER (WHERE r.team_uid IS NULL)
-        AS rows_missing_ref_relationship,
-    count(*) FILTER (
-        WHERE r.mu_org_unit_uid IS DISTINCT FROM c.mu_org_unit_uid
-    ) AS mu_org_unit_uid_mismatches,
-    count(*) FILTER (
-        WHERE r.mu_org_unit_code IS DISTINCT FROM c.mu_org_unit_code
-    ) AS mu_org_unit_code_mismatches,
-    count(*) FILTER (
-        WHERE r.mu_org_unit_name IS DISTINCT FROM c.mu_org_unit_name
-    ) AS mu_org_unit_name_mismatches,
-    count(*) FILTER (
-        WHERE r.mu_context_status IS DISTINCT FROM c.mu_context_status
-    ) AS mu_context_status_mismatches,
-    CASE
-        WHEN count(*) FILTER (WHERE r.team_uid IS NULL) = 0
-         AND count(*) FILTER (
-             WHERE r.mu_org_unit_uid IS DISTINCT FROM c.mu_org_unit_uid
-         ) = 0
-         AND count(*) FILTER (
-             WHERE r.mu_org_unit_code IS DISTINCT FROM c.mu_org_unit_code
-         ) = 0
-         AND count(*) FILTER (
-             WHERE r.mu_org_unit_name IS DISTINCT FROM c.mu_org_unit_name
-         ) = 0
-         AND count(*) FILTER (
-             WHERE r.mu_context_status IS DISTINCT FROM c.mu_context_status
-         ) = 0
-            THEN 'pass'
-        ELSE 'review'
-    END AS parity_status
-FROM candidate_rows c
+        AS teams_missing_source_mu_relationship,
+    count(*) FILTER (WHERE r.mu_context_status = 'valid')
+        AS teams_with_valid_source_mu_context,
+    count(*) FILTER (WHERE r.mu_context_status <> 'valid')
+        AS teams_with_warning_or_unresolved_source_mu_context
+FROM target_list_teams t
 LEFT JOIN ref_rows r
-    ON r.team_uid = c.team_uid;
+    ON r.team_uid = t.team_uid;
+
+\echo '12) target-HF route/group relationship summary'
+SELECT
+    relationship_type,
+    source_authority,
+    activity_uid,
+    template_uid,
+    quality_status,
+    notes,
+    count(*) AS rows,
+    count(DISTINCT left_entity_key) AS target_org_units,
+    count(DISTINCT target_org_unit_uid) AS route_mu_org_units
+FROM ref_core.relationship
+WHERE relationship_type = 'target_org_unit_mu_route_group_context'
+GROUP BY
+    relationship_type,
+    source_authority,
+    activity_uid,
+    template_uid,
+    quality_status,
+    notes
+ORDER BY rows DESC;
+
+\echo '13) target-HF route/group coverage for routine receipt target list'
+WITH route_group AS (
+    SELECT
+        left_entity_key AS target_org_unit_uid,
+        count(DISTINCT right_entity_key) FILTER (
+            WHERE right_entity_key IS NOT NULL
+        ) AS route_mu_group_count
+    FROM ref_core.relationship
+    WHERE relationship_type = 'target_org_unit_mu_route_group_context'
+      AND source_authority = 'supply_routine_receipt_target_mu_route_group'
+      AND activity_uid = 'OKP7MWeEEZe'
+      AND template_uid = 'z0xxGWenaov'
+      AND quality_status = 'valid'
+    GROUP BY left_entity_key
+)
+SELECT
+    count(*) AS receipt_target_assignments,
+    count(DISTINCT tl.target_org_unit_uid) AS receipt_target_org_units,
+    count(*) FILTER (WHERE COALESCE(rg.route_mu_group_count, 0) = 0)
+        AS rows_with_no_route_group,
+    count(*) FILTER (WHERE rg.route_mu_group_count = 1)
+        AS rows_with_one_route_group,
+    count(*) FILTER (WHERE rg.route_mu_group_count > 1)
+        AS rows_with_multiple_route_groups,
+    count(DISTINCT tl.target_org_unit_uid) FILTER (
+        WHERE COALESCE(rg.route_mu_group_count, 0) = 0
+    ) AS target_org_units_with_no_route_group,
+    count(DISTINCT tl.target_org_unit_uid) FILTER (
+        WHERE rg.route_mu_group_count > 1
+    ) AS target_org_units_with_multiple_route_groups
+FROM ref_core.target_list tl
+LEFT JOIN route_group rg
+    ON rg.target_org_unit_uid = tl.target_org_unit_uid
+WHERE tl.source_authority_key = 'supply_routine_receipt_scope';

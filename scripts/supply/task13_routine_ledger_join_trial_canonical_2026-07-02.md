@@ -24,7 +24,7 @@ questions separate:
 | observed work | `supply_regular_stock_event_fact_canonical_trial` |
 | planned receipt target HF | `ref_core.target_list` with `source_authority_key = 'supply_routine_receipt_scope'` |
 | receipt source MU | `ref_core.relationship` with `relationship_type = 'team_position_source_mu_context'` |
-| receipt route/catchment context | `supply_routine_mu_authority_input` |
+| receipt target-HF to MU route/group context | `ref_core.relationship` with `relationship_type = 'target_org_unit_mu_route_group_context'` |
 | stocktake target HF identity bridge | stock org-unit code to `dims.dim_health_facilities` or explicit MVP platform-org-unit-code bridge |
 
 ## Result
@@ -43,9 +43,9 @@ Authority status:
 | movement | authority status | target HF status | route context | rows |
 | --- | --- | --- | --- | ---: |
 | receipt | `valid` | `valid` | `same_mu` | 172 |
-| receipt | `valid_with_warning` | `valid` | `no_target_mu_catchment` | 5 |
+| receipt | `valid_with_warning` | `valid` | `no_target_mu_route_group` | 5 |
 | receipt | `valid_with_warning` | `valid` | `cross_mu_route` | 3 |
-| receipt | `valid_with_warning` | `valid_with_warning` | `no_target_mu_catchment` | 2 |
+| receipt | `valid_with_warning` | `valid_with_warning` | `no_target_mu_route_group` | 2 |
 | stocktake | `valid` | `valid` | null | 34,400 |
 | stocktake | `valid_with_warning` | `valid_with_warning` | null | 1,289 |
 
@@ -69,8 +69,8 @@ Receipt target-list pressure test:
 | distinct receipt target-list keys | 74 |
 | rows with expected source authority | 182 |
 | rows missing target-list key | 0 |
-| target HF code/name/method/status mismatches vs old authority input | 0 |
-| authority status mismatches vs old authority input | 0 |
+| historical target HF code/name/method/status mismatches vs retired input | 0 |
+| historical authority status mismatches vs retired input | 0 |
 
 Receipt source-MU relationship pressure test:
 
@@ -81,8 +81,27 @@ Receipt source-MU relationship pressure test:
 | distinct source-MU relationship keys | 3 |
 | rows with expected source authority | 182 |
 | rows missing source-MU relationship key | 0 |
-| source-MU uid/code/name/status mismatches vs old authority input | 0 |
-| authority status mismatches vs old authority input | 0 |
+| historical source-MU uid/code/name/status mismatches vs retired input | 0 |
+| historical authority status mismatches vs retired input | 0 |
+
+Receipt route/group relationship pressure test:
+
+| check | result |
+| --- | ---: |
+| receipt detail rows | 182 |
+| rows with route/group relationship key | 175 |
+| distinct route/group relationship keys | 72 |
+| rows with expected route/group source authority | 175 |
+| unexpected missing route/group relationship rows | 0 |
+| `same_mu` rows | 172 |
+| `cross_mu_route` rows | 3 |
+| `no_target_mu_route_group` rows | 7 |
+| `ambiguous_target_mu_route_group` rows | 0 |
+
+One-time closure parity against the retired combined authority input passed
+with 182 receipt rows and 0 mismatches after mapping old
+`*_catchment` status labels to the new `*_route_group` labels. Do not keep the
+old table as a future comparison path.
 
 ## Closure Evidence From Completed Authority Check
 
@@ -101,6 +120,9 @@ observed-work source where the old JSON-backed fact had
 ## Decision
 
 Use `supply_routine_ledger_join_trial_canonical` for the next MVP step.
+
+The ledger no longer depends on `supply_work.supply_routine_mu_authority_input`.
+Mark that old combined input as removal-bound and keep its scripts archived.
 
 Mark `supply_regular_stock_event_fact` as removal-bound legacy evidence. It
 should not be used as an input for new downstream work after this checkpoint.
