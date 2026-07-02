@@ -159,7 +159,7 @@ x observed non-future reporting-month window
 
 `assignment.start_day` is not used for this HF monthly reporting slice.
 
-Corrected expected-row counts from a compact SQL probe:
+Corrected expected-row counts from the rebuilt table checks:
 
 | measure | count |
 | --- | ---: |
@@ -174,11 +174,9 @@ Corrected expected-row counts from a compact SQL probe:
 The two observed non-future roots outside current scope are both deleted
 assignment `jZYtQZss2Sz`, for reporting months 2025-12 and 2026-01.
 
-Physical rebuild note: the SQL build script has been corrected, but the remote
-`supply_work.supply_hf_reporting_completeness_month_mvp` table still needs a
-full rebuild if the database object must reflect this corrected policy. The
-counts in this section come from a compact SQL probe against the existing scope
-and observed overlay tables.
+The remote `supply_work.supply_hf_reporting_completeness_month_mvp` table was
+rebuilt with this corrected policy, and the check script returned `0`
+duplicate/invariant issues.
 
 ## Checks
 
