@@ -3,7 +3,7 @@
 Date: 2026-07-01
 
 This contract defines the durable downstream strategy for master lists,
-canonical lists, target lists, rosters, profiles, administrative rollups, and
+reference lists, target lists, rosters, profiles, administrative rollups, and
 crosswalks.
 
 It is intentionally model-first. Current `public`, `dims`, pivot, and work
@@ -42,6 +42,27 @@ dispositions:
 
 - `candidate`: it is a current candidate for the durable contract path.
 - `removal_bound`: it is not a candidate and must not be used by new work.
+
+Every `candidate` must also declare one surface lane:
+
+- `reference_candidate`: identity, scope, bridge, relationship,
+  source-authority, or exception input that may collapse into the
+  upstream/reference layer.
+- `observed_work_candidate`: observed participation or submitted-fact input
+  sourced from active platform submissions/events/tall projections. It may join
+  to reference candidates, but it must not define identity, planned scope,
+  denominator membership, bridge, or relationship authority.
+- `domain_projection_candidate`: a joined domain projection used to test a slice
+  while keeping identity, planned scope, observed work, and authority columns
+  separate. It is not a ledger, custody model, denominator, mart, or BI product.
+- `downstream_contract_candidate`: a completeness, readiness, metric, mart, BI,
+  or monitoring output candidate. It may consume accepted reference/observed
+  surfaces, but it must not define upstream identity, scope, bridge, or
+  relationship authority.
+
+Completeness-related surfaces belong only in `downstream_contract_candidate`
+unless they are split back into target-list membership or an
+`observed_work_candidate`.
 
 If a `removal_bound` surface is still required to build, validate, or explain a
 candidate, the MVP has failed to produce a clean durable path. Stop and fix the
@@ -352,7 +373,7 @@ Default authority rules:
 
 ### Layer 6: Observed Facts And Coverage
 
-Facts and coverage use the canonical platform data contract:
+Facts and coverage use the platform source contract:
 
 ```text
 metadata dictionary + active tall/events projections + submission state

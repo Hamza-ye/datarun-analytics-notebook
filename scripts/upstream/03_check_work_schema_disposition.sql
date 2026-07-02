@@ -9,37 +9,37 @@ WITH disposition AS (
     SELECT *
     FROM (
         VALUES
-            ('supply_work', 'supply_routine_stock_event_fact_canonical', 'candidate'),
-            ('supply_work', 'supply_routine_authority_exception', 'candidate'),
-            ('supply_work', 'supply_routine_authority_exception_active', 'candidate'),
-            ('supply_work', 'supply_routine_stock_movement_authority_projection', 'candidate'),
-            ('supply_work', 'supply_hf_reporting_observed_overlay', 'candidate'),
-            ('supply_work', 'supply_hf_reporting_completeness_month_mvp', 'candidate'),
-            ('supply_work', 'supply_regular_assignment_roster', 'removal_bound'),
-            ('supply_work', 'supply_regular_stock_canonical_value_projection', 'removal_bound'),
-            ('supply_work', 'supply_regular_stock_event_fact_canonical_trial', 'removal_bound'),
-            ('supply_work', 'supply_regular_stock_event_fact', 'removal_bound'),
-            ('supply_work', 'supply_routine_mu_authority_input', 'removal_bound'),
-            ('supply_work', 'supply_routine_ledger_join_trial_canonical', 'removal_bound'),
-            ('supply_work', 'supply_routine_ledger_join_trial', 'removal_bound'),
-            ('supply_work', 'supply_routine_hf_bridge_review', 'removal_bound'),
-            ('supply_work', 'supply_hf_reporting_scope_input', 'removal_bound'),
-            ('supply_work', 'supply_facility_commodity_period_fact', 'removal_bound'),
-            ('supply_work', 'supply_stocktake_completeness_fact', 'removal_bound'),
-            ('iccm_work', 'iccm_chv_scope_input', 'candidate'),
-            ('iccm_work', 'iccm_tfc_chv_authority_input', 'candidate'),
-            ('iccm_work', 'iccm_chv_admin_district_input', 'candidate'),
-            ('iccm_work', 'iccm_observed_work_overlay', 'candidate'),
-            ('iccm_work', 'chv_assignment_roster', 'removal_bound'),
-            ('iccm_work', 'chv_submitted_work_fact', 'removal_bound'),
-            ('iccm_work', 'chv_service_volume_month_fact', 'removal_bound'),
-            ('iccm_work', 'chv_stock_pressure_month_fact', 'removal_bound'),
-            ('iccm_work', 'chv_reporting_readiness_month_fact', 'removal_bound'),
-            ('iccm_work', 'chv_supervision_visit_fact', 'removal_bound'),
-            ('iccm_work', 'chv_monthly_tfc_support_fact', 'removal_bound'),
-            ('iccm_work', 'chv_hf_catchment_support_slice', 'removal_bound'),
-            ('iccm_work', 'chv_admin_context', 'removal_bound')
-    ) AS v(schema_name, object_name, disposition)
+            ('supply_work', 'supply_routine_stock_event_fact_canonical', 'candidate', 'observed_work_candidate'),
+            ('supply_work', 'supply_routine_authority_exception', 'candidate', 'reference_candidate'),
+            ('supply_work', 'supply_routine_authority_exception_active', 'candidate', 'reference_candidate'),
+            ('supply_work', 'supply_routine_stock_movement_authority_projection', 'candidate', 'domain_projection_candidate'),
+            ('supply_work', 'supply_hf_reporting_observed_overlay', 'candidate', 'observed_work_candidate'),
+            ('supply_work', 'supply_hf_reporting_completeness_month_mvp', 'candidate', 'downstream_contract_candidate'),
+            ('supply_work', 'supply_regular_assignment_roster', 'removal_bound', 'removal_bound'),
+            ('supply_work', 'supply_regular_stock_canonical_value_projection', 'removal_bound', 'removal_bound'),
+            ('supply_work', 'supply_regular_stock_event_fact_canonical_trial', 'removal_bound', 'removal_bound'),
+            ('supply_work', 'supply_regular_stock_event_fact', 'removal_bound', 'removal_bound'),
+            ('supply_work', 'supply_routine_mu_authority_input', 'removal_bound', 'removal_bound'),
+            ('supply_work', 'supply_routine_ledger_join_trial_canonical', 'removal_bound', 'removal_bound'),
+            ('supply_work', 'supply_routine_ledger_join_trial', 'removal_bound', 'removal_bound'),
+            ('supply_work', 'supply_routine_hf_bridge_review', 'removal_bound', 'removal_bound'),
+            ('supply_work', 'supply_hf_reporting_scope_input', 'removal_bound', 'removal_bound'),
+            ('supply_work', 'supply_facility_commodity_period_fact', 'removal_bound', 'removal_bound'),
+            ('supply_work', 'supply_stocktake_completeness_fact', 'removal_bound', 'removal_bound'),
+            ('iccm_work', 'iccm_chv_scope_input', 'candidate', 'reference_candidate'),
+            ('iccm_work', 'iccm_tfc_chv_authority_input', 'candidate', 'reference_candidate'),
+            ('iccm_work', 'iccm_chv_admin_district_input', 'candidate', 'reference_candidate'),
+            ('iccm_work', 'iccm_observed_work_overlay', 'candidate', 'observed_work_candidate'),
+            ('iccm_work', 'chv_assignment_roster', 'removal_bound', 'removal_bound'),
+            ('iccm_work', 'chv_submitted_work_fact', 'removal_bound', 'removal_bound'),
+            ('iccm_work', 'chv_service_volume_month_fact', 'removal_bound', 'removal_bound'),
+            ('iccm_work', 'chv_stock_pressure_month_fact', 'removal_bound', 'removal_bound'),
+            ('iccm_work', 'chv_reporting_readiness_month_fact', 'removal_bound', 'removal_bound'),
+            ('iccm_work', 'chv_supervision_visit_fact', 'removal_bound', 'removal_bound'),
+            ('iccm_work', 'chv_monthly_tfc_support_fact', 'removal_bound', 'removal_bound'),
+            ('iccm_work', 'chv_hf_catchment_support_slice', 'removal_bound', 'removal_bound'),
+            ('iccm_work', 'chv_admin_context', 'removal_bound', 'removal_bound')
+    ) AS v(schema_name, object_name, disposition, surface_lane)
 ),
 live_object AS (
     SELECT
@@ -64,6 +64,7 @@ SELECT
     COALESCE(l.object_name, d.object_name) AS object_name,
     COALESCE(l.object_type, 'missing_from_db') AS object_type,
     COALESCE(d.disposition, 'unclassified_live_object') AS disposition,
+    COALESCE(d.surface_lane, 'unclassified') AS surface_lane,
     l.bytes
 FROM live_object l
 FULL JOIN disposition d
@@ -81,37 +82,37 @@ WITH disposition AS (
     SELECT *
     FROM (
         VALUES
-            ('supply_work', 'supply_routine_stock_event_fact_canonical', 'candidate'),
-            ('supply_work', 'supply_routine_authority_exception', 'candidate'),
-            ('supply_work', 'supply_routine_authority_exception_active', 'candidate'),
-            ('supply_work', 'supply_routine_stock_movement_authority_projection', 'candidate'),
-            ('supply_work', 'supply_hf_reporting_observed_overlay', 'candidate'),
-            ('supply_work', 'supply_hf_reporting_completeness_month_mvp', 'candidate'),
-            ('supply_work', 'supply_regular_assignment_roster', 'removal_bound'),
-            ('supply_work', 'supply_regular_stock_canonical_value_projection', 'removal_bound'),
-            ('supply_work', 'supply_regular_stock_event_fact_canonical_trial', 'removal_bound'),
-            ('supply_work', 'supply_regular_stock_event_fact', 'removal_bound'),
-            ('supply_work', 'supply_routine_mu_authority_input', 'removal_bound'),
-            ('supply_work', 'supply_routine_ledger_join_trial_canonical', 'removal_bound'),
-            ('supply_work', 'supply_routine_ledger_join_trial', 'removal_bound'),
-            ('supply_work', 'supply_routine_hf_bridge_review', 'removal_bound'),
-            ('supply_work', 'supply_hf_reporting_scope_input', 'removal_bound'),
-            ('supply_work', 'supply_facility_commodity_period_fact', 'removal_bound'),
-            ('supply_work', 'supply_stocktake_completeness_fact', 'removal_bound'),
-            ('iccm_work', 'iccm_chv_scope_input', 'candidate'),
-            ('iccm_work', 'iccm_tfc_chv_authority_input', 'candidate'),
-            ('iccm_work', 'iccm_chv_admin_district_input', 'candidate'),
-            ('iccm_work', 'iccm_observed_work_overlay', 'candidate'),
-            ('iccm_work', 'chv_assignment_roster', 'removal_bound'),
-            ('iccm_work', 'chv_submitted_work_fact', 'removal_bound'),
-            ('iccm_work', 'chv_service_volume_month_fact', 'removal_bound'),
-            ('iccm_work', 'chv_stock_pressure_month_fact', 'removal_bound'),
-            ('iccm_work', 'chv_reporting_readiness_month_fact', 'removal_bound'),
-            ('iccm_work', 'chv_supervision_visit_fact', 'removal_bound'),
-            ('iccm_work', 'chv_monthly_tfc_support_fact', 'removal_bound'),
-            ('iccm_work', 'chv_hf_catchment_support_slice', 'removal_bound'),
-            ('iccm_work', 'chv_admin_context', 'removal_bound')
-    ) AS v(schema_name, object_name, disposition)
+            ('supply_work', 'supply_routine_stock_event_fact_canonical', 'candidate', 'observed_work_candidate'),
+            ('supply_work', 'supply_routine_authority_exception', 'candidate', 'reference_candidate'),
+            ('supply_work', 'supply_routine_authority_exception_active', 'candidate', 'reference_candidate'),
+            ('supply_work', 'supply_routine_stock_movement_authority_projection', 'candidate', 'domain_projection_candidate'),
+            ('supply_work', 'supply_hf_reporting_observed_overlay', 'candidate', 'observed_work_candidate'),
+            ('supply_work', 'supply_hf_reporting_completeness_month_mvp', 'candidate', 'downstream_contract_candidate'),
+            ('supply_work', 'supply_regular_assignment_roster', 'removal_bound', 'removal_bound'),
+            ('supply_work', 'supply_regular_stock_canonical_value_projection', 'removal_bound', 'removal_bound'),
+            ('supply_work', 'supply_regular_stock_event_fact_canonical_trial', 'removal_bound', 'removal_bound'),
+            ('supply_work', 'supply_regular_stock_event_fact', 'removal_bound', 'removal_bound'),
+            ('supply_work', 'supply_routine_mu_authority_input', 'removal_bound', 'removal_bound'),
+            ('supply_work', 'supply_routine_ledger_join_trial_canonical', 'removal_bound', 'removal_bound'),
+            ('supply_work', 'supply_routine_ledger_join_trial', 'removal_bound', 'removal_bound'),
+            ('supply_work', 'supply_routine_hf_bridge_review', 'removal_bound', 'removal_bound'),
+            ('supply_work', 'supply_hf_reporting_scope_input', 'removal_bound', 'removal_bound'),
+            ('supply_work', 'supply_facility_commodity_period_fact', 'removal_bound', 'removal_bound'),
+            ('supply_work', 'supply_stocktake_completeness_fact', 'removal_bound', 'removal_bound'),
+            ('iccm_work', 'iccm_chv_scope_input', 'candidate', 'reference_candidate'),
+            ('iccm_work', 'iccm_tfc_chv_authority_input', 'candidate', 'reference_candidate'),
+            ('iccm_work', 'iccm_chv_admin_district_input', 'candidate', 'reference_candidate'),
+            ('iccm_work', 'iccm_observed_work_overlay', 'candidate', 'observed_work_candidate'),
+            ('iccm_work', 'chv_assignment_roster', 'removal_bound', 'removal_bound'),
+            ('iccm_work', 'chv_submitted_work_fact', 'removal_bound', 'removal_bound'),
+            ('iccm_work', 'chv_service_volume_month_fact', 'removal_bound', 'removal_bound'),
+            ('iccm_work', 'chv_stock_pressure_month_fact', 'removal_bound', 'removal_bound'),
+            ('iccm_work', 'chv_reporting_readiness_month_fact', 'removal_bound', 'removal_bound'),
+            ('iccm_work', 'chv_supervision_visit_fact', 'removal_bound', 'removal_bound'),
+            ('iccm_work', 'chv_monthly_tfc_support_fact', 'removal_bound', 'removal_bound'),
+            ('iccm_work', 'chv_hf_catchment_support_slice', 'removal_bound', 'removal_bound'),
+            ('iccm_work', 'chv_admin_context', 'removal_bound', 'removal_bound')
+    ) AS v(schema_name, object_name, disposition, surface_lane)
 ),
 live_object AS (
     SELECT
@@ -126,14 +127,15 @@ live_object AS (
 )
 SELECT
     d.disposition,
+    d.surface_lane,
     count(*) AS objects,
     pg_size_pretty(sum(l.bytes)) AS total_size
 FROM disposition d
 JOIN live_object l
     ON l.schema_name = d.schema_name
    AND l.object_name = d.object_name
-GROUP BY d.disposition
-ORDER BY d.disposition;
+GROUP BY d.disposition, d.surface_lane
+ORDER BY d.disposition, d.surface_lane;
 
 \echo '3) Database dependencies on removal-bound objects'
 WITH disposition AS (

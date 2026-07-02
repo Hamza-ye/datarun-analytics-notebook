@@ -13,31 +13,44 @@ Disposition values:
 - `candidate`: current candidate for the durable upstream/reference path.
 - `removal_bound`: not a candidate and not allowed as input to new work.
 
+Candidate surface lanes:
+
+- `reference_candidate`: identity, scope, bridge, relationship,
+  source-authority, or exception input.
+- `observed_work_candidate`: observed participation or submitted-fact input
+  sourced from active platform submissions/events/tall projections. It does not
+  define identity, planned scope, denominator, bridge, or relationship authority.
+- `domain_projection_candidate`: joined domain projection for MVP testing; not a
+  ledger, denominator, mart, or BI product.
+- `downstream_contract_candidate`: completeness, readiness, metric, mart, BI, or
+  monitoring output candidate. It must consume reference/observed inputs instead
+  of defining upstream authority.
+
 There is no evidence-only or superseded class. If new work still needs a
 `removal_bound` object, the candidate path has failed and must be fixed before
 more surfaces are added.
 
 ## Supply Work
 
-| object | disposition | reason | next action |
-| --- | --- | --- | --- |
-| `supply_work.supply_routine_stock_event_fact_canonical` | `candidate` | Canonical observed stock event projection from `events` + `tall_canonical`; uses a temporary projection stage during build. | Keep as the active observed-work candidate until the durable observed-work surface is accepted. |
-| `supply_work.supply_routine_authority_exception` | `candidate` | Small controlled exception artifact. | Keep only if converted into the curated exception layer. |
-| `supply_work.supply_routine_authority_exception_active` | `candidate` | Current active view over controlled exceptions. | Keep only as exception-layer view. |
-| `supply_work.supply_routine_stock_movement_authority_projection` | `candidate` | Authority-annotated routine stock movement projection from canonical observed stock detail rows plus reference-layer context. | Keep as movement projection candidate; do not treat as an inventory ledger or custody ledger. |
-| `supply_work.supply_hf_reporting_observed_overlay` | `candidate` | HF stocktake observed-participation input. | Collapse into observed participation view. |
-| `supply_work.supply_hf_reporting_completeness_month_mvp` | `candidate` | Current monitoring completeness output for 2026-01 onward. | Keep only if the declared monitoring-window policy remains accepted. |
-| `supply_work.supply_regular_assignment_roster` | `removal_bound` | Old regular-supply assignment enrichment table. Active observed stock work now reads assignment scope from `ref_core.relationship`. | Dropped from `datarun_meta`; do not recreate or use as validation/comparison input. |
-| `supply_work.supply_regular_stock_canonical_value_projection` | `removal_bound` | Old persistent support table. The active routine observed-work build now uses a temporary projection stage. | Absent from `datarun_meta`; do not recreate. |
-| `supply_work.supply_regular_stock_event_fact_canonical_trial` | `removal_bound` | Old regular-named canonical trial. Replaced by `supply_routine_stock_event_fact_canonical`. | Absent from `datarun_meta`; do not recreate. |
-| `supply_work.supply_regular_stock_event_fact` | `removal_bound` | Legacy JSON-backed observed stock fact. | Dropped from `datarun_meta`; do not recreate. |
-| `supply_work.supply_routine_mu_authority_input` | `removal_bound` | Old combined routine authority input. Its target-HF, source-MU, and target-HF route/group responsibilities have moved to `ref_core.target_list` and `ref_core.relationship`. | Dropped from `datarun_meta`; do not recreate or use as validation/comparison input. |
-| `supply_work.supply_routine_ledger_join_trial_canonical` | `removal_bound` | Old canonical stock movement join-trial name. Replaced by `supply_routine_stock_movement_authority_projection`. | Absent from `datarun_meta`; do not recreate. |
-| `supply_work.supply_routine_ledger_join_trial` | `removal_bound` | Legacy join over JSON-backed stock fact. | Dropped from `datarun_meta`; do not recreate. |
-| `supply_work.supply_routine_hf_bridge_review` | `removal_bound` | Decision gate, not a runtime/reference surface. | Dropped from `datarun_meta`; use `ref_core.identifier_bridge`/exception paths for future bridge decisions. |
-| `supply_work.supply_hf_reporting_scope_input` | `removal_bound` | Replaced by `ref_core.target_list` for the HF stocktake reporting target-list question. | Absent from `datarun_meta`; do not recreate. |
-| `supply_work.supply_facility_commodity_period_fact` | `removal_bound` | Downstream mart, not an upstream/reference candidate. | Dropped from `datarun_meta`; rebuild later only from accepted durable surfaces. |
-| `supply_work.supply_stocktake_completeness_fact` | `removal_bound` | Overlaps with the current HF reporting completeness candidate and is not a separate candidate. | Dropped from `datarun_meta`; rebuild later only from accepted durable surfaces. |
+| object | disposition | surface lane | reason | next action |
+| --- | --- | --- | --- | --- |
+| `supply_work.supply_routine_stock_event_fact_canonical` | `candidate` | `observed_work_candidate` | Observed stock event projection from `events` + `tall_canonical`; uses a temporary projection stage during build. | Keep as the active observed-work candidate until the durable observed-work surface is accepted. |
+| `supply_work.supply_routine_authority_exception` | `candidate` | `reference_candidate` | Small controlled exception artifact. | Keep only if converted into the curated exception layer. |
+| `supply_work.supply_routine_authority_exception_active` | `candidate` | `reference_candidate` | Current active view over controlled exceptions. | Keep only as exception-layer view. |
+| `supply_work.supply_routine_stock_movement_authority_projection` | `candidate` | `domain_projection_candidate` | Authority-annotated routine stock movement projection from observed stock detail rows plus reference-layer context. | Keep as movement projection candidate; do not treat as an inventory ledger or custody ledger. |
+| `supply_work.supply_hf_reporting_observed_overlay` | `candidate` | `observed_work_candidate` | HF stocktake observed-participation input. | Collapse into observed participation view. |
+| `supply_work.supply_hf_reporting_completeness_month_mvp` | `candidate` | `downstream_contract_candidate` | Current monitoring completeness output for 2026-01 onward. | Keep only as a downstream contract candidate if the declared monitoring-window policy remains accepted. |
+| `supply_work.supply_regular_assignment_roster` | `removal_bound` | `removal_bound` | Old regular-supply assignment enrichment table. Active observed stock work now reads assignment scope from `ref_core.relationship`. | Dropped from `datarun_meta`; do not recreate or use as validation/comparison input. |
+| `supply_work.supply_regular_stock_canonical_value_projection` | `removal_bound` | `removal_bound` | Old persistent support table. The active routine observed-work build now uses a temporary projection stage. | Absent from `datarun_meta`; do not recreate. |
+| `supply_work.supply_regular_stock_event_fact_canonical_trial` | `removal_bound` | `removal_bound` | Old regular-named trial. Replaced by `supply_routine_stock_event_fact_canonical`. | Absent from `datarun_meta`; do not recreate. |
+| `supply_work.supply_regular_stock_event_fact` | `removal_bound` | `removal_bound` | Legacy JSON-backed observed stock fact. | Dropped from `datarun_meta`; do not recreate. |
+| `supply_work.supply_routine_mu_authority_input` | `removal_bound` | `removal_bound` | Old combined routine authority input. Its target-HF, source-MU, and target-HF route/group responsibilities have moved to `ref_core.target_list` and `ref_core.relationship`. | Dropped from `datarun_meta`; do not recreate or use as validation/comparison input. |
+| `supply_work.supply_routine_ledger_join_trial_canonical` | `removal_bound` | `removal_bound` | Old stock movement join-trial name. Replaced by `supply_routine_stock_movement_authority_projection`. | Absent from `datarun_meta`; do not recreate. |
+| `supply_work.supply_routine_ledger_join_trial` | `removal_bound` | `removal_bound` | Legacy join over JSON-backed stock fact. | Dropped from `datarun_meta`; do not recreate. |
+| `supply_work.supply_routine_hf_bridge_review` | `removal_bound` | `removal_bound` | Decision gate, not a runtime/reference surface. | Dropped from `datarun_meta`; use `ref_core.identifier_bridge`/exception paths for future bridge decisions. |
+| `supply_work.supply_hf_reporting_scope_input` | `removal_bound` | `removal_bound` | Replaced by `ref_core.target_list` for the HF stocktake reporting target-list question. | Absent from `datarun_meta`; do not recreate. |
+| `supply_work.supply_facility_commodity_period_fact` | `removal_bound` | `removal_bound` | Downstream mart, not an upstream/reference candidate. | Dropped from `datarun_meta`; rebuild later only from accepted durable surfaces. |
+| `supply_work.supply_stocktake_completeness_fact` | `removal_bound` | `removal_bound` | Overlaps with a downstream contract candidate and is not a separate candidate. | Dropped from `datarun_meta`; rebuild later only from accepted durable surfaces. |
 
 Supply stop conditions:
 
@@ -57,21 +70,21 @@ Supply stop conditions:
 
 ## ICCM Work
 
-| object | disposition | reason | next action |
-| --- | --- | --- | --- |
-| `iccm_work.iccm_chv_scope_input` | `candidate` | Current CHV identity and catchment assignment-scope candidate. | Collapse into team-position, assignment-scope, and CHV/catchment relationship views. |
-| `iccm_work.iccm_tfc_chv_authority_input` | `candidate` | Current TFC target responsibility candidate. | Collapse into TFC/CHV relationship view. |
-| `iccm_work.iccm_chv_admin_district_input` | `candidate` | Candidate CHV durable admin-district input from legacy/code-prefix rule. | Collapse into admin relationship/bridge view. |
-| `iccm_work.iccm_observed_work_overlay` | `candidate` | Current observed-work overlay from active events and tall canonical. | Collapse into observed participation view. |
-| `iccm_work.chv_assignment_roster` | `removal_bound` | Pre-contract roster replaced by `iccm_chv_scope_input`. | Dropped from `datarun_meta`; do not recreate. |
-| `iccm_work.chv_submitted_work_fact` | `removal_bound` | Pre-contract observed fact built from old path. | Dropped from `datarun_meta`; rebuild later only from accepted observed-work overlay if needed. |
-| `iccm_work.chv_service_volume_month_fact` | `removal_bound` | Downstream mart on old fact chain. | Dropped from `datarun_meta`; rebuild later only from accepted downstream contract. |
-| `iccm_work.chv_stock_pressure_month_fact` | `removal_bound` | Downstream mart on old fact chain. | Dropped from `datarun_meta`; rebuild later only from accepted downstream contract. |
-| `iccm_work.chv_reporting_readiness_month_fact` | `removal_bound` | Old readiness/completeness surface with mixed concerns. | Dropped from `datarun_meta`; rebuild later only after target-list and observed-participation semantics are accepted. |
-| `iccm_work.chv_supervision_visit_fact` | `removal_bound` | Pre-contract support fact. | Dropped from `datarun_meta`; rebuild later only as a separate observed/target slice if needed. |
-| `iccm_work.chv_monthly_tfc_support_fact` | `removal_bound` | Pre-contract TFC support fact. | Dropped from `datarun_meta`; rebuild later only from accepted TFC/CHV target relationship and observed-participation surfaces if needed. |
-| `iccm_work.chv_hf_catchment_support_slice` | `removal_bound` | Pre-contract catchment/HF support slice. | Dropped from `datarun_meta`; rebuild later only after a village/catchment/HF relationship contract is accepted. |
-| `iccm_work.chv_admin_context` | `removal_bound` | Pre-contract joined admin context. | Dropped from `datarun_meta`; rebuild later only as a profile view after relationships are accepted. |
+| object | disposition | surface lane | reason | next action |
+| --- | --- | --- | --- | --- |
+| `iccm_work.iccm_chv_scope_input` | `candidate` | `reference_candidate` | Current CHV identity and assigned org-unit/village scope candidate. | Collapse into team-position, assignment-scope, and CHV assigned-scope relationship views. |
+| `iccm_work.iccm_tfc_chv_authority_input` | `candidate` | `reference_candidate` | Current TFC target responsibility candidate. | Collapse into TFC/CHV relationship view. |
+| `iccm_work.iccm_chv_admin_district_input` | `candidate` | `reference_candidate` | Candidate CHV durable admin-district input from legacy/code-prefix rule. | Collapse into admin relationship/bridge view. |
+| `iccm_work.iccm_observed_work_overlay` | `candidate` | `observed_work_candidate` | Current observed-work overlay from active events and `tall_canonical`. | Collapse into observed participation view. |
+| `iccm_work.chv_assignment_roster` | `removal_bound` | `removal_bound` | Pre-contract roster replaced by `iccm_chv_scope_input`. | Dropped from `datarun_meta`; do not recreate. |
+| `iccm_work.chv_submitted_work_fact` | `removal_bound` | `removal_bound` | Pre-contract observed fact built from old path. | Dropped from `datarun_meta`; rebuild later only from accepted observed-work overlay if needed. |
+| `iccm_work.chv_service_volume_month_fact` | `removal_bound` | `removal_bound` | Downstream mart on old fact chain. | Dropped from `datarun_meta`; rebuild later only from accepted downstream contract. |
+| `iccm_work.chv_stock_pressure_month_fact` | `removal_bound` | `removal_bound` | Downstream mart on old fact chain. | Dropped from `datarun_meta`; rebuild later only from accepted downstream contract. |
+| `iccm_work.chv_reporting_readiness_month_fact` | `removal_bound` | `removal_bound` | Old readiness/completeness surface with mixed concerns. | Dropped from `datarun_meta`; rebuild later only after target-list and observed-participation semantics are accepted. |
+| `iccm_work.chv_supervision_visit_fact` | `removal_bound` | `removal_bound` | Pre-contract support fact. | Dropped from `datarun_meta`; rebuild later only as a separate observed/target slice if needed. |
+| `iccm_work.chv_monthly_tfc_support_fact` | `removal_bound` | `removal_bound` | Pre-contract TFC support fact. | Dropped from `datarun_meta`; rebuild later only from accepted TFC/CHV target relationship and observed-participation surfaces if needed. |
+| `iccm_work.chv_hf_catchment_support_slice` | `removal_bound` | `removal_bound` | Pre-contract catchment/HF support slice. | Dropped from `datarun_meta`; rebuild later only after a village/catchment/HF relationship contract is accepted. |
+| `iccm_work.chv_admin_context` | `removal_bound` | `removal_bound` | Pre-contract joined admin context. | Dropped from `datarun_meta`; rebuild later only as a profile view after relationships are accepted. |
 
 ICCM stop conditions:
 
@@ -88,6 +101,8 @@ Latest DB check result:
 
 - unclassified live work-schema objects: 0
 - candidate objects: 10, total size 122 MB
+- candidate surface lanes: 5 reference, 3 observed work, 1 domain projection, 1
+  downstream contract
 - live removal-bound objects: 0
 - database view dependencies on removal-bound objects: 0
 
