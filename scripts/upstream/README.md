@@ -1,0 +1,67 @@
+# Upstream Reference Layer Index
+
+This folder defines the upstream and reference-layer working surface for
+downstream analytics.
+
+Keep this README stable. It is an index and routing guide, not a progress log.
+Use `checkpoints/` for dated snapshots, open decisions, and parking-point
+status. Update this file only when the document map or governance pattern
+changes.
+
+## Authority Order
+
+Use documents in this order:
+
+1. [PLATFORM_CANONICAL_SOURCE_CONTRACT.md](/home/hamza/datarun_analytics/scripts/upstream/PLATFORM_CANONICAL_SOURCE_CONTRACT.md)
+2. [REFERENCE_LIST_LAYERING_CONTRACT.md](/home/hamza/datarun_analytics/scripts/upstream/REFERENCE_LIST_LAYERING_CONTRACT.md)
+3. [REF_CORE_MINIMAL_SPINE_MVP.md](/home/hamza/datarun_analytics/scripts/upstream/REF_CORE_MINIMAL_SPINE_MVP.md)
+4. Domain worksheets and comparison notes in this folder
+5. Dated checkpoints in [../../checkpoints/](/home/hamza/datarun_analytics/checkpoints)
+
+When a checkpoint conflicts with a contract, the contract wins unless the
+contract is deliberately patched.
+
+## Chronological Document Index
+
+2026-07-01:
+
+- [PLATFORM_CANONICAL_SOURCE_CONTRACT.md](/home/hamza/datarun_analytics/scripts/upstream/PLATFORM_CANONICAL_SOURCE_CONTRACT.md): contract for platform metadata, submission state, `events`, `tall_canonical`, and pivots.
+- [REFERENCE_LIST_LAYERING_CONTRACT.md](/home/hamza/datarun_analytics/scripts/upstream/REFERENCE_LIST_LAYERING_CONTRACT.md): contract for identities, bridges, relationships, target lists, and observed overlays.
+- [CANONICAL_LISTS_STRATEGY_RESEARCH.md](/home/hamza/datarun_analytics/scripts/upstream/CANONICAL_LISTS_STRATEGY_RESEARCH.md): strategy research and external modeling parallels.
+- [SUPPLY_CUSTODY_SOURCE_AUTHORITY_WORKSHEET.md](/home/hamza/datarun_analytics/scripts/upstream/SUPPLY_CUSTODY_SOURCE_AUTHORITY_WORKSHEET.md): routine supply authority slice evidence.
+
+2026-07-02:
+
+- [REF_CORE_MINIMAL_SPINE_MVP.md](/home/hamza/datarun_analytics/scripts/upstream/REF_CORE_MINIMAL_SPINE_MVP.md): current minimal `ref_core` candidate spine.
+- [WORK_SCHEMA_DISPOSITION_AUDIT.md](/home/hamza/datarun_analytics/scripts/upstream/WORK_SCHEMA_DISPOSITION_AUDIT.md): candidate/removal-bound status for work-schema objects.
+- [ICCM_TFC_CHV_SOURCE_AUTHORITY_WORKSHEET.md](/home/hamza/datarun_analytics/scripts/upstream/ICCM_TFC_CHV_SOURCE_AUTHORITY_WORKSHEET.md): ICCM/TFC/CHV authority slice evidence.
+- [HF_REPORTING_COMPLETENESS_SOURCE_AUTHORITY_WORKSHEET.md](/home/hamza/datarun_analytics/scripts/upstream/HF_REPORTING_COMPLETENESS_SOURCE_AUTHORITY_WORKSHEET.md): HF stocktake reporting denominator slice evidence.
+- [MVP_REFERENCE_PATTERN_COMPARISON.md](/home/hamza/datarun_analytics/scripts/upstream/MVP_REFERENCE_PATTERN_COMPARISON.md): cross-slice comparison note.
+
+SQL checks and builds:
+
+- `01_check_platform_canonical_contract.sql`
+- `02_profile_reference_list_contracts.sql`
+- `03_check_work_schema_disposition.sql`
+- `04_build_ref_core_minimal_spine.sql`
+- `05_check_ref_core_minimal_spine.sql`
+
+## Working Boundary
+
+This folder should define source contracts, reference-layer strategy,
+source-authority declarations, identity bridges, relationship rules, target-list
+rules, and observed-overlay boundaries.
+
+Do not put final downstream marts, dashboards, inventory ledgers, campaign
+custody policy, or metric-specific calculation rules here unless they are
+needed to clarify the upstream contract boundary.
+
+## Update Rule
+
+Patch contracts only when the durable rule changes or an existing detail is
+outdated.
+
+Patch worksheets when slice evidence changes.
+
+Add checkpoints for dated status, Git reconciliation, parking-point summaries,
+and next-action notes.
