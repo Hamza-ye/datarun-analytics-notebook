@@ -1,4 +1,4 @@
--- Profile the HF reporting/readiness denominator slice.
+-- Profile the HF reporting completeness denominator slice.
 --
 -- This is read-only. It checks the planned HF reporting scope from
 -- public.assignment and the observed stocktake reporting evidence from

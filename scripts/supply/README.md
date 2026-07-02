@@ -45,11 +45,11 @@ Canonical downstream marts already rebuilt from observed work:
 - [12_build_supply_stocktake_completeness_fact.sql](/home/hamza/datarun_analytics/scripts/supply/12_build_supply_stocktake_completeness_fact.sql)
 - [13_check_supply_stocktake_completeness_fact.sql](/home/hamza/datarun_analytics/scripts/supply/13_check_supply_stocktake_completeness_fact.sql)
 
-HF reporting/readiness denominator MVP:
+HF reporting completeness denominator MVP:
 
-- [27_profile_supply_hf_reporting_readiness_slice.sql](/home/hamza/datarun_analytics/scripts/supply/27_profile_supply_hf_reporting_readiness_slice.sql)
-- [28_build_supply_hf_reporting_readiness_mvp.sql](/home/hamza/datarun_analytics/scripts/supply/28_build_supply_hf_reporting_readiness_mvp.sql)
-- [29_check_supply_hf_reporting_readiness_mvp.sql](/home/hamza/datarun_analytics/scripts/supply/29_check_supply_hf_reporting_readiness_mvp.sql)
+- [27_profile_supply_hf_reporting_completeness_slice.sql](/home/hamza/datarun_analytics/scripts/supply/27_profile_supply_hf_reporting_completeness_slice.sql)
+- [28_build_supply_hf_reporting_completeness_mvp.sql](/home/hamza/datarun_analytics/scripts/supply/28_build_supply_hf_reporting_completeness_mvp.sql)
+- [29_check_supply_hf_reporting_completeness_mvp.sql](/home/hamza/datarun_analytics/scripts/supply/29_check_supply_hf_reporting_completeness_mvp.sql)
 
 Removal-bound legacy cleanup gate:
 
@@ -57,7 +57,7 @@ Removal-bound legacy cleanup gate:
 
 ## Current Notes
 
-- [task16_hf_reporting_readiness_mvp_2026-07-02.md](/home/hamza/datarun_analytics/scripts/supply/task16_hf_reporting_readiness_mvp_2026-07-02.md)
+- [task16_hf_reporting_completeness_mvp_2026-07-02.md](/home/hamza/datarun_analytics/scripts/supply/task16_hf_reporting_completeness_mvp_2026-07-02.md)
 - [task15_mvp_gates_and_legacy_cleanup_2026-07-02.md](/home/hamza/datarun_analytics/scripts/supply/task15_mvp_gates_and_legacy_cleanup_2026-07-02.md)
 - [task14_close_legacy_json_path_2026-07-02.md](/home/hamza/datarun_analytics/scripts/supply/task14_close_legacy_json_path_2026-07-02.md)
 - [task13_routine_ledger_join_trial_canonical_2026-07-02.md](/home/hamza/datarun_analytics/scripts/supply/task13_routine_ledger_join_trial_canonical_2026-07-02.md)
@@ -83,7 +83,7 @@ Active:
 - `supply_work.supply_stocktake_completeness_fact`
 - `supply_work.supply_hf_reporting_scope_input`
 - `supply_work.supply_hf_reporting_observed_overlay`
-- `supply_work.supply_hf_reporting_readiness_month_mvp`
+- `supply_work.supply_hf_reporting_completeness_month_mvp`
 
 Removal-bound historical artifacts:
 

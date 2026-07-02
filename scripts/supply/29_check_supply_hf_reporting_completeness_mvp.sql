@@ -1,5 +1,5 @@
--- Check the HF reporting/readiness MVP slice after running
--- 28_build_supply_hf_reporting_readiness_mvp.sql.
+-- Check the HF reporting completeness MVP slice after running
+-- 28_build_supply_hf_reporting_completeness_mvp.sql.
 
 \pset null 'NULL'
 
@@ -69,7 +69,7 @@ FROM supply_work.supply_hf_reporting_observed_overlay
 GROUP BY business_date_quality_status
 ORDER BY observed_roots DESC;
 
-\echo '5) Readiness month counts'
+\echo '5) Reporting completeness month counts'
 SELECT
     period_type,
     min(period_start_date) AS min_period_start,
@@ -86,11 +86,11 @@ SELECT
         AS missing_denominator_rows,
     sum(CASE WHEN pending_current_period_flag THEN 1 ELSE 0 END)
         AS pending_current_period_rows
-FROM supply_work.supply_hf_reporting_readiness_month_mvp
+FROM supply_work.supply_hf_reporting_completeness_month_mvp
 GROUP BY period_type
 ORDER BY period_type;
 
-\echo '6) Readiness by month'
+\echo '6) Reporting completeness by month'
 SELECT
     period_start_date,
     period_complete_flag,
@@ -113,28 +113,34 @@ SELECT
         AS rows_with_multiple_reports,
     sum(business_date_warning_submission_count)
         AS business_date_warning_submissions
-FROM supply_work.supply_hf_reporting_readiness_month_mvp
+FROM supply_work.supply_hf_reporting_completeness_month_mvp
 GROUP BY period_start_date, period_complete_flag
 ORDER BY period_start_date;
 
-\echo '7) Readiness status distribution'
+\echo '7) Reporting completeness status distribution'
 SELECT
-    readiness_status,
-    readiness_quality_status,
+    reporting_completeness_status,
+    reporting_completeness_quality_status,
     target_hf_bridge_method,
     count(*) AS rows,
     sum(expected_report_count) AS expected_reports,
     sum(actual_submission_count) AS actual_submissions
-FROM supply_work.supply_hf_reporting_readiness_month_mvp
-GROUP BY readiness_status, readiness_quality_status, target_hf_bridge_method
-ORDER BY readiness_status, readiness_quality_status, target_hf_bridge_method;
+FROM supply_work.supply_hf_reporting_completeness_month_mvp
+GROUP BY reporting_completeness_status, reporting_completeness_quality_status, target_hf_bridge_method
+ORDER BY reporting_completeness_status, reporting_completeness_quality_status, target_hf_bridge_method;
 
 \echo '8) Coverage of observed roots by current scope'
 WITH observed AS (
     SELECT *
     FROM supply_work.supply_hf_reporting_observed_overlay
-    WHERE business_month BETWEEN DATE '2026-01-01'
-        AND date_trunc('month', CURRENT_DATE)::date
+    WHERE business_month BETWEEN (
+            SELECT min(period_start_date)
+            FROM supply_work.supply_hf_reporting_completeness_month_mvp
+        )
+        AND (
+            SELECT max(period_start_date)
+            FROM supply_work.supply_hf_reporting_completeness_month_mvp
+        )
 ),
 in_scope AS (
     SELECT
@@ -143,32 +149,32 @@ in_scope AS (
     JOIN supply_work.supply_hf_reporting_scope_input si
         ON si.assignment_uid = oo.assignment_uid
 ),
-readiness_covered AS (
+completeness_covered AS (
     SELECT
         sum(actual_root_event_count) AS root_events,
         sum(actual_submission_count) AS submissions
-    FROM supply_work.supply_hf_reporting_readiness_month_mvp
+    FROM supply_work.supply_hf_reporting_completeness_month_mvp
 )
 SELECT
     count(DISTINCT observed.root_event_id) AS observed_root_events_in_window,
     count(DISTINCT in_scope.root_event_id) AS current_scope_observed_root_events,
-    readiness_covered.root_events AS readiness_covered_root_events,
-    readiness_covered.root_events - count(DISTINCT in_scope.root_event_id)
+    completeness_covered.root_events AS completeness_covered_root_events,
+    completeness_covered.root_events - count(DISTINCT in_scope.root_event_id)
         AS current_scope_root_event_delta,
     count(DISTINCT observed.root_event_id) - count(DISTINCT in_scope.root_event_id)
         AS observed_root_events_outside_current_scope,
     count(DISTINCT observed.submission_uid) AS observed_submissions_in_window,
     count(DISTINCT in_scope.submission_uid) AS current_scope_observed_submissions,
-    readiness_covered.submissions AS readiness_covered_submissions,
-    readiness_covered.submissions - count(DISTINCT in_scope.submission_uid)
+    completeness_covered.submissions AS completeness_covered_submissions,
+    completeness_covered.submissions - count(DISTINCT in_scope.submission_uid)
         AS current_scope_submission_delta,
     count(DISTINCT observed.submission_uid) - count(DISTINCT in_scope.submission_uid)
         AS observed_submissions_outside_current_scope
 FROM observed
 LEFT JOIN in_scope
     ON in_scope.root_event_id = observed.root_event_id
-CROSS JOIN readiness_covered
-GROUP BY readiness_covered.root_events, readiness_covered.submissions;
+CROSS JOIN completeness_covered
+GROUP BY completeness_covered.root_events, completeness_covered.submissions;
 
 \echo '9) Duplicate and invariant checks'
 WITH checks AS (
@@ -212,24 +218,24 @@ WITH checks AS (
     FROM supply_work.supply_hf_reporting_observed_overlay
     WHERE active_tall_row_count = 0
     UNION ALL
-    SELECT 'duplicate_readiness_key', count(*)
+    SELECT 'duplicate_reporting_completeness_key', count(*)
     FROM (
-        SELECT readiness_month_key
-        FROM supply_work.supply_hf_reporting_readiness_month_mvp
-        GROUP BY readiness_month_key
+        SELECT reporting_completeness_month_key
+        FROM supply_work.supply_hf_reporting_completeness_month_mvp
+        GROUP BY reporting_completeness_month_key
         HAVING count(*) > 1
     ) d
     UNION ALL
-    SELECT 'duplicate_readiness_grain', count(*)
+    SELECT 'duplicate_reporting_completeness_grain', count(*)
     FROM (
         SELECT scope_input_key, period_start_date
-        FROM supply_work.supply_hf_reporting_readiness_month_mvp
+        FROM supply_work.supply_hf_reporting_completeness_month_mvp
         GROUP BY scope_input_key, period_start_date
         HAVING count(*) > 1
     ) d
     UNION ALL
     SELECT 'denominator_eligible_unresolved_scope_rows', count(*)
-    FROM supply_work.supply_hf_reporting_readiness_month_mvp
+    FROM supply_work.supply_hf_reporting_completeness_month_mvp
     WHERE denominator_eligible_flag
       AND scope_status = 'unresolved'
 )
@@ -249,9 +255,9 @@ SELECT
     district_org_unit_name,
     assignment_uid,
     team_code,
-    readiness_status,
-    readiness_quality_status
-FROM supply_work.supply_hf_reporting_readiness_month_mvp
+    reporting_completeness_status,
+    reporting_completeness_quality_status
+FROM supply_work.supply_hf_reporting_completeness_month_mvp
 WHERE missing_denominator_flag
 ORDER BY period_start_date DESC, district_org_unit_code, target_hf_code
 LIMIT 60;

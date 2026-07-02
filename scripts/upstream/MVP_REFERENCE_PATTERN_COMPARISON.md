@@ -5,7 +5,7 @@ Date: 2026-07-02
 Status: comparison note, not a binding contract patch.
 
 This note compares the routine supply MVP, the ICCM/TFC/CHV MVP, and the HF
-reporting/readiness denominator MVP after they have active source-authority
+reporting completeness denominator MVP after they have active source-authority
 inputs and observed overlays. It is intended to
 support forward thinking before changing
 [REFERENCE_LIST_LAYERING_CONTRACT.md](/home/hamza/datarun_analytics/scripts/upstream/REFERENCE_LIST_LAYERING_CONTRACT.md).
@@ -46,13 +46,13 @@ CHV actor identity, work-area catchment scope, durable admin district, TFC
 target responsibility, and observed work?
 ```
 
-### HF Reporting/Readiness
+### HF Reporting Completeness
 
 Main current surfaces:
 
 - `supply_work.supply_hf_reporting_scope_input`
 - `supply_work.supply_hf_reporting_observed_overlay`
-- `supply_work.supply_hf_reporting_readiness_month_mvp`
+- `supply_work.supply_hf_reporting_completeness_month_mvp`
 
 Question being tested:
 
@@ -78,9 +78,9 @@ domain question
 
 Reusable parts:
 
-| concern | supply evidence | ICCM evidence | HF readiness evidence | candidate reusable rule |
+| concern | supply evidence | ICCM evidence | HF reporting evidence | candidate reusable rule |
 | --- | --- | --- | --- | --- |
-| activity/template scope | receipt and stocktake are activity + template + eligibility | CHV direct and TFC monthly are activity + template + eligibility | stocktake readiness is `hf_msr` + `wh_stocktake_hf_901` + eligibility | Activity alone is not enough when forms/templates differ. |
+| activity/template scope | receipt and stocktake are activity + template + eligibility | CHV direct and TFC monthly are activity + template + eligibility | expected HF stocktake reporting is `hf_msr` + `wh_stocktake_hf_901` + eligibility | Activity alone is not enough when forms/templates differ. |
 | team semantics | team is MU/persona evidence only after user-group bridge | team is CHV or TFC persona only in activity context | team is reporting persona only; denominator comes from assignment target | `team` is platform persona/position; domain role is declared per relationship. |
 | planned scope | assignment target is destination/snapshot scope | assignment target is CHV catchment or TFC target scope | assignment target is expected HF reporting membership | `assignment` is planned operational scope, not observed work. |
 | identity bridge | target HF bridges to `dims` or explicit MVP bridge | TFC target CHV bridges to current CHV team by normalized code when available | HF target bridges through `dims` or platform-code warning bridge | Identifier bridges need method, quality, and unresolved behavior. |
@@ -101,12 +101,13 @@ Do not promote these as generic rules yet:
   other role types.
 - Normalized leading-`9` CHV target code matching. It is an ICCM CHV bridge
   rule, not a general platform code normalization rule.
-- HF reporting's `2026-01-01` MVP start month. It is a slice window, not a
-  generic reporting-calendar rule.
+- HF reporting's January 2026 expected-row start. It comes from the current
+  active assignment scope's minimum assignment-created month in this data; it
+  is not a generic rule and should not be used to backfill earlier months.
 - `valid_with_warning` meaning by itself. The status is shared, but each warning
   type must keep its domain-specific reason.
-- Join-trial table shapes. Supply needs detail movement rows; ICCM currently
-  needs root-event participation rows, and HF readiness needs target/month
+- Join-trial table shapes. Supply needs detail movement rows, ICCM currently
+  needs root-event participation rows, and HF reporting needs target/month
   coverage rows. The shared pattern is the separation of inputs, not the
   physical grain.
 
@@ -130,8 +131,8 @@ reference-contract patch:
    traversal whenever a stronger historical or curated authority exists.
 7. Coverage surfaces should carry generated denominator rows separately from
    observed participation rows.
-8. Reporting calendars/effectivity windows should be declared source authority,
-   not hidden constants in facts.
+8. Reporting-month windows and effectivity policy should be declared source
+   authority, not hidden constants in facts.
 
 ## Future Slice Tests Before Contract Promotion
 

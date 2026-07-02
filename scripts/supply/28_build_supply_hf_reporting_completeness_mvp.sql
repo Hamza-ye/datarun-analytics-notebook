@@ -1,16 +1,20 @@
--- Build the HF reporting/readiness MVP slice.
+-- Build the HF reporting completeness MVP slice.
 --
--- This tests the reference-layer pattern for a denominator/coverage question:
+-- This tests the reference-layer pattern for expected monthly reporting:
 -- - planned scope comes from active, form-eligible hf_msr assignments;
 -- - HF identity is bridged to dims.dim_health_facilities when possible;
 -- - observed reporting comes from active root stocktake events and canonical
 --   date/tall evidence;
--- - month readiness joins planned scope to observed participation.
+-- - DateOnly is normalized to reporting month, not stock-count day;
+-- - month reporting completeness joins planned scope to observed participation.
+-- - observed pre-2026 reports stay in the observed overlay; expected/missing
+--   rows start at the current active assignment scope's min created month.
 --
 -- It is not a stock ledger and does not use pivots or raw form_data.
 
 CREATE SCHEMA IF NOT EXISTS supply_work;
 
+DROP TABLE IF EXISTS supply_work.supply_hf_reporting_completeness_month_mvp;
 DROP TABLE IF EXISTS supply_work.supply_hf_reporting_readiness_month_mvp;
 DROP TABLE IF EXISTS supply_work.supply_hf_reporting_observed_overlay;
 DROP TABLE IF EXISTS supply_work.supply_hf_reporting_scope_input;
@@ -143,7 +147,7 @@ with_rollups AS (
 SELECT
     md5('hf_reporting_scope:' || wr.activity_uid || ':' || wr.assignment_uid)
         AS scope_input_key,
-    'hf_stocktake_reporting_readiness'::text AS authority_slice,
+    'hf_stocktake_reporting_completeness'::text AS authority_slice,
     'hf_stocktake_reporting_target'::text AS target_list_name,
     'assignment_scope'::text AS relationship_type,
     wr.activity_uid,
@@ -511,13 +515,25 @@ CREATE UNIQUE INDEX supply_hf_reporting_observed_overlay_root_event_idx
 CREATE INDEX supply_hf_reporting_observed_overlay_assignment_month_idx
     ON supply_work.supply_hf_reporting_observed_overlay (assignment_uid, business_month);
 
-CREATE TABLE supply_work.supply_hf_reporting_readiness_month_mvp AS
-WITH params AS (
+CREATE TABLE supply_work.supply_hf_reporting_completeness_month_mvp AS
+WITH scope_window AS (
     SELECT
-        DATE '2026-01-01' AS data_start_month,
+        date_trunc('month', min(assignment_created_date))::date
+            AS data_start_month
+    FROM supply_work.supply_hf_reporting_scope_input
+),
+params AS (
+    SELECT
+        COALESCE(
+            sw.data_start_month,
+            date_trunc('month', CURRENT_DATE)::date
+        ) AS data_start_month,
         date_trunc('month', CURRENT_DATE)::date AS data_end_month,
         CURRENT_DATE::date AS as_of_date,
-        date_trunc('month', CURRENT_DATE)::date AS current_month
+        date_trunc('month', CURRENT_DATE)::date AS current_month,
+        'current_active_assignment_scope_min_created_month'::text
+            AS reporting_window_policy
+    FROM scope_window sw
 ),
 month_spine AS (
     SELECT
@@ -534,6 +550,9 @@ expected_rows AS (
     SELECT
         si.*,
         p.as_of_date,
+        p.data_start_month AS reporting_window_start_month,
+        p.data_end_month AS reporting_window_end_month,
+        p.reporting_window_policy,
         ms.period_start_date,
         ms.period_end_date,
         ms.period_start_date < p.current_month AS period_complete_flag,
@@ -571,14 +590,17 @@ observed_month AS (
 )
 SELECT
     md5(
-        'hf_reporting_readiness:' ||
+        'hf_reporting_completeness:' ||
         er.scope_input_key || ':' ||
         er.period_start_date::text
-    ) AS readiness_month_key,
+    ) AS reporting_completeness_month_key,
     'month'::text AS period_type,
     er.period_start_date,
     er.period_end_date,
     er.as_of_date,
+    er.reporting_window_start_month,
+    er.reporting_window_end_month,
+    er.reporting_window_policy,
     er.period_complete_flag,
     er.expected_report_count,
     er.scope_input_key,
@@ -645,7 +667,7 @@ SELECT
           OR COALESCE(om.observed_warning_submission_count, 0) > 0
             THEN 'reported_with_warning'
         ELSE 'reported'
-    END AS readiness_status,
+    END AS reporting_completeness_status,
     CASE
         WHEN er.scope_status = 'unresolved' THEN 'unresolved'
         WHEN er.scope_status = 'valid_with_warning'
@@ -655,7 +677,7 @@ SELECT
           OR COALESCE(om.observed_warning_submission_count, 0) > 0
             THEN 'valid_with_warning'
         ELSE 'valid'
-    END AS readiness_quality_status,
+    END AS reporting_completeness_quality_status,
     'public.assignment'::text AS denominator_source_authority,
     'public.events/public.tall_canonical'::text AS numerator_source_authority,
     now() AS built_at
@@ -664,20 +686,20 @@ LEFT JOIN observed_month om
     ON om.assignment_uid = er.assignment_uid
    AND om.period_start_date = er.period_start_date;
 
-CREATE UNIQUE INDEX supply_hf_reporting_readiness_month_key_idx
-    ON supply_work.supply_hf_reporting_readiness_month_mvp (readiness_month_key);
+CREATE UNIQUE INDEX supply_hf_reporting_completeness_month_key_idx
+    ON supply_work.supply_hf_reporting_completeness_month_mvp (reporting_completeness_month_key);
 
-CREATE UNIQUE INDEX supply_hf_reporting_readiness_month_grain_idx
-    ON supply_work.supply_hf_reporting_readiness_month_mvp (
+CREATE UNIQUE INDEX supply_hf_reporting_completeness_month_grain_idx
+    ON supply_work.supply_hf_reporting_completeness_month_mvp (
         scope_input_key,
         period_start_date
     );
 
-CREATE INDEX supply_hf_reporting_readiness_month_period_idx
-    ON supply_work.supply_hf_reporting_readiness_month_mvp (period_start_date);
+CREATE INDEX supply_hf_reporting_completeness_month_period_idx
+    ON supply_work.supply_hf_reporting_completeness_month_mvp (period_start_date);
 
-CREATE INDEX supply_hf_reporting_readiness_month_hf_idx
-    ON supply_work.supply_hf_reporting_readiness_month_mvp (target_hf_code);
+CREATE INDEX supply_hf_reporting_completeness_month_hf_idx
+    ON supply_work.supply_hf_reporting_completeness_month_mvp (target_hf_code);
 
 COMMENT ON TABLE supply_work.supply_hf_reporting_scope_input IS
     'MVP HF stocktake reporting target-list input. One row per active form-eligible hf_msr assignment target; denominator source, not observed work.';
@@ -685,5 +707,5 @@ COMMENT ON TABLE supply_work.supply_hf_reporting_scope_input IS
 COMMENT ON TABLE supply_work.supply_hf_reporting_observed_overlay IS
     'MVP HF stocktake observed-reporting overlay. One row per active root stocktake event/submission from public.events and public.tall_canonical; numerator source, not denominator.';
 
-COMMENT ON TABLE supply_work.supply_hf_reporting_readiness_month_mvp IS
-    'MVP monthly HF stocktake reporting readiness surface. Grain is current eligible assignment target plus month; separates assignment denominator from observed root-event numerator.';
+COMMENT ON TABLE supply_work.supply_hf_reporting_completeness_month_mvp IS
+    'MVP monthly HF stocktake reporting completeness surface. Grain is current eligible assignment target plus month; separates assignment denominator from observed root-event numerator.';
