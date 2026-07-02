@@ -342,6 +342,29 @@ All source selection for reusable promotion must use activity/template/team/org
 unit UIDs or declared domain bridges. Codes and names may remain in projections
 as review labels and diagnostic evidence only.
 
+## Movement Value Lane Pressure Test
+
+Read-only profile:
+[../supply/34_profile_campaign_movement_value_lanes.sql](/home/hamza/datarun_analytics/scripts/supply/34_profile_campaign_movement_value_lanes.sql).
+
+Task note:
+[../supply/task20_campaign_movement_value_lanes_2026-07-03.md](/home/hamza/datarun_analytics/scripts/supply/task20_campaign_movement_value_lanes_2026-07-03.md).
+
+Current result:
+
+- AMDD team receipt/return has observed detail quantity fields under
+  `invoiceDetails.wh_quantity`.
+- AMDD category values are not a durable product identity by themselves:
+  only `ARTINJ` resolves to `public.option_value.uid`; the other observed
+  values are text values with `value_ref_type = 'Option'`.
+- ITN Phase 3 metadata has quantity/value lanes, but observed ITN
+  submissions/events/tall are not synced in this database.
+
+Implication: keep product/quantity evidence out of the campaign authority
+projection for now. A future quantity projection or ledger-like downstream
+surface must first declare an explicit product/commodity bridge and unit
+semantics.
+
 ## Deferred Decisions
 
 - Whether `team_managed_teams` means custody responsibility, selectable
@@ -353,9 +376,10 @@ as review labels and diagnostic evidence only.
   declaration.
 - Whether the four ITN field teams outside manager-side managed-team links are
   intentional field-team-as-store edge cases or source-maintenance gaps.
+- Whether campaign category values share the routine supply commodity/unit
+  bridge or require a separate product bridge.
 
 ## Questions for Hamza
 
-1. Are ITN teams `496`, `497`, `498`, and `499` intentional field-team-as-store
-   edge cases, or should manager-side `team_managed_teams` links exist for
-   them?
+1. Should AMDD campaign category values share the routine supply commodity/unit
+   bridge, or should campaign movement use a separate product bridge?

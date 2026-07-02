@@ -76,6 +76,7 @@ Campaign team movement authority projection:
 - [31_build_supply_campaign_team_movement_authority_projection.sql](/home/hamza/datarun_analytics/scripts/supply/31_build_supply_campaign_team_movement_authority_projection.sql)
 - [32_check_supply_campaign_team_movement_authority_projection.sql](/home/hamza/datarun_analytics/scripts/supply/32_check_supply_campaign_team_movement_authority_projection.sql)
 - [33_profile_itn_phase3_campaign_planned_scope.sql](/home/hamza/datarun_analytics/scripts/supply/33_profile_itn_phase3_campaign_planned_scope.sql)
+- [34_profile_campaign_movement_value_lanes.sql](/home/hamza/datarun_analytics/scripts/supply/34_profile_campaign_movement_value_lanes.sql)
 
 The current campaign slice is AMDD-only and covers `wh_team_receipt_902` and
 `wh_team_returns_904`. It is a domain projection candidate used to pressure-test
@@ -86,6 +87,10 @@ ledger, stock balance, closeout, or final custody policy.
 ITN Phase 3 is profiled as planned-scope metadata only. Do not build observed
 ITN movement until its submissions/events/tall projections are synced into this
 database.
+
+Product/quantity evidence is profiled separately and must not be added to the
+campaign authority projection until a product/commodity bridge and unit
+semantics are declared.
 
 Retired downstream marts:
 
@@ -113,6 +118,7 @@ Removal-bound legacy cleanup gate:
 
 ## Current Notes
 
+- [task20_campaign_movement_value_lanes_2026-07-03.md](/home/hamza/datarun_analytics/scripts/supply/task20_campaign_movement_value_lanes_2026-07-03.md)
 - [task19_itn_phase3_campaign_planned_scope_2026-07-03.md](/home/hamza/datarun_analytics/scripts/supply/task19_itn_phase3_campaign_planned_scope_2026-07-03.md)
 - [task18_campaign_team_movement_authority_projection_2026-07-03.md](/home/hamza/datarun_analytics/scripts/supply/task18_campaign_team_movement_authority_projection_2026-07-03.md)
 - [task17_drop_supply_removal_bound_objects_2026-07-02.md](/home/hamza/datarun_analytics/scripts/supply/task17_drop_supply_removal_bound_objects_2026-07-02.md)
