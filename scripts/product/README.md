@@ -36,6 +36,7 @@ Product-layer work must not define:
 Start with:
 
 - [PRODUCT_LAYER_TRIAGE_2026-07-03.md](/home/hamza/datarun_analytics/scripts/product/PRODUCT_LAYER_TRIAGE_2026-07-03.md)
+- [FIRST_VERTICAL_SLICE_RDT_PRODUCT_TO_BI_2026-07-03.md](/home/hamza/datarun_analytics/scripts/product/FIRST_VERTICAL_SLICE_RDT_PRODUCT_TO_BI_2026-07-03.md)
 
 ## Working Rule
 
