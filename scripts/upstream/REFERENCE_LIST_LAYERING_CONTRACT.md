@@ -98,6 +98,15 @@ them for comparison:
   declared before observation.
 - observed work: what was submitted or projected from submitted data.
 
+Observed work is the fact/numerator side of the model. It means an accepted
+projection of submitted platform records at event, submission, root-event,
+detail-row, entity/activity/period, or similar fact grain. It can answer what
+was reported, by which recorded platform actor/team, under which recorded
+activity/template, and with which submitted values. It must not answer who was
+expected to report, which targets belong to a denominator, which domain identity
+is durable, or who owns source/custody responsibility unless a separate declared
+relationship or target-list authority says so.
+
 If a surface joins these questions, it is a convenience surface, not a new
 source authority. It must name which input answers each question and preserve
 enough source lineage to undo the join. Old pre-contract surfaces must be
@@ -355,6 +364,14 @@ Rules:
 - Coverage denominator comes from target-list membership.
 - Coverage numerator comes from observed participation.
 - Facts must carry source identifiers needed to rejoin the relationship layer.
+- Observed-work surfaces may carry event-time platform context such as
+  submission, event, assignment, team, user, target org unit, and template, but
+  those columns remain observed lineage/context unless a named reference-layer
+  source authority promotes them for a specific relationship or target-list
+  question.
+- Authority-annotated projections are allowed when they keep observed-work,
+  planned-scope, identity-bridge, and relationship-authority columns separate.
+  They are not denominator, custody, ledger, or master-list surfaces by default.
 
 ## Authority Precedence
 

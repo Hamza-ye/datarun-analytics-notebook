@@ -23,6 +23,18 @@ Active supply MVP work must keep identity, planned scope, and observed work
 separate. Observed submitted values come from metadata + `public.events` +
 `public.tall_canonical`, not `public.data_submission.form_data`.
 
+Supply conformance to the observed-work boundary:
+
+- `supply_work.supply_routine_stock_event_fact_canonical` is the observed-work
+  source for routine receipt and stocktake rows.
+- Event-time assignment, team, stock org-unit, activity, and template columns in
+  that object are lineage/context for submitted work. They do not define routine
+  target-list membership, MU source authority, reporting denominators, custody,
+  consumption, or stock-balance ledger semantics.
+- Those authority questions are joined separately through `ref_core.target_list`,
+  `ref_core.relationship`, and explicit bridges in the movement authority
+  projection.
+
 Work-schema objects have only two dispositions:
 
 - `candidate`: current candidate for the durable upstream/reference path.
