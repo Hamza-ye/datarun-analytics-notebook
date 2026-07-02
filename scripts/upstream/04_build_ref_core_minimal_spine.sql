@@ -567,3 +567,149 @@ FROM ref_core.team_user_occupancy tuo;
 
 COMMENT ON VIEW ref_core.relationship IS
     'Generic relationship registry MVP with assignment_scope and team_user_occupancy rows.';
+
+CREATE OR REPLACE VIEW ref_core.target_list AS
+WITH supply_hf_rule AS (
+    SELECT *
+    FROM (
+        VALUES
+            (
+                'supply_routine_receipt_scope',
+                'supply_routine_receipt_hf_target',
+                'OKP7MWeEEZe',
+                'z0xxGWenaov'
+            ),
+            (
+                'supply_hf_stocktake_reporting_scope',
+                'hf_stocktake_reporting_target',
+                'c1bnCUk9Ywi',
+                'eKCIxhng48k'
+            )
+    ) AS v(
+        source_authority_key,
+        target_list_name,
+        activity_uid,
+        template_uid
+    )
+),
+eligible_assignment_scope AS (
+    SELECT
+        sar.source_authority_key,
+        sar.domain_area,
+        sar.authority_slice,
+        r.target_list_name,
+        sar.domain_question,
+        sar.target_entity_type,
+        r.activity_uid,
+        r.template_uid,
+        rel.relationship_key,
+        rel.relationship_type,
+        rel.assignment_uid,
+        rel.assignment_status,
+        rel.team_uid,
+        rel.team_code,
+        rel.target_org_unit_uid,
+        rel.target_org_unit_code,
+        rel.target_org_unit_name,
+        rel.target_org_unit_level,
+        rel.source_authority,
+        rel.source_table,
+        rel.source_key,
+        rel.valid_from,
+        rel.valid_to,
+        rel.current_flag,
+        sar.source_filter_policy,
+        sar.quality_policy
+    FROM supply_hf_rule r
+    JOIN ref_core.source_authority_registry sar
+        ON sar.source_authority_key = r.source_authority_key
+    JOIN ref_core.relationship rel
+        ON rel.relationship_type = 'assignment_scope'
+       AND rel.current_flag
+       AND rel.activity_uid = r.activity_uid
+       AND COALESCE(rel.assignment_forms_json, '[]'::jsonb) ? r.template_uid
+       AND EXISTS (
+           SELECT 1
+           FROM jsonb_array_elements(
+               COALESCE(rel.team_form_permissions_json, '[]'::jsonb)
+           ) AS fp(form_permission)
+           WHERE fp.form_permission ->> 'form' = r.template_uid
+             AND COALESCE(fp.form_permission -> 'permissions', '[]'::jsonb)
+                 ? 'ADD_SUBMISSIONS'
+       )
+)
+SELECT
+    md5(
+        'target_list:' ||
+        eas.source_authority_key || ':' ||
+        eas.relationship_key
+    ) AS target_list_key,
+    eas.target_list_name,
+    eas.source_authority_key,
+    eas.domain_area,
+    eas.authority_slice,
+    eas.domain_question,
+    eas.target_entity_type,
+    ib.canonical_entity_key AS target_entity_key,
+    COALESCE(hf.hf_code, eas.target_org_unit_code::text) AS target_entity_code,
+    COALESCE(hf.hf_name, eas.target_org_unit_name) AS target_entity_name,
+    eas.activity_uid,
+    eas.template_uid,
+    eas.relationship_key AS source_relationship_key,
+    eas.relationship_type AS source_relationship_type,
+    eas.assignment_uid,
+    eas.assignment_status,
+    eas.team_uid,
+    eas.team_code,
+    eas.target_org_unit_uid,
+    eas.target_org_unit_code,
+    eas.target_org_unit_name,
+    eas.target_org_unit_level,
+    ib.bridge_key,
+    ib.match_method AS bridge_match_method,
+    ib.quality_status AS bridge_quality_status,
+    CASE
+        WHEN ib.bridge_key IS NOT NULL THEN 'dims_hf_code'
+        WHEN eas.target_org_unit_code IS NOT NULL
+            THEN 'platform_org_unit_code_mvp_bridge'
+        ELSE 'unresolved'
+    END AS target_bridge_method,
+    CASE
+        WHEN ib.bridge_key IS NOT NULL THEN ib.quality_status
+        WHEN eas.target_org_unit_code IS NOT NULL THEN 'valid_with_warning'
+        ELSE 'unresolved'
+    END AS quality_status,
+    CASE
+        WHEN ib.bridge_key IS NOT NULL THEN 'target_org_unit_code_matches_dim_health_facilities_hf_code'
+        WHEN eas.target_org_unit_code IS NOT NULL
+            THEN 'target_org_unit_code_used_as_mvp_hf_bridge_until_dim_review'
+        ELSE 'target_org_unit_missing_or_unbridgeable'
+    END AS quality_reason,
+    CASE
+        WHEN ib.bridge_key IS NOT NULL THEN 'active'
+        WHEN eas.target_org_unit_code IS NOT NULL THEN 'active_with_bridge_warning'
+        ELSE 'unresolved'
+    END AS membership_status,
+    CASE
+        WHEN eas.target_org_unit_code IS NULL THEN false
+        ELSE true
+    END AS denominator_eligible_flag,
+    eas.source_authority,
+    eas.source_table,
+    eas.source_key,
+    eas.valid_from,
+    eas.valid_to,
+    eas.current_flag,
+    eas.source_filter_policy,
+    eas.quality_policy
+FROM eligible_assignment_scope eas
+LEFT JOIN ref_core.identifier_bridge ib
+    ON ib.entity_type = 'health_facility'
+   AND ib.source_table = 'public.org_unit'
+   AND ib.source_identifier_type = 'org_unit_uid'
+   AND ib.source_identifier_value = eas.target_org_unit_uid
+LEFT JOIN ref_core.health_facility hf
+    ON hf.health_facility_key = ib.canonical_entity_key;
+
+COMMENT ON VIEW ref_core.target_list IS
+    'Named target-list membership MVP generated from source-authority declarations, assignment-scope relationships, and explicit identifier bridges.';

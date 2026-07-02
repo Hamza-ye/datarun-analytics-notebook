@@ -23,6 +23,7 @@ This checkpoint only creates views for:
 - shared/domain registries: health facility and admin area.
 - exact identifier bridges: HF code and admin org-unit mappings.
 - generic relationships: assignment scope and team-user occupancy.
+- named supply HF target-list membership.
 
 It does not create a stock ledger, CHV registry, MU custody rule, reporting
 completeness table, or campaign/custody policy.
@@ -60,6 +61,23 @@ Checked on 2026-07-02 against `datarun_meta`.
     36 target org units.
 - Generic relationship warnings are outside the active checked slices:
   deleted assignments, disabled teams, and inactive users.
+
+Second check after adding `ref_core.target_list`:
+
+- `ref_core` contains 11 views and no tables.
+- `ref_core.target_list` contains 3,988 supply HF target rows.
+- Supply routine receipt target list matched
+  `supply_work.supply_routine_mu_authority_input` exactly:
+  2,476 rows, 1,105 target org units, 2,392 exact HF bridge rows, 84 warning
+  bridge rows, 0 unresolved rows.
+- Supply HF stocktake reporting target list matched
+  `supply_work.supply_hf_reporting_scope_input` exactly:
+  1,512 rows, 1,512 target org units, 1,461 exact HF bridge rows, 51 warning
+  bridge rows, 0 unresolved rows.
+
+This proves the target-list part of both supply candidate scope inputs can move
+to `ref_core.target_list`. The next proof is to migrate a downstream consumer
+off the work-schema scope input before changing that object's disposition.
 
 ## Current Boundary
 

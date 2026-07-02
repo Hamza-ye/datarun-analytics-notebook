@@ -43,6 +43,8 @@ UNION ALL
 SELECT 'identifier_bridge', count(*) FROM ref_core.identifier_bridge
 UNION ALL
 SELECT 'relationship', count(*) FROM ref_core.relationship
+UNION ALL
+SELECT 'target_list', count(*) FROM ref_core.target_list
 ORDER BY object_name;
 
 \echo '3) source authority declarations'
@@ -231,3 +233,107 @@ FROM ref_core.relationship
 WHERE quality_status <> 'valid'
 GROUP BY relationship_type, quality_status
 ORDER BY relationship_type, quality_status;
+
+\echo '7) ref_core.target_list supply scope summary'
+SELECT
+    source_authority_key,
+    target_list_name,
+    count(*) AS target_list_rows,
+    count(DISTINCT assignment_uid) AS assignments,
+    count(DISTINCT target_org_unit_uid) AS target_org_units,
+    count(DISTINCT target_entity_code) AS target_entity_codes,
+    count(*) FILTER (WHERE target_bridge_method = 'dims_hf_code')
+        AS exact_hf_bridge_rows,
+    count(*) FILTER (
+        WHERE target_bridge_method = 'platform_org_unit_code_mvp_bridge'
+    ) AS platform_code_bridge_warning_rows,
+    count(*) FILTER (WHERE target_bridge_method = 'unresolved')
+        AS unresolved_rows
+FROM ref_core.target_list
+GROUP BY source_authority_key, target_list_name
+ORDER BY source_authority_key, target_list_name;
+
+\echo '8) ref_core.target_list parity with supply candidate scope inputs'
+WITH ref_counts AS (
+    SELECT
+        source_authority_key,
+        target_list_name,
+        count(*) AS ref_rows,
+        count(DISTINCT assignment_uid) AS ref_assignments,
+        count(DISTINCT target_org_unit_uid) AS ref_target_org_units,
+        count(DISTINCT target_entity_code) AS ref_target_entity_codes,
+        count(*) FILTER (WHERE target_bridge_method = 'dims_hf_code')
+            AS ref_exact_hf_bridge_rows,
+        count(*) FILTER (
+            WHERE target_bridge_method = 'platform_org_unit_code_mvp_bridge'
+        ) AS ref_platform_bridge_rows,
+        count(*) FILTER (WHERE target_bridge_method = 'unresolved')
+            AS ref_unresolved_rows
+    FROM ref_core.target_list
+    GROUP BY source_authority_key, target_list_name
+),
+candidate_counts AS (
+    SELECT
+        'supply_routine_receipt_scope'::text AS source_authority_key,
+        'supply_routine_receipt_hf_target'::text AS target_list_name,
+        count(*) AS candidate_rows,
+        count(DISTINCT assignment_uid) AS candidate_assignments,
+        count(DISTINCT target_org_unit_uid) AS candidate_target_org_units,
+        count(DISTINCT target_hf_code) AS candidate_target_entity_codes,
+        count(*) FILTER (WHERE target_hf_match_method = 'dims_hf_code')
+            AS candidate_exact_hf_bridge_rows,
+        count(*) FILTER (
+            WHERE target_hf_match_method = 'platform_org_unit_code_mvp_bridge'
+        ) AS candidate_platform_bridge_rows,
+        count(*) FILTER (WHERE target_hf_match_method = 'unresolved')
+            AS candidate_unresolved_rows
+    FROM supply_work.supply_routine_mu_authority_input
+    UNION ALL
+    SELECT
+        'supply_hf_stocktake_reporting_scope',
+        'hf_stocktake_reporting_target',
+        count(*),
+        count(DISTINCT assignment_uid),
+        count(DISTINCT target_org_unit_uid),
+        count(DISTINCT target_hf_code),
+        count(*) FILTER (WHERE target_hf_bridge_method = 'dims_hf_code'),
+        count(*) FILTER (
+            WHERE target_hf_bridge_method = 'platform_org_unit_code_mvp_bridge'
+        ),
+        count(*) FILTER (WHERE target_hf_bridge_method = 'unresolved')
+    FROM supply_work.supply_hf_reporting_scope_input
+)
+SELECT
+    COALESCE(r.source_authority_key, c.source_authority_key)
+        AS source_authority_key,
+    COALESCE(r.target_list_name, c.target_list_name) AS target_list_name,
+    r.ref_rows,
+    c.candidate_rows,
+    r.ref_assignments,
+    c.candidate_assignments,
+    r.ref_target_org_units,
+    c.candidate_target_org_units,
+    r.ref_target_entity_codes,
+    c.candidate_target_entity_codes,
+    r.ref_exact_hf_bridge_rows,
+    c.candidate_exact_hf_bridge_rows,
+    r.ref_platform_bridge_rows,
+    c.candidate_platform_bridge_rows,
+    r.ref_unresolved_rows,
+    c.candidate_unresolved_rows,
+    CASE
+        WHEN r.ref_rows = c.candidate_rows
+         AND r.ref_assignments = c.candidate_assignments
+         AND r.ref_target_org_units = c.candidate_target_org_units
+         AND r.ref_target_entity_codes = c.candidate_target_entity_codes
+         AND r.ref_exact_hf_bridge_rows = c.candidate_exact_hf_bridge_rows
+         AND r.ref_platform_bridge_rows = c.candidate_platform_bridge_rows
+         AND r.ref_unresolved_rows = c.candidate_unresolved_rows
+            THEN 'pass'
+        ELSE 'review'
+    END AS parity_status
+FROM ref_counts r
+FULL JOIN candidate_counts c
+    ON c.source_authority_key = r.source_authority_key
+   AND c.target_list_name = r.target_list_name
+ORDER BY source_authority_key, target_list_name;
