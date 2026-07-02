@@ -103,7 +103,7 @@ Consumer migration check:
 
 Routine receipt pressure test:
 
-- `supply_work.supply_routine_ledger_join_trial_canonical` now reads receipt
+- `supply_work.supply_routine_stock_movement_authority_projection` now reads receipt
   target-HF identity from `ref_core.target_list` with
   `source_authority_key = 'supply_routine_receipt_scope'`.
 - `ref_core.relationship` now carries receipt source-MU context with
@@ -124,7 +124,7 @@ Routine receipt pressure test:
 - Routine receipt target-list route/group coverage: 2,462 assignment rows with
   one route group, 14 rows across 7 target org units with no route group, and
   0 rows with multiple route groups.
-- Receipt ledger rows: 182.
+- Receipt movement projection rows: 182.
 - Receipt rows with target-list key: 182.
 - Receipt rows with source-MU relationship key: 182.
 - Receipt rows with route/group relationship key: 175, with the 7 missing rows

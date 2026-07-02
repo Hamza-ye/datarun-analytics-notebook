@@ -1,4 +1,4 @@
--- Check the canonical-backed routine ledger join trial.
+-- Check the canonical-backed routine stock movement authority projection.
 
 \pset null 'NULL'
 
@@ -6,12 +6,12 @@
 SELECT
     movement_type,
     count(*) AS rows,
-    count(DISTINCT ledger_trial_key) AS distinct_keys,
+    count(DISTINCT movement_projection_key) AS distinct_keys,
     count(DISTINCT submission_uid) AS submissions,
     count(DISTINCT assignment_uid) AS assignments,
     count(DISTINCT target_hf_code) AS target_hfs,
     count(DISTINCT commodity_key) AS commodities
-FROM supply_work.supply_routine_ledger_join_trial_canonical
+FROM supply_work.supply_routine_stock_movement_authority_projection
 GROUP BY movement_type
 ORDER BY movement_type;
 
@@ -25,7 +25,7 @@ SELECT
     count(*) AS rows,
     count(DISTINCT assignment_uid) AS assignments,
     count(DISTINCT target_hf_code) AS target_hfs
-FROM supply_work.supply_routine_ledger_join_trial_canonical
+FROM supply_work.supply_routine_stock_movement_authority_projection
 GROUP BY
     movement_type,
     authority_status,
@@ -42,7 +42,7 @@ SELECT
     target_hf_match_method,
     count(*) AS rows,
     count(DISTINCT target_hf_code) AS target_hfs
-FROM supply_work.supply_routine_ledger_join_trial_canonical
+FROM supply_work.supply_routine_stock_movement_authority_projection
 GROUP BY movement_type, target_hf_match_method
 ORDER BY movement_type, rows DESC;
 
@@ -57,7 +57,7 @@ SELECT
     ) AS rows_with_expected_source_authority,
     count(*) FILTER (WHERE target_list_key IS NULL)
         AS rows_missing_target_list_key
-FROM supply_work.supply_routine_ledger_join_trial_canonical
+FROM supply_work.supply_routine_stock_movement_authority_projection
 WHERE movement_type = 'receipt';
 
 \echo '5) Receipt source-MU relationship coverage'
@@ -72,7 +72,7 @@ SELECT
     ) AS rows_with_expected_source_authority,
     count(*) FILTER (WHERE source_mu_relationship_key IS NULL)
         AS rows_missing_source_mu_relationship_key
-FROM supply_work.supply_routine_ledger_join_trial_canonical
+FROM supply_work.supply_routine_stock_movement_authority_projection
 WHERE movement_type = 'receipt';
 
 \echo '6) Quantity-eligible detail rows'
@@ -82,7 +82,7 @@ SELECT
     quantity_metric_eligible_flag,
     count(*) AS rows,
     sum(quantity_convention_units) AS quantity_convention_units
-FROM supply_work.supply_routine_ledger_join_trial_canonical
+FROM supply_work.supply_routine_stock_movement_authority_projection
 GROUP BY
     movement_type,
     authority_status,
@@ -119,7 +119,7 @@ SELECT
     count(*) FILTER (
         WHERE route_context_status = 'ambiguous_target_mu_route_group'
     ) AS ambiguous_target_mu_route_group_rows
-FROM supply_work.supply_routine_ledger_join_trial_canonical
+FROM supply_work.supply_routine_stock_movement_authority_projection
 WHERE movement_type = 'receipt';
 
 \echo '8) Receipt lineage completeness'
@@ -134,7 +134,7 @@ SELECT
     ) AS missing_route_context_status_rows,
     count(*) FILTER (WHERE authority_status = 'unresolved')
         AS unresolved_authority_rows
-FROM supply_work.supply_routine_ledger_join_trial_canonical
+FROM supply_work.supply_routine_stock_movement_authority_projection
 WHERE movement_type = 'receipt';
 
 \echo '9) Unresolved samples'
@@ -152,7 +152,7 @@ SELECT
     target_hf_status,
     route_context_status,
     authority_status
-FROM supply_work.supply_routine_ledger_join_trial_canonical
+FROM supply_work.supply_routine_stock_movement_authority_projection
 WHERE authority_status = 'unresolved'
 ORDER BY
     movement_type,

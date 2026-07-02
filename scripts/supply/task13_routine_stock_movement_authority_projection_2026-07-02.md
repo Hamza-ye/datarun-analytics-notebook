@@ -1,25 +1,25 @@
-# Task 13 Routine Ledger Join Trial Canonical
+# Task 13 Routine Stock Movement Authority Projection
 
 Date: 2026-07-02
 
 Created object:
 
-- `supply_work.supply_routine_ledger_join_trial_canonical`
+- `supply_work.supply_routine_stock_movement_authority_projection`
 
 Scripts:
 
-- [24_build_supply_routine_ledger_join_trial_canonical.sql](/home/hamza/datarun_analytics/scripts/supply/24_build_supply_routine_ledger_join_trial_canonical.sql)
-- [25_check_supply_routine_ledger_join_trial_canonical.sql](/home/hamza/datarun_analytics/scripts/supply/25_check_supply_routine_ledger_join_trial_canonical.sql)
+- [24_build_supply_routine_stock_movement_authority_projection.sql](/home/hamza/datarun_analytics/scripts/supply/24_build_supply_routine_stock_movement_authority_projection.sql)
+- [25_check_supply_routine_stock_movement_authority_projection.sql](/home/hamza/datarun_analytics/scripts/supply/25_check_supply_routine_stock_movement_authority_projection.sql)
 
 ## Purpose
 
 Continue the routine authority MVP from the canonical-source observed-work
 surface instead of the old JSON-backed stock fact.
 
-The table remains a join trial, not a final ledger. It keeps the three MVP
-questions separate:
+The table is an authority-annotated routine stock movement projection, not a
+final inventory ledger. It keeps the three MVP questions separate:
 
-| question | input in this trial |
+| question | input in this projection |
 | --- | --- |
 | observed work | `supply_routine_stock_event_fact_canonical` |
 | planned receipt target HF | `ref_core.target_list` with `source_authority_key = 'supply_routine_receipt_scope'` |
@@ -119,16 +119,18 @@ observed-work source where the old JSON-backed fact had
 
 ## Decision
 
-Use `supply_routine_ledger_join_trial_canonical` for the next MVP step.
+Use `supply_routine_stock_movement_authority_projection` for the next MVP step.
 
-The ledger no longer depends on `supply_work.supply_routine_mu_authority_input`.
-Mark that old combined input as removal-bound and keep its scripts archived.
+The projection no longer depends on
+`supply_work.supply_routine_mu_authority_input`. Mark that old combined input
+as removal-bound and keep its scripts archived.
 
 Mark `supply_regular_stock_event_fact` as removal-bound legacy evidence. It
 should not be used as an input for new downstream work after this checkpoint.
 
-Treat `supply_routine_ledger_join_trial` as a removal-bound historical artifact.
-Do not use it as a validation, comparison, or downstream input path.
+Treat the old `supply_routine_ledger_join_trial_canonical` name as
+removal-bound. Do not use it as a validation, comparison, or downstream input
+path.
 
 ## Questions for Hamza
 

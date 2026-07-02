@@ -86,8 +86,9 @@ membership, and observed participation.
 ## Agent Guardrails
 
 Future work must not collapse operational platform roles into hard domain roles
-from one-sided evidence. Before building a downstream list, profile, roster, or
-ledger join, state the exact question being answered.
+from one-sided evidence. Before building a downstream list, profile, roster,
+authority projection, or ledger-like join, state the exact question being
+answered.
 
 MVP work must keep three questions separate even when one trial table joins
 them for comparison:

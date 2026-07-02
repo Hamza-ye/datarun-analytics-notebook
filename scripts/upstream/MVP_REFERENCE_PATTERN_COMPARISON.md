@@ -23,7 +23,7 @@ Main current surfaces:
 - `ref_core.relationship` for
   `relationship_type = 'target_org_unit_mu_route_group_context'`
 - `supply_work.supply_routine_stock_event_fact_canonical`
-- `supply_work.supply_routine_ledger_join_trial_canonical`
+- `supply_work.supply_routine_stock_movement_authority_projection`
 
 Question being tested:
 
@@ -78,7 +78,7 @@ domain question
 -> generated authority/scope input
 -> identifier bridge or target bridge
 -> observed overlay from canonical projections
--> join trial with explicit quality state
+-> authority projection with explicit quality state
 ```
 
 Reusable parts:
@@ -91,7 +91,7 @@ Reusable parts:
 | identity bridge | target HF bridges to `dims` or explicit MVP bridge | TFC target CHV bridges to current CHV team by normalized code when available | HF target bridges through `dims` or platform-code warning bridge; full `dims` is not the denominator | Identifier bridges need method, quality, and unresolved behavior; identity registries do not imply target-list membership. |
 | source/admin/custody separation | route/group cannot fill missing source MU | assignment/TFC target district cannot override CHV admin district | reporting denominator does not imply stock custody or consumption authority | Nearby scope evidence must not silently become authority for another question. |
 | observed source | canonical stock events from `events`/`tall_canonical` | root-event observed overlay from `events`/`tall_canonical` | root stocktake observed overlay from `events`/`tall_canonical` | Observed overlays follow the platform canonical source contract, not pivots or raw JSON by default. |
-| coverage semantics | ledger join keeps missing authority visible | target-only rows do not become observed CHV work | missing reports are generated denominator rows with no observed numerator | Coverage denominator comes from target-list membership; numerator comes from observed participation. |
+| coverage semantics | movement authority projection keeps missing authority visible | target-only rows do not become observed CHV work | missing reports are generated denominator rows with no observed numerator | Coverage denominator comes from target-list membership; numerator comes from observed participation. |
 | quality states | valid, valid_with_warning, unresolved, bridge gate | valid, valid_with_warning, unresolved/target-only | valid, valid_with_warning, missing, pending current period | Warning/unresolved/missing states are data products, not debug leftovers. |
 | maintenance strategy | bridge/exceptions only for unresolved or approved overrides | target-only/admin mismatch rows visible; no broad manual list | 51 platform-code HF bridge rows are gated, not patched automatically | Manual maintenance should be small and decision-triggered. |
 
@@ -115,7 +115,7 @@ Do not promote these as generic rules yet:
   stocktake, only assignment scope says which HFs are expected to report.
 - `valid_with_warning` meaning by itself. The status is shared, but each warning
   type must keep its domain-specific reason.
-- Join-trial table shapes. Supply needs detail movement rows, ICCM currently
+- Projection table shapes. Supply needs detail movement rows, ICCM currently
   needs root-event participation rows, and HF reporting needs target/month
   coverage rows. The shared pattern is the separation of inputs, not the
   physical grain.
@@ -157,7 +157,7 @@ Useful next slices should stress different risks:
 
 The three MVPs agree on the separation of identity, planned scope, observed
 work, and coverage/denominator membership. They still do not prove one generic
-physical surface shape, because ledger rows, root-event overlays, and
+physical surface shape, because movement projection rows, root-event overlays, and
 target/month coverage rows have different grains.
 
 The next durable move is a minimal `ref_core` spine of views for the shared

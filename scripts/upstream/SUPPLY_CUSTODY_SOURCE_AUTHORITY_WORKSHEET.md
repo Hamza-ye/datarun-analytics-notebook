@@ -191,8 +191,8 @@ The assigned-target OU evidence can span multiple malaria-unit groups for one
 submitting team-position. Therefore it should begin as target-HF to MU
 route/group evidence, not as source-store authority, unless a later declaration
 explicitly approves that interpretation. In active supply docs, do not call this
-relation catchment; catchment is reserved for village/population work unless a
-source explicitly uses the term.
+a catchment relation; catchment is reserved for village/population work unless
+a source explicitly uses the term.
 
 For MVP work, the better target is a validated authority surface that can merge
 candidate evidence with manual decisions. The first pass can preserve raw
@@ -499,14 +499,16 @@ Done when:
 
 - Routine MU context and HF target are present or explicitly unresolved for
   every active `malariaunits_hfs` assignment.
-- The surface is narrow enough for ledger joins and manual review.
+- The surface is narrow enough for authority projection joins and manual
+  review.
 
-### Task 6: Routine Ledger Join Trial
+### Task 6: Routine Stock Movement Authority Projection
 
 Purpose:
 
-- Join routine dispatch and stocktake rows to the validated authority surface
-  to learn whether the authority shape works.
+- Project routine dispatch and stocktake detail rows with validated authority
+  context to learn whether the authority shape works without claiming a final
+  inventory ledger.
 
 Minimal output:
 

@@ -1,4 +1,4 @@
--- Build the canonical-backed routine ledger join trial.
+-- Build the canonical-backed routine stock movement authority projection.
 --
 -- Grain:
 -- - one detail row from supply_routine_stock_event_fact_canonical.
@@ -10,13 +10,14 @@
 -- - receipt route/group context comes from ref_core.relationship.
 -- - stocktake target HF identity still comes from the stock org unit bridge.
 --
--- This is still an MVP join trial, not a final ledger.
+-- This is an MVP authority projection, not a final inventory ledger.
 
 CREATE SCHEMA IF NOT EXISTS supply_work;
 
+DROP TABLE IF EXISTS supply_work.supply_routine_stock_movement_authority_projection;
 DROP TABLE IF EXISTS supply_work.supply_routine_ledger_join_trial_canonical;
 
-CREATE TABLE supply_work.supply_routine_ledger_join_trial_canonical AS
+CREATE TABLE supply_work.supply_routine_stock_movement_authority_projection AS
 WITH hf_registry AS (
     SELECT
         hf_code::text AS hf_code,
@@ -106,7 +107,7 @@ receipt_target_mu_route_group AS (
     GROUP BY r.left_entity_key
 )
 SELECT
-    f.source_row_id AS ledger_trial_key,
+    f.source_row_id AS movement_projection_key,
     'supply_routine_stock_event_fact_canonical'::text
         AS observed_work_source_surface,
     f.source_layer AS observed_work_source_layer,
@@ -227,7 +228,7 @@ SELECT
         WHEN f.movement_type = 'stocktake'
             THEN 'planned_scope:stocktake_assignment_target_only'
     END AS planned_scope_policy,
-    now() AS trial_build_timestamp
+    now() AS projection_build_timestamp
 FROM supply_work.supply_routine_stock_event_fact_canonical f
 LEFT JOIN receipt_target rt
     ON rt.assignment_uid = f.assigned_assignment_uid
@@ -242,20 +243,20 @@ LEFT JOIN stocktake_target st
     ON st.source_row_id = f.source_row_id
 WHERE f.row_role = 'detail';
 
-CREATE UNIQUE INDEX supply_routine_ledger_join_trial_canon_key_idx
-    ON supply_work.supply_routine_ledger_join_trial_canonical (ledger_trial_key);
+CREATE UNIQUE INDEX supply_routine_stock_move_auth_proj_key_idx
+    ON supply_work.supply_routine_stock_movement_authority_projection (movement_projection_key);
 
-CREATE INDEX supply_routine_ledger_join_trial_canon_status_idx
-    ON supply_work.supply_routine_ledger_join_trial_canonical (
+CREATE INDEX supply_routine_stock_move_auth_proj_status_idx
+    ON supply_work.supply_routine_stock_movement_authority_projection (
         movement_type,
         authority_status
     );
 
-CREATE INDEX supply_routine_ledger_join_trial_canon_hf_commodity_idx
-    ON supply_work.supply_routine_ledger_join_trial_canonical (
+CREATE INDEX supply_routine_stock_move_auth_proj_hf_commodity_idx
+    ON supply_work.supply_routine_stock_movement_authority_projection (
         target_hf_code,
         commodity_key
     );
 
-COMMENT ON TABLE supply_work.supply_routine_ledger_join_trial_canonical IS
-    'Active canonical-backed MVP join surface from observed routine stock events to routine authority context. Detail rows only; not a final ledger.';
+COMMENT ON TABLE supply_work.supply_routine_stock_movement_authority_projection IS
+    'Active canonical-backed MVP projection from observed routine stock movement rows to routine authority context. Detail rows only; not a final inventory ledger.';

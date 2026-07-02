@@ -44,19 +44,20 @@ Planned assignment/scope and authority:
 - [16_create_supply_routine_authority_exceptions.sql](/home/hamza/datarun_analytics/scripts/supply/16_create_supply_routine_authority_exceptions.sql)
 - [17_check_supply_routine_authority_exceptions.sql](/home/hamza/datarun_analytics/scripts/supply/17_check_supply_routine_authority_exceptions.sql)
 
-Canonical MVP join surface:
+Routine stock movement authority projection:
 
-- [24_build_supply_routine_ledger_join_trial_canonical.sql](/home/hamza/datarun_analytics/scripts/supply/24_build_supply_routine_ledger_join_trial_canonical.sql)
-- [25_check_supply_routine_ledger_join_trial_canonical.sql](/home/hamza/datarun_analytics/scripts/supply/25_check_supply_routine_ledger_join_trial_canonical.sql)
+- [24_build_supply_routine_stock_movement_authority_projection.sql](/home/hamza/datarun_analytics/scripts/supply/24_build_supply_routine_stock_movement_authority_projection.sql)
+- [25_check_supply_routine_stock_movement_authority_projection.sql](/home/hamza/datarun_analytics/scripts/supply/25_check_supply_routine_stock_movement_authority_projection.sql)
 
-Receipt target-HF identity in this join now comes from `ref_core.target_list`
-with `source_authority_key = 'supply_routine_receipt_scope'`. Receipt source-MU
-context now comes from `ref_core.relationship` with
+Receipt target-HF identity in this projection now comes from
+`ref_core.target_list` with `source_authority_key =
+'supply_routine_receipt_scope'`. Receipt source-MU context now comes from
+`ref_core.relationship` with
 `relationship_type = 'team_position_source_mu_context'`. Receipt target-HF to
 MU route/group context comes from `ref_core.relationship` with
 `relationship_type = 'target_org_unit_mu_route_group_context'`. Do not call
-this route/group relation catchment in active supply docs; catchment is reserved
-for village/population work unless a source explicitly uses it.
+this a catchment relation in active supply docs; catchment is reserved for
+village/population work unless a source explicitly uses it.
 
 Retired downstream marts:
 
@@ -88,7 +89,7 @@ Removal-bound legacy cleanup gate:
 - [task16_hf_reporting_completeness_mvp_2026-07-02.md](/home/hamza/datarun_analytics/scripts/supply/task16_hf_reporting_completeness_mvp_2026-07-02.md)
 - [task15_mvp_gates_and_legacy_cleanup_2026-07-02.md](/home/hamza/datarun_analytics/scripts/supply/task15_mvp_gates_and_legacy_cleanup_2026-07-02.md)
 - [task14_close_legacy_json_path_2026-07-02.md](/home/hamza/datarun_analytics/scripts/supply/task14_close_legacy_json_path_2026-07-02.md)
-- [task13_routine_ledger_join_trial_canonical_2026-07-02.md](/home/hamza/datarun_analytics/scripts/supply/task13_routine_ledger_join_trial_canonical_2026-07-02.md)
+- [task13_routine_stock_movement_authority_projection_2026-07-02.md](/home/hamza/datarun_analytics/scripts/supply/task13_routine_stock_movement_authority_projection_2026-07-02.md)
 - [task12_routine_stock_event_fact_canonical_2026-07-02.md](/home/hamza/datarun_analytics/scripts/supply/task12_routine_stock_event_fact_canonical_2026-07-02.md)
 - [task8_routine_authority_exceptions_2026-07-02.md](/home/hamza/datarun_analytics/scripts/supply/task8_routine_authority_exceptions_2026-07-02.md)
 
@@ -99,7 +100,7 @@ Candidate:
 - `supply_work.supply_routine_stock_event_fact_canonical`
 - `supply_work.supply_routine_authority_exception`
 - `supply_work.supply_routine_authority_exception_active`
-- `supply_work.supply_routine_ledger_join_trial_canonical`
+- `supply_work.supply_routine_stock_movement_authority_projection`
 - `supply_work.supply_hf_reporting_observed_overlay`
 - `supply_work.supply_hf_reporting_completeness_month_mvp`
 
@@ -110,6 +111,7 @@ Removal-bound and dropped from `datarun_meta`:
 - `supply_work.supply_regular_stock_event_fact_canonical_trial`
 - `supply_work.supply_regular_stock_event_fact`
 - `supply_work.supply_routine_mu_authority_input`
+- `supply_work.supply_routine_ledger_join_trial_canonical`
 - `supply_work.supply_routine_ledger_join_trial`
 - `supply_work.supply_routine_hf_bridge_review`
 - `supply_work.supply_hf_reporting_scope_input`

@@ -76,7 +76,7 @@ Do not use these as active inputs:
 Use these for active MVP work:
 
 - `supply_work.supply_routine_stock_event_fact_canonical`
-- `supply_work.supply_routine_ledger_join_trial_canonical`
+- `supply_work.supply_routine_stock_movement_authority_projection`
 
 Do not use the rebuilt period/completeness marts as active inputs. They are
 downstream artifacts and are now removal-bound until rebuilt from accepted

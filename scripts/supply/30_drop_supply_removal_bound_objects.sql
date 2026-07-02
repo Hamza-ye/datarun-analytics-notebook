@@ -12,6 +12,7 @@ DROP TABLE IF EXISTS
     supply_work.supply_regular_stock_event_fact_canonical_trial,
     supply_work.supply_regular_stock_event_fact,
     supply_work.supply_routine_mu_authority_input,
+    supply_work.supply_routine_ledger_join_trial_canonical,
     supply_work.supply_routine_ledger_join_trial,
     supply_work.supply_routine_hf_bridge_review,
     supply_work.supply_hf_reporting_scope_input,

@@ -54,8 +54,8 @@ Current reference-layer strategy:
 Current supply state:
 
 - active observed source: `supply_work.supply_routine_stock_event_fact_canonical`;
-- active authority join candidate:
-  `supply_work.supply_routine_ledger_join_trial_canonical`;
+- active movement authority projection candidate:
+  `supply_work.supply_routine_stock_movement_authority_projection`;
 - all registered supply removal-bound objects have been dropped from
   `datarun_meta` without `CASCADE`;
 - active supply work should not use archived JSON-backed facts, old assignment
@@ -67,10 +67,10 @@ Current live `supply_work` candidate objects:
 - `supply_hf_reporting_observed_overlay`
 - `supply_routine_authority_exception`
 - `supply_routine_authority_exception_active`
-- `supply_routine_ledger_join_trial_canonical`
+- `supply_routine_stock_movement_authority_projection`
 - `supply_routine_stock_event_fact_canonical`
 
-## Ledger Recommendation
+## Stock Movement Projection Recommendation
 
 Do not promote the current supply object as a final inventory ledger yet.
 
@@ -80,13 +80,13 @@ Cleaner durable path:
   source for routine stock events;
 - keep planned scope and authority context in reference layers:
   `ref_core.target_list`, `ref_core.relationship`, and bridges;
-- reframe `supply_routine_ledger_join_trial_canonical` as an
-  authority-annotated routine stock movement projection if accepted;
+- keep `supply_routine_stock_movement_authority_projection` as an
+  authority-annotated routine stock movement projection, not as a ledger;
 - defer balance math, stock-position chronology, consumption reconciliation,
   and campaign custody logic to downstream/future work.
 
-The word `ledger` currently overpromises if it implies inventory balance or
-custody accounting.
+The old word `ledger` overpromised if it implied inventory balance or custody
+accounting.
 
 ## Boundary
 
@@ -117,11 +117,11 @@ inputs.
 ## Parking Assessment
 
 This is a reasonable parking point for Git reconciliation and the supply
-routine cleanup.
+routine cleanup after the movement projection rename is committed and pushed.
 
 Reasons:
 
-- repository state is pushed and clean;
+- repository state was reconciled and the remaining rename step is isolated;
 - supply old-path tables were removed from the database;
 - current supply candidate objects are narrow and inspectable;
 - upstream contracts still define source and reference-layer boundaries;
@@ -133,7 +133,7 @@ This is not a final parking point for the whole platform strategy.
 Reasons:
 
 - ICCM removal-bound objects still exist and need the same cleanup decision;
-- `supply_routine_ledger_join_trial_canonical` still has trial/ledger naming;
+- the supply movement projection has been validated after the rename;
 - final inventory ledger semantics are intentionally not decided;
 - campaign custody and temporary store mechanics are not modeled yet;
 - generic `ref_core` promotion should wait until more slices survive review.
@@ -151,13 +151,9 @@ Pause these before implementation:
 
 ## Next Viable Actionable Work
 
-1. Decide whether `supply_routine_ledger_join_trial_canonical` should be
-   accepted as an authority-annotated routine stock movement projection.
-2. If yes, rename/reframe it away from `ledger` and `trial` before downstream
-   work depends on it.
-3. Run the same non-cascading disposition/drop decision for ICCM
+1. Run the same non-cascading disposition/drop decision for ICCM
    removal-bound objects.
-4. Review whether the remaining supply candidates should collapse into
+2. Review whether the remaining supply candidates should collapse into
    accepted `ref_core`/observed-overlay surfaces or stay as MVP candidates.
-5. Only after that, update `REFERENCE_LIST_LAYERING_CONTRACT.md` if the proven
+3. Only after that, update `REFERENCE_LIST_LAYERING_CONTRACT.md` if the proven
    reusable pattern needs sharper contract language.
