@@ -4,8 +4,9 @@ Date: 2026-07-02
 
 Status: comparison note, not a binding contract patch.
 
-This note compares the routine supply MVP and the ICCM/TFC/CHV MVP after both
-have active source-authority inputs and observed overlays. It is intended to
+This note compares the routine supply MVP, the ICCM/TFC/CHV MVP, and the HF
+reporting/readiness denominator MVP after they have active source-authority
+inputs and observed overlays. It is intended to
 support forward thinking before changing
 [REFERENCE_LIST_LAYERING_CONTRACT.md](/home/hamza/datarun_analytics/scripts/upstream/REFERENCE_LIST_LAYERING_CONTRACT.md).
 
@@ -45,7 +46,24 @@ CHV actor identity, work-area catchment scope, durable admin district, TFC
 target responsibility, and observed work?
 ```
 
-## Reusable Pattern That Survived Both Slices
+### HF Reporting/Readiness
+
+Main current surfaces:
+
+- `supply_work.supply_hf_reporting_scope_input`
+- `supply_work.supply_hf_reporting_observed_overlay`
+- `supply_work.supply_hf_reporting_readiness_month_mvp`
+
+Question being tested:
+
+```text
+For routine HF stocktake reporting, can we generate expected HF/month
+denominator rows from planned assignment scope, bridge target HFs explicitly,
+and join observed root-event participation without letting observed submissions
+define the target list?
+```
+
+## Reusable Pattern That Survived The Slices
 
 The shared shape is not a single table. It is a sequence:
 
@@ -60,16 +78,17 @@ domain question
 
 Reusable parts:
 
-| concern | supply evidence | ICCM evidence | candidate reusable rule |
-| --- | --- | --- | --- |
-| activity/template scope | receipt and stocktake are activity + template + eligibility | CHV direct and TFC monthly are activity + template + eligibility | Activity alone is not enough when forms/templates differ. |
-| team semantics | team is MU/persona evidence only after user-group bridge | team is CHV or TFC persona only in activity context | `team` is platform persona/position; domain role is declared per relationship. |
-| planned scope | assignment target is destination/snapshot scope | assignment target is CHV catchment or TFC target scope | `assignment` is planned operational scope, not observed work. |
-| identity bridge | target HF bridges to `dims` or explicit MVP bridge | TFC target CHV bridges to current CHV team by normalized code when available | Identifier bridges need method, quality, and unresolved behavior. |
-| source/admin/custody separation | route/catchment cannot fill missing source MU | assignment/TFC target district cannot override CHV admin district | Nearby scope evidence must not silently become authority for another question. |
-| observed source | canonical stock events from `events`/`tall_canonical` | root-event observed overlay from `events`/`tall_canonical` | Observed overlays follow the platform canonical source contract, not pivots or raw JSON by default. |
-| quality states | valid, valid_with_warning, unresolved, bridge gate | valid, valid_with_warning, unresolved/target-only | Warning/unresolved states are data products, not debug leftovers. |
-| maintenance strategy | bridge/exceptions only for unresolved or approved overrides | target-only/admin mismatch rows visible; no broad manual list | Manual maintenance should be small and decision-triggered. |
+| concern | supply evidence | ICCM evidence | HF readiness evidence | candidate reusable rule |
+| --- | --- | --- | --- | --- |
+| activity/template scope | receipt and stocktake are activity + template + eligibility | CHV direct and TFC monthly are activity + template + eligibility | stocktake readiness is `hf_msr` + `wh_stocktake_hf_901` + eligibility | Activity alone is not enough when forms/templates differ. |
+| team semantics | team is MU/persona evidence only after user-group bridge | team is CHV or TFC persona only in activity context | team is reporting persona only; denominator comes from assignment target | `team` is platform persona/position; domain role is declared per relationship. |
+| planned scope | assignment target is destination/snapshot scope | assignment target is CHV catchment or TFC target scope | assignment target is expected HF reporting membership | `assignment` is planned operational scope, not observed work. |
+| identity bridge | target HF bridges to `dims` or explicit MVP bridge | TFC target CHV bridges to current CHV team by normalized code when available | HF target bridges through `dims` or platform-code warning bridge | Identifier bridges need method, quality, and unresolved behavior. |
+| source/admin/custody separation | route/catchment cannot fill missing source MU | assignment/TFC target district cannot override CHV admin district | reporting denominator does not imply stock custody or consumption authority | Nearby scope evidence must not silently become authority for another question. |
+| observed source | canonical stock events from `events`/`tall_canonical` | root-event observed overlay from `events`/`tall_canonical` | root stocktake observed overlay from `events`/`tall_canonical` | Observed overlays follow the platform canonical source contract, not pivots or raw JSON by default. |
+| coverage semantics | ledger join keeps missing authority visible | target-only rows do not become observed CHV work | missing reports are generated denominator rows with no observed numerator | Coverage denominator comes from target-list membership; numerator comes from observed participation. |
+| quality states | valid, valid_with_warning, unresolved, bridge gate | valid, valid_with_warning, unresolved/target-only | valid, valid_with_warning, missing, pending current period | Warning/unresolved/missing states are data products, not debug leftovers. |
+| maintenance strategy | bridge/exceptions only for unresolved or approved overrides | target-only/admin mismatch rows visible; no broad manual list | 51 platform-code HF bridge rows are gated, not patched automatically | Manual maintenance should be small and decision-triggered. |
 
 ## Pattern Elements Not Yet Safe To Generalize
 
@@ -82,16 +101,19 @@ Do not promote these as generic rules yet:
   other role types.
 - Normalized leading-`9` CHV target code matching. It is an ICCM CHV bridge
   rule, not a general platform code normalization rule.
+- HF reporting's `2026-01-01` MVP start month. It is a slice window, not a
+  generic reporting-calendar rule.
 - `valid_with_warning` meaning by itself. The status is shared, but each warning
   type must keep its domain-specific reason.
 - Join-trial table shapes. Supply needs detail movement rows; ICCM currently
-  needs root-event participation rows. The shared pattern is the separation of
-  inputs, not the physical grain.
+  needs root-event participation rows, and HF readiness needs target/month
+  coverage rows. The shared pattern is the separation of inputs, not the
+  physical grain.
 
 ## Candidate Contract Ideas To Revisit Later
 
-These ideas have evidence from two slices, but should still be tested against a
-third or meaningfully different slice before becoming generic contract text:
+These ideas now have evidence from three slices and are candidates for the next
+reference-contract patch:
 
 1. `source_authority_registry` should register a domain question, not just a
    source table.
@@ -106,6 +128,10 @@ third or meaningfully different slice before becoming generic contract text:
    remaining blocked from observed actor identity.
 6. Domain admin identity should be declared separately from platform parent
    traversal whenever a stronger historical or curated authority exists.
+7. Coverage surfaces should carry generated denominator rows separately from
+   observed participation rows.
+8. Reporting calendars/effectivity windows should be declared source authority,
+   not hidden constants in facts.
 
 ## Future Slice Tests Before Contract Promotion
 
@@ -115,27 +141,28 @@ Useful next slices should stress different risks:
 | --- | --- |
 | supervision/support visit where CHV is target | Tests target entity context where observed actor is neither CHV nor TFC monthly actor. |
 | campaign custody / temporary store team | Tests temporary responsibility and stock custody that should not inherit routine MU rules. |
-| HF reporting/readiness denominator | Tests target list, observed participation, and facility bridge without stock movement detail. |
 | village/catchment boundary mapping | Tests many-to-many admin/service relationships and whether weights/primary flags are needed. |
 
 ## Current Recommendation
 
-Do not patch the generic reference contract yet beyond the already documented
-principles. The two MVPs agree on the separation of identity, planned scope,
-admin/profile authority, and observed work, but they do not yet prove one
-generic physical surface shape.
+The three MVPs agree on the separation of identity, planned scope, observed
+work, and coverage/denominator membership. They still do not prove one generic
+physical surface shape, because ledger rows, root-event overlays, and
+target/month coverage rows have different grains.
 
-The next durable move should be a small pilot of shared naming and required
-columns, not a full `ref_core` implementation:
+The next durable move should be a reference-contract patch for shared naming
+and required fields, not a full `ref_core` implementation:
 
 - source authority record shape;
 - bridge record shape;
 - relationship record shape;
-- observed overlay minimum columns;
+- observed overlay / observed participation minimum columns;
+- target-list and coverage denominator minimum columns;
 - quality-state vocabulary.
 
-Then test those shapes on one more slice before promoting them into the shared
-contract.
+Then use the next slice, likely village/catchment boundary mapping or campaign
+custody, to test the patched contract rather than inventing a new surface from
+scratch.
 
 ## Questions for Hamza
 
