@@ -22,11 +22,15 @@ belongs and what must stay separate while the slice is tested.
 Start with AMDD team receipt/return movement:
 
 ```text
-activity: amdd202601
+activity UID: JD0PHjVL1r5
+activity label: amdd202601
 templates:
-- wh_team_receipt_902
-- wh_team_returns_904
+- KyX2QVNHAy5 / wh_team_receipt_902
+- PBPpagrcHRm / wh_team_returns_904
 ```
+
+Activity/template UIDs are the source selectors. Codes shown here are labels
+for review and should not be treated as durable keys.
 
 Why this is the smallest useful slice:
 
@@ -333,6 +337,10 @@ campaign relationship shape, but ITN still lacks observed projection rows in
 this database. A reusable relationship should be extracted only after deciding
 how to represent the four ITN field teams outside manager-side managed-team
 links, and after observed ITN movement is profiled when synced.
+
+All source selection for reusable promotion must use activity/template/team/org
+unit UIDs or declared domain bridges. Codes and names may remain in projections
+as review labels and diagnostic evidence only.
 
 ## Deferred Decisions
 

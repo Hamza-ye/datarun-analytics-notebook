@@ -241,6 +241,8 @@ Rules:
 - Do not collapse two entities just because their codes match.
 - Do not force every platform `org_unit` into one domain type.
 - Names are labels, not keys.
+- Platform codes are labels unless an explicit domain contract declares the
+  code system, bridge, and versioning rule.
 
 ### Layer 2: Identifier Bridges
 
@@ -266,7 +268,9 @@ Required bridge fields:
 
 Rules:
 
-- Prefer deterministic code or UID matches over name matches.
+- Prefer platform UID matches over code matches for platform entities.
+- Prefer deterministic declared-domain-code matches over name matches only when
+  the code system is explicit.
 - Name-only matches are never silent production matches.
 - Ambiguous matches must remain unresolved or manually approved.
 - A code bridge must include code system/domain, not only the code value.

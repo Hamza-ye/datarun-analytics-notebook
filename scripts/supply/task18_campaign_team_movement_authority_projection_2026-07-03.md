@@ -19,11 +19,14 @@ campaign custody boundary.
 Current slice:
 
 ```text
-activity: amdd202601
+activity UID: JD0PHjVL1r5
+activity label: amdd202601
 templates:
-- wh_team_receipt_902
-- wh_team_returns_904
+- KyX2QVNHAy5 / wh_team_receipt_902
+- PBPpagrcHRm / wh_team_returns_904
 ```
+
+The build uses UIDs as selectors. Codes are carried as labels only.
 
 The table is a domain projection candidate. It is not a ledger, stock balance,
 campaign closeout, final custody policy, or generic `ref_core` relationship.

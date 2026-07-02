@@ -337,6 +337,9 @@ mapped_values AS (
     SELECT
         pv.*,
         date_trunc('month', pv.business_date)::date AS business_month,
+        -- Raw commodity strings are source values from known fields. They are
+        -- normalized here for the MVP projection only; durable product identity
+        -- should move behind an explicit product bridge/reference table.
         CASE
             WHEN pv.commodity_raw_code IN ('MRDT25', 'mrdt_cassette') THEN 'mrdt'
             WHEN pv.commodity_raw_code IN ('DRDT10', 'drdt_cassette') THEN 'drdt'

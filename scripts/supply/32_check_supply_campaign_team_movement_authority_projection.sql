@@ -88,6 +88,7 @@ ORDER BY template_code;
 \echo '5) Source submission to Team-value coverage'
 WITH active_submission AS (
     SELECT
+        dt.uid AS template_uid,
         dt.code AS template_code,
         ds.uid AS submission_uid
     FROM public.data_submission ds
@@ -95,13 +96,14 @@ WITH active_submission AS (
         ON act.uid = ds.activity_uid
     JOIN public.data_template dt
         ON dt.uid = ds.template_uid
-    WHERE act.code = 'amdd202601'
-      AND dt.code IN ('wh_team_receipt_902', 'wh_team_returns_904')
+    WHERE act.uid = 'JD0PHjVL1r5'
+      AND dt.uid IN ('KyX2QVNHAy5', 'PBPpagrcHRm')
       AND COALESCE(ds.deleted, false) = false
       AND ds.deleted_at IS NULL
 ),
 projection AS (
     SELECT DISTINCT
+        template_uid,
         template_code,
         submission_uid
     FROM supply_work.supply_campaign_team_movement_authority_projection
@@ -114,7 +116,7 @@ SELECT
         AS active_submissions_missing_projection_row
 FROM active_submission s
 LEFT JOIN projection p
-    ON p.template_code = s.template_code
+    ON p.template_uid = s.template_uid
    AND p.submission_uid = s.submission_uid
 GROUP BY s.template_code
 ORDER BY s.template_code;

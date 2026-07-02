@@ -130,6 +130,17 @@ Use these identifiers in downstream lineage:
 | pivot-compatible name | `COALESCE(canonical_element_config.safe_name_override, canonical_element_config.safe_name)` |
 | event/value instance | `public.events.event_id` and `public.tall_canonical.instance_key` |
 
+Platform activity, template, team, assignment, submission, and org-unit
+selection must use source UIDs or resolved internal foreign keys as described
+in this contract. Codes and names may be carried as labels, diagnostics, and
+profile evidence, but they are not durable selectors by default.
+
+Use a code as a key only when a domain contract explicitly declares that code
+system as source authority and records the bridge/versioning rule. For example,
+platform `activity.code`, `data_template.code`, and `team.code` should not be
+hard-coded to select platform source rows when the corresponding `uid` is
+available.
+
 `canonical_path` is the semantic field path that survives version changes such
 as moving an element within same-level sections. It should be carried in every
 generic downstream contract.

@@ -9,6 +9,8 @@
 -- - receipt source MU comes from ref_core.relationship.
 -- - receipt route/group context comes from ref_core.relationship.
 -- - stocktake target HF identity still comes from the stock org unit bridge.
+--   That code bridge remains warning-status MVP evidence, not a durable
+--   platform selector.
 --
 -- This is an MVP authority projection, not a final inventory ledger.
 

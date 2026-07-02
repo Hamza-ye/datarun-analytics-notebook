@@ -27,6 +27,9 @@ templates:
 - Tcf3Ks9ZRpB / itns_distribution__team_template
 ```
 
+The profile uses activity/template UIDs as selectors. Codes and team-code/name
+groupings are diagnostic evidence only, not durable source keys.
+
 Public ITN submissions, events, and tall rows are not synced into this database.
 This pass uses only activity, template metadata, assignment scope,
 team form permissions, assignment target org units, and `team_managed_teams`.
@@ -123,10 +126,10 @@ Reusable lanes that survived both slices:
 
 The four field-side teams outside manager-side managed-team links should be
 surfaced as edge/gap rows under the planned relationship policy. They should
-not redefine the overall algorithm. If they are legitimate cases where a
-distribution team is also the storage actor, the future relationship/projection
-should carry an explicit warning or exception status. If they are source
-maintenance gaps, the platform source should be patched.
+not redefine the overall algorithm. If they are legitimate cases where a field
+team is also the storage actor, the future relationship/projection should carry
+an explicit warning or exception status. If they are source maintenance gaps,
+the platform source should be patched.
 
 Lanes that remain unavailable for ITN until sync:
 
@@ -154,6 +157,5 @@ managed-team structure until its observed source projections are synced.
 
 ## Questions for Hamza
 
-1. Are ITN teams `496`, `497`, `498`, and `499` intentional field-team-as-store
-   edge cases, or should manager-side `team_managed_teams` links exist for
-   them?
+None for this metadata-only pass. Observed ITN submissions/projections are
+still needed before classifying specific field-team-as-store cases.

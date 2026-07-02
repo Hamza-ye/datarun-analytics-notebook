@@ -343,6 +343,9 @@ GROUP BY a.code, ou.level
 ORDER BY a.code, ou.level NULLS LAST;
 
 \echo '12) Selected org-unit classification groups'
+-- Discovery only: group codes are used here to find candidate maintained
+-- overlays by known labels. A downstream target-list contract must declare
+-- any group authority explicitly before relying on membership.
 WITH named_groups AS (
     SELECT g.id, g.code, g.name
     FROM public.org_unit_group g

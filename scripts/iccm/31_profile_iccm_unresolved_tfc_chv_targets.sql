@@ -7,6 +7,9 @@
 --
 -- This is read-only. It is evidence for the ICCM second-slice MVP authority
 -- questions; it does not patch, bridge, or promote these rows.
+--
+-- Code comparisons in this profile are explicit bridge probes for the CHV
+-- domain-code question. They are not platform entity selectors.
 
 \pset null 'NULL'
 

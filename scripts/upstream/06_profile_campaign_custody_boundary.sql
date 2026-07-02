@@ -2,6 +2,9 @@
 --
 -- This is read-only except for temporary tables. It does not create durable
 -- custody, ledger, reconciliation, or campaign-specific outputs.
+--
+-- Known movement templates and activity slices are selected by UID. Codes are
+-- displayed as labels and used only in broad discovery sections.
 
 \pset null 'NULL'
 
@@ -14,17 +17,19 @@ SELECT
     dt.version_number,
     dt.deleted
 FROM public.data_template dt
-WHERE dt.code IN (
-    'disbursement_invoice_903',
-    'hf_receipt_902',
-    'hf_return_904',
-    'inbound_receipt_902',
-    'stock_transfer_905',
-    'wh_stocktake_901',
-    'wh_stocktake_hf_901',
-    'wh_team_receipt_902',
-    'wh_team_returns_904'
-);
+JOIN (
+    VALUES
+        ('TL8aYAW2SkP'),
+        ('z0xxGWenaov'),
+        ('m47cGQCkrKC'),
+        ('c8cIacTgINs'),
+        ('liQui5RJ2Lh'),
+        ('QBVcGxiko2q'),
+        ('eKCIxhng48k'),
+        ('KyX2QVNHAy5'),
+        ('PBPpagrcHRm')
+) AS template_scope(template_uid)
+    ON template_scope.template_uid = dt.uid;
 
 CREATE INDEX custody_relevant_template_uid_idx
     ON custody_relevant_template (template_uid);
@@ -459,15 +464,16 @@ WITH pivot_map AS (
     SELECT *
     FROM (
         VALUES
-            ('fact_wh_stocktake_901', 'wh_stocktake_901'),
-            ('fact_wh_stocktake_hf_901', 'wh_stocktake_hf_901'),
-            ('fact_wh_team_receipt_902', 'wh_team_receipt_902'),
-            ('fact_wh_team_returns_904', 'wh_team_returns_904'),
-            ('fact_hf_return_904', 'hf_return_904')
-    ) AS v(pivot_table, template_code)
+            ('fact_wh_stocktake_901', 'QBVcGxiko2q', 'wh_stocktake_901'),
+            ('fact_wh_stocktake_hf_901', 'eKCIxhng48k', 'wh_stocktake_hf_901'),
+            ('fact_wh_team_receipt_902', 'KyX2QVNHAy5', 'wh_team_receipt_902'),
+            ('fact_wh_team_returns_904', 'PBPpagrcHRm', 'wh_team_returns_904'),
+            ('fact_hf_return_904', 'm47cGQCkrKC', 'hf_return_904')
+    ) AS v(pivot_table, template_uid, template_code)
 ),
 public_events AS (
     SELECT
+        ds.template_uid,
         ds.template_code,
         count(DISTINCT e.event_id) AS active_public_events,
         count(DISTINCT e.event_id) FILTER (WHERE e.parent_event_id IS NULL)
@@ -477,7 +483,7 @@ public_events AS (
     FROM custody_active_submission ds
     JOIN custody_active_event e
         ON e.submission_uid = ds.submission_uid
-    GROUP BY ds.template_code
+    GROUP BY ds.template_uid, ds.template_code
 )
 SELECT
     pm.pivot_table,
@@ -495,7 +501,7 @@ FROM pivot_map pm
 LEFT JOIN custody_pivot_context pc
     ON pc.pivot_table = pm.pivot_table
 LEFT JOIN public_events pe
-    ON pe.template_code = pm.template_code
+    ON pe.template_uid = pm.template_uid
 ORDER BY pm.pivot_table;
 
 \echo '9) Team movement store/location alignment'
@@ -545,7 +551,7 @@ WITH team_field_values AS (
       AND ds.deleted_at IS NULL
       AND ce.semantic_type = 'Team'
       AND tc.value_ref_type = 'Team'
-      AND dt.code IN ('wh_team_receipt_902', 'wh_team_returns_904')
+      AND dt.uid IN ('KyX2QVNHAy5', 'PBPpagrcHRm')
 ),
 enriched AS (
     SELECT
@@ -792,8 +798,8 @@ WITH amdd_team_movement AS (
         ON t.uid = ds.team_uid
     WHERE COALESCE(ds.deleted, false) = false
       AND ds.deleted_at IS NULL
-      AND act.code = 'amdd202601'
-      AND dt.code IN ('wh_team_receipt_902', 'wh_team_returns_904')
+      AND act.uid = 'JD0PHjVL1r5'
+      AND dt.uid IN ('KyX2QVNHAy5', 'PBPpagrcHRm')
 ),
 wh_rows AS (
     SELECT

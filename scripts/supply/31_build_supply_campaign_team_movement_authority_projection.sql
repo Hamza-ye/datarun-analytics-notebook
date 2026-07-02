@@ -1,8 +1,11 @@
 -- Build the campaign team movement authority projection MVP.
 --
 -- Current slice:
--- - activity: amdd202601
--- - templates: wh_team_receipt_902, wh_team_returns_904
+-- - activity UID: JD0PHjVL1r5
+-- - template UIDs: KyX2QVNHAy5, PBPpagrcHRm
+--
+-- Template/activity codes are carried as labels only. They are not used as
+-- source selectors because platform codes may change.
 --
 -- Grain:
 -- - one observed Team-reference value row from active public submissions,
@@ -30,19 +33,28 @@ WITH relevant_template AS (
         dt.code AS template_code,
         dt.name AS template_name,
         dt.version_number,
-        CASE
-            WHEN dt.code = 'wh_team_receipt_902' THEN 'team_receipt'
-            WHEN dt.code = 'wh_team_returns_904' THEN 'team_return'
-        END AS movement_template_role,
-        CASE
-            WHEN dt.code = 'wh_team_receipt_902'
-                THEN 'receiving_stock_holding_team'
-            WHEN dt.code = 'wh_team_returns_904'
-                THEN 'returning_stock_holding_team'
-        END AS selected_team_role_candidate
+        template_scope.movement_template_role,
+        template_scope.selected_team_role_candidate
     FROM public.data_template dt
-    WHERE dt.code IN ('wh_team_receipt_902', 'wh_team_returns_904')
-      AND COALESCE(dt.deleted, false) = false
+    JOIN (
+        VALUES
+            (
+                'KyX2QVNHAy5',
+                'team_receipt',
+                'receiving_stock_holding_team'
+            ),
+            (
+                'PBPpagrcHRm',
+                'team_return',
+                'returning_stock_holding_team'
+            )
+    ) AS template_scope (
+        template_uid,
+        movement_template_role,
+        selected_team_role_candidate
+    )
+        ON template_scope.template_uid = dt.uid
+    WHERE COALESCE(dt.deleted, false) = false
 ),
 team_field AS (
     SELECT
@@ -87,7 +99,7 @@ active_submission AS (
         ON act.uid = ds.activity_uid
     JOIN relevant_template rt
         ON rt.template_uid = ds.template_uid
-    WHERE act.code = 'amdd202601'
+    WHERE act.uid = 'JD0PHjVL1r5'
       AND COALESCE(ds.deleted, false) = false
       AND ds.deleted_at IS NULL
 ),
