@@ -411,3 +411,78 @@ SELECT
 FROM itn
 CROSS JOIN itn_managed
 ORDER BY slice;
+
+\echo '9) ITN Phase 3 activity-scoped team role grouping'
+WITH team_roles AS (
+    SELECT
+        e.team_id,
+        e.team_uid,
+        e.team_code,
+        e.team_name,
+        bool_or(e.expected_role = 'manager_issue') AS can_issue,
+        bool_or(e.expected_role = 'manager_review_reconciliation') AS can_review,
+        bool_or(e.expected_role = 'holder_team_receipt') AS can_holder_receipt,
+        bool_or(e.expected_role = 'field_distribution') AS can_distribution,
+        count(DISTINCT e.assignment_uid) AS assignments,
+        count(DISTINCT e.target_org_unit_uid) AS target_org_units
+    FROM itn_phase3_eligible_assignment e
+    GROUP BY e.team_id, e.team_uid, e.team_code, e.team_name
+),
+managed_count AS (
+    SELECT
+        tmt.team_id,
+        count(DISTINCT tmt.managed_team_id) AS managed_teams
+    FROM public.team_managed_teams tmt
+    GROUP BY tmt.team_id
+),
+manager_reachable AS (
+    SELECT DISTINCT
+        tmt.managed_team_id AS team_id
+    FROM team_roles tr
+    JOIN public.team_managed_teams tmt
+        ON tmt.team_id = tr.team_id
+    WHERE tr.can_issue
+       OR tr.can_review
+)
+SELECT
+    CASE
+        WHEN tr.team_name ILIKE 'dts%' THEN 'name_dts'
+        ELSE 'name_other'
+    END AS name_class,
+    CASE
+        WHEN tr.team_code ~ '^[0-9]+$' AND tr.team_code::int < 800
+            THEN 'code_lt_800'
+        WHEN tr.team_code ~ '^[0-9]+$' AND tr.team_code::int >= 800
+            THEN 'code_gte_800'
+        ELSE 'code_non_numeric'
+    END AS code_class,
+    CASE
+        WHEN tr.can_issue OR tr.can_review THEN 'manager_side'
+        WHEN tr.can_holder_receipt OR tr.can_distribution THEN 'field_side_only'
+        ELSE 'other'
+    END AS role_class,
+    CASE
+        WHEN mr.team_id IS NOT NULL THEN 'reachable_from_manager'
+        ELSE 'not_reachable_from_manager'
+    END AS manager_reachability,
+    count(*) AS teams,
+    sum(COALESCE(mc.managed_teams, 0)) AS managed_team_links,
+    min(tr.team_code::int) FILTER (WHERE tr.team_code ~ '^[0-9]+$')
+        AS min_numeric_team_code,
+    max(tr.team_code::int) FILTER (WHERE tr.team_code ~ '^[0-9]+$')
+        AS max_numeric_team_code
+FROM team_roles tr
+LEFT JOIN managed_count mc
+    ON mc.team_id = tr.team_id
+LEFT JOIN manager_reachable mr
+    ON mr.team_id = tr.team_id
+GROUP BY
+    name_class,
+    code_class,
+    role_class,
+    manager_reachability
+ORDER BY
+    name_class,
+    code_class,
+    role_class,
+    manager_reachability;

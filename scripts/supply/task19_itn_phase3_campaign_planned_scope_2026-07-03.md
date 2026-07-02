@@ -88,6 +88,15 @@ link:
 | `hNdjgNEmzBH` | `498` | `team_498` |
 | `MX71iWURCbm` | `499` | `team_499` |
 
+Activity-scoped role grouping:
+
+| name class | code class | role class | reachability | teams | managed-team links | code range |
+| --- | --- | --- | --- | ---: | ---: | --- |
+| `name_dts` | `code_lt_800` | `manager_side` | not reachable from manager | 56 | 258 | 80-136 |
+| `name_dts` | `code_gte_800` | `manager_side` | not reachable from manager | 7 | 12 | 836-842 |
+| `name_other` | `code_lt_800` | `field_side_only` | reachable from manager | 269 | 0 | 401-674 |
+| `name_other` | `code_lt_800` | `field_side_only` | not reachable from manager | 4 | 0 | 496-499 |
+
 AMDD versus ITN lane comparison:
 
 | slice | rows | templates | assignments | teams | target org units | selected/reachable teams | rows with properties | rows with observed store context |
@@ -111,6 +120,13 @@ Reusable lanes that survived both slices:
   but its exact meaning is activity/template specific.
 - properties maps cannot be required by the generic pattern because ITN does
   not populate them.
+
+The four field-side teams outside manager-side managed-team links should be
+surfaced as edge/gap rows under the planned relationship policy. They should
+not redefine the overall algorithm. If they are legitimate cases where a
+distribution team is also the storage actor, the future relationship/projection
+should carry an explicit warning or exception status. If they are source
+maintenance gaps, the platform source should be patched.
 
 Lanes that remain unavailable for ITN until sync:
 
@@ -138,6 +154,6 @@ managed-team structure until its observed source projections are synced.
 
 ## Questions for Hamza
 
-1. Are ITN teams `496`, `497`, `498`, and `499` intentionally eligible field
-   teams outside manager-side `team_managed_teams`, or should they be managed
-   by the issue/review manager teams?
+1. Are ITN teams `496`, `497`, `498`, and `499` intentional field-team-as-store
+   edge cases, or should manager-side `team_managed_teams` links exist for
+   them?

@@ -252,11 +252,18 @@ ITN Phase 3 planned-scope pressure test on 2026-07-03:
 - Field-side holder receipt/distribution lanes have `273` teams each; teams
   `496`, `497`, `498`, and `499` are eligible field teams but are not reachable
   from any manager-side `team_managed_teams` link.
+- Activity-scoped team role grouping supports the role split: `63` `dts*`
+  manager-side teams, `269` reachable field-side teams, and `4` non-reachable
+  field-side teams.
 
 This pressure test supports the same broad campaign boundary as AMDD, but not a
 single forced source path. AMDD can test observed overlay now. ITN can test
 planned scope and managed-team structure only until observed ITN projections are
 synced.
+
+The four non-reachable field-side teams are an edge/gap signal, not a reason to
+change the generic campaign algorithm. Future relationship/projection work
+should surface them as warning/exception rows unless the source is patched.
 
 Pivot context remains compatibility/provenance only. In the profile,
 `fact_wh_stocktake_hf_901` lagged active public events by 1,706 rows while the
@@ -337,10 +344,10 @@ links, and after observed ITN movement is profiled when synced.
 - Whether ITN movement uses the same shape or needs a different authority
   declaration.
 - Whether the four ITN field teams outside manager-side managed-team links are
-  intentional exceptions or source-maintenance gaps.
+  intentional field-team-as-store edge cases or source-maintenance gaps.
 
 ## Questions for Hamza
 
-1. Are ITN teams `496`, `497`, `498`, and `499` intentionally eligible field
-   teams outside manager-side `team_managed_teams`, or should they be managed
-   by the issue/review manager teams?
+1. Are ITN teams `496`, `497`, `498`, and `499` intentional field-team-as-store
+   edge cases, or should manager-side `team_managed_teams` links exist for
+   them?
