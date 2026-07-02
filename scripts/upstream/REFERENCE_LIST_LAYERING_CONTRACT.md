@@ -323,6 +323,7 @@ Default authority rules:
 | explicitly curated platform list | declared `org_unit_group` / group-set membership, with freshness/maintenance status |
 | health-facility domain list | `dims.dim_health_facilities` or future stronger MFL, bridged to platform org units as needed |
 | district/governorate rollup | curated admin mapping first, platform parent traversal as evidence/backup |
+| CHV durable admin district | legacy monthly CHV district where present, otherwise CHV-code prefix resolved to district; assignment/TFC target district stays scope evidence |
 | CHV operational list | activity-scoped team-position registry, bridged to CHV code where needed |
 | TFC target CHVs | TFC activity assignment scope plus explicit CHV bridge; not raw code equality alone |
 | observed reporters | active submissions/events participation overlay, not target authority |
@@ -370,6 +371,12 @@ curated admin-area mapping layer, currently represented by
 Platform `org_unit.parent_id` traversal is operational hierarchy evidence. It
 can validate, enrich, or fill gaps, but it should not silently override the
 curated domain mapping.
+
+Domain admin identity can have a more specific authority than platform
+hierarchy. In the ICCM/CHV slice, legacy monthly CHV district and CHV-code
+prefix validated as the candidate durable CHV admin-district authority, while
+CHV assignment district and TFC target district remain scope/responsibility
+evidence and warning context.
 
 ### Villages, Catchments, And Boundary Cases
 
@@ -543,6 +550,10 @@ plus relationship exceptions for boundary cases
 If a village spans two districts, represent that explicitly instead of forcing a
 single parent-derived district into every analytical use.
 
+For CHV admin identity specifically, do not silently use catchment assignment
+district or TFC target district as the CHV's durable admin district when the
+CHV domain contract declares legacy/code-prefix admin authority.
+
 ## Implementation Order
 
 1. Create `source_authority_registry`.
@@ -558,6 +569,4 @@ single parent-derived district into every analytical use.
 
 ## Questions for Hamza
 
-1. For boundary villages/catchments, do you already have approved weights or
-   primary/secondary assignments, or should the first contract support the
-   structure and mark such rows unresolved until curated?
+None for this pass.

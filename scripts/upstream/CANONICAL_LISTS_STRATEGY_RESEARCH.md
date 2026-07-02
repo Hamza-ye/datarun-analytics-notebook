@@ -250,9 +250,15 @@ Do not use `assignment.code` as a key.
 - level 5 can mean catchment/village/local unit.
 - 1,632 org units have null `level`.
 
-Admin rollup surfaces should use parent/path traversal first, then apply
-classification overlays from `org_unit_group` / `org_unit_groupset`, then carry
-quality flags where level/type is missing or ambiguous.
+Platform org-unit rollup surfaces should use parent/path traversal first, then
+apply classification overlays from `org_unit_group` / `org_unit_groupset`, then
+carry quality flags where level/type is missing or ambiguous.
+
+Domain admin identity is a separate question. A domain contract may choose a
+more durable admin authority than the current platform hierarchy. The ICCM
+CHV/TFC slice, for example, validated legacy monthly CHV district plus CHV-code
+prefix as the candidate CHV admin-district authority, while keeping assignment
+district and TFC target district as scope/responsibility evidence only.
 
 ## Strategy Choices
 
@@ -416,8 +422,10 @@ snapshot repeatability requires it.
     overlays.
 11. Treat submissions/events/tall rows as observed participation, not as the
     source of target lists.
-12. Derive admin rollups through hierarchy traversal and carry quality flags
-    for missing level/type/classification.
+12. Derive platform org-unit admin rollups through hierarchy traversal and
+    carry quality flags for missing level/type/classification. Do not use that
+    as a universal domain-admin rule when a domain contract declares a stronger
+    admin authority, such as legacy CHV district/code-prefix evidence.
 13. Every profile/target list must declare `source_authority`, `source_table`,
     `source_key`, active filters, and extraction timestamp.
 
@@ -432,7 +440,8 @@ snapshot repeatability requires it.
 | CHV catchments for CHV-submitted work | active `assignment_scope_registry` for `chvsreports` | assignments bind CHV teams to level-5 catchments |
 | CHVs targeted by TFC monthly support | active `assignment_scope_registry` for `chvs_monthly_reports_tfc` | target CHVs are modeled as org units in that lane |
 | TFC target CHV to CHV team bridge | explicit `entity_resolution_bridge` by normalized code, with confidence/status | target org_unit and CHV team are different platform entities |
-| governorate/district rollups | `org_unit_hierarchy` plus `org_unit_classification` | level alone is incomplete |
+| platform governorate/district rollups | `org_unit_hierarchy` plus `org_unit_classification` | level alone is incomplete |
+| CHV durable admin district | legacy monthly CHV district where present, otherwise CHV-code prefix resolved to district | assignment/TFC target district is scope evidence, not admin truth |
 | reporting coverage | `observed_participation` from active submissions/events | observed reporting is not the denominator source |
 
 ## Proposed Build Order
@@ -452,9 +461,3 @@ snapshot repeatability requires it.
 2. Should `assignment.status = 'IN_PROGRESS'` be considered active when
    `assignment.deleted = false`, or should those rows be excluded from current
    target lists by default?
-3. For org units with null `level`, should downstream contracts derive admin
-   rollups from parent/path and carry a missing-level flag, or should those rows
-   be blocked until upstream level is fixed?
-4. For TFC-targeted CHVs, is normalized code matching between target
-   `org_unit.code` and CHV `team.code` an approved bridge, or should target CHV
-   org units remain separate entities until an upstream mapping exists?

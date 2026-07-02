@@ -52,6 +52,9 @@ from the ICCM workflow:
 - [32_profile_iccm_chv_admin_district_candidate.sql](/home/hamza/datarun_analytics/scripts/iccm/32_profile_iccm_chv_admin_district_candidate.sql)
   validates legacy/code-prefix CHV admin district as the candidate durable
   authority before a registry build.
+- [33_build_iccm_chv_admin_district_input.sql](/home/hamza/datarun_analytics/scripts/iccm/33_build_iccm_chv_admin_district_input.sql)
+  builds the generated MVP CHV admin-district input from legacy/code-prefix
+  policy without treating assignment or TFC target district as admin truth.
 
 ## Historical Source Stance
 
@@ -96,6 +99,7 @@ Built ICCM objects in `iccm_work`:
 
 - `iccm_chv_scope_input`
 - `iccm_tfc_chv_authority_input`
+- `iccm_chv_admin_district_input`
 - `chv_assignment_roster`
 - `chv_submitted_work_fact`
 - `chv_service_volume_month_fact`
@@ -142,6 +146,7 @@ should not be required as the root context for a new agent run.
 
 Current provenance notes include:
 
+- [task14_chv_admin_district_input_2026-07-02.md](/home/hamza/datarun_analytics/scripts/iccm/provenance/task14_chv_admin_district_input_2026-07-02.md)
 - [task13_chv_admin_district_candidate_profile_2026-07-02.md](/home/hamza/datarun_analytics/scripts/iccm/provenance/task13_chv_admin_district_candidate_profile_2026-07-02.md)
 - [task12_unresolved_tfc_chv_target_probe_2026-07-02.md](/home/hamza/datarun_analytics/scripts/iccm/provenance/task12_unresolved_tfc_chv_target_probe_2026-07-02.md)
 - [task11_iccm_chv_tfc_authority_inputs_2026-07-02.md](/home/hamza/datarun_analytics/scripts/iccm/provenance/task11_iccm_chv_tfc_authority_inputs_2026-07-02.md)

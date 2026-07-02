@@ -63,6 +63,7 @@ Generated MVP inputs:
 
 - [../iccm/27_build_iccm_chv_scope_input.sql](/home/hamza/datarun_analytics/scripts/iccm/27_build_iccm_chv_scope_input.sql)
 - [../iccm/29_build_iccm_tfc_chv_authority_input.sql](/home/hamza/datarun_analytics/scripts/iccm/29_build_iccm_tfc_chv_authority_input.sql)
+- [../iccm/33_build_iccm_chv_admin_district_input.sql](/home/hamza/datarun_analytics/scripts/iccm/33_build_iccm_chv_admin_district_input.sql)
 
 Key counts:
 
@@ -83,6 +84,10 @@ Key counts:
 | legacy CHV codes with multiple legacy district codes | 0 |
 | legacy CHV codes where district matches code prefix | 2,450 |
 | current CHV teams not in legacy | 221 |
+| CHV admin-district input rows | 2,689 |
+| CHV admin-district input rows valid | 2,643 |
+| CHV admin-district input rows valid with warning | 46 |
+| CHV admin-district input rows unresolved or ambiguous | 0 |
 
 ## Fillable Source-Authority Declarations
 
@@ -90,7 +95,7 @@ Key counts:
 | --- | --- | --- | --- | --- |
 | What is the current CHV team-position identity? | enabled `public.team` rows for `chvsreports` | use as current platform CHV actor identity | `valid` unless disabled/duplicate/missing code appears | Later bridge to durable CHV registry if needed. |
 | What is the CHV work-area/catchment scope? | non-deleted `public.assignment` rows for `chvsreports` | use as current work-area scope | `valid` / `valid_with_warning` / `unresolved_no_active_assignment` | Keep boundary/multi-district rows visible; do not force into one admin district. |
-| What is the CHV durable admin district? | legacy monthly district for legacy-overlap CHVs; CHV code prefix for platform-only CHVs; curated list later if needed | candidate authority validated, not final registry yet | `valid` / `valid_with_warning` / `unresolved` | Build candidate admin input; keep assignment district as scope evidence and mismatch warning. |
+| What is the CHV durable admin district? | legacy monthly district for legacy-overlap CHVs; CHV code prefix for platform-only CHVs; curated list later if needed | generated MVP admin input built | `valid` / `valid_with_warning` | Keep assignment and TFC target district as scope/responsibility evidence and mismatch warnings. |
 | Which CHV does a TFC target org unit refer to? | normalized TFC target `org_unit.code` to CHV `team.code`; target-only rows stay unbridged | use as MVP bridge | `valid`, `valid_with_warning`, `unresolved` | Keep 19 unresolved target-only for now; 18 are planned/new durable identities later, and `171927` remains target-only. |
 | Which TFC/coordinator is responsible for a CHV now? | non-deleted `public.assignment` rows for `chvs_monthly_reports_tfc`, after form/team eligibility | use as current TFC responsibility evidence only | `valid`, `valid_with_warning`, `unresolved` | Do not infer TFC responsibility for CHVs missing current TFC assignment evidence. |
 | Is `team_managed_teams` an authority for TFC responsibility? | `public.team_managed_teams` | not usable now; no relevant rows | no evidence | Can become authority only if maintained and declared. |
@@ -130,12 +135,12 @@ quality_status: valid / valid_with_warning / unresolved
 
 ```text
 relationship_type: chv_admin_district
-left_entity_type: chv_identity
-left_entity_key: filled by durable CHV registry or current team-position key
+left_entity_type: chv_code_identity_candidate
+left_entity_key: CHV code from legacy/current team/TFC target evidence
 right_entity_type: admin_area
-right_entity_key: district code / district registry key
-source_authority: pending
-quality_status: unresolved
+right_entity_key: candidate district code / level-3 platform district org unit
+source_authority: legacy monthly district if present, otherwise CHV-code prefix
+quality_status: valid / valid_with_warning
 ```
 
 Candidate authorities for `chv_admin_district`:
@@ -157,8 +162,8 @@ Candidate authorities for `chv_admin_district`:
    `public.assignment`.
 3. Build generated TFC target input from active TFC assignments and explicit
    normalized-code bridge.
-4. Build the candidate CHV admin-district input from legacy/code-prefix evidence
-   and validate assignment/TFC target mismatches as warnings.
+4. Built the candidate CHV admin-district input from legacy/code-prefix evidence
+   and kept assignment/TFC target mismatches as warnings.
 5. Add the smallest manual exception layer only for unresolved or approved
    overrides.
 6. Build observed overlays from `events` / `tall_canonical`, not pivots.
