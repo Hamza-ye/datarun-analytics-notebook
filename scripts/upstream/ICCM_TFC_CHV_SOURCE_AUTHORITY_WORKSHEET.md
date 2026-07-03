@@ -177,6 +177,16 @@ Candidate authorities for `chv_admin_district`:
    `REFERENCE_LIST_LAYERING_CONTRACT.md` only where both slices prove reusable
    patterns.
 
+## Current Reconciliation Note
+
+The checked `iccm_observed_work_overlay` joins CHV scope, TFC authority, and
+CHV admin-district candidates into the observed overlay. That is useful MVP
+evidence, but it is not the durable observed-extraction contract.
+
+Before downstream ICCM analytics or stock/product work, reconcile observed
+extraction, reference candidates, and projection boundaries under
+[LAYER_SURFACE_RECONCILIATION_2026-07-03.md](/home/hamza/datarun_analytics/scripts/upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md).
+
 ## Questions for Hamza
 
 None for this pass.

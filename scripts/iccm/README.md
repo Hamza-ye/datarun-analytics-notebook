@@ -8,7 +8,7 @@ candidate canonical-surface work.
 This folder contains older pre-upstream-contract work. For the current
 reference-layer path, work-schema surfaces have only two dispositions:
 
-- `candidate`: current candidate for the durable upstream/reference path.
+- `candidate`: current live work-schema candidate in its assigned lane.
 - `removal_bound`: not a candidate and not allowed as input to new work.
 
 There is no standing evidence-only or superseded category. If new ICCM work
@@ -49,6 +49,9 @@ from the ICCM workflow:
   replaced with a removal-bound absence gate.
 - [../upstream/ICCM_TFC_CHV_SOURCE_AUTHORITY_WORKSHEET.md](/home/hamza/datarun_analytics/scripts/upstream/ICCM_TFC_CHV_SOURCE_AUTHORITY_WORKSHEET.md)
   is the current source-authority worksheet for the ICCM/TFC/CHV second slice.
+- [../upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md](/home/hamza/datarun_analytics/scripts/upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md)
+  is the current cross-domain layer and naming reconciliation before more
+  supply, ICCM, inventory, ledger, or BI work.
 - [31_profile_iccm_unresolved_tfc_chv_targets.sql](/home/hamza/datarun_analytics/scripts/iccm/31_profile_iccm_unresolved_tfc_chv_targets.sql)
   profiles unresolved TFC target CHV org units before any manual bridge or
   exception decision.
@@ -60,8 +63,8 @@ from the ICCM workflow:
   policy without treating assignment or TFC target district as admin truth.
 - [35_build_iccm_observed_work_overlay.sql](/home/hamza/datarun_analytics/scripts/iccm/35_build_iccm_observed_work_overlay.sql)
   builds the generated MVP observed-work overlay from active events and
-  `tall_canonical`, with direct CHV work joined only through current CHV actor
-  identity.
+  `tall_canonical`, with transitional CHV scope, TFC authority, and admin
+  district context joined for the checked second-slice path.
 - [37_check_iccm_legacy_removal_dependencies.sql](/home/hamza/datarun_analytics/scripts/iccm/37_check_iccm_legacy_removal_dependencies.sql)
   checks whether removal-bound ICCM `chv_*` objects have PostgreSQL
   dependencies.
@@ -86,6 +89,17 @@ This is naming hygiene for the current MVP path, not a new conceptual contract:
 Do not name current reference-layer candidates as final facts, marts,
 readiness/completeness products, stock ledgers, or BI datasets until a
 downstream contract accepts that grain and purpose.
+
+Current reconciliation note:
+
+- `iccm_observed_work_overlay` is checked and useful, but it joins CHV scope,
+  TFC authority, and CHV admin-district candidates into the observed overlay.
+  Treat those columns as transitional reference/context, not as proof that
+  observed extraction owns scope, responsibility, or admin truth.
+- `*_scope_input`, `*_authority_input`, and `*_admin_district_input` are
+  generated reference candidates. If promoted, they should collapse into
+  reviewed reference relationships/bridges rather than becoming one table
+  family per activity.
 
 ## Historical Source Stance
 

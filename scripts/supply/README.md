@@ -45,7 +45,7 @@ Current reconciliation note:
   checked candidates, but not a durable reason to create one observed extraction
   path per activity.
 - Layer and naming rules for the correction waves are recorded in
-  [task24_supply_layer_surface_reconciliation_2026-07-03.md](/home/hamza/datarun_analytics/scripts/supply/task24_supply_layer_surface_reconciliation_2026-07-03.md).
+  [../upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md](/home/hamza/datarun_analytics/scripts/upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md).
 
 Work-schema objects have only two dispositions:
 
@@ -176,7 +176,7 @@ Removal-bound legacy cleanup gate:
 
 ## Current Notes
 
-- [task24_supply_layer_surface_reconciliation_2026-07-03.md](/home/hamza/datarun_analytics/scripts/supply/task24_supply_layer_surface_reconciliation_2026-07-03.md)
+- [../upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md](/home/hamza/datarun_analytics/scripts/upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md)
 - [task23_campaign_team_movement_product_quantity_projection_2026-07-03.md](/home/hamza/datarun_analytics/scripts/supply/task23_campaign_team_movement_product_quantity_projection_2026-07-03.md)
 - [task22_routine_stock_product_quantity_projection_2026-07-03.md](/home/hamza/datarun_analytics/scripts/supply/task22_routine_stock_product_quantity_projection_2026-07-03.md)
 - [task21_supply_product_unit_conventions_2026-07-03.md](/home/hamza/datarun_analytics/scripts/supply/task21_supply_product_unit_conventions_2026-07-03.md)

@@ -84,7 +84,7 @@ slice can safely reach BI later:
    - Settles observed extraction, authority projection, product quantity, and
      naming conventions before inventory work.
    - Recorded in
-     [../supply/task24_supply_layer_surface_reconciliation_2026-07-03.md](/home/hamza/datarun_analytics/scripts/supply/task24_supply_layer_surface_reconciliation_2026-07-03.md).
+     [../upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md](/home/hamza/datarun_analytics/scripts/upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md).
 8. Inventory/ledger handoff QA view or check
    - Defines how accepted product quantity projections become movement inputs.
    - Stops before consumption, correlation, dashboard design, or stock pressure.

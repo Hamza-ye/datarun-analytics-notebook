@@ -91,7 +91,7 @@ Current supply reconciliation notes:
 | `iccm_work.iccm_chv_scope_input` | `candidate` | `reference_candidate` | Current CHV identity and assigned org-unit/village scope candidate. | Collapse into team-position, assignment-scope, and CHV assigned-scope relationship views. |
 | `iccm_work.iccm_tfc_chv_authority_input` | `candidate` | `reference_candidate` | Current TFC target responsibility candidate. | Collapse into TFC/CHV relationship view. |
 | `iccm_work.iccm_chv_admin_district_input` | `candidate` | `reference_candidate` | Candidate CHV durable admin-district input from legacy/code-prefix rule. | Collapse into admin relationship/bridge view. |
-| `iccm_work.iccm_observed_work_overlay` | `candidate` | `observed_work_candidate` | Current observed-work overlay from active events and `tall_canonical`. | Collapse into observed participation view. |
+| `iccm_work.iccm_observed_work_overlay` | `candidate` | `observed_work_candidate` | Current observed-work overlay from active events and `tall_canonical`. | Keep as checked evidence, but reconcile joined CHV scope, TFC authority, and admin-district context before accepting a durable observed-work contract. |
 | `iccm_work.chv_assignment_roster` | `removal_bound` | `removal_bound` | Pre-contract roster replaced by `iccm_chv_scope_input`. | Dropped from `datarun_meta`; do not recreate. |
 | `iccm_work.chv_submitted_work_fact` | `removal_bound` | `removal_bound` | Pre-contract observed fact built from old path. | Dropped from `datarun_meta`; rebuild later only from accepted observed-work overlay if needed. |
 | `iccm_work.chv_service_volume_month_fact` | `removal_bound` | `removal_bound` | Downstream mart on old fact chain. | Dropped from `datarun_meta`; rebuild later only from accepted downstream contract. |
@@ -111,6 +111,16 @@ ICCM stop conditions:
 - `scripts/iccm/26_profile_iccm_tfc_chv_reference_slice.sql` now checks that
   removal-bound `chv_*` objects are absent instead of querying them.
 
+Current ICCM reconciliation notes:
+
+- `iccm_observed_work_overlay` currently joins `iccm_chv_scope_input`,
+  `iccm_tfc_chv_authority_input`, and `iccm_chv_admin_district_input`. Those
+  joins are checked MVP evidence, but they belong behind reference/projection
+  boundaries for a durable observed-extraction contract.
+- The direct CHV and TFC monthly activities should remain lanes carried by
+  `activity_uid`, `template_uid`, `observed_lane`, and `work_type` columns, not
+  reasons to create one observed table per activity.
+
 ## Current Direction
 
 Latest DB check result:
@@ -127,7 +137,9 @@ All registered supply and ICCM removal-bound objects are absent from
 `removal_bound` so they cannot re-enter as active surfaces.
 
 Do not add more work-schema objects without an explicit slice boundary and
-disposition update. `ref_core.target_list` and `ref_core.relationship` now cover
+disposition update. The cross-domain reconciliation note is
+[LAYER_SURFACE_RECONCILIATION_2026-07-03.md](/home/hamza/datarun_analytics/scripts/upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md).
+`ref_core.target_list` and `ref_core.relationship` now cover
 the routine receipt target-HF, source-MU, and target-HF route/group authority
 questions, plus routine assignment-scope evidence currently carried by the
 routine observed-work candidate. The AMDD campaign team movement authority and

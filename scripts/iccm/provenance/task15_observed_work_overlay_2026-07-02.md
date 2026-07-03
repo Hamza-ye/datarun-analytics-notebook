@@ -25,6 +25,10 @@ The overlay uses:
 
 It does not use pivots and does not parse `data_submission.form_data`.
 
+Current reconciliation note: the overlay also joins CHV scope, TFC authority,
+and CHV admin-district candidates. Those joins are checked MVP context, but
+they are not part of a durable observed-extraction contract.
+
 ## Grain
 
 One active root event per active submission for:
@@ -114,6 +118,11 @@ The observed overlay passes the current MVP separation test:
 - planned CHV catchment scope is context, not denominator truth;
 - TFC target responsibility is context, not direct CHV observed work;
 - assignment/admin mismatches stay visible as warnings.
+
+Layer reconciliation still needs to settle whether these reference/context
+columns remain in an overlay, move behind projection boundaries, or are
+demoted from the observed-work contract before downstream ICCM analytics or
+stock/product work.
 
 ## Questions for Hamza
 
