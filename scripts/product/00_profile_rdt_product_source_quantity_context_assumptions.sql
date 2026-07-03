@@ -1,4 +1,7 @@
--- Profile RDT product value-role assumptions before writing a product contract.
+-- Profile RDT product source-quantity-context assumptions.
+--
+-- This is the historical RDT-only proof for the first product/unit multiplier
+-- mechanics. The active bridge now covers all profiled supply categories.
 --
 -- This is read-only for durable schemas. It creates temporary tables only.
 --
@@ -22,7 +25,7 @@ CREATE TEMP TABLE product_rdt_candidate_bridge (
     base_unit_label text NOT NULL,
     base_unit_multiplier numeric NOT NULL,
     expected_movement_type text NOT NULL,
-    expected_value_role text NOT NULL,
+    expected_source_quantity_context text NOT NULL,
     expected_existing_normalization_status text NOT NULL
 );
 
@@ -34,7 +37,7 @@ INSERT INTO product_rdt_candidate_bridge (
     base_unit_label,
     base_unit_multiplier,
     expected_movement_type,
-    expected_value_role,
+    expected_source_quantity_context,
     expected_existing_normalization_status
 )
 VALUES
@@ -46,7 +49,7 @@ VALUES
         'cassette',
         25,
         'receipt',
-        'receipt_quantity',
+        'movement_quantity',
         'receipt_pack_count_converted_by_code_convention'
     ),
     (
@@ -68,7 +71,7 @@ VALUES
         'cassette',
         10,
         'receipt',
-        'receipt_quantity',
+        'movement_quantity',
         'receipt_pack_count_converted_by_code_convention'
     ),
     (
@@ -113,7 +116,7 @@ SELECT
     b.base_unit_label AS candidate_base_unit_label,
     b.base_unit_multiplier AS candidate_base_unit_multiplier,
     b.expected_movement_type,
-    b.expected_value_role,
+    b.expected_source_quantity_context,
     b.expected_existing_normalization_status,
     CASE
         WHEN f.quantity_raw IS NULL THEN NULL
@@ -121,9 +124,9 @@ SELECT
     END AS candidate_base_quantity,
     CASE
         WHEN f.movement_type = b.expected_movement_type
-            THEN 'expected_role_category'
-        ELSE 'unexpected_role_category'
-    END AS source_role_status,
+            THEN 'expected_source_context'
+        ELSE 'unexpected_source_context'
+    END AS source_context_status,
     f.commodity_key IS NOT DISTINCT FROM b.product_key AS product_key_parity_flag,
     f.quantity_convention_units IS NOT DISTINCT FROM (
         CASE
@@ -138,13 +141,13 @@ JOIN product_rdt_candidate_bridge b
     ON b.source_category_value = f.commodity_raw_code
 WHERE f.row_role = 'detail';
 
-\echo 'SECTION 1: RDT observed category-role and quantity summary'
+\echo 'SECTION 1: RDT observed category/context and quantity summary'
 SELECT
     movement_type,
     commodity_raw_code,
     expected_movement_type,
-    expected_value_role,
-    source_role_status,
+    expected_source_quantity_context,
+    source_context_status,
     candidate_product_key,
     candidate_submitted_unit_label,
     candidate_base_unit_label,
@@ -163,20 +166,20 @@ GROUP BY
     movement_type,
     commodity_raw_code,
     expected_movement_type,
-    expected_value_role,
-    source_role_status,
+    expected_source_quantity_context,
+    source_context_status,
     candidate_product_key,
     candidate_submitted_unit_label,
     candidate_base_unit_label,
     candidate_base_unit_multiplier
 ORDER BY movement_type, candidate_product_key, commodity_raw_code;
 
-\echo 'SECTION 2: RDT parity or role exceptions'
+\echo 'SECTION 2: RDT parity or context exceptions'
 SELECT
     source_row_id,
     movement_type,
     expected_movement_type,
-    source_role_status,
+    source_context_status,
     submission_uid,
     event_id,
     stock_org_unit_code,
@@ -192,7 +195,7 @@ SELECT
     quantity_quality_flag,
     commodity_quality_flag
 FROM product_rdt_observed_profile
-WHERE source_role_status <> 'expected_role_category'
+WHERE source_context_status <> 'expected_source_context'
    OR product_key_parity_flag IS NOT TRUE
    OR base_quantity_parity_flag IS NOT TRUE
    OR normalization_status_parity_flag IS NOT TRUE
@@ -303,7 +306,7 @@ ORDER BY ts.movement_type;
 \echo 'SECTION 7: RDT contract-readiness summary'
 SELECT
     count(*) AS rdt_detail_row_count,
-    count(*) FILTER (WHERE source_role_status <> 'expected_role_category') AS unexpected_role_category_rows,
+    count(*) FILTER (WHERE source_context_status <> 'expected_source_context') AS unexpected_source_context_rows,
     count(*) FILTER (WHERE product_key_parity_flag IS NOT TRUE) AS product_key_mismatch_rows,
     count(*) FILTER (WHERE base_quantity_parity_flag IS NOT TRUE) AS base_quantity_mismatch_rows,
     count(*) FILTER (WHERE normalization_status_parity_flag IS NOT TRUE) AS normalization_status_mismatch_rows,

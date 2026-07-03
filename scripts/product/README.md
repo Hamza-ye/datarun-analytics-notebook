@@ -8,10 +8,11 @@ bridges, and relationships. The product layer defines product identity,
 submitted product/category bridges, unit conventions, base-unit multipliers,
 and product-decision gates.
 
-The first accepted MVP contract is limited to routine supply RDT product/unit
-rules. Non-RDT products, campaign reuse, consumption, completeness, and BI
-remain outside the accepted product contract until their own pass brings them
-through this boundary.
+The MVP contract covers all profiled routine and AMDD supply product
+categories. PMQ rows are allowed into candidate projections as
+`valid_with_warning` rows with decision gates. ITN, ICCM, consumption,
+completeness, and BI remain outside this product contract until their own pass
+brings them through the right boundary.
 
 ## Boundary
 
@@ -44,24 +45,25 @@ for every possible data-quality concern. Heavy issue tracking, audit trails,
 review queues, and remediation workflow belong to a separate issue/audit
 surface when that work is deliberately started.
 
-Fixes should happen at the lowest accepted layer that owns the problem. Higher
+Fixes should happen at the lowest layer that owns the problem. Higher
 layers should inherit the correction through the bridge, projection, or source
 surface, and the previously surfaced issue should disappear from normal outputs.
 Issues should not block unrelated progress unless they affect the slice being
-accepted.
+used for a downstream decision.
 
 ## Current Entry Points
 
-Files are listed in creation order:
+Files are listed in workflow order:
 
 - [PRODUCT_LAYER_TRIAGE_2026-07-03.md](/home/hamza/datarun_analytics/scripts/product/PRODUCT_LAYER_TRIAGE_2026-07-03.md)
-- [FIRST_VERTICAL_SLICE_RDT_PRODUCT_TO_BI_2026-07-03.md](/home/hamza/datarun_analytics/scripts/product/FIRST_VERTICAL_SLICE_RDT_PRODUCT_TO_BI_2026-07-03.md)
-- [00_profile_rdt_product_value_role_assumptions.sql](/home/hamza/datarun_analytics/scripts/product/00_profile_rdt_product_value_role_assumptions.sql)
-- [task01_rdt_product_value_role_profile_2026-07-03.md](/home/hamza/datarun_analytics/scripts/product/task01_rdt_product_value_role_profile_2026-07-03.md)
+- [FIRST_VERTICAL_SLICE_SUPPLY_PRODUCT_TO_BI_2026-07-03.md](/home/hamza/datarun_analytics/scripts/product/FIRST_VERTICAL_SLICE_SUPPLY_PRODUCT_TO_BI_2026-07-03.md)
+- [00_profile_rdt_product_source_quantity_context_assumptions.sql](/home/hamza/datarun_analytics/scripts/product/00_profile_rdt_product_source_quantity_context_assumptions.sql) - historical RDT proof for the first multiplier/context mechanics.
+- [task01_rdt_product_source_quantity_context_profile_2026-07-03.md](/home/hamza/datarun_analytics/scripts/product/task01_rdt_product_source_quantity_context_profile_2026-07-03.md) - historical RDT proof note.
 - [SUPPLY_PRODUCT_UNIT_CONTRACT.md](/home/hamza/datarun_analytics/scripts/product/SUPPLY_PRODUCT_UNIT_CONTRACT.md)
 - [01_build_supply_product_unit_bridge.sql](/home/hamza/datarun_analytics/scripts/product/01_build_supply_product_unit_bridge.sql)
 - [02_check_supply_product_unit_bridge.sql](/home/hamza/datarun_analytics/scripts/product/02_check_supply_product_unit_bridge.sql)
 - [task02_supply_product_unit_bridge_2026-07-03.md](/home/hamza/datarun_analytics/scripts/product/task02_supply_product_unit_bridge_2026-07-03.md)
+- [task03_widen_supply_product_unit_bridge_2026-07-03.md](/home/hamza/datarun_analytics/scripts/product/task03_widen_supply_product_unit_bridge_2026-07-03.md)
 
 ## Working Rule
 
@@ -71,5 +73,5 @@ or consumption formulas into this layer unless they pass through the current
 boundary and decision-gate process.
 
 The next implementation step is a product-aware routine stock quantity
-projection that joins observed detail rows to the accepted RDT bridge. That
-step should not widen the product contract or define consumption.
+projection that joins observed detail rows to the supply product bridge. That
+step should not define consumption.

@@ -39,7 +39,7 @@ VALUES
         'pack_25_cassettes',
         'cassette',
         25,
-        'declared_pack_to_base_unit',
+        'valid_declared_pack_to_base_unit',
         'Hamza: MRDT25 is a pack of 25 cassettes.'
     ),
     (
@@ -49,7 +49,7 @@ VALUES
         'cassette',
         'cassette',
         1,
-        'declared_base_unit',
+        'valid_declared_base_unit',
         'Routine stocktake lower-level unit convention.'
     ),
     (
@@ -59,7 +59,7 @@ VALUES
         'pack_10_cassettes',
         'cassette',
         10,
-        'declared_pack_to_base_unit',
+        'valid_declared_pack_to_base_unit',
         'Hamza: DRDT10 is a dengue RDT pack of 10 cassettes.'
     ),
     (
@@ -69,7 +69,7 @@ VALUES
         'cassette',
         'cassette',
         1,
-        'declared_base_unit',
+        'valid_declared_base_unit',
         'Routine stocktake lower-level unit convention.'
     ),
     (
@@ -79,7 +79,7 @@ VALUES
         'current_convention_unit',
         'current_convention_unit',
         1,
-        'current_mvp_same_unit',
+        'valid_current_convention_unit',
         'Existing routine MVP convention maps ACT20 with act20_tape.'
     ),
     (
@@ -89,7 +89,7 @@ VALUES
         'current_convention_unit',
         'current_convention_unit',
         1,
-        'current_mvp_same_unit',
+        'valid_current_convention_unit',
         'Existing routine MVP convention maps ACT20 with act20_tape.'
     ),
     (
@@ -99,7 +99,7 @@ VALUES
         'current_convention_unit',
         'current_convention_unit',
         1,
-        'current_mvp_same_unit',
+        'valid_current_convention_unit',
         'Existing routine MVP convention maps ACT40 with act40_tape.'
     ),
     (
@@ -109,7 +109,7 @@ VALUES
         'current_convention_unit',
         'current_convention_unit',
         1,
-        'current_mvp_same_unit',
+        'valid_current_convention_unit',
         'Existing routine MVP convention maps ACT40 with act40_tape.'
     ),
     (
@@ -119,7 +119,7 @@ VALUES
         'current_convention_unit',
         'current_convention_unit',
         1,
-        'current_mvp_same_unit',
+        'valid_current_convention_unit',
         'Existing routine MVP convention maps ACT60 with act60_tape.'
     ),
     (
@@ -129,7 +129,7 @@ VALUES
         'current_convention_unit',
         'current_convention_unit',
         1,
-        'current_mvp_same_unit',
+        'valid_current_convention_unit',
         'Existing routine MVP convention maps ACT60 with act60_tape.'
     ),
     (
@@ -139,7 +139,7 @@ VALUES
         'current_convention_unit',
         'current_convention_unit',
         1,
-        'current_mvp_same_unit',
+        'valid_current_convention_unit',
         'Existing routine MVP convention maps ACT80 with act80_tape.'
     ),
     (
@@ -149,7 +149,7 @@ VALUES
         'current_convention_unit',
         'current_convention_unit',
         1,
-        'current_mvp_same_unit',
+        'valid_current_convention_unit',
         'Existing routine MVP convention maps ACT80 with act80_tape.'
     ),
     (
@@ -159,8 +159,8 @@ VALUES
         'current_convention_unit',
         'current_convention_unit',
         1,
-        'provisional_multiplier_1_pending_confirmation',
-        'Hamza is about 80 percent sure PMQ15MGTape10Tablets and Primaquin_15_mg_tablet both use multiplier 1; confirm before durable bridge acceptance.'
+        'valid_with_warning_pmq_multiplier_pending_confirmation',
+        'Hamza is about 80 percent sure PMQ15MGTape10Tablets and Primaquin_15_mg_tablet both use multiplier 1; confirm before PMQ-sensitive outputs drop the warning gate.'
     ),
     (
         'Primaquin_15_mg_tablet',
@@ -169,8 +169,8 @@ VALUES
         'current_convention_unit',
         'current_convention_unit',
         1,
-        'provisional_multiplier_1_pending_confirmation',
-        'Hamza is about 80 percent sure PMQ15MGTape10Tablets and Primaquin_15_mg_tablet both use multiplier 1; confirm before durable bridge acceptance.'
+        'valid_with_warning_pmq_multiplier_pending_confirmation',
+        'Hamza is about 80 percent sure PMQ15MGTape10Tablets and Primaquin_15_mg_tablet both use multiplier 1; confirm before PMQ-sensitive outputs drop the warning gate.'
     ),
     (
         'PMQTape10Tablets',
@@ -179,8 +179,8 @@ VALUES
         'current_convention_unit',
         'current_convention_unit',
         1,
-        'rename_or_split_pending_confirmation',
-        'Hamza vaguely recalls PMQTape10Tablets and Primaquin_7.5_mg_tablet were handled as renamed/split; confirm identity and unit before durable bridge acceptance.'
+        'valid_with_warning_pmq_identity_pending_confirmation',
+        'Hamza vaguely recalls PMQTape10Tablets and Primaquin_7.5_mg_tablet were handled as renamed/split; confirm identity and unit before PMQ-sensitive outputs drop the warning gate.'
     ),
     (
         'Primaquin_7.5_mg_tablet',
@@ -189,8 +189,8 @@ VALUES
         'current_convention_unit',
         'current_convention_unit',
         1,
-        'rename_or_split_pending_confirmation',
-        'Hamza vaguely recalls PMQTape10Tablets and Primaquin_7.5_mg_tablet were handled as renamed/split; confirm identity and unit before durable bridge acceptance.'
+        'valid_with_warning_pmq_identity_pending_confirmation',
+        'Hamza vaguely recalls PMQTape10Tablets and Primaquin_7.5_mg_tablet were handled as renamed/split; confirm identity and unit before PMQ-sensitive outputs drop the warning gate.'
     ),
     (
         'ARTINJ',
@@ -199,7 +199,7 @@ VALUES
         'ampoule',
         'ampoule',
         1,
-        'declared_base_unit',
+        'valid_declared_base_unit',
         'Hamza: ARTINJ equals Artesunate_60_mg_ampoule.'
     ),
     (
@@ -209,7 +209,7 @@ VALUES
         'ampoule',
         'ampoule',
         1,
-        'declared_base_unit',
+        'valid_declared_base_unit',
         'Hamza: ARTINJ equals Artesunate_60_mg_ampoule.'
     );
 
@@ -541,21 +541,21 @@ WITH checks AS (
     JOIN supply_product_unit_candidate_convention c
         ON c.source_category_value = o.category_value_text
     WHERE c.convention_status IN (
-        'provisional_multiplier_1_pending_confirmation',
-        'rename_or_split_pending_confirmation'
+        'valid_with_warning_pmq_multiplier_pending_confirmation',
+        'valid_with_warning_pmq_identity_pending_confirmation'
     )
     UNION ALL
-    SELECT 'rows_with_pmq15_provisional_multiplier_1', count(*)
+    SELECT 'rows_with_pmq15_valid_with_warning_multiplier_1', count(*)
     FROM supply_product_unit_observed_rows o
     JOIN supply_product_unit_candidate_convention c
         ON c.source_category_value = o.category_value_text
-    WHERE c.convention_status = 'provisional_multiplier_1_pending_confirmation'
+    WHERE c.convention_status = 'valid_with_warning_pmq_multiplier_pending_confirmation'
     UNION ALL
-    SELECT 'rows_with_pmq_7_5_rename_or_split_gate', count(*)
+    SELECT 'rows_with_pmq_7_5_valid_with_warning_identity_gate', count(*)
     FROM supply_product_unit_observed_rows o
     JOIN supply_product_unit_candidate_convention c
         ON c.source_category_value = o.category_value_text
-    WHERE c.convention_status = 'rename_or_split_pending_confirmation'
+    WHERE c.convention_status = 'valid_with_warning_pmq_identity_pending_confirmation'
     UNION ALL
     SELECT 'option_values_without_resolved_option_uid', count(*)
     FROM supply_product_unit_observed_rows
@@ -590,8 +590,8 @@ LEFT JOIN supply_product_unit_candidate_convention c
     ON c.source_category_value = o.category_value_text
 WHERE c.source_category_value IS NULL
    OR c.convention_status IN (
-       'provisional_multiplier_1_pending_confirmation',
-       'rename_or_split_pending_confirmation'
+       'valid_with_warning_pmq_multiplier_pending_confirmation',
+       'valid_with_warning_pmq_identity_pending_confirmation'
    )
    OR o.quantity_raw IS NULL
    OR o.category_value_text IS NULL

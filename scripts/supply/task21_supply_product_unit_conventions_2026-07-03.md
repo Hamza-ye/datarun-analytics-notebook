@@ -48,7 +48,7 @@ Risk checks:
 | rows using pack-to-base multiplier | 294 |
 | option values without resolved option UID | 845 |
 | rows with open product/unit gate | 6,320 |
-| rows with PMQ15 provisional multiplier `1` | 5,694 |
+| rows with PMQ15 multiplier gate `1` | 5,694 |
 | rows with PMQ 7.5 rename/split gate | 626 |
 
 Shared product candidates:
@@ -62,8 +62,8 @@ Shared product candidates:
 | `act40` | `ACT40`, `act40_tape` | current convention unit | 5,696 | 93,171 | 93,171 |
 | `act60` | `ACT60`, `act60_tape` | current convention unit | 5,714 | 119,653 | 119,653 |
 | `act80` | `ACT80`, `act80_tape` | current convention unit | 5,854 | 281,766 | 281,766 |
-| `primaquine_15mg` | `PMQ15MGTape10Tablets`, `Primaquin_15_mg_tablet` | current convention unit, multiplier `1` provisional | 5,694 | 156,681 | 156,681 |
-| `primaquine_7_5mg_candidate` | `PMQTape10Tablets`, `Primaquin_7.5_mg_tablet` | current convention unit, rename/split gated | 626 | 5,772 | 5,772 |
+| `primaquine_15mg` | `PMQ15MGTape10Tablets`, `Primaquin_15_mg_tablet` | current convention unit, multiplier `1`, `valid_with_warning` | 5,694 | 156,681 | 156,681 |
+| `primaquine_7_5mg_candidate` | `PMQTape10Tablets`, `Primaquin_7.5_mg_tablet` | current convention unit, rename/split `valid_with_warning` | 626 | 5,772 | 5,772 |
 
 ## Boundary Decision
 
@@ -76,13 +76,16 @@ as hard-coded CASE logic once we move into quantity/BI work.
 
 ## Remaining Work At This Layer
 
-1. Create a small candidate product/unit bridge for supply product categories.
-2. Replace hard-coded commodity CASE logic in routine/campaign quantity
+Status update: the product/unit bridge was created under `scripts/product`
+after this profile. PMQ remains `valid_with_warning`, but it no longer blocks
+routine or campaign quantity projection work.
+
+1. Replace hard-coded commodity CASE logic in routine/campaign quantity
    projections with that bridge.
-3. Preserve raw category value, product key, submitted unit, base unit,
-   multiplier, and convention status.
-4. Keep PMQ rows provisional until the registered gates are closed.
-5. After the bridge is accepted, move product quantities into the product or
+2. Preserve raw category value, product key, submitted unit, base unit,
+   multiplier, and rule status.
+3. Keep PMQ rows `valid_with_warning` until the registered gates are closed.
+4. After the bridge is validated, move product quantities into the product or
    projection layer, not the upstream/custody authority layer.
 
 ## Decision Gates
@@ -92,11 +95,11 @@ Tracked in
 
 - `supply_product_unit_pmq15_multiplier`: Hamza is about 80 percent sure
   `PMQ15MGTape10Tablets` and `Primaquin_15_mg_tablet` both use multiplier `1`.
-  Use this only as a provisional default until the product/unit bridge is
-  accepted.
+  Use this as `valid_with_warning` in candidate projections until PMQ-sensitive
+  outputs are ready to drop the warning gate.
 - `supply_product_unit_pmq_7_5_identity`: Hamza vaguely recalls
   `PMQTape10Tablets` and `Primaquin_7.5_mg_tablet` were handled as a
-  rename/split. Keep the candidate key provisional until confirmed.
+  rename/split. Keep this gate open until confirmed.
 
 ## Questions for Hamza
 

@@ -70,7 +70,7 @@ The platform can answer these source questions:
 - which raw source keys exist in `team.properties_map` and
   `assignment.properties_map`.
 
-The platform source does not by itself decide final custody ownership,
+The platform source does not by itself decide settled custody ownership,
 inventory balance, loss, return reason, closeout, or campaign-specific business
 policy.
 
@@ -98,11 +98,11 @@ Keep these out of the upstream/reference slice:
 - campaign closeout;
 - product-specific quantity policy;
 - expired/corrupted stock policy;
-- final custody/legal ownership;
+- settled custody/legal ownership;
 - dashboard metrics and marts.
 
-Those outputs may consume accepted reference relationships later, but they must
-not define the upstream authority.
+Those outputs may consume reviewed reference relationships later, but should
+not define upstream authority inside the same table.
 
 ## Evidence From Current Profile
 
@@ -284,7 +284,7 @@ other named pivots matched current public event counts.
 | Which team-position was selected as counterparty? | `tall_canonical.value_ref_uid` where field semantic type is `Team` | for AMDD MVP, selected team is the stock-holding team named by the movement; for ITN, available on issue/review metadata but observed values are not synced |
 | Which selected teams are allowed/managed by the submitting team? | `public.team_managed_teams` | candidate managed-team relationship; meaning is activity-specific |
 | Which movement direction applies? | template declaration, for example team receipt vs team return | candidate relationship role; no stock balance rule yet |
-| Which final stock custody owner should be used? | not decided | deferred downstream/custody policy |
+| Which settled stock custody owner should be used? | not decided | deferred downstream/custody policy |
 
 ## Current MVP Pattern
 
@@ -338,8 +338,8 @@ this database. A reusable relationship should be extracted only after deciding
 how to represent the four ITN field teams outside manager-side managed-team
 links, and after observed ITN movement is profiled when synced.
 
-All source selection for reusable promotion must use activity/template/team/org
-unit UIDs or declared domain bridges. Codes and names may remain in projections
+Reusable promotion should use activity/template/team/org unit UIDs or declared
+domain bridges for source selection. Codes and names may remain in projections
 as review labels and diagnostic evidence only.
 
 ## Movement Value Lane Pressure Test
@@ -352,6 +352,9 @@ Task note:
 
 Related product/unit convention profile:
 [../supply/task21_supply_product_unit_conventions_2026-07-03.md](/home/hamza/datarun_analytics/scripts/supply/task21_supply_product_unit_conventions_2026-07-03.md).
+
+Active product/unit bridge:
+[../product/SUPPLY_PRODUCT_UNIT_CONTRACT.md](/home/hamza/datarun_analytics/scripts/product/SUPPLY_PRODUCT_UNIT_CONTRACT.md).
 
 Current result:
 
@@ -369,9 +372,9 @@ Current result:
   [DECISION_GATE_REGISTER.md](/home/hamza/datarun_analytics/scripts/upstream/DECISION_GATE_REGISTER.md).
 
 Implication: keep product/quantity evidence out of the campaign authority
-projection for now. A future quantity projection or ledger-like downstream
-surface must first declare an explicit product/commodity bridge and unit
-semantics.
+projection for now. A future quantity projection should use the product-layer
+bridge and keep PMQ status visible; ledger-like downstream work must still
+declare inventory and reconciliation rules separately.
 
 ## Deferred Decisions
 
@@ -384,7 +387,8 @@ semantics.
   declaration.
 - Whether the four ITN field teams outside manager-side managed-team links are
   intentional field-team-as-store edge cases or source-maintenance gaps.
-- PMQ gates before accepting a shared product/unit bridge.
+- PMQ gates before PMQ-sensitive inventory, analytics, or BI outputs drop the
+  warning gate.
 
 ## Questions for Hamza
 

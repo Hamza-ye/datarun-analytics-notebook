@@ -2,12 +2,17 @@
 
 Date: 2026-07-03
 
-Status: built and checked in `datarun_meta`.
+Status: superseded by widened all-profiled bridge build/check.
+
+This note records the first RDT-only bridge checkpoint. It is historical
+evidence, not the current active bridge boundary. The active bridge was widened
+after task 21 evidence showed the risk was concentrated in PMQ and could be
+handled with `valid_with_warning` status instead of blocking all products.
 
 ## Purpose
 
-Implement the first accepted product/unit bridge without widening the product
-contract.
+Implement the first RDT-only product/unit bridge without widening the product
+contract. This proved the bridge/check mechanics before the bridge was widened.
 
 Build:
 
@@ -25,14 +30,14 @@ product_work.supply_product_unit_bridge
 
 ## Scope
 
-The bridge currently contains only the four accepted RDT rows from
+At this checkpoint, the bridge contained only the four valid RDT rows from
 [SUPPLY_PRODUCT_UNIT_CONTRACT.md](/home/hamza/datarun_analytics/scripts/product/SUPPLY_PRODUCT_UNIT_CONTRACT.md):
 
-| source category | value role | product | submitted unit | base unit | multiplier |
+| source category | source quantity context | product | submitted unit | base unit | multiplier |
 | --- | --- | --- | --- | --- | ---: |
-| `MRDT25` | `receipt_quantity` | `mrdt` | `pack_25_cassettes` | `cassette` | 25 |
+| `MRDT25` | `movement_quantity` | `mrdt` | `pack_25_cassettes` | `cassette` | 25 |
 | `mrdt_cassette` | `stocktake_balance` | `mrdt` | `cassette` | `cassette` | 1 |
-| `DRDT10` | `receipt_quantity` | `drdt` | `pack_10_cassettes` | `cassette` | 10 |
+| `DRDT10` | `movement_quantity` | `drdt` | `pack_10_cassettes` | `cassette` | 10 |
 | `drdt_cassette` | `stocktake_balance` | `drdt` | `cassette` | `cassette` | 1 |
 
 ## Check Result
@@ -58,14 +63,12 @@ Observed join summary:
 
 ## Boundary
 
-This bridge is product/unit authority for the accepted RDT slice only. It does
-not define source extraction, target scope, custody, inventory consumption,
-completeness, correlation, dashboards, or BI marts.
+This checkpoint does not define source extraction, target scope, custody,
+inventory consumption, completeness, correlation, dashboards, or BI marts.
 
-The next product-layer implementation should be a product-aware routine stock
-quantity projection that joins observed routine detail rows to this bridge. It
-should preserve raw quantities beside base-unit quantities and expose only the
-minimal product/unit status from the contract.
+The active product-layer implementation should use the widened bridge in
+`01_build_supply_product_unit_bridge.sql`, not this checkpoint's RDT-only row
+set.
 
 ## Questions For Hamza
 

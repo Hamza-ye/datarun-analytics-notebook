@@ -18,7 +18,7 @@ The durable stack should stay split:
 | platform source | `scripts/upstream` | metadata, events, tall values, submission state, platform identifiers | product identity, consumption, BI metrics |
 | reference layer | `scripts/upstream` / `ref_core` | entity identity, target lists, assignment scope, relationships, exact bridges | product/unit rules, stock balances, completeness metrics |
 | product layer | `scripts/product` | product identity, source category bridge, unit/base-unit multiplier, product quality gates | observed extraction, activity scope, custody, consumption, completeness |
-| projection layer | future domain folder or schema | observed detail rows joined to reference and product context at source-faithful grain | ledger math, final BI aggregation |
+| projection layer | future domain folder or schema | observed detail rows joined to reference and product context at source-faithful grain | ledger math or BI aggregation |
 | inventory/ledger layer | future downstream contract | stocktake selection, receipts between snapshots, returns, reconciliation, closeout | source identity rules or product bridge definitions |
 | analytics/BI layer | future downstream contract | completeness, service volume, stock pressure, correlation, dashboards, aggregate marts | upstream/reference/product authority |
 
@@ -36,7 +36,7 @@ consumption method can be replaced without changing product identity.
 | `supply_work.supply_routine_stock_movement_authority_projection` | Joins observed routine stock rows to reference context. | It carries `commodity_key` and `quantity_convention_units` from the observed fact; do not treat it as product authority or ledger. | projection layer | Keep as authority projection candidate; later consume product-aware quantity projection instead of embedded MVP product fields. |
 | `supply_work.supply_campaign_team_movement_authority_projection` | AMDD team receipt/return actor, store/work context, selected Team, and managed-team relation. | Adding product columns would mix campaign reference/custody with product/quantity. | campaign projection/reference candidate | Keep product/quantity out. |
 | `34_profile_campaign_movement_value_lanes.sql` and task 20 | Confirms AMDD and ITN have movement value lanes; AMDD observed category values mostly do not resolve to option UID. | Option UID alone could be over-trusted; ITN has metadata but no observed rows in this DB. | product stress-test evidence | Keep read-only. Re-run after ITN observed projections are synced. |
-| `35_profile_supply_product_unit_conventions.sql` and task 21 | Strongest current evidence for shared routine + AMDD product meanings, pack-to-base multipliers, unresolved option UID behavior, and PMQ gates. | It uses a temp candidate convention table; not yet a durable bridge. | product layer | Candidate input for the first product/unit contract and bridge. |
+| `35_profile_supply_product_unit_conventions.sql` and task 21 | Strongest current evidence for shared routine + AMDD product meanings, pack-to-base multipliers, unresolved option UID behavior, and PMQ gates. | The profile itself is evidence only; the active bridge is under `scripts/product`. | product layer | Seed evidence for the supply product/unit contract and bridge. |
 | `supply_work.supply_hf_reporting_completeness_month_mvp` | Current downstream monitoring completeness candidate. | Completeness can be mistaken for product or stock quality. | analytics/downstream contract | Keep outside product. It may consume product later only if a product-aware completeness question is defined. |
 
 ### Archived Supply Work
@@ -45,7 +45,7 @@ consumption method can be replaced without changing product identity.
 | --- | --- | --- | --- | --- |
 | `archive/2026-07-02_legacy_json_path/04_profile_supply_commodity_uom.sql` and task 2 | Historical commodity/UOM evidence; early RDT pack conversion and raw category mapping. | Uses raw payload and pivot comparison from the retired path; chose inline mapping for a first build. | product evidence only | Do not use as authority. Revalidate any carried rule through current `events`/`tall_canonical` profiles. |
 | `archive/2026-07-02_legacy_json_path/11_profile_supply_inferred_consumption_path.sql` and task 5A | Useful thinking for snapshot selection and inferred consumption quality flags. | It is inventory/consumption logic, not product identity. | future inventory/ledger contract | Keep as context only when designing consumption. |
-| `archive/2026-07-02_downstream_marts_retired/*` | Shows old facility/commodity period mart and stocktake completeness approach. | Old mart aggregated stocktake balances and product keys before the layer split. | analytics/downstream only | Do not recreate. Rebuild later from accepted product + projection + downstream contracts. |
+| `archive/2026-07-02_downstream_marts_retired/*` | Shows old facility/commodity period mart and stocktake completeness approach. | Old mart aggregated stocktake balances and product keys before the layer split. | analytics/downstream only | Do not recreate. Rebuild later from reviewed product + projection + downstream contracts. |
 | archived assignment/authority inputs | Historical reference-layer context. | No product ownership. | reference archive | No product action. |
 
 ### Current ICCM Work
@@ -75,7 +75,11 @@ consumption method can be replaced without changing product identity.
 
 ## Chosen Strategy For This Pass
 
-Do not build a product contract yet. First make the boundary visible:
+Status update: this triage led to the product contract and bridge. The active
+bridge now covers all profiled routine and AMDD supply categories; PMQ rows are
+included as `valid_with_warning` instead of blocking the whole bridge.
+
+The boundary remains:
 
 ```text
 raw observed category/value
@@ -101,15 +105,15 @@ or dashboard aggregates.
 
 | priority | item | boundary owner | this pass? | notes |
 | --- | --- | --- | --- | --- |
-| 1 | Write a supply product/unit contract | product | next | Should define bridge grain, required columns, quality states, and what remains provisional. |
-| 2 | Create a small supply product/unit bridge build/check | product | next, after contract | Seed from task 21 evidence, not from archived inline CASE logic. |
-| 3 | Decide where PMQ gates live | product + upstream gate register | next | Move or mirror product-specific gates into `scripts/product` once product governance exists. |
+| 1 | Write a supply product/unit contract | product | done | Defines bridge grain, required columns, quality states, valid rows, and `valid_with_warning` PMQ rows. |
+| 2 | Create a supply product/unit bridge build/check | product | done | Seeded from task 21 evidence, not from archived inline CASE logic. |
+| 3 | Decide where PMQ gates live | product + upstream gate register | done for MVP | PMQ rows are in the bridge as `valid_with_warning`; gates trigger before PMQ-sensitive outputs drop the warning gate. |
 | 4 | Replace hard-coded routine product CASE logic | projection | later | Use product bridge in a product-aware projection; avoid changing observed extraction semantics blindly. |
 | 5 | Product-aware AMDD quantity projection | projection | later | Depends on product bridge; not a campaign custody/reference change. |
 | 6 | ITN product/value re-profile | product stress test | later | Trigger after ITN submissions/events/tall are synced. |
 | 7 | ICCM stock-consumption product profile | product stress test | later | Must start from metadata + `events` + `tall_canonical`, not archived `form_data` extraction. |
 | 8 | Inventory/consumption strategy | inventory/ledger | later | Depends on product-aware quantity projection and snapshot/receipt selection rules. |
-| 9 | Completeness/readiness strategy | analytics/downstream | later | Not product. It consumes accepted reference and observed inputs. |
+| 9 | Completeness/readiness strategy | analytics/downstream | later | Not product. It consumes reviewed reference and observed inputs. |
 | 10 | Case-stock overlap readiness | reference future slice | later | Already gated upstream; product layer may provide product identity for RDT/ACT comparisons after reference overlap is profiled. |
 
 ## Questions For Hamza
