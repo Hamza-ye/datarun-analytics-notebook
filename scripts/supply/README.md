@@ -139,7 +139,7 @@ Routine inventory/ledger handoff:
 
 - [SUPPLY_ROUTINE_INVENTORY_LEDGER_HANDOFF_CONTRACT.md](/home/hamza/datarun_analytics/scripts/supply/SUPPLY_ROUTINE_INVENTORY_LEDGER_HANDOFF_CONTRACT.md)
 
-This draft contract defines the routine-only handoff boundary for later
+This accepted contract defines the routine-only handoff boundary for later
 selected stocktake snapshots, receipt movement rows, and inferred/apparent
 consumption work. It creates no database object.
 
@@ -161,8 +161,8 @@ and authority context separate from product/base-unit meaning.
 Completed in `df5947b`: AMDD campaign movement rows now have a checked product
 quantity projection through the same product bridge.
 
-1. Review and accept or patch the routine-only inventory/ledger handoff
-   contract before writing build SQL.
+1. Write the first routine inventory/ledger build plan against the accepted
+   routine-only handoff contract before writing build SQL.
 2. Build BI-facing outputs only after the inventory/ledger boundary is accepted.
 
 Retired downstream marts:

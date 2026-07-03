@@ -2,9 +2,8 @@
 
 Date: 2026-07-03
 
-Status: draft for review. This document defines the routine-only handoff
-boundary before any inventory, ledger, or inferred-consumption build SQL is
-accepted.
+Status: accepted. This document defines the routine-only handoff boundary
+before any inventory, ledger, or inferred-consumption build SQL is accepted.
 
 ## Purpose
 
@@ -43,8 +42,8 @@ The handoff must not consume:
 
 ## Current Evidence Snapshot
 
-These counts describe the live `datarun_meta` profile used while drafting this
-contract. They are evidence, not permanent thresholds.
+These counts describe the live `datarun_meta` profile used while accepting
+this contract. They are evidence, not permanent thresholds.
 
 | evidence | count |
 | --- | ---: |
@@ -58,6 +57,9 @@ contract. They are evidence, not permanent thresholds.
 | stocktake HF/product/month/submission snapshots | 33,830 |
 | stocktake HF/product/month groups with multiple submissions | 3,609 |
 | stocktake snapshots with duplicate product rows inside one submission | 2,036 |
+| current calendar-month routine stocktake input rows | 74 |
+| current calendar-month selected stocktake snapshots | 56 |
+| current calendar-month pending rows in parked completeness candidate | 1,503 |
 
 `valid_with_warning` rows are eligible for the handoff. The warning remains
 visible and must not be rewritten as clean `valid`.
@@ -73,6 +75,49 @@ in a check, QA, or exception output rather than disappearing silently.
 
 The current routine profile has zero unresolved authority rows and zero
 unresolved or ineligible product quantity rows.
+
+## Warning Criticality
+
+Warnings are not all equivalent.
+
+Blocking conditions:
+
+- unresolved authority rows;
+- unresolved or ineligible product quantity rows;
+- missing target HF holder for a row intended for core inventory;
+- missing product/base-unit quantity for a row intended for product-aware
+  inventory.
+
+These are not present in the current routine handoff profile. If they appear in
+future runs, they are not eligible for core inventory or inferred-consumption
+calculations until decided.
+
+Eligible-with-warning conditions:
+
+- receipt `cross_mu_route`;
+- receipt `no_target_mu_route_group`;
+- receipt or stocktake `platform_org_unit_code_warning_bridge`;
+- `authority_status = 'valid_with_warning'`.
+
+These rows may enter the handoff because the holder/product quantity remains
+usable under the current contract. The warning must remain visible. Route/group
+warnings must not replace source-MU context, and HF warning bridges should not
+be presented as reviewed HF identity.
+
+QA/status conditions:
+
+- `business_date_quality_flag` values such as `FAR_FROM_CREATED_DATE`,
+  `FUTURE_DATE`, or `PRE_2025_DATE`;
+- duplicate product rows inside one stocktake submission;
+- multiple stocktake submissions for one HF/product/month;
+- modified-order vs created-order disagreement;
+- current/open calendar month;
+- missing or sparse receipt evidence between stocktakes;
+- negative inferred consumption.
+
+These conditions do not change source values or selection rules by themselves.
+They must be surfaced in checks, QA output, or status columns so a consumer can
+choose high-confidence filters without losing source evidence.
 
 ## Inventory Holder And Source Context
 
@@ -219,10 +264,22 @@ The parked HF reporting completeness candidate is not an input to this routine
 handoff. Its current pending-period fields are evidence from that candidate,
 not authority for inventory or ledger behavior.
 
-Inventory or inferred-consumption work may define its own period-open or
-period-final status, but it must do so inside the accepted inventory/ledger
-contract or a separately accepted completeness/readiness contract. It must not
-silently depend on `supply_hf_reporting_completeness_month_mvp`.
+The first inventory or inferred-consumption build should carry a simple
+calendar period state without depending on the completeness candidate:
+
+```text
+period_state = 'open'   when business_month >= date_trunc('month', CURRENT_DATE)
+period_state = 'closed' when business_month <  date_trunc('month', CURRENT_DATE)
+```
+
+Finalized inference outputs should exclude `period_state = 'open'` by default.
+Operational or QA outputs may include open-period rows when they are clearly
+marked as nonfinal.
+
+Reporting completeness, readiness, denominator coverage, missing-report
+metrics, and pending-report counts require their own accepted or refactored
+contract before becoming dependencies. Inventory work must not silently depend
+on `supply_hf_reporting_completeness_month_mvp`.
 
 Missing stocktake reporting can affect QA/readiness. It must not create zero
 stock rows or zero consumption rows by default.
@@ -276,13 +333,12 @@ Before build SQL is accepted, the implementation plan must state:
 9. checks for row conservation, duplicate output keys, warning visibility, and
    dependency isolation from parked/removal-bound objects.
 
-## Open Review Items
+## Accepted Review Decisions
 
-The draft still needs explicit review for:
-
-- whether current/open calendar month should be excluded from finalized
-  inference outputs or only marked as open;
-- whether period-open state belongs inside the first inventory build or waits
-  for an accepted completeness/readiness contract;
-- whether warning cleanup should remain non-blocking after the handoff build or
-  be handled before the first SQL implementation.
+- Finalized inference outputs exclude open calendar periods by default.
+  Operational or QA outputs may include them only with explicit nonfinal status.
+- Simple calendar period state belongs in the first inventory or inference
+  build; reporting completeness/readiness remains a separate contract boundary.
+- Current `valid_with_warning` reference/context warnings are eligible and
+  non-blocking. Future warnings must be classified by criticality before they
+  are allowed into core calculations.
