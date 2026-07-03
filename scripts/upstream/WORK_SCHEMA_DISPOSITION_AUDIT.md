@@ -52,6 +52,7 @@ treated as the durable pattern for future activities.
 | `supply_work.supply_routine_stock_product_quantity_projection` | `candidate` | `domain_projection_candidate` | Product-aware routine stock quantity projection from observed detail rows, routine authority context, and the product bridge. | Current product path output for routine rows; do not treat as a ledger, consumption method, completeness surface, or BI mart. |
 | `supply_work.supply_routine_stocktake_snapshot_selection` | `candidate` | `inventory_ledger_candidate` | Selected routine stocktake snapshots at target HF + product + business-month grain, built from accepted routine product quantity rows plus observed submission timestamps. | Current routine inventory-path snapshot selector; not inferred consumption, completeness, or BI. |
 | `supply_work.supply_routine_inventory_movement_handoff` | `candidate` | `inventory_ledger_candidate` | Routine-only inventory movement handoff combining accepted receipt movement rows and selected stocktake snapshots. | Current routine inventory-path movement handoff; not a balance table, inferred consumption, completeness, campaign/ICCM input, or BI. |
+| `supply_work.supply_routine_inventory_period_inference` | `candidate` | `inventory_ledger_candidate` | Closed-consecutive routine inferred/apparent consumption periods from selected stocktakes and accepted receipt windows. | Current routine inventory-path period inference; not source-reported consumption, a balance ledger, completeness, campaign/ICCM input, or BI. |
 | `supply_work.supply_campaign_team_movement_authority_projection` | `candidate` | `domain_projection_candidate` | AMDD-only campaign team movement authority projection from observed Team-reference movement rows plus planned assignment target, observed submission org unit, AMDD property corroboration, selected Team, and managed-team relation. | Keep as campaign movement projection candidate; do not treat as a ledger, balance, closeout, or final custody policy. |
 | `supply_work.supply_campaign_team_movement_product_quantity_projection` | `candidate` | `domain_projection_candidate` | Product-aware AMDD campaign receipt/return quantity projection from observed detail rows, campaign movement authority context, and the product bridge. | Current product path output for AMDD campaign movement rows; reconcile embedded observed extraction before inventory/ledger. Do not treat as a ledger, stock balance, campaign closeout, custody policy, completeness surface, or BI mart. |
 | `supply_work.supply_hf_reporting_observed_overlay` | `candidate` | `downstream_contract_candidate` | HF stocktake observed-participation support for the completeness candidate. | Useful downstream monitoring semantics; not an input to the current product/inventory lower-layer path. Extract or refactor findings only during the inventory/ledger handoff. |
@@ -101,7 +102,9 @@ Current supply reconciliation notes:
 - The routine-only inventory/ledger handoff contract is accepted.
   `supply_routine_stocktake_snapshot_selection` and
   `supply_routine_inventory_movement_handoff` are checked inventory-path
-  candidates under it.
+  candidates under it. `supply_routine_inventory_period_inference` is the
+  checked closed-consecutive inferred/apparent consumption candidate under the
+  same contract.
 
 ## ICCM Work
 
@@ -145,8 +148,8 @@ Current ICCM reconciliation notes:
 Latest DB check result:
 
 - unclassified live work-schema objects: 0
-- candidate objects: 16, total size approximately 185 MB
-- candidate surface lanes: 6 reference, 2 observed work, 4 domain projection, 2
+- candidate objects: 17, total size approximately 195 MB
+- candidate surface lanes: 6 reference, 2 observed work, 4 domain projection, 3
   inventory/ledger, 2 downstream contract
 - live removal-bound objects: 0
 - database view dependencies on removal-bound objects: 0

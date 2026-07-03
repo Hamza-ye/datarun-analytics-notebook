@@ -203,8 +203,9 @@ activity.
   reference-layer contract.
 - Routine observed extraction, authority projection, product bridge, product
   quantity projection, stocktake snapshot selection, and inventory movement
-  handoff are conformed enough to feed routine inferred/apparent period
-  inference.
+  handoff are conformed. Routine closed-consecutive inferred/apparent period
+  inference is checked under the accepted routine inventory/ledger handoff
+  contract.
 - AMDD campaign authority and product quantity projections are checked and
   parked. They are not current inventory inputs.
 - ICCM generated reference candidates and observed overlay are checked and
@@ -221,7 +222,7 @@ surfaces as inputs.
 
 | front | current status | next safe action |
 | --- | --- | --- |
-| routine inventory/ledger | accepted handoff contract; snapshot selector and movement handoff built and checked | Plan routine inferred/apparent period inference from the movement handoff; pause before completeness/readiness, BI, campaign inventory, ICCM stock work, or generalized inventory naming. |
+| routine inventory/ledger | accepted handoff contract; snapshot selector, movement handoff, and closed-consecutive period inference built and checked | Pause before completeness/readiness, BI, campaign inventory, ICCM stock work, generalized inventory naming, or any decision to infer across nonconsecutive stocktake gaps. |
 | AMDD/campaign inventory or closeout | parked | Separate campaign observed extraction from authority/product projections, or make campaign projections consume an accepted observed movement surface first. |
 | ICCM downstream analytics or product/stock work | parked | Split observed participation from CHV scope, TFC responsibility, and admin-district reference context before accepting any durable downstream surface. |
 | HF completeness/readiness | parked downstream candidate | Promote/rename only after a downstream completeness contract is accepted; do not feed product, inventory, or reference work from it. |

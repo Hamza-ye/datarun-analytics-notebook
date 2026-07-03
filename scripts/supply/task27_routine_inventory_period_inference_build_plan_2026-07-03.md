@@ -2,8 +2,7 @@
 
 Date: 2026-07-03
 
-Status: planned from the accepted routine inventory/ledger handoff contract and
-checked routine inventory movement handoff.
+Status: built and checked in `datarun_meta`.
 
 ## Purpose
 
@@ -194,3 +193,54 @@ Stop before writing or accepting SQL if any of these appear:
 - campaign, ICCM, BI, or generalized inventory naming starts to leak in.
 
 No open question blocks the standard closed-consecutive period inference build.
+
+## Build And Check Result
+
+Build:
+
+- [47_build_supply_routine_inventory_period_inference.sql](/home/hamza/datarun_analytics/scripts/supply/47_build_supply_routine_inventory_period_inference.sql)
+
+Check:
+
+- [48_check_supply_routine_inventory_period_inference.sql](/home/hamza/datarun_analytics/scripts/supply/48_check_supply_routine_inventory_period_inference.sql)
+
+Database table:
+
+```text
+supply_work.supply_routine_inventory_period_inference
+```
+
+Executed on 2026-07-03 against `datarun_meta`.
+
+| period_state | inference_status | receipt_window_status | negative | rows |
+| --- | --- | --- | --- | ---: |
+| closed | inferred | has_receipt_rows | false | 2 |
+| closed | inferred | no_receipt_rows | false | 5,181 |
+| closed | inferred_with_warning | has_receipt_rows | false | 44 |
+| closed | inferred_with_warning | has_receipt_rows | true | 7 |
+| closed | inferred_with_warning | no_receipt_rows | false | 12,593 |
+| closed | inferred_with_warning | no_receipt_rows | true | 1,481 |
+
+Check result:
+
+| check | result |
+| --- | --- |
+| inference rows | 19,308 |
+| closed consecutive stocktake pair count | matched |
+| duplicate inference keys | 0 |
+| duplicate HF/product/month grain | 0 |
+| open-period rows | 0 |
+| formula recomputation | matched |
+| source handoff recomputation | matched |
+| missing required values | 0 |
+| hidden warning conditions | 0 |
+| negative inference flag mismatch | 0 |
+| receipt window status mismatch | 0 |
+| missing source handoff keys | 0 |
+| check failures | 0 |
+
+This is the checked standard closed-consecutive inferred/apparent consumption
+surface. It intentionally excludes open periods and closed nonconsecutive gaps.
+The next step should pause before completeness/readiness dependency, BI output,
+AMDD/campaign inventory, ICCM stock work, generalized inventory naming, or any
+decision to infer across nonconsecutive gaps.
