@@ -25,8 +25,7 @@ CREATE TEMP TABLE product_rdt_candidate_bridge (
     base_unit_label text NOT NULL,
     base_unit_multiplier numeric NOT NULL,
     expected_movement_type text NOT NULL,
-    expected_source_quantity_context text NOT NULL,
-    expected_existing_normalization_status text NOT NULL
+    expected_source_quantity_context text NOT NULL
 );
 
 INSERT INTO product_rdt_candidate_bridge (
@@ -37,8 +36,7 @@ INSERT INTO product_rdt_candidate_bridge (
     base_unit_label,
     base_unit_multiplier,
     expected_movement_type,
-    expected_source_quantity_context,
-    expected_existing_normalization_status
+    expected_source_quantity_context
 )
 VALUES
     (
@@ -49,8 +47,7 @@ VALUES
         'cassette',
         25,
         'receipt',
-        'movement_quantity',
-        'receipt_pack_count_converted_by_code_convention'
+        'movement_quantity'
     ),
     (
         'mrdt_cassette',
@@ -60,8 +57,7 @@ VALUES
         'cassette',
         1,
         'stocktake',
-        'stocktake_balance',
-        'stocktake_cassette_or_test_units_by_convention'
+        'stocktake_balance'
     ),
     (
         'DRDT10',
@@ -71,8 +67,7 @@ VALUES
         'cassette',
         10,
         'receipt',
-        'movement_quantity',
-        'receipt_pack_count_converted_by_code_convention'
+        'movement_quantity'
     ),
     (
         'drdt_cassette',
@@ -82,8 +77,7 @@ VALUES
         'cassette',
         1,
         'stocktake',
-        'stocktake_balance',
-        'stocktake_cassette_or_test_units_by_convention'
+        'stocktake_balance'
     );
 
 DROP TABLE IF EXISTS product_rdt_observed_profile;
@@ -102,11 +96,12 @@ SELECT
     f.business_month,
     f.business_date,
     f.commodity_raw_code,
-    f.commodity_key AS existing_commodity_key,
-    f.commodity_family AS existing_commodity_family,
+    CASE
+        WHEN f.movement_type = 'receipt' THEN 'movement_quantity'
+        WHEN f.movement_type = 'stocktake' THEN 'stocktake_balance'
+        ELSE 'unsupported_source_quantity_context'
+    END AS source_quantity_context,
     f.quantity_raw,
-    f.quantity_convention_units AS existing_quantity_convention_units,
-    f.quantity_normalization_status AS existing_quantity_normalization_status,
     f.stocktake_consumed_quantity_raw,
     f.quantity_quality_flag,
     f.commodity_quality_flag,
@@ -117,7 +112,6 @@ SELECT
     b.base_unit_multiplier AS candidate_base_unit_multiplier,
     b.expected_movement_type,
     b.expected_source_quantity_context,
-    b.expected_existing_normalization_status,
     CASE
         WHEN f.quantity_raw IS NULL THEN NULL
         ELSE f.quantity_raw * b.base_unit_multiplier
@@ -127,15 +121,18 @@ SELECT
             THEN 'expected_source_context'
         ELSE 'unexpected_source_context'
     END AS source_context_status,
-    f.commodity_key IS NOT DISTINCT FROM b.product_key AS product_key_parity_flag,
-    f.quantity_convention_units IS NOT DISTINCT FROM (
-        CASE
-            WHEN f.quantity_raw IS NULL THEN NULL
-            ELSE f.quantity_raw * b.base_unit_multiplier
-        END
-    ) AS base_quantity_parity_flag,
-    f.quantity_normalization_status IS NOT DISTINCT FROM b.expected_existing_normalization_status
-        AS normalization_status_parity_flag
+    CASE
+        WHEN f.movement_type = b.expected_movement_type
+         AND (
+             CASE
+                 WHEN f.movement_type = 'receipt' THEN 'movement_quantity'
+                 WHEN f.movement_type = 'stocktake' THEN 'stocktake_balance'
+                 ELSE 'unsupported_source_quantity_context'
+             END
+         ) = b.expected_source_quantity_context
+            THEN true
+        ELSE false
+    END AS source_quantity_context_match_flag
 FROM supply_work.supply_routine_stock_event_fact_canonical f
 JOIN product_rdt_candidate_bridge b
     ON b.source_category_value = f.commodity_raw_code
@@ -157,10 +154,7 @@ SELECT
     count(DISTINCT stock_org_unit_uid) AS stock_org_unit_count,
     sum(quantity_raw) AS source_quantity_sum,
     sum(candidate_base_quantity) AS candidate_base_quantity_sum,
-    sum(existing_quantity_convention_units) AS existing_convention_quantity_sum,
-    bool_and(product_key_parity_flag) AS product_key_parity_all_rows,
-    bool_and(base_quantity_parity_flag) AS base_quantity_parity_all_rows,
-    bool_and(normalization_status_parity_flag) AS normalization_status_parity_all_rows
+    bool_and(source_quantity_context_match_flag) AS source_quantity_context_all_rows
 FROM product_rdt_observed_profile
 GROUP BY
     movement_type,
@@ -174,7 +168,7 @@ GROUP BY
     candidate_base_unit_multiplier
 ORDER BY movement_type, candidate_product_key, commodity_raw_code;
 
-\echo 'SECTION 2: RDT parity or context exceptions'
+\echo 'SECTION 2: RDT context or source-quality exceptions'
 SELECT
     source_row_id,
     movement_type,
@@ -185,20 +179,18 @@ SELECT
     stock_org_unit_code,
     business_month,
     commodity_raw_code,
-    existing_commodity_key,
     candidate_product_key,
+    source_quantity_context,
+    expected_source_quantity_context,
     quantity_raw,
-    existing_quantity_convention_units,
     candidate_base_quantity,
-    existing_quantity_normalization_status,
-    expected_existing_normalization_status,
     quantity_quality_flag,
     commodity_quality_flag
 FROM product_rdt_observed_profile
 WHERE source_context_status <> 'expected_source_context'
-   OR product_key_parity_flag IS NOT TRUE
-   OR base_quantity_parity_flag IS NOT TRUE
-   OR normalization_status_parity_flag IS NOT TRUE
+   OR source_quantity_context_match_flag IS NOT TRUE
+   OR quantity_quality_flag <> 'OK'
+   OR commodity_quality_flag <> 'OK'
 ORDER BY movement_type, commodity_raw_code, submission_uid, event_id
 LIMIT 50;
 
@@ -208,7 +200,6 @@ SELECT
     commodity_raw_code,
     quantity_quality_flag,
     commodity_quality_flag,
-    existing_quantity_normalization_status,
     count(*) AS row_count,
     count(DISTINCT submission_uid) AS submission_count,
     sum(quantity_raw) AS source_quantity_sum,
@@ -218,14 +209,12 @@ GROUP BY
     movement_type,
     commodity_raw_code,
     quantity_quality_flag,
-    commodity_quality_flag,
-    existing_quantity_normalization_status
+    commodity_quality_flag
 ORDER BY
     movement_type,
     commodity_raw_code,
     quantity_quality_flag,
-    commodity_quality_flag,
-    existing_quantity_normalization_status;
+    commodity_quality_flag;
 
 \echo 'SECTION 4: RDT stocktake reported consumed quantity profile'
 SELECT
@@ -307,9 +296,8 @@ ORDER BY ts.movement_type;
 SELECT
     count(*) AS rdt_detail_row_count,
     count(*) FILTER (WHERE source_context_status <> 'expected_source_context') AS unexpected_source_context_rows,
-    count(*) FILTER (WHERE product_key_parity_flag IS NOT TRUE) AS product_key_mismatch_rows,
-    count(*) FILTER (WHERE base_quantity_parity_flag IS NOT TRUE) AS base_quantity_mismatch_rows,
-    count(*) FILTER (WHERE normalization_status_parity_flag IS NOT TRUE) AS normalization_status_mismatch_rows,
+    count(*) FILTER (WHERE source_quantity_context_match_flag IS NOT TRUE)
+        AS source_quantity_context_mismatch_rows,
     count(*) FILTER (WHERE quantity_quality_flag <> 'OK') AS non_ok_quantity_rows,
     count(*) FILTER (WHERE commodity_quality_flag <> 'OK') AS non_ok_commodity_rows
 FROM product_rdt_observed_profile;

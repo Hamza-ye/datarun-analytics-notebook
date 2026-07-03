@@ -46,10 +46,11 @@ scripts/supply/35_profile_supply_product_unit_conventions.sql
 scripts/supply/task21_supply_product_unit_conventions_2026-07-03.md
 ```
 
-The existing `commodity_key`, `commodity_family`, `quantity_convention_units`,
-and `quantity_normalization_status` fields in the routine observed fact are
-parity evidence from the MVP build. They are not durable product authority for
-new downstream work.
+The old `commodity_key`, `commodity_family`, `quantity_convention_units`, and
+`quantity_normalization_status` fields from the routine observed fact were
+transition parity evidence from the MVP build. They are now retired from the
+active observed-work and authority projections. Product identity and base-unit
+quantity come from this bridge and product-aware projection outputs.
 
 ## Bridge Grain
 

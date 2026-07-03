@@ -208,19 +208,18 @@ ORDER BY
 
 SELECT
     movement_type,
-    commodity_key,
-    commodity_family,
-    quantity_normalization_status,
+    commodity_raw_code AS source_category_value,
+    commodity_value_ref_type AS source_category_ref_type,
+    commodity_option_code AS source_category_option_code,
     count(*) AS detail_rows,
     sum(quantity_raw) AS quantity_raw_sum,
-    sum(quantity_convention_units) AS quantity_convention_units_sum,
     sum(consumed_quantity_raw) AS consumed_quantity_sum
 FROM supply_work.supply_routine_stock_event_fact_canonical
 WHERE row_role = 'detail'
   AND quantity_metric_eligible_flag
 GROUP BY
     movement_type,
-    commodity_key,
-    commodity_family,
-    quantity_normalization_status
-ORDER BY movement_type, commodity_family, commodity_key;
+    commodity_raw_code,
+    commodity_value_ref_type,
+    commodity_option_code
+ORDER BY movement_type, source_category_value;

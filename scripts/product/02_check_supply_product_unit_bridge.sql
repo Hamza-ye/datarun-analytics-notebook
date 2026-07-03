@@ -182,7 +182,6 @@ routine_observed AS (
         f.commodity_option_name AS category_option_name,
         f.quantity_raw,
         f.quantity_raw_text,
-        f.quantity_convention_units AS old_mvp_convention_quantity,
         NULL::text AS uom_value_text,
         NULL::text AS uom_value_ref_uid,
         NULL::text AS uom_option_code,
@@ -210,7 +209,6 @@ campaign_observed AS (
         cp.category_option_name,
         cp.quantity_raw,
         cp.quantity_raw_text,
-        NULL::numeric AS old_mvp_convention_quantity,
         cp.uom_value_text,
         cp.uom_value_ref_uid,
         cp.uom_option_code,
@@ -278,8 +276,7 @@ SELECT
     count(*) AS row_count,
     count(DISTINCT submission_uid) AS submission_count,
     sum(quantity_raw) AS source_quantity_sum,
-    sum(bridge_base_quantity) AS bridge_base_quantity_sum,
-    sum(old_mvp_convention_quantity) AS old_mvp_convention_quantity_sum
+    sum(bridge_base_quantity) AS bridge_base_quantity_sum
 FROM product_supply_joined_category_rows
 GROUP BY
     source_slice,
@@ -464,10 +461,6 @@ WITH observed_failures AS (
             WHERE product_key IS NULL
         ) AS unjoined_rows,
         count(*) FILTER (
-            WHERE source_slice LIKE 'routine_%'
-              AND bridge_base_quantity IS DISTINCT FROM old_mvp_convention_quantity
-        ) AS routine_base_quantity_mismatch_rows,
-        count(*) FILTER (
             WHERE quantity_quality_flag <> 'OK'
         ) AS non_ok_quantity_rows,
         count(*) FILTER (
@@ -509,14 +502,6 @@ SELECT
     'Observed supply category/source-quantity-context rows must join the product bridge.'
 FROM observed_failures
 WHERE unjoined_rows > 0
-UNION ALL
-SELECT
-    'error',
-    'routine_base_quantity_mismatch_rows',
-    routine_base_quantity_mismatch_rows,
-    'Routine bridge base quantity must match the previous MVP convention output.'
-FROM observed_failures
-WHERE routine_base_quantity_mismatch_rows > 0
 UNION ALL
 SELECT
     'error',

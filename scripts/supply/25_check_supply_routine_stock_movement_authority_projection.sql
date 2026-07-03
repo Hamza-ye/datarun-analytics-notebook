@@ -9,8 +9,7 @@ SELECT
     count(DISTINCT movement_projection_key) AS distinct_keys,
     count(DISTINCT submission_uid) AS submissions,
     count(DISTINCT assignment_uid) AS assignments,
-    count(DISTINCT target_hf_code) AS target_hfs,
-    count(DISTINCT commodity_key) AS commodities
+    count(DISTINCT target_hf_code) AS target_hfs
 FROM supply_work.supply_routine_stock_movement_authority_projection
 GROUP BY movement_type
 ORDER BY movement_type;
@@ -75,13 +74,12 @@ SELECT
 FROM supply_work.supply_routine_stock_movement_authority_projection
 WHERE movement_type = 'receipt';
 
-\echo '6) Quantity-eligible detail rows'
+\echo '6) Observed quantity eligibility by authority'
 SELECT
     movement_type,
     authority_status,
     quantity_metric_eligible_flag,
-    count(*) AS rows,
-    sum(quantity_convention_units) AS quantity_convention_units
+    count(*) AS rows
 FROM supply_work.supply_routine_stock_movement_authority_projection
 GROUP BY
     movement_type,

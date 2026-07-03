@@ -336,55 +336,7 @@ parsed_values AS (
 mapped_values AS (
     SELECT
         pv.*,
-        date_trunc('month', pv.business_date)::date AS business_month,
-        -- Raw commodity strings are source values from known fields. They are
-        -- normalized here for the MVP projection only; durable product identity
-        -- should move behind an explicit product bridge/reference table.
-        CASE
-            WHEN pv.commodity_raw_code IN ('MRDT25', 'mrdt_cassette') THEN 'mrdt'
-            WHEN pv.commodity_raw_code IN ('DRDT10', 'drdt_cassette') THEN 'drdt'
-            WHEN pv.commodity_raw_code IN ('ACT20', 'act20_tape') THEN 'act20'
-            WHEN pv.commodity_raw_code IN ('ACT40', 'act40_tape') THEN 'act40'
-            WHEN pv.commodity_raw_code IN ('ACT60', 'act60_tape') THEN 'act60'
-            WHEN pv.commodity_raw_code IN ('ACT80', 'act80_tape') THEN 'act80'
-            WHEN pv.commodity_raw_code IN ('PMQ15MGTape10Tablets', 'Primaquin_15_mg_tablet')
-                THEN 'primaquine_15mg'
-            WHEN pv.commodity_raw_code IN ('PMQTape10Tablets', 'Primaquin_7.5_mg_tablet')
-                THEN 'primaquine_7_5mg'
-            WHEN pv.commodity_raw_code IN ('ARTINJ', 'Artesunate_60_mg_ampoule')
-                THEN 'artesunate_injection'
-            WHEN pv.commodity_raw_code IS NULL THEN NULL
-            ELSE 'other_or_unknown'
-        END AS commodity_key,
-        CASE
-            WHEN pv.commodity_raw_code IN ('MRDT25', 'mrdt_cassette') THEN 'mRDT'
-            WHEN pv.commodity_raw_code IN ('DRDT10', 'drdt_cassette') THEN 'dRDT'
-            WHEN pv.commodity_raw_code IN ('ACT20', 'act20_tape', 'ACT40', 'act40_tape',
-                                           'ACT60', 'act60_tape', 'ACT80', 'act80_tape')
-                THEN 'ACT'
-            WHEN pv.commodity_raw_code IN ('PMQ15MGTape10Tablets', 'PMQTape10Tablets',
-                                           'Primaquin_15_mg_tablet', 'Primaquin_7.5_mg_tablet')
-                THEN 'primaquine'
-            WHEN pv.commodity_raw_code IN ('ARTINJ', 'Artesunate_60_mg_ampoule')
-                THEN 'artesunate_injection'
-            WHEN pv.commodity_raw_code IS NULL THEN NULL
-            ELSE 'other_or_unknown'
-        END AS commodity_family,
-        CASE
-            WHEN pv.quantity_raw IS NULL THEN NULL
-            WHEN pv.commodity_raw_code = 'MRDT25' THEN pv.quantity_raw * 25
-            WHEN pv.commodity_raw_code = 'DRDT10' THEN pv.quantity_raw * 10
-            ELSE pv.quantity_raw
-        END AS quantity_convention_units,
-        CASE
-            WHEN pv.row_role = 'root' THEN 'ROOT_ROW'
-            WHEN pv.commodity_tall_id IS NULL OR pv.quantity_tall_id IS NULL
-                THEN 'MISSING_CANONICAL_VALUE'
-            WHEN pv.commodity_raw_code IN ('MRDT25', 'DRDT10') THEN 'receipt_pack_count_converted_by_code_convention'
-            WHEN pv.commodity_raw_code IN ('mrdt_cassette', 'drdt_cassette') THEN 'stocktake_cassette_or_test_units_by_convention'
-            WHEN pv.commodity_raw_code IS NULL THEN 'MISSING_COMMODITY'
-            ELSE 'not_normalized_no_explicit_uom'
-        END AS quantity_normalization_status
+        date_trunc('month', pv.business_date)::date AS business_month
     FROM parsed_values pv
 ),
 quality_values AS (
@@ -419,7 +371,6 @@ quality_values AS (
             WHEN mv.row_role = 'root' THEN 'ROOT_ROW'
             WHEN mv.commodity_tall_id IS NULL THEN 'MISSING_CANONICAL_VALUE'
             WHEN mv.commodity_raw_code IS NULL OR btrim(mv.commodity_raw_code) = '' THEN 'BLANK'
-            WHEN mv.commodity_key = 'other_or_unknown' THEN 'UNKNOWN'
             ELSE 'OK'
         END AS commodity_quality_flag
     FROM mapped_values mv
@@ -591,8 +542,6 @@ SELECT
     qv.commodity_canonical_element_id,
     qv.commodity_canonical_path,
     qv.commodity_source_value_count,
-    qv.commodity_key,
-    qv.commodity_family,
     qv.quantity_raw_text,
     qv.quantity_raw,
     qv.quantity_source_layer,
@@ -600,8 +549,6 @@ SELECT
     qv.quantity_canonical_element_id,
     qv.quantity_canonical_path,
     qv.quantity_source_value_count,
-    qv.quantity_convention_units,
-    qv.quantity_normalization_status,
     qv.consumed_quantity_raw_text,
     qv.consumed_quantity_raw,
     qv.consumed_quantity_source_layer,
@@ -614,17 +561,9 @@ SELECT
             THEN qv.quantity_raw
     END AS receipt_quantity_raw,
     CASE
-        WHEN qv.movement_type = 'receipt' AND qv.row_role = 'detail'
-            THEN qv.quantity_convention_units
-    END AS receipt_quantity_convention_units,
-    CASE
         WHEN qv.movement_type = 'stocktake' AND qv.row_role = 'detail'
             THEN qv.quantity_raw
     END AS stocktake_balance_raw,
-    CASE
-        WHEN qv.movement_type = 'stocktake' AND qv.row_role = 'detail'
-            THEN qv.quantity_convention_units
-    END AS stocktake_balance_convention_units,
     CASE
         WHEN qv.movement_type = 'stocktake' AND qv.row_role = 'detail'
             THEN qv.consumed_quantity_raw
@@ -652,9 +591,9 @@ CREATE INDEX supply_routine_stock_event_fact_canon_event_idx
 CREATE INDEX supply_routine_stock_event_fact_canon_month_idx
     ON supply_work.supply_routine_stock_event_fact_canonical (business_month);
 
-CREATE INDEX supply_routine_stock_event_fact_canon_org_commodity_idx
+CREATE INDEX supply_routine_stock_event_fact_canon_org_category_idx
     ON supply_work.supply_routine_stock_event_fact_canonical
-    (stock_org_unit_uid, commodity_key);
+    (stock_org_unit_uid, commodity_raw_code);
 
 COMMENT ON TABLE supply_work.supply_routine_stock_event_fact_canonical IS
     'Active canonical observed-work source for routine supply receipt and stocktake. Built from public.events plus public.tall_canonical field values.';

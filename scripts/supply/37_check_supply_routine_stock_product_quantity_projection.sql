@@ -182,22 +182,6 @@ SELECT
 FROM base_quantity_mismatch
 WHERE rows > 0;
 
-WITH old_mvp_parity AS (
-    SELECT count(*) AS rows
-    FROM supply_work.supply_routine_stock_product_quantity_projection p
-    JOIN supply_work.supply_routine_stock_event_fact_canonical f
-        ON f.source_row_id = p.observed_work_source_row_id
-    WHERE p.base_unit_quantity IS DISTINCT FROM f.quantity_convention_units
-)
-INSERT INTO supply_routine_stock_product_qty_check_failures
-SELECT
-    'error',
-    'old_mvp_quantity_parity_mismatch',
-    rows,
-    'Product bridge base quantity should match the previous MVP convention quantity for this transition.'
-FROM old_mvp_parity
-WHERE rows > 0;
-
 WITH stale_product_labels AS (
     SELECT count(*) AS rows
     FROM supply_work.supply_routine_stock_product_quantity_projection

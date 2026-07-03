@@ -11,6 +11,8 @@
 -- - stocktake target HF identity still comes from the stock org unit bridge.
 --   That code bridge remains warning-status MVP evidence, not a durable
 --   platform selector.
+-- - product/category identity and base-unit quantity stay in the product
+--   bridge/projection path.
 --
 -- This is an MVP authority projection, not a final inventory ledger.
 
@@ -180,12 +182,6 @@ SELECT
         AS route_context_status,
     f.business_date,
     f.business_month,
-    f.commodity_key,
-    f.commodity_family,
-    CASE
-        WHEN f.movement_type = 'receipt' THEN f.receipt_quantity_convention_units
-        WHEN f.movement_type = 'stocktake' THEN f.stocktake_balance_convention_units
-    END AS quantity_convention_units,
     f.quantity_metric_eligible_flag,
     CASE
         WHEN f.movement_type = 'receipt'
@@ -254,10 +250,10 @@ CREATE INDEX supply_routine_stock_move_auth_proj_status_idx
         authority_status
     );
 
-CREATE INDEX supply_routine_stock_move_auth_proj_hf_commodity_idx
+CREATE INDEX supply_routine_stock_move_auth_proj_hf_month_idx
     ON supply_work.supply_routine_stock_movement_authority_projection (
         target_hf_code,
-        commodity_key
+        business_month
     );
 
 COMMENT ON TABLE supply_work.supply_routine_stock_movement_authority_projection IS

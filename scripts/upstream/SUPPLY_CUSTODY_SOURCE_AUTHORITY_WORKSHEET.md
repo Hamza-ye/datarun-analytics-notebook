@@ -519,11 +519,13 @@ assignment_uid
 team_uid
 mu_context_key
 target_hf_key
-commodity_key
-quantity_convention_units
 business_date
+business_month
 authority_status
 ```
+
+Product/category identity and base-unit quantity are added by the product
+bridge/projection path, not by this authority projection.
 
 Done when:
 
