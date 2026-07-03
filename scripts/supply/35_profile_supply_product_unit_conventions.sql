@@ -159,8 +159,8 @@ VALUES
         'current_convention_unit',
         'current_convention_unit',
         1,
-        'valid_with_warning_pmq_multiplier_pending_confirmation',
-        'Hamza is about 80 percent sure PMQ15MGTape10Tablets and Primaquin_15_mg_tablet both use multiplier 1; confirm before PMQ-sensitive outputs drop the warning gate.'
+        'valid_current_convention_unit',
+        'Hamza confirmed PMQ15MGTape10Tablets and Primaquin_15_mg_tablet are primaquine 15 mg in the current MVP bridge convention.'
     ),
     (
         'Primaquin_15_mg_tablet',
@@ -169,28 +169,28 @@ VALUES
         'current_convention_unit',
         'current_convention_unit',
         1,
-        'valid_with_warning_pmq_multiplier_pending_confirmation',
-        'Hamza is about 80 percent sure PMQ15MGTape10Tablets and Primaquin_15_mg_tablet both use multiplier 1; confirm before PMQ-sensitive outputs drop the warning gate.'
+        'valid_current_convention_unit',
+        'Hamza confirmed PMQ15MGTape10Tablets and Primaquin_15_mg_tablet are primaquine 15 mg in the current MVP bridge convention.'
     ),
     (
         'PMQTape10Tablets',
-        'primaquine_7_5mg_candidate',
+        'primaquine_7_5mg',
         'primaquine',
         'current_convention_unit',
         'current_convention_unit',
         1,
-        'valid_with_warning_pmq_identity_pending_confirmation',
-        'Hamza vaguely recalls PMQTape10Tablets and Primaquin_7.5_mg_tablet were handled as renamed/split; confirm identity and unit before PMQ-sensitive outputs drop the warning gate.'
+        'valid_current_convention_unit',
+        'Hamza confirmed PMQTape10Tablets and Primaquin_7.5_mg_tablet are primaquine 7.5 mg in the current MVP bridge convention.'
     ),
     (
         'Primaquin_7.5_mg_tablet',
-        'primaquine_7_5mg_candidate',
+        'primaquine_7_5mg',
         'primaquine',
         'current_convention_unit',
         'current_convention_unit',
         1,
-        'valid_with_warning_pmq_identity_pending_confirmation',
-        'Hamza vaguely recalls PMQTape10Tablets and Primaquin_7.5_mg_tablet were handled as renamed/split; confirm identity and unit before PMQ-sensitive outputs drop the warning gate.'
+        'valid_current_convention_unit',
+        'Hamza confirmed PMQTape10Tablets and Primaquin_7.5_mg_tablet are primaquine 7.5 mg in the current MVP bridge convention.'
     ),
     (
         'ARTINJ',
@@ -540,22 +540,7 @@ WITH checks AS (
     FROM supply_product_unit_observed_rows o
     JOIN supply_product_unit_candidate_convention c
         ON c.source_category_value = o.category_value_text
-    WHERE c.convention_status IN (
-        'valid_with_warning_pmq_multiplier_pending_confirmation',
-        'valid_with_warning_pmq_identity_pending_confirmation'
-    )
-    UNION ALL
-    SELECT 'rows_with_pmq15_valid_with_warning_multiplier_1', count(*)
-    FROM supply_product_unit_observed_rows o
-    JOIN supply_product_unit_candidate_convention c
-        ON c.source_category_value = o.category_value_text
-    WHERE c.convention_status = 'valid_with_warning_pmq_multiplier_pending_confirmation'
-    UNION ALL
-    SELECT 'rows_with_pmq_7_5_valid_with_warning_identity_gate', count(*)
-    FROM supply_product_unit_observed_rows o
-    JOIN supply_product_unit_candidate_convention c
-        ON c.source_category_value = o.category_value_text
-    WHERE c.convention_status = 'valid_with_warning_pmq_identity_pending_confirmation'
+    WHERE c.convention_status LIKE 'valid_with_warning%'
     UNION ALL
     SELECT 'option_values_without_resolved_option_uid', count(*)
     FROM supply_product_unit_observed_rows
@@ -589,10 +574,7 @@ FROM supply_product_unit_observed_rows o
 LEFT JOIN supply_product_unit_candidate_convention c
     ON c.source_category_value = o.category_value_text
 WHERE c.source_category_value IS NULL
-   OR c.convention_status IN (
-       'valid_with_warning_pmq_multiplier_pending_confirmation',
-       'valid_with_warning_pmq_identity_pending_confirmation'
-   )
+   OR c.convention_status LIKE 'valid_with_warning%'
    OR o.quantity_raw IS NULL
    OR o.category_value_text IS NULL
    OR o.uom_value_text IS NOT NULL

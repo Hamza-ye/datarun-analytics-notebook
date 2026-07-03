@@ -91,8 +91,6 @@ them.
 | --- | --- |
 | `reviewed_category_unit_rule` | reviewed category/source quantity context rule. |
 | `current_convention_unit` | current submitted/base convention is valid for projection. |
-| `pmq_multiplier_pending_confirmation` | PMQ15 multiplier is not settled for PMQ-sensitive outputs. |
-| `pmq_identity_pending_confirmation` | PMQ 7.5 identity/name split is not settled for PMQ-sensitive outputs. |
 
 ## Contract Rows
 
@@ -112,10 +110,10 @@ them.
 | `act60_tape` | `stocktake_balance` | `act60` | `ACT` | `current_convention_unit` | `current_convention_unit` | 1 | `valid` | `current_convention_unit` |  |
 | `ACT80` | `movement_quantity` | `act80` | `ACT` | `current_convention_unit` | `current_convention_unit` | 1 | `valid` | `current_convention_unit` |  |
 | `act80_tape` | `stocktake_balance` | `act80` | `ACT` | `current_convention_unit` | `current_convention_unit` | 1 | `valid` | `current_convention_unit` |  |
-| `PMQ15MGTape10Tablets` | `movement_quantity` | `primaquine_15mg` | `primaquine` | `current_convention_unit` | `current_convention_unit` | 1 | `valid_with_warning` | `pmq_multiplier_pending_confirmation` | `supply_product_unit_pmq15_multiplier` |
-| `Primaquin_15_mg_tablet` | `stocktake_balance` | `primaquine_15mg` | `primaquine` | `current_convention_unit` | `current_convention_unit` | 1 | `valid_with_warning` | `pmq_multiplier_pending_confirmation` | `supply_product_unit_pmq15_multiplier` |
-| `PMQTape10Tablets` | `movement_quantity` | `primaquine_7_5mg_candidate` | `primaquine` | `current_convention_unit` | `current_convention_unit` | 1 | `valid_with_warning` | `pmq_identity_pending_confirmation` | `supply_product_unit_pmq_7_5_identity` |
-| `Primaquin_7.5_mg_tablet` | `stocktake_balance` | `primaquine_7_5mg_candidate` | `primaquine` | `current_convention_unit` | `current_convention_unit` | 1 | `valid_with_warning` | `pmq_identity_pending_confirmation` | `supply_product_unit_pmq_7_5_identity` |
+| `PMQ15MGTape10Tablets` | `movement_quantity` | `primaquine_15mg` | `primaquine` | `current_convention_unit` | `current_convention_unit` | 1 | `valid` | `current_convention_unit` |  |
+| `Primaquin_15_mg_tablet` | `stocktake_balance` | `primaquine_15mg` | `primaquine` | `current_convention_unit` | `current_convention_unit` | 1 | `valid` | `current_convention_unit` |  |
+| `PMQTape10Tablets` | `movement_quantity` | `primaquine_7_5mg` | `primaquine` | `current_convention_unit` | `current_convention_unit` | 1 | `valid` | `current_convention_unit` |  |
+| `Primaquin_7.5_mg_tablet` | `stocktake_balance` | `primaquine_7_5mg` | `primaquine` | `current_convention_unit` | `current_convention_unit` | 1 | `valid` | `current_convention_unit` |  |
 
 ## Unit Rule
 

@@ -6,8 +6,8 @@ Status: superseded by widened all-profiled bridge build/check.
 
 This note records the first RDT-only bridge checkpoint. It is historical
 evidence, not the current active bridge boundary. The active bridge was widened
-after task 21 evidence showed the risk was concentrated in PMQ and could be
-handled with `valid_with_warning` status instead of blocking all products.
+after task 21 evidence, and PMQ 15 mg / 7.5 mg were later closed as distinct
+valid product keys.
 
 ## Purpose
 

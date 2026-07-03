@@ -74,7 +74,7 @@ inventory/ledger decision.
 
 This profile proved the first source-context and multiplier mechanics. The
 active product/unit bridge now covers all profiled routine and AMDD categories;
-PMQ rows are carried as `valid_with_warning`.
+PMQ 15 mg and PMQ 7.5 mg were later closed as distinct valid product keys.
 
 ## Questions For Hamza
 

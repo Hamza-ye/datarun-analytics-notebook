@@ -36,7 +36,7 @@ consumption method can be replaced without changing product identity.
 | `supply_work.supply_routine_stock_movement_authority_projection` | Joins observed routine stock rows to reference context. | It carries `commodity_key` and `quantity_convention_units` from the observed fact; do not treat it as product authority or ledger. | projection layer | Keep as authority projection candidate; later consume product-aware quantity projection instead of embedded MVP product fields. |
 | `supply_work.supply_campaign_team_movement_authority_projection` | AMDD team receipt/return actor, store/work context, selected Team, and managed-team relation. | Adding product columns would mix campaign reference/custody with product/quantity. | campaign projection/reference candidate | Keep product/quantity out. |
 | `34_profile_campaign_movement_value_lanes.sql` and task 20 | Confirms AMDD and ITN have movement value lanes; AMDD observed category values mostly do not resolve to option UID. | Option UID alone could be over-trusted; ITN has metadata but no observed rows in this DB. | product stress-test evidence | Keep read-only. Re-run after ITN observed projections are synced. |
-| `35_profile_supply_product_unit_conventions.sql` and task 21 | Strongest current evidence for shared routine + AMDD product meanings, pack-to-base multipliers, unresolved option UID behavior, and PMQ gates. | The profile itself is evidence only; the active bridge is under `scripts/product`. | product layer | Seed evidence for the supply product/unit contract and bridge. |
+| `35_profile_supply_product_unit_conventions.sql` and task 21 | Strongest current evidence for shared routine + AMDD product meanings, pack-to-base multipliers, unresolved option UID behavior, and PMQ split. | The profile itself is evidence only; the active bridge is under `scripts/product`. | product layer | Seed evidence for the supply product/unit contract and bridge. |
 | `supply_work.supply_hf_reporting_completeness_month_mvp` | Current downstream monitoring completeness candidate. | Completeness can be mistaken for product or stock quality. | analytics/downstream contract | Keep outside product. It may consume product later only if a product-aware completeness question is defined. |
 
 ### Archived Supply Work
@@ -68,7 +68,7 @@ consumption method can be replaced without changing product identity.
 
 | artifact | useful evidence | transfer risk | boundary owner | action |
 | --- | --- | --- | --- | --- |
-| `DECISION_GATE_REGISTER.md` PMQ gates | Current open product/unit decisions. | Product gates live in upstream only because the product folder did not exist yet. | product decision gates, with upstream pointer if needed | In the next pass, decide whether to move product gates into `scripts/product` and leave only cross-layer gates upstream. |
+| `DECISION_GATE_REGISTER.md` product gates | No current product/unit gate remains after PMQ closure. | Product gates should not live upstream unless they cross boundaries. | product layer, with upstream pointer only if cross-layer | Keep future product gates in `scripts/product` unless they affect reference or downstream boundary decisions. |
 | `HF_REPORTING_COMPLETENESS_SOURCE_AUTHORITY_WORKSHEET.md` | Correctly says stocktake/receipt dates matter later for inventory/consumption. | Completeness can drift into stock/product quality. | analytics/downstream contract | Keep outside product except for any future product-aware QA question. |
 | `CAMPAIGN_CUSTODY_MOVEMENT_SOURCE_AUTHORITY_WORKSHEET.md` product section | Correctly parks product/quantity outside campaign authority. | Campaign custody could absorb product rules. | campaign/reference plus product boundary | Keep product/quantity outside campaign authority. |
 | `REFERENCE_LIST_LAYERING_CONTRACT.md` downstream candidate language | Defines lane separation and observed-work boundary. | Product layer should not be retrofitted into reference contract casually. | upstream contract | No contract patch now. |
@@ -76,8 +76,8 @@ consumption method can be replaced without changing product identity.
 ## Chosen Strategy For This Pass
 
 Status update: this triage led to the product contract and bridge. The active
-bridge now covers all profiled routine and AMDD supply categories; PMQ rows are
-included as `valid_with_warning` instead of blocking the whole bridge.
+bridge now covers all profiled routine and AMDD supply categories; PMQ 15 mg
+and PMQ 7.5 mg are split into distinct valid product keys.
 
 The boundary remains:
 
@@ -96,7 +96,7 @@ be safely derived from platform metadata and observed values:
 - source category value to submitted unit.
 - submitted unit to base unit multiplier.
 - product family/reporting group.
-- quality status and decision gate.
+- quality status and decision gate when a real product/unit gate exists.
 
 It should not maintain generated event rows, target lists, full product facts,
 or dashboard aggregates.
@@ -105,9 +105,9 @@ or dashboard aggregates.
 
 | priority | item | boundary owner | this pass? | notes |
 | --- | --- | --- | --- | --- |
-| 1 | Write a supply product/unit contract | product | done | Defines bridge grain, required columns, quality states, valid rows, and `valid_with_warning` PMQ rows. |
+| 1 | Write a supply product/unit contract | product | done | Defines bridge grain, required columns, quality states, and valid rows. |
 | 2 | Create a supply product/unit bridge build/check | product | done | Seeded from task 21 evidence, not from archived inline CASE logic. |
-| 3 | Decide where PMQ gates live | product + upstream gate register | done for MVP | PMQ rows are in the bridge as `valid_with_warning`; gates trigger before PMQ-sensitive outputs drop the warning gate. |
+| 3 | Close PMQ product/unit gates | product | done | PMQ 15 mg and PMQ 7.5 mg are distinct valid products in the MVP bridge. |
 | 4 | Replace hard-coded routine product CASE logic | projection | later | Use product bridge in a product-aware projection; avoid changing observed extraction semantics blindly. |
 | 5 | Product-aware AMDD quantity projection | projection | later | Depends on product bridge; not a campaign custody/reference change. |
 | 6 | ITN product/value re-profile | product stress test | later | Trigger after ITN submissions/events/tall are synced. |

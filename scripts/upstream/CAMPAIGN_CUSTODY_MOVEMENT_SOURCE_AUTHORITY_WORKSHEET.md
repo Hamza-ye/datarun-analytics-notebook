@@ -366,15 +366,13 @@ Current result:
 - ITN Phase 3 metadata has quantity/value lanes, but observed ITN
   submissions/events/tall are not synced in this database.
 - Hamza confirmed AMDD campaign and routine categories share product meaning.
-  The remaining risk is unit convention, especially pack-to-base multipliers
-  and PMQ cutover.
-- PMQ confirmation is tracked as a non-blocking decision gate in
-  [DECISION_GATE_REGISTER.md](/home/hamza/datarun_analytics/scripts/upstream/DECISION_GATE_REGISTER.md).
+  Product/unit interpretation belongs to the product bridge, not this campaign
+  authority worksheet.
 
 Implication: keep product/quantity evidence out of the campaign authority
 projection for now. A future quantity projection should use the product-layer
-bridge and keep PMQ status visible; ledger-like downstream work must still
-declare inventory and reconciliation rules separately.
+bridge; ledger-like downstream work must still declare inventory and
+reconciliation rules separately.
 
 ## Deferred Decisions
 
@@ -387,10 +385,7 @@ declare inventory and reconciliation rules separately.
   declaration.
 - Whether the four ITN field teams outside manager-side managed-team links are
   intentional field-team-as-store edge cases or source-maintenance gaps.
-- PMQ gates before PMQ-sensitive inventory, analytics, or BI outputs drop the
-  warning gate.
 
 ## Questions for Hamza
 
-None blocking for campaign custody. PMQ confirmation is registered for later
-product/unit bridge work.
+None blocking for campaign custody.

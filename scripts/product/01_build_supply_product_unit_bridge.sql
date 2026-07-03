@@ -284,9 +284,9 @@ VALUES
         'current_convention_unit',
         'current_convention_unit',
         1,
-        'valid_with_warning',
-        'pmq_multiplier_pending_confirmation',
-        'supply_product_unit_pmq15_multiplier',
+        'valid',
+        'current_convention_unit',
+        NULL,
         'scripts/product/SUPPLY_PRODUCT_UNIT_CONTRACT.md',
         'scripts/supply/task21_supply_product_unit_conventions_2026-07-03.md'
     ),
@@ -299,9 +299,9 @@ VALUES
         'current_convention_unit',
         'current_convention_unit',
         1,
-        'valid_with_warning',
-        'pmq_multiplier_pending_confirmation',
-        'supply_product_unit_pmq15_multiplier',
+        'valid',
+        'current_convention_unit',
+        NULL,
         'scripts/product/SUPPLY_PRODUCT_UNIT_CONTRACT.md',
         'scripts/supply/task21_supply_product_unit_conventions_2026-07-03.md'
     ),
@@ -309,14 +309,14 @@ VALUES
         'datarun_public',
         'PMQTape10Tablets',
         'movement_quantity',
-        'primaquine_7_5mg_candidate',
+        'primaquine_7_5mg',
         'primaquine',
         'current_convention_unit',
         'current_convention_unit',
         1,
-        'valid_with_warning',
-        'pmq_identity_pending_confirmation',
-        'supply_product_unit_pmq_7_5_identity',
+        'valid',
+        'current_convention_unit',
+        NULL,
         'scripts/product/SUPPLY_PRODUCT_UNIT_CONTRACT.md',
         'scripts/supply/task21_supply_product_unit_conventions_2026-07-03.md'
     ),
@@ -324,17 +324,17 @@ VALUES
         'datarun_public',
         'Primaquin_7.5_mg_tablet',
         'stocktake_balance',
-        'primaquine_7_5mg_candidate',
+        'primaquine_7_5mg',
         'primaquine',
         'current_convention_unit',
         'current_convention_unit',
         1,
-        'valid_with_warning',
-        'pmq_identity_pending_confirmation',
-        'supply_product_unit_pmq_7_5_identity',
+        'valid',
+        'current_convention_unit',
+        NULL,
         'scripts/product/SUPPLY_PRODUCT_UNIT_CONTRACT.md',
         'scripts/supply/task21_supply_product_unit_conventions_2026-07-03.md'
     );
 
 COMMENT ON TABLE product_work.supply_product_unit_bridge IS
-    'MVP supply product/unit bridge for profiled routine and AMDD category/source-quantity-context rules. PMQ rows remain valid_with_warning with decision gates.';
+    'MVP supply product/unit bridge for profiled routine and AMDD category/source-quantity-context rules.';

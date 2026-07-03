@@ -9,10 +9,10 @@ submitted product/category bridges, unit conventions, base-unit multipliers,
 and product-decision gates.
 
 The MVP contract covers all profiled routine and AMDD supply product
-categories. PMQ rows are allowed into candidate projections as
-`valid_with_warning` rows with decision gates. ITN, ICCM, consumption,
-completeness, and BI remain outside this product contract until their own pass
-brings them through the right boundary.
+categories. PMQ 15 mg and PMQ 7.5 mg are split into distinct valid product
+keys in this bridge. ITN, ICCM, consumption, completeness, and BI remain
+outside this product contract until their own pass brings them through the
+right boundary.
 
 ## Boundary
 
@@ -64,6 +64,7 @@ Files are listed in workflow order:
 - [02_check_supply_product_unit_bridge.sql](/home/hamza/datarun_analytics/scripts/product/02_check_supply_product_unit_bridge.sql)
 - [task02_supply_product_unit_bridge_2026-07-03.md](/home/hamza/datarun_analytics/scripts/product/task02_supply_product_unit_bridge_2026-07-03.md)
 - [task03_widen_supply_product_unit_bridge_2026-07-03.md](/home/hamza/datarun_analytics/scripts/product/task03_widen_supply_product_unit_bridge_2026-07-03.md)
+- [task04_close_pmq_product_unit_gates_2026-07-03.md](/home/hamza/datarun_analytics/scripts/product/task04_close_pmq_product_unit_gates_2026-07-03.md)
 
 ## Working Rule
 

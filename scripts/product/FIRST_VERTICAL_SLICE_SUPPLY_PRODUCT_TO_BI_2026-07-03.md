@@ -11,8 +11,8 @@ clumping product identity, observed work, reference scope, inventory logic, and
 dashboard metrics.
 
 RDT was used first to prove the bridge/multiplier mechanism. The active product
-slice now covers all profiled routine and AMDD supply categories. PMQ rows stay
-`valid_with_warning` instead of blocking the whole surface.
+slice now covers all profiled routine and AMDD supply categories. PMQ 15 mg and
+PMQ 7.5 mg are split into distinct valid product keys.
 
 ## End-To-End Shape
 
@@ -47,7 +47,7 @@ slice can safely reach BI later:
 - pack-coded receipt/movement rows convert to base units where needed;
 - stocktake balance rows keep their valid base convention;
 - raw quantities stay beside base-unit quantities;
-- `valid_with_warning` PMQ rows remain visible with their decision gates;
+- product rows join through the bridge without PMQ-specific warning gates;
 - no hidden product CASE logic remains in the projection path being tested.
 
 ## Artifact Order
@@ -55,8 +55,8 @@ slice can safely reach BI later:
 1. `00_profile_rdt_product_source_quantity_context_assumptions.sql`
    - Proved the first RDT category/source quantity context and multiplier assumptions.
 2. `SUPPLY_PRODUCT_UNIT_CONTRACT.md`
-   - Defines bridge grain, required fields, quality states, valid rows, and
-     `valid_with_warning` PMQ rows for all profiled supply categories.
+   - Defines bridge grain, required fields, quality states, and valid rows for
+     all profiled supply categories.
 3. `01_build_supply_product_unit_bridge.sql`
    - Builds the profiled supply product/unit bridge.
 4. `02_check_supply_product_unit_bridge.sql`
@@ -82,7 +82,7 @@ and the contract is settled.
 Do not:
 
 - build a full product master;
-- close PMQ gates by assumption;
+- change product gates without reviewed evidence;
 - build stock consumption;
 - infer ledger balances;
 - recreate retired period marts;
@@ -120,7 +120,7 @@ This slice is parkable when:
 - product contract states all profiled supply category/unit rules;
 - bridge/check proves current routine and AMDD observed rows resolve;
 - product-aware routine projection preserves raw and base-unit quantities;
-- PMQ rows are included but remain visibly `valid_with_warning`;
+- PMQ 15 mg and PMQ 7.5 mg rows resolve as valid product rows;
 - old hard-coded product CASE logic is no longer the path used by new
   downstream work;
 - next layer has a clear handoff for inventory/ledger strategy.

@@ -100,5 +100,4 @@ current AMDD observed rows because most category values do not resolve to
 ## Questions for Hamza
 
 None. Hamza answered that AMDD campaign and routine categories share product
-meaning. Remaining PMQ unit-policy questions are tracked in
-[task21_supply_product_unit_conventions_2026-07-03.md](/home/hamza/datarun_analytics/scripts/supply/task21_supply_product_unit_conventions_2026-07-03.md).
+meaning. PMQ product split is closed in the active product bridge.

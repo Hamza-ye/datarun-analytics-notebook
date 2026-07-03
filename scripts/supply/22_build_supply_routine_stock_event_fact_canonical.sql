@@ -350,7 +350,7 @@ mapped_values AS (
             WHEN pv.commodity_raw_code IN ('PMQ15MGTape10Tablets', 'Primaquin_15_mg_tablet')
                 THEN 'primaquine_15mg'
             WHEN pv.commodity_raw_code IN ('PMQTape10Tablets', 'Primaquin_7.5_mg_tablet')
-                THEN 'primaquine_other_or_7_5mg'
+                THEN 'primaquine_7_5mg'
             WHEN pv.commodity_raw_code IN ('ARTINJ', 'Artesunate_60_mg_ampoule')
                 THEN 'artesunate_injection'
             WHEN pv.commodity_raw_code IS NULL THEN NULL

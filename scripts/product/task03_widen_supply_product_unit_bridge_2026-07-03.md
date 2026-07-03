@@ -9,8 +9,8 @@ Status: built and checked in `datarun_meta`.
 Move from the RDT-only proof checkpoint to the active product/unit bridge for
 all profiled routine and AMDD supply categories.
 
-This avoids turning the product layer into a long RDT-only task while still
-keeping uncertain PMQ rules visible as `valid_with_warning`.
+This avoided turning the product layer into a long RDT-only task. PMQ was
+later closed as distinct 15 mg and 7.5 mg product keys in task 04.
 
 ## Build And Check
 
@@ -35,7 +35,7 @@ Executed on 2026-07-03 against `datarun_meta`.
 | check | result |
 | --- | --- |
 | bridge rows | 18 |
-| observed routine + AMDD category rows checked | 36,912 |
+| observed routine + AMDD category rows checked | 37,170 |
 | observed rows joined to bridge | all |
 | routine base quantity versus old MVP convention quantity | matched |
 | explicit UOM rows requiring re-profile | 0 |
@@ -45,21 +45,21 @@ Bridge status summary:
 
 | status | rows | meaning |
 | --- | ---: | --- |
-| `valid` | 14 | RDT, artesunate injection, and ACT rows. |
-| `valid_with_warning` | 4 | PMQ rows with decision gates. |
+| `valid` | 18 | RDT, artesunate injection, ACT, and PMQ rows after task 04 closure. |
+| `valid_with_warning` | 0 | No current product/unit warning gates. |
 
-Observed `valid_with_warning` PMQ coverage:
+PMQ closure coverage retained by the bridge:
 
-| source slice | source category | rows | submissions | gate |
+| source slice | source category | rows | submissions | product key |
 | --- | --- | ---: | ---: | --- |
-| AMDD team receipt | `PMQ15MGTape10Tablets` | 56 | 53 | `supply_product_unit_pmq15_multiplier` |
-| AMDD team receipt | `PMQTape10Tablets` | 13 | 12 | `supply_product_unit_pmq_7_5_identity` |
-| AMDD team return | `PMQ15MGTape10Tablets` | 21 | 14 | `supply_product_unit_pmq15_multiplier` |
-| AMDD team return | `PMQTape10Tablets` | 4 | 4 | `supply_product_unit_pmq_7_5_identity` |
-| routine receipt | `PMQ15MGTape10Tablets` | 7 | 7 | `supply_product_unit_pmq15_multiplier` |
-| routine receipt | `PMQTape10Tablets` | 5 | 5 | `supply_product_unit_pmq_7_5_identity` |
-| routine stocktake | `Primaquin_15_mg_tablet` | 5,610 | 4,879 | `supply_product_unit_pmq15_multiplier` |
-| routine stocktake | `Primaquin_7.5_mg_tablet` | 604 | 533 | `supply_product_unit_pmq_7_5_identity` |
+| AMDD team receipt | `PMQ15MGTape10Tablets` | 56 | 53 | `primaquine_15mg` |
+| AMDD team receipt | `PMQTape10Tablets` | 13 | 12 | `primaquine_7_5mg` |
+| AMDD team return | `PMQ15MGTape10Tablets` | 21 | 14 | `primaquine_15mg` |
+| AMDD team return | `PMQTape10Tablets` | 4 | 4 | `primaquine_7_5mg` |
+| routine receipt | `PMQ15MGTape10Tablets` | 7 | 7 | `primaquine_15mg` |
+| routine receipt | `PMQTape10Tablets` | 5 | 5 | `primaquine_7_5mg` |
+| routine stocktake | `Primaquin_15_mg_tablet` | 5,646 | 4,913 | `primaquine_15mg` |
+| routine stocktake | `Primaquin_7.5_mg_tablet` | 608 | 536 | `primaquine_7_5mg` |
 
 ## Layering Guard
 
@@ -75,8 +75,7 @@ It must not become:
 
 The next implementation should be a product-aware routine quantity projection
 that joins observed routine stock detail to this bridge. It should preserve raw
-quantity and base-unit quantity and carry PMQ `valid_with_warning` status
-forward.
+quantity and base-unit quantity without reintroducing product CASE logic.
 
 ## Questions For Hamza
 
