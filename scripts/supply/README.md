@@ -161,8 +161,8 @@ and authority context separate from product/base-unit meaning.
 Completed in `df5947b`: AMDD campaign movement rows now have a checked product
 quantity projection through the same product bridge.
 
-1. Write the first routine inventory/ledger build plan against the accepted
-   routine-only handoff contract before writing build SQL.
+1. Build and check the routine stocktake snapshot selection surface from the
+   accepted routine-only handoff contract and Task 25 build plan.
 2. Build BI-facing outputs only after the inventory/ledger boundary is accepted.
 
 Retired downstream marts:
@@ -197,6 +197,7 @@ Removal-bound legacy cleanup gate:
 
 ## Current Notes
 
+- [task25_routine_stocktake_snapshot_selection_build_plan_2026-07-03.md](/home/hamza/datarun_analytics/scripts/supply/task25_routine_stocktake_snapshot_selection_build_plan_2026-07-03.md)
 - [task24_routine_observed_authority_boundary_2026-07-03.md](/home/hamza/datarun_analytics/scripts/supply/task24_routine_observed_authority_boundary_2026-07-03.md)
 - [../upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md](/home/hamza/datarun_analytics/scripts/upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md)
 - [task23_campaign_team_movement_product_quantity_projection_2026-07-03.md](/home/hamza/datarun_analytics/scripts/supply/task23_campaign_team_movement_product_quantity_projection_2026-07-03.md)
