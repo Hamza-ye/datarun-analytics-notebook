@@ -59,6 +59,9 @@ Files are listed in creation order:
 - [00_profile_rdt_product_value_role_assumptions.sql](/home/hamza/datarun_analytics/scripts/product/00_profile_rdt_product_value_role_assumptions.sql)
 - [task01_rdt_product_value_role_profile_2026-07-03.md](/home/hamza/datarun_analytics/scripts/product/task01_rdt_product_value_role_profile_2026-07-03.md)
 - [SUPPLY_PRODUCT_UNIT_CONTRACT.md](/home/hamza/datarun_analytics/scripts/product/SUPPLY_PRODUCT_UNIT_CONTRACT.md)
+- [01_build_supply_product_unit_bridge.sql](/home/hamza/datarun_analytics/scripts/product/01_build_supply_product_unit_bridge.sql)
+- [02_check_supply_product_unit_bridge.sql](/home/hamza/datarun_analytics/scripts/product/02_check_supply_product_unit_bridge.sql)
+- [task02_supply_product_unit_bridge_2026-07-03.md](/home/hamza/datarun_analytics/scripts/product/task02_supply_product_unit_bridge_2026-07-03.md)
 
 ## Working Rule
 
@@ -67,5 +70,6 @@ context only. Do not transfer old mappings, CASE expressions, dashboard labels,
 or consumption formulas into this layer unless they pass through the current
 boundary and decision-gate process.
 
-The next implementation step is a small product bridge build/check for the
-accepted RDT rows. That step should not widen the product contract.
+The next implementation step is a product-aware routine stock quantity
+projection that joins observed detail rows to the accepted RDT bridge. That
+step should not widen the product contract or define consumption.
