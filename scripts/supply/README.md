@@ -27,19 +27,22 @@ Supply conformance to the observed-work boundary:
 
 - `supply_work.supply_routine_stock_event_fact_canonical` is the observed-work
   source for routine receipt and stocktake rows.
-- Event-time assignment, team, stock org-unit, activity, and template columns in
-  that object are lineage/context for submitted work. They do not define routine
-  target-list membership, MU source authority, reporting denominators, custody,
-  consumption, or stock-balance ledger semantics.
+- Event/submission assignment, team, org-unit, activity, and template columns in
+  that object are lineage from submitted work. Assignment-scope
+  enrichment from `ref_core.relationship` is not carried on this observed
+  object.
+- Routine target-list membership, MU source authority, assignment-scope
+  context, reporting denominators, custody, consumption, and stock-balance
+  ledger semantics are not observed-extraction responsibilities.
 - Those authority questions are joined separately through `ref_core.target_list`,
   `ref_core.relationship`, and explicit bridges in the movement authority
   projection.
 
 Current reconciliation note:
 
-- The routine observed-work candidate currently carries assignment-scope
-  enrichment from `ref_core.relationship`. Treat those columns as transitional
-  context, not as proof that observed extraction owns reference context.
+- Wave 2a moved routine assignment-scope enrichment out of
+  `supply_routine_stock_event_fact_canonical`; it is now read by
+  `supply_routine_stock_movement_authority_projection`.
 - The AMDD campaign authority and product quantity candidates currently read
   platform source rows directly inside their projection builds. They are valid
   checked candidates, but not a durable reason to create one observed extraction
@@ -176,6 +179,7 @@ Removal-bound legacy cleanup gate:
 
 ## Current Notes
 
+- [task24_routine_observed_authority_boundary_2026-07-03.md](/home/hamza/datarun_analytics/scripts/supply/task24_routine_observed_authority_boundary_2026-07-03.md)
 - [../upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md](/home/hamza/datarun_analytics/scripts/upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md)
 - [task23_campaign_team_movement_product_quantity_projection_2026-07-03.md](/home/hamza/datarun_analytics/scripts/supply/task23_campaign_team_movement_product_quantity_projection_2026-07-03.md)
 - [task22_routine_stock_product_quantity_projection_2026-07-03.md](/home/hamza/datarun_analytics/scripts/supply/task22_routine_stock_product_quantity_projection_2026-07-03.md)

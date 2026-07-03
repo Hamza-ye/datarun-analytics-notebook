@@ -67,14 +67,13 @@ Naming rules for future work:
 ### Routine Observed Work
 
 `supply_work.supply_routine_stock_event_fact_canonical` is validated as the
-active routine observed-work candidate, but it currently joins
-`ref_core.relationship` for assignment-scope enrichment. That enrichment is
-reference/context meaning and should move behind the authority projection
-boundary in a later SQL wave.
+active routine observed-work candidate. Wave 2a removed the
+`ref_core.relationship` assignment-scope join from this observed surface.
 
-Current standing: keep the object as the checked routine input, but do not use
-its assignment-scope columns as proof that observed extraction owns reference
-context.
+Current standing: keep the object as the checked routine observed input.
+Assignment-scope context is read by
+`supply_work.supply_routine_stock_movement_authority_projection`, not by the
+observed event fact.
 
 ### AMDD Campaign Authority
 
@@ -139,17 +138,23 @@ Wave 1b, this commit:
 - Add ICCM observed overlay and reference candidates to the reconciliation map.
 - Keep all validated SQL outputs unchanged.
 
-Wave 2, next SQL/docs wave:
+Wave 2a, routine boundary cleanup:
 
-- Decide the minimal observed extraction surface shape that can serve supply
-  and ICCM without creating one table per activity.
 - Move routine assignment-scope enrichment out of the observed extraction
-  boundary, or explicitly demote those columns from the observed contract.
+  boundary and into the routine authority projection.
+- Keep all routine SQL object names stable; no new routine table family.
+- Re-run routine observed, authority, and product checks.
+
+Wave 2b, remaining SQL/docs wave:
+
+- Decide the minimal observed extraction surface shape that can serve remaining
+  supply and ICCM needs without creating one table per activity.
 - Refactor AMDD product quantity to consume observed rows instead of extracting
   them inside the product projection.
 - Refactor or demote ICCM observed overlay reference columns so observed
   extraction does not own CHV scope, TFC responsibility, or admin district.
-- Re-run routine and AMDD checks and prove row/quantity equivalence.
+- Re-run AMDD and ICCM checks and prove row/quantity or row/participation
+  equivalence.
 
 Wave 3:
 

@@ -95,6 +95,12 @@ Completed in `fbbbd66`:
 - Product keys, families, multipliers, and base-unit quantities come from the
   product bridge/projection path.
 
+Completed in Wave 2a:
+
+- Routine stock/team context for product quantity now comes through
+  `supply_routine_stock_movement_authority_projection`, not the observed event
+  fact.
+
 Completed in the AMDD campaign product quantity slice:
 
 - `supply_campaign_team_movement_product_quantity_projection` joins observed

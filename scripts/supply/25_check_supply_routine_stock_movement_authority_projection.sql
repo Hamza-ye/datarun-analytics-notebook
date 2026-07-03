@@ -135,7 +135,22 @@ SELECT
 FROM supply_work.supply_routine_stock_movement_authority_projection
 WHERE movement_type = 'receipt';
 
-\echo '9) Unresolved samples'
+\echo '9) Assignment-scope context coverage'
+SELECT
+    movement_type,
+    count(*) AS rows,
+    count(*) FILTER (WHERE actor_team_code IS NOT NULL)
+        AS rows_with_actor_team_code,
+    count(*) FILTER (WHERE stock_org_unit_code IS NOT NULL)
+        AS rows_with_stock_org_unit_code,
+    count(*) FILTER (
+        WHERE actor_team_code IS NULL OR stock_org_unit_code IS NULL
+    ) AS rows_missing_assignment_scope_context
+FROM supply_work.supply_routine_stock_movement_authority_projection
+GROUP BY movement_type
+ORDER BY movement_type;
+
+\echo '10) Unresolved samples'
 SELECT
     movement_type,
     event_id,

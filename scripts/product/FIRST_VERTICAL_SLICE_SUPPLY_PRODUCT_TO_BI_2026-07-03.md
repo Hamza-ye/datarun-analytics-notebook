@@ -130,6 +130,10 @@ projection.
 Current status: the routine product quantity projection provides that path for
 new routine downstream work.
 
+Wave 2a also moved routine stock/team authority context out of the observed
+event fact. Product quantity keeps that context by consuming
+`supply_routine_stock_movement_authority_projection`.
+
 This does not mean product problems should be hidden. A product issue is
 surfaced once, at the owning bridge/projection boundary, with enough status to
 route or exclude it. After the lower layer is fixed, downstream products inherit

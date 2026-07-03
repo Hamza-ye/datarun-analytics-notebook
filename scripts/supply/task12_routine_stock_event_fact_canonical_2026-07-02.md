@@ -26,13 +26,11 @@ The build creates a narrow temporary canonical projection first:
 | object | role |
 | --- | --- |
 | `routine_stock_canonical_value_projection_stage` | Temporary build stage with one row per relevant routine stock field value from `tall_canonical`, with field role, `canonical_element_id`, `canonical_path`, typed value, and option resolution. |
-| `supply_routine_stock_event_fact_canonical` | One row per routine receipt/stocktake event, with root/detail lineage from `events`, business values from the temporary canonical projection, and assignment-scope enrichment from `ref_core.relationship`. |
+| `supply_routine_stock_event_fact_canonical` | One row per routine receipt/stocktake event, with root/detail lineage from `events` and business values from the temporary canonical projection. |
 
-Current reconciliation note: the assignment-scope enrichment is validated
-transition context, but it is not part of the durable observed-extraction
-contract. A later layer-surface wave should move that context behind the
-authority/projection boundary or explicitly demote those columns from the
-observed-work contract.
+Current reconciliation note: Wave 2a removed assignment-scope enrichment from
+this observed-work surface. Assignment-scope context now belongs behind the
+authority/projection boundary.
 
 The support projection is indexed by:
 
@@ -116,14 +114,30 @@ The old persistent `supply_regular_stock_canonical_value_projection` and
 active object uses `routine` because this slice follows the routine stock-work
 authority path, not a campaign or temporary custody path.
 
-Latest rebuild now sources assignment-scope enrichment from
-`ref_core.relationship`, not `supply_work.supply_regular_assignment_roster`.
+Latest rebuild keeps assignment-scope enrichment out of this observed-work
+surface. `supply_work.supply_routine_stock_movement_authority_projection`
+reads assignment-scope context from `ref_core.relationship` when authority
+context is needed.
 One-time closure parity against the retired roster passed for 42,218 fact rows
 with 0 mismatches across assignment key, team, target org unit, district,
 governorate, and assignment active/deleted flags.
 
 This parity result settles the source of assignment-scope evidence. It does not
 settle assignment scope as an observed-extraction responsibility.
+
+## 2026-07-03 Routine Authority Boundary Cleanup
+
+Wave 2a moved `assignment_scope_key`, actor team enrichment, stock org-unit
+authority context, district/governorate rollups, and roster-match flags out of
+`supply_routine_stock_event_fact_canonical`.
+
+The observed surface still carries source event/submission assignment, team,
+org-unit, activity, template, business-date, category, quantity, and source
+quality fields. It no longer joins `ref_core.relationship`.
+
+Routine authority and product quantity scripts now consume stock/team context
+from `supply_routine_stock_movement_authority_projection`, not from the
+observed event fact.
 
 ## Questions for Hamza
 

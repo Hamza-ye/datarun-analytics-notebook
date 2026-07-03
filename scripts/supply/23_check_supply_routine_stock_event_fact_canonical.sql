@@ -149,9 +149,30 @@ WITH checks AS (
         HAVING count(*) > 1
     ) d
     UNION ALL
-    SELECT 'rows_without_assignment_scope_match', count(*)
-    FROM supply_work.supply_routine_stock_event_fact_canonical
-    WHERE NOT roster_match_flag
+    SELECT 'observed_contract_forbidden_reference_columns', count(*)
+    FROM information_schema.columns
+    WHERE table_schema = 'supply_work'
+      AND table_name = 'supply_routine_stock_event_fact_canonical'
+      AND column_name IN (
+          'assignment_scope_key',
+          'actor_team_uid',
+          'actor_team_code',
+          'actor_team_name',
+          'actor_team_disabled_flag',
+          'stock_org_unit_uid',
+          'stock_org_unit_code',
+          'stock_org_unit_name',
+          'stock_org_unit_level',
+          'district_org_unit_uid',
+          'district_org_unit_code',
+          'district_org_unit_name',
+          'governorate_org_unit_uid',
+          'governorate_org_unit_code',
+          'governorate_org_unit_name',
+          'roster_assignment_deleted',
+          'roster_assignment_active_flag',
+          'roster_match_flag'
+      )
     UNION ALL
     SELECT 'root_rows_without_business_date_tall', count(*)
     FROM supply_work.supply_routine_stock_event_fact_canonical

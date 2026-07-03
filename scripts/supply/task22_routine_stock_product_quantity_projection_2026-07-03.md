@@ -68,6 +68,11 @@ New downstream work should use its product/base-unit columns instead of
 expecting `commodity_key`, `commodity_family`, or
 `quantity_convention_units` on the observed fact or authority projection.
 
+Wave 2a preserved this projection's stock/team context columns, but they now
+come through `supply_routine_stock_movement_authority_projection`. Do not read
+assignment-scope or stock org-unit authority context from
+`supply_routine_stock_event_fact_canonical`.
+
 ## Next Work
 
 The matching AMDD campaign quantity projection has been built against the same

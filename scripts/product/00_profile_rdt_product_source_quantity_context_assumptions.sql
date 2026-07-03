@@ -91,8 +91,8 @@ SELECT
     f.template_code,
     f.submission_uid,
     f.event_id,
-    f.stock_org_unit_uid,
-    f.stock_org_unit_code,
+    a.stock_org_unit_uid,
+    a.stock_org_unit_code,
     f.business_month,
     f.business_date,
     f.commodity_raw_code,
@@ -134,6 +134,8 @@ SELECT
         ELSE false
     END AS source_quantity_context_match_flag
 FROM supply_work.supply_routine_stock_event_fact_canonical f
+LEFT JOIN supply_work.supply_routine_stock_movement_authority_projection a
+    ON a.movement_projection_key = f.source_row_id
 JOIN product_rdt_candidate_bridge b
     ON b.source_category_value = f.commodity_raw_code
 WHERE f.row_role = 'detail';

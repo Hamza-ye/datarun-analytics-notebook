@@ -22,6 +22,7 @@ final inventory ledger. It keeps the three MVP questions separate:
 | question | input in this projection |
 | --- | --- |
 | observed work | `supply_routine_stock_event_fact_canonical` |
+| assignment-scope context | `ref_core.relationship` with `relationship_type = 'assignment_scope'` |
 | planned receipt target HF | `ref_core.target_list` with `source_authority_key = 'supply_routine_receipt_scope'` |
 | receipt source MU | `ref_core.relationship` with `relationship_type = 'team_position_source_mu_context'` |
 | receipt target-HF to MU route/group context | `ref_core.relationship` with `relationship_type = 'target_org_unit_mu_route_group_context'` |
@@ -127,6 +128,17 @@ as removal-bound and keep its scripts archived.
 
 Mark `supply_regular_stock_event_fact` as removal-bound legacy evidence. It
 should not be used as an input for new downstream work after this checkpoint.
+
+## 2026-07-03 Routine Authority Boundary Cleanup
+
+Wave 2a moved assignment-scope enrichment out of
+`supply_routine_stock_event_fact_canonical` and into this authority projection.
+The projection preserves the existing routine authority output columns
+(`actor_team_code`, `stock_org_unit_uid`, `stock_org_unit_code`,
+`stock_org_unit_name`) while sourcing them from `ref_core.relationship`.
+
+Routine product quantity now consumes those columns from this projection,
+keeping observed extraction source-faithful.
 
 Treat the old `supply_routine_ledger_join_trial_canonical` name as
 removal-bound. Do not use it as a validation, comparison, or downstream input

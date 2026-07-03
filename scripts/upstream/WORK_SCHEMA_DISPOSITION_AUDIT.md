@@ -34,7 +34,7 @@ more surfaces are added.
 
 | object | disposition | surface lane | reason | next action |
 | --- | --- | --- | --- | --- |
-| `supply_work.supply_routine_stock_event_fact_canonical` | `candidate` | `observed_work_candidate` | Observed stock event projection from `events` + `tall_canonical`; uses a temporary projection stage during build. | Keep as the checked routine input, but reconcile assignment-scope enrichment before accepting a durable observed-work contract. |
+| `supply_work.supply_routine_stock_event_fact_canonical` | `candidate` | `observed_work_candidate` | Observed stock event projection from `events` + `tall_canonical`; uses a temporary projection stage during build and no longer carries assignment-scope enrichment. | Keep as the checked routine observed-work input. |
 | `supply_work.supply_routine_authority_exception` | `candidate` | `reference_candidate` | Small controlled exception artifact. | Keep only if converted into the curated exception layer. |
 | `supply_work.supply_routine_authority_exception_active` | `candidate` | `reference_candidate` | Current active view over controlled exceptions. | Keep only as exception-layer view. |
 | `supply_work.supply_routine_stock_movement_authority_projection` | `candidate` | `domain_projection_candidate` | Authority-annotated routine stock movement projection from observed stock detail rows plus reference-layer context. | Keep as movement projection candidate; do not treat as an inventory ledger or custody ledger. |
@@ -73,10 +73,9 @@ Supply stop conditions:
 
 Current supply reconciliation notes:
 
-- `supply_routine_stock_event_fact_canonical` currently includes assignment
-  scope enrichment from `ref_core.relationship`. That context is validated
-  evidence, but it belongs behind the authority/projection boundary for a
-  durable observed-work contract.
+- Wave 2a moved routine assignment-scope enrichment out of
+  `supply_routine_stock_event_fact_canonical` and into
+  `supply_routine_stock_movement_authority_projection`.
 - `supply_campaign_team_movement_authority_projection` and
   `supply_campaign_team_movement_product_quantity_projection` currently read
   platform source rows directly while building projections. They are checked
@@ -141,9 +140,9 @@ disposition update. The cross-domain reconciliation note is
 [LAYER_SURFACE_RECONCILIATION_2026-07-03.md](/home/hamza/datarun_analytics/scripts/upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md).
 `ref_core.target_list` and `ref_core.relationship` now cover
 the routine receipt target-HF, source-MU, and target-HF route/group authority
-questions, plus routine assignment-scope evidence currently carried by the
-routine observed-work candidate. The AMDD campaign team movement authority and
-product quantity projections are narrow domain projection candidates used to
+questions, plus routine assignment-scope evidence now carried by the routine
+authority projection. The AMDD campaign team movement authority and product
+quantity projections are narrow domain projection candidates used to
 pressure-test the campaign boundary before any generic `ref_core` promotion.
 Before inventory/ledger work, reconcile observed extraction, authority
 projection, product quantity, and naming boundaries.
