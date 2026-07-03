@@ -27,7 +27,7 @@ Current work-schema disposition is tracked in
 It is intentionally not copied from the surveillance model. The CHV model starts
 from the ICCM workflow:
 
-- CHV-submitted work is the canonical grain source.
+- CHV-submitted work is the source-faithful observed grain source.
 - Supervision visits are supporting work where the CHV is the target.
 - District/monthly TFC reports are supporting summary/reconciliation work.
 - Reporting/completeness or service-volume analytics must declare their
@@ -51,9 +51,9 @@ from the ICCM workflow:
   is the current source-authority worksheet for the ICCM/TFC/CHV second slice.
 - [../upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md](/home/hamza/datarun_analytics/scripts/upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md)
   is the current cross-domain layer and naming reconciliation. It defines how
-  MVP-derived surfaces must either conform to the durable layer convention or
-  remain explicitly parked before more supply, ICCM, inventory, ledger, or BI
-  work.
+  stress-test-derived surfaces must either conform to the durable layer
+  convention or remain explicitly parked before more supply, ICCM, inventory,
+  ledger, or BI work.
 - [31_profile_iccm_unresolved_tfc_chv_targets.sql](/home/hamza/datarun_analytics/scripts/iccm/31_profile_iccm_unresolved_tfc_chv_targets.sql)
   profiles unresolved TFC target CHV org units before any manual bridge or
   exception decision.
@@ -109,7 +109,7 @@ Current reconciliation note:
 
 ## Historical Source Stance
 
-Older ICCM work used current system entities from `public` and pivoted facts
+Older ICCM work used current system entities from `public` and pivoted outputs
 from `pivot` together:
 
 - `public` is the system-table sync and is fresher.
@@ -139,9 +139,9 @@ source.
 | Legacy monthly ICCM | `iccm.chv_malaria_data` is CHV/month history. It supports CHV/month continuity by code and is the current candidate durable CHV admin-district authority for legacy-overlap CHVs. It is not event, assignment, catchment, HF, or TFC source-row authority. |
 | Population | Population is yearly reference data. Use only at compatible geography/year grain; do not let Superset duplicate yearly denominators across monthly rows. |
 
-Stable rule: facts stay source-faithful. Inferred relationships are allowed,
-but they must be named as inferred context and kept outside the base source
-fact contract.
+Stable rule: observed rows stay source-faithful. Inferred relationships are
+allowed, but they must be named as inferred context and kept outside the base
+observed-row contract.
 
 ## Current Objects
 

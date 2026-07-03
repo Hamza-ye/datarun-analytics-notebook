@@ -1,12 +1,12 @@
--- Build the ICCM MVP observed-work overlay.
+-- Build the ICCM observed-work overlay.
 --
 -- Grain:
 -- - one active root event per active submission for the current CHV direct
 --   and TFC monthly support lanes.
 --
--- This table models observed participation/source lineage only. It does not
--- define target denominators, CHV catchment scope, CHV admin truth, or TFC
--- responsibility authority.
+-- This is a transitional overlay: it combines observed participation/source
+-- lineage with CHV scope, TFC responsibility, and admin-district context for
+-- checked evidence. It is not the durable observed-extraction contract.
 
 CREATE SCHEMA IF NOT EXISTS iccm_work;
 
@@ -469,4 +469,4 @@ CREATE INDEX iccm_observed_work_overlay_target_idx
     ON iccm_work.iccm_observed_work_overlay (target_chv_team_uid, target_chv_code_norm);
 
 COMMENT ON TABLE iccm_work.iccm_observed_work_overlay IS
-    'Generated ICCM MVP observed-work overlay at active root event/submission grain. Direct CHV observed work joins through current CHV actor team identity only; TFC target CHV context remains separate.';
+    'Generated ICCM transitional observed-work overlay at active root event/submission grain. It carries CHV scope, TFC responsibility, and admin-district context for checked evidence; not the durable observed-extraction contract.';

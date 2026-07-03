@@ -1,4 +1,4 @@
--- Build the ICCM MVP CHV identity and catchment-scope input.
+-- Build the ICCM generated CHV identity and catchment-scope input.
 --
 -- Grain:
 -- - one active CHV catchment assignment row.
@@ -7,7 +7,7 @@
 --
 -- This is a generated evidence/input surface, not the final CHV registry.
 -- It keeps identity, district/admin hints, and work-area catchment scope
--- separate enough for the TFC/CHV second-slice MVP.
+-- separate enough for the TFC/CHV second-slice stress test.
 
 CREATE SCHEMA IF NOT EXISTS iccm_work;
 
@@ -289,6 +289,6 @@ CREATE INDEX iccm_chv_scope_input_status_idx
     ON iccm_work.iccm_chv_scope_input (scope_quality_status);
 
 COMMENT ON TABLE iccm_work.iccm_chv_scope_input IS
-    'Generated ICCM MVP input for CHV team-position identity and active catchment assignment scope. Keeps unassigned CHV teams unresolved; not a final CHV registry.';
+    'Generated ICCM reference candidate for CHV team-position identity and active catchment assignment scope. Keeps unassigned CHV teams unresolved; not a final CHV registry.';
 
 ANALYZE iccm_work.iccm_chv_scope_input;

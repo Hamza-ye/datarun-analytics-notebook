@@ -1,4 +1,4 @@
--- Build the ICCM MVP CHV admin-district input.
+-- Build the ICCM generated CHV admin-district input.
 --
 -- Grain:
 -- - one CHV code known from legacy monthly history, current CHV team-position
@@ -398,4 +398,4 @@ CREATE INDEX iccm_chv_admin_district_input_district_idx
     ON iccm_work.iccm_chv_admin_district_input (candidate_admin_district_code);
 
 COMMENT ON TABLE iccm_work.iccm_chv_admin_district_input IS
-    'Generated ICCM MVP input for CHV durable admin district candidate. Legacy monthly district wins where present; otherwise CHV code prefix is used. Assignment and TFC target districts remain scope/responsibility evidence only.';
+    'Generated ICCM reference candidate for CHV admin-district evidence. Legacy monthly district wins where present; otherwise CHV code prefix is used. Assignment and TFC target districts remain scope/responsibility evidence only.';

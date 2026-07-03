@@ -2,7 +2,7 @@
 
 Date: 2026-07-02
 
-Status: second-slice MVP worksheet under
+Status: second-slice stress-test worksheet under
 [REFERENCE_LIST_LAYERING_CONTRACT.md](/home/hamza/datarun_analytics/scripts/upstream/REFERENCE_LIST_LAYERING_CONTRACT.md).
 
 This document applies the generic reference-layer mechanism to the ICCM
@@ -19,7 +19,7 @@ chvs_monthly_reports_tfc: TFC/coordinator as actor/team-position, assigned to CH
 ```
 
 Do not collapse supervision, legacy monthly continuity, direct CHV observed
-facts, TFC support reports, CHV catchments, and admin districts into one
+work, TFC support reports, CHV catchments, and admin districts into one
 authority decision.
 
 ## Domain Semantics
@@ -59,7 +59,7 @@ Profile:
 - [../iccm/26_profile_iccm_tfc_chv_reference_slice.sql](/home/hamza/datarun_analytics/scripts/iccm/26_profile_iccm_tfc_chv_reference_slice.sql)
 - [../iccm/provenance/task10_tfc_chv_reference_slice_profile_2026-07-02.md](/home/hamza/datarun_analytics/scripts/iccm/provenance/task10_tfc_chv_reference_slice_profile_2026-07-02.md)
 
-Generated MVP inputs:
+Generated candidate inputs:
 
 - [../iccm/27_build_iccm_chv_scope_input.sql](/home/hamza/datarun_analytics/scripts/iccm/27_build_iccm_chv_scope_input.sql)
 - [../iccm/29_build_iccm_tfc_chv_authority_input.sql](/home/hamza/datarun_analytics/scripts/iccm/29_build_iccm_tfc_chv_authority_input.sql)
@@ -96,16 +96,16 @@ Key counts:
 
 ## Fillable Source-Authority Declarations
 
-| domain question | candidate authority | current MVP decision | quality state | next fill |
+| domain question | candidate authority | current candidate decision | quality state | next fill |
 | --- | --- | --- | --- | --- |
 | What is the current CHV team-position identity? | enabled `public.team` rows for `chvsreports` | use as current platform CHV actor identity | `valid` unless disabled/duplicate/missing code appears | Later bridge to durable CHV registry if needed. |
 | What is the CHV work-area/catchment scope? | non-deleted `public.assignment` rows for `chvsreports` | use as current work-area scope | `valid` / `valid_with_warning` / `unresolved_no_active_assignment` | Keep boundary/multi-district rows visible; do not force into one admin district. |
-| What is the CHV durable admin district? | legacy monthly district for legacy-overlap CHVs; CHV code prefix for platform-only CHVs; curated list later if needed | generated MVP admin input built | `valid` / `valid_with_warning` | Keep assignment and TFC target district as scope/responsibility evidence and mismatch warnings. |
-| Which CHV does a TFC target org unit refer to? | normalized TFC target `org_unit.code` to CHV `team.code`; target-only rows stay unbridged | use as MVP bridge | `valid`, `valid_with_warning`, `unresolved` | Keep 19 unresolved target-only for now; 18 are planned/new durable identities later, and `171927` remains target-only. |
+| What is the CHV durable admin district? | legacy monthly district for legacy-overlap CHVs; CHV code prefix for platform-only CHVs; curated list later if needed | generated admin input built | `valid` / `valid_with_warning` | Keep assignment and TFC target district as scope/responsibility evidence and mismatch warnings. |
+| Which CHV does a TFC target org unit refer to? | normalized TFC target `org_unit.code` to CHV `team.code`; target-only rows stay unbridged | use as explicit candidate bridge | `valid`, `valid_with_warning`, `unresolved` | Keep 19 unresolved target-only for now; 18 are planned/new durable identities later, and `171927` remains target-only. |
 | Which TFC/coordinator is responsible for a CHV now? | non-deleted `public.assignment` rows for `chvs_monthly_reports_tfc`, after form/team eligibility | use as current TFC responsibility evidence only | `valid`, `valid_with_warning`, `unresolved` | Do not infer TFC responsibility for CHVs missing current TFC assignment evidence. |
 | Is `team_managed_teams` an authority for TFC responsibility? | `public.team_managed_teams` | not usable now; no relevant rows | no evidence | Can become authority only if maintained and declared. |
 | What was reported historically before per-patient CHV submissions? | `iccm.chv_malaria_data` | historical continuity evidence by CHV/month/code/district | evidence only | Later continuity surface; not a TFC relationship authority. |
-| What was observed in current submissions? | active `public.events` / `public.tall_canonical` with `data_submission` state | generated MVP observed overlay built | `valid` / `valid_with_warning`; projection gaps visible | Direct CHV work joins only through current CHV actor identity; TFC target context stays separate. |
+| What was observed in current submissions? | active `public.events` / `public.tall_canonical` with `data_submission` state | generated observed overlay built | `valid` / `valid_with_warning`; projection gaps visible | Direct CHV work joins only through current CHV actor identity; TFC target context stays separate. |
 
 ## Minimal Relationship Shapes
 
@@ -173,15 +173,15 @@ Candidate authorities for `chv_admin_district`:
    overrides.
 6. Built observed overlay from active `events` / `tall_canonical`, not pivots;
    direct CHV observed work joins only through current CHV actor identity.
-7. Compare this second slice to the supply MVP and update
+7. Compare this second slice to the supply stress test and update
    `REFERENCE_LIST_LAYERING_CONTRACT.md` only where both slices prove reusable
    patterns.
 
 ## Current Reconciliation Note
 
 The checked `iccm_observed_work_overlay` joins CHV scope, TFC authority, and
-CHV admin-district candidates into the observed overlay. That is useful MVP
-evidence, but it is not the durable observed-extraction contract.
+CHV admin-district candidates into the observed overlay. That is useful
+stress-test evidence, but it is not the durable observed-extraction contract.
 
 Before downstream ICCM analytics or stock/product work, reconcile observed
 extraction, reference candidates, and projection boundaries under

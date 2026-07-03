@@ -1,4 +1,4 @@
--- Build the ICCM MVP TFC -> CHV target authority input.
+-- Build the ICCM generated TFC -> CHV target authority input.
 --
 -- Grain:
 -- - one active TFC assignment target row eligible for chv_monthly_data_tfc.
@@ -257,6 +257,6 @@ CREATE INDEX iccm_tfc_chv_authority_input_chv_idx
     ON iccm_work.iccm_tfc_chv_authority_input (chv_team_uid);
 
 COMMENT ON TABLE iccm_work.iccm_tfc_chv_authority_input IS
-    'Generated ICCM MVP input for current TFC assignment targets bridged to CHV team-positions. Current TFC responsibility evidence only; not universal CHV administration.';
+    'Generated ICCM reference candidate for current TFC assignment targets bridged to CHV team-positions. Current TFC responsibility evidence only; not universal CHV administration.';
 
 ANALYZE iccm_work.iccm_tfc_chv_authority_input;

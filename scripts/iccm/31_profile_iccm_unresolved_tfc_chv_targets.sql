@@ -3,9 +3,9 @@
 -- Purpose:
 -- Inspect target CHV org units that are present in current TFC assignment
 -- evidence but do not bridge to an enabled current CHV team-position by the
--- MVP normalized-code rule.
+-- explicit normalized-code bridge rule.
 --
--- This is read-only. It is evidence for the ICCM second-slice MVP authority
+-- This is read-only. It is evidence for the ICCM second-slice stress-test authority
 -- questions; it does not patch, bridge, or promote these rows.
 --
 -- Code comparisons in this profile are explicit bridge probes for the CHV
