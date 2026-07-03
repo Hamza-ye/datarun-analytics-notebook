@@ -51,6 +51,9 @@ Current standing:
 - The routine observed, routine authority, routine product quantity, and product
   bridge surfaces now have the intended layer shape. No new routine table family
   is implied by the closure work.
+- The routine stocktake snapshot selector and routine inventory movement
+  handoff are checked inventory-path candidates under the accepted routine
+  inventory/ledger handoff contract.
 - The AMDD campaign authority and product quantity candidates currently read
   platform source rows directly inside their projection builds. They are valid
   checked candidates, but not a durable reason to create one observed extraction
@@ -152,6 +155,15 @@ This surface selects one routine stocktake snapshot per HF/product/month using
 the accepted handoff contract. It is not inferred consumption, completeness, or
 BI.
 
+Routine inventory movement handoff:
+
+- [44_build_supply_routine_inventory_movement_handoff.sql](/home/hamza/datarun_analytics/scripts/supply/44_build_supply_routine_inventory_movement_handoff.sql)
+- [45_check_supply_routine_inventory_movement_handoff.sql](/home/hamza/datarun_analytics/scripts/supply/45_check_supply_routine_inventory_movement_handoff.sql)
+
+This surface combines accepted routine receipt movement rows and selected
+routine stocktake snapshots into one routine-only inventory handoff shape. It
+is not inferred consumption, a balance table, completeness, or BI.
+
 AMDD campaign product quantity projection:
 
 - [40_build_supply_campaign_team_movement_product_quantity_projection.sql](/home/hamza/datarun_analytics/scripts/supply/40_build_supply_campaign_team_movement_product_quantity_projection.sql)
@@ -170,9 +182,10 @@ and authority context separate from product/base-unit meaning.
 Completed in `df5947b`: AMDD campaign movement rows now have a checked product
 quantity projection through the same product bridge.
 
-1. Build the routine inventory movement handoff from accepted receipt rows and
-   selected routine stocktake snapshots.
-2. Build BI-facing outputs only after the inventory/ledger boundary is accepted.
+1. Plan and build routine inferred/apparent period inference from the checked
+   movement handoff.
+2. Pause before completeness/readiness dependency, BI outputs, AMDD/campaign
+   inventory, ICCM stock work, or generalized inventory naming.
 
 Retired downstream marts:
 
@@ -231,9 +244,11 @@ Candidate:
 - `supply_work.supply_routine_stock_movement_observed_detail`
 - `supply_work.supply_routine_authority_exception`
 - `supply_work.supply_routine_authority_exception_active`
+- `supply_work.supply_product_unit_bridge`
 - `supply_work.supply_routine_stock_movement_authority_projection`
 - `supply_work.supply_routine_stock_product_quantity_projection`
 - `supply_work.supply_routine_stocktake_snapshot_selection`
+- `supply_work.supply_routine_inventory_movement_handoff`
 - `supply_work.supply_campaign_team_movement_authority_projection`
 - `supply_work.supply_campaign_team_movement_product_quantity_projection`
 

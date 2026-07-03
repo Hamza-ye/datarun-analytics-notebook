@@ -2,8 +2,7 @@
 
 Date: 2026-07-03
 
-Status: planned from the accepted routine inventory/ledger handoff contract
-and checked stocktake snapshot selection.
+Status: built and checked in `datarun_meta`.
 
 ## Purpose
 
@@ -190,3 +189,54 @@ Stop before writing SQL if any of these appear:
 - inferred consumption logic starts to leak into this handoff.
 
 No open question blocks the movement handoff build.
+
+## Build And Check Result
+
+Build:
+
+- [44_build_supply_routine_inventory_movement_handoff.sql](/home/hamza/datarun_analytics/scripts/supply/44_build_supply_routine_inventory_movement_handoff.sql)
+
+Check:
+
+- [45_check_supply_routine_inventory_movement_handoff.sql](/home/hamza/datarun_analytics/scripts/supply/45_check_supply_routine_inventory_movement_handoff.sql)
+
+Database table:
+
+```text
+supply_work.supply_routine_inventory_movement_handoff
+```
+
+Executed on 2026-07-03 against `datarun_meta`.
+
+| handoff_row_type | period_state | handoff_status | rows |
+| --- | --- | --- | ---: |
+| receipt_movement | closed | eligible | 172 |
+| receipt_movement | closed | eligible_with_warning | 10 |
+| stocktake_snapshot | closed | eligible | 13,034 |
+| stocktake_snapshot | closed | eligible_with_warning | 15,248 |
+| stocktake_snapshot | open | eligible_with_warning | 82 |
+
+Check result:
+
+| check | result |
+| --- | --- |
+| total handoff rows | 28,546 |
+| receipt movement rows | 182 |
+| stocktake snapshot rows | 28,364 |
+| duplicate handoff keys | 0 |
+| receipt row count vs eligible product rows | matched |
+| stocktake row count vs selected snapshots | matched |
+| receipt quantity/sign/source lineage | matched |
+| stocktake quantity/source lineage | matched |
+| blocking receipt input rows | 0 |
+| missing required values | 0 |
+| period-state mismatch | 0 |
+| hidden warning conditions | 0 |
+| unexpected source surfaces | 0 |
+| missing source event or product quantity keys | 0 |
+| check failures | 0 |
+
+This surface is the checked routine-only movement handoff. The next safe
+routine inventory step is inferred/apparent period inference from this handoff;
+do not add completeness/readiness, BI, campaign, or ICCM dependencies to that
+step without a separate accepted contract.

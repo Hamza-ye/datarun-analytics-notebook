@@ -201,9 +201,10 @@ activity.
 
 - The reusable activity onboarding rule and definition of done now live in the
   reference-layer contract.
-- Routine observed extraction, authority projection, product bridge, and
-  product quantity projection are conformed enough to feed the routine
-  inventory/ledger handoff contract.
+- Routine observed extraction, authority projection, product bridge, product
+  quantity projection, stocktake snapshot selection, and inventory movement
+  handoff are conformed enough to feed routine inferred/apparent period
+  inference.
 - AMDD campaign authority and product quantity projections are checked and
   parked. They are not current inventory inputs.
 - ICCM generated reference candidates and observed overlay are checked and
@@ -220,7 +221,7 @@ surfaces as inputs.
 
 | front | current status | next safe action |
 | --- | --- | --- |
-| routine inventory/ledger | accepted handoff contract; first snapshot selector built | Build the routine inventory movement handoff from accepted receipt rows and selected routine stocktake snapshots. |
+| routine inventory/ledger | accepted handoff contract; snapshot selector and movement handoff built and checked | Plan routine inferred/apparent period inference from the movement handoff; pause before completeness/readiness, BI, campaign inventory, ICCM stock work, or generalized inventory naming. |
 | AMDD/campaign inventory or closeout | parked | Separate campaign observed extraction from authority/product projections, or make campaign projections consume an accepted observed movement surface first. |
 | ICCM downstream analytics or product/stock work | parked | Split observed participation from CHV scope, TFC responsibility, and admin-district reference context before accepting any durable downstream surface. |
 | HF completeness/readiness | parked downstream candidate | Promote/rename only after a downstream completeness contract is accepted; do not feed product, inventory, or reference work from it. |
