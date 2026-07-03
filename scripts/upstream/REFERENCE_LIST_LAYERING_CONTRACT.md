@@ -472,7 +472,10 @@ Preferred working schemas:
 | --- | --- |
 | `ref_core` | shared source-authority declarations, registries, identifier bridges, relationships, and target lists |
 | `<domain>_work` | current domain candidate observed/projection/downstream surfaces |
-| `product_work` | product/category/unit bridge surfaces |
+
+Product/category/unit bridges stay in the owning domain schema and folder until
+a second, non-supply product/unit bridge proves a shared product surface is
+justified.
 
 Preferred durable suffixes:
 

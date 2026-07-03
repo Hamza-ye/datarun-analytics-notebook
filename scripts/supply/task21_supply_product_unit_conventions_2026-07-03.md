@@ -76,7 +76,7 @@ as hard-coded CASE logic once we move into quantity/BI work.
 
 ## Remaining Work At This Layer
 
-Status update: the product/unit bridge was created under `scripts/product`
+Status update: the product/unit bridge was created under `scripts/supply`
 after this profile. PMQ 15 mg and PMQ 7.5 mg were then closed as distinct
 valid product keys in the active bridge.
 

@@ -84,15 +84,15 @@ Supply stop conditions:
 
 Current supply reconciliation notes:
 
-- Wave 2a moved routine assignment-scope enrichment out of
-  `supply_routine_stock_movement_observed_detail` and into
+- Routine assignment-scope enrichment is no longer carried by
+  `supply_routine_stock_movement_observed_detail`; it is read through
   `supply_routine_stock_movement_authority_projection`.
 - `supply_campaign_team_movement_authority_projection` and
   `supply_campaign_team_movement_product_quantity_projection` currently read
   platform source rows directly while building projections. They are parked
   checked domain candidates, not proof that each new activity needs its own
   extraction pattern.
-- The next supply move is layer surface reconciliation, not inventory/ledger.
+- The next supply move is the routine-only inventory/ledger handoff.
 
 ## ICCM Work
 

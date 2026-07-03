@@ -43,9 +43,9 @@ Supply conformance to the observed-work boundary:
   `ref_core.relationship`, and explicit bridges in the movement authority
   projection.
 
-Current reconciliation note:
+Current standing:
 
-- Wave 2a moved routine assignment-scope enrichment out of
+- Routine assignment-scope enrichment is not carried by
   `supply_routine_stock_movement_observed_detail`; it is now read by
   `supply_routine_stock_movement_authority_projection`.
 - The routine observed, routine authority, routine product quantity, and product
@@ -55,7 +55,7 @@ Current reconciliation note:
   platform source rows directly inside their projection builds. They are valid
   checked candidates, but not a durable reason to create one observed extraction
   path per activity. They are not current inventory/ledger inputs.
-- Layer and naming rules for the correction waves are recorded in
+- Layer and naming rules are recorded in
   [../upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md](/home/hamza/datarun_analytics/scripts/upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md).
 
 Work-schema objects have only two dispositions:
@@ -116,16 +116,20 @@ Product/quantity evidence is projected separately after joining the campaign
 authority projection to the product bridge. Do not add product/base-unit
 meaning to the campaign authority projection.
 
-Routine and AMDD campaign category values share product meaning. Product/unit
-conventions are tracked as a separate boundary under
-[../product/](/home/hamza/datarun_analytics/scripts/product). The AMDD
-campaign quantity projection uses the same bridge as the routine quantity
-projection.
+Routine and AMDD campaign category values share product meaning. The supply
+product/unit bridge is built in this folder and consumed by both routine and
+AMDD campaign quantity projections.
+
+Supply product/unit bridge:
+
+- [SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md](/home/hamza/datarun_analytics/scripts/supply/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md)
+- [36_build_supply_product_unit_bridge.sql](/home/hamza/datarun_analytics/scripts/supply/36_build_supply_product_unit_bridge.sql)
+- [37_check_supply_product_unit_bridge.sql](/home/hamza/datarun_analytics/scripts/supply/37_check_supply_product_unit_bridge.sql)
 
 Routine stock product quantity projection:
 
-- [36_build_supply_routine_stock_product_quantity_projection.sql](/home/hamza/datarun_analytics/scripts/supply/36_build_supply_routine_stock_product_quantity_projection.sql)
-- [37_check_supply_routine_stock_product_quantity_projection.sql](/home/hamza/datarun_analytics/scripts/supply/37_check_supply_routine_stock_product_quantity_projection.sql)
+- [38_build_supply_routine_stock_product_quantity_projection.sql](/home/hamza/datarun_analytics/scripts/supply/38_build_supply_routine_stock_product_quantity_projection.sql)
+- [39_check_supply_routine_stock_product_quantity_projection.sql](/home/hamza/datarun_analytics/scripts/supply/39_check_supply_routine_stock_product_quantity_projection.sql)
 
 This projection joins observed routine stock detail to the product bridge and
 keeps raw source quantity beside base-unit quantity. It is not a ledger,
@@ -133,15 +137,15 @@ consumption method, completeness surface, or BI mart.
 
 AMDD campaign product quantity projection:
 
-- [38_build_supply_campaign_team_movement_product_quantity_projection.sql](/home/hamza/datarun_analytics/scripts/supply/38_build_supply_campaign_team_movement_product_quantity_projection.sql)
-- [39_check_supply_campaign_team_movement_product_quantity_projection.sql](/home/hamza/datarun_analytics/scripts/supply/39_check_supply_campaign_team_movement_product_quantity_projection.sql)
+- [40_build_supply_campaign_team_movement_product_quantity_projection.sql](/home/hamza/datarun_analytics/scripts/supply/40_build_supply_campaign_team_movement_product_quantity_projection.sql)
+- [41_check_supply_campaign_team_movement_product_quantity_projection.sql](/home/hamza/datarun_analytics/scripts/supply/41_check_supply_campaign_team_movement_product_quantity_projection.sql)
 
 This projection joins observed AMDD receipt/return detail rows to campaign
 authority context and the product bridge. It keeps movement type, raw source
 quantity, and base-unit quantity side by side. It is not a ledger, stock
 balance, campaign closeout, custody policy, completeness surface, or BI mart.
 
-Current path order:
+Next path:
 
 Completed in `fbbbd66`: lower routine layers now keep observed source values
 and authority context separate from product/base-unit meaning.
@@ -149,11 +153,9 @@ and authority context separate from product/base-unit meaning.
 Completed in `df5947b`: AMDD campaign movement rows now have a checked product
 quantity projection through the same product bridge.
 
-1. Reconcile observed extraction, authority projection, and product quantity
-   boundaries before inventory/ledger work.
-2. Define the inventory/ledger handoff; pull in completeness findings there if
+1. Define the routine-only inventory/ledger handoff; pull in completeness findings there if
    they are needed.
-3. Build BI-facing outputs only after the inventory/ledger boundary is accepted.
+2. Build BI-facing outputs only after the inventory/ledger boundary is accepted.
 
 Retired downstream marts:
 

@@ -1,30 +1,17 @@
 # Supply Product Unit Contract
 
-Status: current product/unit bridge contract for profiled supply product
+Status: current supply product/unit bridge contract for profiled supply product
 categories. This is not a product master.
 
 This contract defines the product/unit boundary for supply source category
 values observed in routine stock work and AMDD campaign team receipt/return.
 
-It is not a product master, inventory ledger, consumption method, completeness
-surface, campaign closeout rule, or BI metric contract.
-
-## Boundary
-
-The product layer owns:
+This contract defines only:
 
 - reviewed source category value to product identity;
 - reviewed source category value to submitted unit;
 - submitted unit to base unit multiplier;
 - minimal product/unit status needed for safe downstream joins.
-
-The product layer does not own:
-
-- observed event extraction;
-- activity, assignment, target-list, team, org-unit, or custody authority;
-- stocktake selection, receipt cycle selection, balance reconciliation, or
-  consumption calculation;
-- completeness, readiness, correlation, dashboards, or aggregate marts.
 
 ## Source Inputs
 
@@ -134,9 +121,10 @@ If explicit UOM values appear later, they must be profiled at this boundary
 before they change the valid unit rule.
 
 This bridge is meant to be correction-resilient. If a later product/unit detail
-is refined, fix the bridge or product projection at this layer and let
-downstream outputs inherit the corrected value. Do not duplicate defensive
-product assumptions in inventory, analytics, or BI layers.
+is refined for the current supply bridge, fix the bridge or the consuming
+supply product quantity projection and let downstream outputs inherit the
+corrected value. Do not duplicate defensive product assumptions in inventory,
+analytics, or BI layers.
 
 ## Minimal Projection Status
 

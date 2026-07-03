@@ -9,11 +9,11 @@
 -- This table does not define observed event extraction, authority scope,
 -- inventory consumption, completeness, campaign closeout, or BI metrics.
 
-CREATE SCHEMA IF NOT EXISTS product_work;
+CREATE SCHEMA IF NOT EXISTS supply_work;
 
-DROP TABLE IF EXISTS product_work.supply_product_unit_bridge;
+DROP TABLE IF EXISTS supply_work.supply_product_unit_bridge;
 
-CREATE TABLE product_work.supply_product_unit_bridge (
+CREATE TABLE supply_work.supply_product_unit_bridge (
     source_system text NOT NULL,
     source_category_value text NOT NULL,
     source_quantity_context text NOT NULL,
@@ -49,7 +49,7 @@ CREATE TABLE product_work.supply_product_unit_bridge (
         )
 );
 
-INSERT INTO product_work.supply_product_unit_bridge (
+INSERT INTO supply_work.supply_product_unit_bridge (
     source_system,
     source_category_value,
     source_quantity_context,
@@ -77,7 +77,7 @@ VALUES
         'valid',
         'reviewed_category_unit_rule',
         NULL,
-        'scripts/product/SUPPLY_PRODUCT_UNIT_CONTRACT.md',
+        'scripts/supply/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md',
         'scripts/supply/task21_supply_product_unit_conventions_2026-07-03.md'
     ),
     (
@@ -92,7 +92,7 @@ VALUES
         'valid',
         'reviewed_category_unit_rule',
         NULL,
-        'scripts/product/SUPPLY_PRODUCT_UNIT_CONTRACT.md',
+        'scripts/supply/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md',
         'scripts/supply/task21_supply_product_unit_conventions_2026-07-03.md'
     ),
     (
@@ -107,7 +107,7 @@ VALUES
         'valid',
         'reviewed_category_unit_rule',
         NULL,
-        'scripts/product/SUPPLY_PRODUCT_UNIT_CONTRACT.md',
+        'scripts/supply/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md',
         'scripts/supply/task21_supply_product_unit_conventions_2026-07-03.md'
     ),
     (
@@ -122,7 +122,7 @@ VALUES
         'valid',
         'reviewed_category_unit_rule',
         NULL,
-        'scripts/product/SUPPLY_PRODUCT_UNIT_CONTRACT.md',
+        'scripts/supply/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md',
         'scripts/supply/task21_supply_product_unit_conventions_2026-07-03.md'
     ),
     (
@@ -137,7 +137,7 @@ VALUES
         'valid',
         'reviewed_category_unit_rule',
         NULL,
-        'scripts/product/SUPPLY_PRODUCT_UNIT_CONTRACT.md',
+        'scripts/supply/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md',
         'scripts/supply/task21_supply_product_unit_conventions_2026-07-03.md'
     ),
     (
@@ -152,7 +152,7 @@ VALUES
         'valid',
         'reviewed_category_unit_rule',
         NULL,
-        'scripts/product/SUPPLY_PRODUCT_UNIT_CONTRACT.md',
+        'scripts/supply/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md',
         'scripts/supply/task21_supply_product_unit_conventions_2026-07-03.md'
     ),
     (
@@ -167,7 +167,7 @@ VALUES
         'valid',
         'current_convention_unit',
         NULL,
-        'scripts/product/SUPPLY_PRODUCT_UNIT_CONTRACT.md',
+        'scripts/supply/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md',
         'scripts/supply/task21_supply_product_unit_conventions_2026-07-03.md'
     ),
     (
@@ -182,7 +182,7 @@ VALUES
         'valid',
         'current_convention_unit',
         NULL,
-        'scripts/product/SUPPLY_PRODUCT_UNIT_CONTRACT.md',
+        'scripts/supply/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md',
         'scripts/supply/task21_supply_product_unit_conventions_2026-07-03.md'
     ),
     (
@@ -197,7 +197,7 @@ VALUES
         'valid',
         'current_convention_unit',
         NULL,
-        'scripts/product/SUPPLY_PRODUCT_UNIT_CONTRACT.md',
+        'scripts/supply/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md',
         'scripts/supply/task21_supply_product_unit_conventions_2026-07-03.md'
     ),
     (
@@ -212,7 +212,7 @@ VALUES
         'valid',
         'current_convention_unit',
         NULL,
-        'scripts/product/SUPPLY_PRODUCT_UNIT_CONTRACT.md',
+        'scripts/supply/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md',
         'scripts/supply/task21_supply_product_unit_conventions_2026-07-03.md'
     ),
     (
@@ -227,7 +227,7 @@ VALUES
         'valid',
         'current_convention_unit',
         NULL,
-        'scripts/product/SUPPLY_PRODUCT_UNIT_CONTRACT.md',
+        'scripts/supply/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md',
         'scripts/supply/task21_supply_product_unit_conventions_2026-07-03.md'
     ),
     (
@@ -242,7 +242,7 @@ VALUES
         'valid',
         'current_convention_unit',
         NULL,
-        'scripts/product/SUPPLY_PRODUCT_UNIT_CONTRACT.md',
+        'scripts/supply/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md',
         'scripts/supply/task21_supply_product_unit_conventions_2026-07-03.md'
     ),
     (
@@ -257,7 +257,7 @@ VALUES
         'valid',
         'current_convention_unit',
         NULL,
-        'scripts/product/SUPPLY_PRODUCT_UNIT_CONTRACT.md',
+        'scripts/supply/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md',
         'scripts/supply/task21_supply_product_unit_conventions_2026-07-03.md'
     ),
     (
@@ -272,7 +272,7 @@ VALUES
         'valid',
         'current_convention_unit',
         NULL,
-        'scripts/product/SUPPLY_PRODUCT_UNIT_CONTRACT.md',
+        'scripts/supply/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md',
         'scripts/supply/task21_supply_product_unit_conventions_2026-07-03.md'
     ),
     (
@@ -287,7 +287,7 @@ VALUES
         'valid',
         'current_convention_unit',
         NULL,
-        'scripts/product/SUPPLY_PRODUCT_UNIT_CONTRACT.md',
+        'scripts/supply/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md',
         'scripts/supply/task21_supply_product_unit_conventions_2026-07-03.md'
     ),
     (
@@ -302,7 +302,7 @@ VALUES
         'valid',
         'current_convention_unit',
         NULL,
-        'scripts/product/SUPPLY_PRODUCT_UNIT_CONTRACT.md',
+        'scripts/supply/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md',
         'scripts/supply/task21_supply_product_unit_conventions_2026-07-03.md'
     ),
     (
@@ -317,7 +317,7 @@ VALUES
         'valid',
         'current_convention_unit',
         NULL,
-        'scripts/product/SUPPLY_PRODUCT_UNIT_CONTRACT.md',
+        'scripts/supply/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md',
         'scripts/supply/task21_supply_product_unit_conventions_2026-07-03.md'
     ),
     (
@@ -332,9 +332,9 @@ VALUES
         'valid',
         'current_convention_unit',
         NULL,
-        'scripts/product/SUPPLY_PRODUCT_UNIT_CONTRACT.md',
+        'scripts/supply/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md',
         'scripts/supply/task21_supply_product_unit_conventions_2026-07-03.md'
     );
 
-COMMENT ON TABLE product_work.supply_product_unit_bridge IS
+COMMENT ON TABLE supply_work.supply_product_unit_bridge IS
     'Supply product/unit bridge for profiled routine and AMDD category/source-quantity-context rules; not a product master.';

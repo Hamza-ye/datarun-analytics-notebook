@@ -132,7 +132,7 @@ should not be used as an input for new downstream work after this checkpoint.
 
 ## 2026-07-03 Routine Authority Boundary Cleanup
 
-Wave 2a moved assignment-scope enrichment out of
+Assignment-scope enrichment is no longer carried by
 `supply_routine_stock_movement_observed_detail` and into this authority projection.
 The projection preserves the existing routine authority output columns
 (`actor_team_code`, `stock_org_unit_uid`, `stock_org_unit_code`,

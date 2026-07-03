@@ -13,7 +13,7 @@ This projection keeps the grain at one observed routine stock detail row and
 adds only:
 
 - routine authority context from the existing authority projection;
-- reviewed product/unit meaning from `product_work.supply_product_unit_bridge`;
+- reviewed product/unit meaning from `supply_work.supply_product_unit_bridge`;
 - raw source quantity beside base-unit quantity;
 - minimal product quantity status.
 
@@ -24,11 +24,11 @@ mart, campaign closeout rule, or stock-balance reconciliation.
 
 Build:
 
-[36_build_supply_routine_stock_product_quantity_projection.sql](/home/hamza/datarun_analytics/scripts/supply/36_build_supply_routine_stock_product_quantity_projection.sql)
+[38_build_supply_routine_stock_product_quantity_projection.sql](/home/hamza/datarun_analytics/scripts/supply/38_build_supply_routine_stock_product_quantity_projection.sql)
 
 Check:
 
-[37_check_supply_routine_stock_product_quantity_projection.sql](/home/hamza/datarun_analytics/scripts/supply/37_check_supply_routine_stock_product_quantity_projection.sql)
+[39_check_supply_routine_stock_product_quantity_projection.sql](/home/hamza/datarun_analytics/scripts/supply/39_check_supply_routine_stock_product_quantity_projection.sql)
 
 Database table:
 
@@ -68,7 +68,7 @@ New downstream work should use its product/base-unit columns instead of
 expecting `commodity_key`, `commodity_family`, or
 `quantity_convention_units` on the observed detail or authority projection.
 
-Wave 2a preserved this projection's stock/team context columns, but they now
+This projection keeps stock/team context columns, but they now
 come through `supply_routine_stock_movement_authority_projection`. Do not read
 assignment-scope or stock org-unit authority context from
 `supply_routine_stock_movement_observed_detail`.
@@ -76,11 +76,8 @@ assignment-scope or stock org-unit authority context from
 ## Next Work
 
 The matching AMDD campaign quantity projection has been built against the same
-product bridge. The next product/projection boundary is layer surface
-reconciliation for accepted routine and AMDD product quantity rows.
-
-Specifically, settle where observed extraction ends, where reference/authority
-context begins, and how product quantity projections consume those surfaces.
+supply product bridge and is parked before inventory/ledger. The next active
+routine move is the routine-only inventory/ledger handoff.
 
 Do not calculate consumption from this projection until the inventory/ledger
 contract defines snapshot selection, movement windows, returns, late reports,

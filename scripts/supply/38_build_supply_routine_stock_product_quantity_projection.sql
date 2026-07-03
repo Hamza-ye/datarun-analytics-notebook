@@ -6,7 +6,7 @@
 -- Separation of concerns:
 -- - observed source values come from supply_routine_stock_movement_observed_detail;
 -- - routine authority context comes from supply_routine_stock_movement_authority_projection;
--- - product/unit meaning comes from product_work.supply_product_unit_bridge.
+-- - product/unit meaning comes from supply_work.supply_product_unit_bridge.
 --
 -- This is not an inventory ledger, consumption method, completeness surface, or
 -- BI mart.
@@ -21,7 +21,7 @@ WITH bridge_category AS (
         source_system,
         source_category_value,
         count(DISTINCT source_quantity_context) AS supported_context_count
-    FROM product_work.supply_product_unit_bridge
+    FROM supply_work.supply_product_unit_bridge
     GROUP BY source_system, source_category_value
 ),
 observed_detail AS (
@@ -93,7 +93,7 @@ joined AS (
         b.decision_gate_id,
         bc.supported_context_count IS NOT NULL AS source_category_known_flag
     FROM observed_detail f
-    LEFT JOIN product_work.supply_product_unit_bridge b
+    LEFT JOIN supply_work.supply_product_unit_bridge b
         ON b.source_system = 'datarun_public'
        AND b.source_category_value = f.commodity_raw_code::text
        AND b.source_quantity_context = f.source_quantity_context

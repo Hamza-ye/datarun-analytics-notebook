@@ -57,7 +57,7 @@ Current table names are acceptable only when their suffix matches their layer:
 
 | suffix | use for | example |
 | --- | --- | --- |
-| `_bridge` | reviewed mapping between source values or identities | `product_work.supply_product_unit_bridge` |
+| `_bridge` | reviewed mapping between source values or identities | `supply_work.supply_product_unit_bridge` |
 | `_observed_event` / `_observed_detail` | preferred future names for source-faithful observed event/detail rows | future observed detail surfaces |
 | `_event_fact_canonical` | nonconforming for durable work-schema observed surfaces; use only in removal-bound legacy references | `supply_work.supply_routine_stock_event_fact_canonical` |
 | `_observed_participation` | preferred future name for root-event, submission, or entity/period observed numerator rows | future observed participation surfaces |
@@ -121,7 +121,7 @@ become an input to the next layer.
 | surface | current standing | standing rule |
 | --- | --- | --- |
 | `ref_core.*` minimal spine | validated current shared reference spine | keep narrow scope and do not add campaign/product/ledger rules |
-| `product_work.supply_product_unit_bridge` | valid current product/unit bridge for profiled routine and AMDD categories | keep as bridge contract; do not call it a product master |
+| `supply_work.supply_product_unit_bridge` | valid current supply product/unit bridge for profiled routine and AMDD categories | keep as supply bridge contract; do not call it a product master |
 | `supply_work.supply_routine_stock_movement_observed_detail` | conforms as observed event/detail rows | keep as source-faithful observed input; do not add reference, authority, product, ledger, completeness, or BI meaning |
 | `supply_work.supply_routine_stock_movement_authority_projection` | conforms structurally; name has `authority`, which means projection context, not final authority or custody | keep name and object while SQL/DB comments make the projection meaning clear |
 | `supply_work.supply_routine_stock_product_quantity_projection` | conforms structurally as product quantity projection | keep as routine product quantity output, not ledger input until inventory handoff |

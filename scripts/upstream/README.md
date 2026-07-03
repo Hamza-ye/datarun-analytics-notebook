@@ -66,7 +66,9 @@ custody policy, or metric-specific calculation rules here unless they are
 needed to clarify the upstream contract boundary.
 
 Product identity, submitted category bridges, unit conventions, and base-unit
-multipliers belong in [../product/](/home/hamza/datarun_analytics/scripts/product).
+multipliers belong with the owning domain until a shared product surface is
+accepted. The current supply bridge lives in
+[../supply/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md](/home/hamza/datarun_analytics/scripts/supply/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md).
 
 ## Update Rule
 

@@ -26,7 +26,7 @@ remain separate cleanup targets.
 - `24_build_supply_routine_stock_movement_authority_projection.sql`
   - now reads routine assignment-scope context from `ref_core.relationship`;
   - preserves existing authority output columns used downstream.
-- `36_build_supply_routine_stock_product_quantity_projection.sql`
+- `38_build_supply_routine_stock_product_quantity_projection.sql`
   - now gets stock/team context through the authority projection.
 - `00_profile_rdt_product_source_quantity_context_assumptions.sql`
   - now joins the authority projection when it needs stock org-unit context.
@@ -55,9 +55,9 @@ Executed against `datarun_meta` on 2026-07-03:
 - `23_check_supply_routine_stock_movement_observed_detail.sql`
 - `24_build_supply_routine_stock_movement_authority_projection.sql`
 - `25_check_supply_routine_stock_movement_authority_projection.sql`
-- `36_build_supply_routine_stock_product_quantity_projection.sql`
-- `37_check_supply_routine_stock_product_quantity_projection.sql`
-- `../product/00_profile_rdt_product_source_quantity_context_assumptions.sql`
+- `38_build_supply_routine_stock_product_quantity_projection.sql`
+- `39_check_supply_routine_stock_product_quantity_projection.sql`
+- `35_profile_supply_product_unit_conventions.sql`
 
 Observed detail:
 

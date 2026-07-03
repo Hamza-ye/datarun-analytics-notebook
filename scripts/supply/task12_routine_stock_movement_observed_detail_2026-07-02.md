@@ -27,7 +27,7 @@ The build creates a narrow temporary observed-value stage first:
 | `routine_stock_movement_observed_value_stage` | Temporary build stage with one row per relevant routine stock field value from `tall_canonical`, with field role, source element/path lineage, typed value, and option resolution. |
 | `supply_routine_stock_movement_observed_detail` | One row per routine receipt/stocktake event, with root/detail lineage from `events` and business values from the temporary observed-value stage. |
 
-Current reconciliation note: Wave 2a removed assignment-scope enrichment from
+Current reconciliation note: assignment-scope enrichment is no longer carried by
 this observed-work surface. Assignment-scope context now belongs behind the
 authority/projection boundary.
 
@@ -127,7 +127,7 @@ settle assignment scope as an observed-extraction responsibility.
 
 ## 2026-07-03 Routine Authority Boundary Cleanup
 
-Wave 2a moved `assignment_scope_key`, actor team enrichment, stock org-unit
+The boundary cleanup moved `assignment_scope_key`, actor team enrichment, stock org-unit
 authority context, district/governorate rollups, and roster-match flags out of
 `supply_routine_stock_movement_observed_detail`.
 
@@ -137,7 +137,7 @@ quality fields. It no longer joins `ref_core.relationship`.
 
 Routine authority and product quantity scripts now consume stock/team context
 from `supply_routine_stock_movement_authority_projection`, not from the
-observed event fact.
+observed detail surface.
 
 ## Questions for Hamza
 

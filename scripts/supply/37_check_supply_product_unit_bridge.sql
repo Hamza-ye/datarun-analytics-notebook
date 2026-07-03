@@ -22,7 +22,7 @@ SELECT
     rule_status,
     rule_status_reason,
     decision_gate_id
-FROM product_work.supply_product_unit_bridge
+FROM supply_work.supply_product_unit_bridge
 ORDER BY product_family, product_key, source_quantity_context, source_category_value;
 
 DROP TABLE IF EXISTS product_supply_observed_category_rows;
@@ -255,7 +255,7 @@ SELECT
         ELSE o.quantity_raw * b.base_unit_multiplier
     END AS bridge_base_quantity
 FROM product_supply_observed_category_rows o
-LEFT JOIN product_work.supply_product_unit_bridge b
+LEFT JOIN supply_work.supply_product_unit_bridge b
     ON b.source_system = 'datarun_public'
    AND b.source_category_value = o.category_value_text
    AND b.source_quantity_context = o.source_quantity_context;
@@ -300,7 +300,7 @@ SELECT
     count(*) AS bridge_rows,
     string_agg(source_category_value || ':' || source_quantity_context, ', '
                ORDER BY source_category_value, source_quantity_context) AS bridge_keys
-FROM product_work.supply_product_unit_bridge
+FROM supply_work.supply_product_unit_bridge
 GROUP BY rule_status, rule_status_reason, COALESCE(decision_gate_id, 'NO_GATE')
 ORDER BY rule_status, rule_status_reason, decision_gate_id;
 
@@ -314,7 +314,7 @@ CREATE TEMP TABLE product_unit_bridge_check_failures (
 
 WITH bridge_count AS (
     SELECT count(*) AS row_count
-    FROM product_work.supply_product_unit_bridge
+    FROM supply_work.supply_product_unit_bridge
 )
 INSERT INTO product_unit_bridge_check_failures (
     severity,
@@ -338,7 +338,7 @@ WITH duplicate_grain AS (
             source_system,
             source_category_value,
             source_quantity_context
-        FROM product_work.supply_product_unit_bridge
+        FROM supply_work.supply_product_unit_bridge
         GROUP BY source_system, source_category_value, source_quantity_context
         HAVING count(*) > 1
     ) d
@@ -395,7 +395,7 @@ WITH expected_rows AS (
 missing_or_changed AS (
     SELECT count(*) AS issue_count
     FROM expected_rows e
-    LEFT JOIN product_work.supply_product_unit_bridge b
+    LEFT JOIN supply_work.supply_product_unit_bridge b
         ON b.source_system = 'datarun_public'
        AND b.source_category_value = e.source_category_value
        AND b.source_quantity_context = e.source_quantity_context
@@ -425,7 +425,7 @@ WHERE issue_count > 0;
 
 WITH invalid_bridge_rows AS (
     SELECT count(*) AS issue_count
-    FROM product_work.supply_product_unit_bridge
+    FROM supply_work.supply_product_unit_bridge
     WHERE source_system <> 'datarun_public'
        OR base_unit_multiplier <= 0
        OR rule_status NOT IN (

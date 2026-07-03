@@ -9,7 +9,7 @@
 --   active submission state.
 -- - campaign movement authority context comes from
 --   supply_campaign_team_movement_authority_projection.
--- - product/unit meaning comes from product_work.supply_product_unit_bridge.
+-- - product/unit meaning comes from supply_work.supply_product_unit_bridge.
 --
 -- This is not an inventory ledger, consumption method, campaign closeout,
 -- custody policy, completeness surface, or BI mart.
@@ -295,7 +295,7 @@ bridge_category AS (
         source_system,
         source_category_value,
         count(DISTINCT source_quantity_context) AS supported_context_count
-    FROM product_work.supply_product_unit_bridge
+    FROM supply_work.supply_product_unit_bridge
     GROUP BY source_system, source_category_value
 ),
 joined AS (
@@ -385,7 +385,7 @@ joined AS (
         b.decision_gate_id,
         bc.supported_context_count IS NOT NULL AS source_category_known_flag
     FROM parsed_detail pd
-    LEFT JOIN product_work.supply_product_unit_bridge b
+    LEFT JOIN supply_work.supply_product_unit_bridge b
         ON b.source_system = 'datarun_public'
        AND b.source_category_value = pd.source_category_value
        AND b.source_quantity_context = pd.source_quantity_context

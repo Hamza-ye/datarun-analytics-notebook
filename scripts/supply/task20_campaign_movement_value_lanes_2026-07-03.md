@@ -82,7 +82,7 @@ not become a product master or quantity ledger.
 
 Before any campaign stock quantity projection or ledger-like downstream work,
 product identity and unit semantics should use the product-layer bridge in
-`product_work.supply_product_unit_bridge`. Option UID alone is not enough for
+`supply_work.supply_product_unit_bridge`. Option UID alone is not enough for
 current AMDD observed rows because most category values do not resolve to
 `public.option_value.uid`.
 
@@ -93,7 +93,7 @@ current AMDD observed rows because most category values do not resolve to
    `supply_campaign_team_movement_authority_projection` yet.
 3. Use the shared supply product/unit bridge before any downstream stock
    movement quantity work:
-   [../product/SUPPLY_PRODUCT_UNIT_CONTRACT.md](/home/hamza/datarun_analytics/scripts/product/SUPPLY_PRODUCT_UNIT_CONTRACT.md).
+   [SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md](/home/hamza/datarun_analytics/scripts/supply/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md).
 4. Re-run this profile after ITN submissions/events/tall are synced before
    deciding whether ITN uses the same quantity/value shape.
 

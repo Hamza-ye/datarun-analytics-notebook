@@ -14,7 +14,7 @@ and adds only:
 
 - campaign authority context from
   `supply_work.supply_campaign_team_movement_authority_projection`;
-- reviewed product/unit meaning from `product_work.supply_product_unit_bridge`;
+- reviewed product/unit meaning from `supply_work.supply_product_unit_bridge`;
 - raw source quantity beside base-unit quantity;
 - minimal product quantity status.
 
@@ -26,11 +26,11 @@ promotion.
 
 Build:
 
-[38_build_supply_campaign_team_movement_product_quantity_projection.sql](/home/hamza/datarun_analytics/scripts/supply/38_build_supply_campaign_team_movement_product_quantity_projection.sql)
+[40_build_supply_campaign_team_movement_product_quantity_projection.sql](/home/hamza/datarun_analytics/scripts/supply/40_build_supply_campaign_team_movement_product_quantity_projection.sql)
 
 Check:
 
-[39_check_supply_campaign_team_movement_product_quantity_projection.sql](/home/hamza/datarun_analytics/scripts/supply/39_check_supply_campaign_team_movement_product_quantity_projection.sql)
+[41_check_supply_campaign_team_movement_product_quantity_projection.sql](/home/hamza/datarun_analytics/scripts/supply/41_check_supply_campaign_team_movement_product_quantity_projection.sql)
 
 Database table:
 
