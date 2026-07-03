@@ -14,12 +14,13 @@ Scripts:
 
 ## Purpose
 
-Create the smallest manual decision layer for the routine MU -> HF authority MVP.
+Create the smallest manual decision layer for the routine MU -> HF authority
+path.
 
 This layer is for reviewed exceptions only. It must not duplicate generated
 evidence from `ref_core.target_list` or `ref_core.relationship`.
 
-Allowed MVP decision scopes:
+Allowed decision scopes:
 
 | decision scope | use |
 | --- | --- |

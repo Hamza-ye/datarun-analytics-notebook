@@ -112,7 +112,7 @@ or dashboard aggregates.
 | --- | --- | --- | --- | --- |
 | 1 | Write a supply product/unit contract | product | done | Defines bridge grain, required columns, quality states, and valid rows. |
 | 2 | Create a supply product/unit bridge build/check | product | done | Seeded from task 21 evidence, not from archived inline CASE logic. |
-| 3 | Close PMQ product/unit gates | product | done | PMQ 15 mg and PMQ 7.5 mg are distinct valid products in the MVP bridge. |
+| 3 | Close PMQ product/unit gates | product | done | PMQ 15 mg and PMQ 7.5 mg are distinct valid products in the product/unit bridge. |
 | 4 | Replace hard-coded routine product CASE logic | projection | done | Built `supply_work.supply_routine_stock_product_quantity_projection`; lower routine observed and authority surfaces no longer carry product/convention columns. |
 | 5 | Product-aware AMDD quantity projection | projection | done | Built `supply_work.supply_campaign_team_movement_product_quantity_projection`; depends on product bridge and does not change campaign custody/reference. |
 | 6 | Layer surface reconciliation | observed/projection | current | Settle observed extraction, authority projection, product quantity, and naming conventions before inventory/ledger. |

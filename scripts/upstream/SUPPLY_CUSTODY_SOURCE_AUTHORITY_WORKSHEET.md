@@ -7,11 +7,11 @@ Status: fillable worksheet under
 [REFERENCE_LIST_LAYERING_CONTRACT.md](/home/hamza/datarun_analytics/scripts/upstream/REFERENCE_LIST_LAYERING_CONTRACT.md).
 
 This document applies the generic reference-layer mechanism to the routine
-malaria-unit-to-health-facility supply situation. It is intentionally small and
-iterative. The MVP goal is to try the smallest useful authority surface, learn
-from the mismatches, and then decide the durable shape.
+malaria-unit-to-health-facility supply situation. It records the routine
+stress-test evidence that was promoted into the current target-list,
+relationship, authority projection, and product-quantity pattern.
 
-## How This MVP Should Be Used
+## How This Worksheet Should Be Used
 
 This worksheet is evidence for a reusable DataRun authority/list/scope pattern,
 not a supply-only role model and not a final `ref_core` design. Future agents
@@ -19,7 +19,8 @@ should use it to learn which parts generalize, then test those parts against a
 second slice such as ICCM/TFC/CHV targeting or another routine reporting
 activity.
 
-Do not use this MVP to hard-code domain roles from one side of the evidence.
+Do not use this worksheet to hard-code domain roles from one side of the
+evidence.
 In particular:
 
 - form scope is activity + template + platform eligibility, not activity alone.
@@ -62,7 +63,7 @@ Rules for this worksheet:
   files are evidence or authorities only when a declaration below says so.
 - No source is promoted to stock custody authority just because it exists.
 
-## MVP Slice Boundary
+## Routine Slice Boundary
 
 Focus first on routine stock work:
 
@@ -116,7 +117,7 @@ Candidate source behavior by movement activity:
 
 | activity | teams with MU user-group evidence | target OUs covered by `dim_malaria_unit_assigned_ous` | initial interpretation |
 | --- | ---: | ---: | --- |
-| `malariaunits_hfs` | 21 of 22 teams | 1,098 of 1,105 target OUs | Best MVP routine slice for trying MU context + route validation. |
+| `malariaunits_hfs` | 21 of 22 teams | 1,098 of 1,105 target OUs | Best routine stress-test slice for trying MU context + route validation. |
 | `hf_msr` | 2 of 1,506 teams | 1,033 of 1,512 target OUs | HF stocktake should not use MU team-user evidence as routine authority. |
 | `amdd202601` | 32 of 108 teams | 792 of 1,350 target OUs | Campaign slice; do not inherit routine rules blindly. |
 | `warehouse_movement` | 10 of 25 teams | 2 of 66 target OUs | Separate warehouse/custody slice. |
@@ -131,8 +132,8 @@ Additional source probe:
 | `public.user_group_users` vs `dims.dim_malaria_unit_user_group` | 33 matched rows, 0 public-only, 0 dim-only |
 | MU user groups matched to MU org-unit groups | 11 of 11 |
 
-Therefore, for the routine MVP, use the fresher public source path as the
-generated authority input:
+Therefore, the current routine path uses the fresher public source path for
+`ref_core.relationship` source-MU context:
 
 ```text
 public.team
@@ -148,7 +149,7 @@ public.team
 ```
 
 The `dims` tables remain useful comparison/evidence tables. They are not the
-primary generation source for the MVP authority input.
+primary generation source for the current routine authority path.
 
 Sample routine receipt team-user matches:
 
@@ -194,7 +195,7 @@ explicitly approves that interpretation. In active supply docs, do not call this
 a catchment relation; catchment is reserved for village/population work unless
 a source explicitly uses the term.
 
-For MVP work, the better target is a validated authority surface that can merge
+For this routine work, the better target is a validated authority surface that can merge
 candidate evidence with manual decisions. The first pass can preserve raw
 public-source evidence, comparison evidence from `dims`, platform
 assignment/team-user links, and exception rows without pretending that any one
@@ -210,8 +211,8 @@ become one or more `source_authority_registry`, `identifier_bridge`, and
 | --- | --- | --- | --- | --- |
 | Which HF/store is the destination of routine MU dispatch? | `ref_core.target_list` from `public.assignment.org_unit_id` for `malariaunits_hfs`, after `assignment.forms` and `team.form_permissions` allow `hf_receipt_902`, bridged to health facility | Use as current destination target-list authority | `valid` / `valid_with_warning` / `unresolved` | Route missing dim HFs through the generated HF bridge gate; patch dims or approve `target_hf_bridge` only after review. |
 | Which MU context does the routine submitting team-position represent? | `ref_core.relationship` with `relationship_type = 'team_position_source_mu_context'`, built from `team_user -> app_user -> user_group_users -> user_group` and bridged to MU org unit through `org_unit_group.properties_map` | Use as current source-MU context authority only when the team-position resolves to one MU group | `valid` / `ambiguous` / `unresolved` | Keep missing or ambiguous team-position context visible; only a reviewed exception may supply source MU. |
-| Which MU route/group is a target HF in? | `ref_core.relationship` with `relationship_type = 'target_org_unit_mu_route_group_context'`, built from `public.org_unit_group_members` through MU `org_unit_group.properties_map` | Use as route/group evidence for MVP; cross-MU rows stay `valid_with_warning` | `valid` / `valid_with_warning` / `unresolved` | Keep route warnings visible and add manual exceptions only when needed. |
-| Which source stock location/store issued routine `hf_receipt_902` stock? | current routine source-MU context from `ref_core.relationship`, with manual exceptions only after review | Provisional MVP source location is the team-position MU context; route/group remains separate warning evidence | `valid` / `valid_with_warning` / `unresolved` | Do not infer source MU from target route/group alone. |
+| Which MU route/group is a target HF in? | `ref_core.relationship` with `relationship_type = 'target_org_unit_mu_route_group_context'`, built from `public.org_unit_group_members` through MU `org_unit_group.properties_map` | Use as route/group evidence; cross-MU rows stay `valid_with_warning` | `valid` / `valid_with_warning` / `unresolved` | Keep route warnings visible and add manual exceptions only when needed. |
+| Which source stock location/store issued routine `hf_receipt_902` stock? | current routine source-MU context from `ref_core.relationship`, with manual exceptions only after review | Current source-location candidate is the team-position MU context; route/group remains separate warning evidence | `valid` / `valid_with_warning` / `unresolved` | Do not infer source MU from target route/group alone. |
 | Which HF stock location reports `hf_msr` stocktake? | `public.assignment.org_unit_id` for `hf_msr`, bridged to health facility | Use as initial snapshot-location authority | `valid_with_warning` until HF bridge is checked | Fill HF bridge rule and assignment lifecycle policy. |
 | Is stocktake `consumed_quantity` trusted as consumption? | `wh_stocktake_hf_901` detail field | Provenance only for now | `valid_with_warning` | Later consumption surface should use cases/treatments as authority. |
 
@@ -258,7 +259,7 @@ Candidate authorities for `right_entity_key`:
 - `public.team_managed_teams` if later validated for custody/supervision in a
   specific activity.
 
-MVP implementation note:
+Current implementation note:
 
 ```text
 Do not output this as final authority directly from one source.
@@ -311,11 +312,10 @@ quality_status: valid_with_warning
 6. Promote only reviewed rows to the validated routine authority surface; keep
    ambiguous rows visible.
 
-## Ordered MVP Tasks
+## Original Ordered Routine Tasks
 
-The MVP should produce a small learning surface, not a full audit warehouse.
-Each task should keep only fields needed for identity, review, joining, and the
-next decision.
+These tasks are kept as provenance for the promoted routine path. Each task
+kept only fields needed for identity, review, joining, and the next decision.
 
 ### Task 1: Routine Scope Spine
 
@@ -446,7 +446,7 @@ decision_status
 review_note
 ```
 
-Allowed `decision_scope` values for MVP:
+Allowed `decision_scope` values for the manual exception layer:
 
 ```text
 team_mu_context
@@ -465,8 +465,8 @@ Done when:
 
 Purpose:
 
-- Merge generated evidence and manual exceptions into the MVP authority surface
-  used by later supply ledger work.
+- Merge generated evidence and manual exceptions into the routine authority
+  projection used by later inventory/ledger work.
 
 Minimal output grain:
 
@@ -536,7 +536,7 @@ Done when:
 
 ## Column Discipline
 
-Main MVP surfaces should not carry full source payloads, every platform label,
+Main routine surfaces should not carry full source payloads, every platform label,
 or every QA flag. Keep only fields needed to:
 
 - identify the source row.
@@ -546,9 +546,9 @@ or every QA flag. Keep only fields needed to:
 
 Heavy audit belongs in separate profiling notes or later audit tables. If a
 field is only useful for one debugging question, keep it in a probe result or
-exception note instead of the main MVP surface.
+exception note instead of the main routine surface.
 
 ## Questions for Hamza
 
-None for the current MVP pass. Team `1202` remains unresolved until the platform
+None for the current routine pass. Team `1202` remains unresolved until the platform
 user-group membership is corrected or a manual source-MU exception is approved.

@@ -2,7 +2,8 @@
 --
 -- This is read-only. It checks the planned HF reporting scope from
 -- public.assignment and the observed stocktake reporting evidence from
--- public.events/public.tall_canonical before building the MVP surfaces.
+-- public.events/public.tall_canonical before building the parked candidate
+-- surfaces.
 
 \pset null 'NULL'
 

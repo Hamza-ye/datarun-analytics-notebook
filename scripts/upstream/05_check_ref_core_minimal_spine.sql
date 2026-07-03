@@ -1,7 +1,7 @@
 -- Check the first minimal ref_core spine.
 --
 -- This is read-only. It verifies that the generic views exist and that the
--- assignment-scope relationship can reproduce the current candidate MVP scope
+-- assignment-scope relationship can reproduce the current candidate target-list
 -- counts without reading removal-bound work-schema objects.
 
 \pset null 'NULL'

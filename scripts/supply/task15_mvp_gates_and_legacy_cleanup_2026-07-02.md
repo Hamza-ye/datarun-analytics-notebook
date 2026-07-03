@@ -1,10 +1,10 @@
-# Task 15 MVP Gates And Legacy Cleanup
+# Task 15 Candidate Gates And Legacy Cleanup
 
 Date: 2026-07-02
 
 ## Purpose
 
-Run the current MVP gates without adding hidden assumptions or broad audit
+Run the current candidate gates without adding hidden assumptions or broad audit
 columns.
 
 These checks prove only that generated surfaces still match their declared

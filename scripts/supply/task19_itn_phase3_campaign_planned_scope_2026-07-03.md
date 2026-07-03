@@ -13,7 +13,7 @@ Script:
 ## Purpose
 
 Compare ITN Phase 3 planned-scope metadata against the AMDD campaign movement
-MVP boundary without building observed ITN movement.
+candidate boundary without building observed ITN movement.
 
 Current ITN slice:
 

@@ -99,7 +99,8 @@ names only when the business concept has a different layer grain. This is the
 guardrail against each future activity creating its own observed extraction
 family.
 
-Conforming an MVP means changing the actual surface contract where needed:
+Conforming a stress-test surface means changing the actual surface contract
+where needed:
 
 - SQL build comments and literal status values.
 - table/view names or suffixes when the name hides the layer.
@@ -209,8 +210,8 @@ Wave 2a, routine boundary cleanup, completed:
 
 Wave 2b, current shared/routine conformance wave:
 
-- Remove stale MVP wording from accepted `ref_core`, product bridge, and routine
-  SQL/DB comments where the layer contract is already settled.
+- Remove stale stress-test wording from accepted `ref_core`, product bridge,
+  and routine SQL/DB comments where the layer contract is already settled.
 - Review over-strong words such as `canonical` and `authority` in current names.
   Keep them only where comments/checks make the limited layer meaning explicit;
   otherwise rename in the same conformance wave.
@@ -246,8 +247,8 @@ Wave 6, final audit:
 - Run disposition, dependency, stale-name, DB object comment, and row-count
   checks.
 - Inventory/ledger or ICCM downstream handoffs resume only after the live
-  surfaces no longer look like unfinished MVPs unless they are explicitly
-  parked.
+  surfaces no longer look like unfinished stress tests unless they are
+  explicitly parked.
 
 ## Out Of Scope
 

@@ -1,5 +1,5 @@
 -- Create the minimal manual exception layer for the routine MU -> HF authority
--- MVP. This table is intentionally small and should not duplicate generated
+-- path. This table is intentionally small and should not duplicate generated
 -- evidence from ref_core target-list or relationship surfaces.
 
 CREATE SCHEMA IF NOT EXISTS supply_work;
@@ -76,7 +76,7 @@ WHERE decision_status = 'approved'
   AND (valid_to IS NULL OR valid_to >= CURRENT_DATE);
 
 COMMENT ON TABLE supply_work.supply_routine_authority_exception IS
-    'Manual MVP decisions for routine MU -> HF authority. Use only for reviewed exceptions; do not copy generated evidence here.';
+    'Manual decisions for routine MU -> HF authority. Use only for reviewed exceptions; do not copy generated evidence here.';
 
 COMMENT ON VIEW supply_work.supply_routine_authority_exception_active IS
     'Currently active approved manual decisions for routine MU -> HF authority.';

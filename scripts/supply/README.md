@@ -2,9 +2,9 @@
 
 Date started: 2026-06-29
 
-This folder contains the current supply candidate scripts and notes. MVP-derived
-surfaces are either being conformed to the durable layer convention or are
-explicitly parked as temporary candidates.
+This folder contains the current supply candidate scripts and notes.
+Stress-test-derived surfaces are either conformed to the durable layer
+convention or explicitly parked as temporary candidates.
 Pre-contract and JSON-backed work under
 [archive/2026-07-02_legacy_json_path/](/home/hamza/datarun_analytics/scripts/supply/archive/2026-07-02_legacy_json_path)
 is removal-bound for the current path.
@@ -29,9 +29,9 @@ metadata + `public.events` + `public.tall_canonical`, not
 Supply conformance to the observed-work boundary:
 
 - `supply_work.supply_routine_stock_movement_observed_detail` is the observed-work
-  source for routine receipt and stocktake rows. In this existing name,
-  `canonical` means platform canonical-projection lineage, not domain truth or
-  final business authority.
+  source for routine receipt and stocktake rows. Its canonical-element lineage
+  columns mean platform canonical-projection lineage, not domain truth or final
+  business authority.
 - Event/submission assignment, team, org-unit, activity, and template columns in
   that object are lineage from submitted work. Assignment-scope
   enrichment from `ref_core.relationship` is not carried on this observed
@@ -49,8 +49,8 @@ Current reconciliation note:
   `supply_routine_stock_movement_observed_detail`; it is now read by
   `supply_routine_stock_movement_authority_projection`.
 - The routine observed, routine authority, routine product quantity, and product
-  bridge surfaces now have the intended layer shape. Remaining Wave 2b work is
-  naming/comment conformance, not a new routine table family.
+  bridge surfaces now have the intended layer shape. No new routine table family
+  is implied by the closure work.
 - The AMDD campaign authority and product quantity candidates currently read
   platform source rows directly inside their projection builds. They are valid
   checked candidates, but not a durable reason to create one observed extraction
@@ -162,7 +162,7 @@ Retired downstream marts:
 These scripts are removal-bound. Rebuild period or completeness outputs later
 from accepted durable surfaces instead of reusing the old mart path.
 
-Temporary HF reporting completeness denominator MVP:
+Temporary HF reporting completeness downstream candidate:
 
 - [27_profile_supply_hf_reporting_completeness_slice.sql](/home/hamza/datarun_analytics/scripts/supply/27_profile_supply_hf_reporting_completeness_slice.sql)
 - [28_build_supply_hf_reporting_completeness_mvp.sql](/home/hamza/datarun_analytics/scripts/supply/28_build_supply_hf_reporting_completeness_mvp.sql)

@@ -1,4 +1,4 @@
--- Check the manual exception layer for the routine MU -> HF authority MVP.
+-- Check the manual exception layer for the routine MU -> HF authority path.
 
 \pset null 'NULL'
 

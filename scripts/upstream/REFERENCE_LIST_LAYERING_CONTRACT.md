@@ -31,9 +31,9 @@ downstream work.
 
 ## Review Status
 
-This contract is a proposed durable strategy under active review. Domain MVPs
-such as the routine supply authority slice are candidate tests used to decide
-what can enter the durable path; they are not automatic `ref_core`
+This contract is a durable strategy under active review. Domain stress-test
+slices such as the routine supply authority slice are candidate tests used to
+decide what can enter the durable path; they are not automatic `ref_core`
 implementations.
 
 There is no permanent evidence-only or superseded bucket for `supply_work`,
@@ -65,11 +65,12 @@ unless they are split back into target-list membership or an
 `observed_work_candidate`.
 
 If a `removal_bound` surface is still required to build, validate, or explain a
-candidate, the MVP has failed to produce a clean durable path. Stop and fix the
-contract or the candidate shape before adding more surfaces.
+candidate, the candidate has failed to produce a clean durable path. Stop and
+fix the contract or the candidate shape before adding more surfaces.
 
-Do not promote an MVP work surface into the durable reference layer just because
-it produced useful rows. Promote only the reusable parts that survive review:
+Do not promote a stress-test work surface into the durable reference layer just
+because it produced useful rows. Promote only the reusable parts that survive
+review:
 
 - the domain question being answered.
 - the source authority and its grain.
@@ -111,8 +112,8 @@ from one-sided evidence. Before building a downstream list, profile, roster,
 authority projection, or ledger-like join, state the exact question being
 answered.
 
-MVP work must keep three questions separate even when one trial table joins
-them for comparison:
+Candidate work must keep three questions separate even when one trial table
+joins them for comparison:
 
 - identity: what entity a source row refers to.
 - planned scope: what target, responsibility, route, or eligibility was
@@ -165,8 +166,9 @@ Rules:
   default.
 - Observed submissions/events are participation/fact evidence, not denominator
   or target-list authority.
-- MVP warnings are not proof that a warning should become a durable role. They
-  are prompts to declare a better source, bridge, override, or unresolved state.
+- Candidate warnings are not proof that a warning should become a durable role.
+  They are prompts to declare a better source, bridge, override, or unresolved
+  state.
 
 ## Battle-Tested Patterns Applied
 
@@ -459,9 +461,10 @@ Conformance is not cosmetic. A surface conforms only when these agree:
 - docs and README entry points.
 - check scripts and downstream references.
 
-If any of those still say MVP/trial/input/overlay while the surface is meant to
-be durable, the closure is incomplete. If a surface is intentionally unfinished,
-the docs must say it is parked and what it must prove before re-entry.
+If any of those still carry `_mvp`, trial, input, or overlay wording while the
+surface is meant to be durable, the closure is incomplete. If a surface is
+intentionally unfinished, the docs must say it is parked and what it must prove
+before re-entry.
 
 Reserved words must be used narrowly:
 
