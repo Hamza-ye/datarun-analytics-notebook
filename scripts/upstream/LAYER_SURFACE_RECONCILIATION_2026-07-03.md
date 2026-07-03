@@ -220,7 +220,7 @@ surfaces as inputs.
 
 | front | current status | next safe action |
 | --- | --- | --- |
-| routine inventory/ledger | open and viable | Write a routine-only inventory/ledger handoff contract that consumes accepted routine observed, authority, and product quantity projections. |
+| routine inventory/ledger | accepted handoff contract; first snapshot selector built | Build the routine inventory movement handoff from accepted receipt rows and selected routine stocktake snapshots. |
 | AMDD/campaign inventory or closeout | parked | Separate campaign observed extraction from authority/product projections, or make campaign projections consume an accepted observed movement surface first. |
 | ICCM downstream analytics or product/stock work | parked | Split observed participation from CHV scope, TFC responsibility, and admin-district reference context before accepting any durable downstream surface. |
 | HF completeness/readiness | parked downstream candidate | Promote/rename only after a downstream completeness contract is accepted; do not feed product, inventory, or reference work from it. |

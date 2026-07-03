@@ -46,6 +46,7 @@ treated as the durable pattern for future activities.
 | `supply_work.supply_routine_authority_exception_active` | `candidate` | `reference_candidate` | Current active view over controlled exceptions. | Keep only as exception-layer view. |
 | `supply_work.supply_routine_stock_movement_authority_projection` | `candidate` | `domain_projection_candidate` | Authority-annotated routine stock movement projection from observed stock detail rows plus reference-layer context. | Keep as movement projection candidate; do not treat as an inventory ledger or custody ledger. |
 | `supply_work.supply_routine_stock_product_quantity_projection` | `candidate` | `domain_projection_candidate` | Product-aware routine stock quantity projection from observed detail rows, routine authority context, and the product bridge. | Current product path output for routine rows; do not treat as a ledger, consumption method, completeness surface, or BI mart. |
+| `supply_work.supply_routine_stocktake_snapshot_selection` | `candidate` | `inventory_ledger_candidate` | Selected routine stocktake snapshots at target HF + product + business-month grain, built from accepted routine product quantity rows plus observed submission timestamps. | Current routine inventory-path snapshot selector; not inferred consumption, completeness, or BI. |
 | `supply_work.supply_campaign_team_movement_authority_projection` | `candidate` | `domain_projection_candidate` | AMDD-only campaign team movement authority projection from observed Team-reference movement rows plus planned assignment target, observed submission org unit, AMDD property corroboration, selected Team, and managed-team relation. | Keep as campaign movement projection candidate; do not treat as a ledger, balance, closeout, or final custody policy. |
 | `supply_work.supply_campaign_team_movement_product_quantity_projection` | `candidate` | `domain_projection_candidate` | Product-aware AMDD campaign receipt/return quantity projection from observed detail rows, campaign movement authority context, and the product bridge. | Current product path output for AMDD campaign movement rows; reconcile embedded observed extraction before inventory/ledger. Do not treat as a ledger, stock balance, campaign closeout, custody policy, completeness surface, or BI mart. |
 | `supply_work.supply_hf_reporting_observed_overlay` | `candidate` | `downstream_contract_candidate` | HF stocktake observed-participation support for the completeness candidate. | Useful downstream monitoring semantics; not an input to the current product/inventory lower-layer path. Extract or refactor findings only during the inventory/ledger handoff. |
@@ -92,7 +93,9 @@ Current supply reconciliation notes:
   platform source rows directly while building projections. They are parked
   checked domain candidates, not proof that each new activity needs its own
   extraction pattern.
-- The next supply move is the routine-only inventory/ledger handoff.
+- The routine-only inventory/ledger handoff contract is accepted, and
+  `supply_routine_stocktake_snapshot_selection` is the first checked
+  inventory-path surface under it.
 
 ## ICCM Work
 

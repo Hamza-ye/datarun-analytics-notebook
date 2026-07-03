@@ -143,6 +143,15 @@ This accepted contract defines the routine-only handoff boundary for later
 selected stocktake snapshots, receipt movement rows, and inferred/apparent
 consumption work. It creates no database object.
 
+Routine stocktake snapshot selection:
+
+- [42_build_supply_routine_stocktake_snapshot_selection.sql](/home/hamza/datarun_analytics/scripts/supply/42_build_supply_routine_stocktake_snapshot_selection.sql)
+- [43_check_supply_routine_stocktake_snapshot_selection.sql](/home/hamza/datarun_analytics/scripts/supply/43_check_supply_routine_stocktake_snapshot_selection.sql)
+
+This surface selects one routine stocktake snapshot per HF/product/month using
+the accepted handoff contract. It is not inferred consumption, completeness, or
+BI.
+
 AMDD campaign product quantity projection:
 
 - [40_build_supply_campaign_team_movement_product_quantity_projection.sql](/home/hamza/datarun_analytics/scripts/supply/40_build_supply_campaign_team_movement_product_quantity_projection.sql)
@@ -161,8 +170,8 @@ and authority context separate from product/base-unit meaning.
 Completed in `df5947b`: AMDD campaign movement rows now have a checked product
 quantity projection through the same product bridge.
 
-1. Build and check the routine stocktake snapshot selection surface from the
-   accepted routine-only handoff contract and Task 25 build plan.
+1. Build the routine inventory movement handoff from accepted receipt rows and
+   selected routine stocktake snapshots.
 2. Build BI-facing outputs only after the inventory/ledger boundary is accepted.
 
 Retired downstream marts:
@@ -223,6 +232,7 @@ Candidate:
 - `supply_work.supply_routine_authority_exception_active`
 - `supply_work.supply_routine_stock_movement_authority_projection`
 - `supply_work.supply_routine_stock_product_quantity_projection`
+- `supply_work.supply_routine_stocktake_snapshot_selection`
 - `supply_work.supply_campaign_team_movement_authority_projection`
 - `supply_work.supply_campaign_team_movement_product_quantity_projection`
 

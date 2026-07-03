@@ -2,7 +2,7 @@
 
 Date: 2026-07-03
 
-Status: planned from the accepted routine inventory/ledger handoff contract.
+Status: built and checked in `datarun_meta`.
 
 ## Purpose
 
@@ -192,3 +192,48 @@ Stop before writing later SQL if any of these appear:
 - selected snapshot semantics need to consume the parked completeness candidate.
 
 No open question blocks the selected stocktake snapshot build.
+
+## Build And Check Result
+
+Build:
+
+- [42_build_supply_routine_stocktake_snapshot_selection.sql](/home/hamza/datarun_analytics/scripts/supply/42_build_supply_routine_stocktake_snapshot_selection.sql)
+
+Check:
+
+- [43_check_supply_routine_stocktake_snapshot_selection.sql](/home/hamza/datarun_analytics/scripts/supply/43_check_supply_routine_stocktake_snapshot_selection.sql)
+
+Database table:
+
+```text
+supply_work.supply_routine_stocktake_snapshot_selection
+```
+
+Executed on 2026-07-03 against `datarun_meta`.
+
+| period_state | snapshot_selection_status | selected snapshots |
+| --- | --- | ---: |
+| closed | selected | 13,034 |
+| closed | selected_with_warning | 15,248 |
+| open | selected_with_warning | 82 |
+
+Check result:
+
+| check | result |
+| --- | --- |
+| selected snapshots | 28,364 |
+| duplicate selection keys | 0 |
+| duplicate HF/product/month grain | 0 |
+| row count vs eligible HF/product/month groups | matched |
+| modified-date selection recomputation | matched |
+| blocking stocktake input rows | 0 |
+| missing required values | 0 |
+| invalid snapshot selection statuses | 0 |
+| period-state mismatch | 0 |
+| hidden warning conditions | 0 |
+| missing source product quantity keys | 0 |
+| check failures | 0 |
+
+The selected surface includes open-period rows as nonfinal status. Under the
+accepted contract, later finalized inference output must exclude
+`period_state = 'open'` by default.
