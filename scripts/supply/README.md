@@ -111,12 +111,13 @@ consumption method, completeness surface, or BI mart.
 
 Current path order:
 
-1. Clean lower routine layers so product meaning lives only in the product
-   bridge/projection path.
-2. Build AMDD campaign product quantity projection against the same bridge.
-3. Define the inventory/ledger handoff; pull in completeness findings there if
+Completed in `fbbbd66`: lower routine layers now keep observed source values
+and authority context separate from product/base-unit meaning.
+
+1. Build AMDD campaign product quantity projection against the same bridge.
+2. Define the inventory/ledger handoff; pull in completeness findings there if
    they are needed.
-4. Build BI-facing outputs only after the inventory/ledger boundary is accepted.
+3. Build BI-facing outputs only after the inventory/ledger boundary is accepted.
 
 Retired downstream marts:
 

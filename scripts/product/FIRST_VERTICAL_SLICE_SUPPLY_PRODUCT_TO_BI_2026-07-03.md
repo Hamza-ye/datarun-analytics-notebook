@@ -97,11 +97,11 @@ Do not:
 - move ITN or ICCM stock/product assumptions into the bridge without a fresh
   profile through the current platform source contract.
 
-## Cleanup Target
+## Cleanup Result
 
-The active routine observed fact may keep raw source fields and source-quality
-columns. The migration target is to stop treating these MVP fields as product
-authority:
+The active routine observed fact keeps raw source fields and source-quality
+columns. Commit `fbbbd66` removed these MVP product/convention columns from the
+active observed-work and authority projections:
 
 ```text
 commodity_key
@@ -110,12 +110,11 @@ quantity_convention_units
 quantity_normalization_status
 ```
 
-Those meanings should come from the product bridge or the product-aware
+Those meanings now come from the product bridge or the product-aware
 projection.
 
-Current status: the routine product quantity projection now provides that path
-for new routine downstream work. The embedded MVP fields remain only as
-transition parity evidence until a later cleanup removes or demotes them.
+Current status: the routine product quantity projection provides that path for
+new routine downstream work.
 
 This does not mean product problems should be hidden. A product issue is
 surfaced once, at the owning bridge/projection boundary, with enough status to
