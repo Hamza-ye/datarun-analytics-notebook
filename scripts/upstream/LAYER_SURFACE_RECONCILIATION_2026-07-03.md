@@ -2,20 +2,23 @@
 
 Date: 2026-07-03
 
-Status: active closure map after routine Wave 2a. Earlier versions of this note
-were docs-only; routine SQL has since changed, and the remaining waves must
-bring live docs, SQL comments, DB comments, names, and dispositions into the
-same layer convention.
+Status: final standing record after the durable-layer closure pass.
+
+The durable rules now live in
+[REFERENCE_LIST_LAYERING_CONTRACT.md](/home/hamza/datarun_analytics/scripts/upstream/REFERENCE_LIST_LAYERING_CONTRACT.md).
+Use this dated note only to understand how the current supply, product, ICCM,
+AMDD, and HF surfaces were conformed, parked, or excluded from inventory input
+at the 2026-07-03 standing point.
 
 ## Purpose
 
-Settle the current layer shape before more supply, ICCM, inventory, ledger, or
+Record the current layer shape before more supply, ICCM, inventory, ledger, or
 BI work starts.
 
-The problem is not that AMDD or ICCM need their own upstream extraction
-patterns. The problem is that current validated candidates mix layer
-responsibilities in a few places. Those candidates can stay as checked
-transition surfaces, but they should not be treated as the durable pattern.
+The conclusion is not that AMDD or ICCM need their own upstream extraction
+patterns. The conclusion is that some checked candidates are useful transition
+surfaces but must not be treated as the durable pattern until they conform to
+the layer contract.
 
 ## Layer Rule
 
@@ -81,7 +84,9 @@ Naming rules for future work:
 
 ## Future Activity Onboarding Rule
 
-Every upcoming activity or template must start with the same layer sequence:
+The authoritative checklist and definition of done are in
+`REFERENCE_LIST_LAYERING_CONTRACT.md`. Every upcoming activity or template must
+still start with the same layer sequence:
 
 ```text
 domain question
@@ -111,14 +116,14 @@ where needed:
 If a live surface cannot conform yet, it must be explicitly parked and must not
 become an input to the next layer.
 
-## Current Closure Map
+## Surface Standing Map
 
-| surface | current standing | closure target |
+| surface | current standing | standing rule |
 | --- | --- | --- |
 | `ref_core.*` minimal spine | validated current shared reference spine | keep narrow scope and do not add campaign/product/ledger rules |
 | `product_work.supply_product_unit_bridge` | valid current product/unit bridge for profiled routine and AMDD categories | keep as bridge contract; do not call it a product master |
 | `supply_work.supply_routine_stock_movement_observed_detail` | conforms as observed event/detail rows | keep as source-faithful observed input; do not add reference, authority, product, ledger, completeness, or BI meaning |
-| `supply_work.supply_routine_stock_movement_authority_projection` | conforms structurally after Wave 2a; name has `authority`, which must remain projection context, not final authority or custody | keep name and object while SQL/DB comments make the projection meaning clear |
+| `supply_work.supply_routine_stock_movement_authority_projection` | conforms structurally; name has `authority`, which means projection context, not final authority or custody | keep name and object while SQL/DB comments make the projection meaning clear |
 | `supply_work.supply_routine_stock_product_quantity_projection` | conforms structurally as product quantity projection | keep as routine product quantity output, not ledger input until inventory handoff |
 | `supply_work.supply_campaign_team_movement_authority_projection` | checked AMDD campaign domain projection; not inventory path | park as stress-test projection; do not promote campaign relationships into `ref_core` or inventory until ITN/other campaign evidence is reviewed |
 | `supply_work.supply_campaign_team_movement_product_quantity_projection` | checked AMDD product quantity evidence; embedded observed extraction is transitional | park as stress-test projection or refactor to consume an accepted observed surface before inventory/ledger |
@@ -129,18 +134,18 @@ become an input to the next layer.
 | `iccm_work.iccm_chv_admin_district_input` | generated reference candidate | collapse promotable parts into admin bridge/relationship pattern or keep parked |
 | `iccm_work.iccm_observed_work_overlay` | checked observed overlay with reference/context joins | split/demote reference columns or park; future durable observed participation should not own CHV scope, TFC responsibility, or admin district |
 
-## Current Leaks To Reconcile
+## Surface Standing Notes
 
 ### Routine Observed Work
 
 `supply_work.supply_routine_stock_movement_observed_detail` is validated as the
-active routine observed-work candidate. Wave 2a removed the
-`ref_core.relationship` assignment-scope join from this observed surface.
+active routine observed-work candidate. Assignment-scope context is not carried
+on this observed surface.
 
-Current standing: keep the object as the checked routine observed input.
+Standing rule: keep the object as the checked routine observed input.
 Assignment-scope context is read by
 `supply_work.supply_routine_stock_movement_authority_projection`, not by the
-observed event fact.
+observed detail surface.
 
 ### AMDD Campaign Authority
 
@@ -148,7 +153,7 @@ observed event fact.
 AMDD campaign authority candidate. It currently reads the Team value directly
 from platform source rows while building authority context.
 
-Current standing: keep it as a domain projection candidate. Do not treat this
+Standing rule: keep it as a domain projection candidate. Do not treat this
 as proof that every campaign/workflow needs a separate source extraction path.
 
 ### AMDD Campaign Product Quantity
@@ -158,10 +163,11 @@ checked AMDD product quantity candidate. It currently extracts observed
 category/quantity detail rows and joins both campaign authority and the product
 bridge in one build.
 
-Current standing: keep the checked 733-row candidate, but treat the embedded
-observed extraction as transitional. A later SQL wave should separate observed
-source extraction from product quantity meaning or make the projection consume
-an accepted observed movement surface.
+Standing rule: keep the checked 733-row candidate, but treat the embedded
+observed extraction as transitional. Open front: before campaign inventory,
+ledger, closeout, or BI work, separate observed source extraction from product
+quantity meaning or make the projection consume an accepted observed movement
+surface.
 
 ### ICCM Observed Work Overlay
 
@@ -177,7 +183,7 @@ Those joins make the overlay useful for the second-slice stress test, but they a
 mix observed participation with reference/context meaning. This is the same
 class of leak as routine assignment-scope enrichment.
 
-Current standing: keep the checked overlay as current evidence, but do not use
+Standing rule: keep the checked overlay as current evidence, but do not use
 it as proof that observed extraction owns CHV scope, TFC responsibility, or
 admin district context.
 
@@ -187,68 +193,38 @@ admin district context.
 `iccm_chv_admin_district_input` are reference candidates, not observed work and
 not downstream facts. Their names carry the current generated-input status.
 
-Current standing: if promoted, these should collapse into durable reference
+Standing rule: if promoted, these should collapse into durable reference
 relationships/bridges rather than proliferating one table family for each
 activity.
 
-## Waves
+## Closure Outcomes
 
-Wave 1, docs-only convention and closure map:
+- The reusable activity onboarding rule and definition of done now live in the
+  reference-layer contract.
+- Routine observed extraction, authority projection, product bridge, and
+  product quantity projection are conformed enough to feed the routine
+  inventory/ledger handoff contract.
+- AMDD campaign authority and product quantity projections are checked and
+  parked. They are not current inventory inputs.
+- ICCM generated reference candidates and observed overlay are checked and
+  parked. They are not durable observed-extraction or downstream contracts.
+- HF completeness is parked as a downstream completeness candidate. It is not a
+  product, inventory, ledger, or reference-layer input.
+- Removal-bound objects remain dependency-clean and must not be used for new
+  validation, comparison, or downstream work.
 
-- Promote the future activity layer/naming convention into the reference
-  contract.
-- Record the current closure map for all live supply, ICCM, product, and
-  `ref_core` stress-test-derived surfaces.
-- Keep SQL objects unchanged.
+## Open Fronts Before Next Layer
 
-Wave 2a, routine boundary cleanup, completed:
+These fronts are open by design. They are not permission to reuse parked
+surfaces as inputs.
 
-- Move routine assignment-scope enrichment out of the observed extraction
-  boundary and into the routine authority projection.
-- Keep all routine SQL object names stable; no new routine table family.
-- Re-run routine observed, authority, and product checks.
-
-Wave 2b, current shared/routine conformance wave:
-
-- Remove stale stress-test wording from accepted `ref_core`, product bridge,
-  and routine SQL/DB comments where the layer contract is already settled.
-- Review over-strong words such as `canonical` and `authority` in current names.
-  Keep them only where comments/checks make the limited layer meaning explicit;
-  otherwise rename in the same conformance wave.
-- Re-run ref_core, product, and routine checks.
-
-Wave 3, AMDD campaign closure:
-
-- Decide whether AMDD remains a parked stress-test projection or re-enters as a
-  current path input.
-- If parked, make SQL comments, DB comments, docs, and literal slice names say
-  parked stress-test/domain projection.
-- If re-entered, separate observed extraction from product quantity before any
-  inventory/ledger handoff.
-
-Wave 4, ICCM durable boundary:
-
-- Decide the minimal observed extraction surface shape that can serve remaining
-  supply and ICCM needs without creating one table per activity.
-- Refactor or demote ICCM observed overlay reference columns so observed
-  extraction does not own CHV scope, TFC responsibility, or admin district.
-- Re-run AMDD and ICCM checks and prove row/quantity or row/participation
-  equivalence.
-
-Wave 5, downstream candidate closure:
-
-- Keep HF completeness outside product/inventory unless a downstream handoff
-  explicitly consumes it.
-- Promote/rename the completeness candidate only when the downstream
-  completeness contract is accepted; otherwise keep it explicitly parked.
-
-Wave 6, final audit:
-
-- Run disposition, dependency, stale-name, DB object comment, and row-count
-  checks.
-- Inventory/ledger or ICCM downstream handoffs resume only after the live
-  surfaces no longer look like unfinished stress tests unless they are
-  explicitly parked.
+| front | current status | next safe action |
+| --- | --- | --- |
+| routine inventory/ledger | open and viable | Write a routine-only inventory/ledger handoff contract that consumes accepted routine observed, authority, and product quantity projections. |
+| AMDD/campaign inventory or closeout | parked | Separate campaign observed extraction from authority/product projections, or make campaign projections consume an accepted observed movement surface first. |
+| ICCM downstream analytics or product/stock work | parked | Split observed participation from CHV scope, TFC responsibility, and admin-district reference context before accepting any durable downstream surface. |
+| HF completeness/readiness | parked downstream candidate | Promote/rename only after a downstream completeness contract is accepted; do not feed product, inventory, or reference work from it. |
+| removal-bound historical objects | closed to new work | Use only archive/provenance for human context; do not use them as validation, comparison, or runtime inputs. |
 
 ## Out Of Scope
 

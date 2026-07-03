@@ -417,6 +417,49 @@ from the same questions:
    columns?
 4. Which new surface is truly needed because the layer grain is different?
 
+## New Activity Modeling Checklist
+
+Use this checklist before creating or changing a work-schema surface for a new
+activity, template, campaign, workflow, or domain. If a step cannot be answered
+from current evidence, park the candidate or write the open question before
+building the next layer.
+
+1. State the exact domain question.
+2. Declare which layer owns the answer: observed extraction, reference
+   relationship or target list, authority projection, product quantity
+   projection, downstream candidate, or inventory/ledger.
+3. Read source values through the platform contract: metadata, active
+   `data_submission`, `events`, and `tall_canonical`. Use pivots only for
+   comparison unless a contract explicitly selects them.
+4. Decide whether activity/template/workflow differences are columns on an
+   existing layer surface. Create a new table only when the layer grain is
+   genuinely different.
+5. Keep identity, planned scope, observed work, relationship/context,
+   product/unit, denominator, and inventory/ledger questions separate. A
+   convenience projection may join them only after each input authority is
+   named.
+6. Choose a name whose suffix matches the layer responsibility. Do not use
+   `_input`, `_observed_overlay`, `_trial`, or `_mvp` unless the surface is
+   explicitly temporary or parked.
+7. Assign the work-schema disposition and lane before downstream use:
+   `candidate` or `removal_bound`, plus one candidate lane.
+8. Write the checks that prove grain, row conservation, unresolved/warning
+   visibility, and dependency isolation from removal-bound objects.
+9. Update SQL comments, DB comments, README/docs, and check scripts in the same
+   pass. A surface is not closed if those artifacts tell different layer
+   stories.
+
+## Definition Of Done By Layer
+
+| layer | done when | not done if |
+| --- | --- | --- |
+| observed extraction | Grain is source-faithful; active submission/event/tall lineage is preserved; activity/template/source-value context is carried as columns; duplicate and source-event/value coverage checks pass. | It owns planned scope, target-list membership, reference identity, product/base-unit meaning, ledger signs, completeness, or BI semantics. |
+| reference relationship or target list | Source-authority declaration, source filters, bridge or relationship type, quality statuses, unresolved policy, and target-list grain are declared and checked. | It is derived from observed numerator rows, hides unresolved rows, or encodes one activity as a permanent table family when columns would carry the difference. |
+| authority projection | It consumes observed rows and reviewed reference/context inputs, preserves both source row keys and authority keys/status, and proves row conservation. | It creates product/base-unit quantities, ledger balances, denominator rows, or new source identity rules. |
+| product quantity projection | It consumes observed/projection rows plus a product/unit bridge, preserves raw source quantity beside base-unit quantity, and checks conversion coverage. | It extracts source rows itself as the durable pattern, promotes product identity into reference scope, or decides consumption/ledger semantics. |
+| downstream candidate | It declares numerator, denominator, time/window policy, accepted input surfaces, and candidate/parked status; it cannot define upstream identity or reference authority. | It becomes an input to product, inventory, or reference work before a downstream contract accepts it. |
+| inventory/ledger | A separate contract declares movement signs, stocktake selection, windows, reconciliation rules, and accepted input projections. | It defines source extraction, source identity, target lists, product bridges, or completeness semantics. |
+
 Names are part of the contract. A name that hides the owning layer, overstates
 semantic authority, or encodes one activity as though each future activity needs
 its own table family is a modeling risk. Names must identify the layer
@@ -436,7 +479,7 @@ Preferred durable suffixes:
 | suffix | durable use | risk if misused |
 | --- | --- | --- |
 | `_observed_event` or `_observed_detail` | preferred future names for source-faithful observed event/detail rows from metadata, active submissions, `events`, and `tall_canonical` | if they join reference/product/ledger meaning, observed extraction becomes hidden authority |
-| `_event_fact_canonical` | existing accepted name only when `canonical` means platform canonical-projection lineage, not domain truth | if copied broadly, future work may mistake source-faithful extraction for canonical business authority |
+| `_event_fact_canonical` | legacy or current exception only when `canonical` means platform canonical-projection lineage, not domain truth; future observed work should prefer `_observed_event` or `_observed_detail` | if copied broadly, future work may mistake source-faithful extraction for canonical business authority |
 | `_observed_participation` | root-event, submission, or entity/period observed numerator rows that do not define target membership | if it carries denominator/scope authority, coverage becomes circular |
 | `_authority_projection` | observed rows joined to declared reference/context authority while preserving both sides | if it carries product/base-unit or ledger math, authority and quantity collapse |
 | `_product_quantity_projection` | observed quantity rows joined to the product bridge and base-unit calculation | if it extracts source rows itself as the durable pattern, product work owns observed extraction |
@@ -478,8 +521,8 @@ Reserved words must be used narrowly:
 
 When a legacy or current accepted name contains one of these words, conformance
 requires the SQL comments, DB comments, checks, and docs to state the limited
-meaning. If the limited meaning cannot be made clear, the later conformance wave
-should rename the surface instead of carrying a misleading name forward.
+meaning. If the limited meaning cannot be made clear, rename the surface during
+the conformance pass instead of carrying a misleading name forward.
 
 ## Authority Precedence
 

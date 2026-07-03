@@ -28,7 +28,7 @@ contract is deliberately patched.
 2026-07-01:
 
 - [PLATFORM_CANONICAL_SOURCE_CONTRACT.md](/home/hamza/datarun_analytics/scripts/upstream/PLATFORM_CANONICAL_SOURCE_CONTRACT.md): contract for platform metadata, submission state, `events`, `tall_canonical`, and pivots.
-- [REFERENCE_LIST_LAYERING_CONTRACT.md](/home/hamza/datarun_analytics/scripts/upstream/REFERENCE_LIST_LAYERING_CONTRACT.md): contract for identities, bridges, relationships, target lists, and observed overlays.
+- [REFERENCE_LIST_LAYERING_CONTRACT.md](/home/hamza/datarun_analytics/scripts/upstream/REFERENCE_LIST_LAYERING_CONTRACT.md): contract for identities, bridges, relationships, target lists, observed overlays, new activity onboarding, and layer definitions of done.
 - [CANONICAL_LISTS_STRATEGY_RESEARCH.md](/home/hamza/datarun_analytics/scripts/upstream/CANONICAL_LISTS_STRATEGY_RESEARCH.md): strategy research and external modeling parallels.
 - [SUPPLY_CUSTODY_SOURCE_AUTHORITY_WORKSHEET.md](/home/hamza/datarun_analytics/scripts/upstream/SUPPLY_CUSTODY_SOURCE_AUTHORITY_WORKSHEET.md): routine supply authority slice evidence.
 
@@ -43,7 +43,7 @@ contract is deliberately patched.
 
 2026-07-03:
 
-- [LAYER_SURFACE_RECONCILIATION_2026-07-03.md](/home/hamza/datarun_analytics/scripts/upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md): current closure map for stress-test-derived surfaces, layer naming conventions, and wave sequence before further inventory/ledger or downstream work.
+- [LAYER_SURFACE_RECONCILIATION_2026-07-03.md](/home/hamza/datarun_analytics/scripts/upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md): dated standing record for conformed and parked stress-test-derived surfaces before further inventory/ledger or downstream work.
 - [DECISION_GATE_REGISTER.md](/home/hamza/datarun_analytics/scripts/upstream/DECISION_GATE_REGISTER.md): non-contract register for provisional decisions that should be triggered by later durable work.
 
 SQL checks and builds:
