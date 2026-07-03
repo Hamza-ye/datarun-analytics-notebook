@@ -356,6 +356,12 @@ Related product/unit convention profile:
 Active product/unit bridge:
 [../product/SUPPLY_PRODUCT_UNIT_CONTRACT.md](/home/hamza/datarun_analytics/scripts/product/SUPPLY_PRODUCT_UNIT_CONTRACT.md).
 
+Implemented AMDD product quantity projection:
+
+- [../supply/38_build_supply_campaign_team_movement_product_quantity_projection.sql](/home/hamza/datarun_analytics/scripts/supply/38_build_supply_campaign_team_movement_product_quantity_projection.sql)
+- [../supply/39_check_supply_campaign_team_movement_product_quantity_projection.sql](/home/hamza/datarun_analytics/scripts/supply/39_check_supply_campaign_team_movement_product_quantity_projection.sql)
+- `supply_work.supply_campaign_team_movement_product_quantity_projection`
+
 Current result:
 
 - AMDD team receipt/return has observed detail quantity fields under
@@ -370,9 +376,9 @@ Current result:
   authority worksheet.
 
 Implication: keep product/quantity evidence out of the campaign authority
-projection for now. A future quantity projection should use the product-layer
-bridge; ledger-like downstream work must still declare inventory and
-reconciliation rules separately.
+projection. The AMDD quantity projection uses the product-layer bridge;
+ledger-like downstream work must still declare inventory and reconciliation
+rules separately.
 
 ## Deferred Decisions
 

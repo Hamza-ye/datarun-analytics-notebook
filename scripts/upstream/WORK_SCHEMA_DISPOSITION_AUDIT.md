@@ -40,6 +40,7 @@ more surfaces are added.
 | `supply_work.supply_routine_stock_movement_authority_projection` | `candidate` | `domain_projection_candidate` | Authority-annotated routine stock movement projection from observed stock detail rows plus reference-layer context. | Keep as movement projection candidate; do not treat as an inventory ledger or custody ledger. |
 | `supply_work.supply_routine_stock_product_quantity_projection` | `candidate` | `domain_projection_candidate` | Product-aware routine stock quantity projection from observed detail rows, routine authority context, and the product bridge. | Current product path output for routine rows; do not treat as a ledger, consumption method, completeness surface, or BI mart. |
 | `supply_work.supply_campaign_team_movement_authority_projection` | `candidate` | `domain_projection_candidate` | AMDD-only campaign team movement authority projection from observed Team-reference movement rows plus planned assignment target, observed submission org unit, AMDD property corroboration, selected Team, and managed-team relation. | Keep as campaign movement projection candidate; do not treat as a ledger, balance, closeout, or final custody policy. |
+| `supply_work.supply_campaign_team_movement_product_quantity_projection` | `candidate` | `domain_projection_candidate` | Product-aware AMDD campaign receipt/return quantity projection from observed detail rows, campaign movement authority context, and the product bridge. | Current product path output for AMDD campaign movement rows; do not treat as a ledger, stock balance, campaign closeout, custody policy, completeness surface, or BI mart. |
 | `supply_work.supply_hf_reporting_observed_overlay` | `candidate` | `downstream_contract_candidate` | HF stocktake observed-participation support for the completeness candidate. | Useful downstream monitoring semantics; not an input to the current product/inventory lower-layer path. Extract or refactor findings only during the inventory/ledger handoff. |
 | `supply_work.supply_hf_reporting_completeness_month_mvp` | `candidate` | `downstream_contract_candidate` | Current monitoring completeness output for 2026-01 onward. | Useful downstream monitoring semantics; not an input to the current product/inventory lower-layer path. Extract or refactor findings only during the inventory/ledger handoff. |
 | `supply_work.supply_regular_assignment_roster` | `removal_bound` | `removal_bound` | Old regular-supply assignment enrichment table. Active observed stock work now reads assignment scope from `ref_core.relationship`. | Dropped from `datarun_meta`; do not recreate or use as validation/comparison input. |
@@ -102,8 +103,8 @@ ICCM stop conditions:
 Latest DB check result:
 
 - unclassified live work-schema objects: 0
-- candidate objects: 11, total size approximately 123 MB
-- candidate surface lanes: 5 reference, 3 observed work, 2 domain projection, 1
+- candidate objects: 13, total size approximately 153 MB
+- candidate surface lanes: 5 reference, 2 observed work, 4 domain projection, 2
   downstream contract
 - live removal-bound objects: 0
 - database view dependencies on removal-bound objects: 0
@@ -116,6 +117,6 @@ Do not add more work-schema objects without an explicit slice boundary and
 disposition update. `ref_core.target_list` and `ref_core.relationship` now cover
 the routine receipt target-HF, source-MU, and target-HF route/group authority
 questions, plus routine assignment-scope enrichment for observed stock work.
-The new AMDD campaign team movement projection is a narrow domain projection
-candidate used to pressure-test the campaign boundary before any generic
-`ref_core` promotion.
+The AMDD campaign team movement authority and product quantity projections are
+narrow domain projection candidates used to pressure-test the campaign boundary
+before any generic `ref_core` promotion.

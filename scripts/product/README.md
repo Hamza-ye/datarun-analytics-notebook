@@ -66,6 +66,7 @@ Files are listed in workflow order:
 - [task03_widen_supply_product_unit_bridge_2026-07-03.md](/home/hamza/datarun_analytics/scripts/product/task03_widen_supply_product_unit_bridge_2026-07-03.md)
 - [task04_close_pmq_product_unit_gates_2026-07-03.md](/home/hamza/datarun_analytics/scripts/product/task04_close_pmq_product_unit_gates_2026-07-03.md)
 - [../supply/task22_routine_stock_product_quantity_projection_2026-07-03.md](/home/hamza/datarun_analytics/scripts/supply/task22_routine_stock_product_quantity_projection_2026-07-03.md) - first product-aware supply-domain projection using this bridge.
+- [../supply/task23_campaign_team_movement_product_quantity_projection_2026-07-03.md](/home/hamza/datarun_analytics/scripts/supply/task23_campaign_team_movement_product_quantity_projection_2026-07-03.md) - AMDD campaign product-aware projection using this bridge.
 
 ## Working Rule
 
@@ -74,9 +75,10 @@ context only. Do not transfer old mappings, CASE expressions, dashboard labels,
 or consumption formulas into this layer unless they pass through the current
 boundary and decision-gate process.
 
-The routine stock product quantity projection has been built under
-[../supply/](/home/hamza/datarun_analytics/scripts/supply). It proves the
-bridge can feed a supply-domain projection without defining consumption.
+The routine stock and AMDD campaign product quantity projections have been
+built under [../supply/](/home/hamza/datarun_analytics/scripts/supply). They
+prove the bridge can feed supply-domain projections without defining
+consumption.
 
 ## Current Moving Order
 
@@ -92,19 +94,21 @@ Completed in `fbbbd66`:
 - Product keys, families, multipliers, and base-unit quantities come from the
   product bridge/projection path.
 
+Completed in the AMDD campaign product quantity slice:
+
+- `supply_campaign_team_movement_product_quantity_projection` joins observed
+  AMDD receipt/return detail rows to campaign authority context and the product
+  bridge.
+- Campaign authority still does not own product/base-unit meaning.
+
 Next:
 
-1. Build the AMDD campaign product quantity projection against the same product
-   bridge.
-   - This completes the current product pressure test across routine and AMDD
-     campaign movement.
-   - It must not define custody closeout, balances, or consumption.
-2. Define the inventory/ledger handoff strategy.
+1. Define the inventory/ledger handoff strategy.
    - This is where stocktake selection, receipt windows, returns, late reports,
      multiple stocktakes, and completeness findings can be pulled in
      deliberately.
    - `supply_hf_reporting_completeness_month_mvp` has useful semantics, but it
      is not an input to product projection or lower-layer source extraction.
-3. Create only a small BI handoff QA after the inventory/ledger boundary is
+2. Create only a small BI handoff QA after the inventory/ledger boundary is
    accepted.
    - It should check coverage and usability, not encode dashboard metrics.

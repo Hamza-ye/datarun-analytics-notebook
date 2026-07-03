@@ -71,7 +71,7 @@ MU route/group context comes from `ref_core.relationship` with
 this a catchment relation in active supply docs; catchment is reserved for
 village/population work unless a source explicitly uses it.
 
-Campaign team movement authority projection:
+Campaign team movement authority and value-lane evidence:
 
 - [31_build_supply_campaign_team_movement_authority_projection.sql](/home/hamza/datarun_analytics/scripts/supply/31_build_supply_campaign_team_movement_authority_projection.sql)
 - [32_check_supply_campaign_team_movement_authority_projection.sql](/home/hamza/datarun_analytics/scripts/supply/32_check_supply_campaign_team_movement_authority_projection.sql)
@@ -89,16 +89,15 @@ ITN Phase 3 is profiled as planned-scope metadata only. Do not build observed
 ITN movement until its submissions/events/tall projections are synced into this
 database.
 
-Product/quantity evidence is profiled separately and must not be added to the
-campaign authority projection until a product/commodity bridge and unit
-semantics are declared.
+Product/quantity evidence is projected separately after joining the campaign
+authority projection to the product bridge. Do not add product/base-unit
+meaning to the campaign authority projection.
 
 Routine and AMDD campaign category values share product meaning. Product/unit
-conventions are now tracked as a separate boundary under
-[../product/](/home/hamza/datarun_analytics/scripts/product) before quantity
-projection or BI work. Open product/unit decisions are currently recorded in
-[../upstream/DECISION_GATE_REGISTER.md](/home/hamza/datarun_analytics/scripts/upstream/DECISION_GATE_REGISTER.md)
-until product-specific gate ownership is settled.
+conventions are tracked as a separate boundary under
+[../product/](/home/hamza/datarun_analytics/scripts/product). The AMDD
+campaign quantity projection uses the same bridge as the routine quantity
+projection.
 
 Routine stock product quantity projection:
 
@@ -109,15 +108,24 @@ This projection joins observed routine stock detail to the product bridge and
 keeps raw source quantity beside base-unit quantity. It is not a ledger,
 consumption method, completeness surface, or BI mart.
 
+AMDD campaign product quantity projection:
+
+- [38_build_supply_campaign_team_movement_product_quantity_projection.sql](/home/hamza/datarun_analytics/scripts/supply/38_build_supply_campaign_team_movement_product_quantity_projection.sql)
+- [39_check_supply_campaign_team_movement_product_quantity_projection.sql](/home/hamza/datarun_analytics/scripts/supply/39_check_supply_campaign_team_movement_product_quantity_projection.sql)
+
+This projection joins observed AMDD receipt/return detail rows to campaign
+authority context and the product bridge. It keeps movement type, raw source
+quantity, and base-unit quantity side by side. It is not a ledger, stock
+balance, campaign closeout, custody policy, completeness surface, or BI mart.
+
 Current path order:
 
 Completed in `fbbbd66`: lower routine layers now keep observed source values
 and authority context separate from product/base-unit meaning.
 
-1. Build AMDD campaign product quantity projection against the same bridge.
-2. Define the inventory/ledger handoff; pull in completeness findings there if
+1. Define the inventory/ledger handoff; pull in completeness findings there if
    they are needed.
-3. Build BI-facing outputs only after the inventory/ledger boundary is accepted.
+2. Build BI-facing outputs only after the inventory/ledger boundary is accepted.
 
 Retired downstream marts:
 
@@ -151,6 +159,7 @@ Removal-bound legacy cleanup gate:
 
 ## Current Notes
 
+- [task23_campaign_team_movement_product_quantity_projection_2026-07-03.md](/home/hamza/datarun_analytics/scripts/supply/task23_campaign_team_movement_product_quantity_projection_2026-07-03.md)
 - [task22_routine_stock_product_quantity_projection_2026-07-03.md](/home/hamza/datarun_analytics/scripts/supply/task22_routine_stock_product_quantity_projection_2026-07-03.md)
 - [task21_supply_product_unit_conventions_2026-07-03.md](/home/hamza/datarun_analytics/scripts/supply/task21_supply_product_unit_conventions_2026-07-03.md)
 - [task20_campaign_movement_value_lanes_2026-07-03.md](/home/hamza/datarun_analytics/scripts/supply/task20_campaign_movement_value_lanes_2026-07-03.md)
@@ -174,6 +183,7 @@ Candidate:
 - `supply_work.supply_routine_stock_movement_authority_projection`
 - `supply_work.supply_routine_stock_product_quantity_projection`
 - `supply_work.supply_campaign_team_movement_authority_projection`
+- `supply_work.supply_campaign_team_movement_product_quantity_projection`
 
 Downstream candidate, not an input to the current product/inventory lower-layer
 path:

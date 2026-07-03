@@ -65,18 +65,14 @@ This table is the candidate supply-domain projection for product-aware routine
 receipt and stocktake detail rows.
 
 New downstream work should use its product/base-unit columns instead of
-treating `commodity_key`, `commodity_family`, or `quantity_convention_units`
-from the observed fact as product authority.
-
-The observed fact may still carry those fields temporarily as transition
-parity evidence until the older MVP fields are removed or demoted in a later
-cleanup.
+expecting `commodity_key`, `commodity_family`, or
+`quantity_convention_units` on the observed fact or authority projection.
 
 ## Next Work
 
-The next product/projection decision is whether to build the AMDD campaign
-quantity projection against the same product bridge, or pause here and design
-the inventory/ledger handoff for routine stock first.
+The matching AMDD campaign quantity projection has been built against the same
+product bridge. The next product/projection boundary is the inventory/ledger
+handoff for accepted routine and AMDD product quantity rows.
 
 Do not calculate consumption from this projection until the inventory/ledger
 contract defines snapshot selection, movement windows, returns, late reports,

@@ -111,7 +111,7 @@ or dashboard aggregates.
 | 2 | Create a supply product/unit bridge build/check | product | done | Seeded from task 21 evidence, not from archived inline CASE logic. |
 | 3 | Close PMQ product/unit gates | product | done | PMQ 15 mg and PMQ 7.5 mg are distinct valid products in the MVP bridge. |
 | 4 | Replace hard-coded routine product CASE logic | projection | done | Built `supply_work.supply_routine_stock_product_quantity_projection`; lower routine observed and authority surfaces no longer carry product/convention columns. |
-| 5 | Product-aware AMDD quantity projection | projection | later | Depends on product bridge; not a campaign custody/reference change. |
+| 5 | Product-aware AMDD quantity projection | projection | done | Built `supply_work.supply_campaign_team_movement_product_quantity_projection`; depends on product bridge and does not change campaign custody/reference. |
 | 6 | ITN product/value re-profile | product stress test | later | Trigger after ITN submissions/events/tall are synced. |
 | 7 | ICCM stock-consumption product profile | product stress test | later | Must start from metadata + `events` + `tall_canonical`, not archived `form_data` extraction. |
 | 8 | Inventory/consumption strategy | inventory/ledger | later | Depends on product-aware quantity projection and snapshot/receipt selection rules. |
@@ -122,5 +122,5 @@ or dashboard aggregates.
 
 None blocking before reviewing this triage.
 
-The first decision after review is whether the next artifact should be the
-supply product/unit contract or another product stress test first.
+The first decision after review is the inventory/ledger handoff boundary for
+the accepted routine and AMDD product quantity projections.

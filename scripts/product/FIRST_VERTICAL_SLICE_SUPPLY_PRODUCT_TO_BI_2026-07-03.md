@@ -74,9 +74,16 @@ slice can safely reach BI later:
 6. Product-aware AMDD quantity projection
    - Joins observed AMDD movement detail to the same bridge after the routine
      projection shape is proven.
-7. BI handoff QA view or check
-   - Shows product/base-unit coverage and source row counts.
+   - Built as
+     [../supply/38_build_supply_campaign_team_movement_product_quantity_projection.sql](/home/hamza/datarun_analytics/scripts/supply/38_build_supply_campaign_team_movement_product_quantity_projection.sql)
+     and checked by
+     [../supply/39_check_supply_campaign_team_movement_product_quantity_projection.sql](/home/hamza/datarun_analytics/scripts/supply/39_check_supply_campaign_team_movement_product_quantity_projection.sql).
+7. Inventory/ledger handoff QA view or check
+   - Defines how accepted product quantity projections become movement inputs.
    - Stops before consumption, correlation, dashboard design, or stock pressure.
+8. BI handoff QA view or check
+   - Shows product/base-unit coverage and source row counts.
+   - Waits for the inventory/ledger boundary.
 
 Exact database schema names are not fixed by this note. A candidate build may
 use a work schema first. Durable promotion should happen only after checks pass
