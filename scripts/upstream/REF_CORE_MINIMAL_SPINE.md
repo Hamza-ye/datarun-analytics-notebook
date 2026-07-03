@@ -95,10 +95,11 @@ Consumer migration check:
   `ref_core.target_list`, not `supply_work.supply_hf_reporting_scope_input`.
 - `supply_work.supply_hf_reporting_scope_input` is dropped by the build and is
   removal-bound.
-- Current completeness result is unchanged at the monitored grain:
+- Current completeness result at the monitored grain:
   10,584 rows for 2026-01 through 2026-07, 9,072 complete-month denominator
-  rows, 4,502 reported complete-month rows, 4,570 missing complete-month rows,
-  and 1 observed root inside the monitoring window outside current scope.
+  rows, 4,587 reported complete-month rows, 4,485 missing complete-month rows,
+  1,503 current-month pending rows, and 1 observed root inside the monitoring
+  window outside current scope.
 - The HF completeness invariant check has 0 issues, including
   `dropped_scope_input_table_exists = 0`.
 

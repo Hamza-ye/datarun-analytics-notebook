@@ -2,7 +2,7 @@
 
 Date: 2026-07-02
 
-Status: third-slice MVP worksheet under
+Status: parked third-slice downstream-candidate worksheet under
 [REFERENCE_LIST_LAYERING_CONTRACT.md](/home/hamza/datarun_analytics/scripts/upstream/REFERENCE_LIST_LAYERING_CONTRACT.md).
 
 This document applies the generic reference-layer mechanism to expected monthly
@@ -72,7 +72,7 @@ It does not answer:
   reconciliation. This surface intentionally does not decide stock balance or
   consumption truth.
 
-## Generated MVP Inputs
+## Generated Candidate Inputs
 
 - [../supply/27_profile_supply_hf_reporting_completeness_slice.sql](/home/hamza/datarun_analytics/scripts/supply/27_profile_supply_hf_reporting_completeness_slice.sql)
 - [../supply/28_build_supply_hf_reporting_completeness_mvp.sql](/home/hamza/datarun_analytics/scripts/supply/28_build_supply_hf_reporting_completeness_mvp.sql)
@@ -85,6 +85,10 @@ Generated objects:
 - `supply_work.supply_hf_reporting_observed_overlay`
 - `supply_work.supply_hf_reporting_completeness_month_mvp`
 
+The `_mvp` suffix remains only because the month surface is a temporary parked
+downstream completeness candidate. It is not an inventory, ledger, product, or
+accepted BI contract.
+
 Removed/replaced object:
 
 - `supply_work.supply_hf_reporting_scope_input` is removal-bound. The build
@@ -94,9 +98,10 @@ Current build result after the migration:
 
 - `supply_work.supply_hf_reporting_scope_input` does not exist.
 - `ref_core.target_list` is the denominator source for this slice.
-- completeness rows remain 10,584 for 2026-01 through 2026-07.
-- complete-month denominator rows remain 9,072.
-- complete-month reported rows remain 4,502 and missing rows remain 4,570.
+- completeness rows are 10,584 for 2026-01 through 2026-07.
+- complete-month denominator rows are 9,072.
+- complete-month reported rows are 4,587 and missing rows are 4,485.
+- current-month pending rows for July 2026 are 1,503.
 - invariant checks returned 0 issues.
 
 ## Evidence Snapshot
@@ -108,31 +113,31 @@ Current build result after the migration:
 | eligible teams | 1,505 |
 | eligible target org units | 1,512 |
 | assignments bridged through `dims.dim_health_facilities` | 1,461 |
-| assignments using platform org-unit-code MVP bridge | 51 |
-| unresolved scope rows | 0 |
+| assignments using platform org-unit-code warning bridge | 51 |
+| unresolved target-list rows | 0 |
 | current scope min/max assignment created date | 2026-01-21 / 2026-06-25 |
-| active stocktake root events / submissions | 5,937 |
-| active stocktake detail events | 35,830 |
-| active stocktake tall rows | 124,751 |
-| observed reporting months in overlay | 20, including future-dated warnings |
+| active stocktake root events / submissions | 6,051 |
+| active stocktake detail events | 36,573 |
+| active stocktake tall rows | 127,839 |
+| observed reporting months in overlay | 21, including future-dated warnings |
 | declared current monitoring window | 2026-01 through 2026-07 |
 | active assignments created on 2026-01-21 | 1,496 of 1,512 |
 | active assignments created after 2026-01-21 | 16 |
 | expected rows, 2026-01 through 2026-07 | 10,584 |
 | complete-month denominator rows, 2026-01 through 2026-06 | 9,072 |
-| complete-month reported rows | 4,502 |
-| complete-month missing rows | 4,570 |
-| current-month pending rows, July 2026 | 1,504 |
+| complete-month reported rows | 4,587 |
+| complete-month missing rows | 4,485 |
+| current-month pending rows, July 2026 | 1,503 |
 | observed roots inside monitoring window outside current scope | 1 |
 
 ## Fillable Source-Authority Declarations
 
-| domain question | candidate authority | current MVP decision | quality state | next fill |
+| domain question | candidate authority | current candidate decision | quality state | next fill |
 | --- | --- | --- | --- | --- |
 | Which HFs are expected to submit routine stocktake reports? | active `public.assignment` rows for `hf_msr`, after assignment form and team permission eligibility | use as current target-list/denominator authority across the declared reporting-month window | `valid` / `valid_with_warning` / `unresolved` | Future supply inclusion is expected to appear as assignment rows. |
 | Which health facility does the assignment target refer to? | `dims.dim_health_facilities.hf_code = public.org_unit.code` | use exact `dims` bridge when present; keep platform-code bridge as warning when missing; never use full `dims` as denominator | `valid` / `valid_with_warning` | Route 51 platform-code bridge rows through the HF bridge decision gate; do not patch automatically. |
 | What observed work counts as a stocktake report? | active root event for `hf_msr` / `wh_stocktake_hf_901`, joined to active submission state | use active root event as observed reporting numerator | `valid` / `valid_with_warning` | Future/pre-2025 business dates remain observed warnings and do not silently move into denominator months. |
-| How is monthly reporting completeness calculated? | assignment scope x reporting month, left joined to observed root events by assignment and reporting month | use current MVP month surface from the declared current monitoring start month through the current month | `valid` / `valid_with_warning` | Do not use assignment `created_date`, `start_day`, or old observed back-entry months as HF monthly reporting effectivity. |
+| How is monthly reporting completeness calculated? | assignment scope x reporting month, left joined to observed root events by assignment and reporting month | keep the current parked month candidate from the declared current monitoring start month through the current month | `valid` / `valid_with_warning` | Do not use assignment `created_date`, `start_day`, or old observed back-entry months as HF monthly reporting effectivity. |
 
 ## Minimal Relationship Shapes
 
@@ -178,8 +183,7 @@ planned target-list membership
 ```
 
 It confirms that missing reporting should be represented by generated
-denominator rows with no observed numerator, not by absence from an observed
-fact table.
+denominator rows with no observed numerator, not by absence from observed rows.
 
 ## Questions for Hamza
 

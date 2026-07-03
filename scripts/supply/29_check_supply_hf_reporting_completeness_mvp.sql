@@ -1,4 +1,4 @@
--- Check the HF reporting completeness MVP slice after running
+-- Check the parked HF reporting completeness downstream candidate after running
 -- 28_build_supply_hf_reporting_completeness_mvp.sql.
 
 \pset null 'NULL'
@@ -252,9 +252,9 @@ WITH checks AS (
     UNION ALL
     SELECT 'duplicate_reporting_completeness_grain', count(*)
     FROM (
-        SELECT scope_input_key, period_start_date
+        SELECT denominator_target_list_key, period_start_date
         FROM supply_work.supply_hf_reporting_completeness_month_mvp
-        GROUP BY scope_input_key, period_start_date
+        GROUP BY denominator_target_list_key, period_start_date
         HAVING count(*) > 1
     ) d
     UNION ALL

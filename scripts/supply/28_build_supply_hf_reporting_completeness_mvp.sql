@@ -1,4 +1,4 @@
--- Build the HF reporting completeness MVP slice.
+-- Build the parked HF reporting completeness downstream candidate.
 --
 -- This tests the reference-layer pattern for expected monthly reporting:
 -- - planned scope comes from active, form-eligible hf_msr assignments;
@@ -10,7 +10,8 @@
 -- - expected/missing rows use the current assignment scope across the declared
 --   current monitoring reporting-month window.
 --
--- It is not a stock ledger and does not use pivots or raw form_data.
+-- It is not a stock ledger, inventory input, or accepted downstream reporting
+-- contract, and it does not use pivots or raw form_data.
 
 CREATE SCHEMA IF NOT EXISTS supply_work;
 
@@ -338,7 +339,7 @@ month_spine AS (
 ),
 target_scope AS (
     SELECT
-        tl.target_list_key AS scope_input_key,
+        tl.target_list_key AS denominator_target_list_key,
         tl.source_authority_key,
         'hf_stocktake_reporting_completeness'::text AS authority_slice,
         tl.target_list_name,
@@ -461,7 +462,7 @@ observed_month AS (
 SELECT
     md5(
         'hf_reporting_completeness:' ||
-        er.scope_input_key || ':' ||
+        er.denominator_target_list_key || ':' ||
         er.period_start_date::text
     ) AS reporting_completeness_month_key,
     'month'::text AS period_type,
@@ -473,7 +474,7 @@ SELECT
     er.reporting_window_policy,
     er.period_complete_flag,
     er.expected_report_count,
-    er.scope_input_key,
+    er.denominator_target_list_key,
     er.authority_slice,
     er.target_list_name,
     er.relationship_type,
@@ -561,7 +562,7 @@ CREATE UNIQUE INDEX supply_hf_reporting_completeness_month_key_idx
 
 CREATE UNIQUE INDEX supply_hf_reporting_completeness_month_grain_idx
     ON supply_work.supply_hf_reporting_completeness_month_mvp (
-        scope_input_key,
+        denominator_target_list_key,
         period_start_date
     );
 
@@ -572,7 +573,7 @@ CREATE INDEX supply_hf_reporting_completeness_month_hf_idx
     ON supply_work.supply_hf_reporting_completeness_month_mvp (target_hf_code);
 
 COMMENT ON TABLE supply_work.supply_hf_reporting_observed_overlay IS
-    'MVP HF stocktake observed-reporting overlay. One row per active root stocktake event/submission from public.events and public.tall_canonical; numerator source, not denominator.';
+    'Parked HF stocktake observed-reporting support candidate. One row per active root stocktake event/submission from public.events and public.tall_canonical; numerator source, not denominator.';
 
 COMMENT ON TABLE supply_work.supply_hf_reporting_completeness_month_mvp IS
-    'MVP monthly HF stocktake reporting completeness surface. Grain is ref_core.target_list HF target plus month; separates target-list denominator from observed root-event numerator.';
+    'Temporary downstream monthly HF stocktake reporting completeness candidate. Grain is ref_core.target_list HF target plus month; separates target-list denominator from observed root-event numerator. Not an inventory, ledger, or accepted BI contract.';

@@ -1,4 +1,4 @@
-# Task 16 HF Reporting Completeness MVP
+# Task 16 HF Reporting Completeness Candidate
 
 Date: 2026-07-02
 
@@ -8,6 +8,10 @@ Current objects:
   `source_authority_key = 'supply_hf_stocktake_reporting_scope'`
 - `supply_work.supply_hf_reporting_observed_overlay`
 - `supply_work.supply_hf_reporting_completeness_month_mvp`
+
+The `_mvp` suffix remains only because the month surface is a temporary parked
+downstream completeness candidate. It is not an inventory, ledger, product, or
+accepted BI contract.
 
 Historical note: the first pass created
 `supply_work.supply_hf_reporting_scope_input`. It has been replaced by
@@ -25,7 +29,7 @@ Scripts:
 
 ## Purpose
 
-Test the third reference-list MVP slice: expected monthly HF stocktake
+Test the third reference-list stress-test slice: expected monthly HF stocktake
 reporting.
 
 This is not a stock ledger. It separates:
@@ -61,8 +65,8 @@ Target-list denominator:
 | eligible teams | 1,505 |
 | target org units | 1,512 |
 | `dims.dim_health_facilities` HF bridges | 1,461 |
-| platform org-unit-code MVP bridge rows | 51 |
-| unresolved scope rows | 0 |
+| platform org-unit-code warning bridge rows | 51 |
+| unresolved target-list rows | 0 |
 | current scope min/max assignment created date | 2026-01-21 / 2026-06-25 |
 | active assignments created on 2026-01-21 | 1,496 of 1,512 |
 | active assignments created after 2026-01-21 | 16 |
@@ -71,18 +75,18 @@ Observed overlay:
 
 | measure | count |
 | --- | ---: |
-| active stocktake root events / submissions | 5,937 |
-| observed assignments | 1,274 |
-| observed actor teams | 1,268 |
-| active detail events | 35,830 |
-| active tall rows | 124,751 |
+| active stocktake root events / submissions | 6,051 |
+| observed assignments | 1,277 |
+| observed actor teams | 1,271 |
+| active detail events | 36,573 |
+| active tall rows | 127,839 |
 | observed roots with active tall values missing | 0 |
 
 Observed date status:
 
 | status | root events |
 | --- | ---: |
-| valid | 5,918 |
+| valid | 6,032 |
 | future date | 6 |
 | pre-2025 date | 13 |
 
@@ -112,15 +116,15 @@ Observed pre-2026 reporting months currently present in the overlay:
 | 2025-07 | 1 | 1 |
 | 2025-12 | 2 | 2 |
 
-Reporting completeness month MVP:
+Reporting completeness month candidate:
 
 | measure | count |
 | --- | ---: |
 | month rows, January-July 2026 | 10,584 |
 | complete-month denominator rows, January-June 2026 | 9,072 |
-| complete-month reported rows | 4,502 |
-| complete-month missing rows | 4,570 |
-| current-month pending rows, July 2026 | 1,504 |
+| complete-month reported rows | 4,587 |
+| complete-month missing rows | 4,485 |
+| current-month pending rows, July 2026 | 1,503 |
 | observed January-July roots outside current scope | 1 |
 
 Complete-month reporting rates:
@@ -130,9 +134,9 @@ Complete-month reporting rates:
 | 2026-01 | 691 | 821 | 45.70 |
 | 2026-02 | 685 | 827 | 45.30 |
 | 2026-03 | 693 | 819 | 45.83 |
-| 2026-04 | 1,154 | 358 | 76.32 |
-| 2026-05 | 942 | 570 | 62.30 |
-| 2026-06 | 337 | 1,175 | 22.29 |
+| 2026-04 | 1,155 | 357 | 76.39 |
+| 2026-05 | 949 | 563 | 62.76 |
+| 2026-06 | 414 | 1,098 | 27.38 |
 
 The one observed January-July root outside current scope belongs to deleted
 assignment `jZYtQZss2Sz` for org unit `1704016`; it remains observed evidence
@@ -157,7 +161,7 @@ timing, not expectation-start timing:
 | 2026-06-25 | 1 |
 
 Some later-created assignment rows already have observed reports for earlier
-reporting months. Therefore the current MVP policy is:
+reporting months. Therefore the current candidate policy is:
 
 ```text
 current active assignment scope
@@ -176,9 +180,9 @@ Current monitoring-window counts from the rebuilt table checks:
 | reporting window | 2026-01 through 2026-07 |
 | expected rows | 10,584 |
 | complete-month denominator rows, 2026-01 through 2026-06 | 9,072 |
-| complete-month reported rows | 4,502 |
-| complete-month missing rows | 4,570 |
-| current-month pending rows, July 2026 | 1,504 |
+| complete-month reported rows | 4,587 |
+| complete-month missing rows | 4,485 |
+| current-month pending rows, July 2026 | 1,503 |
 | observed roots inside monitoring window outside current scope | 1 |
 
 The observed root inside the monitoring window but outside current scope is
@@ -194,24 +198,24 @@ duplicate/invariant issues.
 
 All invariant checks returned `0` issues:
 
-- duplicate scope keys;
-- duplicate scope assignment UIDs;
-- scope rows without target org unit;
+- duplicate target-list keys;
+- duplicate target-list assignment UIDs;
+- target-list rows without target org unit;
 - duplicate observed keys;
 - duplicate observed root events;
 - observed rows without active tall values;
 - duplicate reporting completeness keys;
 - duplicate reporting completeness grain;
-- denominator-eligible unresolved scope rows.
+- denominator-eligible unresolved target-list rows.
 
 ## Interpretation
 
-This slice passes the MVP separation test:
+This slice passes the separation test:
 
 - assignment scope defines the denominator;
 - facility identity is a bridge with quality state;
 - observed root events define reporting numerator;
-- missing reports are explicit rows, not absent facts;
+- missing reports are explicit rows, not absent observed rows;
 - current-month pending rows are not counted in complete-month denominator;
 - stock quantities and consumption fields are not part of this reporting
   surface.
