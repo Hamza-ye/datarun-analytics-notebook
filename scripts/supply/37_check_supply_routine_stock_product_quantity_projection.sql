@@ -80,7 +80,7 @@ WHERE rows <> distinct_keys;
 
 WITH observed_rows AS (
     SELECT count(*) AS rows
-    FROM supply_work.supply_routine_stock_event_fact_canonical
+    FROM supply_work.supply_routine_stock_movement_observed_detail
     WHERE row_role = 'detail'
 ),
 projection_rows AS (

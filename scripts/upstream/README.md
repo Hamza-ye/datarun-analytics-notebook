@@ -16,7 +16,7 @@ Use documents in this order:
 1. [PLATFORM_CANONICAL_SOURCE_CONTRACT.md](/home/hamza/datarun_analytics/scripts/upstream/PLATFORM_CANONICAL_SOURCE_CONTRACT.md)
 2. [REFERENCE_LIST_LAYERING_CONTRACT.md](/home/hamza/datarun_analytics/scripts/upstream/REFERENCE_LIST_LAYERING_CONTRACT.md)
 3. [LAYER_SURFACE_RECONCILIATION_2026-07-03.md](/home/hamza/datarun_analytics/scripts/upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md)
-4. [REF_CORE_MINIMAL_SPINE_MVP.md](/home/hamza/datarun_analytics/scripts/upstream/REF_CORE_MINIMAL_SPINE_MVP.md)
+4. [REF_CORE_MINIMAL_SPINE.md](/home/hamza/datarun_analytics/scripts/upstream/REF_CORE_MINIMAL_SPINE.md)
 5. Domain worksheets and comparison notes in this folder
 6. Dated checkpoints in [../../checkpoints/](/home/hamza/datarun_analytics/checkpoints)
 
@@ -34,16 +34,16 @@ contract is deliberately patched.
 
 2026-07-02:
 
-- [REF_CORE_MINIMAL_SPINE_MVP.md](/home/hamza/datarun_analytics/scripts/upstream/REF_CORE_MINIMAL_SPINE_MVP.md): current minimal `ref_core` candidate spine.
+- [REF_CORE_MINIMAL_SPINE.md](/home/hamza/datarun_analytics/scripts/upstream/REF_CORE_MINIMAL_SPINE.md): current minimal `ref_core` candidate spine.
 - [WORK_SCHEMA_DISPOSITION_AUDIT.md](/home/hamza/datarun_analytics/scripts/upstream/WORK_SCHEMA_DISPOSITION_AUDIT.md): candidate/removal-bound status for work-schema objects.
 - [ICCM_TFC_CHV_SOURCE_AUTHORITY_WORKSHEET.md](/home/hamza/datarun_analytics/scripts/upstream/ICCM_TFC_CHV_SOURCE_AUTHORITY_WORKSHEET.md): ICCM/TFC/CHV authority slice evidence.
 - [HF_REPORTING_COMPLETENESS_SOURCE_AUTHORITY_WORKSHEET.md](/home/hamza/datarun_analytics/scripts/upstream/HF_REPORTING_COMPLETENESS_SOURCE_AUTHORITY_WORKSHEET.md): HF stocktake reporting denominator slice evidence.
-- [MVP_REFERENCE_PATTERN_COMPARISON.md](/home/hamza/datarun_analytics/scripts/upstream/MVP_REFERENCE_PATTERN_COMPARISON.md): cross-slice comparison note.
+- [REFERENCE_PATTERN_COMPARISON_2026-07-02.md](/home/hamza/datarun_analytics/scripts/upstream/REFERENCE_PATTERN_COMPARISON_2026-07-02.md): cross-slice comparison note.
 - [CAMPAIGN_CUSTODY_MOVEMENT_SOURCE_AUTHORITY_WORKSHEET.md](/home/hamza/datarun_analytics/scripts/upstream/CAMPAIGN_CUSTODY_MOVEMENT_SOURCE_AUTHORITY_WORKSHEET.md): campaign custody/team movement boundary probe.
 
 2026-07-03:
 
-- [LAYER_SURFACE_RECONCILIATION_2026-07-03.md](/home/hamza/datarun_analytics/scripts/upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md): current closure map for MVP-derived surfaces, layer naming conventions, and wave sequence before further inventory/ledger or downstream work.
+- [LAYER_SURFACE_RECONCILIATION_2026-07-03.md](/home/hamza/datarun_analytics/scripts/upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md): current closure map for stress-test-derived surfaces, layer naming conventions, and wave sequence before further inventory/ledger or downstream work.
 - [DECISION_GATE_REGISTER.md](/home/hamza/datarun_analytics/scripts/upstream/DECISION_GATE_REGISTER.md): non-contract register for provisional decisions that should be triggered by later durable work.
 
 SQL checks and builds:

@@ -13,20 +13,20 @@ Scripts:
 
 ## Purpose
 
-Continue the routine authority MVP from the canonical-source observed-work
-surface instead of the old JSON-backed stock fact.
+Continue routine authority projection work from the observed-work surface built
+from the platform source contract instead of the old JSON-backed stock fact.
 
 The table is an authority-annotated routine stock movement projection, not a
-final inventory ledger. It keeps the three MVP questions separate:
+final inventory ledger. It keeps the three layer questions separate:
 
 | question | input in this projection |
 | --- | --- |
-| observed work | `supply_routine_stock_event_fact_canonical` |
+| observed work | `supply_routine_stock_movement_observed_detail` |
 | assignment-scope context | `ref_core.relationship` with `relationship_type = 'assignment_scope'` |
 | planned receipt target HF | `ref_core.target_list` with `source_authority_key = 'supply_routine_receipt_scope'` |
 | receipt source MU | `ref_core.relationship` with `relationship_type = 'team_position_source_mu_context'` |
 | receipt target-HF to MU route/group context | `ref_core.relationship` with `relationship_type = 'target_org_unit_mu_route_group_context'` |
-| stocktake target HF identity bridge | stock org-unit code to `dims.dim_health_facilities` or explicit MVP platform-org-unit-code bridge |
+| stocktake target HF identity bridge | stock org-unit code to `dims.dim_health_facilities` or explicit warning bridge |
 
 ## Result
 
@@ -37,7 +37,7 @@ Movement grain:
 | movement | detail rows | submissions | assignments | target HFs | commodities |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | receipt | 182 | 76 | 74 | 74 | 9 |
-| stocktake | 35,997 | 5,492 | 1,271 | 1,271 | 9 |
+| stocktake | 36,498 | 5,566 | 1,272 | 1,272 | 9 |
 
 Authority status:
 
@@ -47,17 +47,17 @@ Authority status:
 | receipt | `valid_with_warning` | `valid` | `no_target_mu_route_group` | 5 |
 | receipt | `valid_with_warning` | `valid` | `cross_mu_route` | 3 |
 | receipt | `valid_with_warning` | `valid_with_warning` | `no_target_mu_route_group` | 2 |
-| stocktake | `valid` | `valid` | null | 34,696 |
-| stocktake | `valid_with_warning` | `valid_with_warning` | null | 1,301 |
+| stocktake | `valid` | `valid` | null | 35,188 |
+| stocktake | `valid_with_warning` | `valid_with_warning` | null | 1,310 |
 
 Target HF bridge methods:
 
 | movement | target HF match method | rows | target HFs |
 | --- | --- | ---: | ---: |
 | receipt | `dims_hf_code` | 180 | 73 |
-| receipt | `platform_org_unit_code_mvp_bridge` | 2 | 1 |
-| stocktake | `dims_hf_code` | 34,696 | 1,224 |
-| stocktake | `platform_org_unit_code_mvp_bridge` | 1,301 | 47 |
+| receipt | `platform_org_unit_code_warning_bridge` | 2 | 1 |
+| stocktake | `dims_hf_code` | 35,188 | 1,225 |
+| stocktake | `platform_org_unit_code_warning_bridge` | 1,310 | 47 |
 
 There are no unresolved rows.
 
@@ -120,7 +120,8 @@ observed-work source where the old JSON-backed fact had
 
 ## Decision
 
-Use `supply_routine_stock_movement_authority_projection` for the next MVP step.
+Use `supply_routine_stock_movement_authority_projection` for the product
+quantity projection step.
 
 The projection no longer depends on
 `supply_work.supply_routine_mu_authority_input`. Mark that old combined input
@@ -132,7 +133,7 @@ should not be used as an input for new downstream work after this checkpoint.
 ## 2026-07-03 Routine Authority Boundary Cleanup
 
 Wave 2a moved assignment-scope enrichment out of
-`supply_routine_stock_event_fact_canonical` and into this authority projection.
+`supply_routine_stock_movement_observed_detail` and into this authority projection.
 The projection preserves the existing routine authority output columns
 (`actor_team_code`, `stock_org_unit_uid`, `stock_org_unit_code`,
 `stock_org_unit_name`) while sourcing them from `ref_core.relationship`.

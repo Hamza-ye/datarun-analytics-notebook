@@ -17,6 +17,8 @@ JOIN pg_namespace n
     ON n.oid = c.relnamespace
 WHERE n.nspname = 'supply_work'
   AND c.relname IN (
+      'supply_routine_stock_event_fact_canonical',
+      'routine_stock_canonical_value_projection_stage',
       'supply_regular_assignment_roster',
       'supply_regular_stock_event_fact',
       'supply_regular_stock_canonical_value_projection',
@@ -39,7 +41,9 @@ WITH view_refs AS (
         viewname AS dependent_object,
         NULL::text AS dependent_kind
     FROM pg_views
-    WHERE definition ILIKE '%supply_regular_stock_event_fact%'
+    WHERE definition ILIKE '%supply_routine_stock_event_fact_canonical%'
+       OR definition ILIKE '%routine_stock_canonical_value_projection_stage%'
+       OR definition ILIKE '%supply_regular_stock_event_fact%'
        OR definition ILIKE '%supply_regular_assignment_roster%'
        OR definition ILIKE '%supply_regular_stock_canonical_value_projection%'
        OR definition ILIKE '%supply_routine_mu_authority_input%'
@@ -57,7 +61,9 @@ WITH view_refs AS (
         matviewname,
         NULL::text
     FROM pg_matviews
-    WHERE definition ILIKE '%supply_regular_stock_event_fact%'
+    WHERE definition ILIKE '%supply_routine_stock_event_fact_canonical%'
+       OR definition ILIKE '%routine_stock_canonical_value_projection_stage%'
+       OR definition ILIKE '%supply_regular_stock_event_fact%'
        OR definition ILIKE '%supply_regular_assignment_roster%'
        OR definition ILIKE '%supply_regular_stock_canonical_value_projection%'
        OR definition ILIKE '%supply_routine_mu_authority_input%'
@@ -76,7 +82,9 @@ proc_refs AS (
     FROM pg_proc p
     JOIN pg_namespace np
         ON np.oid = p.pronamespace
-    WHERE p.prosrc ILIKE '%supply_regular_stock_event_fact%'
+    WHERE p.prosrc ILIKE '%supply_routine_stock_event_fact_canonical%'
+       OR p.prosrc ILIKE '%routine_stock_canonical_value_projection_stage%'
+       OR p.prosrc ILIKE '%supply_regular_stock_event_fact%'
        OR p.prosrc ILIKE '%supply_regular_assignment_roster%'
        OR p.prosrc ILIKE '%supply_regular_stock_canonical_value_projection%'
        OR p.prosrc ILIKE '%supply_routine_mu_authority_input%'
@@ -104,6 +112,8 @@ WITH legacy AS (
         ON n.oid = c.relnamespace
     WHERE n.nspname = 'supply_work'
       AND c.relname IN (
+          'supply_routine_stock_event_fact_canonical',
+          'routine_stock_canonical_value_projection_stage',
           'supply_regular_assignment_roster',
           'supply_regular_stock_event_fact',
           'supply_regular_stock_canonical_value_projection',
@@ -138,7 +148,9 @@ ORDER BY dependent_schema, dependent_object, referenced_legacy_object;
 WITH refs AS (
     SELECT 1
     FROM pg_views
-    WHERE definition ILIKE '%supply_regular_stock_event_fact%'
+    WHERE definition ILIKE '%supply_routine_stock_event_fact_canonical%'
+       OR definition ILIKE '%routine_stock_canonical_value_projection_stage%'
+       OR definition ILIKE '%supply_regular_stock_event_fact%'
        OR definition ILIKE '%supply_regular_assignment_roster%'
        OR definition ILIKE '%supply_regular_stock_canonical_value_projection%'
        OR definition ILIKE '%supply_routine_mu_authority_input%'
@@ -152,7 +164,9 @@ WITH refs AS (
 
     SELECT 1
     FROM pg_matviews
-    WHERE definition ILIKE '%supply_regular_stock_event_fact%'
+    WHERE definition ILIKE '%supply_routine_stock_event_fact_canonical%'
+       OR definition ILIKE '%routine_stock_canonical_value_projection_stage%'
+       OR definition ILIKE '%supply_regular_stock_event_fact%'
        OR definition ILIKE '%supply_regular_assignment_roster%'
        OR definition ILIKE '%supply_regular_stock_canonical_value_projection%'
        OR definition ILIKE '%supply_routine_mu_authority_input%'
@@ -166,7 +180,9 @@ WITH refs AS (
 
     SELECT 1
     FROM pg_proc p
-    WHERE p.prosrc ILIKE '%supply_regular_stock_event_fact%'
+    WHERE p.prosrc ILIKE '%supply_routine_stock_event_fact_canonical%'
+       OR p.prosrc ILIKE '%routine_stock_canonical_value_projection_stage%'
+       OR p.prosrc ILIKE '%supply_regular_stock_event_fact%'
        OR p.prosrc ILIKE '%supply_regular_assignment_roster%'
        OR p.prosrc ILIKE '%supply_regular_stock_canonical_value_projection%'
        OR p.prosrc ILIKE '%supply_routine_mu_authority_input%'
@@ -188,6 +204,8 @@ WITH refs AS (
         ON rw.oid = dep.objid
     WHERE n.nspname = 'supply_work'
       AND c.relname IN (
+          'supply_routine_stock_event_fact_canonical',
+          'routine_stock_canonical_value_projection_stage',
           'supply_regular_assignment_roster',
           'supply_regular_stock_event_fact',
           'supply_regular_stock_canonical_value_projection',

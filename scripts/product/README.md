@@ -96,7 +96,7 @@ mart, completeness, or embedded product logic into the current path.
 Completed in `fbbbd66`:
 
 - Removed product-meaning leakage from lower routine layers.
-- `supply_routine_stock_event_fact_canonical` keeps raw submitted category and
+- `supply_routine_stock_movement_observed_detail` keeps raw submitted category and
   quantity evidence.
 - `supply_routine_stock_movement_authority_projection` keeps authority context.
 - Product keys, families, multipliers, and base-unit quantities come from the

@@ -41,7 +41,7 @@ treated as the durable pattern for future activities.
 
 | object | disposition | surface lane | reason | next action |
 | --- | --- | --- | --- | --- |
-| `supply_work.supply_routine_stock_event_fact_canonical` | `candidate` | `observed_work_candidate` | Observed stock event projection from `events` + `tall_canonical`; uses a temporary projection stage during build and no longer carries assignment-scope enrichment. | Keep as the checked routine observed-work input. |
+| `supply_work.supply_routine_stock_movement_observed_detail` | `candidate` | `observed_work_candidate` | Observed stock event projection from `events` + `tall_canonical`; uses a temporary projection stage during build and no longer carries assignment-scope enrichment. | Keep as the checked routine observed-work input. |
 | `supply_work.supply_routine_authority_exception` | `candidate` | `reference_candidate` | Small controlled exception artifact. | Keep only if converted into the curated exception layer. |
 | `supply_work.supply_routine_authority_exception_active` | `candidate` | `reference_candidate` | Current active view over controlled exceptions. | Keep only as exception-layer view. |
 | `supply_work.supply_routine_stock_movement_authority_projection` | `candidate` | `domain_projection_candidate` | Authority-annotated routine stock movement projection from observed stock detail rows plus reference-layer context. | Keep as movement projection candidate; do not treat as an inventory ledger or custody ledger. |
@@ -50,9 +50,11 @@ treated as the durable pattern for future activities.
 | `supply_work.supply_campaign_team_movement_product_quantity_projection` | `candidate` | `domain_projection_candidate` | Product-aware AMDD campaign receipt/return quantity projection from observed detail rows, campaign movement authority context, and the product bridge. | Current product path output for AMDD campaign movement rows; reconcile embedded observed extraction before inventory/ledger. Do not treat as a ledger, stock balance, campaign closeout, custody policy, completeness surface, or BI mart. |
 | `supply_work.supply_hf_reporting_observed_overlay` | `candidate` | `downstream_contract_candidate` | HF stocktake observed-participation support for the completeness candidate. | Useful downstream monitoring semantics; not an input to the current product/inventory lower-layer path. Extract or refactor findings only during the inventory/ledger handoff. |
 | `supply_work.supply_hf_reporting_completeness_month_mvp` | `candidate` | `downstream_contract_candidate` | Current monitoring completeness output for 2026-01 onward. | Useful downstream monitoring semantics; not an input to the current product/inventory lower-layer path. Extract or refactor findings only during the inventory/ledger handoff. |
+| `supply_work.supply_routine_stock_event_fact_canonical` | `removal_bound` | `removal_bound` | Old routine observed-work name overclaimed fact/canonical meaning. Replaced by `supply_routine_stock_movement_observed_detail`. | Drop if present; do not recreate. |
+| `supply_work.routine_stock_canonical_value_projection_stage` | `removal_bound` | `removal_bound` | Old persistent support-stage name. The current observed-detail build uses an unshared temporary observed-value stage. | Drop if present; do not recreate. |
 | `supply_work.supply_regular_assignment_roster` | `removal_bound` | `removal_bound` | Old regular-supply assignment enrichment table. Active observed stock work now reads assignment scope from `ref_core.relationship`. | Dropped from `datarun_meta`; do not recreate or use as validation/comparison input. |
 | `supply_work.supply_regular_stock_canonical_value_projection` | `removal_bound` | `removal_bound` | Old persistent support table. The active routine observed-work build now uses a temporary projection stage. | Absent from `datarun_meta`; do not recreate. |
-| `supply_work.supply_regular_stock_event_fact_canonical_trial` | `removal_bound` | `removal_bound` | Old regular-named trial. Replaced by `supply_routine_stock_event_fact_canonical`. | Absent from `datarun_meta`; do not recreate. |
+| `supply_work.supply_regular_stock_event_fact_canonical_trial` | `removal_bound` | `removal_bound` | Old regular-named trial. Replaced by `supply_routine_stock_movement_observed_detail`. | Absent from `datarun_meta`; do not recreate. |
 | `supply_work.supply_regular_stock_event_fact` | `removal_bound` | `removal_bound` | Legacy JSON-backed observed stock fact. | Dropped from `datarun_meta`; do not recreate. |
 | `supply_work.supply_routine_mu_authority_input` | `removal_bound` | `removal_bound` | Old combined routine authority input. Its target-HF, source-MU, and target-HF route/group responsibilities have moved to `ref_core.target_list` and `ref_core.relationship`. | Dropped from `datarun_meta`; do not recreate or use as validation/comparison input. |
 | `supply_work.supply_routine_ledger_join_trial_canonical` | `removal_bound` | `removal_bound` | Old stock movement join-trial name. Replaced by `supply_routine_stock_movement_authority_projection`. | Absent from `datarun_meta`; do not recreate. |
@@ -73,15 +75,17 @@ Supply stop conditions:
 - If `supply_facility_commodity_period_fact` or
   `supply_stocktake_completeness_fact` is needed by new work before `ref_core`,
   the domain-output migration path is incomplete.
-- If new work requires recreating `supply_regular_stock_canonical_value_projection`
-  or `supply_regular_stock_event_fact_canonical_trial`, the routine
+- If new work requires recreating `supply_routine_stock_event_fact_canonical`,
+  `routine_stock_canonical_value_projection_stage`,
+  `supply_regular_stock_canonical_value_projection`, or
+  `supply_regular_stock_event_fact_canonical_trial`, the routine
   observed-work closure failed and must be fixed before building downstream
   surfaces.
 
 Current supply reconciliation notes:
 
 - Wave 2a moved routine assignment-scope enrichment out of
-  `supply_routine_stock_event_fact_canonical` and into
+  `supply_routine_stock_movement_observed_detail` and into
   `supply_routine_stock_movement_authority_projection`.
 - `supply_campaign_team_movement_authority_projection` and
   `supply_campaign_team_movement_product_quantity_projection` currently read
@@ -99,7 +103,7 @@ Current supply reconciliation notes:
 | `iccm_work.iccm_chv_admin_district_input` | `candidate` | `reference_candidate` | Candidate CHV durable admin-district input from legacy/code-prefix rule. | Collapse into admin relationship/bridge view. |
 | `iccm_work.iccm_observed_work_overlay` | `candidate` | `observed_work_candidate` | Current observed-work overlay from active events and `tall_canonical`. | Keep as checked evidence, but reconcile joined CHV scope, TFC authority, and admin-district context before accepting a durable observed-work contract. |
 | `iccm_work.chv_assignment_roster` | `removal_bound` | `removal_bound` | Pre-contract roster replaced by `iccm_chv_scope_input`. | Dropped from `datarun_meta`; do not recreate. |
-| `iccm_work.chv_submitted_work_fact` | `removal_bound` | `removal_bound` | Pre-contract observed fact built from old path. | Dropped from `datarun_meta`; rebuild later only from accepted observed-work overlay if needed. |
+| `iccm_work.chv_submitted_work_fact` | `removal_bound` | `removal_bound` | Pre-contract observed-work table built from old path. | Dropped from `datarun_meta`; rebuild later only from accepted observed-work overlay if needed. |
 | `iccm_work.chv_service_volume_month_fact` | `removal_bound` | `removal_bound` | Downstream mart on old fact chain. | Dropped from `datarun_meta`; rebuild later only from accepted downstream contract. |
 | `iccm_work.chv_stock_pressure_month_fact` | `removal_bound` | `removal_bound` | Downstream mart on old fact chain. | Dropped from `datarun_meta`; rebuild later only from accepted downstream contract. |
 | `iccm_work.chv_reporting_readiness_month_fact` | `removal_bound` | `removal_bound` | Old readiness/completeness surface with mixed concerns. | Dropped from `datarun_meta`; rebuild later only after target-list and observed-participation semantics are accepted. |

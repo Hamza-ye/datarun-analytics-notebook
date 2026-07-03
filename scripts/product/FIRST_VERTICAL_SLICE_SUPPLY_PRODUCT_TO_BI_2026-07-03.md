@@ -66,7 +66,7 @@ slice can safely reach BI later:
 5. Product-aware routine quantity projection
    - Joins raw observed routine stock detail to the bridge.
    - Replaces reliance on embedded `commodity_key` / `quantity_convention_units`
-     CASE logic from the observed fact.
+     CASE logic from older observed-work trials.
    - Built as
      [../supply/36_build_supply_routine_stock_product_quantity_projection.sql](/home/hamza/datarun_analytics/scripts/supply/36_build_supply_routine_stock_product_quantity_projection.sql)
      and checked by
@@ -113,8 +113,8 @@ Do not:
 
 ## Cleanup Result
 
-The active routine observed fact keeps raw source fields and source-quality
-columns. Commit `fbbbd66` removed these MVP product/convention columns from the
+The active routine observed detail keeps raw source fields and source-quality
+columns. Commit `fbbbd66` removed these temporary product/convention columns from the
 active observed-work and authority projections:
 
 ```text

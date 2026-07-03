@@ -75,7 +75,7 @@ SELECT
 FROM ref_core.source_authority_registry
 ORDER BY domain_area, source_authority_key;
 
-\echo '4) assignment-scope parity with current candidate MVP surfaces'
+\echo '4) assignment-scope parity with current candidate surfaces'
 WITH form_eligible_ref_scope AS (
     SELECT
         s.slice_name,
@@ -263,7 +263,7 @@ SELECT
     count(*) FILTER (WHERE target_bridge_method = 'dims_hf_code')
         AS exact_hf_bridge_rows,
     count(*) FILTER (
-        WHERE target_bridge_method = 'platform_org_unit_code_mvp_bridge'
+        WHERE target_bridge_method = 'platform_org_unit_code_warning_bridge'
     ) AS platform_code_bridge_warning_rows,
     count(*) FILTER (WHERE target_bridge_method = 'unresolved')
         AS unresolved_rows
@@ -282,7 +282,7 @@ SELECT
     count(*) FILTER (WHERE target_bridge_method = 'dims_hf_code')
         AS exact_hf_bridge_rows,
     count(*) FILTER (
-        WHERE target_bridge_method = 'platform_org_unit_code_mvp_bridge'
+        WHERE target_bridge_method = 'platform_org_unit_code_warning_bridge'
     ) AS platform_bridge_rows,
     count(*) FILTER (WHERE target_bridge_method = 'unresolved')
         AS unresolved_rows
@@ -302,7 +302,7 @@ SELECT
     count(*) FILTER (WHERE target_bridge_method = 'dims_hf_code')
         AS exact_hf_bridge_rows,
     count(*) FILTER (
-        WHERE target_bridge_method = 'platform_org_unit_code_mvp_bridge'
+        WHERE target_bridge_method = 'platform_org_unit_code_warning_bridge'
     ) AS platform_bridge_rows,
     count(*) FILTER (WHERE target_bridge_method = 'unresolved')
         AS unresolved_rows

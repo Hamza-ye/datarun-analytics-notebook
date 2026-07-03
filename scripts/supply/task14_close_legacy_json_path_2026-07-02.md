@@ -21,13 +21,13 @@ Objects and scripts that depended on the JSON-backed fact were found and handled
 | `supply_work.supply_routine_ledger_join_trial` | Marked removal-bound historical artifact. |
 | `supply_work.supply_facility_commodity_period_fact` | Rebuilt during the closure pass, then marked removal-bound as a downstream mart. |
 | `supply_work.supply_stocktake_completeness_fact` | Rebuilt during the closure pass, then marked removal-bound as a downstream mart. |
-| `11_profile_supply_inferred_consumption_path.sql` | Switched to canonical observed work, validated, then archived as not part of the active MVP surface. |
-| Canonical check scripts | Removed old-table parity joins from active validation. |
+| `11_profile_supply_inferred_consumption_path.sql` | Switched to observed work built from the platform source contract, validated, then archived outside the active surface. |
+| Source-contract check scripts | Removed old-table parity joins from active validation. |
 | Pre-contract profiles and notes | Moved to `archive/2026-07-02_legacy_json_path/`. |
 
-## Completed Evidence Checks
+## Completed Evidence Checks From 2026-07-02 Legacy Closure
 
-Atomic canonical fact:
+Observed detail evidence:
 
 - `41,863` event rows.
 - Exact active source-event coverage.
@@ -58,7 +58,7 @@ Stocktake completeness:
 - Missing calendar/org/district rows: `0`.
 - Active-scope root coverage delta: `0`.
 - Old `current_payload` columns were removed from the active surface and
-  replaced with canonical-detail semantics.
+  replaced with observed-detail semantics.
 
 ## Decision
 
@@ -73,9 +73,9 @@ Do not use these as active inputs:
 - `20_build_supply_routine_ledger_join_trial.sql`
 - `21_check_supply_routine_ledger_join_trial.sql`
 
-Use these for active MVP work:
+Use these for active routine work:
 
-- `supply_work.supply_routine_stock_event_fact_canonical`
+- `supply_work.supply_routine_stock_movement_observed_detail`
 - `supply_work.supply_routine_stock_movement_authority_projection`
 
 Do not use the rebuilt period/completeness marts as active inputs. They are

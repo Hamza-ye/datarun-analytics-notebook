@@ -1,4 +1,4 @@
-# MVP Reference Pattern Comparison
+# Reference Pattern Comparison
 
 Date: 2026-07-02
 
@@ -7,8 +7,8 @@ onboarding convention has been promoted into
 [REFERENCE_LIST_LAYERING_CONTRACT.md](/home/hamza/datarun_analytics/scripts/upstream/REFERENCE_LIST_LAYERING_CONTRACT.md);
 use this note as evidence, not as the active rule.
 
-This note compares the routine supply MVP, the ICCM/TFC/CHV MVP, and the HF
-reporting completeness denominator MVP after they have active source-authority
+This note compares the routine supply stress test, the ICCM/TFC/CHV stress
+test, and the HF reporting completeness denominator candidate after they have active source-authority
 inputs and observed overlays. It is intended to
 support forward thinking before changing
 [REFERENCE_LIST_LAYERING_CONTRACT.md](/home/hamza/datarun_analytics/scripts/upstream/REFERENCE_LIST_LAYERING_CONTRACT.md).
@@ -25,7 +25,7 @@ Main current surfaces:
   `relationship_type = 'team_position_source_mu_context'`
 - `ref_core.relationship` for
   `relationship_type = 'target_org_unit_mu_route_group_context'`
-- `supply_work.supply_routine_stock_event_fact_canonical`
+- `supply_work.supply_routine_stock_movement_observed_detail`
 - `supply_work.supply_routine_stock_movement_authority_projection`
 
 Question being tested:
@@ -91,7 +91,7 @@ Reusable parts:
 | activity/template scope | receipt and stocktake are activity + template + eligibility | CHV direct and TFC monthly are activity + template + eligibility | expected HF stocktake reporting is `hf_msr` + `wh_stocktake_hf_901` + eligibility | Activity alone is not enough when forms/templates differ. |
 | team semantics | team is MU/persona context only after declared source-MU relationship through user-group bridge | team is CHV or TFC persona only in activity context | team is reporting persona only; denominator comes from assignment target | `team` is platform persona/position; domain role is declared per relationship. |
 | planned scope | assignment target is destination/snapshot scope | assignment target is CHV catchment or TFC target scope | assignment target is expected HF reporting membership | `assignment` is planned operational scope, not observed work. |
-| identity bridge | target HF bridges to `dims` or explicit MVP bridge | TFC target CHV bridges to current CHV team by normalized code when available | HF target bridges through `dims` or platform-code warning bridge; full `dims` is not the denominator | Identifier bridges need method, quality, and unresolved behavior; identity registries do not imply target-list membership. |
+| identity bridge | target HF bridges to `dims` or explicit warning bridge | TFC target CHV bridges to current CHV team by normalized code when available | HF target bridges through `dims` or platform-code warning bridge; full `dims` is not the denominator | Identifier bridges need method, quality, and unresolved behavior; identity registries do not imply target-list membership. |
 | source/admin/custody separation | route/group cannot fill missing source MU | assignment/TFC target district cannot override CHV admin district | reporting denominator does not imply stock custody or consumption authority | Nearby scope evidence must not silently become authority for another question. |
 | observed source | canonical stock events from `events`/`tall_canonical` | root-event observed overlay from `events`/`tall_canonical` | root stocktake observed overlay from `events`/`tall_canonical` | Observed overlays follow the platform canonical source contract, not pivots or raw JSON by default. |
 | coverage semantics | movement authority projection keeps missing authority visible | target-only rows do not become observed CHV work | missing reports are generated denominator rows with no observed numerator | Coverage denominator comes from target-list membership; numerator comes from observed participation. |
@@ -159,7 +159,7 @@ Useful next slices should stress different risks:
 
 ## Current Recommendation
 
-The three MVPs agree on the separation of identity, planned scope, observed
+The three stress tests agree on the separation of identity, planned scope, observed
 work, and coverage/denominator membership. They still do not prove one generic
 physical surface shape, because movement projection rows, root-event overlays, and
 target/month coverage rows have different grains.
@@ -180,7 +180,7 @@ village/catchment boundary mapping stay outside that first spine until a slice
 proves the exact reusable grain.
 
 The first checkpoint is
-[REF_CORE_MINIMAL_SPINE_MVP.md](/home/hamza/datarun_analytics/scripts/upstream/REF_CORE_MINIMAL_SPINE_MVP.md).
+[REF_CORE_MINIMAL_SPINE.md](/home/hamza/datarun_analytics/scripts/upstream/REF_CORE_MINIMAL_SPINE.md).
 
 Future slices should expand or revise the spine only where they prove reusable
 identity, bridge, target-list, source-authority, or relationship behavior. They

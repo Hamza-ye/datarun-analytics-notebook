@@ -16,7 +16,7 @@ remain separate cleanup targets.
 
 ## SQL Changes
 
-- `22_build_supply_routine_stock_event_fact_canonical.sql`
+- `22_build_supply_routine_stock_movement_observed_detail.sql`
   - removed the `ref_core.relationship` assignment-scope join;
   - removed actor-team, stock org-unit authority context,
     district/governorate rollups, and roster-match columns from the observed
@@ -51,21 +51,21 @@ No new observed table was added for this correction.
 
 Executed against `datarun_meta` on 2026-07-03:
 
-- `22_build_supply_routine_stock_event_fact_canonical.sql`
-- `23_check_supply_routine_stock_event_fact_canonical.sql`
+- `22_build_supply_routine_stock_movement_observed_detail.sql`
+- `23_check_supply_routine_stock_movement_observed_detail.sql`
 - `24_build_supply_routine_stock_movement_authority_projection.sql`
 - `25_check_supply_routine_stock_movement_authority_projection.sql`
 - `36_build_supply_routine_stock_product_quantity_projection.sql`
 - `37_check_supply_routine_stock_product_quantity_projection.sql`
 - `../product/00_profile_rdt_product_source_quantity_context_assumptions.sql`
 
-Observed event fact:
+Observed detail:
 
 | check | result |
 | --- | ---: |
-| fact rows | 42,776 |
+| observed rows | 42,795 |
 | receipt root/detail rows | 76 / 182 |
-| stocktake root/detail rows | 6,036 / 36,482 |
+| stocktake root/detail rows | 6,039 / 36,498 |
 | source event deltas | 0 |
 | duplicate event/source-row keys | 0 |
 | forbidden reference/context columns | 0 |
@@ -74,9 +74,9 @@ Routine authority projection:
 
 | check | result |
 | --- | ---: |
-| projection rows | 36,664 |
+| projection rows | 36,680 |
 | receipt rows | 182 |
-| stocktake rows | 36,482 |
+| stocktake rows | 36,498 |
 | rows missing assignment-scope context | 0 |
 | unresolved authority rows | 0 |
 
@@ -84,7 +84,7 @@ Routine product quantity projection:
 
 | check | result |
 | --- | ---: |
-| projection rows | 36,664 |
+| projection rows | 36,680 |
 | missing authority projection joins | 0 |
 | unresolved product quantity rows | 0 |
 | check failures | 0 |

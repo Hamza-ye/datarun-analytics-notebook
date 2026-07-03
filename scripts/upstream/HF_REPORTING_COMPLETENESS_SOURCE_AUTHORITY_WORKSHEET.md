@@ -41,7 +41,7 @@ It does not answer:
   wider HF identity universe, including facilities not targeted by supply.
   Supply reporting expectation comes from assignment scope.
 - Assignment target org units missing from `dims.dim_health_facilities` can
-  stay as `platform_org_unit_code_mvp_bridge` warnings until the HF bridge gate
+  stay as `platform_org_unit_code_warning_bridge` warnings until the HF bridge gate
   decides whether to patch `dims` or approve an explicit bridge.
 - Observed stocktake submissions/events are numerator evidence only. They do
   not create the denominator.

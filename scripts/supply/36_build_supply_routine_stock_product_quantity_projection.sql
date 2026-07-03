@@ -1,10 +1,10 @@
 -- Build the routine stock product/quantity projection.
 --
 -- Grain:
--- - one detail row from supply_routine_stock_event_fact_canonical.
+-- - one detail row from supply_routine_stock_movement_observed_detail.
 --
 -- Separation of concerns:
--- - observed source values come from supply_routine_stock_event_fact_canonical;
+-- - observed source values come from supply_routine_stock_movement_observed_detail;
 -- - routine authority context comes from supply_routine_stock_movement_authority_projection;
 -- - product/unit meaning comes from product_work.supply_product_unit_bridge.
 --
@@ -32,14 +32,14 @@ observed_detail AS (
             WHEN f.movement_type = 'stocktake' THEN 'stocktake_balance'
             ELSE 'unsupported_source_quantity_context'
         END AS source_quantity_context
-    FROM supply_work.supply_routine_stock_event_fact_canonical f
+    FROM supply_work.supply_routine_stock_movement_observed_detail f
     WHERE f.row_role = 'detail'
 ),
 joined AS (
     SELECT
         f.source_row_id AS product_quantity_projection_key,
         f.source_row_id AS observed_work_source_row_id,
-        'supply_routine_stock_event_fact_canonical'::text
+        'supply_routine_stock_movement_observed_detail'::text
             AS observed_work_source_surface,
         a.movement_projection_key AS authority_projection_key,
         f.source_system,

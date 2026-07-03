@@ -139,7 +139,7 @@ eligible_scope AS (
 SELECT
     CASE
         WHEN dim_hf_code IS NOT NULL THEN 'dims_hf_code'
-        WHEN target_org_unit_code IS NOT NULL THEN 'platform_org_unit_code_mvp_bridge'
+        WHEN target_org_unit_code IS NOT NULL THEN 'platform_org_unit_code_warning_bridge'
         ELSE 'unresolved'
     END AS bridge_method,
     count(*) AS assignment_rows,

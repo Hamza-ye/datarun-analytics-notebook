@@ -133,7 +133,7 @@ SELECT
             THEN true
         ELSE false
     END AS source_quantity_context_match_flag
-FROM supply_work.supply_routine_stock_event_fact_canonical f
+FROM supply_work.supply_routine_stock_movement_observed_detail f
 LEFT JOIN supply_work.supply_routine_stock_movement_authority_projection a
     ON a.movement_projection_key = f.source_row_id
 JOIN product_rdt_candidate_bridge b

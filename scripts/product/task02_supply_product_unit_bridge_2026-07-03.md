@@ -48,7 +48,7 @@ Executed on 2026-07-03 against `datarun_meta`.
 | --- | --- |
 | bridge rows | 4 |
 | observed RDT rows joined | all |
-| bridge base quantity versus old MVP convention quantity | matched |
+| bridge base quantity versus old convention quantity | matched |
 | explicit UOM values requiring re-profile | 0 |
 | check failures | 0 |
 

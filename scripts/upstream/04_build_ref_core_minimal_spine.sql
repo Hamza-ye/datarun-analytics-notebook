@@ -35,7 +35,7 @@ FROM (
             'assignment_scope',
             'observed stock movement values come from active public.events + public.tall_canonical under PLATFORM_CANONICAL_SOURCE_CONTRACT.md',
             'valid exact assignment scope; bridge warnings stay visible',
-            'candidate_mvp'
+            'candidate'
         ),
         (
             'supply_routine_receipt_source_mu_context',
@@ -49,7 +49,7 @@ FROM (
             'team_position_source_mu_context',
             'observed stock movement values come from active public.events + public.tall_canonical under PLATFORM_CANONICAL_SOURCE_CONTRACT.md',
             'valid only when the team-position resolves to exactly one MU org unit; missing and ambiguous cases stay visible',
-            'candidate_mvp'
+            'candidate'
         ),
         (
             'supply_routine_receipt_target_mu_route_group',
@@ -63,7 +63,7 @@ FROM (
             'target_org_unit_mu_route_group_context',
             'observed stock movement values come from active public.events + public.tall_canonical under PLATFORM_CANONICAL_SOURCE_CONTRACT.md',
             'valid per group membership row; consumers surface missing, multiple, same-MU, and cross-MU route context explicitly',
-            'candidate_mvp'
+            'candidate'
         ),
         (
             'supply_hf_stocktake_reporting_scope',
@@ -77,7 +77,7 @@ FROM (
             'assignment_scope',
             'observed reporting participation comes from active root public.events + public.tall_canonical date evidence',
             'target list comes from assignment scope; observed rows never create denominator membership',
-            'candidate_mvp'
+            'candidate'
         ),
         (
             'iccm_chv_catchment_scope',
@@ -91,7 +91,7 @@ FROM (
             'assignment_scope',
             'direct CHV observed work comes from active public.events + public.tall_canonical under the canonical source contract',
             'catchment scope is context and does not define durable admin district',
-            'candidate_mvp'
+            'candidate'
         ),
         (
             'iccm_tfc_chv_target_scope',
@@ -105,7 +105,7 @@ FROM (
             'assignment_scope',
             'TFC monthly observed participation comes from active public.events + public.tall_canonical; target CHV rows are not CHV actor observations',
             'target-only CHVs stay target-only until bridged to durable CHV identity',
-            'candidate_mvp'
+            'candidate'
         ),
         (
             'iccm_chv_admin_district',
@@ -119,7 +119,7 @@ FROM (
             'admin_membership',
             'not an observed-work source',
             'do not replace admin authority with catchment or TFC target district by inference',
-            'candidate_mvp'
+            'candidate'
         )
 ) AS v(
     source_authority_key,
@@ -137,7 +137,7 @@ FROM (
 );
 
 COMMENT ON VIEW ref_core.source_authority_registry IS
-    'MVP source-authority declarations. These rows state which source answers a domain question; they are not generated facts.';
+    'Source-authority declarations stating which source answers a domain question; not observed rows or generated downstream outputs.';
 
 CREATE OR REPLACE VIEW ref_core.activity AS
 SELECT
@@ -373,7 +373,7 @@ SELECT
     END AS quality_status,
     CASE
         WHEN r.source_row_count > 1 THEN 'duplicate_hf_code_in_source'
-        ELSE 'canonical_hf_code'
+        ELSE 'unique_hf_code_in_source'
     END AS quality_reason
 FROM ranked r
 WHERE r.source_rank = 1;
@@ -381,12 +381,36 @@ WHERE r.source_rank = 1;
 COMMENT ON VIEW ref_core.health_facility IS
     'Conformed health-facility registry candidate sourced from dims.dim_health_facilities by hf_code.';
 
+DO $$
+DECLARE
+    target_list_relkind "char";
+BEGIN
+    SELECT c.relkind
+    INTO target_list_relkind
+    FROM pg_class c
+    JOIN pg_namespace n
+        ON n.oid = c.relnamespace
+    WHERE n.nspname = 'ref_core'
+      AND c.relname = 'target_list';
+
+    IF target_list_relkind = 'v' THEN
+        EXECUTE 'DROP VIEW ref_core.target_list';
+    ELSIF target_list_relkind = 'm' THEN
+        EXECUTE 'DROP MATERIALIZED VIEW ref_core.target_list';
+    ELSIF target_list_relkind IS NOT NULL THEN
+        RAISE EXCEPTION 'ref_core.target_list exists with unsupported relkind %',
+            target_list_relkind;
+    END IF;
+END $$;
+
+DROP VIEW IF EXISTS ref_core.identifier_bridge;
+
 CREATE OR REPLACE VIEW ref_core.identifier_bridge AS
 SELECT
     md5('bridge:health_facility:self_hf_code:' || hf.hf_code) AS bridge_key,
     'identity'::text AS bridge_domain,
     'health_facility'::text AS entity_type,
-    hf.health_facility_key AS canonical_entity_key,
+    hf.health_facility_key AS bridged_entity_key,
     'dims'::text AS source_system,
     'dims.dim_health_facilities'::text AS source_table,
     'hf_code'::text AS source_identifier_type,
@@ -410,7 +434,7 @@ SELECT
         AS bridge_key,
     'identity'::text AS bridge_domain,
     'health_facility'::text AS entity_type,
-    hf.health_facility_key AS canonical_entity_key,
+    hf.health_facility_key AS bridged_entity_key,
     'datarun_public'::text AS source_system,
     'public.org_unit'::text AS source_table,
     'org_unit_uid'::text AS source_identifier_type,
@@ -444,7 +468,7 @@ SELECT
     ) AS bridge_key,
     'identity'::text AS bridge_domain,
     'admin_area'::text AS entity_type,
-    aa.admin_area_key AS canonical_entity_key,
+    aa.admin_area_key AS bridged_entity_key,
     'dims'::text AS source_system,
     'dims.district_codes_mapping'::text AS source_table,
     'district_code_nmcp'::text AS source_identifier_type,
@@ -469,7 +493,7 @@ SELECT
         AS bridge_key,
     'identity'::text AS bridge_domain,
     'admin_area'::text AS entity_type,
-    aa.admin_area_key AS canonical_entity_key,
+    aa.admin_area_key AS bridged_entity_key,
     'datarun_public'::text AS source_system,
     'public.org_unit'::text AS source_table,
     'org_unit_uid'::text AS source_identifier_type,
@@ -497,7 +521,7 @@ LEFT JOIN ref_core.platform_org_unit pou
 WHERE aa.platform_org_unit_uid IS NOT NULL;
 
 COMMENT ON VIEW ref_core.identifier_bridge IS
-    'Generic identifier bridge MVP. It includes exact source-to-canonical mappings only; unresolved/manual domain bridges stay outside until reviewed.';
+    'Generic identifier bridge with exact reviewed source mappings only; unresolved or manual domain bridges stay outside until reviewed.';
 
 CREATE OR REPLACE VIEW ref_core.relationship AS
 SELECT
@@ -1006,7 +1030,7 @@ FROM (
 ) rg;
 
 COMMENT ON VIEW ref_core.relationship IS
-    'Generic relationship registry MVP with assignment_scope, team_user_occupancy, and declared source-context rows.';
+    'Generic relationship registry with assignment_scope, team_user_occupancy, and declared source-context rows.';
 
 DO $$
 DECLARE
@@ -1112,7 +1136,7 @@ SELECT
     eas.authority_slice,
     eas.domain_question,
     eas.target_entity_type,
-    ib.canonical_entity_key AS target_entity_key,
+    ib.bridged_entity_key AS target_entity_key,
     COALESCE(hf.hf_code, eas.target_org_unit_code::text) AS target_entity_code,
     COALESCE(hf.hf_name, eas.target_org_unit_name) AS target_entity_name,
     eas.activity_uid,
@@ -1133,7 +1157,7 @@ SELECT
     CASE
         WHEN ib.bridge_key IS NOT NULL THEN 'dims_hf_code'
         WHEN eas.target_org_unit_code IS NOT NULL
-            THEN 'platform_org_unit_code_mvp_bridge'
+            THEN 'platform_org_unit_code_warning_bridge'
         ELSE 'unresolved'
     END AS target_bridge_method,
     CASE
@@ -1144,7 +1168,7 @@ SELECT
     CASE
         WHEN ib.bridge_key IS NOT NULL THEN 'target_org_unit_code_matches_dim_health_facilities_hf_code'
         WHEN eas.target_org_unit_code IS NOT NULL
-            THEN 'target_org_unit_code_used_as_mvp_hf_bridge_until_dim_review'
+            THEN 'target_org_unit_code_warning_bridge_until_dim_review'
         ELSE 'target_org_unit_missing_or_unbridgeable'
     END AS quality_reason,
     CASE
@@ -1171,7 +1195,7 @@ LEFT JOIN ref_core.identifier_bridge ib
    AND ib.source_identifier_type = 'org_unit_uid'
    AND ib.source_identifier_value = eas.target_org_unit_uid
 LEFT JOIN ref_core.health_facility hf
-    ON hf.health_facility_key = ib.canonical_entity_key;
+    ON hf.health_facility_key = ib.bridged_entity_key;
 
 CREATE UNIQUE INDEX ref_core_target_list_key_idx
     ON ref_core.target_list (target_list_key);
@@ -1191,4 +1215,4 @@ CREATE INDEX ref_core_target_list_target_entity_idx
 ANALYZE ref_core.target_list;
 
 COMMENT ON MATERIALIZED VIEW ref_core.target_list IS
-    'Named target-list membership MVP generated from source-authority declarations, assignment-scope relationships, and explicit identifier bridges.';
+    'Named target-list membership generated from source-authority declarations, assignment-scope relationships, and explicit identifier bridges.';

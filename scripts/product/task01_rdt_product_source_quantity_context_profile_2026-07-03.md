@@ -8,10 +8,10 @@ bridge.
 ## Purpose
 
 Validate the RDT product/unit assumptions before creating a product contract or
-bridge. This profile checks the active routine stock observed fact only:
+bridge. This profile checks the active routine stock observed detail only:
 
 ```text
-supply_work.supply_routine_stock_event_fact_canonical
+supply_work.supply_routine_stock_movement_observed_detail
 ```
 
 It does not define consumption, ledger balances, completeness, or BI metrics.
@@ -30,8 +30,8 @@ The narrow RDT assumptions held for the current observed routine stock rows.
 | --- | --- |
 | RDT detail rows | 6,718 |
 | unexpected category/source quantity context rows | 0 |
-| product key parity mismatches against old MVP CASE output | 0 |
-| base quantity parity mismatches against old MVP CASE output | 0 |
+| product key parity mismatches against old embedded CASE output | 0 |
+| base quantity parity mismatches against old embedded CASE output | 0 |
 | normalization-status parity mismatches | 0 |
 | non-OK quantity rows | 0 |
 | non-OK commodity rows | 0 |

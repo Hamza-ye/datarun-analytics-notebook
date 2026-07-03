@@ -43,20 +43,20 @@ Executed on 2026-07-03 against `datarun_meta`.
 | movement | rows | submissions | assignments | target HFs | products |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | receipt | 182 | 76 | 74 | 74 | 9 |
-| stocktake | 36,255 | 5,530 | 1,272 | 1,272 | 9 |
+| stocktake | 36,498 | 5,566 | 1,272 | 1,272 | 9 |
 
 Check result:
 
 | check | result |
 | --- | --- |
-| projection rows | 36,437 |
+| projection rows | 36,680 |
 | duplicate projection keys | 0 |
 | missing authority projection joins | 0 |
 | product quantity status | all `valid` |
 | unresolved product quantity rows | 0 |
 | stale `primaquine_other_or_7_5mg` keys | 0 |
 | product decision gates | 0 |
-| bridge base quantity vs old MVP convention quantity | matched |
+| bridge base quantity vs old convention quantity | matched |
 | check failures | 0 |
 
 ## Boundary
@@ -66,12 +66,12 @@ receipt and stocktake detail rows.
 
 New downstream work should use its product/base-unit columns instead of
 expecting `commodity_key`, `commodity_family`, or
-`quantity_convention_units` on the observed fact or authority projection.
+`quantity_convention_units` on the observed detail or authority projection.
 
 Wave 2a preserved this projection's stock/team context columns, but they now
 come through `supply_routine_stock_movement_authority_projection`. Do not read
 assignment-scope or stock org-unit authority context from
-`supply_routine_stock_event_fact_canonical`.
+`supply_routine_stock_movement_observed_detail`.
 
 ## Next Work
 

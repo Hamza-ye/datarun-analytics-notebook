@@ -25,11 +25,11 @@ Active checks were re-run against `datarun_meta`.
 | surface | result |
 | --- | --- |
 | `supply_routine_authority_exception` | `0` manual exceptions; no conflicting active exceptions. |
-| `supply_routine_stock_event_fact_canonical` | `42,218` rows; receipt and stocktake root/detail events match active source events with `0` delta; no missing canonical values, duplicate event/source keys, or missing assignment-scope matches. |
+| `supply_routine_stock_movement_observed_detail` | `42,218` rows; receipt and stocktake root/detail events match active source events with `0` delta; no missing canonical values, duplicate event/source keys, or missing assignment-scope matches. |
 | `supply_routine_stock_movement_authority_projection` | `36,179` detail rows; `0` unresolved authority rows; warnings remain explicit. |
 
 The routine observed-work fact was rebuilt under the durable routine name:
-`supply_routine_stock_event_fact_canonical`. The old persistent
+`supply_routine_stock_movement_observed_detail`. The old persistent
 `supply_regular_stock_canonical_value_projection` and
 `supply_regular_stock_event_fact_canonical_trial` tables are absent from the
 database after the rebuild.

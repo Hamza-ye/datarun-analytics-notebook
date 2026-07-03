@@ -337,4 +337,4 @@ VALUES
     );
 
 COMMENT ON TABLE product_work.supply_product_unit_bridge IS
-    'MVP supply product/unit bridge for profiled routine and AMDD category/source-quantity-context rules.';
+    'Supply product/unit bridge for profiled routine and AMDD category/source-quantity-context rules; not a product master.';

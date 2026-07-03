@@ -35,9 +35,9 @@ Executed on 2026-07-03 against `datarun_meta`.
 | check | result |
 | --- | --- |
 | bridge rows | 18 |
-| observed routine + AMDD category rows checked | 37,170 |
+| observed routine + AMDD category rows checked | 37,413 |
 | observed rows joined to bridge | all |
-| routine base quantity versus old MVP convention quantity | matched |
+| routine base quantity versus old convention quantity | matched |
 | explicit UOM rows requiring re-profile | 0 |
 | check failures | 0 |
 

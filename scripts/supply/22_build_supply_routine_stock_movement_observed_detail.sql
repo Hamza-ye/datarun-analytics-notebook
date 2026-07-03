@@ -1,17 +1,19 @@
--- Build the canonical-source version of the routine supply stock event fact.
+-- Build observed routine stock movement detail rows.
 --
--- This is the active observed-work source for routine receipt/stocktake MVP
--- work. The legacy JSON-backed supply_regular_stock_event_fact is closed as a
--- removal-bound historical artifact and must not be used as an input.
+-- This is the accepted observed-work source for routine receipt/stocktake
+-- rows. It keeps submitted values and platform lineage separate from
+-- reference, authority, product, ledger, completeness, and BI meaning.
 
 CREATE SCHEMA IF NOT EXISTS supply_work;
 
+DROP TABLE IF EXISTS supply_work.supply_routine_stock_movement_observed_detail;
 DROP TABLE IF EXISTS supply_work.supply_routine_stock_event_fact_canonical;
 DROP TABLE IF EXISTS supply_work.supply_regular_stock_event_fact_canonical_trial;
 DROP TABLE IF EXISTS supply_work.supply_regular_stock_canonical_value_projection;
 DROP TABLE IF EXISTS supply_work.routine_stock_canonical_value_projection_stage;
+DROP TABLE IF EXISTS supply_work.routine_stock_movement_observed_value_stage;
 
-CREATE TEMP TABLE routine_stock_canonical_value_projection_stage AS
+CREATE TEMP TABLE routine_stock_movement_observed_value_stage AS
 WITH field_dictionary AS (
     SELECT
         CASE ce.template_uid
@@ -154,17 +156,17 @@ SELECT
 FROM ranked_values
 WHERE source_value_rank = 1;
 
-CREATE INDEX routine_stock_canon_proj_stage_instance_field_idx
-    ON routine_stock_canonical_value_projection_stage
+CREATE INDEX routine_stock_obs_value_stage_instance_field_idx
+    ON routine_stock_movement_observed_value_stage
     (submission_uid, instance_key, movement_type, field_role);
 
-CREATE INDEX routine_stock_canon_proj_stage_field_idx
-    ON routine_stock_canonical_value_projection_stage
+CREATE INDEX routine_stock_obs_value_stage_field_idx
+    ON routine_stock_movement_observed_value_stage
     (movement_type, field_role, canonical_element_id);
 
-ANALYZE routine_stock_canonical_value_projection_stage;
+ANALYZE routine_stock_movement_observed_value_stage;
 
-CREATE TABLE supply_work.supply_routine_stock_event_fact_canonical AS
+CREATE TABLE supply_work.supply_routine_stock_movement_observed_detail AS
 WITH selected_events AS (
     SELECT
         e.event_id,
@@ -285,29 +287,29 @@ form_values AS (
     FROM event_submission es
     LEFT JOIN public.data_template dt
         ON dt.uid = es.template_uid
-    LEFT JOIN routine_stock_canonical_value_projection_stage root_date
+    LEFT JOIN routine_stock_movement_observed_value_stage root_date
         ON root_date.submission_uid = es.submission_uid
        AND root_date.instance_key = es.root_event_id
        AND root_date.movement_type = es.movement_type
        AND root_date.field_role = 'business_date'
-    LEFT JOIN routine_stock_canonical_value_projection_stage root_voucher
+    LEFT JOIN routine_stock_movement_observed_value_stage root_voucher
         ON root_voucher.submission_uid = es.submission_uid
        AND root_voucher.instance_key = es.root_event_id
        AND root_voucher.movement_type = es.movement_type
        AND root_voucher.field_role = 'receipt_voucher_number'
-    LEFT JOIN routine_stock_canonical_value_projection_stage detail_commodity
+    LEFT JOIN routine_stock_movement_observed_value_stage detail_commodity
         ON es.row_role = 'detail'
        AND detail_commodity.submission_uid = es.submission_uid
        AND detail_commodity.instance_key = es.event_id
        AND detail_commodity.movement_type = es.movement_type
        AND detail_commodity.field_role = 'commodity'
-    LEFT JOIN routine_stock_canonical_value_projection_stage detail_quantity
+    LEFT JOIN routine_stock_movement_observed_value_stage detail_quantity
         ON es.row_role = 'detail'
        AND detail_quantity.submission_uid = es.submission_uid
        AND detail_quantity.instance_key = es.event_id
        AND detail_quantity.movement_type = es.movement_type
        AND detail_quantity.field_role = 'quantity'
-    LEFT JOIN routine_stock_canonical_value_projection_stage detail_consumed
+    LEFT JOIN routine_stock_movement_observed_value_stage detail_consumed
         ON es.row_role = 'detail'
        AND detail_consumed.submission_uid = es.submission_uid
        AND detail_consumed.instance_key = es.event_id
@@ -483,21 +485,21 @@ SELECT
         AND qv.commodity_quality_flag = 'OK' AS quantity_metric_eligible_flag,
     'COALESCE(data_submission.deleted,false)=false AND data_submission.deleted_at IS NULL AND events.deleted_at IS NULL'::text
         AS active_filter_contract,
-    now() AS fact_build_timestamp
+    now() AS observed_detail_build_timestamp
 FROM quality_values qv;
 
-CREATE UNIQUE INDEX supply_routine_stock_event_fact_canon_source_row_idx
-    ON supply_work.supply_routine_stock_event_fact_canonical (source_row_id);
+CREATE UNIQUE INDEX supply_routine_stock_obs_detail_source_row_idx
+    ON supply_work.supply_routine_stock_movement_observed_detail (source_row_id);
 
-CREATE INDEX supply_routine_stock_event_fact_canon_event_idx
-    ON supply_work.supply_routine_stock_event_fact_canonical (event_id);
+CREATE INDEX supply_routine_stock_obs_detail_event_idx
+    ON supply_work.supply_routine_stock_movement_observed_detail (event_id);
 
-CREATE INDEX supply_routine_stock_event_fact_canon_month_idx
-    ON supply_work.supply_routine_stock_event_fact_canonical (business_month);
+CREATE INDEX supply_routine_stock_obs_detail_month_idx
+    ON supply_work.supply_routine_stock_movement_observed_detail (business_month);
 
-CREATE INDEX supply_routine_stock_event_fact_canon_movement_category_idx
-    ON supply_work.supply_routine_stock_event_fact_canonical
+CREATE INDEX supply_routine_stock_obs_detail_movement_category_idx
+    ON supply_work.supply_routine_stock_movement_observed_detail
     (movement_type, commodity_raw_code);
 
-COMMENT ON TABLE supply_work.supply_routine_stock_event_fact_canonical IS
-    'Active canonical observed-work source for routine supply receipt and stocktake. Built from public.events plus public.tall_canonical field values.';
+COMMENT ON TABLE supply_work.supply_routine_stock_movement_observed_detail IS
+    'Observed routine supply receipt and stocktake detail rows from active public.events and public.tall_canonical values; no reference, authority, product, ledger, completeness, or BI meaning.';

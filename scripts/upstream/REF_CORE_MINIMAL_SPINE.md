@@ -1,4 +1,4 @@
-# Ref Core Minimal Spine MVP
+# Ref Core Minimal Spine
 
 Date: 2026-07-02
 
@@ -37,9 +37,9 @@ performance or reproducibility requires materialization.
 It does not create a stock ledger, CHV registry, MU custody rule, reporting
 completeness table, or campaign/custody policy.
 
-## What This Is Testing
+## What This Validates
 
-The test is whether current candidate MVP slices can read their common source
+The check is whether current candidate slices can read their common source
 shape from generic views:
 
 ```text
@@ -53,9 +53,10 @@ source authority declaration
 If a supply or ICCM candidate still needs a `removal_bound` work-schema table,
 the candidate path has failed and must be fixed before more surfaces are added.
 
-## Latest Check Result
+## Check Results
 
-Checked on 2026-07-02 against `datarun_meta`.
+Initial validation evidence from 2026-07-02 against `datarun_meta`
+(superseded by the 2026-07-03 narrow spine validation below):
 
 - `ref_core` contains 10 views, 1 materialized view, and no tables.
 - Source-authority declarations: 6.

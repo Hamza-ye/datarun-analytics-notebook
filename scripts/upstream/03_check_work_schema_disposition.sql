@@ -9,7 +9,7 @@ WITH disposition AS (
     SELECT *
     FROM (
         VALUES
-            ('supply_work', 'supply_routine_stock_event_fact_canonical', 'candidate', 'observed_work_candidate'),
+            ('supply_work', 'supply_routine_stock_movement_observed_detail', 'candidate', 'observed_work_candidate'),
             ('supply_work', 'supply_routine_authority_exception', 'candidate', 'reference_candidate'),
             ('supply_work', 'supply_routine_authority_exception_active', 'candidate', 'reference_candidate'),
             ('supply_work', 'supply_routine_stock_movement_authority_projection', 'candidate', 'domain_projection_candidate'),
@@ -18,6 +18,8 @@ WITH disposition AS (
             ('supply_work', 'supply_campaign_team_movement_product_quantity_projection', 'candidate', 'domain_projection_candidate'),
             ('supply_work', 'supply_hf_reporting_observed_overlay', 'candidate', 'downstream_contract_candidate'),
             ('supply_work', 'supply_hf_reporting_completeness_month_mvp', 'candidate', 'downstream_contract_candidate'),
+            ('supply_work', 'supply_routine_stock_event_fact_canonical', 'removal_bound', 'removal_bound'),
+            ('supply_work', 'routine_stock_canonical_value_projection_stage', 'removal_bound', 'removal_bound'),
             ('supply_work', 'supply_regular_assignment_roster', 'removal_bound', 'removal_bound'),
             ('supply_work', 'supply_regular_stock_canonical_value_projection', 'removal_bound', 'removal_bound'),
             ('supply_work', 'supply_regular_stock_event_fact_canonical_trial', 'removal_bound', 'removal_bound'),
@@ -85,7 +87,7 @@ WITH disposition AS (
     SELECT *
     FROM (
         VALUES
-            ('supply_work', 'supply_routine_stock_event_fact_canonical', 'candidate', 'observed_work_candidate'),
+            ('supply_work', 'supply_routine_stock_movement_observed_detail', 'candidate', 'observed_work_candidate'),
             ('supply_work', 'supply_routine_authority_exception', 'candidate', 'reference_candidate'),
             ('supply_work', 'supply_routine_authority_exception_active', 'candidate', 'reference_candidate'),
             ('supply_work', 'supply_routine_stock_movement_authority_projection', 'candidate', 'domain_projection_candidate'),
@@ -94,6 +96,8 @@ WITH disposition AS (
             ('supply_work', 'supply_campaign_team_movement_product_quantity_projection', 'candidate', 'domain_projection_candidate'),
             ('supply_work', 'supply_hf_reporting_observed_overlay', 'candidate', 'downstream_contract_candidate'),
             ('supply_work', 'supply_hf_reporting_completeness_month_mvp', 'candidate', 'downstream_contract_candidate'),
+            ('supply_work', 'supply_routine_stock_event_fact_canonical', 'removal_bound', 'removal_bound'),
+            ('supply_work', 'routine_stock_canonical_value_projection_stage', 'removal_bound', 'removal_bound'),
             ('supply_work', 'supply_regular_assignment_roster', 'removal_bound', 'removal_bound'),
             ('supply_work', 'supply_regular_stock_canonical_value_projection', 'removal_bound', 'removal_bound'),
             ('supply_work', 'supply_regular_stock_event_fact_canonical_trial', 'removal_bound', 'removal_bound'),
@@ -148,6 +152,8 @@ WITH disposition AS (
     SELECT *
     FROM (
         VALUES
+            ('supply_work', 'supply_routine_stock_event_fact_canonical'),
+            ('supply_work', 'routine_stock_canonical_value_projection_stage'),
             ('supply_work', 'supply_regular_assignment_roster'),
             ('supply_work', 'supply_regular_stock_canonical_value_projection'),
             ('supply_work', 'supply_regular_stock_event_fact_canonical_trial'),

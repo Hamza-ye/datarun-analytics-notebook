@@ -1,32 +1,31 @@
-# Task 12 Routine Stock Event Fact Canonical
+# Task 12 Routine Stock Movement Observed Detail
 
 Date: 2026-07-02
 
 Created object:
 
-- `supply_work.supply_routine_stock_event_fact_canonical`
+- `supply_work.supply_routine_stock_movement_observed_detail`
 
 Scripts:
 
-- [22_build_supply_routine_stock_event_fact_canonical.sql](/home/hamza/datarun_analytics/scripts/supply/22_build_supply_routine_stock_event_fact_canonical.sql)
-- [23_check_supply_routine_stock_event_fact_canonical.sql](/home/hamza/datarun_analytics/scripts/supply/23_check_supply_routine_stock_event_fact_canonical.sql)
+- [22_build_supply_routine_stock_movement_observed_detail.sql](/home/hamza/datarun_analytics/scripts/supply/22_build_supply_routine_stock_movement_observed_detail.sql)
+- [23_check_supply_routine_stock_movement_observed_detail.sql](/home/hamza/datarun_analytics/scripts/supply/23_check_supply_routine_stock_movement_observed_detail.sql)
 
 ## Purpose
 
-This established the canonical observed-work source for routine receipt and
-stocktake.
+This established the observed-work source for routine receipt and stocktake.
 
 The legacy `supply_regular_stock_event_fact` is now closed as a removal-bound
-historical artifact. It must not be used as an input for active MVP work.
+historical artifact. It must not be used as an input for active work.
 
 ## Build Shape
 
-The build creates a narrow temporary canonical projection first:
+The build creates a narrow temporary observed-value stage first:
 
 | object | role |
 | --- | --- |
-| `routine_stock_canonical_value_projection_stage` | Temporary build stage with one row per relevant routine stock field value from `tall_canonical`, with field role, `canonical_element_id`, `canonical_path`, typed value, and option resolution. |
-| `supply_routine_stock_event_fact_canonical` | One row per routine receipt/stocktake event, with root/detail lineage from `events` and business values from the temporary canonical projection. |
+| `routine_stock_movement_observed_value_stage` | Temporary build stage with one row per relevant routine stock field value from `tall_canonical`, with field role, source element/path lineage, typed value, and option resolution. |
+| `supply_routine_stock_movement_observed_detail` | One row per routine receipt/stocktake event, with root/detail lineage from `events` and business values from the temporary observed-value stage. |
 
 Current reconciliation note: Wave 2a removed assignment-scope enrichment from
 this observed-work surface. Assignment-scope context now belongs behind the
@@ -47,17 +46,17 @@ Build output:
 
 | object | rows |
 | --- | ---: |
-| temporary projection stage | 89,492 |
-| `supply_routine_stock_event_fact_canonical` | 42,218 |
+| temporary observed-value stage | 91,308 |
+| `supply_routine_stock_movement_observed_detail` | 42,795 |
 
 Event coverage matches the active source events exactly:
 
-| movement | role | source events | canonical fact events | delta |
+| movement | role | source events | observed events | delta |
 | --- | --- | ---: | ---: | ---: |
 | receipt | root | 76 | 76 | 0 |
 | receipt | detail | 182 | 182 | 0 |
-| stocktake | root | 5,963 | 5,963 | 0 |
-| stocktake | detail | 35,997 | 35,997 | 0 |
+| stocktake | root | 6,039 | 6,039 | 0 |
+| stocktake | detail | 36,498 | 36,498 | 0 |
 
 Projection field coverage:
 
@@ -67,10 +66,10 @@ Projection field coverage:
 | receipt | `commodity` | 182 | 76 | 182 |
 | receipt | `quantity` | 182 | 76 | 182 |
 | receipt | `receipt_voucher_number` | 76 | 76 | 76 |
-| stocktake | `business_date` | 5,963 | 5,963 | 5,963 |
-| stocktake | `commodity` | 35,997 | 5,492 | 35,997 |
-| stocktake | `consumed_quantity` | 11,019 | 1,660 | 11,019 |
-| stocktake | `quantity` | 35,997 | 5,492 | 35,997 |
+| stocktake | `business_date` | 6,039 | 6,039 | 6,039 |
+| stocktake | `commodity` | 36,498 | 5,566 | 36,498 |
+| stocktake | `consumed_quantity` | 11,520 | 1,734 | 11,520 |
+| stocktake | `quantity` | 36,498 | 5,566 | 36,498 |
 
 No duplicate value groups were observed in this projection.
 
@@ -78,7 +77,7 @@ No duplicate value groups were observed in this projection.
 
 Event coverage matched exactly:
 
-| movement | role | old rows | canonical rows | old only | canonical only |
+| movement | role | old rows | observed rows | old only | observed only |
 | --- | --- | ---: | ---: | ---: | ---: |
 | receipt | root | 76 | 76 | 0 | 0 |
 | receipt | detail | 182 | 182 | 0 | 0 |
@@ -91,7 +90,7 @@ All receipt values match exactly.
 
 The only value differences are 223 stocktake detail rows:
 
-| old fact state | canonical trial state | rows |
+| old fact state | observed detail state | rows |
 | --- | --- | ---: |
 | `MISSING_CURRENT_PAYLOAD` for detail, quantity, and commodity | `OK` for detail, quantity, and commodity | 223 |
 
@@ -103,11 +102,12 @@ surfaces.
 
 ## Decision
 
-The canonical-source path is viable for this routine receipt/stocktake slice.
+The platform-source-contract path is viable for this routine receipt/stocktake
+slice.
 
-Use `supply_routine_stock_event_fact_canonical` as the observed-work
-source for active MVP work. The JSON-backed fact is removal-bound historical
-evidence only.
+Use `supply_routine_stock_movement_observed_detail` as the observed-work
+source for active routine work. The JSON-backed fact is removal-bound
+historical evidence only.
 
 The old persistent `supply_regular_stock_canonical_value_projection` and
 `supply_regular_stock_event_fact_canonical_trial` names are removal-bound. The
@@ -118,7 +118,7 @@ Latest rebuild keeps assignment-scope enrichment out of this observed-work
 surface. `supply_work.supply_routine_stock_movement_authority_projection`
 reads assignment-scope context from `ref_core.relationship` when authority
 context is needed.
-One-time closure parity against the retired roster passed for 42,218 fact rows
+One-time closure parity against the retired roster passed for 42,218 observed rows
 with 0 mismatches across assignment key, team, target org unit, district,
 governorate, and assignment active/deleted flags.
 
@@ -129,7 +129,7 @@ settle assignment scope as an observed-extraction responsibility.
 
 Wave 2a moved `assignment_scope_key`, actor team enrichment, stock org-unit
 authority context, district/governorate rollups, and roster-match flags out of
-`supply_routine_stock_event_fact_canonical`.
+`supply_routine_stock_movement_observed_detail`.
 
 The observed surface still carries source event/submission assignment, team,
 org-unit, activity, template, business-date, category, quantity, and source

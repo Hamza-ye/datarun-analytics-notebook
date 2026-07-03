@@ -80,7 +80,7 @@ VALUES
         'current_convention_unit',
         1,
         'valid_current_convention_unit',
-        'Existing routine MVP convention maps ACT20 with act20_tape.'
+        'Existing routine bridge convention maps ACT20 with act20_tape.'
     ),
     (
         'act20_tape',
@@ -90,7 +90,7 @@ VALUES
         'current_convention_unit',
         1,
         'valid_current_convention_unit',
-        'Existing routine MVP convention maps ACT20 with act20_tape.'
+        'Existing routine bridge convention maps ACT20 with act20_tape.'
     ),
     (
         'ACT40',
@@ -100,7 +100,7 @@ VALUES
         'current_convention_unit',
         1,
         'valid_current_convention_unit',
-        'Existing routine MVP convention maps ACT40 with act40_tape.'
+        'Existing routine bridge convention maps ACT40 with act40_tape.'
     ),
     (
         'act40_tape',
@@ -110,7 +110,7 @@ VALUES
         'current_convention_unit',
         1,
         'valid_current_convention_unit',
-        'Existing routine MVP convention maps ACT40 with act40_tape.'
+        'Existing routine bridge convention maps ACT40 with act40_tape.'
     ),
     (
         'ACT60',
@@ -120,7 +120,7 @@ VALUES
         'current_convention_unit',
         1,
         'valid_current_convention_unit',
-        'Existing routine MVP convention maps ACT60 with act60_tape.'
+        'Existing routine bridge convention maps ACT60 with act60_tape.'
     ),
     (
         'act60_tape',
@@ -130,7 +130,7 @@ VALUES
         'current_convention_unit',
         1,
         'valid_current_convention_unit',
-        'Existing routine MVP convention maps ACT60 with act60_tape.'
+        'Existing routine bridge convention maps ACT60 with act60_tape.'
     ),
     (
         'ACT80',
@@ -140,7 +140,7 @@ VALUES
         'current_convention_unit',
         1,
         'valid_current_convention_unit',
-        'Existing routine MVP convention maps ACT80 with act80_tape.'
+        'Existing routine bridge convention maps ACT80 with act80_tape.'
     ),
     (
         'act80_tape',
@@ -150,7 +150,7 @@ VALUES
         'current_convention_unit',
         1,
         'valid_current_convention_unit',
-        'Existing routine MVP convention maps ACT80 with act80_tape.'
+        'Existing routine bridge convention maps ACT80 with act80_tape.'
     ),
     (
         'PMQ15MGTape10Tablets',
@@ -160,7 +160,7 @@ VALUES
         'current_convention_unit',
         1,
         'valid_current_convention_unit',
-        'Hamza confirmed PMQ15MGTape10Tablets and Primaquin_15_mg_tablet are primaquine 15 mg in the current MVP bridge convention.'
+        'Hamza confirmed PMQ15MGTape10Tablets and Primaquin_15_mg_tablet are primaquine 15 mg in the current bridge convention.'
     ),
     (
         'Primaquin_15_mg_tablet',
@@ -170,7 +170,7 @@ VALUES
         'current_convention_unit',
         1,
         'valid_current_convention_unit',
-        'Hamza confirmed PMQ15MGTape10Tablets and Primaquin_15_mg_tablet are primaquine 15 mg in the current MVP bridge convention.'
+        'Hamza confirmed PMQ15MGTape10Tablets and Primaquin_15_mg_tablet are primaquine 15 mg in the current bridge convention.'
     ),
     (
         'PMQTape10Tablets',
@@ -180,7 +180,7 @@ VALUES
         'current_convention_unit',
         1,
         'valid_current_convention_unit',
-        'Hamza confirmed PMQTape10Tablets and Primaquin_7.5_mg_tablet are primaquine 7.5 mg in the current MVP bridge convention.'
+        'Hamza confirmed PMQTape10Tablets and Primaquin_7.5_mg_tablet are primaquine 7.5 mg in the current bridge convention.'
     ),
     (
         'Primaquin_7.5_mg_tablet',
@@ -190,7 +190,7 @@ VALUES
         'current_convention_unit',
         1,
         'valid_current_convention_unit',
-        'Hamza confirmed PMQTape10Tablets and Primaquin_7.5_mg_tablet are primaquine 7.5 mg in the current MVP bridge convention.'
+        'Hamza confirmed PMQTape10Tablets and Primaquin_7.5_mg_tablet are primaquine 7.5 mg in the current bridge convention.'
     ),
     (
         'ARTINJ',
@@ -382,7 +382,7 @@ routine_observed AS (
         NULL::text AS uom_option_code,
         f.commodity_source_value_count
           + f.quantity_source_value_count AS source_value_count_sum
-    FROM supply_work.supply_routine_stock_event_fact_canonical f
+    FROM supply_work.supply_routine_stock_movement_observed_detail f
     WHERE f.row_role = 'detail'
 ),
 campaign_observed AS (

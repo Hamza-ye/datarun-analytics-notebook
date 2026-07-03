@@ -187,7 +187,7 @@ routine_observed AS (
         NULL::text AS uom_option_code,
         f.quantity_quality_flag,
         f.commodity_quality_flag
-    FROM supply_work.supply_routine_stock_event_fact_canonical f
+    FROM supply_work.supply_routine_stock_movement_observed_detail f
     WHERE f.row_role = 'detail'
 ),
 campaign_observed AS (

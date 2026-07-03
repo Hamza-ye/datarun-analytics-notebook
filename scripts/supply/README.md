@@ -28,7 +28,7 @@ metadata + `public.events` + `public.tall_canonical`, not
 
 Supply conformance to the observed-work boundary:
 
-- `supply_work.supply_routine_stock_event_fact_canonical` is the observed-work
+- `supply_work.supply_routine_stock_movement_observed_detail` is the observed-work
   source for routine receipt and stocktake rows. In this existing name,
   `canonical` means platform canonical-projection lineage, not domain truth or
   final business authority.
@@ -46,7 +46,7 @@ Supply conformance to the observed-work boundary:
 Current reconciliation note:
 
 - Wave 2a moved routine assignment-scope enrichment out of
-  `supply_routine_stock_event_fact_canonical`; it is now read by
+  `supply_routine_stock_movement_observed_detail`; it is now read by
   `supply_routine_stock_movement_authority_projection`.
 - The routine observed, routine authority, routine product quantity, and product
   bridge surfaces now have the intended layer shape. Remaining Wave 2b work is
@@ -71,8 +71,8 @@ of carrying the old surface forward.
 
 Observed work:
 
-- [22_build_supply_routine_stock_event_fact_canonical.sql](/home/hamza/datarun_analytics/scripts/supply/22_build_supply_routine_stock_event_fact_canonical.sql)
-- [23_check_supply_routine_stock_event_fact_canonical.sql](/home/hamza/datarun_analytics/scripts/supply/23_check_supply_routine_stock_event_fact_canonical.sql)
+- [22_build_supply_routine_stock_movement_observed_detail.sql](/home/hamza/datarun_analytics/scripts/supply/22_build_supply_routine_stock_movement_observed_detail.sql)
+- [23_check_supply_routine_stock_movement_observed_detail.sql](/home/hamza/datarun_analytics/scripts/supply/23_check_supply_routine_stock_movement_observed_detail.sql)
 
 Planned assignment/scope and authority:
 
@@ -200,14 +200,14 @@ Removal-bound legacy cleanup gate:
 - [task15_mvp_gates_and_legacy_cleanup_2026-07-02.md](/home/hamza/datarun_analytics/scripts/supply/task15_mvp_gates_and_legacy_cleanup_2026-07-02.md)
 - [task14_close_legacy_json_path_2026-07-02.md](/home/hamza/datarun_analytics/scripts/supply/task14_close_legacy_json_path_2026-07-02.md)
 - [task13_routine_stock_movement_authority_projection_2026-07-02.md](/home/hamza/datarun_analytics/scripts/supply/task13_routine_stock_movement_authority_projection_2026-07-02.md)
-- [task12_routine_stock_event_fact_canonical_2026-07-02.md](/home/hamza/datarun_analytics/scripts/supply/task12_routine_stock_event_fact_canonical_2026-07-02.md)
+- [task12_routine_stock_movement_observed_detail_2026-07-02.md](/home/hamza/datarun_analytics/scripts/supply/task12_routine_stock_movement_observed_detail_2026-07-02.md)
 - [task8_routine_authority_exceptions_2026-07-02.md](/home/hamza/datarun_analytics/scripts/supply/task8_routine_authority_exceptions_2026-07-02.md)
 
 ## Object Disposition
 
 Candidate:
 
-- `supply_work.supply_routine_stock_event_fact_canonical`
+- `supply_work.supply_routine_stock_movement_observed_detail`
 - `supply_work.supply_routine_authority_exception`
 - `supply_work.supply_routine_authority_exception_active`
 - `supply_work.supply_routine_stock_movement_authority_projection`
@@ -223,6 +223,8 @@ path:
 
 Removal-bound and dropped from `datarun_meta`:
 
+- `supply_work.supply_routine_stock_event_fact_canonical`
+- `supply_work.routine_stock_canonical_value_projection_stage`
 - `supply_work.supply_regular_assignment_roster`
 - `supply_work.supply_regular_stock_canonical_value_projection`
 - `supply_work.supply_regular_stock_event_fact_canonical_trial`

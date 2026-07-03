@@ -7,6 +7,8 @@
 BEGIN;
 
 DROP TABLE IF EXISTS
+    supply_work.supply_routine_stock_event_fact_canonical,
+    supply_work.routine_stock_canonical_value_projection_stage,
     supply_work.supply_regular_assignment_roster,
     supply_work.supply_regular_stock_canonical_value_projection,
     supply_work.supply_regular_stock_event_fact_canonical_trial,

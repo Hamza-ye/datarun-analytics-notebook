@@ -23,7 +23,7 @@ source records
 -> source identifier bridges
 -> relationship/effectivity registries
 -> domain profiles and target lists
--> observed facts and coverage
+-> observed rows and coverage
 ```
 
 This is the default strategy for supply, ICCM, surveillance, and future
@@ -252,7 +252,7 @@ Required bridge fields:
 
 - `bridge_key`
 - `entity_type`
-- `canonical_entity_key`
+- `bridged_entity_key`
 - `source_system`
 - `source_table`
 - `source_identifier_type`
@@ -606,7 +606,7 @@ it.
 
 Current candidate implementation checkpoint:
 
-- [REF_CORE_MINIMAL_SPINE_MVP.md](/home/hamza/datarun_analytics/scripts/upstream/REF_CORE_MINIMAL_SPINE_MVP.md)
+- [REF_CORE_MINIMAL_SPINE.md](/home/hamza/datarun_analytics/scripts/upstream/REF_CORE_MINIMAL_SPINE.md)
 
 | surface | grain | purpose |
 | --- | --- | --- |

@@ -56,7 +56,7 @@ Current table names are acceptable only when their suffix matches their layer:
 | --- | --- | --- |
 | `_bridge` | reviewed mapping between source values or identities | `product_work.supply_product_unit_bridge` |
 | `_observed_event` / `_observed_detail` | preferred future names for source-faithful observed event/detail rows | future observed detail surfaces |
-| `_event_fact_canonical` | existing accepted name only when `canonical` means platform canonical-projection lineage, not domain truth | `supply_work.supply_routine_stock_event_fact_canonical` |
+| `_event_fact_canonical` | nonconforming for durable work-schema observed surfaces; use only in removal-bound legacy references | `supply_work.supply_routine_stock_event_fact_canonical` |
 | `_observed_participation` | preferred future name for root-event, submission, or entity/period observed numerator rows | future observed participation surfaces |
 | `_authority_projection` | observed rows joined to reference/context authority | `supply_work.supply_routine_stock_movement_authority_projection` |
 | `_product_quantity_projection` | product bridge plus raw/base-unit quantities | `supply_work.supply_routine_stock_product_quantity_projection` |
@@ -114,10 +114,10 @@ become an input to the next layer.
 
 | surface | current standing | closure target |
 | --- | --- | --- |
-| `ref_core.*` minimal spine | validated current shared reference spine, but live comments still say MVP | promote wording to current minimal spine; keep narrow scope and do not add campaign/product/ledger rules |
-| `product_work.supply_product_unit_bridge` | valid current product/unit bridge for profiled routine and AMDD categories, but live comment still says MVP | promote wording to current bridge contract; do not call it a product master |
-| `supply_work.supply_routine_stock_event_fact_canonical` | conforms structurally as observed event/detail rows; name has `canonical`, which must remain limited to platform canonical-projection lineage | keep or rename in Wave 2b after review; either way remove stale MVP wording and make the limited `canonical` meaning explicit in SQL/DB comments |
-| `supply_work.supply_routine_stock_movement_authority_projection` | conforms structurally after Wave 2a; name has `authority`, which must remain projection context, not final authority or custody | keep name and object if SQL/DB comments make the projection meaning clear; remove stale MVP wording and review warning method labels |
+| `ref_core.*` minimal spine | validated current shared reference spine | keep narrow scope and do not add campaign/product/ledger rules |
+| `product_work.supply_product_unit_bridge` | valid current product/unit bridge for profiled routine and AMDD categories | keep as bridge contract; do not call it a product master |
+| `supply_work.supply_routine_stock_movement_observed_detail` | conforms as observed event/detail rows | keep as source-faithful observed input; do not add reference, authority, product, ledger, completeness, or BI meaning |
+| `supply_work.supply_routine_stock_movement_authority_projection` | conforms structurally after Wave 2a; name has `authority`, which must remain projection context, not final authority or custody | keep name and object while SQL/DB comments make the projection meaning clear |
 | `supply_work.supply_routine_stock_product_quantity_projection` | conforms structurally as product quantity projection | keep as routine product quantity output, not ledger input until inventory handoff |
 | `supply_work.supply_campaign_team_movement_authority_projection` | checked AMDD campaign domain projection; not inventory path; `authority_slice` still carries `_mvp` | park as stress-test projection or rename slice/comment values after reference checks |
 | `supply_work.supply_campaign_team_movement_product_quantity_projection` | checked AMDD product quantity evidence; embedded observed extraction is transitional | park as stress-test projection or refactor to consume an accepted observed surface before inventory/ledger |
@@ -132,7 +132,7 @@ become an input to the next layer.
 
 ### Routine Observed Work
 
-`supply_work.supply_routine_stock_event_fact_canonical` is validated as the
+`supply_work.supply_routine_stock_movement_observed_detail` is validated as the
 active routine observed-work candidate. Wave 2a removed the
 `ref_core.relationship` assignment-scope join from this observed surface.
 

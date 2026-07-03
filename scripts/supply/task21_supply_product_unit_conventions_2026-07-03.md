@@ -36,7 +36,7 @@ Observed detail rows profiled:
 | AMDD campaign team receipt | `wh_team_receipt_902` | 536 | 83 | 9 | 0 | 0 |
 | AMDD campaign team return | `wh_team_returns_904` | 197 | 31 | 9 | 0 | 0 |
 | routine receipt | `hf_receipt_902` | 182 | 76 | 9 | 0 | 0 |
-| routine stocktake | `wh_stocktake_hf_901` | 36,255 | 5,530 | 9 | 0 | 0 |
+| routine stocktake | `wh_stocktake_hf_901` | 36,498 | 5,566 | 9 | 0 | 0 |
 
 Risk checks:
 
@@ -55,15 +55,15 @@ Shared product candidates:
 
 | product key | source values | base unit | rows | raw quantity | candidate base quantity |
 | --- | --- | --- | ---: | ---: | ---: |
-| `mrdt` | `MRDT25`, `mrdt_cassette` | cassette | 5,784 | 1,490,082 | 2,088,210 |
-| `drdt` | `DRDT10`, `drdt_cassette` | cassette | 1,158 | 44,850 | 69,627 |
-| `artesunate_injection` | `ARTINJ`, `Artesunate_60_mg_ampoule` | ampoule | 846 | 26,463 | 26,463 |
-| `act20` | `ACT20`, `act20_tape` | current convention unit | 5,638 | 142,678 | 142,678 |
-| `act40` | `ACT40`, `act40_tape` | current convention unit | 5,736 | 93,955 | 93,955 |
-| `act60` | `ACT60`, `act60_tape` | current convention unit | 5,754 | 120,673 | 120,673 |
-| `act80` | `ACT80`, `act80_tape` | current convention unit | 5,894 | 284,058 | 284,058 |
-| `primaquine_15mg` | `PMQ15MGTape10Tablets`, `Primaquin_15_mg_tablet` | current convention unit | 5,730 | 157,583 | 157,583 |
-| `primaquine_7_5mg` | `PMQTape10Tablets`, `Primaquin_7.5_mg_tablet` | current convention unit | 630 | 5,802 | 5,802 |
+| `mrdt` | `MRDT25`, `mrdt_cassette` | cassette | 5,819 | 1,497,557 | 2,095,685 |
+| `drdt` | `DRDT10`, `drdt_cassette` | cassette | 1,164 | 44,850 | 69,627 |
+| `artesunate_injection` | `ARTINJ`, `Artesunate_60_mg_ampoule` | ampoule | 859 | 26,463 | 26,463 |
+| `act20` | `ACT20`, `act20_tape` | current convention unit | 5,673 | 143,078 | 143,078 |
+| `act40` | `ACT40`, `act40_tape` | current convention unit | 5,773 | 94,257 | 94,257 |
+| `act60` | `ACT60`, `act60_tape` | current convention unit | 5,790 | 121,161 | 121,161 |
+| `act80` | `ACT80`, `act80_tape` | current convention unit | 5,930 | 285,068 | 285,068 |
+| `primaquine_15mg` | `PMQ15MGTape10Tablets`, `Primaquin_15_mg_tablet` | current convention unit | 5,769 | 158,008 | 158,008 |
+| `primaquine_7_5mg` | `PMQTape10Tablets`, `Primaquin_7.5_mg_tablet` | current convention unit | 636 | 5,802 | 5,802 |
 
 ## Boundary Decision
 
@@ -95,4 +95,4 @@ None open for this profile after PMQ closure.
 
 ## Questions for Hamza
 
-None blocking for current MVP work.
+None blocking for current product work.

@@ -13,7 +13,7 @@ Hamza confirmed:
 - `PMQ15MGTape10Tablets` and `Primaquin_15_mg_tablet` are `primaquine_15mg`;
 - `PMQTape10Tablets` and `Primaquin_7.5_mg_tablet` are `primaquine_7_5mg`.
 
-For the current MVP bridge, both use the same source/category convention unit
+For the current bridge, both use the same source/category convention unit
 with multiplier `1`.
 
 ## Build And Check
@@ -41,15 +41,16 @@ Executed on 2026-07-03 against `datarun_meta`.
 | bridge rows | 18 |
 | bridge rows with `valid` status | 18 |
 | bridge rows with decision gates | 0 |
-| observed routine + AMDD category rows checked | 37,170 |
+| observed routine + AMDD category rows checked | 37,413 |
 | observed rows joined to bridge | all |
 | explicit UOM rows requiring re-profile | 0 |
 | check failures | 0 |
 
-Because the active routine observed fact still carries MVP product fields, the
-PMQ 7.5 label was also aligned there from `primaquine_other_or_7_5mg` to
-`primaquine_7_5mg`. The routine observed fact and routine movement authority
-projection were rebuilt and checked after that change.
+Because older routine observed-work trials carried temporary product fields, the
+PMQ 7.5 label was aligned before those fields were retired from active
+observed-work and authority projections. The routine observed detail and
+routine movement authority projection were rebuilt and checked after that
+change.
 
 PMQ rows in the active bridge:
 
@@ -67,7 +68,7 @@ This closes only the current supply product/unit bridge gates for PMQ.
 It does not define:
 
 - product master attributes beyond this bridge;
-- physical tablet-pack semantics outside the current MVP convention;
+- physical tablet-pack semantics outside the current convention;
 - stock consumption;
 - ledger balances;
 - campaign custody;

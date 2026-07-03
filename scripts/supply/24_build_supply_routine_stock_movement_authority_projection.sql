@@ -1,20 +1,20 @@
--- Build the canonical-backed routine stock movement authority projection.
+-- Build the routine stock movement authority projection.
 --
 -- Grain:
--- - one detail row from supply_routine_stock_event_fact_canonical.
+-- - one detail row from supply_routine_stock_movement_observed_detail.
 --
 -- Separation of concerns:
--- - observed work comes from canonical event/value projections.
+-- - observed work comes from supply_routine_stock_movement_observed_detail.
 -- - planned receipt target HF comes from ref_core.target_list.
 -- - receipt source MU comes from ref_core.relationship.
 -- - receipt route/group context comes from ref_core.relationship.
 -- - stocktake target HF identity still comes from the stock org unit bridge.
---   That code bridge remains warning-status MVP evidence, not a durable
---   platform selector.
+--   That code bridge remains warning-status evidence, not a reviewed HF
+--   identity bridge.
 -- - product/category identity and base-unit quantity stay in the product
 --   bridge/projection path.
 --
--- This is an MVP authority projection, not a final inventory ledger.
+-- This is an authority projection, not a final inventory ledger.
 
 CREATE SCHEMA IF NOT EXISTS supply_work;
 
@@ -112,7 +112,7 @@ stocktake_target AS (
         CASE
             WHEN hf.hf_code IS NOT NULL THEN 'dims_hf_code'
             WHEN ras.stock_org_unit_code IS NOT NULL
-                THEN 'platform_org_unit_code_mvp_bridge'
+                THEN 'platform_org_unit_code_warning_bridge'
             ELSE 'unresolved'
         END AS target_hf_match_method,
         CASE
@@ -120,7 +120,7 @@ stocktake_target AS (
             WHEN ras.stock_org_unit_code IS NOT NULL THEN 'valid_with_warning'
             ELSE 'unresolved'
         END AS target_hf_status
-    FROM supply_work.supply_routine_stock_event_fact_canonical f
+    FROM supply_work.supply_routine_stock_movement_observed_detail f
     LEFT JOIN routine_assignment_scope ras
         ON ras.activity_uid = f.activity_uid
        AND ras.assignment_uid = f.assigned_assignment_uid
@@ -190,7 +190,7 @@ receipt_target_mu_route_group AS (
 )
 SELECT
     f.source_row_id AS movement_projection_key,
-    'supply_routine_stock_event_fact_canonical'::text
+    'supply_routine_stock_movement_observed_detail'::text
         AS observed_work_source_surface,
     f.source_layer AS observed_work_source_layer,
     f.movement_type,
@@ -305,7 +305,7 @@ SELECT
             THEN 'planned_scope:stocktake_assignment_target_only'
     END AS planned_scope_policy,
     now() AS projection_build_timestamp
-FROM supply_work.supply_routine_stock_event_fact_canonical f
+FROM supply_work.supply_routine_stock_movement_observed_detail f
 LEFT JOIN routine_assignment_scope ras
     ON ras.activity_uid = f.activity_uid
    AND ras.assignment_uid = f.assigned_assignment_uid
@@ -338,4 +338,4 @@ CREATE INDEX supply_routine_stock_move_auth_proj_hf_month_idx
     );
 
 COMMENT ON TABLE supply_work.supply_routine_stock_movement_authority_projection IS
-    'Active canonical-backed MVP projection from observed routine stock movement rows to routine authority context. Detail rows only; not a final inventory ledger.';
+    'Routine stock movement authority projection from observed detail rows and reference-layer context. Detail rows only; not an inventory ledger.';

@@ -1,4 +1,4 @@
--- Check the canonical-backed routine stock movement authority projection.
+-- Check the routine stock movement authority projection.
 
 \pset null 'NULL'
 

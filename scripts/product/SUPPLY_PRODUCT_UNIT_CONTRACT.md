@@ -42,14 +42,14 @@ public.data_template_version
 Observed evidence for this contract comes from:
 
 ```text
-supply_work.supply_routine_stock_event_fact_canonical
+supply_work.supply_routine_stock_movement_observed_detail
 scripts/supply/35_profile_supply_product_unit_conventions.sql
 scripts/supply/task21_supply_product_unit_conventions_2026-07-03.md
 ```
 
 The old `commodity_key`, `commodity_family`, `quantity_convention_units`, and
-`quantity_normalization_status` fields from the routine observed fact were
-transition parity evidence from the MVP build. They are now retired from the
+`quantity_normalization_status` fields from the routine observed detail were
+transition parity evidence from the proof build. They are now retired from the
 active observed-work and authority projections. Product identity and base-unit
 quantity come from this bridge and product-aware projection outputs.
 

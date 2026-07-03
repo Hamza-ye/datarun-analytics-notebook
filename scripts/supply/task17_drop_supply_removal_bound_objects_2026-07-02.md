@@ -56,7 +56,7 @@ Current live `supply_work` objects are only:
 - `supply_routine_authority_exception`
 - `supply_routine_authority_exception_active`
 - `supply_routine_stock_movement_authority_projection`
-- `supply_routine_stock_event_fact_canonical`
+- `supply_routine_stock_movement_observed_detail`
 
 ## Questions for Hamza
 
