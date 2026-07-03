@@ -71,8 +71,11 @@ expecting `commodity_key`, `commodity_family`, or
 ## Next Work
 
 The matching AMDD campaign quantity projection has been built against the same
-product bridge. The next product/projection boundary is the inventory/ledger
-handoff for accepted routine and AMDD product quantity rows.
+product bridge. The next product/projection boundary is layer surface
+reconciliation for accepted routine and AMDD product quantity rows.
+
+Specifically, settle where observed extraction ends, where reference/authority
+context begins, and how product quantity projections consume those surfaces.
 
 Do not calculate consumption from this projection until the inventory/ledger
 contract defines snapshot selection, movement windows, returns, late reports,

@@ -2,8 +2,8 @@
 
 Date: 2026-07-03
 
-Status: routine product quantity projection built; not a downstream contract
-or BI implementation.
+Status: routine and AMDD product quantity projections built; layer surface
+reconciliation required before inventory/ledger or BI implementation.
 
 ## Goal
 
@@ -19,8 +19,8 @@ PMQ 7.5 mg are split into distinct valid product keys.
 
 | step | layer | input | output | stop rule |
 | --- | --- | --- | --- | --- |
-| 1 | platform source | metadata + `events` + `tall_canonical` + submission state | source-faithful stock detail rows with raw category and raw quantity | Do not assign product meaning here. |
-| 2 | reference layer | `ref_core.target_list`, `ref_core.relationship`, HF bridges, campaign authority candidates | target/source/reference context for observed rows | Do not define product, quantity, or consumption here. |
+| 1 | observed extraction | metadata + `events` + `tall_canonical` + submission state | source-faithful detail rows with raw category and raw quantity | Do not assign product, reference, or ledger meaning here. |
+| 2 | reference layer | `ref_core.target_list`, `ref_core.relationship`, HF bridges | target/source/reference context for observed rows | Do not define product, quantity, or consumption here. |
 | 3 | product layer | raw source category values and reviewed product/unit rules | product/category bridge and base-unit multiplier | Do not create event rows, stock balances, or BI aggregates here. |
 | 4 | projection layer | observed detail rows + reference context + product bridge | product-aware stock movement projection with raw and base-unit quantities | Do not infer consumption or select inventory snapshots here. |
 | 5 | inventory/ledger layer | product-aware receipts, returns, and stocktakes | selected stocktake snapshots and movement-between-snapshot inputs | Do not call the output settled consumption until selection/reconciliation rules are settled. |
@@ -74,14 +74,21 @@ slice can safely reach BI later:
 6. Product-aware AMDD quantity projection
    - Joins observed AMDD movement detail to the same bridge after the routine
      projection shape is proven.
+   - Current build also extracts observed detail rows internally; this is
+     checked transition evidence, not the durable layer pattern.
    - Built as
      [../supply/38_build_supply_campaign_team_movement_product_quantity_projection.sql](/home/hamza/datarun_analytics/scripts/supply/38_build_supply_campaign_team_movement_product_quantity_projection.sql)
      and checked by
      [../supply/39_check_supply_campaign_team_movement_product_quantity_projection.sql](/home/hamza/datarun_analytics/scripts/supply/39_check_supply_campaign_team_movement_product_quantity_projection.sql).
-7. Inventory/ledger handoff QA view or check
+7. Layer surface reconciliation
+   - Settles observed extraction, authority projection, product quantity, and
+     naming conventions before inventory work.
+   - Recorded in
+     [../supply/task24_supply_layer_surface_reconciliation_2026-07-03.md](/home/hamza/datarun_analytics/scripts/supply/task24_supply_layer_surface_reconciliation_2026-07-03.md).
+8. Inventory/ledger handoff QA view or check
    - Defines how accepted product quantity projections become movement inputs.
    - Stops before consumption, correlation, dashboard design, or stock pressure.
-8. BI handoff QA view or check
+9. BI handoff QA view or check
    - Shows product/base-unit coverage and source row counts.
    - Waits for the inventory/ledger boundary.
 
@@ -138,10 +145,14 @@ This slice is parkable when:
 - PMQ 15 mg and PMQ 7.5 mg rows resolve as valid product rows;
 - old hard-coded product CASE logic is no longer the path used by new
   downstream work;
-- next layer has a clear handoff for inventory/ledger strategy.
+- observed extraction, authority projection, and product quantity boundaries
+  have been reconciled;
+- after reconciliation, the next layer has a clear handoff for
+  inventory/ledger strategy.
 
-Routine rows now satisfy the product-aware projection criterion. AMDD campaign
-quantity projection and the inventory/ledger handoff remain separate decisions.
+Routine and AMDD rows now satisfy the product-aware projection criterion. The
+current standing point still needs layer surface reconciliation before the
+inventory/ledger handoff.
 
 ## Questions For Hamza
 

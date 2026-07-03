@@ -35,9 +35,21 @@ Supply conformance to the observed-work boundary:
   `ref_core.relationship`, and explicit bridges in the movement authority
   projection.
 
+Current reconciliation note:
+
+- The routine observed-work candidate currently carries assignment-scope
+  enrichment from `ref_core.relationship`. Treat those columns as transitional
+  context, not as proof that observed extraction owns reference context.
+- The AMDD campaign authority and product quantity candidates currently read
+  platform source rows directly inside their projection builds. They are valid
+  checked candidates, but not a durable reason to create one observed extraction
+  path per activity.
+- Layer and naming rules for the correction waves are recorded in
+  [task24_supply_layer_surface_reconciliation_2026-07-03.md](/home/hamza/datarun_analytics/scripts/supply/task24_supply_layer_surface_reconciliation_2026-07-03.md).
+
 Work-schema objects have only two dispositions:
 
-- `candidate`: current candidate for the durable upstream/reference path.
+- `candidate`: current candidate for the active durable path in its lane.
 - `removal_bound`: not a candidate and not allowed as input to new work.
 
 There is no standing evidence-only or superseded category. If new supply work
@@ -123,9 +135,14 @@ Current path order:
 Completed in `fbbbd66`: lower routine layers now keep observed source values
 and authority context separate from product/base-unit meaning.
 
-1. Define the inventory/ledger handoff; pull in completeness findings there if
+Completed in `df5947b`: AMDD campaign movement rows now have a checked product
+quantity projection through the same product bridge.
+
+1. Reconcile observed extraction, authority projection, and product quantity
+   boundaries before inventory/ledger work.
+2. Define the inventory/ledger handoff; pull in completeness findings there if
    they are needed.
-2. Build BI-facing outputs only after the inventory/ledger boundary is accepted.
+3. Build BI-facing outputs only after the inventory/ledger boundary is accepted.
 
 Retired downstream marts:
 
@@ -159,6 +176,7 @@ Removal-bound legacy cleanup gate:
 
 ## Current Notes
 
+- [task24_supply_layer_surface_reconciliation_2026-07-03.md](/home/hamza/datarun_analytics/scripts/supply/task24_supply_layer_surface_reconciliation_2026-07-03.md)
 - [task23_campaign_team_movement_product_quantity_projection_2026-07-03.md](/home/hamza/datarun_analytics/scripts/supply/task23_campaign_team_movement_product_quantity_projection_2026-07-03.md)
 - [task22_routine_stock_product_quantity_projection_2026-07-03.md](/home/hamza/datarun_analytics/scripts/supply/task22_routine_stock_product_quantity_projection_2026-07-03.md)
 - [task21_supply_product_unit_conventions_2026-07-03.md](/home/hamza/datarun_analytics/scripts/supply/task21_supply_product_unit_conventions_2026-07-03.md)

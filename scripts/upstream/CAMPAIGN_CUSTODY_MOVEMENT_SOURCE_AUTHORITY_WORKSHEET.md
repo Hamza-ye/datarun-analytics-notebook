@@ -380,6 +380,13 @@ projection. The AMDD quantity projection uses the product-layer bridge;
 ledger-like downstream work must still declare inventory and reconciliation
 rules separately.
 
+Current reconciliation note: the checked AMDD authority and product quantity
+projections read platform source rows directly inside their builds. That was
+valid for pressure-testing the campaign boundary, but it is not a durable
+reason to create one observed extraction path or table family per activity.
+Layer reconciliation should settle observed extraction before inventory/ledger
+work.
+
 ## Deferred Decisions
 
 - Whether `team_managed_teams` means custody responsibility, selectable

@@ -77,9 +77,15 @@ It consumes campaign authority and product bridge context. It does not add
 product meaning to the campaign authority projection, and it does not promote
 campaign relationships into `ref_core`.
 
+Current reconciliation note: this build also extracts observed AMDD
+category/quantity detail rows directly from platform source tables. That is
+checked transition evidence, not the durable reason to create one observed
+extraction path per activity.
+
 ## Next Work
 
-The next boundary is the inventory/ledger handoff for accepted routine and
-AMDD product quantity rows. That handoff must decide movement signs, inventory
-state, reconciliation rules, and whether HF reporting completeness findings are
-needed as downstream monitoring inputs.
+The next boundary is layer surface reconciliation for accepted routine and AMDD
+product quantity rows. That wave must settle observed extraction, authority
+projection, product quantity, and naming conventions before inventory/ledger
+work decides movement signs, inventory state, reconciliation rules, and whether
+HF reporting completeness findings are needed as downstream monitoring inputs.

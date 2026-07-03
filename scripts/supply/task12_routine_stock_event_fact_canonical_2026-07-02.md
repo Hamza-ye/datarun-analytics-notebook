@@ -28,6 +28,12 @@ The build creates a narrow temporary canonical projection first:
 | `routine_stock_canonical_value_projection_stage` | Temporary build stage with one row per relevant routine stock field value from `tall_canonical`, with field role, `canonical_element_id`, `canonical_path`, typed value, and option resolution. |
 | `supply_routine_stock_event_fact_canonical` | One row per routine receipt/stocktake event, with root/detail lineage from `events`, business values from the temporary canonical projection, and assignment-scope enrichment from `ref_core.relationship`. |
 
+Current reconciliation note: the assignment-scope enrichment is validated
+transition context, but it is not part of the durable observed-extraction
+contract. A later layer-surface wave should move that context behind the
+authority/projection boundary or explicitly demote those columns from the
+observed-work contract.
+
 The support projection is indexed by:
 
 - `(submission_uid, instance_key, movement_type, field_role)`
@@ -115,6 +121,9 @@ Latest rebuild now sources assignment-scope enrichment from
 One-time closure parity against the retired roster passed for 42,218 fact rows
 with 0 mismatches across assignment key, team, target org unit, district,
 governorate, and assignment active/deleted flags.
+
+This parity result settles the source of assignment-scope evidence. It does not
+settle assignment scope as an observed-extraction responsibility.
 
 ## Questions for Hamza
 

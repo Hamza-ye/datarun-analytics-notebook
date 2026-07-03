@@ -67,6 +67,7 @@ Files are listed in workflow order:
 - [task04_close_pmq_product_unit_gates_2026-07-03.md](/home/hamza/datarun_analytics/scripts/product/task04_close_pmq_product_unit_gates_2026-07-03.md)
 - [../supply/task22_routine_stock_product_quantity_projection_2026-07-03.md](/home/hamza/datarun_analytics/scripts/supply/task22_routine_stock_product_quantity_projection_2026-07-03.md) - first product-aware supply-domain projection using this bridge.
 - [../supply/task23_campaign_team_movement_product_quantity_projection_2026-07-03.md](/home/hamza/datarun_analytics/scripts/supply/task23_campaign_team_movement_product_quantity_projection_2026-07-03.md) - AMDD campaign product-aware projection using this bridge.
+- [../supply/task24_supply_layer_surface_reconciliation_2026-07-03.md](/home/hamza/datarun_analytics/scripts/supply/task24_supply_layer_surface_reconciliation_2026-07-03.md) - current layer and naming reconciliation before inventory/ledger.
 
 ## Working Rule
 
@@ -100,15 +101,23 @@ Completed in the AMDD campaign product quantity slice:
   AMDD receipt/return detail rows to campaign authority context and the product
   bridge.
 - Campaign authority still does not own product/base-unit meaning.
+- This projection is checked and usable as current evidence, but its embedded
+  observed extraction is transitional until the layer reconciliation wave is
+  complete.
 
 Next:
 
-1. Define the inventory/ledger handoff strategy.
+1. Reconcile layer boundaries and surface naming before inventory/ledger work.
+   - Observed extraction should not own `ref_core` context, product bridge
+     meaning, or ledger behavior.
+   - Activity/template scope should usually be carried as data columns, not as
+     new table names.
+2. Define the inventory/ledger handoff strategy.
    - This is where stocktake selection, receipt windows, returns, late reports,
      multiple stocktakes, and completeness findings can be pulled in
      deliberately.
    - `supply_hf_reporting_completeness_month_mvp` has useful semantics, but it
      is not an input to product projection or lower-layer source extraction.
-2. Create only a small BI handoff QA after the inventory/ledger boundary is
+3. Create only a small BI handoff QA after the inventory/ledger boundary is
    accepted.
    - It should check coverage and usability, not encode dashboard metrics.
