@@ -1,4 +1,4 @@
--- Check the campaign team movement authority projection MVP after running
+-- Check the campaign team movement authority projection after running
 -- 31_build_supply_campaign_team_movement_authority_projection.sql.
 
 \pset null 'NULL'

@@ -89,9 +89,9 @@ Current supply reconciliation notes:
   `supply_routine_stock_movement_authority_projection`.
 - `supply_campaign_team_movement_authority_projection` and
   `supply_campaign_team_movement_product_quantity_projection` currently read
-  platform source rows directly while building projections. They are checked
-  domain candidates, not proof that each new activity needs its own extraction
-  pattern.
+  platform source rows directly while building projections. They are parked
+  checked domain candidates, not proof that each new activity needs its own
+  extraction pattern.
 - The next supply move is layer surface reconciliation, not inventory/ledger.
 
 ## ICCM Work
@@ -125,7 +125,7 @@ Current ICCM reconciliation notes:
 
 - `iccm_observed_work_overlay` currently joins `iccm_chv_scope_input`,
   `iccm_tfc_chv_authority_input`, and `iccm_chv_admin_district_input`. Those
-  joins are checked MVP evidence, but they belong behind reference/projection
+  joins are checked stress-test evidence, but they belong behind reference/projection
   boundaries for a durable observed-extraction contract.
 - The direct CHV and TFC monthly activities should remain lanes carried by
   `activity_uid`, `template_uid`, `observed_lane`, and `work_type` columns, not

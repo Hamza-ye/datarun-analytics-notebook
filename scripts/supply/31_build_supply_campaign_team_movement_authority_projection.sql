@@ -1,4 +1,4 @@
--- Build the campaign team movement authority projection MVP.
+-- Build the campaign team movement authority projection.
 --
 -- Current slice:
 -- - activity UID: JD0PHjVL1r5
@@ -351,7 +351,7 @@ SELECT
         || selected_team_canonical_element_id || ':'
         || event_id
     ) AS movement_authority_projection_key,
-    'amdd_team_receipt_return_mvp'::text AS authority_slice,
+    'amdd_team_receipt_return'::text AS authority_slice,
     'domain_projection_candidate'::text AS surface_lane,
     'metadata+events+tall_canonical+submission'::text
         AS observed_source_authority,
@@ -472,4 +472,4 @@ CREATE INDEX supply_campaign_team_move_auth_proj_store_idx
     );
 
 COMMENT ON TABLE supply_work.supply_campaign_team_movement_authority_projection IS
-    'AMDD-only MVP campaign team movement authority projection. One observed Team-reference row per active receipt/return submission; separates assignment target, observed submission org unit, AMDD property corroboration, selected Team, and managed-team relation. Not a ledger, balance, closeout, or campaign custody policy.';
+    'AMDD campaign team movement authority projection. One observed Team-reference row per active receipt/return submission; separates assignment target, observed submission org unit, AMDD property corroboration, selected Team, and managed-team relation. Not a ledger, balance, closeout, or campaign custody policy.';

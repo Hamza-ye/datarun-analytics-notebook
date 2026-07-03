@@ -13,7 +13,7 @@ Scripts:
 
 ## Purpose
 
-Create the first campaign/team-movement MVP projection from the clarified
+Create the first campaign/team-movement domain projection from the clarified
 campaign custody boundary.
 
 Current slice:

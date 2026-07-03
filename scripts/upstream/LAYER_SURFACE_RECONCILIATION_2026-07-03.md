@@ -119,7 +119,7 @@ become an input to the next layer.
 | `supply_work.supply_routine_stock_movement_observed_detail` | conforms as observed event/detail rows | keep as source-faithful observed input; do not add reference, authority, product, ledger, completeness, or BI meaning |
 | `supply_work.supply_routine_stock_movement_authority_projection` | conforms structurally after Wave 2a; name has `authority`, which must remain projection context, not final authority or custody | keep name and object while SQL/DB comments make the projection meaning clear |
 | `supply_work.supply_routine_stock_product_quantity_projection` | conforms structurally as product quantity projection | keep as routine product quantity output, not ledger input until inventory handoff |
-| `supply_work.supply_campaign_team_movement_authority_projection` | checked AMDD campaign domain projection; not inventory path; `authority_slice` still carries `_mvp` | park as stress-test projection or rename slice/comment values after reference checks |
+| `supply_work.supply_campaign_team_movement_authority_projection` | checked AMDD campaign domain projection; not inventory path | park as stress-test projection; do not promote campaign relationships into `ref_core` or inventory until ITN/other campaign evidence is reviewed |
 | `supply_work.supply_campaign_team_movement_product_quantity_projection` | checked AMDD product quantity evidence; embedded observed extraction is transitional | park as stress-test projection or refactor to consume an accepted observed surface before inventory/ledger |
 | `supply_work.supply_hf_reporting_observed_overlay` | downstream observed numerator support, not product/inventory input | keep parked in downstream completeness lane or rename during completeness promotion |
 | `supply_work.supply_hf_reporting_completeness_month_mvp` | temporary downstream completeness candidate | keep `_mvp` only while parked; rename/promote only when downstream completeness is accepted |
@@ -172,7 +172,7 @@ candidate. It reads active root-event/source lineage from `public.events`,
 - `iccm_work.iccm_tfc_chv_authority_input`;
 - `iccm_work.iccm_chv_admin_district_input`.
 
-Those joins make the overlay useful for the second-slice MVP, but they also
+Those joins make the overlay useful for the second-slice stress test, but they also
 mix observed participation with reference/context meaning. This is the same
 class of leak as routine assignment-scope enrichment.
 
@@ -197,7 +197,7 @@ Wave 1, docs-only convention and closure map:
 - Promote the future activity layer/naming convention into the reference
   contract.
 - Record the current closure map for all live supply, ICCM, product, and
-  `ref_core` MVP-derived surfaces.
+  `ref_core` stress-test-derived surfaces.
 - Keep SQL objects unchanged.
 
 Wave 2a, routine boundary cleanup, completed:

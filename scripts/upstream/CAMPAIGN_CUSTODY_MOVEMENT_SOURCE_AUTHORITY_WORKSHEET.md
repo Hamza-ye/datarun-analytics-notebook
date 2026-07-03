@@ -281,14 +281,14 @@ other named pivots matched current public event counts.
 | Which store/work point was assigned to the team-position? | `public.assignment.org_unit_id -> public.org_unit.id -> public.org_unit.uid`, after activity/template/form eligibility | candidate planned context source for AMDD and ITN |
 | Which store point was recorded on an observed submission? | `data_submission.org_unit_uid`, active submission/projection lineage | observed context; validate against planned assignment target where available |
 | Which store point is encoded by AMDD workaround properties? | `team.properties_map.wh_org_unit_uid` and `assignment.properties_map.wh_org_unit_uid` | AMDD corroborating source; not required for ITN |
-| Which team-position was selected as counterparty? | `tall_canonical.value_ref_uid` where field semantic type is `Team` | for AMDD MVP, selected team is the stock-holding team named by the movement; for ITN, available on issue/review metadata but observed values are not synced |
+| Which team-position was selected as counterparty? | `tall_canonical.value_ref_uid` where field semantic type is `Team` | for current AMDD, selected team is the stock-holding team named by the movement; for ITN, available on issue/review metadata but observed values are not synced |
 | Which selected teams are allowed/managed by the submitting team? | `public.team_managed_teams` | candidate managed-team relationship; meaning is activity-specific |
 | Which movement direction applies? | template declaration, for example team receipt vs team return | candidate relationship role; no stock balance rule yet |
 | Which settled stock custody owner should be used? | not decided | deferred downstream/custody policy |
 
-## Current MVP Pattern
+## Current Campaign Pattern
 
-The current campaign MVP pattern is:
+The current campaign pattern is:
 
 ```text
 campaign activity/template scope
@@ -313,7 +313,7 @@ Current status:
    outside manager-side managed-team links are explained and observed ITN
    movement is profiled when available.
 
-## Current MVP Implementation
+## Current Campaign Implementation
 
 Implemented AMDD projection:
 
