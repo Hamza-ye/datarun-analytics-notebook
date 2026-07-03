@@ -141,6 +141,7 @@ WITH missing_required AS (
        OR product_key IS NULL
        OR business_month IS NULL
        OR selected_submission_uid IS NULL
+       OR selected_root_event_id IS NULL
        OR submission_last_modified_date IS NULL
        OR root_event_created_at IS NULL
        OR selected_snapshot_base_unit_quantity IS NULL
@@ -160,7 +161,9 @@ WITH source_detail AS (
         q.product_key,
         q.business_month,
         q.submission_uid,
+        q.parent_event_id,
         q.product_quantity_projection_key,
+        q.event_id,
         q.base_unit_quantity,
         o.submission_last_modified_date,
         root.created_at AS root_event_created_at
@@ -180,8 +183,10 @@ submission_snapshot AS (
         product_key,
         business_month,
         submission_uid,
+        min(parent_event_id) AS selected_root_event_id,
         sum(base_unit_quantity) AS snapshot_quantity,
         count(*) AS detail_rows,
+        array_agg(event_id ORDER BY event_id) AS detail_event_ids,
         min(submission_last_modified_date) AS submission_last_modified_date,
         min(root_event_created_at) AS root_event_created_at
     FROM source_detail
@@ -216,8 +221,10 @@ mismatch AS (
        AND a.product_key = e.product_key
        AND a.business_month = e.business_month
     WHERE a.selected_submission_uid IS DISTINCT FROM e.submission_uid
+       OR a.selected_root_event_id IS DISTINCT FROM e.selected_root_event_id
        OR a.selected_snapshot_base_unit_quantity IS DISTINCT FROM e.snapshot_quantity
        OR a.selected_submission_detail_row_count IS DISTINCT FROM e.detail_rows
+       OR a.source_detail_event_ids IS DISTINCT FROM e.detail_event_ids
 )
 INSERT INTO supply_routine_stocktake_snapshot_check_failures
 SELECT
@@ -312,7 +319,10 @@ WHERE rows > 0;
 WITH missing_source_keys AS (
     SELECT count(*) AS rows
     FROM supply_work.supply_routine_stocktake_snapshot_selection
-    WHERE source_product_quantity_projection_keys IS NULL
+    WHERE source_detail_event_ids IS NULL
+       OR array_length(source_detail_event_ids, 1) IS NULL
+       OR array_length(source_detail_event_ids, 1) = 0
+       OR source_product_quantity_projection_keys IS NULL
        OR array_length(source_product_quantity_projection_keys, 1) IS NULL
        OR array_length(source_product_quantity_projection_keys, 1) = 0
 )
@@ -321,7 +331,7 @@ SELECT
     'error',
     'selected_rows_missing_source_keys',
     rows,
-    'Selected snapshots must retain source product quantity projection keys.'
+    'Selected snapshots must retain source event and product quantity projection keys.'
 FROM missing_source_keys
 WHERE rows > 0;
 

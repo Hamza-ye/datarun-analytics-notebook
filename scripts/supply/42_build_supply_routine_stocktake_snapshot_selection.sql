@@ -83,6 +83,7 @@ submission_snapshot AS (
         min(base_unit_key) AS base_unit_key,
         business_month,
         submission_uid,
+        min(parent_event_id) AS selected_root_event_id,
         min(assignment_uid) AS assignment_uid,
         min(team_uid) AS team_uid,
         min(actor_team_code) AS actor_team_code,
@@ -113,6 +114,7 @@ submission_snapshot AS (
         count(DISTINCT source_category_value) AS source_category_value_count,
         min(source_category_value) AS representative_source_category_value,
         min(product_quantity_status) AS product_quantity_status,
+        array_agg(event_id ORDER BY event_id) AS source_detail_event_ids,
         array_agg(product_quantity_projection_key ORDER BY product_quantity_projection_key)
             AS source_product_quantity_projection_keys
     FROM eligible_detail
@@ -200,6 +202,7 @@ SELECT
     period_state,
     selected_business_date,
     submission_uid AS selected_submission_uid,
+    selected_root_event_id,
     assignment_uid AS selected_assignment_uid,
     team_uid AS selected_team_uid,
     actor_team_code AS selected_actor_team_code,
@@ -226,6 +229,7 @@ SELECT
         WHEN selected_with_warning_flag THEN 'selected_with_warning'
         ELSE 'selected'
     END AS snapshot_selection_status,
+    source_detail_event_ids,
     source_product_quantity_projection_keys,
     now() AS snapshot_selection_build_timestamp
 FROM selected_snapshot;

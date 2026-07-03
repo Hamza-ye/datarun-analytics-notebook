@@ -231,7 +231,7 @@ Check result:
 | invalid snapshot selection statuses | 0 |
 | period-state mismatch | 0 |
 | hidden warning conditions | 0 |
-| missing source product quantity keys | 0 |
+| missing source event or product quantity keys | 0 |
 | check failures | 0 |
 
 The selected surface includes open-period rows as nonfinal status. Under the
