@@ -8,7 +8,10 @@ bridges, and relationships. The product layer defines product identity,
 submitted product/category bridges, unit conventions, base-unit multipliers,
 and product-decision gates.
 
-No product contract is accepted yet.
+The first accepted MVP contract is limited to routine supply RDT product/unit
+rules. Non-RDT products, campaign reuse, consumption, completeness, and BI
+remain outside the accepted product contract until their own pass brings them
+through this boundary.
 
 ## Boundary
 
@@ -49,10 +52,13 @@ accepted.
 
 ## Current Entry Points
 
-Start with:
+Files are listed in creation order:
 
 - [PRODUCT_LAYER_TRIAGE_2026-07-03.md](/home/hamza/datarun_analytics/scripts/product/PRODUCT_LAYER_TRIAGE_2026-07-03.md)
 - [FIRST_VERTICAL_SLICE_RDT_PRODUCT_TO_BI_2026-07-03.md](/home/hamza/datarun_analytics/scripts/product/FIRST_VERTICAL_SLICE_RDT_PRODUCT_TO_BI_2026-07-03.md)
+- [00_profile_rdt_product_value_role_assumptions.sql](/home/hamza/datarun_analytics/scripts/product/00_profile_rdt_product_value_role_assumptions.sql)
+- [task01_rdt_product_value_role_profile_2026-07-03.md](/home/hamza/datarun_analytics/scripts/product/task01_rdt_product_value_role_profile_2026-07-03.md)
+- [SUPPLY_PRODUCT_UNIT_CONTRACT.md](/home/hamza/datarun_analytics/scripts/product/SUPPLY_PRODUCT_UNIT_CONTRACT.md)
 
 ## Working Rule
 
@@ -61,5 +67,5 @@ context only. Do not transfer old mappings, CASE expressions, dashboard labels,
 or consumption formulas into this layer unless they pass through the current
 boundary and decision-gate process.
 
-The first likely contract is a supply product/unit contract, but it should be
-created only after the triage is reviewed.
+The next implementation step is a small product bridge build/check for the
+accepted RDT rows. That step should not widen the product contract.

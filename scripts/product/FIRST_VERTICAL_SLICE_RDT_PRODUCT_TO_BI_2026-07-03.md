@@ -71,6 +71,9 @@ answers whether the slice can safely reach BI later:
 
 ## Intended Artifact Order
 
+0. `00_profile_rdt_product_value_role_assumptions.sql`
+   - Validates the RDT category/value-role and multiplier assumptions before
+     contract wording.
 1. `SUPPLY_PRODUCT_UNIT_CONTRACT.md`
    - Defines bridge grain, required fields, quality states, and accepted versus
      provisional product/unit rules.
