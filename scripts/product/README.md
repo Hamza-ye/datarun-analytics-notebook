@@ -76,6 +76,31 @@ boundary and decision-gate process.
 
 The routine stock product quantity projection has been built under
 [../supply/](/home/hamza/datarun_analytics/scripts/supply). It proves the
-bridge can feed a supply-domain projection without defining consumption. The
-next projection choice should be explicit: AMDD campaign quantity projection
-or routine inventory/ledger handoff strategy.
+bridge can feed a supply-domain projection without defining consumption.
+
+## Current Moving Order
+
+This is the active order for the next work. Do not skip ahead by pulling old
+mart, completeness, or embedded product logic into the current path.
+
+1. Remove product-meaning leakage from lower routine layers.
+   - `supply_routine_stock_event_fact_canonical` should keep raw submitted
+     category and quantity evidence.
+   - `supply_routine_stock_movement_authority_projection` should keep authority
+     context.
+   - Product keys, families, multipliers, and base-unit quantities should come
+     from the product bridge/projection path.
+2. Build the AMDD campaign product quantity projection against the same product
+   bridge.
+   - This completes the current product pressure test across routine and AMDD
+     campaign movement.
+   - It must not define custody closeout, balances, or consumption.
+3. Define the inventory/ledger handoff strategy.
+   - This is where stocktake selection, receipt windows, returns, late reports,
+     multiple stocktakes, and completeness findings can be pulled in
+     deliberately.
+   - `supply_hf_reporting_completeness_month_mvp` has useful semantics, but it
+     is not an input to product projection or lower-layer source extraction.
+4. Create only a small BI handoff QA after the inventory/ledger boundary is
+   accepted.
+   - It should check coverage and usability, not encode dashboard metrics.

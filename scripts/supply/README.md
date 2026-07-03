@@ -109,6 +109,15 @@ This projection joins observed routine stock detail to the product bridge and
 keeps raw source quantity beside base-unit quantity. It is not a ledger,
 consumption method, completeness surface, or BI mart.
 
+Current path order:
+
+1. Clean lower routine layers so product meaning lives only in the product
+   bridge/projection path.
+2. Build AMDD campaign product quantity projection against the same bridge.
+3. Define the inventory/ledger handoff; pull in completeness findings there if
+   they are needed.
+4. Build BI-facing outputs only after the inventory/ledger boundary is accepted.
+
 Retired downstream marts:
 
 - [archive/2026-07-02_downstream_marts_retired/](/home/hamza/datarun_analytics/scripts/supply/archive/2026-07-02_downstream_marts_retired)
@@ -127,6 +136,12 @@ The HF stocktake reporting denominator now comes from
 'supply_hf_stocktake_reporting_scope'`. The old
 `supply_work.supply_hf_reporting_scope_input` table is removal-bound and is
 dropped by the build.
+
+This completeness pair has useful downstream monitoring semantics. It is not
+part of the current product or inventory lower-layer path. When the
+inventory/ledger handoff is designed, extract or refactor the needed findings
+there instead of letting these tables define product, quantity, source
+extraction, or ledger behavior.
 
 Removal-bound legacy cleanup gate:
 
@@ -158,6 +173,10 @@ Candidate:
 - `supply_work.supply_routine_stock_movement_authority_projection`
 - `supply_work.supply_routine_stock_product_quantity_projection`
 - `supply_work.supply_campaign_team_movement_authority_projection`
+
+Downstream candidate, not an input to the current product/inventory lower-layer
+path:
+
 - `supply_work.supply_hf_reporting_observed_overlay`
 - `supply_work.supply_hf_reporting_completeness_month_mvp`
 
