@@ -20,8 +20,8 @@ Candidate surface lanes:
 - `observed_work_candidate`: observed participation or submitted-fact input
   sourced from active platform submissions/events/tall projections. It does not
   define identity, planned scope, denominator, bridge, or relationship authority.
-- `domain_projection_candidate`: joined domain projection for MVP testing; not a
-  ledger, denominator, mart, or BI product.
+- `domain_projection_candidate`: joined domain projection for slice testing or
+  current domain handoff; not a ledger, denominator, mart, or BI product.
 - `downstream_contract_candidate`: completeness, readiness, metric, mart, BI, or
   monitoring output candidate. It must consume reference/observed inputs instead
   of defining upstream authority.
@@ -29,6 +29,13 @@ Candidate surface lanes:
 There is no evidence-only or superseded class. If new work still needs a
 `removal_bound` object, the candidate path has failed and must be fixed before
 more surfaces are added.
+
+Durable closure now has a stricter convention than disposition alone. A live
+candidate is closed only when its object name, SQL build comments, DB comments,
+check scripts, README entry, and disposition lane all match the layer it is
+meant to own. If a live candidate still needs `_mvp`, `_trial`, `_input`, or
+`_observed_overlay` semantics, it remains temporary or parked and must not be
+treated as the durable pattern for future activities.
 
 ## Supply Work
 

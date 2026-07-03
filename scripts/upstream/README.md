@@ -15,9 +15,10 @@ Use documents in this order:
 
 1. [PLATFORM_CANONICAL_SOURCE_CONTRACT.md](/home/hamza/datarun_analytics/scripts/upstream/PLATFORM_CANONICAL_SOURCE_CONTRACT.md)
 2. [REFERENCE_LIST_LAYERING_CONTRACT.md](/home/hamza/datarun_analytics/scripts/upstream/REFERENCE_LIST_LAYERING_CONTRACT.md)
-3. [REF_CORE_MINIMAL_SPINE_MVP.md](/home/hamza/datarun_analytics/scripts/upstream/REF_CORE_MINIMAL_SPINE_MVP.md)
-4. Domain worksheets and comparison notes in this folder
-5. Dated checkpoints in [../../checkpoints/](/home/hamza/datarun_analytics/checkpoints)
+3. [LAYER_SURFACE_RECONCILIATION_2026-07-03.md](/home/hamza/datarun_analytics/scripts/upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md)
+4. [REF_CORE_MINIMAL_SPINE_MVP.md](/home/hamza/datarun_analytics/scripts/upstream/REF_CORE_MINIMAL_SPINE_MVP.md)
+5. Domain worksheets and comparison notes in this folder
+6. Dated checkpoints in [../../checkpoints/](/home/hamza/datarun_analytics/checkpoints)
 
 When a checkpoint conflicts with a contract, the contract wins unless the
 contract is deliberately patched.
@@ -42,6 +43,7 @@ contract is deliberately patched.
 
 2026-07-03:
 
+- [LAYER_SURFACE_RECONCILIATION_2026-07-03.md](/home/hamza/datarun_analytics/scripts/upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md): current closure map for MVP-derived surfaces, layer naming conventions, and wave sequence before further inventory/ledger or downstream work.
 - [DECISION_GATE_REGISTER.md](/home/hamza/datarun_analytics/scripts/upstream/DECISION_GATE_REGISTER.md): non-contract register for provisional decisions that should be triggered by later durable work.
 
 SQL checks and builds:

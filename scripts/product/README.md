@@ -8,11 +8,11 @@ bridges, and relationships. The product layer defines product identity,
 submitted product/category bridges, unit conventions, base-unit multipliers,
 and product-decision gates.
 
-The MVP contract covers all profiled routine and AMDD supply product
-categories. PMQ 15 mg and PMQ 7.5 mg are split into distinct valid product
-keys in this bridge. ITN, ICCM, consumption, completeness, and BI remain
-outside this product contract until their own pass brings them through the
-right boundary.
+The current supply product/unit bridge covers all profiled routine and AMDD
+supply product categories. PMQ 15 mg and PMQ 7.5 mg are split into distinct
+valid product keys in this bridge. ITN, ICCM, consumption, completeness, and BI
+remain outside this product contract until their own pass brings them through
+the right boundary.
 
 ## Boundary
 
@@ -80,6 +80,13 @@ The routine stock and AMDD campaign product quantity projections have been
 built under [../supply/](/home/hamza/datarun_analytics/scripts/supply). They
 prove the bridge can feed supply-domain projections without defining
 consumption.
+
+Layer naming and future activity onboarding are governed by
+[../upstream/REFERENCE_LIST_LAYERING_CONTRACT.md](/home/hamza/datarun_analytics/scripts/upstream/REFERENCE_LIST_LAYERING_CONTRACT.md)
+and the current closure map in
+[../upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md](/home/hamza/datarun_analytics/scripts/upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md).
+Product work should not create one bridge per activity when the source category
+and quantity context can be carried as bridge columns.
 
 ## Current Moving Order
 

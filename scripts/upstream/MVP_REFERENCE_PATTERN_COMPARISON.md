@@ -2,7 +2,10 @@
 
 Date: 2026-07-02
 
-Status: comparison note, not a binding contract patch.
+Status: historical comparison note. The reusable activity/layer naming and
+onboarding convention has been promoted into
+[REFERENCE_LIST_LAYERING_CONTRACT.md](/home/hamza/datarun_analytics/scripts/upstream/REFERENCE_LIST_LAYERING_CONTRACT.md);
+use this note as evidence, not as the active rule.
 
 This note compares the routine supply MVP, the ICCM/TFC/CHV MVP, and the HF
 reporting completeness denominator MVP after they have active source-authority

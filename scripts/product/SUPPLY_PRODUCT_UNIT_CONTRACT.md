@@ -1,6 +1,7 @@
 # Supply Product Unit Contract
 
-Status: MVP contract for profiled supply product categories.
+Status: current product/unit bridge contract for profiled supply product
+categories. This is not a product master.
 
 This contract defines the product/unit boundary for supply source category
 values observed in routine stock work and AMDD campaign team receipt/return.

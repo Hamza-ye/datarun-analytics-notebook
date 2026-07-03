@@ -1,8 +1,10 @@
-# Supply MVP Work Area
+# Supply Work Area
 
 Date started: 2026-06-29
 
-This folder contains the current supply MVP candidate scripts and notes.
+This folder contains the current supply candidate scripts and notes. MVP-derived
+surfaces are either being conformed to the durable layer convention or are
+explicitly parked as temporary candidates.
 Pre-contract and JSON-backed work under
 [archive/2026-07-02_legacy_json_path/](/home/hamza/datarun_analytics/scripts/supply/archive/2026-07-02_legacy_json_path)
 is removal-bound for the current path.
@@ -19,14 +21,17 @@ The current authority is upstream:
 - [../upstream/REFERENCE_LIST_LAYERING_CONTRACT.md](/home/hamza/datarun_analytics/scripts/upstream/REFERENCE_LIST_LAYERING_CONTRACT.md)
 - [../upstream/WORK_SCHEMA_DISPOSITION_AUDIT.md](/home/hamza/datarun_analytics/scripts/upstream/WORK_SCHEMA_DISPOSITION_AUDIT.md)
 
-Active supply MVP work must keep identity, planned scope, and observed work
-separate. Observed submitted values come from metadata + `public.events` +
-`public.tall_canonical`, not `public.data_submission.form_data`.
+Active supply work must keep identity, planned scope, observed work, product
+meaning, and downstream metrics separate. Observed submitted values come from
+metadata + `public.events` + `public.tall_canonical`, not
+`public.data_submission.form_data`.
 
 Supply conformance to the observed-work boundary:
 
 - `supply_work.supply_routine_stock_event_fact_canonical` is the observed-work
-  source for routine receipt and stocktake rows.
+  source for routine receipt and stocktake rows. In this existing name,
+  `canonical` means platform canonical-projection lineage, not domain truth or
+  final business authority.
 - Event/submission assignment, team, org-unit, activity, and template columns in
   that object are lineage from submitted work. Assignment-scope
   enrichment from `ref_core.relationship` is not carried on this observed
@@ -43,10 +48,13 @@ Current reconciliation note:
 - Wave 2a moved routine assignment-scope enrichment out of
   `supply_routine_stock_event_fact_canonical`; it is now read by
   `supply_routine_stock_movement_authority_projection`.
+- The routine observed, routine authority, routine product quantity, and product
+  bridge surfaces now have the intended layer shape. Remaining Wave 2b work is
+  naming/comment conformance, not a new routine table family.
 - The AMDD campaign authority and product quantity candidates currently read
   platform source rows directly inside their projection builds. They are valid
   checked candidates, but not a durable reason to create one observed extraction
-  path per activity.
+  path per activity. They are not current inventory/ledger inputs.
 - Layer and naming rules for the correction waves are recorded in
   [../upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md](/home/hamza/datarun_analytics/scripts/upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md).
 
@@ -154,7 +162,7 @@ Retired downstream marts:
 These scripts are removal-bound. Rebuild period or completeness outputs later
 from accepted durable surfaces instead of reusing the old mart path.
 
-HF reporting completeness denominator MVP:
+Temporary HF reporting completeness denominator MVP:
 
 - [27_profile_supply_hf_reporting_completeness_slice.sql](/home/hamza/datarun_analytics/scripts/supply/27_profile_supply_hf_reporting_completeness_slice.sql)
 - [28_build_supply_hf_reporting_completeness_mvp.sql](/home/hamza/datarun_analytics/scripts/supply/28_build_supply_hf_reporting_completeness_mvp.sql)

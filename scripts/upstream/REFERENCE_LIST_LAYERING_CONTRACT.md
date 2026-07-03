@@ -402,6 +402,82 @@ Rules:
   planned-scope, identity-bridge, and relationship-authority columns separate.
   They are not denominator, custody, ledger, or master-list surfaces by default.
 
+## Surface Naming And Activity Onboarding
+
+Durable future work must conform by layer, not by copying the first domain that
+proved the idea. A new activity, template, campaign, workflow, or domain starts
+from the same questions:
+
+1. What is the domain question?
+2. Which source authority answers identity, planned scope, observed work,
+   relationship, product/unit, denominator, or downstream metric?
+3. Which existing layer surface can carry the grain with activity/template/source
+   columns?
+4. Which new surface is truly needed because the layer grain is different?
+
+Names are part of the contract. A name that hides the owning layer, overstates
+semantic authority, or encodes one activity as though each future activity needs
+its own table family is a modeling risk. Names must identify the layer
+responsibility first and carry activity/template/workflow differences as columns
+unless the business concept itself is activity-specific.
+
+Preferred working schemas:
+
+| schema | use |
+| --- | --- |
+| `ref_core` | shared source-authority declarations, registries, identifier bridges, relationships, and target lists |
+| `<domain>_work` | current domain candidate observed/projection/downstream surfaces |
+| `product_work` | product/category/unit bridge surfaces |
+
+Preferred durable suffixes:
+
+| suffix | durable use | risk if misused |
+| --- | --- | --- |
+| `_observed_event` or `_observed_detail` | preferred future names for source-faithful observed event/detail rows from metadata, active submissions, `events`, and `tall_canonical` | if they join reference/product/ledger meaning, observed extraction becomes hidden authority |
+| `_event_fact_canonical` | existing accepted name only when `canonical` means platform canonical-projection lineage, not domain truth | if copied broadly, future work may mistake source-faithful extraction for canonical business authority |
+| `_observed_participation` | root-event, submission, or entity/period observed numerator rows that do not define target membership | if it carries denominator/scope authority, coverage becomes circular |
+| `_authority_projection` | observed rows joined to declared reference/context authority while preserving both sides | if it carries product/base-unit or ledger math, authority and quantity collapse |
+| `_product_quantity_projection` | observed quantity rows joined to the product bridge and base-unit calculation | if it extracts source rows itself as the durable pattern, product work owns observed extraction |
+| `_bridge` | reviewed mapping between source values/identifiers and canonical product or reference identities | if it becomes a full generated list, manual maintenance expands beyond exceptions |
+| `_target_list` or `target_list` | named denominator/planned membership from declared source authority | if built from observed reports, missing reports disappear |
+
+Temporary or candidate suffixes:
+
+| suffix | allowed use | required closure |
+| --- | --- | --- |
+| `_input` | generated reference candidate before promotion into reviewed relationships or bridges | collapse into `ref_core`/reference patterns or keep explicitly parked; do not treat as final fact |
+| `_observed_overlay` | transitional observed layer that may include reference/context joins for proving a slice | split into observed-only participation/fact plus projection, or mark parked |
+| `_mvp` | temporary downstream candidate only | rename/promote when accepted, or park/retire before the next layer consumes it |
+| `_trial` | short-lived experiment | remove, archive, or mark removal-bound once the test is over |
+
+Conformance is not cosmetic. A surface conforms only when these agree:
+
+- table or view name.
+- build SQL comments and column names.
+- DB object comments.
+- disposition lane.
+- docs and README entry points.
+- check scripts and downstream references.
+
+If any of those still say MVP/trial/input/overlay while the surface is meant to
+be durable, the closure is incomplete. If a surface is intentionally unfinished,
+the docs must say it is parked and what it must prove before re-entry.
+
+Reserved words must be used narrowly:
+
+| word | allowed meaning | avoid when |
+| --- | --- | --- |
+| `canonical` | platform canonical-projection lineage or a source-faithful normalized row shape | the surface is only a domain candidate, projection, convenience join, or preferred interpretation |
+| `authority` | a declared source-authority question or a projection that exposes which declared authority was joined | the surface is only evidence, a warning, or an unresolved candidate |
+| `fact` | observed source-grain rows, not final business truth | the surface mixes source rows with target lists, product rules, or downstream calculations |
+| `registry` | conformed identity/reference layer with stable keys and declared source authority | the object is a generated candidate input or profiling table |
+| `master` | avoid unless a maintained master-data process exists | the source is a bridge, target list, candidate profile, or projection |
+
+When a legacy or current accepted name contains one of these words, conformance
+requires the SQL comments, DB comments, checks, and docs to state the limited
+meaning. If the limited meaning cannot be made clear, the later conformance wave
+should rename the surface instead of carrying a misleading name forward.
+
 ## Authority Precedence
 
 ### Operational Scope

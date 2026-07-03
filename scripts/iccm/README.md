@@ -3,7 +3,7 @@
 Date started: 2026-06-29
 
 This folder is the working place for ICCM/CHV source understanding and current
-candidate canonical-surface work.
+candidate surface work.
 
 This folder contains older pre-upstream-contract work. For the current
 reference-layer path, work-schema surfaces have only two dispositions:
@@ -50,8 +50,10 @@ from the ICCM workflow:
 - [../upstream/ICCM_TFC_CHV_SOURCE_AUTHORITY_WORKSHEET.md](/home/hamza/datarun_analytics/scripts/upstream/ICCM_TFC_CHV_SOURCE_AUTHORITY_WORKSHEET.md)
   is the current source-authority worksheet for the ICCM/TFC/CHV second slice.
 - [../upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md](/home/hamza/datarun_analytics/scripts/upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md)
-  is the current cross-domain layer and naming reconciliation before more
-  supply, ICCM, inventory, ledger, or BI work.
+  is the current cross-domain layer and naming reconciliation. It defines how
+  MVP-derived surfaces must either conform to the durable layer convention or
+  remain explicitly parked before more supply, ICCM, inventory, ledger, or BI
+  work.
 - [31_profile_iccm_unresolved_tfc_chv_targets.sql](/home/hamza/datarun_analytics/scripts/iccm/31_profile_iccm_unresolved_tfc_chv_targets.sql)
   profiles unresolved TFC target CHV org units before any manual bridge or
   exception decision.
@@ -59,12 +61,13 @@ from the ICCM workflow:
   validates legacy/code-prefix CHV admin district as the candidate durable
   authority before a registry build.
 - [33_build_iccm_chv_admin_district_input.sql](/home/hamza/datarun_analytics/scripts/iccm/33_build_iccm_chv_admin_district_input.sql)
-  builds the generated MVP CHV admin-district input from legacy/code-prefix
+  builds the generated CHV admin-district reference candidate from legacy/code-prefix
   policy without treating assignment or TFC target district as admin truth.
 - [35_build_iccm_observed_work_overlay.sql](/home/hamza/datarun_analytics/scripts/iccm/35_build_iccm_observed_work_overlay.sql)
-  builds the generated MVP observed-work overlay from active events and
-  `tall_canonical`, with transitional CHV scope, TFC authority, and admin
-  district context joined for the checked second-slice path.
+  builds the generated observed-work overlay from active events and
+  `tall_canonical`. It is checked evidence, but it is transitional because CHV
+  scope, TFC authority, and admin district context are still joined into the
+  observed overlay.
 - [37_check_iccm_legacy_removal_dependencies.sql](/home/hamza/datarun_analytics/scripts/iccm/37_check_iccm_legacy_removal_dependencies.sql)
   checks whether removal-bound ICCM `chv_*` objects have PostgreSQL
   dependencies.
@@ -78,7 +81,7 @@ source-authority instructions.
 
 ## Active First-Layer Naming
 
-This is naming hygiene for the current MVP path, not a new conceptual contract:
+This is naming hygiene for the current candidate path, not a durable endpoint:
 
 - `*_scope_input`: generated planned-scope or identity candidate.
 - `*_authority_input`: generated target/responsibility relationship candidate.
@@ -100,6 +103,9 @@ Current reconciliation note:
   generated reference candidates. If promoted, they should collapse into
   reviewed reference relationships/bridges rather than becoming one table
   family per activity.
+- A future durable ICCM observed surface should not keep `_observed_overlay`
+  semantics if it carries reference context. It should split observed
+  participation from reference/authority projection, or stay parked.
 
 ## Historical Source Stance
 
@@ -109,7 +115,7 @@ from `pivot` together:
 - `public` is the system-table sync and is fresher.
 - `pivot` is manually refreshed and should be assumed stale unless a specific
   refresh was just verified.
-- New MVP and durable ICCM work should not use pivots as the observed-work
+- New candidate and durable ICCM work should not use pivots as the observed-work
   source. Use metadata + active `public.events` + `public.tall_canonical` under
   the upstream canonical source contract.
 - Pivots are not source authority for the second reference-list slice and are
@@ -125,7 +131,7 @@ source.
 | anchor | stable contract |
 | --- | --- |
 | Current Datarun system | `public` is the current running-system state synced by Airbyte. Current cardinality and referential integrity are trusted unless validation shows otherwise. |
-| Pivot facts | Manual-refresh outputs. Do not use as source authority for new MVP or durable observed-work surfaces unless explicitly reselected as candidate inputs. |
+| Pivot facts | Manual-refresh outputs. Do not use as source authority for new candidate or durable observed-work surfaces unless explicitly reselected as candidate inputs. |
 | CHV | Current platform CHV actor identity is the CHV/team code. The code carries district-prefix context and is the high-confidence bridge to legacy monthly CHV rows. A CHV can have many catchments. |
 | Catchment | Catchment is the CHV assignment geography. A catchment belongs to a district through org-unit hierarchy. A catchment can have many CHVs; a CHV can have many catchments. |
 | HF | HF is a separate CHV administration/service-area context currently inferred through catchment-to-HF bridge evidence until a more explicit list is brought. It is not the same boundary as TFC. |

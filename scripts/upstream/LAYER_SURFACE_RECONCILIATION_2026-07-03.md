@@ -2,7 +2,10 @@
 
 Date: 2026-07-03
 
-Status: docs-only current-standing reconciliation. No SQL objects changed.
+Status: active closure map after routine Wave 2a. Earlier versions of this note
+were docs-only; routine SQL has since changed, and the remaining waves must
+bring live docs, SQL comments, DB comments, names, and dispositions into the
+same layer convention.
 
 ## Purpose
 
@@ -37,15 +40,27 @@ Then add meaning by layer:
 
 ## Naming Rules
 
-Current table names are acceptable when their suffix matches their layer:
+The durable naming convention is now part of
+[REFERENCE_LIST_LAYERING_CONTRACT.md](/home/hamza/datarun_analytics/scripts/upstream/REFERENCE_LIST_LAYERING_CONTRACT.md).
+
+Names are not a documentation haircut. They are part of the contract because
+they tell future work which layer owns a surface. They must not overstate
+semantic authority. Words such as `canonical`, `authority`, `fact`, `registry`,
+and `master` are reserved for narrow meanings in the reference-layer contract.
+A surface is not closed until the table/view name, SQL comments, DB comments,
+disposition lane, checks, and docs all tell the same layer story.
+
+Current table names are acceptable only when their suffix matches their layer:
 
 | suffix | use for | example |
 | --- | --- | --- |
 | `_bridge` | reviewed mapping between source values or identities | `product_work.supply_product_unit_bridge` |
-| `_event_fact_canonical` | source-faithful observed event/detail rows | `supply_work.supply_routine_stock_event_fact_canonical` |
+| `_observed_event` / `_observed_detail` | preferred future names for source-faithful observed event/detail rows | future observed detail surfaces |
+| `_event_fact_canonical` | existing accepted name only when `canonical` means platform canonical-projection lineage, not domain truth | `supply_work.supply_routine_stock_event_fact_canonical` |
+| `_observed_participation` | preferred future name for root-event, submission, or entity/period observed numerator rows | future observed participation surfaces |
 | `_authority_projection` | observed rows joined to reference/context authority | `supply_work.supply_routine_stock_movement_authority_projection` |
 | `_product_quantity_projection` | product bridge plus raw/base-unit quantities | `supply_work.supply_routine_stock_product_quantity_projection` |
-| `_observed_overlay` | observed participation overlay; may be transitional if it carries reference context | `iccm_work.iccm_observed_work_overlay` |
+| `_observed_overlay` | transitional observed participation overlay; not durable if it carries reference context | `iccm_work.iccm_observed_work_overlay` |
 | `_mvp` | temporary downstream candidate only | `supply_work.supply_hf_reporting_completeness_month_mvp` |
 | `_input` | generated reference candidate that should later collapse into reviewed reference relationships/bridges if promoted | `iccm_work.iccm_chv_scope_input` |
 
@@ -61,6 +76,57 @@ Naming rules for future work:
 - Do not add `_fact`, `_projection`, `_bridge`, or `_mvp` if the object does not
   follow that layer responsibility.
 - Treat `*_input` names as generated candidate inputs, not final durable facts.
+- Do not copy `canonical` into future names unless the word means source
+  canonical-projection lineage. It must not mean "settled business truth".
+
+## Future Activity Onboarding Rule
+
+Every upcoming activity or template must start with the same layer sequence:
+
+```text
+domain question
+-> source authority declaration
+-> platform observed extraction from metadata + active submissions/events/tall
+-> reference bridge/relationship/target-list, when needed
+-> authority projection, when observed rows need reviewed reference context
+-> product quantity projection, when product/unit/base quantity is needed
+-> inventory/ledger or downstream contract, only after the lower layers settle
+```
+
+Activity, template, movement type, observed lane, work type, source quantity
+context, and quality status should normally be columns. They should become table
+names only when the business concept has a different layer grain. This is the
+guardrail against each future activity creating its own observed extraction
+family.
+
+Conforming an MVP means changing the actual surface contract where needed:
+
+- SQL build comments and literal status values.
+- table/view names or suffixes when the name hides the layer.
+- DB object comments.
+- check scripts and row-equivalence checks.
+- README and disposition entries.
+
+If a live surface cannot conform yet, it must be explicitly parked and must not
+become an input to the next layer.
+
+## Current Closure Map
+
+| surface | current standing | closure target |
+| --- | --- | --- |
+| `ref_core.*` minimal spine | validated current shared reference spine, but live comments still say MVP | promote wording to current minimal spine; keep narrow scope and do not add campaign/product/ledger rules |
+| `product_work.supply_product_unit_bridge` | valid current product/unit bridge for profiled routine and AMDD categories, but live comment still says MVP | promote wording to current bridge contract; do not call it a product master |
+| `supply_work.supply_routine_stock_event_fact_canonical` | conforms structurally as observed event/detail rows; name has `canonical`, which must remain limited to platform canonical-projection lineage | keep or rename in Wave 2b after review; either way remove stale MVP wording and make the limited `canonical` meaning explicit in SQL/DB comments |
+| `supply_work.supply_routine_stock_movement_authority_projection` | conforms structurally after Wave 2a; name has `authority`, which must remain projection context, not final authority or custody | keep name and object if SQL/DB comments make the projection meaning clear; remove stale MVP wording and review warning method labels |
+| `supply_work.supply_routine_stock_product_quantity_projection` | conforms structurally as product quantity projection | keep as routine product quantity output, not ledger input until inventory handoff |
+| `supply_work.supply_campaign_team_movement_authority_projection` | checked AMDD campaign domain projection; not inventory path; `authority_slice` still carries `_mvp` | park as stress-test projection or rename slice/comment values after reference checks |
+| `supply_work.supply_campaign_team_movement_product_quantity_projection` | checked AMDD product quantity evidence; embedded observed extraction is transitional | park as stress-test projection or refactor to consume an accepted observed surface before inventory/ledger |
+| `supply_work.supply_hf_reporting_observed_overlay` | downstream observed numerator support, not product/inventory input | keep parked in downstream completeness lane or rename during completeness promotion |
+| `supply_work.supply_hf_reporting_completeness_month_mvp` | temporary downstream completeness candidate | keep `_mvp` only while parked; rename/promote only when downstream completeness is accepted |
+| `iccm_work.iccm_chv_scope_input` | generated reference candidate | collapse promotable parts into reference relationships/bridges or keep parked |
+| `iccm_work.iccm_tfc_chv_authority_input` | generated reference candidate | collapse promotable parts into TFC/CHV relationship pattern or keep parked |
+| `iccm_work.iccm_chv_admin_district_input` | generated reference candidate | collapse promotable parts into admin bridge/relationship pattern or keep parked |
+| `iccm_work.iccm_observed_work_overlay` | checked observed overlay with reference/context joins | split/demote reference columns or park; future durable observed participation should not own CHV scope, TFC responsibility, or admin district |
 
 ## Current Leaks To Reconcile
 
@@ -126,40 +192,62 @@ activity.
 
 ## Waves
 
-Wave 1, committed in supply docs:
+Wave 1, docs-only convention and closure map:
 
-- Record the layer rule, naming rules, and current leaks.
-- Update active docs so inventory/ledger is no longer named as the next move.
-- Keep all validated SQL outputs unchanged.
+- Promote the future activity layer/naming convention into the reference
+  contract.
+- Record the current closure map for all live supply, ICCM, product, and
+  `ref_core` MVP-derived surfaces.
+- Keep SQL objects unchanged.
 
-Wave 1b, this commit:
-
-- Move this reconciliation note to upstream scope.
-- Add ICCM observed overlay and reference candidates to the reconciliation map.
-- Keep all validated SQL outputs unchanged.
-
-Wave 2a, routine boundary cleanup:
+Wave 2a, routine boundary cleanup, completed:
 
 - Move routine assignment-scope enrichment out of the observed extraction
   boundary and into the routine authority projection.
 - Keep all routine SQL object names stable; no new routine table family.
 - Re-run routine observed, authority, and product checks.
 
-Wave 2b, remaining SQL/docs wave:
+Wave 2b, current shared/routine conformance wave:
+
+- Remove stale MVP wording from accepted `ref_core`, product bridge, and routine
+  SQL/DB comments where the layer contract is already settled.
+- Review over-strong words such as `canonical` and `authority` in current names.
+  Keep them only where comments/checks make the limited layer meaning explicit;
+  otherwise rename in the same conformance wave.
+- Re-run ref_core, product, and routine checks.
+
+Wave 3, AMDD campaign closure:
+
+- Decide whether AMDD remains a parked stress-test projection or re-enters as a
+  current path input.
+- If parked, make SQL comments, DB comments, docs, and literal slice names say
+  parked stress-test/domain projection.
+- If re-entered, separate observed extraction from product quantity before any
+  inventory/ledger handoff.
+
+Wave 4, ICCM durable boundary:
 
 - Decide the minimal observed extraction surface shape that can serve remaining
   supply and ICCM needs without creating one table per activity.
-- Refactor AMDD product quantity to consume observed rows instead of extracting
-  them inside the product projection.
 - Refactor or demote ICCM observed overlay reference columns so observed
   extraction does not own CHV scope, TFC responsibility, or admin district.
 - Re-run AMDD and ICCM checks and prove row/quantity or row/participation
   equivalence.
 
-Wave 3:
+Wave 5, downstream candidate closure:
 
-- Resume inventory/ledger or ICCM downstream handoffs only after Wave 2 has a
-  settled observed extraction and projection contract.
+- Keep HF completeness outside product/inventory unless a downstream handoff
+  explicitly consumes it.
+- Promote/rename the completeness candidate only when the downstream
+  completeness contract is accepted; otherwise keep it explicitly parked.
+
+Wave 6, final audit:
+
+- Run disposition, dependency, stale-name, DB object comment, and row-count
+  checks.
+- Inventory/ledger or ICCM downstream handoffs resume only after the live
+  surfaces no longer look like unfinished MVPs unless they are explicitly
+  parked.
 
 ## Out Of Scope
 
