@@ -65,6 +65,7 @@ Files are listed in workflow order:
 - [task02_supply_product_unit_bridge_2026-07-03.md](/home/hamza/datarun_analytics/scripts/product/task02_supply_product_unit_bridge_2026-07-03.md)
 - [task03_widen_supply_product_unit_bridge_2026-07-03.md](/home/hamza/datarun_analytics/scripts/product/task03_widen_supply_product_unit_bridge_2026-07-03.md)
 - [task04_close_pmq_product_unit_gates_2026-07-03.md](/home/hamza/datarun_analytics/scripts/product/task04_close_pmq_product_unit_gates_2026-07-03.md)
+- [../supply/task22_routine_stock_product_quantity_projection_2026-07-03.md](/home/hamza/datarun_analytics/scripts/supply/task22_routine_stock_product_quantity_projection_2026-07-03.md) - first product-aware supply-domain projection using this bridge.
 
 ## Working Rule
 
@@ -73,6 +74,8 @@ context only. Do not transfer old mappings, CASE expressions, dashboard labels,
 or consumption formulas into this layer unless they pass through the current
 boundary and decision-gate process.
 
-The next implementation step is a product-aware routine stock quantity
-projection that joins observed detail rows to the supply product bridge. That
-step should not define consumption.
+The routine stock product quantity projection has been built under
+[../supply/](/home/hamza/datarun_analytics/scripts/supply). It proves the
+bridge can feed a supply-domain projection without defining consumption. The
+next projection choice should be explicit: AMDD campaign quantity projection
+or routine inventory/ledger handoff strategy.

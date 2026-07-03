@@ -2,7 +2,8 @@
 
 Date: 2026-07-03
 
-Status: strategy note, not a downstream contract or BI implementation.
+Status: routine product quantity projection built; not a downstream contract
+or BI implementation.
 
 ## Goal
 
@@ -38,10 +39,10 @@ raw supply source category
 -> reviewed product bridge
 -> base-unit quantity
 -> product-aware stock movement projection
--> small BI-readiness QA summary
+-> small BI handoff QA summary
 ```
 
-The BI-readiness QA summary is not a dashboard. It only answers whether the
+The BI handoff QA summary is not a dashboard. It only answers whether the
 slice can safely reach BI later:
 
 - pack-coded receipt/movement rows convert to base units where needed;
@@ -66,10 +67,14 @@ slice can safely reach BI later:
    - Joins raw observed routine stock detail to the bridge.
    - Replaces reliance on embedded `commodity_key` / `quantity_convention_units`
      CASE logic from the observed fact.
+   - Built as
+     [../supply/36_build_supply_routine_stock_product_quantity_projection.sql](/home/hamza/datarun_analytics/scripts/supply/36_build_supply_routine_stock_product_quantity_projection.sql)
+     and checked by
+     [../supply/37_check_supply_routine_stock_product_quantity_projection.sql](/home/hamza/datarun_analytics/scripts/supply/37_check_supply_routine_stock_product_quantity_projection.sql).
 6. Product-aware AMDD quantity projection
    - Joins observed AMDD movement detail to the same bridge after the routine
      projection shape is proven.
-7. BI-readiness QA view or check
+7. BI handoff QA view or check
    - Shows product/base-unit coverage and source row counts.
    - Stops before consumption, correlation, dashboard design, or stock pressure.
 
@@ -108,6 +113,10 @@ quantity_normalization_status
 Those meanings should come from the product bridge or the product-aware
 projection.
 
+Current status: the routine product quantity projection now provides that path
+for new routine downstream work. The embedded MVP fields remain only as
+transition parity evidence until a later cleanup removes or demotes them.
+
 This does not mean product problems should be hidden. A product issue is
 surfaced once, at the owning bridge/projection boundary, with enough status to
 route or exclude it. After the lower layer is fixed, downstream products inherit
@@ -124,6 +133,9 @@ This slice is parkable when:
 - old hard-coded product CASE logic is no longer the path used by new
   downstream work;
 - next layer has a clear handoff for inventory/ledger strategy.
+
+Routine rows now satisfy the product-aware projection criterion. AMDD campaign
+quantity projection and the inventory/ledger handoff remain separate decisions.
 
 ## Questions For Hamza
 

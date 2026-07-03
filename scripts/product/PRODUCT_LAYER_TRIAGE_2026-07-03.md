@@ -33,7 +33,7 @@ consumption method can be replaced without changing product identity.
 | artifact | useful evidence | transfer risk | boundary owner | action |
 | --- | --- | --- | --- | --- |
 | `supply_work.supply_routine_stock_event_fact_canonical` from `22_build_supply_routine_stock_event_fact_canonical.sql` | Active observed routine receipt/stocktake detail rows from `events` + `tall_canonical`; carries raw category, quantity, option metadata, and current MVP `commodity_key` / convention quantity. | Hard-coded product CASE mapping and convention quantities can become hidden product authority. | observed work now; product/projection later | Keep as source-faithful observed candidate. Later replace embedded product CASE logic with a product bridge or product-aware projection. |
-| `supply_work.supply_routine_stock_movement_authority_projection` | Joins observed routine stock rows to reference context. | It carries `commodity_key` and `quantity_convention_units` from the observed fact; do not treat it as product authority or ledger. | projection layer | Keep as authority projection candidate; later consume product-aware quantity projection instead of embedded MVP product fields. |
+| `supply_work.supply_routine_stock_movement_authority_projection` | Joins observed routine stock rows to reference context. | It carries `commodity_key` and `quantity_convention_units` from the observed fact; do not treat it as product authority or ledger. | projection layer | Keep as authority projection candidate. New downstream product quantity work should consume the product-aware quantity projection. |
 | `supply_work.supply_campaign_team_movement_authority_projection` | AMDD team receipt/return actor, store/work context, selected Team, and managed-team relation. | Adding product columns would mix campaign reference/custody with product/quantity. | campaign projection/reference candidate | Keep product/quantity out. |
 | `34_profile_campaign_movement_value_lanes.sql` and task 20 | Confirms AMDD and ITN have movement value lanes; AMDD observed category values mostly do not resolve to option UID. | Option UID alone could be over-trusted; ITN has metadata but no observed rows in this DB. | product stress-test evidence | Keep read-only. Re-run after ITN observed projections are synced. |
 | `35_profile_supply_product_unit_conventions.sql` and task 21 | Strongest current evidence for shared routine + AMDD product meanings, pack-to-base multipliers, unresolved option UID behavior, and PMQ split. | The profile itself is evidence only; the active bridge is under `scripts/product`. | product layer | Seed evidence for the supply product/unit contract and bridge. |
@@ -77,7 +77,9 @@ consumption method can be replaced without changing product identity.
 
 Status update: this triage led to the product contract and bridge. The active
 bridge now covers all profiled routine and AMDD supply categories; PMQ 15 mg
-and PMQ 7.5 mg are split into distinct valid product keys.
+and PMQ 7.5 mg are split into distinct valid product keys. Routine stock detail
+rows now also have a product-aware quantity projection that uses the bridge
+instead of embedded observed-fact product CASE logic.
 
 The boundary remains:
 
@@ -108,13 +110,13 @@ or dashboard aggregates.
 | 1 | Write a supply product/unit contract | product | done | Defines bridge grain, required columns, quality states, and valid rows. |
 | 2 | Create a supply product/unit bridge build/check | product | done | Seeded from task 21 evidence, not from archived inline CASE logic. |
 | 3 | Close PMQ product/unit gates | product | done | PMQ 15 mg and PMQ 7.5 mg are distinct valid products in the MVP bridge. |
-| 4 | Replace hard-coded routine product CASE logic | projection | later | Use product bridge in a product-aware projection; avoid changing observed extraction semantics blindly. |
+| 4 | Replace hard-coded routine product CASE logic | projection | done | Built `supply_work.supply_routine_stock_product_quantity_projection`; observed extraction semantics remain unchanged. |
 | 5 | Product-aware AMDD quantity projection | projection | later | Depends on product bridge; not a campaign custody/reference change. |
 | 6 | ITN product/value re-profile | product stress test | later | Trigger after ITN submissions/events/tall are synced. |
 | 7 | ICCM stock-consumption product profile | product stress test | later | Must start from metadata + `events` + `tall_canonical`, not archived `form_data` extraction. |
 | 8 | Inventory/consumption strategy | inventory/ledger | later | Depends on product-aware quantity projection and snapshot/receipt selection rules. |
 | 9 | Completeness/readiness strategy | analytics/downstream | later | Not product. It consumes reviewed reference and observed inputs. |
-| 10 | Case-stock overlap readiness | reference future slice | later | Already gated upstream; product layer may provide product identity for RDT/ACT comparisons after reference overlap is profiled. |
+| 10 | Case-stock overlap identity/scope preparation | reference future slice | later | Already gated upstream; product layer may provide product identity for RDT/ACT comparisons after reference overlap is profiled. |
 
 ## Questions For Hamza
 

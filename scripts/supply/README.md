@@ -100,6 +100,15 @@ projection or BI work. Open product/unit decisions are currently recorded in
 [../upstream/DECISION_GATE_REGISTER.md](/home/hamza/datarun_analytics/scripts/upstream/DECISION_GATE_REGISTER.md)
 until product-specific gate ownership is settled.
 
+Routine stock product quantity projection:
+
+- [36_build_supply_routine_stock_product_quantity_projection.sql](/home/hamza/datarun_analytics/scripts/supply/36_build_supply_routine_stock_product_quantity_projection.sql)
+- [37_check_supply_routine_stock_product_quantity_projection.sql](/home/hamza/datarun_analytics/scripts/supply/37_check_supply_routine_stock_product_quantity_projection.sql)
+
+This projection joins observed routine stock detail to the product bridge and
+keeps raw source quantity beside base-unit quantity. It is not a ledger,
+consumption method, completeness surface, or BI mart.
+
 Retired downstream marts:
 
 - [archive/2026-07-02_downstream_marts_retired/](/home/hamza/datarun_analytics/scripts/supply/archive/2026-07-02_downstream_marts_retired)
@@ -126,6 +135,7 @@ Removal-bound legacy cleanup gate:
 
 ## Current Notes
 
+- [task22_routine_stock_product_quantity_projection_2026-07-03.md](/home/hamza/datarun_analytics/scripts/supply/task22_routine_stock_product_quantity_projection_2026-07-03.md)
 - [task21_supply_product_unit_conventions_2026-07-03.md](/home/hamza/datarun_analytics/scripts/supply/task21_supply_product_unit_conventions_2026-07-03.md)
 - [task20_campaign_movement_value_lanes_2026-07-03.md](/home/hamza/datarun_analytics/scripts/supply/task20_campaign_movement_value_lanes_2026-07-03.md)
 - [task19_itn_phase3_campaign_planned_scope_2026-07-03.md](/home/hamza/datarun_analytics/scripts/supply/task19_itn_phase3_campaign_planned_scope_2026-07-03.md)
@@ -146,6 +156,7 @@ Candidate:
 - `supply_work.supply_routine_authority_exception`
 - `supply_work.supply_routine_authority_exception_active`
 - `supply_work.supply_routine_stock_movement_authority_projection`
+- `supply_work.supply_routine_stock_product_quantity_projection`
 - `supply_work.supply_campaign_team_movement_authority_projection`
 - `supply_work.supply_hf_reporting_observed_overlay`
 - `supply_work.supply_hf_reporting_completeness_month_mvp`
