@@ -20,6 +20,16 @@ Review outcome recorded on 2026-07-05:
 - Female-total and pregnant values remain subgroup measures and are not added to
   core totals.
 
+Implementation outcome recorded on 2026-07-05:
+
+- `07_build_malaria_period_source.sql` carries source-normalized
+  `confirmed_cases`, `rdt_examined_total`, and `mic_examined_total`.
+- `02_refresh_surveillance_canonical.sql` projects those core fields directly
+  into `surveillance.malaria_hf_period_fact`.
+- The 2026-07-05 refresh validated pre source-shape parity, post external
+  parity, source-to-HF fact parity, district aggregate parity, and schema split
+  checks without FAIL or WARN rows.
+
 ## Scope
 
 Source tables profiled:
@@ -28,7 +38,7 @@ Source tables profiled:
 - `external.malaria_data_post_2023`
 - `external.m_data_classes`
 
-Current build surface checked:
+Build surface checked during the profile:
 
 - `surveillance_audit.malaria_period_source`
 
@@ -37,12 +47,13 @@ SQL evidence:
 - `scripts/surveillance/07_build_malaria_period_source.sql`
 - `scripts/surveillance/08_check_malaria_period_source.sql`
 
-The profile was read-only against `datarun_meta`.
+The profile queries were read-only against `datarun_meta`; the implementation
+outcome above was appended after the repair and refresh.
 
-## Current Extraction Behavior
+## Pre-Repair Extraction Behavior
 
-`07_build_malaria_period_source.sql` currently builds pre-2023 core totals from
-only class IDs `1, 3, 4, 6`.
+At profile time, `07_build_malaria_period_source.sql` built pre-2023 core totals
+from only class IDs `1, 3, 4, 6`.
 
 Those classes are:
 
@@ -63,7 +74,7 @@ The source also contains:
 | 8 | `Pregnant` | `Pregnant` |
 | 9 | `Total` | `MF` |
 
-This profile shows that the current class rule does not apply across all
+This profile shows that the pre-repair class rule did not apply across all
 pre-2023 years.
 
 ## Source Availability
@@ -195,12 +206,12 @@ This comparison supports two conclusions:
 
 ## Candidate Rule Impact
 
-The current built source has zero extracted confirmed cases for 2011-2021.
-The evidence-backed candidate rule repairs 2011-2016 and 2018-2022 regardless
-of the 2017 decision. The only remaining choice is whether 2017 stays zero or
-uses the transition-year species candidate.
+Before repair, the built source had zero extracted confirmed cases for
+2011-2021. The evidence-backed repair target covered 2011-2016 and 2018-2022
+regardless of the 2017 decision. At profile time, the remaining choice was
+whether 2017 stayed zero or used the transition-year species candidate.
 
-| year | periods | HFs | districts | candidate excluding 2017 exception | candidate including 2017 exception | current built confirmed |
+| year | periods | HFs | districts | candidate excluding 2017 exception | candidate including 2017 exception | pre-repair built confirmed |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 2011 | 12 | 2,091 | 270 | 78,213 | 78,213 | 0 |
 | 2012 | 12 | 2,648 | 314 | 106,050 | 106,050 | 0 |
@@ -252,8 +263,8 @@ This profile does not accept EPI status use.
 The source repair needs to include the HF-period fact projection, not only
 `surveillance_audit.malaria_period_source`.
 
-Current fact projection behavior in `02_refresh_surveillance_canonical.sql`
-derives:
+Before repair, fact projection behavior in
+`02_refresh_surveillance_canonical.sql` derived:
 
 ```text
 rdt_positive_total =
@@ -269,9 +280,9 @@ That adds subgroup measures to core sex/age totals where both are present.
 It also misses the aggregate age classes `2/5` in years where those classes are
 the total-bearing classes.
 
-Current live HF-period fact profile:
+Pre-repair live HF-period fact profile:
 
-| year | RDT cases | microscopy cases | confirmed cases | current RDT positive total | current microscopy positive total | female total RDT | female total microscopy | pregnant RDT | pregnant microscopy |
+| year | RDT cases | microscopy cases | confirmed cases | pre-repair RDT positive total | pre-repair microscopy positive total | female total RDT | female total microscopy | pregnant RDT | pregnant microscopy |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 2011 | null | null | 0 | 9,236 | 21,582 | 8,746 | 20,251 | 490 | 1,331 |
 | 2012 | null | null | 0 | 16,411 | 26,688 | 15,054 | 25,004 | 1,357 | 1,684 |
@@ -289,15 +300,15 @@ Current live HF-period fact profile:
 | 2025 | 67,417 | 24,766 | 92,183 | 96,126 | 36,847 | 27,810 | 11,789 | 899 | 292 |
 | 2026 | 20,728 | 6,053 | 26,781 | 29,650 | 9,055 | 8,646 | 2,952 | 276 | 50 |
 
-For 2022 and post-2023 rows, current positive totals exceed core case positives
-by the subgroup amounts. For 2011-2016 and 2018-2021, current fact totals contain
-only female-total and pregnant subgroup values while core case fields remain
-zero.
+For 2022 and post-2023 rows, pre-repair positive totals exceeded core case
+positives by the subgroup amounts. For 2011-2016 and 2018-2021, pre-repair fact
+totals contained only female-total and pregnant subgroup values while core case
+fields remained zero.
 
 Candidate pre-2023 diagnostic totals from the evidence-backed class family
-compared to current fact totals:
+compared to pre-repair fact totals:
 
-| year | candidate RDT examined | candidate RDT positive | candidate microscopy examined | candidate microscopy positive | current fact RDT examined total | current fact RDT positive total | current fact microscopy examined total | current fact microscopy positive total |
+| year | candidate RDT examined | candidate RDT positive | candidate microscopy examined | candidate microscopy positive | pre-repair fact RDT examined total | pre-repair fact RDT positive total | pre-repair fact microscopy examined total | pre-repair fact microscopy positive total |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | 2011 | 80,883 | 25,413 | 498,081 | 52,800 | 27,490 | 9,236 | 225,504 | 21,582 |
 | 2012 | 138,473 | 39,448 | 627,636 | 66,602 | 59,173 | 16,411 | 284,588 | 26,688 |
@@ -382,9 +393,9 @@ Implication for the repair:
 | 2022 | 6 | `> 5y M` | 33,768 | 43,618 | 29,143 | 14,475 | 11,199 | 41,756 | 1,642 | 1,615 | 4 |
 | 2022 | 8 | `Pregnant` | 6,437 | 557 | 419 | 138 | 484 | 1,866 | 19 | 10 | 0 |
 
-## Current Built Source Totals
+## Pre-Repair Built Source Totals
 
-The current built surface has zero extracted core metrics for 2011-2021.
+Before repair, the built surface had zero extracted core metrics for 2011-2021.
 
 | year | period type | rows | periods | extracted RDT positive | extracted microscopy positive | extracted confirmed from diagnostics | extracted probable cases | extracted admissions | extracted deaths |
 | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -404,14 +415,13 @@ The current built surface has zero extracted core metrics for 2011-2021.
 | 2025 | W | 94,153 | 1-52 | 67,417 | 24,766 | 92,183 | 21,342 | 1,259 | 11 |
 | 2026 | W | 40,209 | 1-24 | 20,728 | 6,053 | 26,781 | 6,165 | 519 | 1 |
 
-This confirms that the current built surface is mechanically populated but does
-not currently extract the observed pre-2022 source metrics into the core
-columns.
+This confirmed that the pre-repair built surface was mechanically populated but
+did not extract the observed pre-2022 source metrics into the core columns.
 
 ## Post-2023 Source Shape
 
 Post-2023 carries top-level fields and detailed class-prefixed fields. In the
-current imports, top-level diagnostic positives match the sum of sex/age detail
+profiled imports, top-level diagnostic positives match the sum of sex/age detail
 diagnostic positives.
 
 | year | rows | weeks | top RDT positive | top microscopy positive | top confirmed from diagnostics | top probable cases | top total_caes | sex/age RDT detail | sex/age microscopy detail | female total RDT detail | female total microscopy detail | pregnant RDT detail | pregnant microscopy detail |
@@ -442,7 +452,7 @@ district context is not fully resolved.
 ## Findings Feeding The Accepted Source Rule
 
 1. The pre-2023 period and join mechanics are clean for the profiled data.
-2. The current pre-2023 core metric extraction rule is not valid for all
+2. The pre-repair pre-2023 core metric extraction rule was not valid for all
    pre-2023 years.
 3. The source shape changes by year:
    - 2011-2016: monthly, aggregate age classes `2` and `5` carry confirmed
@@ -457,9 +467,8 @@ district context is not fully resolved.
      detail columns.
 4. Female total and pregnant classes are subgroup measures in the profiled
    pre-2023 rows. Adding them to age or sex/age core totals would double count.
-5. Current EPI/status surfaces depend on downstream facts built from the current
-   source. They should remain provisional until the accepted source extraction
-   rule is rebuilt and manager-reviewed EPI logic is in place.
+5. EPI/status surfaces should remain provisional until manager-reviewed EPI
+   logic is accepted.
 
 ## Non-Decisions
 

@@ -229,10 +229,18 @@ catchment_new_minus_old AS (
 sum_parity AS (
   SELECT
     COALESCE(s.year, f.year) AS year,
+    COALESCE(s.confirmed_cases, 0) AS src_confirmed_cases,
+    COALESCE(f.confirmed_cases, 0) AS fact_confirmed_cases,
+    COALESCE(s.rdt_examined_total, 0) AS src_rdt_examined_total,
+    COALESCE(f.rdt_examined_total, 0) AS fact_rdt_examined_total,
     COALESCE(s.pos_rdt, 0) AS src_pos_rdt,
     COALESCE(f.rdt_positive_cases, 0) AS fact_rdt_positive_cases,
+    COALESCE(f.rdt_positive_total, 0) AS fact_rdt_positive_total,
+    COALESCE(s.mic_examined_total, 0) AS src_mic_examined_total,
+    COALESCE(f.microscopy_examined_total, 0) AS fact_microscopy_examined_total,
     COALESCE(s.pos_mic, 0) AS src_pos_mic,
     COALESCE(f.microscopy_positive_cases, 0) AS fact_microscopy_positive_cases,
+    COALESCE(f.microscopy_positive_total, 0) AS fact_microscopy_positive_total,
     COALESCE(s.probable_cases, 0) AS src_probable_cases,
     COALESCE(f.probable_cases, 0) AS fact_probable_cases,
     COALESCE(s.total_addmision, 0) AS src_total_addmision,
@@ -242,7 +250,10 @@ sum_parity AS (
   FROM (
     SELECT
       year,
+      sum(confirmed_cases) AS confirmed_cases,
+      sum(rdt_examined_total) AS rdt_examined_total,
       sum(pos_rdt) AS pos_rdt,
+      sum(mic_examined_total) AS mic_examined_total,
       sum(pos_mic) AS pos_mic,
       sum(probable_cases) AS probable_cases,
       sum(total_addmision) AS total_addmision,
@@ -253,8 +264,13 @@ sum_parity AS (
   FULL JOIN (
     SELECT
       year,
+      sum(confirmed_cases) AS confirmed_cases,
+      sum(rdt_examined_total) AS rdt_examined_total,
       sum(rdt_positive_cases) AS rdt_positive_cases,
+      sum(rdt_positive_total) AS rdt_positive_total,
+      sum(microscopy_examined_total) AS microscopy_examined_total,
       sum(microscopy_positive_cases) AS microscopy_positive_cases,
+      sum(microscopy_positive_total) AS microscopy_positive_total,
       sum(probable_cases) AS probable_cases,
       sum(inpatient_admissions) AS inpatient_admissions,
       sum(inpatient_deaths) AS inpatient_deaths
@@ -316,15 +332,25 @@ SELECT
   'sum_parity',
   year::text,
   jsonb_build_object(
+    'confirmed_cases_diff', fact_confirmed_cases - src_confirmed_cases,
+    'rdt_examined_total_diff', fact_rdt_examined_total - src_rdt_examined_total,
     'rdt_positive_diff', fact_rdt_positive_cases - src_pos_rdt,
+    'rdt_positive_total_diff', fact_rdt_positive_total - src_pos_rdt,
+    'microscopy_examined_total_diff', fact_microscopy_examined_total - src_mic_examined_total,
     'microscopy_positive_diff', fact_microscopy_positive_cases - src_pos_mic,
+    'microscopy_positive_total_diff', fact_microscopy_positive_total - src_pos_mic,
     'probable_cases_diff', fact_probable_cases - src_probable_cases,
     'inpatient_admissions_diff', fact_inpatient_admissions - src_total_addmision,
     'inpatient_deaths_diff', fact_inpatient_deaths - src_total_death_of_addmision
   )::text,
   CASE
-    WHEN fact_rdt_positive_cases = src_pos_rdt
+    WHEN fact_confirmed_cases = src_confirmed_cases
+      AND fact_rdt_examined_total = src_rdt_examined_total
+      AND fact_rdt_positive_cases = src_pos_rdt
+      AND fact_rdt_positive_total = src_pos_rdt
+      AND fact_microscopy_examined_total = src_mic_examined_total
       AND fact_microscopy_positive_cases = src_pos_mic
+      AND fact_microscopy_positive_total = src_pos_mic
       AND fact_probable_cases = src_probable_cases
       AND fact_inpatient_admissions = src_total_addmision
       AND fact_inpatient_deaths = src_total_death_of_addmision

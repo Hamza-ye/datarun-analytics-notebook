@@ -17,6 +17,14 @@
 -- - in this environment post_2023 has data only for 2024-2026;
 -- - pre is restricted to 2011-2022 to mirror existing MV grain;
 -- - post rows are loaded for all years; add a year filter in post_norm if needed.
+--
+-- Core metric source shape:
+-- - 2011-2016 and 2018-2021: pre classes 2/5 carry core totals.
+-- - 2017: pre class 9 is a transition exception; confirmed_cases comes from
+--   pf + pv + mic_mix, with no inferred RDT/microscopy/tested detail.
+-- - 2022: pre classes 1/3/4/6 carry core totals.
+-- - post: top-level diagnostic positives carry core positives; sex/age detail
+--   carries examined totals.
 
 BEGIN;
 
@@ -135,11 +143,14 @@ pre_raw AS (
     hf.hf_code_eidews,
     hf.hf_code_mapped,
     dc.data_class_id,
+    n.confirmed_total,
     n.rdt_positive,
     n.mic_positive,
     n.probable_cases,
     n.inpatienttotal,
     n.deaths,
+    n.pf,
+    n.pv,
     n.rdt_examined,
     n.rdt_pf,
     n.rdt_pv,
@@ -174,11 +185,68 @@ pre_wide AS (
     hf_owner,
     hf_code_eidews,
     hf_code_mapped,
-    SUM(rdt_positive) FILTER (WHERE data_class_id = ANY (ARRAY[1, 3, 4, 6]))::bigint AS pos_rdt,
-    SUM(mic_positive) FILTER (WHERE data_class_id = ANY (ARRAY[1, 3, 4, 6]))::bigint AS pos_mic,
-    SUM(probable_cases) FILTER (WHERE data_class_id = ANY (ARRAY[1, 3, 4, 6]))::bigint AS probable_cases,
-    SUM(inpatienttotal) FILTER (WHERE data_class_id = ANY (ARRAY[1, 3, 4, 6]))::bigint AS total_addmision,
-    SUM(deaths) FILTER (WHERE data_class_id = ANY (ARRAY[1, 3, 4, 6]))::bigint AS total_death_of_addmision,
+    (
+      COALESCE(SUM(confirmed_total) FILTER (
+        WHERE (
+          (year BETWEEN 2011 AND 2016 OR year BETWEEN 2018 AND 2021)
+          AND data_class_id = ANY (ARRAY[2, 5])
+        )
+        OR (year = 2022 AND data_class_id = ANY (ARRAY[1, 3, 4, 6]))
+      ), 0)
+      + COALESCE(SUM(COALESCE(pf, 0) + COALESCE(pv, 0) + COALESCE(mic_mix, 0)) FILTER (
+        WHERE year = 2017 AND data_class_id = 9
+      ), 0)
+    )::bigint AS confirmed_cases,
+    COALESCE(SUM(rdt_examined) FILTER (
+      WHERE (
+        (year BETWEEN 2011 AND 2016 OR year BETWEEN 2018 AND 2021)
+        AND data_class_id = ANY (ARRAY[2, 5])
+      )
+      OR (year = 2022 AND data_class_id = ANY (ARRAY[1, 3, 4, 6]))
+    ), 0)::bigint AS rdt_examined_total,
+    COALESCE(SUM(mic_examined) FILTER (
+      WHERE (
+        (year BETWEEN 2011 AND 2016 OR year BETWEEN 2018 AND 2021)
+        AND data_class_id = ANY (ARRAY[2, 5])
+      )
+      OR (year = 2022 AND data_class_id = ANY (ARRAY[1, 3, 4, 6]))
+    ), 0)::bigint AS mic_examined_total,
+    COALESCE(SUM(rdt_positive) FILTER (
+      WHERE (
+        (year BETWEEN 2011 AND 2016 OR year BETWEEN 2018 AND 2021)
+        AND data_class_id = ANY (ARRAY[2, 5])
+      )
+      OR (year = 2022 AND data_class_id = ANY (ARRAY[1, 3, 4, 6]))
+    ), 0)::bigint AS pos_rdt,
+    COALESCE(SUM(mic_positive) FILTER (
+      WHERE (
+        (year BETWEEN 2011 AND 2016 OR year BETWEEN 2018 AND 2021)
+        AND data_class_id = ANY (ARRAY[2, 5])
+      )
+      OR (year = 2022 AND data_class_id = ANY (ARRAY[1, 3, 4, 6]))
+    ), 0)::bigint AS pos_mic,
+    COALESCE(SUM(probable_cases) FILTER (
+      WHERE (
+        (year BETWEEN 2011 AND 2016 OR year BETWEEN 2018 AND 2021)
+        AND data_class_id = ANY (ARRAY[2, 5])
+      )
+      OR (year = 2022 AND data_class_id = ANY (ARRAY[1, 3, 4, 6]))
+    ), 0)::bigint AS probable_cases,
+    COALESCE(SUM(inpatienttotal) FILTER (
+      WHERE (
+        (year BETWEEN 2011 AND 2016 OR year BETWEEN 2018 AND 2021)
+        AND data_class_id = ANY (ARRAY[2, 5])
+      )
+      OR (year = 2022 AND data_class_id = ANY (ARRAY[1, 3, 4, 6]))
+    ), 0)::bigint AS total_addmision,
+    COALESCE(SUM(deaths) FILTER (
+      WHERE (
+        (year BETWEEN 2011 AND 2016 OR year BETWEEN 2018 AND 2021)
+        AND data_class_id = ANY (ARRAY[2, 5])
+      )
+      OR (year = 2017 AND data_class_id = 9)
+      OR (year = 2022 AND data_class_id = ANY (ARRAY[1, 3, 4, 6]))
+    ), 0)::bigint AS total_death_of_addmision,
     NULL::numeric AS total_caes,
     SUM(rdt_examined) FILTER (WHERE data_class_id = 3)::bigint AS mls5_rpt_tt,
     SUM(rdt_positive) FILTER (WHERE data_class_id = 3)::bigint AS mls5_rpt_pos,
@@ -297,6 +365,19 @@ post_norm AS (
     b.hf_owner,
     b.hf_code_eidews,
     b.hf_code_mapped,
+    (COALESCE(p.pos_rdt::bigint, 0) + COALESCE(p.pos_mic::bigint, 0))::bigint AS confirmed_cases,
+    (
+      COALESCE(p.mls5_rpt_tt::bigint, 0)
+      + COALESCE(p.mgt5_rpt_tt::bigint, 0)
+      + COALESCE(p.fls5_rpt_tt::bigint, 0)
+      + COALESCE(p.fgt5_rpt_tt::bigint, 0)
+    )::bigint AS rdt_examined_total,
+    (
+      COALESCE(p.mls5_mic_tt::bigint, 0)
+      + COALESCE(p.mgt5_mic_tt::bigint, 0)
+      + COALESCE(p.fls5_mic_tt::bigint, 0)
+      + COALESCE(p.fgt5_mic_tt::bigint, 0)
+    )::bigint AS mic_examined_total,
     p.pos_rdt::bigint AS pos_rdt,
     p.pos_mic::bigint AS pos_mic,
     p.probable_cases::bigint AS probable_cases,
@@ -411,6 +492,9 @@ SELECT
   hf_owner,
   hf_code_eidews,
   hf_code_mapped,
+  SUM(confirmed_cases)::bigint AS confirmed_cases,
+  SUM(rdt_examined_total)::bigint AS rdt_examined_total,
+  SUM(mic_examined_total)::bigint AS mic_examined_total,
   SUM(pos_rdt)::bigint AS pos_rdt,
   SUM(pos_mic)::bigint AS pos_mic,
   SUM(probable_cases)::bigint AS probable_cases,

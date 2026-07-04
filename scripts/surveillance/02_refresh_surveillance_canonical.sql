@@ -661,11 +661,11 @@ CREATE TEMP TABLE malaria_hf_period_fact_enriched AS
 WITH base AS (
   SELECT
     m.*,
-    COALESCE(m.pos_rdt, 0) + COALESCE(m.pos_mic, 0) AS total_confirmed_cases,
-    COALESCE(m.mls5_rpt_tt, 0) + COALESCE(m.mgt5_rpt_tt, 0) + COALESCE(m.fls5_rpt_tt, 0) + COALESCE(m.fgt5_rpt_tt, 0) + COALESCE(m.tf_rpt_tt, 0) + COALESCE(m.pf_rpt_tt, 0) AS rdt_examined_total,
-    COALESCE(m.mls5_mic_tt, 0) + COALESCE(m.mgt5_mic_tt, 0) + COALESCE(m.fls5_mic_tt, 0) + COALESCE(m.fgt5_mic_tt, 0) + COALESCE(m.tf_mic_tt, 0) + COALESCE(m.pf_mic_tt, 0) AS mic_examined_total,
-    COALESCE(m.mls5_rpt_pos, 0) + COALESCE(m.mgt5_rpt_pos, 0) + COALESCE(m.fls5_rpt_pos, 0) + COALESCE(m.fgt5_rpt_pos, 0) + COALESCE(m.tf_rpt_pos, 0) + COALESCE(m.pf_rpt_pos, 0) AS rdt_positive_total,
-    COALESCE(m.mls5_mic_pos, 0) + COALESCE(m.mgt5_mic_pos, 0) + COALESCE(m.fls5_mic_pos, 0) + COALESCE(m.fgt5_mic_pos, 0) + COALESCE(m.tf_mic_pos, 0) + COALESCE(m.pf_mic_pos, 0) AS mic_positive_total
+    COALESCE(m.confirmed_cases, 0) AS total_confirmed_cases,
+    COALESCE(m.rdt_examined_total, 0) AS core_rdt_examined_total,
+    COALESCE(m.mic_examined_total, 0) AS core_mic_examined_total,
+    COALESCE(m.pos_rdt, 0) AS core_rdt_positive_total,
+    COALESCE(m.pos_mic, 0) AS core_mic_positive_total
   FROM surveillance_audit.malaria_period_source m
 ),
 joined AS (
@@ -707,11 +707,11 @@ SELECT
   *,
   hf_population_year IS NOT NULL AND hf_population_year > 0 AS has_hf_population_denominator,
   CASE
-    WHEN rdt_examined_total > 0 THEN pos_rdt::numeric / NULLIF(rdt_examined_total, 0)
+    WHEN core_rdt_examined_total > 0 THEN core_rdt_positive_total::numeric / NULLIF(core_rdt_examined_total, 0)
     ELSE NULL
   END AS rdt_positivity_ratio,
   CASE
-    WHEN mic_examined_total > 0 THEN pos_mic::numeric / NULLIF(mic_examined_total, 0)
+    WHEN core_mic_examined_total > 0 THEN core_mic_positive_total::numeric / NULLIF(core_mic_examined_total, 0)
     ELSE NULL
   END AS mic_positivity_ratio,
   CASE
@@ -746,18 +746,18 @@ SELECT
   hf_code_eidews,
   hf_code_mapped,
 
-  pos_rdt AS rdt_positive_cases,
-  pos_mic AS microscopy_positive_cases,
+  COALESCE(pos_rdt, 0) AS rdt_positive_cases,
+  COALESCE(pos_mic, 0) AS microscopy_positive_cases,
   total_confirmed_cases AS confirmed_cases,
   probable_cases,
   total_addmision AS inpatient_admissions,
   total_death_of_addmision AS inpatient_deaths,
   total_caes AS total_cases_source_value,
 
-  rdt_examined_total,
-  rdt_positive_total,
-  mic_examined_total AS microscopy_examined_total,
-  mic_positive_total AS microscopy_positive_total,
+  core_rdt_examined_total AS rdt_examined_total,
+  core_rdt_positive_total AS rdt_positive_total,
+  core_mic_examined_total AS microscopy_examined_total,
+  core_mic_positive_total AS microscopy_positive_total,
 
   mls5_rpt_tt AS male_under_5_rdt_examined,
   mls5_rpt_pos AS male_under_5_rdt_positive,

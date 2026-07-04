@@ -26,9 +26,10 @@ HF-period fact as the low-grain analytical base.
 
 Current readiness:
 
-- The malaria source metric rule is accepted for implementation.
-- Case and district facts are QA/source-review inputs until the accepted source
-  metric rule is encoded, rebuilt, and validated.
+- The malaria source metric rule is encoded, rebuilt, and validated.
+- Case and district facts have checked source metrics and additive fields.
+- Define the BI consumer presentation boundary before unrestricted dashboard
+  use.
 - EPI status outputs are provisional and not decision-facing dashboard inputs.
 - Missing source years and missing imported weeks are source-availability gaps,
   not zero disease activity.
@@ -40,9 +41,9 @@ by source metric readiness.
 
 | object | role | grain | current use |
 | --- | --- | --- | --- |
-| `surveillance.malaria_hf_period_fact` | low-grain malaria case fact | `period_type + year + week + hf_code` | QA/source review until source metric extraction is encoded, rebuilt, and validated |
-| `surveillance.malaria_district_period_fact` | district-period aggregate mart | `period_type + year + week + district_code` | QA/source review until source metric extraction is encoded, rebuilt, and validated |
-| `surveillance.malaria_district_year_fact` | district-year aggregate mart | `year + district_code` | QA/source review until source metric extraction is encoded, rebuilt, and validated |
+| `surveillance.malaria_hf_period_fact` | low-grain malaria case fact | `period_type + year + week + hf_code` | checked source metrics; BI consumer presentation boundary pending |
+| `surveillance.malaria_district_period_fact` | district-period aggregate mart | `period_type + year + week + district_code` | checked source metrics; BI consumer presentation boundary pending |
+| `surveillance.malaria_district_year_fact` | district-year aggregate mart | `year + district_code` | checked source metrics; BI consumer presentation boundary pending |
 | `surveillance.malaria_epi_district_year` | annual district EPI status mart | `year + district_code` | provisional; not decision-facing |
 | `surveillance.malaria_epi_district_period` | period district EPI status mart | `period_type + year + period_number + district_code` | provisional; not decision-facing |
 
