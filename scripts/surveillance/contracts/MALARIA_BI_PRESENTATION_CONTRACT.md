@@ -41,7 +41,8 @@ Accepted metric families for this dashboard boundary:
 - diagnostic testing: RDT examined/positive and microscopy examined/positive.
 - mortality/severity: inpatient admissions, inpatient deaths, inpatient case
   fatality.
-- population rates: district incidence where denominator is usable.
+- population rates: district and HF case/population rates where the rate
+  contract says denominator and aggregation grain are eligible.
 - data quality/context: denominator quality, period coverage, synthetic facility
   flags, and source-availability gaps.
 
@@ -57,14 +58,15 @@ Default public metrics should be defined as ratio-of-sums from additive fields:
 | microscopy positivity | `sum(microscopy_positive_total) / nullif(sum(microscopy_examined_total), 0)` |
 | inpatient deaths | `sum(inpatient_deaths)` |
 | inpatient case fatality | `sum(inpatient_deaths) / nullif(sum(inpatient_admissions), 0)` |
-| district incidence per 1,000 | `sum(confirmed_cases) / nullif(sum(district_population_year), 0) * 1000` |
+| case/population rates | governed by [MALARIA_CASE_POPULATION_RATE_CONTRACT.md](MALARIA_CASE_POPULATION_RATE_CONTRACT.md) |
 
 Do not sum or average row-level ratio columns for final KPIs. Existing ratio and
 scaled-rate columns in the facts are compatibility and QA fields.
 
-District incidence is denominator-qualified. The current denominator surface
-covers `2020-2026`; periods outside that range, or rows without usable
-denominator quality, must not be presented as valid incidence rates.
+Case/population rates are denominator-qualified. The current denominator surface
+covers `2020-2026`; periods outside that range, rows without usable denominator
+quality, or aggregations that count annual denominators more than once must not
+be presented as valid incidence/rate metrics.
 
 ## Required Filters And Annotations
 
@@ -85,6 +87,10 @@ Dashboard datasets and charts must expose or respect:
 Synthetic facility consumer handling is owned by:
 
 - [MALARIA_SYNTHETIC_FACILITY_CONTRACT.md](MALARIA_SYNTHETIC_FACILITY_CONTRACT.md)
+
+Case/population rate handling is owned by:
+
+- [MALARIA_CASE_POPULATION_RATE_CONTRACT.md](MALARIA_CASE_POPULATION_RATE_CONTRACT.md)
 
 ## Exclusions
 

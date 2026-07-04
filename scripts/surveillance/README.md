@@ -34,6 +34,7 @@ old bootstrap materialized views as active inputs for new surveillance work.
 | Population denominator allocation | [contracts/POPULATION_DENOMINATOR_CONTRACT.md](contracts/POPULATION_DENOMINATOR_CONTRACT.md) |
 | Synthetic facilities | [contracts/MALARIA_SYNTHETIC_FACILITY_CONTRACT.md](contracts/MALARIA_SYNTHETIC_FACILITY_CONTRACT.md) |
 | BI/dashboard presentation | [contracts/MALARIA_BI_PRESENTATION_CONTRACT.md](contracts/MALARIA_BI_PRESENTATION_CONTRACT.md) |
+| Case/population rates | [contracts/MALARIA_CASE_POPULATION_RATE_CONTRACT.md](contracts/MALARIA_CASE_POPULATION_RATE_CONTRACT.md) |
 | EPI status boundary | [contracts/MALARIA_EPI_STATUS_BOUNDARY_CONTRACT.md](contracts/MALARIA_EPI_STATUS_BOUNDARY_CONTRACT.md) |
 
 ## Schemas

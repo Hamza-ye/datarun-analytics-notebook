@@ -13,6 +13,7 @@ new surveillance dashboard surfaces.
 | [POPULATION_DENOMINATOR_CONTRACT.md](POPULATION_DENOMINATOR_CONTRACT.md) | accepted | Catchment/PPC population denominator construction and allocation. |
 | [MALARIA_SYNTHETIC_FACILITY_CONTRACT.md](MALARIA_SYNTHETIC_FACILITY_CONTRACT.md) | accepted | Handling of unresolved post-2023 facilities and consumer exposure. |
 | [MALARIA_BI_PRESENTATION_CONTRACT.md](MALARIA_BI_PRESENTATION_CONTRACT.md) | accepted | First decision-facing BI/dashboard boundary and metric definitions. |
+| [MALARIA_CASE_POPULATION_RATE_CONTRACT.md](MALARIA_CASE_POPULATION_RATE_CONTRACT.md) | accepted with eligibility constraints | District and HF case/population rate eligibility and aggregation grain. |
 | [MALARIA_EPI_STATUS_BOUNDARY_CONTRACT.md](MALARIA_EPI_STATUS_BOUNDARY_CONTRACT.md) | provisional boundary | Current EPI status tables as evidence only; method not accepted. |
 
 ## Contract Organization Rule

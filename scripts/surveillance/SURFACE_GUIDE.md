@@ -31,6 +31,7 @@ For layer diagrams, grains, joins, and schema boundaries, use
 Use these focused contracts for dashboard work:
 
 - [contracts/MALARIA_BI_PRESENTATION_CONTRACT.md](contracts/MALARIA_BI_PRESENTATION_CONTRACT.md)
+- [contracts/MALARIA_CASE_POPULATION_RATE_CONTRACT.md](contracts/MALARIA_CASE_POPULATION_RATE_CONTRACT.md)
 - [contracts/MALARIA_SYNTHETIC_FACILITY_CONTRACT.md](contracts/MALARIA_SYNTHETIC_FACILITY_CONTRACT.md)
 - [contracts/MALARIA_EPI_STATUS_BOUNDARY_CONTRACT.md](contracts/MALARIA_EPI_STATUS_BOUNDARY_CONTRACT.md)
 
