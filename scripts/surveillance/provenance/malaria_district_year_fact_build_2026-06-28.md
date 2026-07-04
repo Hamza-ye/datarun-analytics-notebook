@@ -2,10 +2,15 @@
 
 Date: 2026-06-28
 
+Current status: this note is historical build context. The district-year fact is
+retained structurally, but source metric extraction remains under review and EPI
+status is not a decision-facing dashboard input.
+
 ## Purpose
 
 `surveillance.malaria_district_year_fact` is the annual district analytical
-fact for dashboard summaries and annual EPI status inputs.
+fact for annual summaries. Current use remains QA/source review until source
+metric extraction is accepted and rebuilt.
 
 It is built from:
 
@@ -38,7 +43,7 @@ The current table includes annual rates recalculated from annual totals:
 These hardcoded rate columns are retained for now because they were already in
 the aggregate mart and are useful for QA/parity. Before final dashboard lock,
 review whether they should move to Superset metrics or thin BI views.
-The canonical facts should keep additive numerators and denominators as the
+Analytical facts should keep additive numerators and denominators as the
 stable contract.
 
 ## Coverage Fields

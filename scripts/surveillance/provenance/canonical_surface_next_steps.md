@@ -2,6 +2,11 @@
 
 Date: 2026-06-29
 
+Current status: this note is historical context. It does not define the current
+next step. Source metric extraction is under review, EPI status is not a
+decision-facing dashboard input, and BI work waits for the accepted source rule
+and consumer boundary.
+
 ## Start Here
 
 BI-facing schema:
@@ -39,12 +44,8 @@ Current audit/rebuild support:
 - 13 tables in `surveillance_audit`, validated by
   `scripts/surveillance/16_check_surveillance_schema_split.sql`.
 
-## Ordered Tasks
+## Historical Ordered Tasks
 
-1. Build final thin BI views/datasets.
-   - Annual district view.
-   - District-period drilldown view.
-   - EPI status views.
-   - Expose additive numerators, denominators, and quality flags.
-   - Keep YTD/current-year monitoring out of the physical model for now; add it
-     later only if it becomes a proven dashboard requirement.
+The 2026-06-29 ordered tasks are superseded by the current standing. Do not
+start final BI views or EPI status views from this note. Resume with source
+metric rule acceptance, source/fact repair, and then the BI consumer boundary.

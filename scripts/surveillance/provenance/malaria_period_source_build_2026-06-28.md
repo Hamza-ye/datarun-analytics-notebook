@@ -2,6 +2,12 @@
 
 Date: 2026-06-28
 
+Current status: this note is historical build context. Its parity checks prove
+the June build was internally consistent with inherited behavior; they do not
+prove the pre-2023 source metric extraction rule. Use
+`malaria_source_semantics_profile_2026-07-05.md` for current source-semantics
+evidence.
+
 ## Purpose
 
 Move the active malaria source-normalization logic from the old analytics MV
@@ -36,7 +42,7 @@ Post-2023 QA/support tables:
 The downstream `surveillance.malaria_hf_period_fact` was rebuilt from
 `surveillance_audit.malaria_period_source` and now also has `479,751` rows.
 
-## Validation
+## Historical Validation
 
 `08_check_malaria_period_source.sql`:
 
@@ -52,7 +58,9 @@ The downstream `surveillance.malaria_hf_period_fact` was rebuilt from
 
 - `surveillance_audit.malaria_period_source`: `479,751` rows.
 - `surveillance.malaria_hf_period_fact`: `479,751` rows.
-- fact/source yearly metric parity: PASS for all years.
+- fact/source yearly metric parity: PASS for all years. This is internal parity
+  with the then-current source build, not proof that the pre-2023 source metric
+  extraction was correct.
 - population allocation reconciliation: PASS for `2020..2026`.
 
 ## Important Interpretation
@@ -68,4 +76,3 @@ will be picked up by rerunning:
 ```bash
 scripts/surveillance/refresh_surveillance_canonical.sh
 ```
-

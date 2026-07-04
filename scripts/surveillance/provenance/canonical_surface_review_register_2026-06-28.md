@@ -2,6 +2,11 @@
 
 Date: 2026-06-28
 
+Current status: this register is historical review context. It supports the
+structural decision to keep district aggregate marts, but it does not establish
+current dashboard readiness. Source metric extraction remains under review and
+EPI status is not a decision-facing dashboard input.
+
 Purpose: list current surfaces or columns that should be reviewed before final
 dashboard lock. This is not a removal list by default. Each item states whether
 it conflicts with the current modeling policy and what action is recommended.
@@ -16,9 +21,9 @@ assigned directly to catchments.
 - The durable analytical base is HF-period.
 - District-period and district-year facts are aggregate marts for reporting,
   performance, and EPI/status logic.
-- Aggregate marts must reconcile back to the HF-period base and must not become
-  the source of truth.
-- Canonical facts should preserve additive numerators and denominators.
+- Aggregate marts must reconcile back to the HF-period base and must not replace
+  the low-grain case base.
+- Analytical facts should preserve additive numerators and denominators.
 - Public-facing rates should usually be defined in Superset metrics or thin BI
   views using ratio-of-sums.
 - Do not keep permanent same-grain analytical duplicates where the only real
@@ -30,7 +35,7 @@ assigned directly to catchments.
 | item | status | conflict | recommendation |
 | --- | --- | --- | --- |
 | `surveillance.malaria_district_period_fact` | keep | no | Valid aggregate mart. It adds stable district-period grain, denominator quality rollups, validation checkpoints, and faster district maps/trends. It does not replace the HF-period base. |
-| `surveillance.malaria_district_year_fact` | keep | no | Valid annual district aggregate mart. It adds annual dashboard and EPI/status input grain, period coverage fields, and one annual denominator per district-year. It does not replace the HF-period base. |
+| `surveillance.malaria_district_year_fact` | keep | no | Valid annual district aggregate mart. It adds annual reporting grain, period coverage fields, and one annual denominator per district-year. It does not replace the HF-period base. Current EPI use remains provisional. |
 | Previous `surveillance.malaria_hf_period_semantic_fact` | remove | yes | Same grain and row set as `surveillance.malaria_hf_period_fact`; it only existed because naming evolved. Removed from the active model. `surveillance.malaria_hf_period_fact` is now the readable canonical HF-period fact. |
 | Hardcoded scaled incidence columns in `surveillance.malaria_district_period_fact` | review | partial | Columns such as `confirmed_cases_per_capita`, `confirmed_cases_per_1k_population`, and `confirmed_cases_per_100k_population` are useful for parity/testing but should move to Superset metrics or thin BI views before final dashboard lock. |
 | Hardcoded scaled incidence columns in `surveillance.malaria_district_year_fact` | review | partial | Same issue as district-period. Keep additive `confirmed_cases` and `district_population_year`; define display scales in BI metrics/views. |
@@ -42,15 +47,15 @@ Keep the district aggregate lane.
 
 Reason:
 
-- It does not create a new source of truth.
+- It does not replace the low-grain case base.
 - It provides tested, reusable, performant reporting contracts.
 - It provides natural inputs for district maps, annual summaries, and EPI/status
   classification.
 - It keeps quality and denominator coverage fields visible at the reporting
   grain.
 
-Do not add new hardcoded scaled rate columns to canonical facts. Keep numerators
-and denominators in canonical facts and define display rates later in Superset
+Do not add new hardcoded scaled rate columns to analytical facts. Keep numerators
+and denominators in analytical facts and define display rates later in Superset
 or BI views.
 
 ## Duplicate Fact Assessment

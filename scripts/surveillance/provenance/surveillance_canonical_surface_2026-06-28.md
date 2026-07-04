@@ -2,6 +2,12 @@
 
 Date: 2026-06-28
 
+Current status: this note is historical build context. It does not establish
+current dashboard readiness or source metric acceptance. Use the parent guides
+and `malaria_source_semantics_profile_2026-07-05.md` for the current standing:
+source metric extraction remains under review, and EPI status is not a
+decision-facing dashboard input.
+
 ## Decision
 
 Move the active malaria surveillance work into one repo folder and two schemas:
@@ -120,8 +126,8 @@ Duplicate bootstrap objects removed from `analytics/gis`:
 - `analytics.mv_malaria_hf_period_facts`
 - `gis.population_villages_2026_raw`
 
-## Next Work
+## Historical Next Work
 
-1. Build final thin BI views/datasets over the canonical facts and EPI tables.
-2. Define named dashboard metrics and display scale choices before dashboard
-   lock.
+The 2026-06-28 next step was to build final BI views and datasets. That is no
+longer the current next step. Current work must first accept and rebuild the
+source metric extraction rule, then define the BI consumer boundary.
