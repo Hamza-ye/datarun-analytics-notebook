@@ -1,0 +1,93 @@
+# Malaria Fact Grain Contract
+
+Status: accepted.
+
+This contract defines the analytical grains, schema boundaries, and joins for
+malaria surveillance facts.
+
+## Core Boundary
+
+The durable low-grain case fact is HF-period:
+
+```text
+period_type + year + week + hf_code
+```
+
+Catchments and PPCs build population denominators. They do not create a direct
+case-to-catchment event grain.
+
+## BI-Facing Analytical Surfaces
+
+Tables in `surveillance` are BI-facing analytical surfaces or explicitly marked
+provisional BI candidates.
+
+| table | grain | role |
+| --- | --- | --- |
+| `surveillance.malaria_hf_period_fact` | `period_type + year + week + hf_code` | Low-grain malaria case fact. |
+| `surveillance.malaria_district_period_fact` | `period_type + year + week + district_code` | District-period aggregate mart for maps, trends, and period drilldown. |
+| `surveillance.malaria_district_year_fact` | `year + district_code` | District-year aggregate mart for annual summaries. |
+| `surveillance.malaria_epi_district_year` | `year + district_code` | Provisional annual district EPI status evidence. Not decision-facing. |
+| `surveillance.malaria_epi_district_period` | `period_type + year + period_number + district_code` | Provisional period district EPI status evidence. Not decision-facing. |
+
+## Audit And Rebuild Surfaces
+
+Tables in `surveillance_audit` are rebuild inputs, denominator supports, source
+substrates, and QA surfaces. They are not default dashboard datasets.
+
+| table | grain | purpose |
+| --- | --- | --- |
+| `surveillance_audit.hf_catchment_bridge` | `catchment_id` | catchment/PPC/HF bridge for denominator construction. |
+| `surveillance_audit.malaria_post_facility_bridge` | `disease_id` | post-2023 facility and district resolver. |
+| `surveillance_audit.malaria_period_source` | `period_type + year + week + hf_code` | source-normalized pre/post case substrate. |
+| `surveillance_audit.population_villages_2026_raw` | raw CSV row | raw customer population landing table. |
+| `surveillance_audit.population_village_year_patch` | `ppc_code + year` | approved population overrides. |
+| `surveillance_audit.population_village_year_base` | `ppc_code + year` | unpatched PPC-year population candidate. |
+| `surveillance_audit.population_village_year` | `ppc_code + year` | effective patched PPC-year population. |
+| `surveillance_audit.population_ppc_hf_year` | `ppc_code + hf_code + year` | PPC-to-HF allocated population. |
+| `surveillance_audit.population_hf_year` | `hf_code + year` | allocated HF-year denominator. |
+| `surveillance_audit.population_district_year` | `district_code_nmcp + year` | district-year denominator. |
+| `surveillance_audit.malaria_post_unmatched_rows` | source row | unresolved post rows retained with synthetic facility keys. |
+| `surveillance_audit.malaria_post_unmatched_district_summary` | source district | unresolved post row summary. |
+| `surveillance_audit.malaria_post_synthetic_facility_surface` | synthetic facility | synthetic facility burden summary. |
+
+## Fact Policies
+
+HF-period fact:
+
+- built from `surveillance_audit.malaria_period_source` and
+  `surveillance_audit.population_hf_year`.
+- preserves case rows when denominator is missing.
+- exposes missing, partial, shared-PPC, and synthetic-facility denominator
+  conditions through quality flags.
+- keeps additive numerators and denominators for BI metrics.
+- does not add scaled incidence columns such as `per_1k`, `per_10k`,
+  `per_100k`, or `per_capita`.
+
+District facts:
+
+- are aggregate marts, not the low-grain case base.
+- reconcile back to the HF-period fact.
+- carry annual district population once per district-year.
+- keep period coverage, denominator quality, and synthetic facility rollups for
+  dashboard filters and annotations.
+- may retain transitional calculated rate and ratio columns for compatibility
+  and QA; public KPIs should prefer ratio-of-sums metrics.
+
+## Joins To Use
+
+| task | join keys |
+| --- | --- |
+| Case fact to HF population | `hf_code + year` |
+| District fact to district population | `district_code + year` to `district_code_nmcp + year` |
+| Annual district fact to period drilldown | `year + district_code` |
+| PPC population to HF allocation | `ppc_code + year`, then `ppc_code + hf_code` |
+| Post source row to facility bridge | `disease_id` |
+| Catchment bridge to denominator allocation | `ppc_code + facility_code_resolved` |
+
+Avoid in new canonical work:
+
+- old `analytics` materialized views as active inputs.
+- post `hf_code -> hf_code_mapped` fallback.
+- catchment `hf_code` fallback when `hf_code_link` fails.
+- treating `population_hf_year` as proof of case-to-catchment assignment.
+- summing or averaging row-level rates for final dashboard KPIs.

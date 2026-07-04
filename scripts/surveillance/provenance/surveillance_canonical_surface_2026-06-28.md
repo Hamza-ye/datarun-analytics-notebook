@@ -3,10 +3,10 @@
 Date: 2026-06-28
 
 Current status: this note is historical build context. It does not establish
-current dashboard readiness or source metric acceptance. Use the parent guides
-and `malaria_source_semantics_profile_2026-07-05.md` for the current standing:
-source metric extraction is accepted, rebuilt, and validated; EPI status remains
-provisional and is not a decision-facing dashboard input.
+current dashboard readiness or source metric acceptance. Use the current
+contracts and `malaria_source_semantics_profile_2026-07-05.md` for the current
+standing: source metric extraction is accepted, rebuilt, and validated; EPI
+status remains provisional and is not a decision-facing dashboard input.
 
 ## Decision
 
@@ -130,5 +130,6 @@ Duplicate bootstrap objects removed from `analytics/gis`:
 
 The 2026-06-28 next step was to build final BI views and datasets. That is no
 longer the current next step. Source metrics are now accepted and rebuilt, and
-the BI presentation boundary is defined in the parent `SURFACE_GUIDE.md`.
-EPI/status remains a separate provisional slice.
+the BI presentation boundary is defined in
+`../contracts/MALARIA_BI_PRESENTATION_CONTRACT.md`. EPI/status remains a
+separate provisional slice.

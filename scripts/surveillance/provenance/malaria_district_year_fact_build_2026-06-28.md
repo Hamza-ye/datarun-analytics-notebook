@@ -11,7 +11,8 @@ input.
 
 `surveillance.malaria_district_year_fact` is the annual district analytical
 fact for annual summaries. Current dashboard use is governed by the BI
-presentation boundary in `../SURFACE_GUIDE.md`.
+presentation boundary in
+`../contracts/MALARIA_BI_PRESENTATION_CONTRACT.md`.
 
 It is built from:
 

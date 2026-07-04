@@ -473,7 +473,7 @@ district context is not fully resolved.
 ## Non-Decisions
 
 This profile does not replace the active source rule in
-`scripts/surveillance/CANONICAL_LAYER_GUIDE.md`.
+`scripts/surveillance/contracts/MALARIA_SOURCE_METRIC_CONTRACT.md`.
 
 This profile does not change the unresolved post-facility policy.
 
