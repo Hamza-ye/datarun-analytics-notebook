@@ -233,6 +233,7 @@ Removal-bound legacy cleanup gate:
 
 ## Current Notes
 
+- [task28_routine_inventory_consumer_contract_exploration_2026-07-04.md](/home/hamza/datarun_analytics/scripts/supply/task28_routine_inventory_consumer_contract_exploration_2026-07-04.md)
 - [task27_routine_inventory_period_inference_build_plan_2026-07-03.md](/home/hamza/datarun_analytics/scripts/supply/task27_routine_inventory_period_inference_build_plan_2026-07-03.md)
 - [task26_routine_inventory_movement_handoff_build_plan_2026-07-03.md](/home/hamza/datarun_analytics/scripts/supply/task26_routine_inventory_movement_handoff_build_plan_2026-07-03.md)
 - [task25_routine_stocktake_snapshot_selection_build_plan_2026-07-03.md](/home/hamza/datarun_analytics/scripts/supply/task25_routine_stocktake_snapshot_selection_build_plan_2026-07-03.md)
