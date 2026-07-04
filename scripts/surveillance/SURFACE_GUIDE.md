@@ -1,8 +1,8 @@
 # Surveillance Surface Guide
 
-This guide describes the stable BI-facing surveillance surfaces. It intentionally
-does not track build history, dated validation counts, or open investigation
-registers; those belong in `provenance/`.
+This guide describes the surveillance surfaces and their current BI readiness.
+It intentionally does not track build history, dated validation counts, or open
+investigation registers; those belong in `provenance/`.
 
 For layer diagrams, qualified joins, cardinality, synthetic key rules, and
 population allocation rules, use:
@@ -24,29 +24,39 @@ District-period and district-year tables are aggregate marts. They support
 reporting, performance, and EPI/status logic, but they do not replace the
 HF-period fact as the low-grain analytical base.
 
+Current readiness:
+
+- The pre-2023 malaria metric extraction rule is under review.
+- Case and district facts are QA/source-review inputs until the accepted source
+  metric rule is encoded and rebuilt.
+- EPI status outputs are provisional and not decision-facing dashboard inputs.
+- Missing source years and missing imported weeks are source-availability gaps,
+  not zero disease activity.
+
 ## BI-Facing Tables
 
-Expose these tables first for dashboards and analytical datasets.
+These surfaces exist in the BI-facing schema. Their current use is constrained
+by source metric readiness.
 
-| object | role | grain | dashboard use |
+| object | role | grain | current use |
 | --- | --- | --- | --- |
-| `surveillance.malaria_hf_period_fact` | low-grain malaria case fact | `period_type + year + week + hf_code` | HF-period exploration, denominator QA, drilldown |
-| `surveillance.malaria_district_period_fact` | district-period aggregate mart | `period_type + year + week + district_code` | district maps, trends, period drilldown |
-| `surveillance.malaria_district_year_fact` | district-year aggregate mart | `year + district_code` | annual summaries and annual EPI inputs |
-| `surveillance.malaria_epi_district_year` | annual district EPI status mart | `year + district_code` | annual status and threshold context |
-| `surveillance.malaria_epi_district_period` | period district EPI status mart | `period_type + year + period_number + district_code` | weekly/monthly operational status |
+| `surveillance.malaria_hf_period_fact` | low-grain malaria case fact | `period_type + year + week + hf_code` | QA/source review until source metric extraction is accepted and rebuilt |
+| `surveillance.malaria_district_period_fact` | district-period aggregate mart | `period_type + year + week + district_code` | QA/source review until source metric extraction is accepted and rebuilt |
+| `surveillance.malaria_district_year_fact` | district-year aggregate mart | `year + district_code` | QA/source review until source metric extraction is accepted and rebuilt |
+| `surveillance.malaria_epi_district_year` | annual district EPI status mart | `year + district_code` | provisional; not decision-facing |
+| `surveillance.malaria_epi_district_period` | period district EPI status mart | `period_type + year + period_number + district_code` | provisional; not decision-facing |
 
 ## What Belongs In `surveillance`
 
-Use `surveillance` for stable analytical surfaces that a BI dataset can expose
-with minimal hiding:
+Use `surveillance` for analytical surfaces that a BI dataset can expose after
+the source metric rule and consumer boundary are accepted:
 
 - readable metric names
 - durable grains
 - additive case/testing numerators
 - denominator values needed to calculate public rates
 - denominator and source quality flags needed for filters
-- EPI status outputs derived from district facts
+- EPI status outputs derived from district facts, after EPI logic is accepted
 
 The `surveillance` schema should stay small. Do not add staging tables,
 source-normalized substrates, denominator construction tables, review registers,
@@ -102,7 +112,7 @@ shared-PPC, and synthetic-facility conditions are exposed through quality flags.
 
 ## Rate Policy
 
-Canonical facts should prioritize additive numerators and denominators. Public
+Analytical facts should prioritize additive numerators and denominators. Public
 dashboard rates should be calculated as ratio-of-sums metrics in Superset or in
 thin BI views.
 
@@ -115,20 +125,26 @@ such as:
 - positivity and case-fatality ratios
 
 Treat those columns as retained current-surface compatibility and QA fields.
-Do not add new hardcoded scaled rate columns to canonical facts. For public
+Do not add new hardcoded scaled rate columns to analytical facts. For public
 KPIs, define named BI metrics from additive fields.
 
-## Recommended BI Inputs
+## BI Input Readiness
 
-Use:
+Current QA/source-review inputs:
 
-- `surveillance.malaria_district_year_fact` for annual summaries.
 - `surveillance.malaria_district_period_fact` for district-period maps and
   trends.
-- `surveillance.malaria_epi_district_year` for annual EPI status.
-- `surveillance.malaria_epi_district_period` for weekly/monthly EPI status.
+- `surveillance.malaria_district_year_fact` for annual summaries.
 - `surveillance.malaria_hf_period_fact` for low-grain drilldown and denominator
   QA.
+
+Not decision-facing yet:
+
+- `surveillance.malaria_epi_district_year`
+- `surveillance.malaria_epi_district_period`
+
+These EPI surfaces depend on corrected source metrics and manager-reviewed EPI
+logic before dashboard use.
 
 Avoid exposing `surveillance_audit` tables as default dashboard datasets. They
 are useful for auditing and troubleshooting, but they carry source/rebuild

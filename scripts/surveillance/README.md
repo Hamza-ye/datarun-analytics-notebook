@@ -26,21 +26,37 @@ Audit, rebuild, denominator, source-normalized, and QA schema:
 surveillance_audit
 ```
 
-Only dashboard-ready analytical surfaces belong in `surveillance`. Tables that
-explain how the surface was rebuilt, normalized, patched, allocated, or checked
-belong in `surveillance_audit`.
+Only analytical surfaces intended for dashboard use belong in `surveillance`.
+Tables that explain how the surface was rebuilt, normalized, patched, allocated,
+or checked belong in `surveillance_audit`. Current dashboard readiness is stated
+below.
+
+## Current Standing
+
+The surveillance surfaces are not ready for unrestricted dashboard use while the
+pre-2023 malaria metric extraction rule is under review. The current evidence
+profile is:
+
+- [provenance/malaria_source_semantics_profile_2026-07-05.md](provenance/malaria_source_semantics_profile_2026-07-05.md)
+
+Until that rule is accepted and the dependent facts are rebuilt:
+
+- use case and district facts only for QA/source review;
+- do not use EPI status tables for decision-facing dashboards;
+- do not treat missing source years or missing imported weeks as zero disease
+  activity.
 
 ## BI-Facing Tables
 
 | table | grain | role |
 | --- | --- | --- |
-| `surveillance.malaria_hf_period_fact` | `period_type + year + week + hf_code` | Low-grain analytical case fact. Denominator and quality context are HF-year and catchment/PPC-aware, but cases are not assigned to catchments. |
-| `surveillance.malaria_district_period_fact` | `period_type + year + week + district_code` | District-period aggregate mart for maps, trends, period drilldown, and EPI inputs. |
-| `surveillance.malaria_district_year_fact` | `year + district_code` | Annual district aggregate mart for summaries and annual EPI inputs. |
-| `surveillance.malaria_epi_district_year` | `year + district_code` | Annual district EPI status mart derived from district-year facts. |
-| `surveillance.malaria_epi_district_period` | `period_type + year + period_number + district_code` | Period district EPI status mart derived from district-period facts. |
+| `surveillance.malaria_hf_period_fact` | `period_type + year + week + hf_code` | Low-grain analytical case fact. Denominator and quality context are HF-year and catchment/PPC-aware, but cases are not assigned to catchments. Current use is QA/source review until source metric extraction is accepted and rebuilt. |
+| `surveillance.malaria_district_period_fact` | `period_type + year + week + district_code` | District-period aggregate mart for maps, trends, and period drilldown. Current use is QA/source review until source metric extraction is accepted and rebuilt. |
+| `surveillance.malaria_district_year_fact` | `year + district_code` | Annual district aggregate mart for summaries. Current use is QA/source review until source metric extraction is accepted and rebuilt. |
+| `surveillance.malaria_epi_district_year` | `year + district_code` | Provisional annual district EPI status mart derived from district-year facts. Not a decision-facing dashboard input yet. |
+| `surveillance.malaria_epi_district_period` | `period_type + year + period_number + district_code` | Provisional period district EPI status mart derived from district-period facts. Not a decision-facing dashboard input yet. |
 
-District facts are aggregate marts, not the source of truth. EPI tables are
+District facts are aggregate marts, not the low-grain case base. EPI tables are
 status marts derived from district facts.
 
 ## Source Contracts

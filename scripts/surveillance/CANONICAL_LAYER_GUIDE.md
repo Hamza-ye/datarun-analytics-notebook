@@ -1,7 +1,7 @@
 # Canonical Layer Guide
 
-Purpose: document stable surveillance layers, grains, joins, synthetic key
-rules, and denominator allocation.
+Purpose: document surveillance layers, grains, joins, synthetic key rules,
+denominator allocation, and current BI readiness.
 
 Core boundary: malaria cases are HF-period records. Catchments and PPCs build
 population denominators; they do not create a direct case-to-catchment event
@@ -11,15 +11,17 @@ grain.
 
 ### BI-Facing Analytical Layer
 
-Tables in `surveillance` are the only default BI-facing surfaces.
+Tables in `surveillance` are analytical surfaces. Current dashboard readiness is
+limited by the source metric extraction review described in the malaria case
+source section.
 
 | table | grain | primary join keys | role |
 | --- | --- | --- | --- |
-| `surveillance.malaria_hf_period_fact` | `period_type + year + week + hf_code` | `hf_code`, `year` | Low-grain analytical case fact. |
-| `surveillance.malaria_district_period_fact` | `period_type + year + week + district_code` | `district_code`, `year` | District-period aggregate mart. |
-| `surveillance.malaria_district_year_fact` | `year + district_code` | `district_code`, `year` | Annual district aggregate mart. |
-| `surveillance.malaria_epi_district_year` | `year + district_code` | `district_code`, `year` | Annual district EPI status mart. |
-| `surveillance.malaria_epi_district_period` | `period_type + year + period_number + district_code` | `district_code`, `year`, `period_type`, `period_number` | Period district EPI status mart. |
+| `surveillance.malaria_hf_period_fact` | `period_type + year + week + hf_code` | `hf_code`, `year` | Low-grain analytical case fact. QA/source-review use until source metric extraction is accepted and rebuilt. |
+| `surveillance.malaria_district_period_fact` | `period_type + year + week + district_code` | `district_code`, `year` | District-period aggregate mart. QA/source-review use until source metric extraction is accepted and rebuilt. |
+| `surveillance.malaria_district_year_fact` | `year + district_code` | `district_code`, `year` | Annual district aggregate mart. QA/source-review use until source metric extraction is accepted and rebuilt. |
+| `surveillance.malaria_epi_district_year` | `year + district_code` | `district_code`, `year` | Provisional annual district EPI status mart. Not decision-facing yet. |
+| `surveillance.malaria_epi_district_period` | `period_type + year + period_number + district_code` | `district_code`, `year`, `period_type`, `period_number` | Provisional period district EPI status mart. Not decision-facing yet. |
 
 ### Audit, Source, And Denominator Layer
 
@@ -82,6 +84,12 @@ Policy:
 - No fallback from post `hf_code` to `hf_code_mapped` is used.
 - Raw abbreviations stay in `surveillance_audit.malaria_period_source`.
   BI-facing facts expose readable metric names.
+- The pre-2023 core metric extraction rule is under review. Current evidence is
+  in `provenance/malaria_source_semantics_profile_2026-07-05.md`.
+- Until the source metric rule is accepted and rebuilt, downstream case facts are
+  QA/source-review inputs, not decision-facing dashboard inputs.
+- Missing source years and missing imported weeks are source-availability gaps,
+  not zero disease activity.
 
 Period semantics:
 
@@ -206,7 +214,7 @@ year + district_code
 
 Policy:
 
-- District facts are aggregate marts, not the source of truth.
+- District facts are aggregate marts, not the low-grain case base.
 - Annual district population is carried once per district-year; it is not
   summed across periods.
 - District facts keep period coverage and denominator quality fields.
@@ -232,6 +240,8 @@ Policy:
 - Annual status does not classify incomplete annual coverage as normal, alert,
   or epidemic.
 - YTD/current-year status is not a physical canonical table now.
+- EPI status is provisional and disabled for decision-facing dashboard use until
+  source metrics are repaired and EPI logic is manager-reviewed.
 
 ## Joins To Use
 
