@@ -184,6 +184,60 @@ This comparison supports two conclusions:
   populated burden fields are species fields, not the normal confirmed or
   diagnostic-positive fields.
 
+## Candidate Rule Impact
+
+The current built source has zero extracted confirmed cases for 2011-2021.
+The evidence-backed candidate rule repairs 2011-2016 and 2018-2022 regardless
+of the 2017 decision. The only remaining choice is whether 2017 stays zero or
+uses the transition-year species candidate.
+
+| year | periods | HFs | districts | candidate excluding 2017 exception | candidate including 2017 exception | current built confirmed |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2011 | 12 | 2,091 | 270 | 78,213 | 78,213 | 0 |
+| 2012 | 12 | 2,648 | 314 | 106,050 | 106,050 | 0 |
+| 2013 | 12 | 2,650 | 312 | 102,686 | 102,686 | 0 |
+| 2014 | 12 | 2,333 | 286 | 86,778 | 86,778 | 0 |
+| 2015 | 12 | 1,630 | 198 | 61,893 | 61,893 | 0 |
+| 2016 | 12 | 1,644 | 190 | 87,412 | 87,412 | 0 |
+| 2017 | 52 | 1,049 | 254 | 0 | 114,002 | 0 |
+| 2018 | 51 | 1,176 | 275 | 140,105 | 140,105 | 0 |
+| 2019 | 52 | 1,255 | 276 | 158,151 | 158,151 | 0 |
+| 2020 | 52 | 1,110 | 249 | 153,992 | 153,992 | 0 |
+| 2021 | 52 | 1,240 | 193 | 130,663 | 130,663 | 0 |
+| 2022 | 52 | 1,195 | 187 | 107,510 | 107,510 | 107,510 |
+
+If 2017 is included through `pf + pv + mic_mix`, its candidate burden is spread
+across 229 of 254 districts. District-level profile:
+
+| profile | value |
+| --- | ---: |
+| districts | 254 |
+| districts with candidate burden | 229 |
+| candidate confirmed | 114,002 |
+| minimum district candidate | 0 |
+| median district candidate | 47 |
+| maximum district candidate | 8,009 |
+| deaths | 37 |
+
+Top 2017 districts by candidate burden:
+
+| governorate | district | district code | rows | HFs | candidate confirmed | pf | pv | mic_mix | deaths |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Al Hudaydah | Alluheyah | 1802 | 184 | 5 | 8,009 | 8,008 | 1 | 0 | 0 |
+| Al Hudaydah | Hays | 1819 | 100 | 3 | 5,576 | 5,576 | 0 | 0 | 0 |
+| Hajjah | Bani Qa'is | 1724 | 221 | 7 | 5,502 | 5,456 | 38 | 8 | 6 |
+| Hajjah | Abs | 1704 | 217 | 8 | 5,231 | 5,230 | 1 | 0 | 0 |
+| Al Hudaydah | Zabid | 1824 | 246 | 5 | 5,218 | 5,152 | 66 | 0 | 0 |
+| Al Hudaydah | At Tuhayat | 1826 | 259 | 10 | 4,396 | 4,396 | 0 | 0 | 1 |
+| Al Hudaydah | Al Qanawis | 1806 | 229 | 5 | 4,091 | 3,927 | 19 | 145 | 0 |
+| Al Hudaydah | Al Hawak | 1821 | 474 | 13 | 3,978 | 3,936 | 42 | 0 | 1 |
+| Al Hudaydah | Al Garrahi | 1825 | 192 | 6 | 3,392 | 2,271 | 259 | 862 | 0 |
+| Al Hudaydah | Az Zuhrah | 1801 | 83 | 2 | 3,297 | 3,297 | 0 | 0 | 0 |
+
+Because EPI status uses rolling prior-year baselines, the 2017 choice would
+affect any future accepted EPI build that uses 2017 as a historical observation.
+This profile does not accept EPI status use.
+
 ## Selected Pre-2023 Per-Class Metrics
 
 | year | class id | class category | rows | confirmed total | RDT positive | microscopy positive | probable cases | pf | pv | admissions | deaths |
