@@ -12,14 +12,14 @@ grain.
 ### BI-Facing Analytical Layer
 
 Tables in `surveillance` are analytical surfaces. Current dashboard readiness is
-limited by the source metric extraction review described in the malaria case
-source section.
+limited until the accepted malaria source metric rule is encoded, rebuilt, and
+validated.
 
 | table | grain | primary join keys | role |
 | --- | --- | --- | --- |
-| `surveillance.malaria_hf_period_fact` | `period_type + year + week + hf_code` | `hf_code`, `year` | Low-grain analytical case fact. QA/source-review use until source metric extraction is accepted and rebuilt. |
-| `surveillance.malaria_district_period_fact` | `period_type + year + week + district_code` | `district_code`, `year` | District-period aggregate mart. QA/source-review use until source metric extraction is accepted and rebuilt. |
-| `surveillance.malaria_district_year_fact` | `year + district_code` | `district_code`, `year` | Annual district aggregate mart. QA/source-review use until source metric extraction is accepted and rebuilt. |
+| `surveillance.malaria_hf_period_fact` | `period_type + year + week + hf_code` | `hf_code`, `year` | Low-grain analytical case fact. QA/source-review use until source metric extraction is encoded, rebuilt, and validated. |
+| `surveillance.malaria_district_period_fact` | `period_type + year + week + district_code` | `district_code`, `year` | District-period aggregate mart. QA/source-review use until source metric extraction is encoded, rebuilt, and validated. |
+| `surveillance.malaria_district_year_fact` | `year + district_code` | `district_code`, `year` | Annual district aggregate mart. QA/source-review use until source metric extraction is encoded, rebuilt, and validated. |
 | `surveillance.malaria_epi_district_year` | `year + district_code` | `district_code`, `year` | Provisional annual district EPI status mart. Not decision-facing yet. |
 | `surveillance.malaria_epi_district_period` | `period_type + year + period_number + district_code` | `district_code`, `year`, `period_type`, `period_number` | Provisional period district EPI status mart. Not decision-facing yet. |
 
@@ -84,10 +84,23 @@ Policy:
 - No fallback from post `hf_code` to `hf_code_mapped` is used.
 - Raw abbreviations stay in `surveillance_audit.malaria_period_source`.
   BI-facing facts expose readable metric names.
-- The pre-2023 core metric extraction rule is under review. Current evidence is
-  in `provenance/malaria_source_semantics_profile_2026-07-05.md`.
-- Until the source metric rule is accepted and rebuilt, downstream case facts are
-  QA/source-review inputs, not decision-facing dashboard inputs.
+- The accepted core metric extraction rule follows the source shape:
+  - `2011-2016`: monthly pre rows, aggregate age classes `2` and `5`.
+  - `2017`: weekly transition exception, class `9` only. Carry confirmed
+    burden from `pf + pv + mic_mix`; do not infer RDT, microscopy, tested,
+    age, sex, or diagnostic subgroup fields for this year.
+  - `2018-2021`: weekly pre rows, aggregate age classes `2` and `5`.
+  - `2022`: weekly pre rows, split sex/age classes `1`, `3`, `4`, and `6`.
+  - `2024` onward: post rows, top-level diagnostic-positive fields for core
+    positives and sex/age detail fields for examined totals unless a later
+    accepted source rule supersedes this.
+- Female-total and pregnant measures are subgroup measures. They remain visible
+  as subgroup fields and are not added to core totals.
+- Current evidence is in
+  `provenance/malaria_source_semantics_profile_2026-07-05.md`.
+- Until the accepted source metric rule is encoded, rebuilt, and validated,
+  downstream case facts are QA/source-review inputs, not decision-facing
+  dashboard inputs.
 - Missing source years and missing imported weeks are source-availability gaps,
   not zero disease activity.
 

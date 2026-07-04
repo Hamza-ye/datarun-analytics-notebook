@@ -33,13 +33,12 @@ below.
 
 ## Current Standing
 
-The surveillance surfaces are not ready for unrestricted dashboard use while the
-pre-2023 malaria metric extraction rule is under review. The current evidence
-profile is:
+The malaria source metric rule has been reviewed and accepted for
+implementation. The current accepted rule and evidence profile are:
 
 - [provenance/malaria_source_semantics_profile_2026-07-05.md](provenance/malaria_source_semantics_profile_2026-07-05.md)
 
-Until that rule is accepted and the dependent facts are rebuilt:
+Until that rule is encoded, rebuilt, and validated in the dependent facts:
 
 - use case and district facts only for QA/source review;
 - do not use EPI status tables for decision-facing dashboards;
@@ -50,9 +49,9 @@ Until that rule is accepted and the dependent facts are rebuilt:
 
 | table | grain | role |
 | --- | --- | --- |
-| `surveillance.malaria_hf_period_fact` | `period_type + year + week + hf_code` | Low-grain analytical case fact. Denominator and quality context are HF-year and catchment/PPC-aware, but cases are not assigned to catchments. Current use is QA/source review until source metric extraction is accepted and rebuilt. |
-| `surveillance.malaria_district_period_fact` | `period_type + year + week + district_code` | District-period aggregate mart for maps, trends, and period drilldown. Current use is QA/source review until source metric extraction is accepted and rebuilt. |
-| `surveillance.malaria_district_year_fact` | `year + district_code` | Annual district aggregate mart for summaries. Current use is QA/source review until source metric extraction is accepted and rebuilt. |
+| `surveillance.malaria_hf_period_fact` | `period_type + year + week + hf_code` | Low-grain analytical case fact. Denominator and quality context are HF-year and catchment/PPC-aware, but cases are not assigned to catchments. Current use is QA/source review until source metric extraction is encoded, rebuilt, and validated. |
+| `surveillance.malaria_district_period_fact` | `period_type + year + week + district_code` | District-period aggregate mart for maps, trends, and period drilldown. Current use is QA/source review until source metric extraction is encoded, rebuilt, and validated. |
+| `surveillance.malaria_district_year_fact` | `year + district_code` | Annual district aggregate mart for summaries. Current use is QA/source review until source metric extraction is encoded, rebuilt, and validated. |
 | `surveillance.malaria_epi_district_year` | `year + district_code` | Provisional annual district EPI status mart derived from district-year facts. Not a decision-facing dashboard input yet. |
 | `surveillance.malaria_epi_district_period` | `period_type + year + period_number + district_code` | Provisional period district EPI status mart derived from district-period facts. Not a decision-facing dashboard input yet. |
 

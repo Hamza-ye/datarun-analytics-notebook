@@ -2,14 +2,23 @@
 
 Date: 2026-07-05
 
-Status: evidence profile, not an accepted contract.
+Status: evidence profile with review outcome recorded; not an active contract.
 
 Purpose: profile the malaria source tables before accepting or encoding the
 metric extraction rule for `surveillance_audit.malaria_period_source`.
 
-This profile is intentionally kept in `provenance/`. The accepted source rule,
-once reviewed, should be stated in the active surveillance guide and then
-encoded in SQL.
+This profile is intentionally kept in `provenance/`. The active surveillance
+guide is the source for the accepted rule; SQL implementation should conform to
+that active rule, not to this profile directly.
+
+Review outcome recorded on 2026-07-05:
+
+- 2017 is accepted as a narrow transition exception. Its confirmed burden is
+  carried from class `9` as `pf + pv + mic_mix`.
+- 2017 does not define the normal source metric rule and does not infer RDT,
+  microscopy, tested, age, sex, or diagnostic subgroup detail.
+- Female-total and pregnant values remain subgroup measures and are not added to
+  core totals.
 
 ## Scope
 
@@ -150,7 +159,7 @@ The populated 2017 burden fields are:
 | `mic_mix` | 2,322 |
 | `deaths` | 37 |
 
-If 2017 is accepted through species fields, the candidate total is:
+The accepted 2017 transition confirmed total is:
 
 ```text
 pf + pv + mic_mix = 114,002
@@ -206,7 +215,7 @@ uses the transition-year species candidate.
 | 2021 | 52 | 1,240 | 193 | 130,663 | 130,663 | 0 |
 | 2022 | 52 | 1,195 | 187 | 107,510 | 107,510 | 107,510 |
 
-If 2017 is included through `pf + pv + mic_mix`, its candidate burden is spread
+With 2017 included through `pf + pv + mic_mix`, its burden is spread
 across 229 of 254 districts. District-level profile:
 
 | profile | value |
@@ -430,7 +439,7 @@ surface for mapping work. Using unresolved rows for denominator/rate/status
 outputs would require a separate eligibility decision because their facility or
 district context is not fully resolved.
 
-## Findings To Feed The Source Rule Review
+## Findings Feeding The Accepted Source Rule
 
 1. The pre-2023 period and join mechanics are clean for the profiled data.
 2. The current pre-2023 core metric extraction rule is not valid for all
@@ -449,28 +458,27 @@ district context is not fully resolved.
 4. Female total and pregnant classes are subgroup measures in the profiled
    pre-2023 rows. Adding them to age or sex/age core totals would double count.
 5. Current EPI/status surfaces depend on downstream facts built from the current
-   source. They should remain provisional until the source extraction rule is
-   accepted and dependent facts are rebuilt.
+   source. They should remain provisional until the accepted source extraction
+   rule is rebuilt and manager-reviewed EPI logic is in place.
 
 ## Non-Decisions
 
-This profile does not accept a source extraction rule.
-
-This profile does not decide how to derive 2017 confirmed cases.
+This profile does not replace the active source rule in
+`scripts/surveillance/CANONICAL_LAYER_GUIDE.md`.
 
 This profile does not change the unresolved post-facility policy.
 
 This profile does not accept BI/dashboard use of EPI status.
 
-## Review Questions
+## Answered Review Decisions
 
-1. Should the accepted confirmed-case extraction rule use a source-shape order:
-   classes `1/3/4/6` where present, else classes `2/5` where present, with
-   `2017` handled separately?
-2. For 2017, should confirmed cases be derived from `pf + pv + mic_mix` in
-   class `9`, or should 2017 remain excluded/provisional until source
-   documentation or domain approval confirms that interpretation?
-3. Should unresolved post facilities be included in observed case totals while
+1. The accepted confirmed-case extraction rule follows the observed source shape
+   by year family, not a single class family across all years.
+2. The accepted 2017 confirmed burden is class `9` `pf + pv + mic_mix`.
+3. EPI status remains provisional and not decision-facing until the source rule
+   is rebuilt and manager-reviewed EPI logic is accepted.
+
+## Remaining Review Questions
+
+1. Should unresolved post facilities be included in observed case totals while
    excluded from denominator/rate/status eligibility until resolved?
-4. Should active BI guidance mark EPI status as provisional/disabled until the
-   accepted extraction rule and manager-reviewed EPI logic are in place?
