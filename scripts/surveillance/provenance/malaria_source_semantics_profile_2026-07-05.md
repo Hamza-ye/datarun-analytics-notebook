@@ -238,6 +238,90 @@ Because EPI status uses rolling prior-year baselines, the 2017 choice would
 affect any future accepted EPI build that uses 2017 as a historical observation.
 This profile does not accept EPI status use.
 
+## Fact Projection Implications
+
+The source repair needs to include the HF-period fact projection, not only
+`surveillance_audit.malaria_period_source`.
+
+Current fact projection behavior in `02_refresh_surveillance_canonical.sql`
+derives:
+
+```text
+rdt_positive_total =
+  male_under_5 + male_over_5 + female_under_5 + female_over_5
+  + female_total + pregnant
+
+microscopy_positive_total =
+  male_under_5 + male_over_5 + female_under_5 + female_over_5
+  + female_total + pregnant
+```
+
+That adds subgroup measures to core sex/age totals where both are present.
+It also misses the aggregate age classes `2/5` in years where those classes are
+the total-bearing classes.
+
+Current live HF-period fact profile:
+
+| year | RDT cases | microscopy cases | confirmed cases | current RDT positive total | current microscopy positive total | female total RDT | female total microscopy | pregnant RDT | pregnant microscopy |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2011 | null | null | 0 | 9,236 | 21,582 | 8,746 | 20,251 | 490 | 1,331 |
+| 2012 | null | null | 0 | 16,411 | 26,688 | 15,054 | 25,004 | 1,357 | 1,684 |
+| 2013 | null | null | 0 | 15,761 | 24,624 | 14,644 | 23,053 | 1,117 | 1,571 |
+| 2014 | null | null | 0 | 14,077 | 20,765 | 13,324 | 19,484 | 753 | 1,281 |
+| 2015 | null | null | 0 | 11,468 | 13,682 | 10,697 | 12,777 | 771 | 905 |
+| 2016 | null | null | 0 | 17,992 | 15,799 | 16,323 | 14,453 | 1,669 | 1,346 |
+| 2017 | null | null | 0 | 0 | 0 | null | null | null | null |
+| 2018 | null | null | 0 | 23,045 | 39,273 | 20,960 | 34,947 | 2,085 | 4,326 |
+| 2019 | null | null | 0 | 20,137 | 47,982 | 18,565 | 43,748 | 1,572 | 4,234 |
+| 2020 | null | null | 0 | 22,389 | 45,379 | 20,945 | 42,289 | 1,444 | 3,090 |
+| 2021 | null | null | 0 | 33,793 | 28,516 | 32,394 | 27,250 | 1,399 | 1,266 |
+| 2022 | 68,209 | 39,301 | 107,510 | 68,628 | 39,439 | null | null | 419 | 138 |
+| 2024 | 77,909 | 29,024 | 106,933 | 111,895 | 43,231 | 32,764 | 13,827 | 1,222 | 380 |
+| 2025 | 67,417 | 24,766 | 92,183 | 96,126 | 36,847 | 27,810 | 11,789 | 899 | 292 |
+| 2026 | 20,728 | 6,053 | 26,781 | 29,650 | 9,055 | 8,646 | 2,952 | 276 | 50 |
+
+For 2022 and post-2023 rows, current positive totals exceed core case positives
+by the subgroup amounts. For 2011-2016 and 2018-2021, current fact totals contain
+only female-total and pregnant subgroup values while core case fields remain
+zero.
+
+Candidate pre-2023 diagnostic totals from the evidence-backed class family
+compared to current fact totals:
+
+| year | candidate RDT examined | candidate RDT positive | candidate microscopy examined | candidate microscopy positive | current fact RDT examined total | current fact RDT positive total | current fact microscopy examined total | current fact microscopy positive total |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2011 | 80,883 | 25,413 | 498,081 | 52,800 | 27,490 | 9,236 | 225,504 | 21,582 |
+| 2012 | 138,473 | 39,448 | 627,636 | 66,602 | 59,173 | 16,411 | 284,588 | 26,688 |
+| 2013 | 157,315 | 39,400 | 723,011 | 63,286 | 62,149 | 15,761 | 360,286 | 24,624 |
+| 2014 | 141,438 | 35,020 | 643,396 | 51,758 | 53,351 | 14,077 | 297,270 | 20,765 |
+| 2015 | 97,801 | 27,944 | 449,822 | 33,949 | 39,913 | 11,468 | 221,789 | 13,682 |
+| 2016 | 146,673 | 48,963 | 772,584 | 38,449 | 56,244 | 17,992 | 462,510 | 15,799 |
+| 2017 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| 2018 | 266,824 | 56,455 | 574,100 | 83,650 | 114,644 | 23,045 | 283,362 | 39,273 |
+| 2019 | 360,355 | 54,000 | 837,918 | 104,151 | 156,973 | 20,137 | 398,116 | 47,982 |
+| 2020 | 395,704 | 56,777 | 791,076 | 97,215 | 197,013 | 22,389 | 395,957 | 45,379 |
+| 2021 | 554,707 | 74,727 | 601,222 | 55,936 | 307,728 | 33,793 | 334,499 | 28,516 |
+| 2022 | 622,911 | 68,209 | 528,853 | 39,301 | 647,380 | 68,628 | 551,283 | 39,439 |
+
+Post-2023 top tested fields are not consistently populated:
+
+| year | top RDTs tested | top Mic tested | top Total tested | top Total positive | sex/age RDT examined | sex/age microscopy examined | female total RDT examined | pregnant RDT examined |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 2024 | 0 | 0 | 0 | 0 | 600,633 | 548,541 | 292,575 | 18,288 |
+| 2025 | 0 | 0 | 0 | 0 | 506,725 | 553,141 | 241,681 | 14,066 |
+| 2026 | 117,778 | 99,169 | 216,947 | 18,214 | 185,249 | 153,988 | 91,487 | 5,953 |
+
+Implication for the repair:
+
+- core case fields should come from the accepted source-shape rule;
+- subgroup fields should remain visible as subgroup fields;
+- total diagnostic numerator/denominator fields used for positivity ratios
+  should not be built by adding female-total or pregnant subgroup values to
+  core totals;
+- post-2023 tested-denominator handling needs an explicit source-shape rule
+  because top tested fields are zero in 2024-2025 and nonzero but divergent in
+  2026.
+
 ## Selected Pre-2023 Per-Class Metrics
 
 | year | class id | class category | rows | confirmed total | RDT positive | microscopy positive | probable cases | pf | pv | admissions | deaths |
