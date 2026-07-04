@@ -11,7 +11,8 @@ hard to misuse and the SQL shape matches the documented contract.
 
 The immediate issue is that annual population denominators are repeated on
 period-grain case rows. That finding is evidence that the current
-case/population rate contract needs review before BI rate datasets are created.
+case/population metric boundary contract needs review before BI rate datasets
+are created.
 
 ## Non-Drift Rules
 

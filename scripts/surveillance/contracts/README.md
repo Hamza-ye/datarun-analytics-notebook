@@ -13,7 +13,7 @@ new surveillance dashboard surfaces.
 | [POPULATION_DENOMINATOR_CONTRACT.md](POPULATION_DENOMINATOR_CONTRACT.md) | accepted | Catchment/PPC population denominator construction and allocation. |
 | [MALARIA_SYNTHETIC_FACILITY_CONTRACT.md](MALARIA_SYNTHETIC_FACILITY_CONTRACT.md) | accepted | Handling of unresolved post-2023 facilities and consumer exposure. |
 | [MALARIA_BI_PRESENTATION_CONTRACT.md](MALARIA_BI_PRESENTATION_CONTRACT.md) | accepted except rate datasets under review | First decision-facing BI/dashboard boundary and metric definitions. |
-| [MALARIA_CASE_POPULATION_RATE_CONTRACT.md](MALARIA_CASE_POPULATION_RATE_CONTRACT.md) | under review | District and HF case/population rate eligibility and aggregation grain. Current wording is evidence until replaced by a denominator-safe metric boundary. |
+| [MALARIA_CASE_POPULATION_METRIC_BOUNDARY_CONTRACT.md](MALARIA_CASE_POPULATION_METRIC_BOUNDARY_CONTRACT.md) | proposed replacement boundary | District and HF case/population metric grains, denominator eligibility, and BI-safe rate surfaces. Pending review before SQL shape changes. |
 | [MALARIA_EPI_STATUS_BOUNDARY_CONTRACT.md](MALARIA_EPI_STATUS_BOUNDARY_CONTRACT.md) | provisional boundary | Current EPI status tables as evidence only; method not accepted. |
 
 ## Contract Organization Rule
@@ -27,7 +27,8 @@ Keep dated profiles, validation counts, investigations, and historical notes in
 
 ## Active Review
 
-The case/population rate boundary is under review because annual population
-denominators are repeated on period-grain facts. Use
-`../provenance/case_population_metric_boundary_workplan_2026-07-05.md` before
-creating BI rate datasets or changing rate SQL.
+The case/population metric boundary is under review because annual population
+denominators are repeated on period-grain facts. Review
+[MALARIA_CASE_POPULATION_METRIC_BOUNDARY_CONTRACT.md](MALARIA_CASE_POPULATION_METRIC_BOUNDARY_CONTRACT.md)
+and `../provenance/case_population_metric_boundary_workplan_2026-07-05.md`
+before creating BI rate datasets or changing rate SQL.

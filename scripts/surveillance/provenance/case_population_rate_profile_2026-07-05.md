@@ -3,7 +3,7 @@
 Date: 2026-07-05
 
 Status: profiling evidence for
-`../contracts/MALARIA_CASE_POPULATION_RATE_CONTRACT.md`.
+`../contracts/MALARIA_CASE_POPULATION_METRIC_BOUNDARY_CONTRACT.md`.
 
 ## Reason For Profile
 

@@ -54,7 +54,7 @@ datasets.
 | Catchment/PPC denominator construction and allocation | [contracts/POPULATION_DENOMINATOR_CONTRACT.md](contracts/POPULATION_DENOMINATOR_CONTRACT.md) |
 | Unresolved post facility retention and consumer exposure | [contracts/MALARIA_SYNTHETIC_FACILITY_CONTRACT.md](contracts/MALARIA_SYNTHETIC_FACILITY_CONTRACT.md) |
 | First BI/dashboard presentation boundary | [contracts/MALARIA_BI_PRESENTATION_CONTRACT.md](contracts/MALARIA_BI_PRESENTATION_CONTRACT.md) |
-| District and HF case/population rates | [contracts/MALARIA_CASE_POPULATION_RATE_CONTRACT.md](contracts/MALARIA_CASE_POPULATION_RATE_CONTRACT.md) |
+| District and HF case/population metrics | [contracts/MALARIA_CASE_POPULATION_METRIC_BOUNDARY_CONTRACT.md](contracts/MALARIA_CASE_POPULATION_METRIC_BOUNDARY_CONTRACT.md) |
 | Provisional EPI status boundary | [contracts/MALARIA_EPI_STATUS_BOUNDARY_CONTRACT.md](contracts/MALARIA_EPI_STATUS_BOUNDARY_CONTRACT.md) |
 
 ## Joins To Use

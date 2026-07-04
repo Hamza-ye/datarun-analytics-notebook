@@ -16,7 +16,7 @@ accepted contract.
   - `scripts/surveillance/contracts/README.md`
   - `scripts/surveillance/contracts/MALARIA_FACT_GRAIN_CONTRACT.md`
   - `scripts/surveillance/contracts/MALARIA_BI_PRESENTATION_CONTRACT.md`
-  - `scripts/surveillance/contracts/MALARIA_CASE_POPULATION_RATE_CONTRACT.md`
+  - `scripts/surveillance/contracts/MALARIA_CASE_POPULATION_METRIC_BOUNDARY_CONTRACT.md`
   - `scripts/surveillance/contracts/POPULATION_DENOMINATOR_CONTRACT.md`
   - `scripts/surveillance/contracts/MALARIA_EPI_STATUS_BOUNDARY_CONTRACT.md`
   - `scripts/surveillance/SURFACE_GUIDE.md`
@@ -123,9 +123,9 @@ should not erase observed case counts, but they must control rate eligibility.
 
 ## Active Issues To Resolve
 
-1. `MALARIA_CASE_POPULATION_RATE_CONTRACT.md` was previously accepted but names
-   period facts as rate inputs. It is now marked under review and should be
-   replaced by a denominator-safe metric boundary.
+1. The previous `MALARIA_CASE_POPULATION_RATE_CONTRACT.md` named period facts
+   as rate inputs. It has been replaced by a broader proposed metric boundary
+   contract that still requires review before SQL shape changes.
 2. `MALARIA_BI_PRESENTATION_CONTRACT.md` now pauses rate datasets, but its final
    metric section still needs alignment after the replacement metric boundary
    is accepted.

@@ -18,7 +18,7 @@ old bootstrap materialized views as active inputs for new surveillance work.
 - The malaria source metric rule is accepted, encoded, rebuilt, and validated.
 - The first BI/dashboard boundary is accepted for routine malaria control and
   burden monitoring.
-- The case/population rate boundary is under review because annual population
+- The case/population metric boundary is under review because annual population
   denominators are repeated on period-grain facts. Do not create BI rate
   datasets until the metric contract and SQL surfaces are aligned.
 - Synthetic post facilities are retained in observed case totals but are not
@@ -37,7 +37,7 @@ old bootstrap materialized views as active inputs for new surveillance work.
 | Population denominator allocation | [contracts/POPULATION_DENOMINATOR_CONTRACT.md](contracts/POPULATION_DENOMINATOR_CONTRACT.md) |
 | Synthetic facilities | [contracts/MALARIA_SYNTHETIC_FACILITY_CONTRACT.md](contracts/MALARIA_SYNTHETIC_FACILITY_CONTRACT.md) |
 | BI/dashboard presentation | [contracts/MALARIA_BI_PRESENTATION_CONTRACT.md](contracts/MALARIA_BI_PRESENTATION_CONTRACT.md) |
-| Case/population rates | [contracts/MALARIA_CASE_POPULATION_RATE_CONTRACT.md](contracts/MALARIA_CASE_POPULATION_RATE_CONTRACT.md) |
+| Case/population metrics | [contracts/MALARIA_CASE_POPULATION_METRIC_BOUNDARY_CONTRACT.md](contracts/MALARIA_CASE_POPULATION_METRIC_BOUNDARY_CONTRACT.md) |
 | EPI status boundary | [contracts/MALARIA_EPI_STATUS_BOUNDARY_CONTRACT.md](contracts/MALARIA_EPI_STATUS_BOUNDARY_CONTRACT.md) |
 
 ## Schemas

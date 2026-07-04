@@ -12,7 +12,7 @@ For layer diagrams, grains, joins, and schema boundaries, use
 - Source metrics are accepted, rebuilt, and validated.
 - Case and district facts are accepted BI inputs under the presentation
   contract.
-- Case/population rate datasets are under active boundary review; period-grain
+- Case/population metric datasets are under active boundary review; period-grain
   facts are not rate-authoritative annual or multi-period surfaces.
 - Synthetic post facilities have an accepted consumer rule.
 - EPI status outputs remain provisional and are not decision-facing dashboard
@@ -33,7 +33,7 @@ For layer diagrams, grains, joins, and schema boundaries, use
 Use these focused contracts for dashboard work:
 
 - [contracts/MALARIA_BI_PRESENTATION_CONTRACT.md](contracts/MALARIA_BI_PRESENTATION_CONTRACT.md)
-- [contracts/MALARIA_CASE_POPULATION_RATE_CONTRACT.md](contracts/MALARIA_CASE_POPULATION_RATE_CONTRACT.md)
+- [contracts/MALARIA_CASE_POPULATION_METRIC_BOUNDARY_CONTRACT.md](contracts/MALARIA_CASE_POPULATION_METRIC_BOUNDARY_CONTRACT.md)
 - [contracts/MALARIA_SYNTHETIC_FACILITY_CONTRACT.md](contracts/MALARIA_SYNTHETIC_FACILITY_CONTRACT.md)
 - [contracts/MALARIA_EPI_STATUS_BOUNDARY_CONTRACT.md](contracts/MALARIA_EPI_STATUS_BOUNDARY_CONTRACT.md)
 

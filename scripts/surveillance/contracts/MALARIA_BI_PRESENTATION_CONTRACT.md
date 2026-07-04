@@ -1,7 +1,7 @@
 # Malaria BI Presentation Contract
 
 Status: accepted for the first decision-facing surveillance dashboard surface
-except case/population rate datasets, which are under active boundary review.
+except case/population metric datasets, which are under active boundary review.
 
 This contract defines the first BI/dashboard boundary for routine malaria
 control and burden monitoring.
@@ -12,7 +12,7 @@ The first decision-facing BI surface may expose observed counts, trends, maps,
 testing metrics, and data-quality context from accepted case facts. It must not
 expose provisional EPI status as a decision-facing classification.
 
-Case/population rate datasets must wait for the replacement metric boundary
+Case/population metric datasets must wait for the replacement metric boundary
 because annual population denominators are repeated on period-grain facts.
 
 This is a routine control and burden-monitoring dashboard boundary, not an
@@ -60,7 +60,7 @@ Default public metrics should be defined as ratio-of-sums from additive fields:
 | microscopy positivity | `sum(microscopy_positive_total) / nullif(sum(microscopy_examined_total), 0)` |
 | inpatient deaths | `sum(inpatient_deaths)` |
 | inpatient case fatality | `sum(inpatient_deaths) / nullif(sum(inpatient_admissions), 0)` |
-| case/population rates | paused for replacement boundary; see [MALARIA_CASE_POPULATION_RATE_CONTRACT.md](MALARIA_CASE_POPULATION_RATE_CONTRACT.md) |
+| case/population metrics | paused for replacement boundary; see [MALARIA_CASE_POPULATION_METRIC_BOUNDARY_CONTRACT.md](MALARIA_CASE_POPULATION_METRIC_BOUNDARY_CONTRACT.md) |
 
 Do not sum or average row-level ratio columns for final KPIs. Existing ratio and
 scaled-rate columns in the facts are compatibility and QA fields.
@@ -91,9 +91,9 @@ Synthetic facility consumer handling is owned by:
 
 - [MALARIA_SYNTHETIC_FACILITY_CONTRACT.md](MALARIA_SYNTHETIC_FACILITY_CONTRACT.md)
 
-Case/population rate handling is owned by:
+Case/population metric handling is owned by:
 
-- [MALARIA_CASE_POPULATION_RATE_CONTRACT.md](MALARIA_CASE_POPULATION_RATE_CONTRACT.md)
+- [MALARIA_CASE_POPULATION_METRIC_BOUNDARY_CONTRACT.md](MALARIA_CASE_POPULATION_METRIC_BOUNDARY_CONTRACT.md)
 
 ## Exclusions
 
