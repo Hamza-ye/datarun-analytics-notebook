@@ -120,10 +120,69 @@ Interpretation from evidence:
 - `2011-2016` carry confirmed totals in aggregate age classes `2` and `5`, not
   in split sex/age classes `1`, `3`, `4`, and `6`.
 - `2017` has class `9 = Total`; `confirmed_total`, `rdt_positive`, and
-  `mic_positive` are zero, while `pf` and `pv` are nonzero.
+  `mic_positive` are zero, while `pf`, `pv`, and `mic_mix` are nonzero.
 - `2018-2021` carry confirmed totals in aggregate age classes `2` and `5`.
 - `2022` carries confirmed totals in split sex/age classes `1`, `3`, `4`, and
   `6`; pregnant rows exist as a subgroup.
+
+## 2017 Transitional Source Detail
+
+The repository's inherited bootstrap and current surveillance builds leave 2017
+confirmed cases as zero because they use `rdt_positive + mic_positive`, and both
+fields are zero for 2017. That inherited handling is parity evidence only; it
+does not prove that zero is the correct disease-burden interpretation.
+
+The 2017 source rows have one class only:
+
+| class id | class category | rows | HFs | districts | weeks |
+| ---: | --- | ---: | ---: | ---: | ---: |
+| 9 | `Total` | 21,910 | 1,049 | 254 | 52 |
+
+All 2017 source rows have zero `tested_total`, `confirmed_total`,
+`rdt_positive`, `mic_positive`, `probable_cases`, and `inpatienttotal`.
+
+The populated 2017 burden fields are:
+
+| field | sum |
+| --- | ---: |
+| `pf` | 109,847 |
+| `pv` | 1,833 |
+| `mic_mix` | 2,322 |
+| `deaths` | 37 |
+
+If 2017 is accepted through species fields, the candidate total is:
+
+```text
+pf + pv + mic_mix = 114,002
+```
+
+`pf + pv` alone is incomplete for this source year because `mic_mix` is
+populated.
+
+Cross-year comparison of the candidate core class family:
+
+| year | candidate core family | confirmed total | diagnostic positives | legacy species fields | diagnostic species detail | 2017 species candidate |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| 2011 | classes `2/5` | 78,213 | 78,213 | 52,764 | 0 | 52,764 |
+| 2012 | classes `2/5` | 106,050 | 106,050 | 66,601 | 1 | 66,598 |
+| 2013 | classes `2/5` | 102,686 | 102,686 | 63,286 | 1 | 63,287 |
+| 2014 | classes `2/5` | 86,778 | 86,778 | 51,752 | 16 | 51,768 |
+| 2015 | classes `2/5` | 61,893 | 61,893 | 33,922 | 27 | 33,949 |
+| 2016 | classes `2/5` | 87,412 | 87,412 | 39,621 | 70 | 39,691 |
+| 2017 | class `9` | 0 | 0 | 111,680 | 2,322 | 114,002 |
+| 2018 | classes `2/5` | 140,105 | 140,105 | 119,041 | 119,657 | 119,041 |
+| 2019 | classes `2/5` | 158,151 | 158,151 | 153,722 | 154,260 | 153,722 |
+| 2020 | classes `2/5` | 153,992 | 153,992 | 149,320 | 149,618 | 149,320 |
+| 2021 | classes `2/5` | 130,663 | 130,663 | 128,705 | 129,926 | 128,705 |
+| 2022 | classes `1/3/4/6` | 107,510 | 107,510 | 107,043 | 107,510 | 107,058 |
+
+This comparison supports two conclusions:
+
+- The normal source metric rule should use confirmed/diagnostic-positive fields
+  for the source-year shape where those fields are populated.
+- Accepting 2017 requires an explicit transition-year exception because its
+  populated burden fields are species fields, not the normal confirmed or
+  diagnostic-positive fields.
 
 ## Selected Pre-2023 Per-Class Metrics
 
@@ -241,8 +300,8 @@ district context is not fully resolved.
 3. The source shape changes by year:
    - 2011-2016: monthly, aggregate age classes `2` and `5` carry confirmed
      totals.
-   - 2017: weekly transitional `Total` class with nonzero `pf` and `pv`, but
-     zero `confirmed_total`, `rdt_positive`, and `mic_positive`.
+   - 2017: weekly transitional `Total` class with nonzero `pf`, `pv`, and
+     `mic_mix`, but zero `confirmed_total`, `rdt_positive`, and `mic_positive`.
    - 2018-2021: weekly, aggregate age classes `2` and `5` carry confirmed
      totals.
    - 2022: weekly, split sex/age classes `1`, `3`, `4`, and `6` carry confirmed
@@ -270,9 +329,9 @@ This profile does not accept BI/dashboard use of EPI status.
 1. Should the accepted confirmed-case extraction rule use a source-shape order:
    classes `1/3/4/6` where present, else classes `2/5` where present, with
    `2017` handled separately?
-2. For 2017, should confirmed cases be derived from `pf + pv` in class `9`, or
-   should 2017 remain excluded/provisional until source documentation or domain
-   approval confirms that interpretation?
+2. For 2017, should confirmed cases be derived from `pf + pv + mic_mix` in
+   class `9`, or should 2017 remain excluded/provisional until source
+   documentation or domain approval confirms that interpretation?
 3. Should unresolved post facilities be included in observed case totals while
    excluded from denominator/rate/status eligibility until resolved?
 4. Should active BI guidance mark EPI status as provisional/disabled until the
