@@ -129,5 +129,6 @@ Duplicate bootstrap objects removed from `analytics/gis`:
 ## Historical Next Work
 
 The 2026-06-28 next step was to build final BI views and datasets. That is no
-longer the current next step. Current work must first accept and rebuild the
-source metric extraction rule, then define the BI consumer boundary.
+longer the current next step. Source metrics are now accepted and rebuilt, and
+the BI presentation boundary is defined in the parent `SURFACE_GUIDE.md`.
+EPI/status remains a separate provisional slice.

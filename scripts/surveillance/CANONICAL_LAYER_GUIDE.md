@@ -12,15 +12,14 @@ grain.
 ### BI-Facing Analytical Layer
 
 Tables in `surveillance` are analytical surfaces. Case and district facts have
-checked source metrics; unrestricted dashboard use still needs a BI consumer
-presentation boundary. EPI status surfaces remain provisional threshold
-candidates.
+checked source metrics and a BI presentation boundary in `SURFACE_GUIDE.md`.
+EPI status surfaces remain provisional threshold candidates.
 
 | table | grain | primary join keys | role |
 | --- | --- | --- | --- |
-| `surveillance.malaria_hf_period_fact` | `period_type + year + week + hf_code` | `hf_code`, `year` | Low-grain analytical case fact. Source metric extraction is rebuilt and validated; BI consumer presentation boundary remains pending. |
-| `surveillance.malaria_district_period_fact` | `period_type + year + week + district_code` | `district_code`, `year` | District-period aggregate mart. Source metric extraction is rebuilt and validated; BI consumer presentation boundary remains pending. |
-| `surveillance.malaria_district_year_fact` | `year + district_code` | `district_code`, `year` | Annual district aggregate mart. Source metric extraction is rebuilt and validated; BI consumer presentation boundary remains pending. |
+| `surveillance.malaria_hf_period_fact` | `period_type + year + week + hf_code` | `hf_code`, `year` | Low-grain analytical case fact. Source metric extraction is rebuilt and validated; use under the BI presentation boundary. |
+| `surveillance.malaria_district_period_fact` | `period_type + year + week + district_code` | `district_code`, `year` | District-period aggregate mart. Source metric extraction is rebuilt and validated; use under the BI presentation boundary. |
+| `surveillance.malaria_district_year_fact` | `year + district_code` | `district_code`, `year` | Annual district aggregate mart. Source metric extraction is rebuilt and validated; use under the BI presentation boundary. |
 | `surveillance.malaria_epi_district_year` | `year + district_code` | `district_code`, `year` | Provisional annual district EPI status mart. Not decision-facing yet. |
 | `surveillance.malaria_epi_district_period` | `period_type + year + period_number + district_code` | `district_code`, `year`, `period_type`, `period_number` | Provisional period district EPI status mart. Not decision-facing yet. |
 
@@ -101,8 +100,7 @@ Policy:
   `provenance/malaria_source_semantics_profile_2026-07-05.md`.
 - The accepted source metric rule is encoded, rebuilt, and validated in the
   source, HF fact, and district aggregate marts.
-- Define the BI consumer presentation boundary before unrestricted dashboard
-  use.
+- Use the BI presentation boundary in `SURFACE_GUIDE.md` for dashboard exposure.
 - Missing source years and missing imported weeks are source-availability gaps,
   not zero disease activity.
 
@@ -203,6 +201,8 @@ Policy:
 - The fact keeps additive numerators and denominators for BI metrics.
 - It does not add scaled incidence columns such as `per_1k`, `per_10k`,
   `per_100k`, or `per_capita`.
+- Synthetic post facilities carry observed case counts, but they are not normal
+  facility entities and are not eligible for HF denominator or HF-rate metrics.
 
 ### District Aggregate Marts
 
@@ -233,6 +233,8 @@ Policy:
 - Annual district population is carried once per district-year; it is not
   summed across periods.
 - District facts keep period coverage and denominator quality fields.
+- District facts keep `synthetic_facility_rows` so dashboards can annotate or
+  filter rows that contain unresolved post facility burden.
 - Current SQL includes transitional calculated rate and ratio columns for
   compatibility and QA. Public dashboard KPIs should prefer named
   ratio-of-sums metrics from additive fields.

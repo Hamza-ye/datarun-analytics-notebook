@@ -26,10 +26,11 @@ Audit, rebuild, denominator, source-normalized, and QA schema:
 surveillance_audit
 ```
 
-Only analytical surfaces intended for dashboard use belong in `surveillance`.
-Tables that explain how the surface was rebuilt, normalized, patched, allocated,
-or checked belong in `surveillance_audit`. Current dashboard readiness is stated
-below.
+Only analytical surfaces intended for BI-facing use belong in `surveillance`.
+Provisional BI candidates in this schema must be explicitly marked as not
+decision-facing until accepted. Tables that explain how the surface was rebuilt,
+normalized, patched, allocated, or checked belong in `surveillance_audit`.
+Current dashboard readiness is stated below.
 
 ## Current Standing
 
@@ -41,8 +42,7 @@ validated. The accepted rule and evidence profile are:
 Current BI standing:
 
 - case and district facts have checked source metrics and additive fields;
-- define the BI consumer presentation boundary before unrestricted dashboard
-  use;
+- the BI consumer presentation boundary is defined in `SURFACE_GUIDE.md`;
 - do not use EPI status tables for decision-facing dashboards;
 - do not treat missing source years or missing imported weeks as zero disease
   activity.
@@ -62,9 +62,9 @@ Current BI/EPI modeling boundary:
 
 | table | grain | role |
 | --- | --- | --- |
-| `surveillance.malaria_hf_period_fact` | `period_type + year + week + hf_code` | Low-grain analytical case fact. Denominator and quality context are HF-year and catchment/PPC-aware, but cases are not assigned to catchments. Source metric extraction is rebuilt and validated; BI consumer presentation boundary remains pending. |
-| `surveillance.malaria_district_period_fact` | `period_type + year + week + district_code` | District-period aggregate mart for maps, trends, and period drilldown. Source metric extraction is rebuilt and validated; BI consumer presentation boundary remains pending. |
-| `surveillance.malaria_district_year_fact` | `year + district_code` | Annual district aggregate mart for summaries. Source metric extraction is rebuilt and validated; BI consumer presentation boundary remains pending. |
+| `surveillance.malaria_hf_period_fact` | `period_type + year + week + hf_code` | Low-grain analytical case fact. Denominator and quality context are HF-year and catchment/PPC-aware, but cases are not assigned to catchments. Source metric extraction is rebuilt and validated; use under the BI presentation boundary. |
+| `surveillance.malaria_district_period_fact` | `period_type + year + week + district_code` | District-period aggregate mart for maps, trends, and period drilldown. Source metric extraction is rebuilt and validated; use under the BI presentation boundary. |
+| `surveillance.malaria_district_year_fact` | `year + district_code` | Annual district aggregate mart for summaries. Source metric extraction is rebuilt and validated; use under the BI presentation boundary. |
 | `surveillance.malaria_epi_district_year` | `year + district_code` | Provisional annual district EPI status mart derived from district-year facts. Not a decision-facing dashboard input yet. |
 | `surveillance.malaria_epi_district_period` | `period_type + year + period_number + district_code` | Provisional period district EPI status mart derived from district-period facts. Not a decision-facing dashboard input yet. |
 

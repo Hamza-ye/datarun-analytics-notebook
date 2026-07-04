@@ -4,8 +4,8 @@ Date: 2026-06-29
 
 Current status: this note is historical context. It does not define the current
 next step. Source metric extraction is now accepted, rebuilt, and validated.
-EPI status is not a decision-facing dashboard input, and BI work waits for the
-consumer presentation boundary.
+The BI consumer presentation boundary is now defined in the parent
+`SURFACE_GUIDE.md`. EPI status is not a decision-facing dashboard input.
 
 ## Start Here
 
@@ -48,6 +48,5 @@ Current audit/rebuild support:
 
 The 2026-06-29 ordered tasks are superseded by the current standing. Do not
 start final BI views or EPI status views from this note. Resume from the parent
-guides: source metrics are repaired; the next durable boundary is the BI
-consumer presentation contract, with EPI/status handled as a separate provisional
-slice.
+guides: source metrics are repaired, the BI presentation boundary is defined,
+and EPI/status is handled as a separate provisional slice.

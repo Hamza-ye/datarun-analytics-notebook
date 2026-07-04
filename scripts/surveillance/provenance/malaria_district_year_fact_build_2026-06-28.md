@@ -10,8 +10,8 @@ input.
 ## Purpose
 
 `surveillance.malaria_district_year_fact` is the annual district analytical
-fact for annual summaries. Current unrestricted dashboard use still waits for
-the BI consumer presentation boundary.
+fact for annual summaries. Current dashboard use is governed by the BI
+presentation boundary in `../SURFACE_GUIDE.md`.
 
 It is built from:
 
@@ -79,7 +79,8 @@ The table carries denominator and source quality rollups:
 - `synthetic_facility_rows`
 
 Use `district_year_population_quality_flag` as the primary annual denominator
-quality filter in Superset.
+quality filter in Superset. Use `synthetic_facility_rows` to annotate or filter
+annual rows that include unresolved post facility burden.
 
 ## Validation
 

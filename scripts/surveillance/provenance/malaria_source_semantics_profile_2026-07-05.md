@@ -488,7 +488,14 @@ This profile does not accept BI/dashboard use of EPI status.
    rebuilt; the remaining acceptance boundary is EPI method and presentation
    authority.
 
-## Remaining Review Questions
+## Answered Downstream Consumer Decision
 
-1. Should unresolved post facilities be included in observed case totals while
-   excluded from denominator/rate/status eligibility until resolved?
+1. Unresolved post facilities are included in observed case totals because they
+   are reported disease observations.
+2. Synthetic post facility keys are not normal facility entities and are not
+   eligible for HF denominator or HF-rate metrics.
+3. District aggregates may include synthetic rows when the source district is
+   resolved, but dashboard consumers must expose or filter
+   `synthetic_facility_rows`.
+4. EPI/status use remains provisional and outside the first decision-facing
+   dashboard boundary.

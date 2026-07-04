@@ -28,8 +28,7 @@ Current readiness:
 
 - The malaria source metric rule is encoded, rebuilt, and validated.
 - Case and district facts have checked source metrics and additive fields.
-- Define the BI consumer presentation boundary before unrestricted dashboard
-  use.
+- The BI consumer presentation boundary is defined in this guide.
 - EPI status outputs are provisional and not decision-facing dashboard inputs.
 - Missing source years and missing imported weeks are source-availability gaps,
   not zero disease activity.
@@ -41,21 +40,92 @@ Current readiness:
 ## BI-Facing Tables
 
 These surfaces exist in the BI-facing schema. Their current use is constrained
-by the pending BI consumer presentation boundary and, for EPI, a separate EPI
-method contract.
+by this presentation boundary and, for EPI, a separate EPI method contract.
 
 | object | role | grain | current use |
 | --- | --- | --- | --- |
-| `surveillance.malaria_hf_period_fact` | low-grain malaria case fact | `period_type + year + week + hf_code` | checked source metrics; BI consumer presentation boundary pending |
-| `surveillance.malaria_district_period_fact` | district-period aggregate mart | `period_type + year + week + district_code` | checked source metrics; BI consumer presentation boundary pending |
-| `surveillance.malaria_district_year_fact` | district-year aggregate mart | `year + district_code` | checked source metrics; BI consumer presentation boundary pending |
+| `surveillance.malaria_hf_period_fact` | low-grain malaria case fact | `period_type + year + week + hf_code` | accepted BI input under this presentation boundary |
+| `surveillance.malaria_district_period_fact` | district-period aggregate mart | `period_type + year + week + district_code` | accepted BI input under this presentation boundary |
+| `surveillance.malaria_district_year_fact` | district-year aggregate mart | `year + district_code` | accepted BI input under this presentation boundary |
 | `surveillance.malaria_epi_district_year` | annual district EPI status mart | `year + district_code` | provisional; not decision-facing |
 | `surveillance.malaria_epi_district_period` | period district EPI status mart | `period_type + year + period_number + district_code` | provisional; not decision-facing |
 
+## BI Presentation Boundary
+
+The first BI dashboard surface is for routine malaria control and burden
+monitoring. It may expose observed counts, trends, maps, rate metrics, testing
+metrics, and data-quality context from the accepted fact tables above. It must
+not expose provisional EPI status as a decision-facing classification.
+
+Use district facts for default maps, district trends, annual summaries, and
+district-rate metrics:
+
+- `surveillance.malaria_district_period_fact`
+- `surveillance.malaria_district_year_fact`
+
+Use the HF-period fact for drilldown, facility reporting, and denominator QA:
+
+- `surveillance.malaria_hf_period_fact`
+
+Default public metrics should be defined as ratio-of-sums from additive fields:
+
+| metric | definition |
+| --- | --- |
+| confirmed cases | `sum(confirmed_cases)` |
+| probable cases | `sum(probable_cases)` |
+| RDT diagnostic positives | `sum(rdt_positive_total)` |
+| microscopy diagnostic positives | `sum(microscopy_positive_total)` |
+| RDT positivity | `sum(rdt_positive_total) / nullif(sum(rdt_examined_total), 0)` |
+| microscopy positivity | `sum(microscopy_positive_total) / nullif(sum(microscopy_examined_total), 0)` |
+| inpatient deaths | `sum(inpatient_deaths)` |
+| inpatient case fatality | `sum(inpatient_deaths) / nullif(sum(inpatient_admissions), 0)` |
+| district incidence per 1,000 | `sum(confirmed_cases) / nullif(sum(district_population_year), 0) * 1000` |
+
+Do not sum or average row-level ratio columns for final KPIs. Existing ratio and
+scaled-rate columns in the facts are compatibility and QA fields.
+
+Required dashboard filters and annotations:
+
+- expose `period_type`, `year`, and `week` clearly; for monthly rows, `week`
+  stores the source month number.
+- show imported/current coverage with period coverage fields rather than
+  treating missing source years or missing imported weeks as zero.
+- expose denominator quality filters from
+  `district_fact_population_quality_flag`,
+  `district_year_population_quality_flag`, and
+  `fact_population_quality_flag`.
+- expose synthetic/unresolved facility burden through `synthetic_facility_rows`
+  at district grains and `facility_is_synthetic` at HF grain.
+
+Synthetic facility consumer rule:
+
+- Synthetic post facilities are retained in observed case totals because they
+  are reported disease observations.
+- Synthetic post facilities are not normal facility entities and are not
+  eligible for HF denominator or HF-rate metrics.
+- Main facility ranking and facility-rate views must exclude
+  `facility_is_synthetic = true` and require `has_hf_population_denominator`.
+- District maps and district summaries may include synthetic rows when the
+  source district is resolved, but any row with `synthetic_facility_rows > 0`
+  must be annotated or filterable as not fully facility-resolved.
+- A strict resolved-only dashboard view must filter `synthetic_facility_rows = 0`
+  at district grains.
+- `surveillance_audit.malaria_post_unmatched_rows`,
+  `surveillance_audit.malaria_post_unmatched_district_summary`, and
+  `surveillance_audit.malaria_post_synthetic_facility_surface` are QA datasets,
+  not default public datasets.
+
+Excluded from the first decision-facing dashboard boundary:
+
+- `surveillance.malaria_epi_district_year`
+- `surveillance.malaria_epi_district_period`
+- `surveillance_audit` rebuild and source-normalized tables as default datasets
+- old `analytics` materialized views as active inputs
+
 ## What Belongs In `surveillance`
 
-Use `surveillance` for analytical surfaces that a BI dataset can expose after
-the source metric rule and consumer boundary are accepted:
+Use `surveillance` for analytical surfaces that a BI dataset can expose under
+the accepted source metric rule and BI presentation boundary:
 
 - readable metric names
 - durable grains
