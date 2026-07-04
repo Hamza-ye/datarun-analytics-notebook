@@ -18,6 +18,9 @@ old bootstrap materialized views as active inputs for new surveillance work.
 - The malaria source metric rule is accepted, encoded, rebuilt, and validated.
 - The first BI/dashboard boundary is accepted for routine malaria control and
   burden monitoring.
+- The case/population rate boundary is under review because annual population
+  denominators are repeated on period-grain facts. Do not create BI rate
+  datasets until the metric contract and SQL surfaces are aligned.
 - Synthetic post facilities are retained in observed case totals but are not
   normal facility entities or HF-rate eligible.
 - EPI status tables are provisional evidence objects, not decision-facing

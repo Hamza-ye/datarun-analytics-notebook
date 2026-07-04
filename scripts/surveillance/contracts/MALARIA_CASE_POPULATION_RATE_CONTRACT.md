@@ -1,6 +1,10 @@
 # Malaria Case-Population Rate Contract
 
-Status: accepted with eligibility constraints.
+Status: under review. Current content is evidence until replaced by a
+denominator-safe metric boundary.
+
+Review driver: annual population denominators are repeated on period-grain facts.
+Do not use this document alone to create BI rate datasets.
 
 This contract defines when malaria case/population metrics are allowed at
 district and HF level.

@@ -59,7 +59,9 @@ HF-period fact:
 - preserves case rows when denominator is missing.
 - exposes missing, partial, shared-PPC, and synthetic-facility denominator
   conditions through quality flags.
-- keeps additive numerators and denominators for BI metrics.
+- keeps additive numerators and annual denominator context for QA and
+  eligibility. Annual denominator values on period rows are not additive across
+  periods.
 - does not add scaled incidence columns such as `per_1k`, `per_10k`,
   `per_100k`, or `per_capita`.
 
@@ -71,7 +73,8 @@ District facts:
 - keep period coverage, denominator quality, and synthetic facility rollups for
   dashboard filters and annotations.
 - may retain transitional calculated rate and ratio columns for compatibility
-  and QA; public KPIs should prefer ratio-of-sums metrics.
+  and QA. District-period case/population rate columns are not public annual or
+  multi-period rate authority.
 
 ## Joins To Use
 

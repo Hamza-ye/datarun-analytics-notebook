@@ -12,6 +12,8 @@ For layer diagrams, grains, joins, and schema boundaries, use
 - Source metrics are accepted, rebuilt, and validated.
 - Case and district facts are accepted BI inputs under the presentation
   contract.
+- Case/population rate datasets are under active boundary review; period-grain
+  facts are not rate-authoritative annual or multi-period surfaces.
 - Synthetic post facilities have an accepted consumer rule.
 - EPI status outputs remain provisional and are not decision-facing dashboard
   inputs.
@@ -49,6 +51,9 @@ Default public BI datasets should come from:
 
 Avoid exposing `surveillance_audit` tables as default public datasets. They are
 for QA, rebuild evidence, and troubleshooting.
+
+Do not create public rate datasets from period-grain facts until the
+case/population metric boundary is replaced and aligned with SQL surfaces.
 
 ## Refresh Entry Points
 

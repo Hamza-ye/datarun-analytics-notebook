@@ -1,6 +1,7 @@
 # Malaria BI Presentation Contract
 
-Status: accepted for the first decision-facing surveillance dashboard surface.
+Status: accepted for the first decision-facing surveillance dashboard surface
+except case/population rate datasets, which are under active boundary review.
 
 This contract defines the first BI/dashboard boundary for routine malaria
 control and burden monitoring.
@@ -8,17 +9,18 @@ control and burden monitoring.
 ## Scope
 
 The first decision-facing BI surface may expose observed counts, trends, maps,
-rate metrics, testing metrics, and data-quality context from accepted case
-facts. It must not expose provisional EPI status as a decision-facing
-classification.
+testing metrics, and data-quality context from accepted case facts. It must not
+expose provisional EPI status as a decision-facing classification.
+
+Case/population rate datasets must wait for the replacement metric boundary
+because annual population denominators are repeated on period-grain facts.
 
 This is a routine control and burden-monitoring dashboard boundary, not an
 elimination-stage case/foci workflow.
 
 ## Accepted Inputs
 
-Use district facts for default maps, district trends, annual summaries, and
-district-rate metrics:
+Use district facts for default maps, district trends, and annual summaries:
 
 - `surveillance.malaria_district_period_fact`
 - `surveillance.malaria_district_year_fact`
@@ -41,8 +43,8 @@ Accepted metric families for this dashboard boundary:
 - diagnostic testing: RDT examined/positive and microscopy examined/positive.
 - mortality/severity: inpatient admissions, inpatient deaths, inpatient case
   fatality.
-- population rates: district and HF case/population rates where the rate
-  contract says denominator and aggregation grain are eligible.
+- population rates: under review until the case/population metric boundary is
+  replaced and aligned with SQL surfaces.
 - data quality/context: denominator quality, period coverage, synthetic facility
   flags, and source-availability gaps.
 
@@ -58,15 +60,16 @@ Default public metrics should be defined as ratio-of-sums from additive fields:
 | microscopy positivity | `sum(microscopy_positive_total) / nullif(sum(microscopy_examined_total), 0)` |
 | inpatient deaths | `sum(inpatient_deaths)` |
 | inpatient case fatality | `sum(inpatient_deaths) / nullif(sum(inpatient_admissions), 0)` |
-| case/population rates | governed by [MALARIA_CASE_POPULATION_RATE_CONTRACT.md](MALARIA_CASE_POPULATION_RATE_CONTRACT.md) |
+| case/population rates | paused for replacement boundary; see [MALARIA_CASE_POPULATION_RATE_CONTRACT.md](MALARIA_CASE_POPULATION_RATE_CONTRACT.md) |
 
 Do not sum or average row-level ratio columns for final KPIs. Existing ratio and
 scaled-rate columns in the facts are compatibility and QA fields.
 
-Case/population rates are denominator-qualified. The current denominator surface
-covers `2020-2026`; periods outside that range, rows without usable denominator
-quality, or aggregations that count annual denominators more than once must not
-be presented as valid incidence/rate metrics.
+Case/population rates are denominator-qualified and currently under review. The
+current denominator surface covers `2020-2026`; periods outside that range, rows
+without usable denominator quality, or aggregations that count annual
+denominators more than once must not be presented as valid incidence/rate
+metrics.
 
 ## Required Filters And Annotations
 
