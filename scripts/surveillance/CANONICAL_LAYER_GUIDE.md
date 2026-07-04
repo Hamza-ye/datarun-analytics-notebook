@@ -13,7 +13,8 @@ grain.
 
 Tables in `surveillance` are analytical surfaces. Case and district facts have
 checked source metrics; unrestricted dashboard use still needs a BI consumer
-presentation boundary. EPI status surfaces remain provisional.
+presentation boundary. EPI status surfaces remain provisional threshold
+candidates.
 
 | table | grain | primary join keys | role |
 | --- | --- | --- | --- |
@@ -238,7 +239,8 @@ Policy:
 
 ### EPI Status Marts
 
-EPI tables are derived status marts:
+EPI tables are derived status marts. They are current evidence objects, not an
+accepted EPI presentation contract:
 
 | table | source | grain |
 | --- | --- | --- |
@@ -254,8 +256,21 @@ Policy:
 - Annual status does not classify incomplete annual coverage as normal, alert,
   or epidemic.
 - YTD/current-year status is not a physical canonical table now.
+- Source metrics feeding these tables are repaired, rebuilt, and validated.
 - EPI status is provisional and disabled for decision-facing dashboard use until
-  source metrics are repaired and EPI logic is manager-reviewed.
+  the EPI method and presentation authority are accepted.
+- The current BI/EPI modeling boundary treats the first dashboard as routine
+  malaria control and burden monitoring, not an elimination-stage case/foci
+  workflow. This boundary is supported by the current repo burden profile and
+  public WHO malaria-free certification evidence, but it is not a permanent
+  national policy declaration.
+- If subnational pre-elimination or elimination workflows are later accepted,
+  model them as a separate EPI slice. Do not use that future slice to reshape
+  the current HF-period case fact, district aggregate marts, or first BI
+  presentation boundary.
+- Current status labels such as `ALERT` and `EPIDEMIC` are implementation
+  outputs of the candidate rolling-baseline method. They are not official public
+  dashboard labels until the EPI contract accepts them.
 
 ## Joins To Use
 

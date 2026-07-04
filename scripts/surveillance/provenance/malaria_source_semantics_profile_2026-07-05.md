@@ -484,8 +484,9 @@ This profile does not accept BI/dashboard use of EPI status.
 1. The accepted confirmed-case extraction rule follows the observed source shape
    by year family, not a single class family across all years.
 2. The accepted 2017 confirmed burden is class `9` `pf + pv + mic_mix`.
-3. EPI status remains provisional and not decision-facing until the source rule
-   is rebuilt and manager-reviewed EPI logic is accepted.
+3. EPI status remains provisional and not decision-facing. The source rule is
+   rebuilt; the remaining acceptance boundary is EPI method and presentation
+   authority.
 
 ## Remaining Review Questions
 

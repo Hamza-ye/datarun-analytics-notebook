@@ -47,6 +47,17 @@ Current BI standing:
 - do not treat missing source years or missing imported weeks as zero disease
   activity.
 
+Current BI/EPI modeling boundary:
+
+- The first decision-facing surveillance surface is a routine malaria control
+  and burden-monitoring surface, not an elimination-stage case/foci workflow.
+- This is a dashboard modeling boundary, not a permanent national policy
+  declaration. If a subnational pre-elimination or elimination workflow is later
+  accepted, model it as a separate EPI slice; do not let it reshape the current
+  case facts or first BI presentation boundary.
+- Existing EPI status tables are candidate threshold evidence only until an EPI
+  method and presentation contract is accepted.
+
 ## BI-Facing Tables
 
 | table | grain | role |

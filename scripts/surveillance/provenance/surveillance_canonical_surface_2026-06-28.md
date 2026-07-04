@@ -5,8 +5,8 @@ Date: 2026-06-28
 Current status: this note is historical build context. It does not establish
 current dashboard readiness or source metric acceptance. Use the parent guides
 and `malaria_source_semantics_profile_2026-07-05.md` for the current standing:
-source metric extraction remains under review, and EPI status is not a
-decision-facing dashboard input.
+source metric extraction is accepted, rebuilt, and validated; EPI status remains
+provisional and is not a decision-facing dashboard input.
 
 ## Decision
 

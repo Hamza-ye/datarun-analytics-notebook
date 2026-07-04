@@ -4,8 +4,9 @@ Date: 2026-06-28
 
 Current status: this register is historical review context. It supports the
 structural decision to keep district aggregate marts, but it does not establish
-current dashboard readiness. Source metric extraction remains under review and
-EPI status is not a decision-facing dashboard input.
+current dashboard readiness. Source metric extraction is now accepted, rebuilt,
+and validated; EPI status remains provisional and is not a decision-facing
+dashboard input.
 
 Purpose: list current surfaces or columns that should be reviewed before final
 dashboard lock. This is not a removal list by default. Each item states whether

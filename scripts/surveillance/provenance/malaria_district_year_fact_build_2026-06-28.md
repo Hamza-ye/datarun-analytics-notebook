@@ -3,14 +3,15 @@
 Date: 2026-06-28
 
 Current status: this note is historical build context. The district-year fact is
-retained structurally, but source metric extraction remains under review and EPI
-status is not a decision-facing dashboard input.
+retained structurally. Source metric extraction is now accepted, rebuilt, and
+validated; EPI status remains provisional and is not a decision-facing dashboard
+input.
 
 ## Purpose
 
 `surveillance.malaria_district_year_fact` is the annual district analytical
-fact for annual summaries. Current use remains QA/source review until source
-metric extraction is accepted and rebuilt.
+fact for annual summaries. Current unrestricted dashboard use still waits for
+the BI consumer presentation boundary.
 
 It is built from:
 

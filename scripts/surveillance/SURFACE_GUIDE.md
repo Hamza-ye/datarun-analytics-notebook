@@ -33,11 +33,16 @@ Current readiness:
 - EPI status outputs are provisional and not decision-facing dashboard inputs.
 - Missing source years and missing imported weeks are source-availability gaps,
   not zero disease activity.
+- The first BI surface is for routine malaria control and burden monitoring,
+  not an elimination-stage case/foci workflow. Subnational pre-elimination or
+  elimination questions belong in a separately accepted EPI slice if they are
+  later needed.
 
 ## BI-Facing Tables
 
 These surfaces exist in the BI-facing schema. Their current use is constrained
-by source metric readiness.
+by the pending BI consumer presentation boundary and, for EPI, a separate EPI
+method contract.
 
 | object | role | grain | current use |
 | --- | --- | --- | --- |
@@ -144,8 +149,9 @@ Not decision-facing yet:
 - `surveillance.malaria_epi_district_year`
 - `surveillance.malaria_epi_district_period`
 
-These EPI surfaces depend on corrected source metrics and manager-reviewed EPI
-logic before dashboard use.
+These EPI surfaces are not dashboard inputs until the EPI method and
+presentation authority are accepted. The source metrics they consume are already
+corrected and rebuilt.
 
 Avoid exposing `surveillance_audit` tables as default dashboard datasets. They
 are useful for auditing and troubleshooting, but they carry source/rebuild
