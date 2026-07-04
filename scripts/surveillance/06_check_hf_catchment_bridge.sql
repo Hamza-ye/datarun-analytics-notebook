@@ -75,6 +75,22 @@ cardinality AS (
     GROUP BY ppc_code
     HAVING count(DISTINCT facility_code_resolved) > 1
   ) d
+),
+unresolved_fallback_profile AS (
+  SELECT
+    count(*) FILTER (
+      WHERE hf_code.hf_code IS NOT NULL
+        OR hf_mapped.hf_code IS NOT NULL
+        OR hf_eidews.hf_code IS NOT NULL
+    ) AS fallback_candidate_rows
+  FROM new_bridge b
+  LEFT JOIN dims.dim_health_facilities hf_code
+    ON hf_code.hf_code::text = b.source_hf_code
+  LEFT JOIN dims.dim_health_facilities hf_mapped
+    ON hf_mapped.hf_code_mapped::text = b.source_hf_code
+  LEFT JOIN dims.dim_health_facilities hf_eidews
+    ON hf_eidews.hf_code_eidews::text = b.source_hf_code
+  WHERE NOT b.facility_match_ok
 )
 SELECT section, metric, actual, status, notes
 FROM (
@@ -139,6 +155,22 @@ FROM (
   FROM new_bridge
   UNION ALL
   SELECT
+    'coverage',
+    'ppc_zero_rows',
+    count(*) FILTER (WHERE ppc_code = '0')::text,
+    'INFO',
+    'Rows with PPC code 0 retained in bridge but excluded from denominator construction'
+  FROM new_bridge
+  UNION ALL
+  SELECT
+    'coverage',
+    'unresolved_source_hf_code_fallback_candidates',
+    fallback_candidate_rows::text,
+    CASE WHEN fallback_candidate_rows = 0 THEN 'PASS' ELSE 'WARN' END,
+    'Unresolved rows where source_hf_code matches a known HF code, mapped code, or EIDEWS code'
+  FROM unresolved_fallback_profile
+  UNION ALL
+  SELECT
     'cardinality',
     metric,
     actual,
@@ -147,4 +179,3 @@ FROM (
   FROM cardinality
 ) checks
 ORDER BY section, metric;
-

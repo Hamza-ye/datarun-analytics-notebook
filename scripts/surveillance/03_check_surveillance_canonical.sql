@@ -30,6 +30,26 @@ WITH checks AS (
   UNION ALL
   SELECT
     'base',
+    'population_village_year_range',
+    jsonb_build_object(
+      'min_year', min(year),
+      'max_year', max(year)
+    )::text,
+    CASE WHEN min(year) = 2020 AND max(year) = 2026 THEN 'PASS' ELSE 'FAIL' END,
+    'Current denominator surface year range'
+  FROM surveillance_audit.population_village_year
+  UNION ALL
+  SELECT
+    'base',
+    'population_village_year_zero_ppc',
+    count(*)::text,
+    CASE WHEN count(*) = 0 THEN 'PASS' ELSE 'FAIL' END,
+    'PPC code 0 should be excluded from population denominator construction'
+  FROM surveillance_audit.population_village_year
+  WHERE ppc_code = '0'
+  UNION ALL
+  SELECT
+    'base',
     'population_ppc_hf_year_rows',
     (SELECT count(*)::text FROM surveillance_audit.population_ppc_hf_year),
     CASE WHEN (SELECT count(*) FROM surveillance_audit.population_ppc_hf_year) = 759052 THEN 'PASS' ELSE 'WARN' END,
@@ -173,6 +193,15 @@ WITH checks AS (
     GROUP BY period_type, year, week, hf_code
     HAVING count(*) > 1
   ) d
+  UNION ALL
+  SELECT
+    'coverage',
+    'hf_catchment_bridge_zero_ppc_rows',
+    count(*)::text,
+    'INFO',
+    'Source catchment bridge rows retained with PPC code 0'
+  FROM surveillance_audit.hf_catchment_bridge
+  WHERE ppc_code = '0'
 ),
 catchment_old_surface AS (
   SELECT

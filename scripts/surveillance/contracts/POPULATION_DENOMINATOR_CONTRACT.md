@@ -5,6 +5,15 @@ Status: accepted.
 This contract defines catchment/PPC population denominator construction for
 malaria surveillance facts.
 
+Current denominator year range:
+
+```text
+2020-2026
+```
+
+Case rows outside this denominator range are preserved, but they are not
+denominator-qualified for rates.
+
 ## Catchment Bridge
 
 Catchment source:
@@ -29,6 +38,9 @@ Rules:
 - `surveillance_audit.hf_catchment_bridge` is one row per `catchment_id`.
 - HF resolution uses `hf_code_link -> dims.dim_health_facilities.hf_code`.
 - There is no fallback to `dims.hfs_catchments.hf_code`.
+- Catchment bridge rows with `ppc_code = '0'` are retained in the bridge as
+  source evidence but are excluded from the population-year base as invalid PPC
+  placeholders.
 - Unresolved catchment HFs are retained as:
   - `facility_code_resolved = 'UNRESOLVED_HF_' || catchment_id`
   - `facility_code_source = 'unresolved'`
@@ -77,3 +89,9 @@ Population quality flags surface these conditions:
 | approved manual override | patch replaces canonical value |
 | PPC belongs to multiple HFs | split equally and flag shared PPC allocation |
 | missing denominator | preserve case rows and expose denominator quality flags |
+
+## Evidence
+
+Current profiling evidence is documented in:
+
+- [../provenance/population_denominator_profile_2026-07-05.md](../provenance/population_denominator_profile_2026-07-05.md)

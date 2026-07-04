@@ -62,6 +62,10 @@ Default public metrics should be defined as ratio-of-sums from additive fields:
 Do not sum or average row-level ratio columns for final KPIs. Existing ratio and
 scaled-rate columns in the facts are compatibility and QA fields.
 
+District incidence is denominator-qualified. The current denominator surface
+covers `2020-2026`; periods outside that range, or rows without usable
+denominator quality, must not be presented as valid incidence rates.
+
 ## Required Filters And Annotations
 
 Dashboard datasets and charts must expose or respect:
