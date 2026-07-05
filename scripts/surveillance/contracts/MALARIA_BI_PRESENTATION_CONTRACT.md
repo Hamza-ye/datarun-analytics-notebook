@@ -101,6 +101,10 @@ Case/population metric handling is owned by:
 
 - [MALARIA_CASE_POPULATION_METRIC_BOUNDARY_CONTRACT.md](MALARIA_CASE_POPULATION_METRIC_BOUNDARY_CONTRACT.md)
 
+Current Superset implementation handoff:
+
+- [../provenance/malaria_bi_dashboard_implementation_brief_2026-07-05.md](../provenance/malaria_bi_dashboard_implementation_brief_2026-07-05.md)
+
 ## Exclusions
 
 Excluded from the first decision-facing dashboard boundary:

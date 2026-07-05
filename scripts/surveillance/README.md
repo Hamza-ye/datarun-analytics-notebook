@@ -12,6 +12,8 @@ old bootstrap materialized views as active inputs for new surveillance work.
 - [contracts/README.md](contracts/README.md): contract index and ownership.
 - [SURFACE_GUIDE.md](SURFACE_GUIDE.md): current BI-facing surface summary.
 - [CANONICAL_LAYER_GUIDE.md](CANONICAL_LAYER_GUIDE.md): layer and grain map.
+- [provenance/malaria_bi_dashboard_implementation_brief_2026-07-05.md](provenance/malaria_bi_dashboard_implementation_brief_2026-07-05.md):
+  Superset-ready implementation handoff for the accepted BI boundary.
 
 ## Current Standing
 
