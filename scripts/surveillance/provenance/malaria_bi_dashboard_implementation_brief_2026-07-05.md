@@ -159,11 +159,33 @@ Use these on `surveillance_malaria_hf_period_alert_signal`.
 | metric label | Superset expression |
 | --- | --- |
 | HF signal rows | `COUNT(*)` |
+| Confirmed cases in signal rows | `SUM(period_confirmed_cases)` |
 | Above action threshold rows | `SUM(CASE WHEN signal_code = 'above_action_threshold' THEN 1 ELSE 0 END)` |
 | Above alert threshold rows | `SUM(CASE WHEN signal_code = 'above_alert_threshold' THEN 1 ELSE 0 END)` |
+| Above alert or action threshold rows | `SUM(CASE WHEN signal_code IN ('above_alert_threshold', 'above_action_threshold') THEN 1 ELSE 0 END)` |
+| Within expected range rows | `SUM(CASE WHEN signal_code = 'within_expected_range' THEN 1 ELSE 0 END)` |
 | Insufficient baseline rows | `SUM(CASE WHEN signal_code = 'insufficient_baseline' THEN 1 ELSE 0 END)` |
 | Insufficient denominator rows | `SUM(CASE WHEN signal_code = 'insufficient_denominator' THEN 1 ELSE 0 END)` |
-| Confirmed cases in signal rows | `SUM(period_confirmed_cases)` |
+| Outside current scope rows | `SUM(CASE WHEN signal_code = 'not_evaluated_outside_scope' THEN 1 ELSE 0 END)` |
+| Eligible denominator rows | `SUM(CASE WHEN case_population_metric_status = 'eligible' THEN 1 ELSE 0 END)` |
+| Warning denominator rows | `SUM(CASE WHEN case_population_metric_status = 'valid_with_warning' THEN 1 ELSE 0 END)` |
+| Counts-only denominator rows | `SUM(CASE WHEN case_population_metric_status = 'counts_only' THEN 1 ELSE 0 END)` |
+| Rows with signal denominator | `SUM(CASE WHEN has_signal_denominator THEN 1 ELSE 0 END)` |
+| Current NMCP-scope rows | `SUM(CASE WHEN program_scope = 'current_nmcp_scope' THEN 1 ELSE 0 END)` |
+| Current post-2023 source rows | `SUM(CASE WHEN source_era = 'current_post_2023_weekly' THEN 1 ELSE 0 END)` |
+| HFs above action threshold | `COUNT(DISTINCT CASE WHEN signal_code = 'above_action_threshold' THEN hf_code END)` |
+| HFs above alert or action threshold | `COUNT(DISTINCT CASE WHEN signal_code IN ('above_alert_threshold', 'above_action_threshold') THEN hf_code END)` |
+| Districts with alert/action rows | `COUNT(DISTINCT CASE WHEN signal_code IN ('above_alert_threshold', 'above_action_threshold') THEN district_code END)` |
+| Period cases per 1,000 allocated HF population | `1000 * SUM(CASE WHEN has_signal_denominator THEN period_confirmed_cases ELSE 0 END) / NULLIF(SUM(CASE WHEN has_signal_denominator THEN hf_population_year ELSE 0 END), 0)` |
+| Row period incidence per 1,000 allocated HF population | `MAX(period_incidence_per_1k_allocated_hf_population)` |
+| Row alert threshold p75 per 1,000 | `MAX(alert_threshold_p75_per_1k_allocated_hf_population)` |
+| Row action threshold mean + 2SD per 1,000 | `MAX(action_threshold_mean_plus_2sd_per_1k_allocated_hf_population)` |
+| Row baseline median per 1,000 | `MAX(baseline_median_per_1k_allocated_hf_population)` |
+| Row baseline mean per 1,000 | `MAX(baseline_mean_per_1k_allocated_hf_population)` |
+| Row baseline stddev per 1,000 | `MAX(baseline_stddev_per_1k_allocated_hf_population)` |
+| Row usable baseline observations | `MAX(baseline_n)` |
+| Rows with sufficient baseline | `SUM(CASE WHEN baseline_n >= 3 THEN 1 ELSE 0 END)` |
+| Rows with insufficient baseline count | `SUM(CASE WHEN baseline_n < 3 THEN 1 ELSE 0 END)` |
 
 Use `period_incidence_per_1k_allocated_hf_population` as a plotted value only
 at the row grain or after grouping by fields that preserve the intended signal
