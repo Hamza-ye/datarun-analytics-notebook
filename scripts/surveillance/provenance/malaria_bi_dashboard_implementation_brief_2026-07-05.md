@@ -210,7 +210,8 @@ When Superset work starts, use this sequence:
 5. Save approved charts.
 6. Create or update the dashboard from approved chart IDs.
 7. Record saved Superset assets in a surveillance work registry before ending
-   the implementation turn.
+   the implementation turn. Current registry:
+   [SUPERSET_ASSET_REGISTRY.md](SUPERSET_ASSET_REGISTRY.md).
 
 Preview-only charts do not need registry entries.
 
