@@ -38,6 +38,7 @@ Superset assets live.
 | 2026-07-06 | active | chart | `504` | `Malaria V2 - District triage table` | dataset `164` | production-draft district drilldown | Latest-week district table using the same metric definitions as governorate. |
 | 2026-07-06 | active | chart | `505` | `Malaria V2 - HF alert/action review queue` | dataset `164` | production-draft HF investigation | Latest-week HF table filtered to alert/action signal rows. |
 | 2026-07-06 | active | chart | `506` | `Malaria V2 - Denominator and signal status QA` | dataset `164` | production-draft QA/status | Current weekly QA/status table by denominator status, reason, and signal code. |
+| 2026-07-06 | active | chart metadata fix | `503`-`506` | V2 table charts | dataset `164` | browser-load repair | Removed invalid MCP-generated `order_by_cols` metadata that caused the dashboard browser error `Found invalid orderby options`. Sorting should be reapplied in the Superset UI during manual polish. |
 | 2026-07-06 | draft | dashboard | `186` | `Surveillance Dashboard V2 - Production Draft` | charts `496`-`506` | production-draft Surveillance Dashboard V2 | Separate dashboard; dashboard `185` was left unchanged. Structured layout, seven native filters, and cross-filtering enabled. Unpublished pending manual UI review/polish. |
 
 ## Current Dashboard State
@@ -46,6 +47,12 @@ Ten first-pass surveillance charts have been saved from the accepted datasets.
 The production-draft `Surveillance Dashboard V2 - Production Draft` dashboard
 is saved as dashboard `186` and uses dataset `164` plus charts `496`-`506`.
 The earlier urgent dashboard `185` remains unchanged.
+
+On 2026-07-06, the saved table charts `503`-`506` were corrected after the
+browser reported `Found invalid orderby options` when opening dashboard `186`.
+The issue was invalid MCP-generated `order_by_cols` chart metadata, not a
+database or metric-contract change. The invalid metadata was removed; table
+sorts should be set manually in the Superset UI during the final polish pass.
 
 A true district map has not been created because the accepted BI datasets do not
 carry district geometry or coordinate fields, and the current MCP chart surface

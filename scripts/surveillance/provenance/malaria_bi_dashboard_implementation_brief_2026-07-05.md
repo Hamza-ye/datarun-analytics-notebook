@@ -424,6 +424,15 @@ Saved production-draft charts:
 | `505` | `Malaria V2 - HF alert/action review queue` | HF investigation |
 | `506` | `Malaria V2 - Denominator and signal status QA` | QA/status inspection |
 
+Browser-load repair:
+
+On 2026-07-06, charts `503`-`506` had invalid MCP-generated
+`order_by_cols` metadata removed after dashboard `186` raised
+`Found invalid orderby options` in the browser. This was a saved-chart metadata
+problem only. It did not change dataset `164`, the accepted source facts, or
+the metric definitions. Reapply table sorting manually in Superset during UI
+polish instead of restoring those generated order fields.
+
 Dashboard `186` has:
 
 - structured row layout: KPI cards, national trends, governorate table,
