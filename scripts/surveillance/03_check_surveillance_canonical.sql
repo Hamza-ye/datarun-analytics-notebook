@@ -88,6 +88,41 @@ WITH checks AS (
   UNION ALL
   SELECT
     'base',
+    'malaria_hf_year_fact_rows',
+    (SELECT count(*)::text FROM surveillance.malaria_hf_year_fact),
+    CASE WHEN (SELECT count(*) FROM surveillance.malaria_hf_year_fact) > 0 THEN 'PASS' ELSE 'FAIL' END,
+    'HF-year metric fact rows'
+  UNION ALL
+  SELECT
+    'base',
+    'malaria_hf_year_fact_matches_hf_period_grain',
+    jsonb_build_object(
+      'hf_year_rows', (SELECT count(*) FROM surveillance.malaria_hf_year_fact),
+      'hf_period_distinct_year_hf', (
+        SELECT count(*)
+        FROM (
+          SELECT year, hf_code
+          FROM surveillance.malaria_hf_period_fact
+          GROUP BY year, hf_code
+        ) g
+      )
+    )::text,
+    CASE
+      WHEN (SELECT count(*) FROM surveillance.malaria_hf_year_fact) = (
+        SELECT count(*)
+        FROM (
+          SELECT year, hf_code
+          FROM surveillance.malaria_hf_period_fact
+          GROUP BY year, hf_code
+        ) g
+      )
+      THEN 'PASS'
+      ELSE 'FAIL'
+    END,
+    'One HF-year row per HF-period year/HF grain'
+  UNION ALL
+  SELECT
+    'base',
     'malaria_hf_period_fact_source_abbrev_columns',
     count(*)::text,
     CASE WHEN count(*) = 0 THEN 'PASS' ELSE 'FAIL' END,
@@ -193,6 +228,73 @@ WITH checks AS (
     GROUP BY period_type, year, week, hf_code
     HAVING count(*) > 1
   ) d
+  UNION ALL
+  SELECT
+    'duplicates',
+    'malaria_hf_year_fact',
+    count(*)::text,
+    CASE WHEN count(*) = 0 THEN 'PASS' ELSE 'FAIL' END,
+    'Duplicate year/hf_code rows'
+  FROM (
+    SELECT year, hf_code
+    FROM surveillance.malaria_hf_year_fact
+    GROUP BY year, hf_code
+    HAVING count(*) > 1
+  ) d
+  UNION ALL
+  SELECT
+    'metric_boundary',
+    'hf_year_metric_status_values',
+    count(*)::text,
+    CASE WHEN count(*) = 0 THEN 'PASS' ELSE 'FAIL' END,
+    'HF-year metric status outside accepted classes'
+  FROM surveillance.malaria_hf_year_fact
+  WHERE case_population_metric_status NOT IN ('eligible', 'valid_with_warning', 'counts_only')
+  UNION ALL
+  SELECT
+    'metric_boundary',
+    'hf_year_counts_only_rate_columns',
+    count(*)::text,
+    CASE WHEN count(*) = 0 THEN 'PASS' ELSE 'FAIL' END,
+    'Counts-only HF-year rows should not expose case/population rates'
+  FROM surveillance.malaria_hf_year_fact
+  WHERE case_population_metric_status = 'counts_only'
+    AND (
+      confirmed_cases_per_capita IS NOT NULL
+      OR confirmed_cases_per_1k_population IS NOT NULL
+      OR confirmed_cases_per_100k_population IS NOT NULL
+    )
+  UNION ALL
+  SELECT
+    'metric_boundary',
+    'hf_year_denominator_mismatch',
+    count(*)::text,
+    CASE WHEN count(*) = 0 THEN 'PASS' ELSE 'FAIL' END,
+    'HF-year denominator differs from surveillance_audit.population_hf_year where denominator row exists'
+  FROM surveillance.malaria_hf_year_fact y
+  JOIN surveillance_audit.population_hf_year p
+    ON p.year = y.year
+   AND p.hf_code = y.hf_code
+  WHERE y.hf_population_year IS DISTINCT FROM p.hf_population_year
+  UNION ALL
+  SELECT
+    'metric_boundary',
+    'hf_year_denominator_counted_once',
+    count(*)::text,
+    CASE WHEN count(*) = 0 THEN 'PASS' ELSE 'FAIL' END,
+    'HF-year denominator should match one max denominator per HF-year from HF-period rows'
+  FROM (
+    SELECT
+      p.year,
+      p.hf_code,
+      max(p.hf_population_year) AS period_hf_population_year
+    FROM surveillance.malaria_hf_period_fact p
+    GROUP BY p.year, p.hf_code
+  ) hp
+  JOIN surveillance.malaria_hf_year_fact y
+    ON y.year = hp.year
+   AND y.hf_code = hp.hf_code
+  WHERE y.hf_population_year IS DISTINCT FROM hp.period_hf_population_year
   UNION ALL
   SELECT
     'coverage',
@@ -337,6 +439,16 @@ quality_profile AS (
     sum(confirmed_cases) AS total_confirmed_cases
   FROM surveillance.malaria_hf_period_fact
   GROUP BY fact_population_quality_flag
+),
+hf_year_metric_profile AS (
+  SELECT
+    case_population_metric_status,
+    case_population_metric_reason,
+    count(*) AS rows,
+    count(DISTINCT hf_code) AS hf_count,
+    sum(confirmed_cases) AS total_confirmed_cases
+  FROM surveillance.malaria_hf_year_fact
+  GROUP BY case_population_metric_status, case_population_metric_reason
 )
 SELECT section, metric, actual, status, notes
 FROM checks
@@ -412,4 +524,16 @@ SELECT
   'INFO',
   'Malaria HF-period rows by population quality flag'
 FROM quality_profile
+UNION ALL
+SELECT
+  'metric_profile',
+  case_population_metric_status || ':' || case_population_metric_reason,
+  jsonb_build_object(
+    'rows', rows,
+    'hf_count', hf_count,
+    'total_confirmed_cases', total_confirmed_cases
+  )::text,
+  'INFO',
+  'Malaria HF-year rows by case/population metric status'
+FROM hf_year_metric_profile
 ORDER BY section, metric;

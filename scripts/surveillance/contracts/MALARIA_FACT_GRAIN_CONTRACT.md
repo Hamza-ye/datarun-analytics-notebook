@@ -24,6 +24,7 @@ provisional BI candidates.
 | table | grain | role |
 | --- | --- | --- |
 | `surveillance.malaria_hf_period_fact` | `period_type + year + week + hf_code` | Low-grain malaria case fact. |
+| `surveillance.malaria_hf_year_fact` | `year + hf_code` | HF annual case/population metric surface. |
 | `surveillance.malaria_district_period_fact` | `period_type + year + week + district_code` | District-period aggregate mart for maps, trends, and period drilldown. |
 | `surveillance.malaria_district_year_fact` | `year + district_code` | District-year aggregate mart for annual summaries. |
 | `surveillance.malaria_epi_district_year` | `year + district_code` | Provisional annual district EPI status evidence. Not decision-facing. |
@@ -65,6 +66,16 @@ HF-period fact:
 - does not add scaled incidence columns such as `per_1k`, `per_10k`,
   `per_100k`, or `per_capita`.
 
+HF-year fact:
+
+- is built from `surveillance.malaria_hf_period_fact`.
+- aggregates additive case/testing numerators to `year + hf_code`.
+- carries `hf_population_year` once per HF-year.
+- exposes `case_population_metric_status` and
+  `case_population_metric_reason`.
+- populates case/population rate fields only for `eligible` and
+  `valid_with_warning` rows.
+
 District facts:
 
 - are aggregate marts, not the low-grain case base.
@@ -72,9 +83,9 @@ District facts:
 - carry annual district population once per district-year.
 - keep period coverage, denominator quality, and synthetic facility rollups for
   dashboard filters and annotations.
-- may retain transitional calculated rate and ratio columns for compatibility
-  and QA. District-period case/population rate columns are not public annual or
-  multi-period rate authority.
+- district-year may expose annual case/population rates using the metric
+  boundary status fields.
+- district-period does not expose scaled case/population rate columns.
 
 ## Joins To Use
 

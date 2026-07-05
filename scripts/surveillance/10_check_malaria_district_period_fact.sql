@@ -87,6 +87,21 @@ FROM (
   ) d
   UNION ALL
   SELECT
+    'base',
+    'district_period_case_population_rate_columns',
+    count(*)::text,
+    CASE WHEN count(*) = 0 THEN 'PASS' ELSE 'FAIL' END,
+    'District-period fact should not expose scaled case/population rate columns'
+  FROM information_schema.columns
+  WHERE table_schema = 'surveillance'
+    AND table_name = 'malaria_district_period_fact'
+    AND column_name IN (
+      'confirmed_cases_per_capita',
+      'confirmed_cases_per_1k_population',
+      'confirmed_cases_per_100k_population'
+    )
+  UNION ALL
+  SELECT
     'sum_parity',
     year::text,
     jsonb_build_object(

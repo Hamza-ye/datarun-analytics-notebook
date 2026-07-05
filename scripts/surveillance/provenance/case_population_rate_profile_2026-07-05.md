@@ -2,8 +2,10 @@
 
 Date: 2026-07-05
 
-Status: profiling evidence for
+Status: pre-alignment profiling evidence for
 `../contracts/MALARIA_CASE_POPULATION_METRIC_BOUNDARY_CONTRACT.md`.
+Post-alignment evidence is in
+[case_population_metric_sql_alignment_2026-07-05.md](case_population_metric_sql_alignment_2026-07-05.md).
 
 ## Reason For Profile
 

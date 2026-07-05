@@ -81,6 +81,7 @@ BEGIN
 END $$;
 
 DROP TABLE IF EXISTS surveillance.malaria_hf_period_semantic_fact;
+DROP TABLE IF EXISTS surveillance.malaria_hf_year_fact;
 DROP TABLE IF EXISTS surveillance.malaria_hf_period_fact;
 DROP TABLE IF EXISTS surveillance_audit.population_district_year;
 DROP TABLE IF EXISTS surveillance_audit.population_hf_year;
@@ -886,5 +887,180 @@ CREATE INDEX malaria_hf_period_fact_hf_idx
 
 CREATE INDEX malaria_hf_period_fact_population_quality_idx
   ON surveillance.malaria_hf_period_fact (fact_population_quality_flag, has_hf_population_denominator);
+
+CREATE TABLE surveillance.malaria_hf_year_fact AS
+WITH denominator_range AS (
+  SELECT
+    min(year) AS min_year,
+    max(year) AS max_year
+  FROM surveillance_audit.population_hf_year
+),
+hf_year AS (
+  SELECT
+    f.year,
+    f.hf_code,
+    min(f.hf_name) FILTER (WHERE f.hf_name IS NOT NULL) AS hf_name,
+    min(f.hf_type) FILTER (WHERE f.hf_type IS NOT NULL) AS hf_type,
+    min(f.hf_owner) FILTER (WHERE f.hf_owner IS NOT NULL) AS hf_owner,
+    min(f.hf_code_eidews) FILTER (WHERE f.hf_code_eidews IS NOT NULL) AS hf_code_eidews,
+    min(f.hf_code_mapped) FILTER (WHERE f.hf_code_mapped IS NOT NULL) AS hf_code_mapped,
+    min(f.district_code) FILTER (WHERE f.district_code IS NOT NULL) AS district_code,
+    min(f.district_name) FILTER (WHERE f.district_name IS NOT NULL) AS district_name,
+    min(f.gov_name) FILTER (WHERE f.gov_name IS NOT NULL) AS governorate_name,
+    min(f.period_start_date) AS first_period_start_date,
+    max(f.period_start_date) AS last_period_start_date,
+
+    count(*) AS hf_period_rows,
+    count(*) FILTER (WHERE f.period_type = 'M') AS monthly_period_count,
+    count(*) FILTER (WHERE f.period_type = 'W') AS weekly_period_count,
+    min(f.week) FILTER (WHERE f.period_type = 'M') AS first_month,
+    max(f.week) FILTER (WHERE f.period_type = 'M') AS last_month,
+    min(f.week) FILTER (WHERE f.period_type = 'W') AS first_week,
+    max(f.week) FILTER (WHERE f.period_type = 'W') AS last_week,
+    bool_or(f.period_type = 'M') AS has_monthly_periods,
+    bool_or(f.period_type = 'W') AS has_weekly_periods,
+
+    sum(COALESCE(f.rdt_positive_cases, 0))::bigint AS rdt_positive_cases,
+    sum(COALESCE(f.microscopy_positive_cases, 0))::bigint AS microscopy_positive_cases,
+    sum(COALESCE(f.confirmed_cases, 0))::bigint AS confirmed_cases,
+    sum(COALESCE(f.probable_cases, 0))::bigint AS probable_cases,
+    sum(COALESCE(f.inpatient_admissions, 0))::bigint AS inpatient_admissions,
+    sum(COALESCE(f.inpatient_deaths, 0))::bigint AS inpatient_deaths,
+    sum(COALESCE(f.total_cases_source_value, 0))::numeric AS total_cases_source_value,
+
+    sum(COALESCE(f.rdt_examined_total, 0))::bigint AS rdt_examined_total,
+    sum(COALESCE(f.rdt_positive_total, 0))::bigint AS rdt_positive_total,
+    sum(COALESCE(f.microscopy_examined_total, 0))::bigint AS microscopy_examined_total,
+    sum(COALESCE(f.microscopy_positive_total, 0))::bigint AS microscopy_positive_total,
+
+    sum(COALESCE(f.male_under_5_rdt_examined, 0))::bigint AS male_under_5_rdt_examined,
+    sum(COALESCE(f.male_under_5_rdt_positive, 0))::bigint AS male_under_5_rdt_positive,
+    sum(COALESCE(f.male_under_5_microscopy_examined, 0))::bigint AS male_under_5_microscopy_examined,
+    sum(COALESCE(f.male_under_5_microscopy_positive, 0))::bigint AS male_under_5_microscopy_positive,
+
+    sum(COALESCE(f.male_over_5_rdt_examined, 0))::bigint AS male_over_5_rdt_examined,
+    sum(COALESCE(f.male_over_5_rdt_positive, 0))::bigint AS male_over_5_rdt_positive,
+    sum(COALESCE(f.male_over_5_microscopy_examined, 0))::bigint AS male_over_5_microscopy_examined,
+    sum(COALESCE(f.male_over_5_microscopy_positive, 0))::bigint AS male_over_5_microscopy_positive,
+
+    sum(COALESCE(f.female_under_5_rdt_examined, 0))::bigint AS female_under_5_rdt_examined,
+    sum(COALESCE(f.female_under_5_rdt_positive, 0))::bigint AS female_under_5_rdt_positive,
+    sum(COALESCE(f.female_under_5_microscopy_examined, 0))::bigint AS female_under_5_microscopy_examined,
+    sum(COALESCE(f.female_under_5_microscopy_positive, 0))::bigint AS female_under_5_microscopy_positive,
+
+    sum(COALESCE(f.female_over_5_rdt_examined, 0))::bigint AS female_over_5_rdt_examined,
+    sum(COALESCE(f.female_over_5_rdt_positive, 0))::bigint AS female_over_5_rdt_positive,
+    sum(COALESCE(f.female_over_5_microscopy_examined, 0))::bigint AS female_over_5_microscopy_examined,
+    sum(COALESCE(f.female_over_5_microscopy_positive, 0))::bigint AS female_over_5_microscopy_positive,
+
+    sum(COALESCE(f.female_total_rdt_examined, 0))::bigint AS female_total_rdt_examined,
+    sum(COALESCE(f.female_total_rdt_positive, 0))::bigint AS female_total_rdt_positive,
+    sum(COALESCE(f.female_total_microscopy_examined, 0))::bigint AS female_total_microscopy_examined,
+    sum(COALESCE(f.female_total_microscopy_positive, 0))::bigint AS female_total_microscopy_positive,
+
+    sum(COALESCE(f.pregnant_rdt_examined, 0))::bigint AS pregnant_rdt_examined,
+    sum(COALESCE(f.pregnant_rdt_positive, 0))::bigint AS pregnant_rdt_positive,
+    sum(COALESCE(f.pregnant_microscopy_examined, 0))::bigint AS pregnant_microscopy_examined,
+    sum(COALESCE(f.pregnant_microscopy_positive, 0))::bigint AS pregnant_microscopy_positive,
+
+    min(f.case_district_code_nmcp) FILTER (WHERE f.case_district_code_nmcp IS NOT NULL) AS case_district_code_nmcp,
+    min(f.case_district_name) FILTER (WHERE f.case_district_name IS NOT NULL) AS case_district_name,
+    min(f.case_gov_name) FILTER (WHERE f.case_gov_name IS NOT NULL) AS case_gov_name,
+    min(f.population_district_code_nmcp) FILTER (WHERE f.population_district_code_nmcp IS NOT NULL) AS population_district_code_nmcp,
+    min(f.population_district_name) FILTER (WHERE f.population_district_name IS NOT NULL) AS population_district_name,
+    min(f.population_gov_name) FILTER (WHERE f.population_gov_name IS NOT NULL) AS population_gov_name,
+    max(f.hf_population_year) AS hf_population_year,
+    max(f.population_ppc_count) AS population_ppc_count,
+    max(f.ppc_with_population_count) AS ppc_with_population_count,
+    max(f.ppc_without_population_count) AS ppc_without_population_count,
+    max(f.shared_ppc_count) AS shared_ppc_count,
+    max(f.catchment_pair_rows) AS catchment_pair_rows,
+    max(f.csv_clean_ppc_rows) AS csv_clean_ppc_rows,
+    max(f.csv_duplicate_ppc_rows) AS csv_duplicate_ppc_rows,
+    max(f.fallback_ppc_rows) AS fallback_ppc_rows,
+    bool_or(f.has_shared_ppc_allocation) AS has_shared_ppc_allocation,
+    bool_or(f.has_missing_population) AS has_missing_population,
+    bool_or(f.facility_has_population_surface) AS facility_has_population_surface,
+    bool_or(f.facility_is_synthetic) AS facility_is_synthetic,
+    bool_or(f.case_population_district_mismatch) AS case_population_district_mismatch,
+    bool_or(f.has_hf_population_denominator) AS has_hf_population_denominator,
+    min(f.hf_population_quality_flag) FILTER (WHERE f.hf_population_quality_flag IS NOT NULL) AS hf_population_quality_flag
+  FROM surveillance.malaria_hf_period_fact f
+  GROUP BY
+    f.year,
+    f.hf_code
+),
+hf_year_status AS (
+  SELECT
+    h.*,
+    CASE
+      WHEN h.year < r.min_year OR h.year > r.max_year THEN 'OUTSIDE_DENOMINATOR_RANGE'
+      WHEN h.facility_is_synthetic THEN 'SYNTHETIC_FACILITY'
+      WHEN NOT h.facility_has_population_surface THEN 'NO_HF_POPULATION_SURFACE'
+      WHEN NOT h.has_hf_population_denominator THEN 'NO_HF_POPULATION_DENOMINATOR'
+      WHEN h.has_missing_population THEN 'HF_HAS_MISSING_PPC_POPULATION'
+      WHEN h.has_shared_ppc_allocation THEN 'HF_HAS_SHARED_PPC_ALLOCATION'
+      ELSE 'OK'
+    END AS case_population_metric_reason
+  FROM hf_year h
+  CROSS JOIN denominator_range r
+)
+SELECT
+  h.*,
+  CASE
+    WHEN h.case_population_metric_reason = 'OK' THEN 'eligible'
+    WHEN h.case_population_metric_reason = 'HF_HAS_SHARED_PPC_ALLOCATION' THEN 'valid_with_warning'
+    ELSE 'counts_only'
+  END AS case_population_metric_status,
+  CASE
+    WHEN h.case_population_metric_reason IN ('OK', 'HF_HAS_SHARED_PPC_ALLOCATION')
+      AND h.hf_population_year IS NOT NULL
+      AND h.hf_population_year > 0
+    THEN h.confirmed_cases::numeric / h.hf_population_year
+    ELSE NULL
+  END AS confirmed_cases_per_capita,
+  CASE
+    WHEN h.case_population_metric_reason IN ('OK', 'HF_HAS_SHARED_PPC_ALLOCATION')
+      AND h.hf_population_year IS NOT NULL
+      AND h.hf_population_year > 0
+    THEN (h.confirmed_cases::numeric / h.hf_population_year) * 1000
+    ELSE NULL
+  END AS confirmed_cases_per_1k_population,
+  CASE
+    WHEN h.case_population_metric_reason IN ('OK', 'HF_HAS_SHARED_PPC_ALLOCATION')
+      AND h.hf_population_year IS NOT NULL
+      AND h.hf_population_year > 0
+    THEN (h.confirmed_cases::numeric / h.hf_population_year) * 100000
+    ELSE NULL
+  END AS confirmed_cases_per_100k_population,
+  CASE
+    WHEN h.rdt_examined_total > 0
+    THEN h.rdt_positive_total::numeric / NULLIF(h.rdt_examined_total, 0)
+    ELSE NULL
+  END AS rdt_positivity_ratio,
+  CASE
+    WHEN h.microscopy_examined_total > 0
+    THEN h.microscopy_positive_total::numeric / NULLIF(h.microscopy_examined_total, 0)
+    ELSE NULL
+  END AS microscopy_positivity_ratio,
+  CASE
+    WHEN h.inpatient_admissions > 0
+    THEN h.inpatient_deaths::numeric / NULLIF(h.inpatient_admissions, 0)
+    ELSE NULL
+  END AS inpatient_case_fatality_ratio,
+  now() AS built_at
+FROM hf_year_status h;
+
+CREATE UNIQUE INDEX malaria_hf_year_fact_pk
+  ON surveillance.malaria_hf_year_fact (year, hf_code);
+
+CREATE INDEX malaria_hf_year_fact_year_idx
+  ON surveillance.malaria_hf_year_fact (year);
+
+CREATE INDEX malaria_hf_year_fact_district_idx
+  ON surveillance.malaria_hf_year_fact (district_code, year);
+
+CREATE INDEX malaria_hf_year_fact_metric_status_idx
+  ON surveillance.malaria_hf_year_fact (case_population_metric_status, case_population_metric_reason);
 
 COMMIT;

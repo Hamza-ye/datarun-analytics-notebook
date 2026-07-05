@@ -1,6 +1,6 @@
 # Malaria Case-Population Metric Boundary Contract
 
-Status: proposed replacement boundary. Pending review before SQL shape changes.
+Status: accepted. SQL aligned on 2026-07-05.
 
 This contract defines how malaria observed cases, annual population
 denominators, rate metrics, and denominator QA relate. It replaces the narrower
@@ -48,13 +48,13 @@ population values across period rows.
 | `surveillance.malaria_hf_period_fact` | `period_type + year + week + hf_code` | low-grain observed case fact, trends, coverage, facility QA | no |
 | `surveillance.malaria_district_period_fact` | `period_type + year + week + district_code` | district maps, trends, period drilldown, denominator QA | no for annual or multi-period rates |
 | `surveillance.malaria_district_year_fact` | `year + district_code` | district annual case/population metric surface | yes, when eligibility status allows |
-| `surveillance.malaria_hf_year_fact` | `year + hf_code` | planned HF annual case/population metric surface | yes, when eligibility status allows |
+| `surveillance.malaria_hf_year_fact` | `year + hf_code` | HF annual case/population metric surface | yes, when eligibility status allows |
 | `surveillance_audit.population_hf_year` | `year + hf_code` | HF denominator owner | denominator only |
 | `surveillance_audit.population_district_year` | `year + district_code_nmcp` | district denominator owner | denominator only |
 | `surveillance_audit.malaria_post_*` QA tables | source QA grains | unresolved/synthetic facility cleanup evidence | no |
 
-`surveillance.malaria_hf_year_fact` does not exist yet. SQL alignment should
-create it or document an equivalent accepted year-grain HF metric surface.
+`surveillance.malaria_hf_year_fact` is the accepted HF year-grain metric
+surface.
 
 ## Additivity Rules
 
@@ -92,7 +92,7 @@ classes.
 
 HF annual case/population metrics are accepted only at `year + hf_code` grain.
 
-The planned HF-year surface should be built from:
+The HF-year surface is built from:
 
 - `surveillance.malaria_hf_period_fact`
 - `surveillance_audit.population_hf_year`
@@ -155,10 +155,8 @@ Period facts support:
 Period facts do not support public annual or multi-period case/population rates
 unless the query first collapses to the correct entity-year denominator grain.
 
-`surveillance.malaria_district_period_fact` currently contains scaled
-case/population rate columns. During SQL alignment, those fields should be
-removed, renamed/demoted as compatibility evidence, or excluded from public BI
-datasets so they cannot be mistaken for annual or multi-period rate authority.
+`surveillance.malaria_district_period_fact` does not expose scaled
+case/population rate columns in the aligned SQL surface.
 
 ## QA Is Separate From Metric Calculation
 
@@ -197,18 +195,19 @@ Use year-grain metric surfaces for:
 Do not expose provisional EPI status tables as decision-facing dashboard inputs
 under this contract.
 
-## Required SQL Alignment
+## SQL Alignment
 
-Before BI rate datasets are created:
+Aligned SQL state:
 
-1. Create or settle `surveillance.malaria_hf_year_fact`.
-2. Add clear metric status fields to HF-year and district-year rate surfaces.
-3. Align `surveillance.malaria_district_year_fact` with the district status
-   rules above.
-4. Remove, rename/demote, or hide district-period case/population rate columns
-   from public BI use.
-5. Add checks that prove annual denominators are counted once in year-grain
-   metric surfaces.
+- `surveillance.malaria_hf_year_fact` exists.
+- HF-year and district-year surfaces expose `case_population_metric_status` and
+  `case_population_metric_reason`.
+- `surveillance.malaria_district_year_fact` follows the district status rules
+  above.
+- `surveillance.malaria_district_period_fact` no longer exposes scaled
+  case/population rate columns.
+- checks prove annual denominators are counted once in year-grain metric
+  surfaces.
 
 ## Evidence
 
@@ -216,3 +215,4 @@ Current evidence is documented in:
 
 - [../provenance/case_population_metric_boundary_map_2026-07-05.md](../provenance/case_population_metric_boundary_map_2026-07-05.md)
 - [../provenance/case_population_rate_profile_2026-07-05.md](../provenance/case_population_rate_profile_2026-07-05.md)
+- [../provenance/case_population_metric_sql_alignment_2026-07-05.md](../provenance/case_population_metric_sql_alignment_2026-07-05.md)

@@ -18,7 +18,13 @@ BEGIN;
 DROP TABLE IF EXISTS surveillance.malaria_district_year_fact;
 
 CREATE TABLE surveillance.malaria_district_year_fact AS
-WITH district_year AS (
+WITH denominator_range AS (
+  SELECT
+    min(year) AS min_year,
+    max(year) AS max_year
+  FROM surveillance_audit.population_district_year
+),
+district_year AS (
   SELECT
     year,
     district_code,
@@ -106,21 +112,71 @@ WITH district_year AS (
   GROUP BY
     year,
     district_code
+),
+district_year_status AS (
+  SELECT
+    dy.*,
+    CASE
+      WHEN dy.year < r.min_year OR dy.year > r.max_year THEN 'OUTSIDE_DENOMINATOR_RANGE'
+      WHEN NOT dy.has_district_population_denominator
+        OR dy.district_population_year IS NULL
+        OR dy.district_population_year <= 0
+      THEN 'NO_DISTRICT_POPULATION_DENOMINATOR'
+      WHEN dy.district_has_missing_population
+        OR dy.district_population_quality_flag = 'HAS_MISSING_HF_POPULATION'
+        OR dy.population_missing_ppc_rows > 0
+        OR dy.no_hf_population_denominator_rows > 0
+      THEN 'DISTRICT_DENOMINATOR_HAS_MISSING_POPULATION'
+      WHEN dy.no_hf_population_surface_rows > 0 THEN 'HAS_HF_WITHOUT_POPULATION_SURFACE'
+      WHEN dy.district_has_shared_ppc_allocation
+        OR dy.district_population_quality_flag = 'HAS_SHARED_PPC_ALLOCATION'
+        OR dy.population_shared_ppc_rows > 0
+      THEN 'HAS_SHARED_PPC_ALLOCATION'
+      ELSE 'OK'
+    END AS case_population_metric_reason
+  FROM district_year dy
+  CROSS JOIN denominator_range r
 )
 SELECT
   dy.*,
   CASE
-    WHEN dy.district_population_year IS NOT NULL AND dy.district_population_year > 0
+    WHEN dy.case_population_metric_reason = 'OK' THEN 'eligible'
+    WHEN dy.case_population_metric_reason IN (
+      'HAS_SHARED_PPC_ALLOCATION',
+      'HAS_HF_WITHOUT_POPULATION_SURFACE'
+    ) THEN 'valid_with_warning'
+    ELSE 'counts_only'
+  END AS case_population_metric_status,
+  CASE
+    WHEN dy.case_population_metric_reason IN (
+      'OK',
+      'HAS_SHARED_PPC_ALLOCATION',
+      'HAS_HF_WITHOUT_POPULATION_SURFACE'
+    )
+      AND dy.district_population_year IS NOT NULL
+      AND dy.district_population_year > 0
     THEN dy.confirmed_cases::numeric / dy.district_population_year
     ELSE NULL
   END AS confirmed_cases_per_capita,
   CASE
-    WHEN dy.district_population_year IS NOT NULL AND dy.district_population_year > 0
+    WHEN dy.case_population_metric_reason IN (
+      'OK',
+      'HAS_SHARED_PPC_ALLOCATION',
+      'HAS_HF_WITHOUT_POPULATION_SURFACE'
+    )
+      AND dy.district_population_year IS NOT NULL
+      AND dy.district_population_year > 0
     THEN (dy.confirmed_cases::numeric / dy.district_population_year) * 1000
     ELSE NULL
   END AS confirmed_cases_per_1k_population,
   CASE
-    WHEN dy.district_population_year IS NOT NULL AND dy.district_population_year > 0
+    WHEN dy.case_population_metric_reason IN (
+      'OK',
+      'HAS_SHARED_PPC_ALLOCATION',
+      'HAS_HF_WITHOUT_POPULATION_SURFACE'
+    )
+      AND dy.district_population_year IS NOT NULL
+      AND dy.district_population_year > 0
     THEN (dy.confirmed_cases::numeric / dy.district_population_year) * 100000
     ELSE NULL
   END AS confirmed_cases_per_100k_population,
@@ -140,6 +196,7 @@ SELECT
     ELSE NULL
   END AS inpatient_case_fatality_ratio,
   CASE
+    WHEN dy.case_population_metric_reason = 'OUTSIDE_DENOMINATOR_RANGE' THEN 'NO_DISTRICT_POPULATION_DENOMINATOR'
     WHEN NOT dy.has_district_population_denominator THEN 'NO_DISTRICT_POPULATION_DENOMINATOR'
     WHEN dy.no_hf_population_surface_rows > 0 THEN 'HAS_HF_WITHOUT_POPULATION_SURFACE'
     WHEN dy.no_hf_population_denominator_rows > 0 THEN 'HAS_HF_WITHOUT_POPULATION_DENOMINATOR'
@@ -148,7 +205,7 @@ SELECT
     ELSE 'OK'
   END AS district_year_population_quality_flag,
   now() AS built_at
-FROM district_year dy;
+FROM district_year_status dy;
 
 CREATE UNIQUE INDEX malaria_district_year_fact_pk
   ON surveillance.malaria_district_year_fact (year, district_code);
@@ -158,5 +215,8 @@ CREATE INDEX malaria_district_year_fact_year_idx
 
 CREATE INDEX malaria_district_year_fact_quality_idx
   ON surveillance.malaria_district_year_fact (district_year_population_quality_flag, has_district_population_denominator);
+
+CREATE INDEX malaria_district_year_fact_metric_status_idx
+  ON surveillance.malaria_district_year_fact (case_population_metric_status, case_population_metric_reason);
 
 COMMIT;

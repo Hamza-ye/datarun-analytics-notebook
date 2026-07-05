@@ -97,21 +97,6 @@ SELECT
   pop.has_missing_population AS district_has_missing_population,
   pop.district_code_nmcp IS NOT NULL AS has_district_population_denominator,
   CASE
-    WHEN pop.district_population_year IS NOT NULL AND pop.district_population_year > 0
-    THEN dp.confirmed_cases::numeric / pop.district_population_year
-    ELSE NULL
-  END AS confirmed_cases_per_capita,
-  CASE
-    WHEN pop.district_population_year IS NOT NULL AND pop.district_population_year > 0
-    THEN (dp.confirmed_cases::numeric / pop.district_population_year) * 1000
-    ELSE NULL
-  END AS confirmed_cases_per_1k_population,
-  CASE
-    WHEN pop.district_population_year IS NOT NULL AND pop.district_population_year > 0
-    THEN (dp.confirmed_cases::numeric / pop.district_population_year) * 100000
-    ELSE NULL
-  END AS confirmed_cases_per_100k_population,
-  CASE
     WHEN dp.rdt_examined_total > 0
     THEN dp.rdt_positive_total::numeric / NULLIF(dp.rdt_examined_total, 0)
     ELSE NULL

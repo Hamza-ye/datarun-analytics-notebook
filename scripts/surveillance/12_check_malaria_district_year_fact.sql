@@ -80,6 +80,16 @@ quality_profile AS (
     sum(confirmed_cases) AS confirmed_cases
   FROM district_year
   GROUP BY district_year_population_quality_flag
+),
+metric_profile AS (
+  SELECT
+    case_population_metric_status,
+    case_population_metric_reason,
+    count(*) AS rows,
+    count(DISTINCT district_code) AS district_count,
+    sum(confirmed_cases) AS confirmed_cases
+  FROM district_year
+  GROUP BY case_population_metric_status, case_population_metric_reason
 )
 SELECT section, metric, actual, status, notes
 FROM (
@@ -126,6 +136,29 @@ FROM (
   FROM denominator_mismatch
   UNION ALL
   SELECT
+    'metric_boundary',
+    'metric_status_values',
+    count(*)::text,
+    CASE WHEN count(*) = 0 THEN 'PASS' ELSE 'FAIL' END,
+    'District-year metric status outside accepted classes'
+  FROM district_year
+  WHERE case_population_metric_status NOT IN ('eligible', 'valid_with_warning', 'counts_only')
+  UNION ALL
+  SELECT
+    'metric_boundary',
+    'counts_only_rate_columns',
+    count(*)::text,
+    CASE WHEN count(*) = 0 THEN 'PASS' ELSE 'FAIL' END,
+    'Counts-only district-year rows should not expose case/population rates'
+  FROM district_year
+  WHERE case_population_metric_status = 'counts_only'
+    AND (
+      confirmed_cases_per_capita IS NOT NULL
+      OR confirmed_cases_per_1k_population IS NOT NULL
+      OR confirmed_cases_per_100k_population IS NOT NULL
+    )
+  UNION ALL
+  SELECT
     'sum_parity',
     year::text,
     jsonb_build_object(
@@ -168,5 +201,17 @@ FROM (
     'INFO',
     'District-year rows by denominator quality flag'
   FROM quality_profile
+  UNION ALL
+  SELECT
+    'metric_profile',
+    case_population_metric_status || ':' || case_population_metric_reason,
+    jsonb_build_object(
+      'rows', rows,
+      'district_count', district_count,
+      'confirmed_cases', confirmed_cases
+    )::text,
+    'INFO',
+    'District-year rows by case/population metric status'
+  FROM metric_profile
 ) checks
 ORDER BY section, metric;

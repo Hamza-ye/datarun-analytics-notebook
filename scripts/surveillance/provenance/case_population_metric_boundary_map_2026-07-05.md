@@ -2,8 +2,9 @@
 
 Date: 2026-07-05
 
-Status: read-only boundary map for the active workplan. This is evidence, not an
-accepted contract.
+Status: pre-alignment boundary map. This is evidence, not an accepted contract.
+Post-alignment evidence is in
+[case_population_metric_sql_alignment_2026-07-05.md](case_population_metric_sql_alignment_2026-07-05.md).
 
 ## Evidence Sources
 

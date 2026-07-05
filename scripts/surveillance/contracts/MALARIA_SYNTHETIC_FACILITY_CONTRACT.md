@@ -48,6 +48,8 @@ HF grain:
 - `facility_is_synthetic`
 - `fact_population_quality_flag`
 - `has_hf_population_denominator`
+- `case_population_metric_status` on `surveillance.malaria_hf_year_fact`
+- `case_population_metric_reason` on `surveillance.malaria_hf_year_fact`
 
 District grains:
 

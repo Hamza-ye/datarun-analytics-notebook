@@ -12,8 +12,9 @@ For layer diagrams, grains, joins, and schema boundaries, use
 - Source metrics are accepted, rebuilt, and validated.
 - Case and district facts are accepted BI inputs under the presentation
   contract.
-- Case/population metric datasets are under active boundary review; period-grain
-  facts are not rate-authoritative annual or multi-period surfaces.
+- Case/population metric datasets are accepted only through the metric boundary;
+  period-grain facts are not rate-authoritative annual or multi-period
+  surfaces.
 - Synthetic post facilities have an accepted consumer rule.
 - EPI status outputs remain provisional and are not decision-facing dashboard
   inputs.
@@ -23,6 +24,7 @@ For layer diagrams, grains, joins, and schema boundaries, use
 | object | role | grain | current use |
 | --- | --- | --- | --- |
 | `surveillance.malaria_hf_period_fact` | low-grain malaria case fact | `period_type + year + week + hf_code` | accepted BI input under [MALARIA_BI_PRESENTATION_CONTRACT.md](contracts/MALARIA_BI_PRESENTATION_CONTRACT.md) |
+| `surveillance.malaria_hf_year_fact` | HF annual case/population metric surface | `year + hf_code` | accepted year-grain metric input under [MALARIA_CASE_POPULATION_METRIC_BOUNDARY_CONTRACT.md](contracts/MALARIA_CASE_POPULATION_METRIC_BOUNDARY_CONTRACT.md) |
 | `surveillance.malaria_district_period_fact` | district-period aggregate mart | `period_type + year + week + district_code` | accepted BI input under [MALARIA_BI_PRESENTATION_CONTRACT.md](contracts/MALARIA_BI_PRESENTATION_CONTRACT.md) |
 | `surveillance.malaria_district_year_fact` | district-year aggregate mart | `year + district_code` | accepted BI input under [MALARIA_BI_PRESENTATION_CONTRACT.md](contracts/MALARIA_BI_PRESENTATION_CONTRACT.md) |
 | `surveillance.malaria_epi_district_year` | annual district EPI status evidence | `year + district_code` | provisional; not decision-facing |
@@ -47,13 +49,14 @@ Default public BI datasets should come from:
 
 - `surveillance.malaria_district_period_fact`
 - `surveillance.malaria_district_year_fact`
+- `surveillance.malaria_hf_year_fact`
 - `surveillance.malaria_hf_period_fact`
 
 Avoid exposing `surveillance_audit` tables as default public datasets. They are
 for QA, rebuild evidence, and troubleshooting.
 
-Do not create public rate datasets from period-grain facts until the
-case/population metric boundary is replaced and aligned with SQL surfaces.
+Do not create public rate datasets from period-grain facts. Use the year-grain
+metric surfaces named in the case/population metric boundary.
 
 ## Refresh Entry Points
 
