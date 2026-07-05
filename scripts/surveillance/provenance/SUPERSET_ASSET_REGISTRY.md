@@ -15,6 +15,7 @@ Superset assets live.
 | 2026-07-05 | active | virtual dataset | `160` | `surveillance_malaria_hf_period_fact` | `SELECT * FROM surveillance.malaria_hf_period_fact` | urgent routine malaria BI boundary | Main time column `period_start_date`; 133 columns; 12 reusable metrics; 38 key column descriptions. HF drilldown and QA only, not annual rate authority. |
 | 2026-07-05 | active | virtual dataset | `161` | `surveillance_malaria_district_year_fact` | `SELECT * FROM surveillance.malaria_district_year_fact` | urgent routine malaria BI boundary | Main time column `first_period_start_date`; 80 columns; 17 reusable metrics; 46 key column descriptions. District annual case/population metric surface. |
 | 2026-07-05 | active | virtual dataset | `162` | `surveillance_malaria_hf_year_fact` | `SELECT * FROM surveillance.malaria_hf_year_fact` | urgent routine malaria BI boundary | Main time column `first_period_start_date`; 87 columns; 17 reusable metrics; 53 key column descriptions. HF annual allocated-population metric surface. |
+| 2026-07-05 | active | virtual dataset | `163` | `surveillance_malaria_hf_period_alert_signal` | `SELECT * FROM surveillance.malaria_hf_period_alert_signal` | urgent routine malaria BI boundary | Promoted from user test dataset `srvllnc.hf_period_alert_signal`; main time column `period_start_date`; 40 columns; 20 reusable metrics; all columns described. HF-period alert signal, status counts, denominator status counts, and period-grain incidence metric. |
 | 2026-07-05 | active | chart | `478` | `Malaria - Confirmed cases` | dataset `159` | burden overview | Big number with monthly trendline using saved metric `confirmed_cases`. |
 | 2026-07-05 | active | chart | `479` | `Malaria - Inpatient deaths` | dataset `159` | burden overview | Big number with monthly trendline using saved metric `inpatient_deaths`. |
 | 2026-07-05 | active | chart | `480` | `Malaria - RDT positivity` | dataset `159` | burden overview | Big number with monthly trendline using saved metric `rdt_positivity`. |
@@ -29,6 +30,8 @@ Superset assets live.
 ## Current Dashboard State
 
 Ten first-pass surveillance charts have been saved from the accepted datasets.
+The HF alert signal dataset is now registered and ready for alert/status
+dashboard charts.
 
 No surveillance dashboard shell has been saved yet. Do not create a dashboard
 shell through MCP unless the required native filters and layout can be handled
