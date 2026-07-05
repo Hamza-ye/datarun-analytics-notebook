@@ -72,21 +72,60 @@ work-schema names unless source profiling proves the stated grain is wrong.
 | --- | --- | --- | --- |
 | observed participation | `iccm_observed_participation` | one active root event or submitted work item, preserving submission/event/tall lineage | Carries source-faithful observed work only. It must not own CHV scope, TFC responsibility, admin district, denominator, or completeness meaning. |
 | observed context projection | `iccm_observed_participation_context` | same observed grain as participation, with checked reference/context columns joined | May carry CHV scope, TFC target, and admin-district context with quality statuses. Context columns must name their source candidate. |
-| service metric period candidate | `iccm_service_metric_period` | CHV/team and period, with template/work-type dimensions as needed | Aggregates submitted service values from the observed source path. It may expose case, awareness, and stock-consumption metrics only after field mapping checks pass. |
+| service metric period candidate | `iccm_service_metric_period` | CHV/team and period, with template/work-type dimensions as needed | Aggregates submitted service values from the observed source path. The first accepted build exposes direct awareness and case-register metrics only; stock-consumption requires a separate accepted extension. |
 | source/scope QA candidate | `iccm_scope_quality_summary` | warning/unresolved summary grain | Supports unresolved, warning, freshness, and mismatch review. It is QA/supporting context, not a service metric fact. |
 
 Names are intentionally descriptive, not authoritative. Do not use `canonical`,
 `official`, `final`, or broad `fact` names until the surface role and grain are
 accepted by contract and checks.
 
+## Direct CHV Service Metric Period Decision
+
+The first `iccm_service_metric_period` build is accepted for direct CHV
+awareness and case-register service values only.
+
+Accepted rules:
+
+- Source rows are direct CHV observed context rows from
+  `iccm_observed_participation_context`.
+- Metric period comes from submitted activity-date fields:
+  - awareness: `sessiondate`.
+  - case register: `visitdate`.
+- Entry/submission timestamps are retained as freshness/QA context. A submitted
+  service date before entry time is not a warning by itself because delayed
+  CHV entry is a normal operational condition. Missing, unparseable, or future
+  activity dates must be exposed through status or diagnostic columns.
+- TFC responsibility may be carried as filterable context from
+  `iccm_tfc_chv_authority_input` when a current target relationship exists.
+  It must remain responsibility context, not a TFC-submitted service value.
+- Unresolved and warning states must be exposed through status columns.
+  Missing TFC responsibility is a management/QA signal; it does not invalidate
+  the direct CHV service value.
+- The service metric surface may aggregate valid and warning direct CHV rows
+  to CHV/context/day. Weekly, monthly, district, TFC, and national dashboard
+  rollups must be additive sums from that lowest service grain.
+
+Excluded from this first service metric period build:
+
+- direct stock-consumption metrics.
+- TFC monthly report values.
+- reporting completeness/readiness.
+- stock ledger/custody status.
+- population, incidence, or denominator-based metrics.
+
+TFC monthly reports stay available as support/reconciliation evidence. A later
+surface may compare direct CHV service rows to TFC monthly aggregates, but it
+must keep the two source roles labelled separately.
+
 ## First Dashboard Scope
 
 The first management-facing ICCM dashboard may use:
 
-- direct CHV service submissions after source/value profiling confirms the
-  metric fields.
-- awareness, case-register, and stock-consumption measures that map cleanly to
-  active platform templates.
+- direct CHV service submissions from accepted current-path service metric
+  surfaces after source/value profiling confirms the metric fields.
+- awareness and case-register measures from `iccm_service_metric_period`.
+  Stock-consumption measures are excluded until their direct source fields are
+  rebuilt through a separate accepted stock/service boundary.
 - CHV/team, period, work type, template, admin district, assignment/catchment,
   and TFC target context from accepted current-path projections.
 - warning and unresolved counts as dashboard filters or QA tables.

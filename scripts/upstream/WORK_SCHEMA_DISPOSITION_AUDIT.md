@@ -1,12 +1,15 @@
 # Work Schema Disposition Audit
 
-Date: 2026-07-02
+Date: 2026-07-06
 
 Status: hard disposition audit under
 [REFERENCE_LIST_LAYERING_CONTRACT.md](/home/hamza/datarun_analytics/scripts/upstream/REFERENCE_LIST_LAYERING_CONTRACT.md).
 
 Read-only check:
 [03_check_work_schema_disposition.sql](/home/hamza/datarun_analytics/scripts/upstream/03_check_work_schema_disposition.sql).
+
+Latest checked standing: no unclassified live work-schema objects and no
+database dependencies on removal-bound objects.
 
 Disposition values:
 
@@ -22,6 +25,9 @@ Candidate surface lanes:
   define identity, planned scope, denominator, bridge, or relationship authority.
 - `domain_projection_candidate`: joined domain projection for slice testing or
   current domain handoff; not a ledger, denominator, mart, or BI product.
+- `service_metric_candidate`: service metric output from accepted observed and
+  context inputs at a declared period/grain; not a completeness, denominator,
+  stock ledger, reconciliation, or BI mart surface.
 - `inventory_ledger_candidate`: routine inventory-path handoff, selected
   stock snapshot, or inference candidate; not a completeness surface, mart, or
   BI product.
@@ -115,6 +121,7 @@ Current supply reconciliation notes:
 | `iccm_work.iccm_chv_admin_district_input` | `candidate` | `reference_candidate` | Candidate CHV durable admin-district input from legacy/code-prefix rule. | Collapse into admin relationship/bridge view. |
 | `iccm_work.iccm_observed_participation` | `candidate` | `observed_work_candidate` | Current ICCM observed-participation candidate from active platform submissions, events, and `tall_canonical`; source-faithful and without joined reference context. | Check as the base observed input before building context projection or service metrics. |
 | `iccm_work.iccm_observed_participation_context` | `candidate` | `domain_projection_candidate` | Current ICCM context projection over observed participation plus checked CHV scope, TFC responsibility, and admin-district candidates. | Use as the checked context input for service metric profiling; do not treat as a service metric, completeness surface, denominator, or BI mart. |
+| `iccm_work.iccm_service_metric_period` | `candidate` | `service_metric_candidate` | Current ICCM direct CHV service metric period candidate for awareness and case-register values only, built from observed participation context and `tall_canonical`; TFC responsibility is context only. | Use for direct CHV service-volume dashboard inputs; do not use for TFC monthly values, stock, completeness/readiness, denominators, or removed `chv_*` path revival. |
 | `iccm_work.iccm_observed_work_overlay` | `candidate` | `observed_work_candidate` | Transitional observed-work overlay from active events and `tall_canonical` with joined CHV scope, TFC authority, and admin-district context. | Keep only as checked evidence while replacing it with observed participation plus context projection. |
 | `iccm_work.chv_assignment_roster` | `removal_bound` | `removal_bound` | Pre-contract roster replaced by `iccm_chv_scope_input`. | Dropped from `datarun_meta`; do not recreate. |
 | `iccm_work.chv_submitted_work_fact` | `removal_bound` | `removal_bound` | Pre-contract observed-work table built from old path. | Dropped from `datarun_meta`; rebuild later only from accepted observed-work overlay if needed. |
@@ -148,6 +155,10 @@ Current ICCM reconciliation notes:
 - `iccm_observed_participation_context` is a context projection over the split
   observed surface. It preserves observed participation grain and statuses while
   adding checked reference context. It is not a service metric fact or BI mart.
+- `iccm_service_metric_period` is the checked current-path service metric
+  candidate for direct CHV awareness and case-register values. It excludes TFC
+  monthly report values, stock, completeness/readiness, denominators, and the
+  removed `chv_*` path.
 - The direct CHV and TFC monthly activities should remain lanes carried by
   `activity_uid`, `template_uid`, `observed_lane`, and `work_type` columns, not
   reasons to create one observed table per activity.

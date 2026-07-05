@@ -93,6 +93,14 @@ from the ICCM workflow:
 - [44_profile_iccm_service_metric_candidate_summary.sql](/home/hamza/datarun_analytics/scripts/iccm/44_profile_iccm_service_metric_candidate_summary.sql)
   summarizes candidate direct CHV awareness, case-register, stock-consumption,
   TFC support, and submitted-date fields for the first service metric decision.
+- [45_build_iccm_service_metric_period.sql](/home/hamza/datarun_analytics/scripts/iccm/45_build_iccm_service_metric_period.sql)
+  builds the current-path direct CHV service metric period candidate from
+  `iccm_observed_participation_context` and `tall_canonical`. It accepts
+  awareness and case-register values only, uses `sessiondate`/`visitdate` as
+  the service period source, and carries TFC responsibility as context only.
+- [46_check_iccm_service_metric_period.sql](/home/hamza/datarun_analytics/scripts/iccm/46_check_iccm_service_metric_period.sql)
+  checks source coverage, additive metric totals, warning/unresolved status,
+  and TFC join duplication for `iccm_service_metric_period`.
 - [37_check_iccm_legacy_removal_dependencies.sql](/home/hamza/datarun_analytics/scripts/iccm/37_check_iccm_legacy_removal_dependencies.sql)
   checks whether removal-bound ICCM `chv_*` objects have PostgreSQL
   dependencies.
@@ -115,6 +123,9 @@ This is naming hygiene for the current candidate path, not a durable endpoint:
   candidate without joined reference context.
 - `*_observed_participation_context`: generated context projection over
   observed participation. It is not the base observed surface.
+- `*_service_metric_period`: generated service metric candidate over checked
+  observed context at a declared service period grain. It must name accepted
+  source value fields and excluded concerns.
 - `*_observed_work_overlay`: generated observed submitted-work overlay.
 - `*_removal_dependencies` and `drop_*_removal_bound_objects`: cleanup gates.
 
@@ -135,6 +146,10 @@ Current reconciliation note:
 - A future durable ICCM observed surface should not keep `_observed_overlay`
   semantics if it carries reference context. It should split observed
   participation from reference/authority projection, or stay parked.
+- `iccm_service_metric_period` is the current direct CHV service metric period
+  candidate for awareness and case-register only. It is built through the
+  current observed/context path, not through archived `chv_*` tables, pivots,
+  or old dashboard surfaces.
 
 ## Historical Source Stance
 
@@ -181,6 +196,7 @@ Current candidate ICCM objects in `iccm_work`:
 - `iccm_chv_admin_district_input`
 - `iccm_observed_participation`
 - `iccm_observed_participation_context`
+- `iccm_service_metric_period`
 - `iccm_observed_work_overlay`
 
 Removal-bound and dropped from `datarun_meta`:
