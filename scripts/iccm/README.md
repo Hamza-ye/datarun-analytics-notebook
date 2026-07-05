@@ -80,6 +80,13 @@ from the ICCM workflow:
 - [40_check_iccm_observed_participation.sql](/home/hamza/datarun_analytics/scripts/iccm/40_check_iccm_observed_participation.sql)
   checks the observed participation grain, source coverage, freshness, and
   source-only warning profile.
+- [41_build_iccm_observed_participation_context.sql](/home/hamza/datarun_analytics/scripts/iccm/41_build_iccm_observed_participation_context.sql)
+  builds the checked context projection over observed participation. It joins
+  CHV scope, TFC responsibility, and admin district context while preserving the
+  base observed-participation grain and source status.
+- [42_check_iccm_observed_participation_context.sql](/home/hamza/datarun_analytics/scripts/iccm/42_check_iccm_observed_participation_context.sql)
+  checks context grain preservation, direct CHV context, TFC target context,
+  and source-unresolved row preservation.
 - [37_check_iccm_legacy_removal_dependencies.sql](/home/hamza/datarun_analytics/scripts/iccm/37_check_iccm_legacy_removal_dependencies.sql)
   checks whether removal-bound ICCM `chv_*` objects have PostgreSQL
   dependencies.
@@ -100,6 +107,8 @@ This is naming hygiene for the current candidate path, not a durable endpoint:
 - `*_admin_district_input`: generated admin-identity candidate.
 - `*_observed_participation`: generated source-faithful observed participation
   candidate without joined reference context.
+- `*_observed_participation_context`: generated context projection over
+  observed participation. It is not the base observed surface.
 - `*_observed_work_overlay`: generated observed submitted-work overlay.
 - `*_removal_dependencies` and `drop_*_removal_bound_objects`: cleanup gates.
 
@@ -165,6 +174,7 @@ Current candidate ICCM objects in `iccm_work`:
 - `iccm_tfc_chv_authority_input`
 - `iccm_chv_admin_district_input`
 - `iccm_observed_participation`
+- `iccm_observed_participation_context`
 - `iccm_observed_work_overlay`
 
 Removal-bound and dropped from `datarun_meta`:

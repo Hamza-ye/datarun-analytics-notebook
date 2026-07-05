@@ -114,6 +114,7 @@ Current supply reconciliation notes:
 | `iccm_work.iccm_tfc_chv_authority_input` | `candidate` | `reference_candidate` | Current TFC target responsibility candidate. | Collapse into TFC/CHV relationship view. |
 | `iccm_work.iccm_chv_admin_district_input` | `candidate` | `reference_candidate` | Candidate CHV durable admin-district input from legacy/code-prefix rule. | Collapse into admin relationship/bridge view. |
 | `iccm_work.iccm_observed_participation` | `candidate` | `observed_work_candidate` | Current ICCM observed-participation candidate from active platform submissions, events, and `tall_canonical`; source-faithful and without joined reference context. | Check as the base observed input before building context projection or service metrics. |
+| `iccm_work.iccm_observed_participation_context` | `candidate` | `domain_projection_candidate` | Current ICCM context projection over observed participation plus checked CHV scope, TFC responsibility, and admin-district candidates. | Use as the checked context input for service metric profiling; do not treat as a service metric, completeness surface, denominator, or BI mart. |
 | `iccm_work.iccm_observed_work_overlay` | `candidate` | `observed_work_candidate` | Transitional observed-work overlay from active events and `tall_canonical` with joined CHV scope, TFC authority, and admin-district context. | Keep only as checked evidence while replacing it with observed participation plus context projection. |
 | `iccm_work.chv_assignment_roster` | `removal_bound` | `removal_bound` | Pre-contract roster replaced by `iccm_chv_scope_input`. | Dropped from `datarun_meta`; do not recreate. |
 | `iccm_work.chv_submitted_work_fact` | `removal_bound` | `removal_bound` | Pre-contract observed-work table built from old path. | Dropped from `datarun_meta`; rebuild later only from accepted observed-work overlay if needed. |
@@ -144,6 +145,9 @@ Current ICCM reconciliation notes:
   extraction. It must remain source-faithful and must not absorb CHV scope, TFC
   responsibility, admin district, completeness, denominator, or BI metric
   meaning.
+- `iccm_observed_participation_context` is a context projection over the split
+  observed surface. It preserves observed participation grain and statuses while
+  adding checked reference context. It is not a service metric fact or BI mart.
 - The direct CHV and TFC monthly activities should remain lanes carried by
   `activity_uid`, `template_uid`, `observed_lane`, and `work_type` columns, not
   reasons to create one observed table per activity.
@@ -153,8 +157,8 @@ Current ICCM reconciliation notes:
 Latest DB check result:
 
 - unclassified live work-schema objects: 0
-- candidate objects: 18, total size approximately 202 MB
-- candidate surface lanes: 6 reference, 3 observed work, 4 domain projection, 3
+- candidate objects: 19, total size approximately 213 MB
+- candidate surface lanes: 6 reference, 3 observed work, 5 domain projection, 3
   inventory/ledger, 2 downstream contract
 - live removal-bound objects: 0
 - database view dependencies on removal-bound objects: 0
