@@ -24,9 +24,10 @@ old bootstrap materialized views as active inputs for new surveillance work.
 - Synthetic post facilities are retained in observed case totals but are not
   normal facility entities or HF-rate eligible.
 - The HF alert signal boundary is accepted for program triage and dashboard
-  review, not official outbreak declaration.
-- EPI status tables are provisional evidence objects, not decision-facing
-  dashboard inputs.
+  review.
+- EPI status tables are candidate evidence objects under review. They must be
+  promoted, refactored, renamed, or retired before any parallel status surface
+  is added.
 - Missing source years and missing imported weeks are source-availability gaps,
   not zero disease activity.
 

@@ -15,7 +15,7 @@ new surveillance dashboard surfaces.
 | [MALARIA_BI_PRESENTATION_CONTRACT.md](MALARIA_BI_PRESENTATION_CONTRACT.md) | accepted | First decision-facing BI/dashboard boundary and metric definitions. |
 | [MALARIA_CASE_POPULATION_METRIC_BOUNDARY_CONTRACT.md](MALARIA_CASE_POPULATION_METRIC_BOUNDARY_CONTRACT.md) | accepted | District and HF case/population metric grains, denominator eligibility, and BI-safe rate surfaces. |
 | [MALARIA_HF_ALERT_SIGNAL_CONTRACT.md](MALARIA_HF_ALERT_SIGNAL_CONTRACT.md) | accepted | HF-period alert signal, operating scope, source era, and baseline method for program triage. |
-| [MALARIA_EPI_STATUS_BOUNDARY_CONTRACT.md](MALARIA_EPI_STATUS_BOUNDARY_CONTRACT.md) | provisional boundary | Current EPI status tables as evidence only; method not accepted. |
+| [MALARIA_EPI_STATUS_BOUNDARY_CONTRACT.md](MALARIA_EPI_STATUS_BOUNDARY_CONTRACT.md) | candidate under review | Current EPI/status tables are the objects to promote, refactor, rename, or retire; do not create parallel status surfaces to avoid them. |
 
 ## Contract Organization Rule
 

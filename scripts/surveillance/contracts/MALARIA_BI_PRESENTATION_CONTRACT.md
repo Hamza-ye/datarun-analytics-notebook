@@ -8,8 +8,9 @@ control and burden monitoring.
 ## Scope
 
 The first decision-facing BI surface may expose observed counts, trends, maps,
-testing metrics, and data-quality context from accepted case facts. It must not
-expose provisional EPI status as a decision-facing classification.
+testing metrics, HF alert signals, and data-quality context from accepted case
+facts. District EPI/status tables remain candidate objects under review; BI work
+must not create replacement status datasets to bypass that review.
 
 Case/population metric datasets must use the accepted metric boundary because
 annual population denominators are repeated on period-grain facts.
@@ -41,7 +42,7 @@ Do not use these as default public datasets:
 
 - `surveillance_audit` rebuild and source-normalized tables
 - old `analytics` materialized views
-- provisional EPI status tables
+- district EPI/status candidate tables until they are promoted by their contract
 
 ## Metric Families
 
@@ -124,6 +125,7 @@ Excluded from the first decision-facing dashboard boundary:
 - `surveillance.malaria_epi_district_year`
 - `surveillance.malaria_epi_district_period`
 - elimination-stage case/foci workflow metrics unless separately accepted
-- official outbreak or epidemic declarations from HF alert signals
+- public outbreak or epidemic classification until accepted by the EPI/status
+  contract
 - direct use of audit/rebuild tables as public datasets
 - old bootstrap/analytics materialized views as active inputs

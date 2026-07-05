@@ -21,8 +21,8 @@ Build the first decision-facing routine malaria control dashboard from accepted
 facts only. The dashboard should support burden review, trends, district maps,
 HF drilldown, testing metrics, HF alert signals, and visible QA/status context.
 
-This dashboard must not expose provisional EPI status tables as accepted
-decision classifications.
+District EPI/status tables remain candidate objects under review. Dashboard
+work must not create replacement status datasets to bypass that review.
 
 ## Superset Capability Boundary
 
@@ -218,8 +218,9 @@ Use this order for the first management-facing dashboard.
    - Charts: rows above action threshold, rows above alert threshold, top HFs by
      recent signal rank and confirmed cases, and a review table with baseline
      years used, missing baseline years, and denominator status.
-   - Use "alert signal" and "action threshold" wording. Do not label these rows
-     as official outbreaks.
+   - Use "alert signal" and "action threshold" wording. If public outbreak or
+     epidemic classifications are needed, route that through the EPI/status
+     acceptance contract instead of creating another threshold surface.
 
 8. QA and source context
    - Datasets: period and year facts.
@@ -253,7 +254,7 @@ Preview-only charts do not need registry entries.
 If MCP is unavailable or insufficient, a human can still build the dashboard in
 Superset using the dataset SQL and metric expressions in this brief. Do not use
 manual work as a reason to switch to audit tables, legacy analytics views,
-period-grain rates, or provisional EPI status.
+period-grain rates, or candidate EPI/status tables before they are accepted.
 
 ## Pause Conditions
 
@@ -261,8 +262,8 @@ Pause before saving Superset assets if any of these happen:
 
 - required accepted fact is missing from the database.
 - existing Superset dataset with the same name points to a different SQL shape.
-- a chart requires provisional district EPI status, official outbreak
-  declaration, or elimination workflow semantics.
+- a chart requires district EPI/status classification, public outbreak or
+  epidemic classification, or elimination workflow semantics.
 - a requested rate chart cannot expose metric status/reason.
 - dashboard users require native filter behavior that MCP cannot configure and
   the manual UI path has not been accepted.

@@ -19,7 +19,7 @@ case-to-catchment event grain.
 ## BI-Facing Analytical Surfaces
 
 Tables in `surveillance` are BI-facing analytical surfaces or explicitly marked
-provisional BI candidates.
+candidate surfaces under review.
 
 | table | grain | role |
 | --- | --- | --- |
@@ -28,8 +28,8 @@ provisional BI candidates.
 | `surveillance.malaria_district_period_fact` | `period_type + year + week + district_code` | District-period aggregate mart for maps, trends, and period drilldown. |
 | `surveillance.malaria_district_year_fact` | `year + district_code` | District-year aggregate mart for annual summaries. |
 | `surveillance.malaria_hf_period_alert_signal` | `period_type + year + period_number + hf_code` | HF-period alert signal for program triage and dashboard review. |
-| `surveillance.malaria_epi_district_year` | `year + district_code` | Provisional annual district EPI status evidence. Not decision-facing. |
-| `surveillance.malaria_epi_district_period` | `period_type + year + period_number + district_code` | Provisional period district EPI status evidence. Not decision-facing. |
+| `surveillance.malaria_epi_district_year` | `year + district_code` | Candidate annual district EPI/status evidence under review. Promote, refactor, rename, or retire before dashboard classification. |
+| `surveillance.malaria_epi_district_period` | `period_type + year + period_number + district_code` | Candidate period district EPI/status evidence under review. Promote, refactor, rename, or retire before dashboard classification. |
 
 ## Audit And Rebuild Surfaces
 
@@ -96,7 +96,8 @@ HF alert signal:
 - evaluates only current-scope rows with denominator-qualified allocated HF
   incidence.
 - exposes missing and unusable baseline years explicitly.
-- does not create an official outbreak or epidemic declaration.
+- owns the accepted HF threshold signal. Any later public classification
+  workflow must consume or extend it rather than duplicate HF threshold logic.
 
 ## Joins To Use
 

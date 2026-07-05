@@ -203,12 +203,12 @@ CREATE INDEX malaria_hf_period_alert_signal_hf_idx
   ON surveillance.malaria_hf_period_alert_signal (hf_code, year, period_number);
 
 COMMENT ON TABLE surveillance.malaria_hf_period_alert_signal IS
-  'HF-period malaria alert signal for program triage. Not an official outbreak declaration.';
+  'HF-period malaria alert signal for program triage and dashboard review.';
 
 COMMENT ON COLUMN surveillance.malaria_hf_period_alert_signal.period_incidence_per_1k_allocated_hf_population IS
   'Period confirmed cases per 1,000 allocated HF population, populated only when denominator quality allows signal evaluation.';
 
 COMMENT ON COLUMN surveillance.malaria_hf_period_alert_signal.signal_code IS
-  'Program triage signal code from same-HF same-period prior-5-year baseline; not an official epidemic label.';
+  'Program triage signal code from same-HF same-period prior-5-year baseline.';
 
 COMMIT;

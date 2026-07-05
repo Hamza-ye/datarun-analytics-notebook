@@ -5,10 +5,10 @@ artifacts that should not define the durable surveillance contract.
 
 Current standing: the source metric extraction rule is accepted, rebuilt, and
 validated. The HF alert signal is accepted for program triage and dashboard
-review. EPI status remains provisional and is not a decision-facing dashboard
-input until an EPI method and presentation contract is accepted. Older build
-notes in this folder that describe BI or EPI next steps are historical context
-unless the current contracts say they still apply.
+review. EPI/status tables are candidate evidence objects under review and must
+be promoted, refactored, renamed, or retired before any parallel status surface
+is added. Older build notes in this folder that describe BI or EPI next steps
+are historical context unless the current contracts say they still apply.
 
 The stable contracts are documented in:
 

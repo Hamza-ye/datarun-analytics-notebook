@@ -4,8 +4,10 @@ Status: accepted for program triage and dashboard review.
 
 This contract defines the first health-facility alert signal surface for routine
 malaria control monitoring. It provides an interpretable signal for management
-review and staff follow-up. It is not an official outbreak declaration and does
-not replace the separate EPI status boundary.
+review and staff follow-up. It is the accepted HF-period threshold signal. It
+does not settle district EPI/status labels or external declaration workflows;
+those must consume or extend accepted signal/fact surfaces rather than duplicate
+their logic.
 
 ## Scope
 
@@ -19,7 +21,7 @@ The HF alert signal covers:
 
 It does not cover:
 
-- official outbreak or epidemic declarations.
+- external declaration workflows.
 - elimination-stage case or foci workflows.
 - district-level scoped incidence. District scoped incidence needs a separate
   district scoped metric surface because its numerator and denominator must be
@@ -49,7 +51,7 @@ Use:
 
 Do not use:
 
-- provisional district EPI status tables as authority for this HF signal.
+- district EPI status tables as HF-grain inputs.
 - old bootstrap or `analytics` materialized views.
 - period rows with missing or non-defensible allocated HF denominators for
   incidence-based signal evaluation.
@@ -157,8 +159,9 @@ For each target HF-period row:
 | `insufficient_denominator` | target period lacks denominator-qualified incidence |
 | `not_evaluated_outside_scope` | row is outside current NMCP scope |
 
-`above_action_threshold` is a management review signal, not an automatic
-official epidemic label.
+`above_action_threshold` is a management review signal. If a public
+classification or declaration workflow is later accepted, it must consume or
+extend this signal surface rather than rebuild a parallel HF threshold path.
 
 ## Dashboard Rules
 
@@ -176,16 +179,16 @@ Allowed public wording:
 - "above action threshold"
 - "insufficient baseline"
 
-Avoid public wording:
+Do not use this HF signal as a substitute for:
 
-- "official outbreak"
-- "official epidemic"
 - "elimination case/foci status"
+- public declaration workflow
+- district EPI/status classification
 
 ## District Boundary
 
 This contract does not make district scoped incidence. District scoped incidence
-requires a separate surface that aggregates current-scope HF cases and current-
-scope allocated HF denominators at year grain. Do not calculate scoped district
-incidence by filtering the existing full-district population fact after
-aggregation.
+requires a district scoped metric surface, not another HF alert signal surface.
+It must aggregate current-scope HF cases and current-scope allocated HF
+denominators at year grain. Do not calculate scoped district incidence by
+filtering the existing full-district population fact after aggregation.

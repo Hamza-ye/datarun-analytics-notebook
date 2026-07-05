@@ -192,8 +192,9 @@ Use year-grain metric surfaces for:
 - multi-year rate charts.
 - cross-entity ranking by rate.
 
-Do not expose provisional EPI status tables as decision-facing dashboard inputs
-under this contract.
+District EPI/status tables are governed by their own acceptance boundary. Do
+not use this metric contract to bypass that review or create replacement status
+surfaces.
 
 ## SQL Alignment
 
