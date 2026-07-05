@@ -18,6 +18,55 @@ annual population denominators are repeated on period-grain facts.
 This is a routine control and burden-monitoring dashboard boundary, not an
 elimination-stage case/foci workflow.
 
+## Dashboard V2 Boundary
+
+`Surveillance Dashboard V2` should be organized as a hierarchical analytical
+surface:
+
+```text
+national -> governorate -> district -> health facility
+```
+
+Metric definitions must not change by level. The dashboard may aggregate the
+same HF-period rows upward for national, governorate, district, and HF views.
+The preferred Superset implementation is a virtual presentation dataset that
+joins accepted HF-period facts to accepted HF-period alert signals at the same
+grain. This is a Superset presentation convenience, not a new database
+authority.
+
+Default production filters:
+
+- `period_type = 'W'`.
+- `program_scope = 'current_nmcp_scope'`.
+- `source_era = 'current_post_2023_weekly'`.
+- denominator-qualified case/population rows:
+  `case_population_metric_status in ('eligible', 'valid_with_warning')`.
+
+The current accepted status vocabulary does not contain a separate `valid`
+value. If a future source exposes `valid`, it must map explicitly to the
+denominator-qualified status family before dashboard defaults include it.
+
+The top-level national section should stay small: weekly incidence, testing
+positivity, confirmed-case trend, and alert/action signal burden. QA belongs in
+dedicated tables or secondary sections, except for compact status counts needed
+to interpret visible metrics.
+
+The primary interaction surface is a ranked governorate table. It should expose
+only high-signal KPIs and act as a cross-filter control for district and HF
+sections. District and HF sections should provide progressively deeper trend
+charts and inspection tables using the same metric definitions.
+
+Weekly incidence and threshold charts should use the HF alert signal boundary.
+Testing and burden charts should use additive fields from the HF-period fact.
+Annual or multi-period population rates remain governed by the case/population
+metric boundary and must not use repeated annual denominators from period rows.
+
+Outlier detection may use accepted HF alert/action thresholds and derived
+z-score display fields from the accepted alert signal inputs. Week-over-week
+change is production-safe only when it is clearly calculated against a real
+consecutive source week; otherwise it must be labeled as previous observed
+period change or left out of production KPIs.
+
 ## Accepted Inputs
 
 Use district facts for default maps, district trends, and annual summaries:

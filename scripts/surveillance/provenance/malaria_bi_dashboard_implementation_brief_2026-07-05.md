@@ -45,9 +45,9 @@ instruction source rather than changing the metric boundary.
 
 ## Dataset Plan
 
-Create five Superset virtual datasets, each as a direct SELECT from an accepted
-surface. Keep dataset names close to the source surface so later agents cannot
-mistake the grain.
+Keep the five direct Superset virtual datasets from accepted surfaces. Their
+names stay close to the source surface so later agents cannot mistake the
+grain.
 
 | Superset dataset name | SQL | main time column | grain | use |
 | --- | --- | --- | --- | --- |
@@ -56,6 +56,92 @@ mistake the grain.
 | `surveillance_malaria_district_year_fact` | `SELECT * FROM surveillance.malaria_district_year_fact` | `first_period_start_date` | `year + district_code` | district annual rates, annual district summaries |
 | `surveillance_malaria_hf_year_fact` | `SELECT * FROM surveillance.malaria_hf_year_fact` | `first_period_start_date` | `year + hf_code` | HF annual rates and denominator QA |
 | `surveillance_malaria_hf_period_alert_signal` | `SELECT * FROM surveillance.malaria_hf_period_alert_signal` | `period_start_date` | `period_type + year + period_number + hf_code` | HF alert signal, baseline context, and review queue |
+
+For `Surveillance Dashboard V2`, add one Superset-only presentation virtual
+dataset. It joins accepted HF-period facts to accepted HF-period alert signals
+at the same grain and keeps dashboard metrics consistent across national,
+governorate, district, and HF levels. This is not a new database object and does
+not replace the accepted facts.
+
+Suggested dataset name:
+
+```text
+surveillance_malaria_hf_period_dashboard_v2
+```
+
+Suggested SQL:
+
+```sql
+SELECT
+  f.period_type,
+  f.year,
+  f.week AS period_number,
+  f.period_start_date,
+  f.nmcp_unit_name,
+  f.gov_name AS governorate_name,
+  f.district_code,
+  f.district_name,
+  f.hf_code,
+  f.hf_name,
+  f.hf_type,
+  f.hf_owner,
+  f.managing_program,
+  f.program_scope,
+  f.source_era,
+  f.confirmed_cases,
+  f.probable_cases,
+  f.rdt_examined_total,
+  f.rdt_positive_total,
+  f.microscopy_examined_total,
+  f.microscopy_positive_total,
+  f.inpatient_admissions,
+  f.inpatient_deaths,
+  f.hf_population_year,
+  f.fact_population_quality_flag,
+  f.has_hf_population_denominator,
+  f.facility_is_synthetic,
+  s.case_population_metric_status,
+  s.case_population_metric_reason,
+  s.has_signal_denominator,
+  s.period_incidence_per_1k_allocated_hf_population,
+  s.baseline_n,
+  s.baseline_years_used,
+  s.missing_baseline_years,
+  s.unusable_baseline_years,
+  s.baseline_median_per_1k_allocated_hf_population,
+  s.baseline_mean_per_1k_allocated_hf_population,
+  s.baseline_stddev_per_1k_allocated_hf_population,
+  s.alert_threshold_p75_per_1k_allocated_hf_population,
+  s.action_threshold_mean_plus_2sd_per_1k_allocated_hf_population,
+  s.signal_code,
+  s.signal_rank,
+  s.signal_method,
+  CASE
+    WHEN s.baseline_stddev_per_1k_allocated_hf_population > 0
+      AND s.period_incidence_per_1k_allocated_hf_population IS NOT NULL
+    THEN (
+      s.period_incidence_per_1k_allocated_hf_population
+      - s.baseline_mean_per_1k_allocated_hf_population
+    ) / s.baseline_stddev_per_1k_allocated_hf_population
+    ELSE NULL
+  END AS period_incidence_z_score,
+  f.period_type = 'W'
+    AND f.program_scope = 'current_nmcp_scope'
+    AND f.source_era = 'current_post_2023_weekly'
+    AND s.case_population_metric_status IN ('eligible', 'valid_with_warning')
+      AS dashboard_default_included,
+  f.period_start_date = max(f.period_start_date) FILTER (
+    WHERE f.period_type = 'W'
+      AND f.program_scope = 'current_nmcp_scope'
+      AND f.source_era = 'current_post_2023_weekly'
+  ) OVER () AS is_latest_current_week
+FROM surveillance.malaria_hf_period_fact f
+LEFT JOIN surveillance.malaria_hf_period_alert_signal s
+  ON s.period_type = f.period_type
+ AND s.year = f.year
+ AND s.period_number = f.week
+ AND s.hf_code = f.hf_code
+```
 
 Do not create public BI datasets from:
 
@@ -86,6 +172,8 @@ Use these filters where the backing dataset contains the field:
 | `source_era` | HF facts and HF alert signal |
 | `signal_code` | HF alert signal |
 | `signal_method` | HF alert signal |
+| `dashboard_default_included` | Dashboard V2 presentation dataset |
+| `is_latest_current_week` | Dashboard V2 presentation dataset |
 
 Missing periods or missing imported source files must be labeled as source
 availability gaps, not zero disease activity.
@@ -191,65 +279,193 @@ Use `period_incidence_per_1k_allocated_hf_population` as a plotted value only
 at the row grain or after grouping by fields that preserve the intended signal
 grain. Do not average it as a final KPI.
 
+### Dashboard V2 Presentation Metrics
+
+Use these on `surveillance_malaria_hf_period_dashboard_v2`. They are the
+default metric set for the production `Surveillance Dashboard V2` because they
+can be grouped consistently by national, governorate, district, and HF.
+
+| metric label | Superset expression | format |
+| --- | --- | --- |
+| Confirmed cases | `SUM(confirmed_cases)` | integer |
+| Probable cases | `SUM(probable_cases)` | integer |
+| RDT examined | `SUM(rdt_examined_total)` | integer |
+| RDT positive | `SUM(rdt_positive_total)` | integer |
+| RDT positivity | `SUM(rdt_positive_total) / NULLIF(SUM(rdt_examined_total), 0)` | percent |
+| Microscopy positivity | `SUM(microscopy_positive_total) / NULLIF(SUM(microscopy_examined_total), 0)` | percent |
+| Inpatient deaths | `SUM(inpatient_deaths)` | integer |
+| Inpatient case fatality | `SUM(inpatient_deaths) / NULLIF(SUM(inpatient_admissions), 0)` | percent |
+| Weekly cases per 1,000 allocated HF population | `1000 * SUM(CASE WHEN has_signal_denominator THEN confirmed_cases ELSE 0 END) / NULLIF(SUM(CASE WHEN has_signal_denominator THEN hf_population_year ELSE 0 END), 0)` | numeric |
+| Above alert threshold rows | `SUM(CASE WHEN signal_code = 'above_alert_threshold' THEN 1 ELSE 0 END)` | integer |
+| Above action threshold rows | `SUM(CASE WHEN signal_code = 'above_action_threshold' THEN 1 ELSE 0 END)` | integer |
+| Alert/action rows | `SUM(CASE WHEN signal_code IN ('above_alert_threshold', 'above_action_threshold') THEN 1 ELSE 0 END)` | integer |
+| HFs above alert/action threshold | `COUNT(DISTINCT CASE WHEN signal_code IN ('above_alert_threshold', 'above_action_threshold') THEN hf_code END)` | integer |
+| Max incidence z-score | `MAX(period_incidence_z_score)` | numeric |
+| Rows with sufficient baseline | `SUM(CASE WHEN baseline_n >= 3 THEN 1 ELSE 0 END)` | integer |
+| Rows with insufficient baseline | `SUM(CASE WHEN baseline_n < 3 THEN 1 ELSE 0 END)` | integer |
+| Denominator-qualified rows | `SUM(CASE WHEN has_signal_denominator THEN 1 ELSE 0 END)` | integer |
+
+The weekly incidence metric is intended for weekly time grain or latest-week
+tables. Do not use it as an annual or arbitrary multi-period cumulative
+incidence metric.
+
 ## Dashboard Sections
 
-Use this order for the first management-facing dashboard.
+Use this order for `Surveillance Dashboard V2`.
 
-1. Burden overview
-   - Dataset: `surveillance_malaria_district_period_fact`.
-   - Charts: confirmed cases, probable cases, inpatient deaths, RDT positivity,
-     microscopy positivity.
-   - Default filters: recent year or latest imported period, governorate,
-     district.
+1. National monitoring
+   - Dataset: `surveillance_malaria_hf_period_dashboard_v2`.
+   - Default filters: `dashboard_default_included = true`; weekly time grain.
+   - Charts: weekly cases per 1,000 allocated HF population, confirmed-case
+     trend, RDT positivity trend, and alert/action signal burden.
+   - Keep this section small; it should draw attention to signals, not totals
+     inventory.
 
-2. Time trend
-   - Dataset: `surveillance_malaria_district_period_fact`.
-   - Charts: confirmed cases over `period_start_date`; optional split by
-     governorate or district.
-   - Do not impute missing source periods as zero.
+2. Governorate triage table
+   - Dataset: `surveillance_malaria_hf_period_dashboard_v2`.
+   - Default filters: `dashboard_default_included = true` and
+     `is_latest_current_week = true`.
+   - Dimensions: `governorate_name`.
+   - Metrics: confirmed cases, weekly cases per 1,000 allocated HF population,
+     RDT positivity, alert/action rows, HFs above alert/action threshold, max
+     incidence z-score, denominator-qualified rows.
+   - Sort primarily by alert/action burden or max incidence z-score. Enable
+     cross-filtering from this table to the lower sections.
 
-3. District map and district table
-   - Dataset: `surveillance_malaria_district_period_fact`.
-   - Charts: confirmed cases, testing positivity, synthetic facility rows,
-     denominator quality fields.
-   - Use counts and QA fields, not annual rate columns.
+3. District investigation
+   - Dataset: `surveillance_malaria_hf_period_dashboard_v2`.
+   - Charts: district table, confirmed-case trend by district, RDT positivity
+     trend by district, alert/action rows by district.
+   - Use the same metrics as the governorate section. District cross-filters
+     should narrow HF charts and tables.
 
-4. Annual district case/population metrics
-   - Dataset: `surveillance_malaria_district_year_fact`.
-   - Charts: confirmed cases per 1,000 or 100,000 district population, plus
-     status/reason breakdown.
-   - The rate chart must make visible whether it includes `valid_with_warning`
-     rows.
+4. HF investigation
+   - Dataset: `surveillance_malaria_hf_period_dashboard_v2`.
+   - Charts: HF ranked table, HF confirmed-case trend, HF incidence versus
+     alert/action thresholds, and HF baseline/status detail.
+   - Preserve `hf_code`, `hf_name`, `case_population_metric_status`,
+     `case_population_metric_reason`, `signal_code`, `baseline_n`,
+     `missing_baseline_years`, and `unusable_baseline_years` in the inspection
+     table.
 
-5. HF drilldown
+5. QA and source context
    - Dataset: `surveillance_malaria_hf_period_fact`.
-   - Charts: HF table filtered by governorate, district, year, period, synthetic
-     flag, and population quality.
-   - Use this to surface unresolved/synthetic facility records for staff action.
+   - Charts: denominator quality counts, synthetic facility rows, rows outside
+     current scope, and source-era/period coverage context.
+   - QA should be visible but not dominate the national monitoring section.
 
-6. HF annual case/population metrics
+6. Annual case/population metrics
    - Dataset: `surveillance_malaria_hf_year_fact`.
-   - Charts: HF annual cases, allocated-population rate, and
-     `case_population_metric_status`.
-   - Keep status visible because many HF-years are not rate-eligible.
+   - Secondary dataset: `surveillance_malaria_district_year_fact` only when a
+     full-district population denominator view is explicitly needed.
+   - Charts: annual HF allocated-population rates and status/reason tables.
+   - Keep annual metrics separate from weekly alert/incidence monitoring.
 
-7. HF alert signals
-   - Dataset: `surveillance_malaria_hf_period_alert_signal`.
-   - Default filters: `program_scope = current_nmcp_scope` and
-     `source_era = current_post_2023_weekly`.
-   - Charts: rows above action threshold, rows above alert threshold, top HFs by
-     recent signal rank and confirmed cases, and a review table with baseline
-     years used, missing baseline years, and denominator status.
-   - Use "alert signal" and "action threshold" wording. If public outbreak or
-     epidemic classifications are needed, route that through the EPI/status
-     acceptance contract instead of creating another threshold surface.
+Do not build the V2 governorate or district interaction surface from
+`surveillance_malaria_district_year_fact`; that surface answers full district
+annual denominator questions, not current weekly HF-scope operations.
 
-8. QA and source context
-   - Datasets: period and year facts.
-   - Charts: status/reason counts, synthetic facility counts, denominator
-     warning counts, period counts by year.
-   - This section explains why a row is counts-only or warning-qualified; it
-     does not redefine metric formulas.
+## Missing Or Not Yet Accepted For V2
+
+These are explicit gaps, not reasons to create parallel surfaces:
+
+- A production map requires an accepted geography dataset or manual Superset map
+  setup from the `gis` schema. The current accepted BI datasets do not carry
+  geometry.
+- True week-over-week deltas require confidence that the compared weeks are
+  consecutive source weeks. Until missing full-week imports are closed or
+  source-period completeness is accepted, use threshold/z-score signals and
+  clearly labeled previous-observed-period comparisons only.
+- Reporting completeness, late reporting, and duplicate reporting need an
+  accepted readiness/completeness boundary before they become production QA
+  KPIs.
+- District EPI/status labels remain candidate work. The V2 dashboard may show
+  accepted HF alert/action signals without accepting district EPI labels.
+- The current accepted case/population status values are `eligible`,
+  `valid_with_warning`, and `counts_only`; there is no separate `valid` value
+  in the current surface.
+
+## Production Draft Created
+
+On 2026-07-06, a separate production-draft dashboard was created instead of
+mutating the earlier urgent dashboard.
+
+Dashboard:
+
+| Superset ID | title | status |
+| --- | --- | --- |
+| `186` | `Surveillance Dashboard V2 - Production Draft` | draft/unpublished |
+
+The earlier urgent dashboard remains unchanged:
+
+| Superset ID | title | status |
+| --- | --- | --- |
+| `185` | `Surveillance Dashboard (V2)` | existing urgent dashboard, not modified by this pass |
+
+Presentation dataset:
+
+| Superset ID | dataset | status |
+| --- | --- | --- |
+| `164` | `surveillance_malaria_hf_period_dashboard_v2` | active Superset-only presentation dataset |
+
+Saved production-draft charts:
+
+| Superset ID | chart | role |
+| --- | --- | --- |
+| `496` | `Malaria V2 - Weekly incidence per 1k` | national KPI |
+| `497` | `Malaria V2 - Alert/action rows` | national KPI |
+| `498` | `Malaria V2 - RDT positivity` | national KPI |
+| `499` | `Malaria V2 - HFs above alert/action` | national KPI |
+| `500` | `Malaria V2 - Weekly incidence and cases trend` | national trend |
+| `501` | `Malaria V2 - RDT positivity trend` | national trend |
+| `502` | `Malaria V2 - Alert/action trend` | national trend |
+| `503` | `Malaria V2 - Governorate triage table` | governorate cross-filter surface |
+| `504` | `Malaria V2 - District triage table` | district investigation |
+| `505` | `Malaria V2 - HF alert/action review queue` | HF investigation |
+| `506` | `Malaria V2 - Denominator and signal status QA` | QA/status inspection |
+
+Dashboard `186` has:
+
+- structured row layout: KPI cards, national trends, governorate table,
+  district table, HF queue, QA/status.
+- native filters on NMCP unit, governorate, district, HF, HF owner, signal
+  code, and denominator status.
+- dashboard cross-filtering enabled.
+- default chart-level filters for weekly, current NMCP scope,
+  post-2023 source era, and denominator-qualified rows where appropriate.
+
+Direct SQL sanity check for the V2 default scope returned:
+
+| check | result |
+| --- | --- |
+| latest current weekly period | `2026-06-08` |
+| latest-week default rows | `959` HF-period rows |
+| latest-week default governorates | `14` |
+| latest-week default HFs | `959` |
+
+MCP `get_chart_data` may warn that generated charts have no saved
+`query_context` and may not replay chart filters exactly. Validate chart
+semantics from saved chart `form_data` or by direct SQL against dataset `164`.
+
+## Manual UI Finish
+
+Finish these in the Superset UI before publishing dashboard `186`:
+
+- Confirm native filters render correctly and cascade as intended.
+- Confirm cross-filtering from the governorate table to district/HF charts.
+- Add visual section headers or tabs if preferred by the final audience.
+- Apply conditional formatting to tables:
+  - `above_action_threshold` should stand out strongest.
+  - `above_alert_threshold` should be visible but lower severity than action.
+  - high `max_incidence_z_score` should be easy to scan.
+- Review chart axis formats and table column widths.
+- Confirm descending sort on governorate, district, and HF triage tables.
+- Open and save charts in Explore after UI review if Superset should populate
+  saved `query_context` for MCP `get_chart_data` diagnostics.
+- Publish or certify only after visual review.
+
+Do not use the manual UI pass to switch the dashboard to audit tables, old
+`analytics` views, or candidate EPI/status tables.
 
 ## Preview And Save Sequence
 
