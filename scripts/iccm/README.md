@@ -87,6 +87,12 @@ from the ICCM workflow:
 - [42_check_iccm_observed_participation_context.sql](/home/hamza/datarun_analytics/scripts/iccm/42_check_iccm_observed_participation_context.sql)
   checks context grain preservation, direct CHV context, TFC target context,
   and source-unresolved row preservation.
+- [43_profile_iccm_service_metric_fields.sql](/home/hamza/datarun_analytics/scripts/iccm/43_profile_iccm_service_metric_fields.sql)
+  profiles broad canonical field usage for the current-path ICCM observed
+  context rows before service metric implementation.
+- [44_profile_iccm_service_metric_candidate_summary.sql](/home/hamza/datarun_analytics/scripts/iccm/44_profile_iccm_service_metric_candidate_summary.sql)
+  summarizes candidate direct CHV awareness, case-register, stock-consumption,
+  TFC support, and submitted-date fields for the first service metric decision.
 - [37_check_iccm_legacy_removal_dependencies.sql](/home/hamza/datarun_analytics/scripts/iccm/37_check_iccm_legacy_removal_dependencies.sql)
   checks whether removal-bound ICCM `chv_*` objects have PostgreSQL
   dependencies.
