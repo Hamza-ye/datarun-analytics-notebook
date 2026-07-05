@@ -49,6 +49,10 @@ from the ICCM workflow:
   replaced with a removal-bound absence gate.
 - [../upstream/ICCM_TFC_CHV_SOURCE_AUTHORITY_WORKSHEET.md](/home/hamza/datarun_analytics/scripts/upstream/ICCM_TFC_CHV_SOURCE_AUTHORITY_WORKSHEET.md)
   is the current source-authority worksheet for the ICCM/TFC/CHV second slice.
+- [ICCM_DASHBOARD_DATABASE_SURFACE_CONTRACT.md](/home/hamza/datarun_analytics/scripts/iccm/ICCM_DASHBOARD_DATABASE_SURFACE_CONTRACT.md)
+  is the active boundary for the resumed ICCM database and dashboard path.
+  Read it before rebuilding observed participation, service metrics, or
+  Superset datasets.
 - [../upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md](/home/hamza/datarun_analytics/scripts/upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md)
   is the current cross-domain layer and naming reconciliation. It defines how
   stress-test-derived surfaces must either conform to the durable layer
@@ -173,6 +177,8 @@ reason to promote the old surface.
 Keep root ICCM documents focused on stable context and active build/use:
 
 - `README.md`: stable anchor contracts and current entry points.
+- `ICCM_DASHBOARD_DATABASE_SURFACE_CONTRACT.md`: active dashboard/database
+  boundary for the resumed ICCM current-path work.
 - numbered SQL scripts: active candidate builds, checks, focused profiles, and
   cleanup gates.
 

@@ -1,0 +1,146 @@
+# ICCM Dashboard Database Surface Contract
+
+Date: 2026-07-06
+Status: active boundary for the next ICCM database and dashboard work.
+
+This contract defines the minimal database surface that may feed the resumed
+ICCM dashboard path. It is written before rebuilding or splitting the current
+observed overlay so implementation does not inherit the old `chv_*`, pivot, or
+legacy Superset shape by accident.
+
+## Purpose
+
+The first accepted ICCM dashboard surface must support management-facing
+service and source/scope review without mixing layer roles:
+
+- observed submissions and submitted values come from the platform canonical
+  source path.
+- CHV scope, TFC responsibility, and admin district are reference/context
+  relationships, not observed facts.
+- BI datasets consume accepted current-path database surfaces only.
+- old `iccm_work.chv_*`, pivot-derived marts, and legacy Superset assets are
+  not inputs to the resumed path.
+
+## Authority And Evidence
+
+Authoritative contracts:
+
+- [../upstream/PLATFORM_CANONICAL_SOURCE_CONTRACT.md](../upstream/PLATFORM_CANONICAL_SOURCE_CONTRACT.md)
+- [../upstream/REFERENCE_LIST_LAYERING_CONTRACT.md](../upstream/REFERENCE_LIST_LAYERING_CONTRACT.md)
+- [README.md](README.md)
+
+Current readiness evidence:
+
+- [provenance/iccm_dashboard_readiness_review_2026-07-06.md](provenance/iccm_dashboard_readiness_review_2026-07-06.md)
+
+The readiness review is evidence, not a contract. This file is the boundary for
+the next implementation pass.
+
+## Accepted Source Inputs
+
+| role | source | allowed use |
+| --- | --- | --- |
+| observed participation and submitted values | active `public.data_submission`, `public.events`, and `public.tall_canonical` under the platform canonical source contract | source-faithful rows, period, template/activity, actor/team lineage, and submitted metric values |
+| CHV scope/reference candidate | `iccm_work.iccm_chv_scope_input` after rebuild/check | CHV team-position identity, active assignment/catchment scope, and assignment warning context |
+| TFC target responsibility candidate | `iccm_work.iccm_tfc_chv_authority_input` after rebuild/check | TFC-to-target-CHV responsibility context and unresolved target review |
+| CHV admin district candidate | `iccm_work.iccm_chv_admin_district_input` after rebuild/check | CHV admin district context and warning status |
+
+The reference candidates may be used to build dashboard context projections only
+after their current checks pass. They do not become observed-work authority.
+
+## Excluded Inputs
+
+These are not valid inputs for the resumed ICCM dashboard path:
+
+- removed `iccm_work.chv_*` surfaces.
+- archived pre-upstream-contract SQL and dashboard notes.
+- `pivot` outputs, unless a future contract explicitly reselects one as a
+  current candidate input.
+- legacy Superset datasets, charts, and dashboards.
+- any surface that hides its observed source, source keys, template/activity
+  filters, or reference/context join source.
+
+If new work appears to need an excluded input, stop and fix the current source
+path or contract instead of reviving the old surface.
+
+## First Database Surfaces
+
+Build the first current-path ICCM dashboard surface in this order. Use these
+work-schema names unless source profiling proves the stated grain is wrong.
+
+| surface role | work-schema name | grain | rule |
+| --- | --- | --- | --- |
+| observed participation | `iccm_observed_participation` | one active root event or submitted work item, preserving submission/event/tall lineage | Carries source-faithful observed work only. It must not own CHV scope, TFC responsibility, admin district, denominator, or completeness meaning. |
+| observed context projection | `iccm_observed_participation_context` | same observed grain as participation, with checked reference/context columns joined | May carry CHV scope, TFC target, and admin-district context with quality statuses. Context columns must name their source candidate. |
+| service metric period candidate | `iccm_service_metric_period` | CHV/team and period, with template/work-type dimensions as needed | Aggregates submitted service values from the observed source path. It may expose case, awareness, and stock-consumption metrics only after field mapping checks pass. |
+| source/scope QA candidate | `iccm_scope_quality_summary` | warning/unresolved summary grain | Supports unresolved, warning, freshness, and mismatch review. It is QA/supporting context, not a service metric fact. |
+
+Names are intentionally descriptive, not authoritative. Do not use `canonical`,
+`official`, `final`, or broad `fact` names until the surface role and grain are
+accepted by contract and checks.
+
+## First Dashboard Scope
+
+The first management-facing ICCM dashboard may use:
+
+- direct CHV service submissions after source/value profiling confirms the
+  metric fields.
+- awareness, case-register, and stock-consumption measures that map cleanly to
+  active platform templates.
+- CHV/team, period, work type, template, admin district, assignment/catchment,
+  and TFC target context from accepted current-path projections.
+- warning and unresolved counts as dashboard filters or QA tables.
+
+The first dashboard must not claim:
+
+- reporting completeness/readiness.
+- stock ledger/custody status.
+- CHV-HF catchment support grouping.
+- supervision-visit performance.
+- population, incidence, or denominator-based metrics.
+
+Those concerns need separate contracts or explicit extensions after this
+surface is rebuilt and checked.
+
+## TFC Monthly Reports
+
+TFC monthly reports are supporting/reconciliation submissions. They can be
+included in observed participation and QA counts, but they do not replace direct
+CHV submitted service rows for CHV-level service metrics.
+
+If a metric uses TFC monthly report values, the metric must label that source
+clearly and keep it separate from direct CHV-submitted values.
+
+## BI Consumption Rule
+
+Superset datasets must be created only from accepted current-path database
+surfaces. A BI dataset may be built after:
+
+1. the source SQL build exists.
+2. the matching check SQL passes.
+3. row counts reconcile to active platform source rows for the named
+   activity/template scope.
+4. warnings/unresolved rows are exposed as filterable status columns, not hidden
+   by joins.
+5. the dataset description states the grain, source role, and excluded uses.
+
+Old ICCM Superset assets are not migration targets. They may be left untouched
+while new current-path datasets are created.
+
+## Definition Of Done Before Dashboarding
+
+Before creating dashboard datasets, the database pass must show:
+
+- active platform source filters are stated in SQL and documentation.
+- observed rows preserve submission, event/root-event, template/activity, team,
+  and source value lineage.
+- reference/context joins preserve source quality statuses and do not drop
+  unresolved rows silently.
+- duplicate-grain checks pass for each accepted surface.
+- freshness gaps are either resolved by rebuild or reported by a check query.
+- metric mappings identify the exact canonical field names or item names used.
+- excluded concerns remain excluded rather than partially rebuilt under new
+  names.
+
+If profiling contradicts this boundary, stop and report the contradiction
+before continuing SQL implementation.
