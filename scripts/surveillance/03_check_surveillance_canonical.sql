@@ -152,6 +152,64 @@ WITH checks AS (
     )
   UNION ALL
   SELECT
+    'scope',
+    'malaria_hf_period_fact_program_scope_values',
+    count(*)::text,
+    CASE WHEN count(*) = 0 THEN 'PASS' ELSE 'FAIL' END,
+    'HF-period program scope outside accepted values'
+  FROM surveillance.malaria_hf_period_fact
+  WHERE program_scope NOT IN (
+    'current_nmcp_scope',
+    'outside_current_scope',
+    'unresolved_scope',
+    'other_scope'
+  )
+  UNION ALL
+  SELECT
+    'scope',
+    'malaria_hf_period_fact_source_era_values',
+    count(*)::text,
+    CASE WHEN count(*) = 0 THEN 'PASS' ELSE 'FAIL' END,
+    'HF-period source era outside accepted values'
+  FROM surveillance.malaria_hf_period_fact
+  WHERE source_era NOT IN (
+    'legacy_monthly_2011_2016',
+    'transition_total_only_2017',
+    'legacy_weekly_2018_2022',
+    'current_post_2023_weekly',
+    'unclassified_source_era'
+  )
+  UNION ALL
+  SELECT
+    'scope',
+    'malaria_hf_year_fact_program_scope_values',
+    count(*)::text,
+    CASE WHEN count(*) = 0 THEN 'PASS' ELSE 'FAIL' END,
+    'HF-year program scope outside accepted values'
+  FROM surveillance.malaria_hf_year_fact
+  WHERE program_scope NOT IN (
+    'current_nmcp_scope',
+    'outside_current_scope',
+    'unresolved_scope',
+    'other_scope'
+  )
+  UNION ALL
+  SELECT
+    'scope',
+    'malaria_hf_year_fact_source_era_values',
+    count(*)::text,
+    CASE WHEN count(*) = 0 THEN 'PASS' ELSE 'FAIL' END,
+    'HF-year source era outside accepted values'
+  FROM surveillance.malaria_hf_year_fact
+  WHERE source_era NOT IN (
+    'legacy_monthly_2011_2016',
+    'transition_total_only_2017',
+    'legacy_weekly_2018_2022',
+    'current_post_2023_weekly',
+    'unclassified_source_era'
+  )
+  UNION ALL
+  SELECT
     'duplicates',
     'hf_catchment_bridge',
     count(*)::text,

@@ -4,7 +4,8 @@ This folder keeps dated build notes, review registers, and investigation
 artifacts that should not define the durable surveillance contract.
 
 Current standing: the source metric extraction rule is accepted, rebuilt, and
-validated. EPI status remains provisional and is not a decision-facing dashboard
+validated. The HF alert signal is accepted for program triage and dashboard
+review. EPI status remains provisional and is not a decision-facing dashboard
 input until an EPI method and presentation contract is accepted. Older build
 notes in this folder that describe BI or EPI next steps are historical context
 unless the current contracts say they still apply.

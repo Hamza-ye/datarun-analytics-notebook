@@ -14,6 +14,7 @@ new surveillance dashboard surfaces.
 | [MALARIA_SYNTHETIC_FACILITY_CONTRACT.md](MALARIA_SYNTHETIC_FACILITY_CONTRACT.md) | accepted | Handling of unresolved post-2023 facilities and consumer exposure. |
 | [MALARIA_BI_PRESENTATION_CONTRACT.md](MALARIA_BI_PRESENTATION_CONTRACT.md) | accepted | First decision-facing BI/dashboard boundary and metric definitions. |
 | [MALARIA_CASE_POPULATION_METRIC_BOUNDARY_CONTRACT.md](MALARIA_CASE_POPULATION_METRIC_BOUNDARY_CONTRACT.md) | accepted | District and HF case/population metric grains, denominator eligibility, and BI-safe rate surfaces. |
+| [MALARIA_HF_ALERT_SIGNAL_CONTRACT.md](MALARIA_HF_ALERT_SIGNAL_CONTRACT.md) | accepted | HF-period alert signal, operating scope, source era, and baseline method for program triage. |
 | [MALARIA_EPI_STATUS_BOUNDARY_CONTRACT.md](MALARIA_EPI_STATUS_BOUNDARY_CONTRACT.md) | provisional boundary | Current EPI status tables as evidence only; method not accepted. |
 
 ## Contract Organization Rule

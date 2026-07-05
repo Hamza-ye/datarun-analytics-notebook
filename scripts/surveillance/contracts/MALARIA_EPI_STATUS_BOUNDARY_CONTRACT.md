@@ -45,6 +45,11 @@ candidate rolling-baseline method. They are not official public dashboard labels
 until a separate EPI contract accepts the method, naming, and presentation
 authority.
 
+The accepted HF alert signal contract is separate. It may expose
+`above_alert_threshold` and `above_action_threshold` as program triage signals,
+but those labels do not make the provisional district EPI status tables
+decision-facing and do not create an official outbreak declaration.
+
 ## Accepted For Current Dashboard
 
 Accepted for the first BI boundary:

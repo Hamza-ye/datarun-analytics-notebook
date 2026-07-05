@@ -21,6 +21,7 @@ provisional BI candidates.
 | `surveillance.malaria_hf_year_fact` | `year + hf_code` | HF annual case/population metric surface. | [MALARIA_CASE_POPULATION_METRIC_BOUNDARY_CONTRACT.md](contracts/MALARIA_CASE_POPULATION_METRIC_BOUNDARY_CONTRACT.md) |
 | `surveillance.malaria_district_period_fact` | `period_type + year + week + district_code` | District-period aggregate mart. | [MALARIA_FACT_GRAIN_CONTRACT.md](contracts/MALARIA_FACT_GRAIN_CONTRACT.md) |
 | `surveillance.malaria_district_year_fact` | `year + district_code` | Annual district aggregate mart. | [MALARIA_FACT_GRAIN_CONTRACT.md](contracts/MALARIA_FACT_GRAIN_CONTRACT.md) |
+| `surveillance.malaria_hf_period_alert_signal` | `period_type + year + period_number + hf_code` | HF-period alert signal for program triage and dashboard review. | [MALARIA_HF_ALERT_SIGNAL_CONTRACT.md](contracts/MALARIA_HF_ALERT_SIGNAL_CONTRACT.md) |
 | `surveillance.malaria_epi_district_year` | `year + district_code` | Provisional annual district EPI status evidence. | [MALARIA_EPI_STATUS_BOUNDARY_CONTRACT.md](contracts/MALARIA_EPI_STATUS_BOUNDARY_CONTRACT.md) |
 | `surveillance.malaria_epi_district_period` | `period_type + year + period_number + district_code` | Provisional period district EPI status evidence. | [MALARIA_EPI_STATUS_BOUNDARY_CONTRACT.md](contracts/MALARIA_EPI_STATUS_BOUNDARY_CONTRACT.md) |
 
@@ -56,6 +57,7 @@ datasets.
 | Unresolved post facility retention and consumer exposure | [contracts/MALARIA_SYNTHETIC_FACILITY_CONTRACT.md](contracts/MALARIA_SYNTHETIC_FACILITY_CONTRACT.md) |
 | First BI/dashboard presentation boundary | [contracts/MALARIA_BI_PRESENTATION_CONTRACT.md](contracts/MALARIA_BI_PRESENTATION_CONTRACT.md) |
 | District and HF case/population metrics | [contracts/MALARIA_CASE_POPULATION_METRIC_BOUNDARY_CONTRACT.md](contracts/MALARIA_CASE_POPULATION_METRIC_BOUNDARY_CONTRACT.md) |
+| HF alert signal and operating scope | [contracts/MALARIA_HF_ALERT_SIGNAL_CONTRACT.md](contracts/MALARIA_HF_ALERT_SIGNAL_CONTRACT.md) |
 | Provisional EPI status boundary | [contracts/MALARIA_EPI_STATUS_BOUNDARY_CONTRACT.md](contracts/MALARIA_EPI_STATUS_BOUNDARY_CONTRACT.md) |
 
 ## Joins To Use

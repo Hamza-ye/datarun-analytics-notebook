@@ -6,6 +6,7 @@ WITH expected_surface(table_name) AS (
     ('malaria_hf_year_fact'),
     ('malaria_district_period_fact'),
     ('malaria_district_year_fact'),
+    ('malaria_hf_period_alert_signal'),
     ('malaria_epi_district_year'),
     ('malaria_epi_district_period')
 ),
@@ -60,7 +61,7 @@ FROM (
     'schema_split' AS section,
     'surface_table_count' AS metric,
     (SELECT count(*)::text FROM surface_actual) AS actual,
-    CASE WHEN (SELECT count(*) FROM surface_actual) = 6 THEN 'PASS' ELSE 'FAIL' END AS status,
+    CASE WHEN (SELECT count(*) FROM surface_actual) = 7 THEN 'PASS' ELSE 'FAIL' END AS status,
     'Only BI-facing surface tables should remain in surveillance' AS notes
   UNION ALL
   SELECT

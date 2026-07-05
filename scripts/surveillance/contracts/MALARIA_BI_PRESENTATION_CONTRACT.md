@@ -33,6 +33,10 @@ Use year-grain metric facts for case/population rates:
 - `surveillance.malaria_hf_year_fact`
 - `surveillance.malaria_district_year_fact`
 
+Use the HF alert signal table for management triage and facility follow-up:
+
+- `surveillance.malaria_hf_period_alert_signal`
+
 Do not use these as default public datasets:
 
 - `surveillance_audit` rebuild and source-normalized tables
@@ -50,6 +54,7 @@ Accepted metric families for this dashboard boundary:
 - population rates: governed by the accepted case/population metric boundary.
 - data quality/context: denominator quality, period coverage, synthetic facility
   flags, and source-availability gaps.
+- HF alert signals: governed by the accepted HF alert signal contract.
 
 Default public metrics should be defined as ratio-of-sums from additive fields:
 
@@ -92,6 +97,9 @@ Dashboard datasets and charts must expose or respect:
 - synthetic/unresolved facility context:
   - `synthetic_facility_rows` at district grains
   - `facility_is_synthetic` at HF grain
+- operating scope and source-era filters on HF alert signal outputs:
+  - `program_scope`
+  - `source_era`
 
 Synthetic facility consumer handling is owned by:
 
@@ -100,6 +108,10 @@ Synthetic facility consumer handling is owned by:
 Case/population metric handling is owned by:
 
 - [MALARIA_CASE_POPULATION_METRIC_BOUNDARY_CONTRACT.md](MALARIA_CASE_POPULATION_METRIC_BOUNDARY_CONTRACT.md)
+
+HF alert signal handling is owned by:
+
+- [MALARIA_HF_ALERT_SIGNAL_CONTRACT.md](MALARIA_HF_ALERT_SIGNAL_CONTRACT.md)
 
 Current Superset implementation handoff:
 
@@ -112,5 +124,6 @@ Excluded from the first decision-facing dashboard boundary:
 - `surveillance.malaria_epi_district_year`
 - `surveillance.malaria_epi_district_period`
 - elimination-stage case/foci workflow metrics unless separately accepted
+- official outbreak or epidemic declarations from HF alert signals
 - direct use of audit/rebuild tables as public datasets
 - old bootstrap/analytics materialized views as active inputs

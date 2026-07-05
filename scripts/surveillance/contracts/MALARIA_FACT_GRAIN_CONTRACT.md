@@ -27,6 +27,7 @@ provisional BI candidates.
 | `surveillance.malaria_hf_year_fact` | `year + hf_code` | HF annual case/population metric surface. |
 | `surveillance.malaria_district_period_fact` | `period_type + year + week + district_code` | District-period aggregate mart for maps, trends, and period drilldown. |
 | `surveillance.malaria_district_year_fact` | `year + district_code` | District-year aggregate mart for annual summaries. |
+| `surveillance.malaria_hf_period_alert_signal` | `period_type + year + period_number + hf_code` | HF-period alert signal for program triage and dashboard review. |
 | `surveillance.malaria_epi_district_year` | `year + district_code` | Provisional annual district EPI status evidence. Not decision-facing. |
 | `surveillance.malaria_epi_district_period` | `period_type + year + period_number + district_code` | Provisional period district EPI status evidence. Not decision-facing. |
 
@@ -86,6 +87,16 @@ District facts:
 - district-year may expose annual case/population rates using the metric
   boundary status fields.
 - district-period does not expose scaled case/population rate columns.
+
+HF alert signal:
+
+- is built from `surveillance.malaria_hf_period_fact` and
+  `surveillance.malaria_hf_year_fact`.
+- preserves all observed HF-period rows.
+- evaluates only current-scope rows with denominator-qualified allocated HF
+  incidence.
+- exposes missing and unusable baseline years explicitly.
+- does not create an official outbreak or epidemic declaration.
 
 ## Joins To Use
 

@@ -1,0 +1,191 @@
+# Malaria HF Alert Signal Contract
+
+Status: accepted for program triage and dashboard review.
+
+This contract defines the first health-facility alert signal surface for routine
+malaria control monitoring. It provides an interpretable signal for management
+review and staff follow-up. It is not an official outbreak declaration and does
+not replace the separate EPI status boundary.
+
+## Scope
+
+The HF alert signal covers:
+
+- current-scope health facilities in the routine malaria surveillance facts.
+- observed period case counts.
+- allocated HF population incidence where denominator quality allows it.
+- same-facility, same-period historical baselines.
+- transparent reasons when a row is not evaluated.
+
+It does not cover:
+
+- official outbreak or epidemic declarations.
+- elimination-stage case or foci workflows.
+- district-level scoped incidence. District scoped incidence needs a separate
+  district scoped metric surface because its numerator and denominator must be
+  scoped together.
+
+## Source Guidance
+
+The method is grounded in the accepted local surveillance facts and common
+malaria surveillance practice: use routine surveillance data to support
+decision-making, targeting, outbreak detection, and resource allocation across
+transmission settings.
+
+External reference points:
+
+- WHO, `Malaria surveillance, monitoring and evaluation: a reference manual`,
+  second edition, 2025.
+- WHO, `Core indicators for malaria surveillance, monitoring and evaluation`,
+  2025.
+
+## Accepted Inputs
+
+Use:
+
+- `surveillance.malaria_hf_period_fact`
+- `surveillance.malaria_hf_year_fact`
+- `dims.dim_health_facilities.managing_program`
+
+Do not use:
+
+- provisional district EPI status tables as authority for this HF signal.
+- old bootstrap or `analytics` materialized views.
+- period rows with missing or non-defensible allocated HF denominators for
+  incidence-based signal evaluation.
+
+## Operating Scope
+
+`dims.dim_health_facilities.managing_program` is accepted as the initial
+operating-scope evidence.
+
+Program scope values:
+
+| value | rule | dashboard handling |
+| --- | --- | --- |
+| `current_nmcp_scope` | `managing_program = 'SANA''A'` | default included scope |
+| `outside_current_scope` | `managing_program = 'ADEN'` | retained, not default evaluated |
+| `unresolved_scope` | no matching dimension HF or synthetic facility | retained for QA, not default evaluated |
+| `other_scope` | any other managing program value, including blank values with a dimension match | retained, not default evaluated |
+
+This scope label is separate from denominator eligibility. Do not overload
+`case_population_metric_status` with operating-scope meaning.
+
+## Source Era
+
+Source-era values:
+
+| value | rule |
+| --- | --- |
+| `legacy_monthly_2011_2016` | `year between 2011 and 2016` |
+| `transition_total_only_2017` | `year = 2017` |
+| `legacy_weekly_2018_2022` | `year between 2018 and 2022` |
+| `current_post_2023_weekly` | `year >= 2023` |
+
+There are currently no imported 2023 rows in the accepted source facts. Missing
+2023 and any other missing source weeks are source-availability gaps, not zero
+disease activity. Baseline surfaces must expose missing baseline years instead
+of treating absent rows as zero.
+
+## Signal Surface
+
+Accepted table:
+
+```text
+surveillance.malaria_hf_period_alert_signal
+```
+
+Grain:
+
+```text
+period_type + year + period_number + hf_code
+```
+
+The table preserves all observed HF-period rows and exposes whether each row is
+evaluated.
+
+Required fields:
+
+- observed period identity and facility context.
+- `program_scope`.
+- `source_era`.
+- `period_confirmed_cases`.
+- `hf_population_year`.
+- `period_incidence_per_1k_allocated_hf_population`.
+- `baseline_window_year_start` and `baseline_window_year_end`.
+- `baseline_years_expected`.
+- `baseline_years_used`.
+- `missing_baseline_years`.
+- `unusable_baseline_years`.
+- `baseline_n`.
+- `baseline_median_per_1k_allocated_hf_population`.
+- `alert_threshold_p75_per_1k_allocated_hf_population`.
+- `baseline_mean_per_1k_allocated_hf_population`.
+- `baseline_stddev_per_1k_allocated_hf_population`.
+- `action_threshold_mean_plus_2sd_per_1k_allocated_hf_population`.
+- `signal_code`.
+- `signal_rank`.
+- `signal_method`.
+
+## Signal Method
+
+Default accepted method:
+
+```text
+same_hf_same_period_prior_5_year_min3_p75_mean_plus_2sd
+```
+
+For each target HF-period row:
+
+1. Use only the same `hf_code`, same `period_type`, and same `period_number`.
+2. Use the prior 5 calendar years.
+3. Count only baseline rows with denominator-qualified incidence.
+4. Require at least 3 usable baseline observations before producing an alert or
+   action signal.
+5. Use the 75th percentile as the alert threshold.
+6. Use mean plus 2 standard deviations as the action threshold when standard
+   deviation exists.
+
+## Signal Codes
+
+| code | meaning |
+| --- | --- |
+| `within_expected_range` | evaluated incidence is below alert and action thresholds |
+| `above_alert_threshold` | evaluated incidence is at or above the 75th percentile threshold |
+| `above_action_threshold` | evaluated incidence is at or above mean plus 2 standard deviations |
+| `insufficient_baseline` | fewer than 3 usable baseline observations |
+| `insufficient_denominator` | target period lacks denominator-qualified incidence |
+| `not_evaluated_outside_scope` | row is outside current NMCP scope |
+
+`above_action_threshold` is a management review signal, not an automatic
+official epidemic label.
+
+## Dashboard Rules
+
+Default dashboard filters:
+
+- `program_scope = 'current_nmcp_scope'`.
+- `source_era = 'current_post_2023_weekly'` for current operations.
+- show `insufficient_baseline` and `insufficient_denominator` in QA/context
+  views, not as zero-risk rows.
+
+Allowed public wording:
+
+- "HF alert signal"
+- "above alert threshold"
+- "above action threshold"
+- "insufficient baseline"
+
+Avoid public wording:
+
+- "official outbreak"
+- "official epidemic"
+- "elimination case/foci status"
+
+## District Boundary
+
+This contract does not make district scoped incidence. District scoped incidence
+requires a separate surface that aggregates current-scope HF cases and current-
+scope allocated HF denominators at year grain. Do not calculate scoped district
+incidence by filtering the existing full-district population fact after
+aggregation.

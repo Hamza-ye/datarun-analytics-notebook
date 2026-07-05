@@ -672,6 +672,20 @@ WITH base AS (
 joined AS (
   SELECT
     b.*,
+    NULLIF(dhf.managing_program, '') AS managing_program,
+    CASE
+      WHEN dhf.managing_program = 'SANA''A' THEN 'current_nmcp_scope'
+      WHEN dhf.managing_program = 'ADEN' THEN 'outside_current_scope'
+      WHEN dhf.hf_code IS NULL OR b.hf_code LIKE 'UNRESOLVED\_%' THEN 'unresolved_scope'
+      ELSE 'other_scope'
+    END AS program_scope,
+    CASE
+      WHEN b.year BETWEEN 2011 AND 2016 THEN 'legacy_monthly_2011_2016'
+      WHEN b.year = 2017 THEN 'transition_total_only_2017'
+      WHEN b.year BETWEEN 2018 AND 2022 THEN 'legacy_weekly_2018_2022'
+      WHEN b.year >= 2023 THEN 'current_post_2023_weekly'
+      ELSE 'unclassified_source_era'
+    END AS source_era,
     b.district_code AS case_district_code_nmcp,
     b.district_name AS case_district_name,
     b.gov_name AS case_gov_name,
@@ -700,6 +714,8 @@ joined AS (
       ELSE false
     END AS case_population_district_mismatch
   FROM base b
+  LEFT JOIN dims.dim_health_facilities dhf
+    ON dhf.hf_code::text = b.hf_code
   LEFT JOIN surveillance_audit.population_hf_year hp
     ON hp.hf_code = b.hf_code
    AND hp.year = b.year
@@ -746,6 +762,9 @@ SELECT
   hf_owner,
   hf_code_eidews,
   hf_code_mapped,
+  managing_program,
+  program_scope,
+  source_era,
 
   COALESCE(pos_rdt, 0) AS rdt_positive_cases,
   COALESCE(pos_mic, 0) AS microscopy_positive_cases,
@@ -888,6 +907,9 @@ CREATE INDEX malaria_hf_period_fact_hf_idx
 CREATE INDEX malaria_hf_period_fact_population_quality_idx
   ON surveillance.malaria_hf_period_fact (fact_population_quality_flag, has_hf_population_denominator);
 
+CREATE INDEX malaria_hf_period_fact_scope_idx
+  ON surveillance.malaria_hf_period_fact (program_scope, source_era, year);
+
 CREATE TABLE surveillance.malaria_hf_year_fact AS
 WITH denominator_range AS (
   SELECT
@@ -904,6 +926,9 @@ hf_year AS (
     min(f.hf_owner) FILTER (WHERE f.hf_owner IS NOT NULL) AS hf_owner,
     min(f.hf_code_eidews) FILTER (WHERE f.hf_code_eidews IS NOT NULL) AS hf_code_eidews,
     min(f.hf_code_mapped) FILTER (WHERE f.hf_code_mapped IS NOT NULL) AS hf_code_mapped,
+    min(f.managing_program) FILTER (WHERE f.managing_program IS NOT NULL) AS managing_program,
+    min(f.program_scope) FILTER (WHERE f.program_scope IS NOT NULL) AS program_scope,
+    min(f.source_era) FILTER (WHERE f.source_era IS NOT NULL) AS source_era,
     min(f.district_code) FILTER (WHERE f.district_code IS NOT NULL) AS district_code,
     min(f.district_name) FILTER (WHERE f.district_name IS NOT NULL) AS district_name,
     min(f.gov_name) FILTER (WHERE f.gov_name IS NOT NULL) AS governorate_name,
@@ -1062,5 +1087,8 @@ CREATE INDEX malaria_hf_year_fact_district_idx
 
 CREATE INDEX malaria_hf_year_fact_metric_status_idx
   ON surveillance.malaria_hf_year_fact (case_population_metric_status, case_population_metric_reason);
+
+CREATE INDEX malaria_hf_year_fact_scope_idx
+  ON surveillance.malaria_hf_year_fact (program_scope, source_era, year);
 
 COMMIT;

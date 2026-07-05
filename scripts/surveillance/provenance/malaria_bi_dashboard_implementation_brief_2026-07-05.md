@@ -11,6 +11,7 @@ Contract authority:
 
 - [../contracts/MALARIA_BI_PRESENTATION_CONTRACT.md](../contracts/MALARIA_BI_PRESENTATION_CONTRACT.md)
 - [../contracts/MALARIA_CASE_POPULATION_METRIC_BOUNDARY_CONTRACT.md](../contracts/MALARIA_CASE_POPULATION_METRIC_BOUNDARY_CONTRACT.md)
+- [../contracts/MALARIA_HF_ALERT_SIGNAL_CONTRACT.md](../contracts/MALARIA_HF_ALERT_SIGNAL_CONTRACT.md)
 - [../contracts/MALARIA_FACT_GRAIN_CONTRACT.md](../contracts/MALARIA_FACT_GRAIN_CONTRACT.md)
 - [../contracts/MALARIA_SYNTHETIC_FACILITY_CONTRACT.md](../contracts/MALARIA_SYNTHETIC_FACILITY_CONTRACT.md)
 
@@ -18,7 +19,7 @@ Contract authority:
 
 Build the first decision-facing routine malaria control dashboard from accepted
 facts only. The dashboard should support burden review, trends, district maps,
-HF drilldown, testing metrics, and visible QA/status context.
+HF drilldown, testing metrics, HF alert signals, and visible QA/status context.
 
 This dashboard must not expose provisional EPI status tables as accepted
 decision classifications.
@@ -44,8 +45,8 @@ instruction source rather than changing the metric boundary.
 
 ## Dataset Plan
 
-Create four Superset virtual datasets, each as a direct SELECT from an accepted
-fact. Keep dataset names close to the source surface so later agents cannot
+Create five Superset virtual datasets, each as a direct SELECT from an accepted
+surface. Keep dataset names close to the source surface so later agents cannot
 mistake the grain.
 
 | Superset dataset name | SQL | main time column | grain | use |
@@ -54,6 +55,7 @@ mistake the grain.
 | `surveillance_malaria_hf_period_fact` | `SELECT * FROM surveillance.malaria_hf_period_fact` | `period_start_date` | `period_type + year + week + hf_code` | HF drilldown, facility QA |
 | `surveillance_malaria_district_year_fact` | `SELECT * FROM surveillance.malaria_district_year_fact` | `first_period_start_date` | `year + district_code` | district annual rates, annual district summaries |
 | `surveillance_malaria_hf_year_fact` | `SELECT * FROM surveillance.malaria_hf_year_fact` | `first_period_start_date` | `year + hf_code` | HF annual rates and denominator QA |
+| `surveillance_malaria_hf_period_alert_signal` | `SELECT * FROM surveillance.malaria_hf_period_alert_signal` | `period_start_date` | `period_type + year + period_number + hf_code` | HF alert signal, baseline context, and review queue |
 
 Do not create public BI datasets from:
 
@@ -80,6 +82,10 @@ Use these filters where the backing dataset contains the field:
 | `district_year_population_quality_flag` | district year fact |
 | `fact_population_quality_flag` | HF period fact |
 | `facility_is_synthetic` | HF facts |
+| `program_scope` | HF facts and HF alert signal |
+| `source_era` | HF facts and HF alert signal |
+| `signal_code` | HF alert signal |
+| `signal_method` | HF alert signal |
 
 Missing periods or missing imported source files must be labeled as source
 availability gaps, not zero disease activity.
@@ -146,6 +152,23 @@ Use these on `surveillance_malaria_hf_year_fact`.
 HF rate labels must say allocated HF population. Do not label them as proof of
 case-to-catchment assignment.
 
+### HF Alert Signal Metrics
+
+Use these on `surveillance_malaria_hf_period_alert_signal`.
+
+| metric label | Superset expression |
+| --- | --- |
+| HF signal rows | `COUNT(*)` |
+| Above action threshold rows | `SUM(CASE WHEN signal_code = 'above_action_threshold' THEN 1 ELSE 0 END)` |
+| Above alert threshold rows | `SUM(CASE WHEN signal_code = 'above_alert_threshold' THEN 1 ELSE 0 END)` |
+| Insufficient baseline rows | `SUM(CASE WHEN signal_code = 'insufficient_baseline' THEN 1 ELSE 0 END)` |
+| Insufficient denominator rows | `SUM(CASE WHEN signal_code = 'insufficient_denominator' THEN 1 ELSE 0 END)` |
+| Confirmed cases in signal rows | `SUM(period_confirmed_cases)` |
+
+Use `period_incidence_per_1k_allocated_hf_population` as a plotted value only
+at the row grain or after grouping by fields that preserve the intended signal
+grain. Do not average it as a final KPI.
+
 ## Dashboard Sections
 
 Use this order for the first management-facing dashboard.
@@ -188,7 +211,17 @@ Use this order for the first management-facing dashboard.
      `case_population_metric_status`.
    - Keep status visible because many HF-years are not rate-eligible.
 
-7. QA and source context
+7. HF alert signals
+   - Dataset: `surveillance_malaria_hf_period_alert_signal`.
+   - Default filters: `program_scope = current_nmcp_scope` and
+     `source_era = current_post_2023_weekly`.
+   - Charts: rows above action threshold, rows above alert threshold, top HFs by
+     recent signal rank and confirmed cases, and a review table with baseline
+     years used, missing baseline years, and denominator status.
+   - Use "alert signal" and "action threshold" wording. Do not label these rows
+     as official outbreaks.
+
+8. QA and source context
    - Datasets: period and year facts.
    - Charts: status/reason counts, synthetic facility counts, denominator
      warning counts, period counts by year.
@@ -200,7 +233,7 @@ Use this order for the first management-facing dashboard.
 When Superset work starts, use this sequence:
 
 1. Verify MCP health and list existing malaria datasets/dashboards.
-2. Create or identify the four virtual datasets above.
+2. Create or identify the five virtual datasets above.
 3. Add or verify dataset descriptions, time columns, column descriptions, and
    reusable metrics. If MCP cannot do this directly, use the Superset UI or the
    scoped app-context script pattern documented in
@@ -228,8 +261,8 @@ Pause before saving Superset assets if any of these happen:
 
 - required accepted fact is missing from the database.
 - existing Superset dataset with the same name points to a different SQL shape.
-- a chart requires EPI status, outbreak thresholds, or elimination workflow
-  semantics.
+- a chart requires provisional district EPI status, official outbreak
+  declaration, or elimination workflow semantics.
 - a requested rate chart cannot expose metric status/reason.
 - dashboard users require native filter behavior that MCP cannot configure and
   the manual UI path has not been accepted.

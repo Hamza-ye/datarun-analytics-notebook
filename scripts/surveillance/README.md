@@ -23,6 +23,8 @@ old bootstrap materialized views as active inputs for new surveillance work.
 - The case/population metric boundary is accepted and SQL-aligned.
 - Synthetic post facilities are retained in observed case totals but are not
   normal facility entities or HF-rate eligible.
+- The HF alert signal boundary is accepted for program triage and dashboard
+  review, not official outbreak declaration.
 - EPI status tables are provisional evidence objects, not decision-facing
   dashboard inputs.
 - Missing source years and missing imported weeks are source-availability gaps,
@@ -38,6 +40,7 @@ old bootstrap materialized views as active inputs for new surveillance work.
 | Synthetic facilities | [contracts/MALARIA_SYNTHETIC_FACILITY_CONTRACT.md](contracts/MALARIA_SYNTHETIC_FACILITY_CONTRACT.md) |
 | BI/dashboard presentation | [contracts/MALARIA_BI_PRESENTATION_CONTRACT.md](contracts/MALARIA_BI_PRESENTATION_CONTRACT.md) |
 | Case/population metrics | [contracts/MALARIA_CASE_POPULATION_METRIC_BOUNDARY_CONTRACT.md](contracts/MALARIA_CASE_POPULATION_METRIC_BOUNDARY_CONTRACT.md) |
+| HF alert signal | [contracts/MALARIA_HF_ALERT_SIGNAL_CONTRACT.md](contracts/MALARIA_HF_ALERT_SIGNAL_CONTRACT.md) |
 | EPI status boundary | [contracts/MALARIA_EPI_STATUS_BOUNDARY_CONTRACT.md](contracts/MALARIA_EPI_STATUS_BOUNDARY_CONTRACT.md) |
 
 ## Schemas

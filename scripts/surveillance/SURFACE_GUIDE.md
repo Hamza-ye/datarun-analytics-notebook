@@ -15,6 +15,8 @@ For layer diagrams, grains, joins, and schema boundaries, use
 - Case/population metric datasets are accepted only through the metric boundary;
   period-grain facts are not rate-authoritative annual or multi-period
   surfaces.
+- HF alert signal outputs are accepted for program triage and dashboard review,
+  not official outbreak declaration.
 - Synthetic post facilities have an accepted consumer rule.
 - EPI status outputs remain provisional and are not decision-facing dashboard
   inputs.
@@ -27,6 +29,7 @@ For layer diagrams, grains, joins, and schema boundaries, use
 | `surveillance.malaria_hf_year_fact` | HF annual case/population metric surface | `year + hf_code` | accepted year-grain metric input under [MALARIA_CASE_POPULATION_METRIC_BOUNDARY_CONTRACT.md](contracts/MALARIA_CASE_POPULATION_METRIC_BOUNDARY_CONTRACT.md) |
 | `surveillance.malaria_district_period_fact` | district-period aggregate mart | `period_type + year + week + district_code` | accepted BI input under [MALARIA_BI_PRESENTATION_CONTRACT.md](contracts/MALARIA_BI_PRESENTATION_CONTRACT.md) |
 | `surveillance.malaria_district_year_fact` | district-year aggregate mart | `year + district_code` | accepted BI input under [MALARIA_BI_PRESENTATION_CONTRACT.md](contracts/MALARIA_BI_PRESENTATION_CONTRACT.md) |
+| `surveillance.malaria_hf_period_alert_signal` | HF period alert signal | `period_type + year + period_number + hf_code` | accepted program triage input under [MALARIA_HF_ALERT_SIGNAL_CONTRACT.md](contracts/MALARIA_HF_ALERT_SIGNAL_CONTRACT.md) |
 | `surveillance.malaria_epi_district_year` | annual district EPI status evidence | `year + district_code` | provisional; not decision-facing |
 | `surveillance.malaria_epi_district_period` | period district EPI status evidence | `period_type + year + period_number + district_code` | provisional; not decision-facing |
 
@@ -36,6 +39,7 @@ Use these focused contracts for dashboard work:
 
 - [contracts/MALARIA_BI_PRESENTATION_CONTRACT.md](contracts/MALARIA_BI_PRESENTATION_CONTRACT.md)
 - [contracts/MALARIA_CASE_POPULATION_METRIC_BOUNDARY_CONTRACT.md](contracts/MALARIA_CASE_POPULATION_METRIC_BOUNDARY_CONTRACT.md)
+- [contracts/MALARIA_HF_ALERT_SIGNAL_CONTRACT.md](contracts/MALARIA_HF_ALERT_SIGNAL_CONTRACT.md)
 - [contracts/MALARIA_SYNTHETIC_FACILITY_CONTRACT.md](contracts/MALARIA_SYNTHETIC_FACILITY_CONTRACT.md)
 - [contracts/MALARIA_EPI_STATUS_BOUNDARY_CONTRACT.md](contracts/MALARIA_EPI_STATUS_BOUNDARY_CONTRACT.md)
 
@@ -51,6 +55,7 @@ Default public BI datasets should come from:
 - `surveillance.malaria_district_year_fact`
 - `surveillance.malaria_hf_year_fact`
 - `surveillance.malaria_hf_period_fact`
+- `surveillance.malaria_hf_period_alert_signal`
 
 Avoid exposing `surveillance_audit` tables as default public datasets. They are
 for QA, rebuild evidence, and troubleshooting.
@@ -73,4 +78,5 @@ psql -d datarun_meta -v ON_ERROR_STOP=1 -f scripts/surveillance/03_check_surveil
 ```
 
 The refresh wrapper rebuilds the source-normalized case substrate, denominator
-tables, BI-facing facts, EPI status evidence tables, and schema split checks.
+tables, BI-facing facts, HF alert signal surface, EPI status evidence tables,
+and schema split checks.
