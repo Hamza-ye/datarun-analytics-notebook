@@ -23,6 +23,7 @@ Current contents include:
   `WORK_STRATEGY_AND_PLAN.md`.
 - deferred design notes: `INCIDENCE_CONTEXT_NOTE.md`,
   `LEGACY_MONTHLY_CONTINUITY_NOTE.md`.
-- dated task notes: `task*_2026-06-29.md` and `task*_2026-07-02.md`.
+- dated task notes: `task*_2026-06-29.md`, `task*_2026-07-02.md`, and
+  `task17_observed_participation_split_2026-07-06.md`.
 - replacement/investigation notes such as
   `stock_pressure_replacement_waves_2026-06-30.md`.

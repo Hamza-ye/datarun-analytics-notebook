@@ -72,6 +72,14 @@ from the ICCM workflow:
   `tall_canonical`. It is checked evidence, but it is transitional because CHV
   scope, TFC authority, and admin district context are still joined into the
   observed overlay.
+- [39_build_iccm_observed_participation.sql](/home/hamza/datarun_analytics/scripts/iccm/39_build_iccm_observed_participation.sql)
+  builds the split source-faithful observed participation candidate for the
+  resumed dashboard/database path. It intentionally carries no joined CHV
+  scope, TFC responsibility, admin district, completeness, denominator, or BI
+  metric meaning.
+- [40_check_iccm_observed_participation.sql](/home/hamza/datarun_analytics/scripts/iccm/40_check_iccm_observed_participation.sql)
+  checks the observed participation grain, source coverage, freshness, and
+  source-only warning profile.
 - [37_check_iccm_legacy_removal_dependencies.sql](/home/hamza/datarun_analytics/scripts/iccm/37_check_iccm_legacy_removal_dependencies.sql)
   checks whether removal-bound ICCM `chv_*` objects have PostgreSQL
   dependencies.
@@ -90,6 +98,8 @@ This is naming hygiene for the current candidate path, not a durable endpoint:
 - `*_scope_input`: generated planned-scope or identity candidate.
 - `*_authority_input`: generated target/responsibility relationship candidate.
 - `*_admin_district_input`: generated admin-identity candidate.
+- `*_observed_participation`: generated source-faithful observed participation
+  candidate without joined reference context.
 - `*_observed_work_overlay`: generated observed submitted-work overlay.
 - `*_removal_dependencies` and `drop_*_removal_bound_objects`: cleanup gates.
 
@@ -154,6 +164,7 @@ Current candidate ICCM objects in `iccm_work`:
 - `iccm_chv_scope_input`
 - `iccm_tfc_chv_authority_input`
 - `iccm_chv_admin_district_input`
+- `iccm_observed_participation`
 - `iccm_observed_work_overlay`
 
 Removal-bound and dropped from `datarun_meta`:
