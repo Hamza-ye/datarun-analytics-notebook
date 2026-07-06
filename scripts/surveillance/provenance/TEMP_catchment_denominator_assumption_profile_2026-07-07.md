@@ -54,141 +54,131 @@ This matters because a fallback can collide with a different facility identity:
 
 ## Tables Profiled
 
-Operational and candidate evidence tables reviewed:
+Current/remote operational evidence reviewed:
 
 - `dims.hfs_catchments`
-- `gis.yem_geo_hf_catchments`
-- `gis.geo_hf_catchment`
 - `dims.dim_health_facilities`
 - `dims.m_villages_locations`
 - `surveillance.malaria_hf_period_fact`
 - current population denominator audit surfaces
 
+Local staging checkpoint reviewed:
+
+- `public.health_facilities`
+- `public.hfs_catchments`
+- `public.villages_locations`
+- `public.malaria_data_denormalized`
+
 The intended operational catchment membership table is `dims.hfs_catchments`.
-Other GIS, village, and population tables should support QA or population
-derivation, not replace the operational HF-PPC membership source without an
-explicit migration decision.
+Other village and population tables may support QA or population derivation,
+but they should not replace the operational HF-PPC membership source without an
+explicit migration decision. GIS tables are spatial artifacts unless a future
+migration explicitly adds PPC membership.
 
-## GIS Catchment Table Shape
+## Local Staging Cross-Check
 
-`gis.yem_geo_hf_catchments` is an HF catchment geometry table. It does not carry
-PPC membership.
+The local Docker database `nmcpdb_staging` is a 2023-era staging checkpoint. Its
+malaria source has only weeks `1-5` of 2023, so it is not a current reporting
+surface. It is still useful for checking whether later remote dimension edits
+created the code-system issue.
 
-Columns observed:
+Local table shape:
 
-- `ogc_fid`
-- `geom`
-- `admin1name`
-- `admin1pcod`
-- `admin2pcod`
-- `adm1code`
-- `adm2code`
-- `hfid`
-- `hf_south_c`
-- `hf_type`
-- `hf_owner`
-- `source`
-- `layer`
+| table | rows | relevant distinct keys |
+| --- | ---: | --- |
+| `public.health_facilities` | 6,809 | 6,809 `hf_code_link`; no `hf_code_eidews` |
+| `public.hfs_catchments` | 120,982 | 3,027 `hf_code_link`; 2,964 `hf_code`; 106,103 `ppc_code` |
+| `public.villages_locations` | 53,052 | 53,052 `ppc_code` |
+| `public.malaria_data_denormalized` | 792,708 | 4,270 reporting `hf_code_link` |
 
-Counts observed:
+Decision impact:
 
-| source | rows | distinct `hfid` | distinct `hf_south_c` |
-| --- | ---: | ---: | ---: |
-| `North` / `Clipped` | 2,932 | 2,932 | 64 |
-| `South` / `Clipped` | 1,367 | 1,367 | 1,367 |
-| `adm2_cities` | 21 | 0 | 0 |
-| `North_no_catchments` | 4 | 0 | 0 |
+- The local `public.hfs_catchments` shape matches the current remote
+  `dims.hfs_catchments` shape at the key-count level.
+- The same no-fallback collision profile appears locally and remotely:
+  `3,773` catchment rows would resolve to a different HF identity if
+  `hf_code_link` and `hf_code` were coalesced; those rows affect `2,518` PPCs.
+- The local `public.villages_locations` table is much smaller than the current
+  remote `dims.m_villages_locations` table and should not be treated as the
+  current universal village/population surface.
+- The local snapshot changes confidence, not the strategy: it supports the
+  no-fallback rule without depending on later remote HF-registry edits.
 
-Total rows: `4,324`. Rows with blank `hfid`: `25`.
+## Non-Operational GIS Note
 
-## GIS Key Linkage
-
-For North/Sana'a-scope evidence, `gis.yem_geo_hf_catchments.hfid` aligns with
-`dims.hfs_catchments.hf_code_link`:
-
-| GIS source | distinct GIS HFs | match `hfs_catchments.hf_code_link` | match `hfs_catchments.hf_code` | match `dim_health_facilities.hf_code` | match `hf_code_eidews` | match `hf_code_mapped` | match `hf_code_link_south` |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| `North` | 2,932 | 2,932 | 2,800 | 2,908 | 1,290 | 1,367 | 64 |
-| `South` | 1,376 | 9 | 9 | 1,302 | 4 | 4 | 1,306 |
-
-Interpretation:
-
-- North `hfid` is strong lineage evidence for the current
-  `hfs_catchments.hf_code_link` convention.
-- South uses a different coding convention; `hf_south_c` appears to relate to
-  `dim_health_facilities.hf_code_link_south`.
-- The GIS table cannot replace `dims.hfs_catchments` for denominator allocation
-  because it does not contain `ppc_code`.
+`gis.yem_geo_hf_catchments` was checked as possible lineage evidence, but it is
+an HF geometry table and does not contain `ppc_code`. It should not participate
+in denominator allocation or reporting-HF catchment eligibility. If retained in
+the database, it should be documented as a spatial artifact, not a denominator
+or catchment membership authority.
 
 ## Reporting HF Catchment Coverage
 
-For reporting HFs in the 2022-2026 window:
+Current remote profile, using only
+`dims.hfs_catchments.hf_code_link -> dims.dim_health_facilities.hf_code` and no
+GIS dependency, for reporting HFs in the 2022-2026 window:
 
-| program scope | managing program | in `hfs_catchments.hf_code_link` | in GIS `hfid` | GIS source | HFs | first reported by 2021 | first reported 2025+ | confirmed cases |
-| --- | --- | --- | --- | --- | ---: | ---: | ---: | ---: |
-| current NMCP scope | `SANA'A` | no | no | null | 786 | 438 | 98 | 82,147 |
-| current NMCP scope | `SANA'A` | no | yes | `South` | 2 | 0 | 0 | 23 |
-| current NMCP scope | `SANA'A` | yes | no | null | 59 | 0 | 0 | 1,306 |
-| current NMCP scope | `SANA'A` | yes | yes | `North` | 1,384 | 0 | 89 | 330,088 |
-| current NMCP scope | `SANA'A` | yes | yes | `South` | 2 | 0 | 0 | 222 |
-| outside current scope | `ADEN` | no | no | null | 18 | 11 | 1 | 173 |
-| outside current scope | `ADEN` | yes | yes | `North` | 12 | 0 | 2 | 4,173 |
+| managing program | in `hfs_catchments.hf_code_link` | HFs | first reported by 2021 | first reported 2025+ | first year | last year | confirmed cases |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `ADEN` | yes | 12 | 10 | 1 | 2011 | 2026 | 4,173 |
+| `ADEN` | no | 18 | 11 | 1 | 2011 | 2026 | 173 |
+| `SANA'A` | yes | 1,445 | 1,343 | 34 | 2011 | 2026 | 331,616 |
+| `SANA'A` | no | 788 | 439 | 98 | 2011 | 2026 | 82,170 |
 
 The `first reported by 2021` values above use all available reporting years to
 establish continuity, then restrict case totals to the 2022-2026 reporting
 window.
 
 Important finding: the Sana'a denominator gap is not mostly a few late new HFs.
-Among Sana'a-managed HFs missing both `hfs_catchments.hf_code_link` and GIS
-`hfid`, `438` first reported in `2021` or earlier and account for `64,530`
-confirmed cases in 2022-2026.
+Among Sana'a-managed HFs missing a valid `hfs_catchments.hf_code_link`
+catchment, `439` first reported in `2021` or earlier and the group accounts for
+`82,170` confirmed cases in 2022-2026.
 
-Sana'a-managed reporting HFs missing both `hfs_catchments.hf_code_link` and GIS
-`hfid`, by first reporting year:
+Sana'a-managed reporting HFs missing `hfs_catchments.hf_code_link` catchments,
+by governorate:
 
-| first reporting year | HFs | confirmed cases, 2022-2026 |
-| ---: | ---: | ---: |
-| 2011 | 56 | 5,871 |
-| 2012 | 36 | 3,053 |
-| 2013 | 7 | 470 |
-| 2014 | 8 | 962 |
-| 2015 | 5 | 187 |
-| 2016 | 7 | 2,401 |
-| 2017 | 152 | 28,016 |
-| 2018 | 37 | 2,602 |
-| 2019 | 57 | 12,073 |
-| 2020 | 22 | 1,676 |
-| 2021 | 51 | 7,219 |
-| 2022 | 30 | 6,122 |
-| 2023 | 159 | 1,858 |
-| 2024 | 61 | 8,071 |
-| 2025 | 91 | 1,563 |
-| 2026 | 7 | 3 |
-
-Sana'a-managed reporting HFs missing both `hfs_catchments.hf_code_link` and GIS
-`hfid`, by governorate:
-
-| governorate | HFs | confirmed cases, 2022-2026 |
-| --- | ---: | ---: |
-| Hajjah | 106 | 31,969 |
-| Al Hudaydah | 99 | 16,889 |
-| Dhamar | 61 | 13,182 |
-| Sa'ada | 28 | 8,302 |
-| Taizz | 23 | 3,041 |
-| Raymah | 16 | 2,741 |
-| Ibb | 110 | 2,289 |
-| Amanat Al Asimah | 122 | 935 |
-| Amran | 32 | 840 |
-| Al Jawf | 26 | 776 |
-| Al Mahwit | 30 | 529 |
-| Sana'a | 47 | 437 |
-| Al Dhale'e | 28 | 136 |
-| Al Bayda | 47 | 49 |
-| Marib | 11 | 32 |
+| governorate | HFs | first reported by 2021 | first reported 2025+ | confirmed cases, 2022-2026 |
+| --- | ---: | ---: | ---: | ---: |
+| Hajjah | 106 | 49 | 15 | 31,969 |
+| Al Hudaydah | 99 | 62 | 11 | 16,889 |
+| Dhamar | 61 | 39 | 6 | 13,182 |
+| Sa'ada | 28 | 21 | 1 | 8,302 |
+| Taizz | 23 | 12 | 5 | 3,041 |
+| Raymah | 16 | 9 | 1 | 2,741 |
+| Ibb | 110 | 71 | 5 | 2,289 |
+| Amanat Al Asimah | 122 | 79 | 18 | 935 |
+| Amran | 32 | 21 | 0 | 840 |
+| Al Jawf | 26 | 14 | 4 | 776 |
+| Al Mahwit | 30 | 13 | 1 | 529 |
+| Sana'a | 47 | 19 | 0 | 437 |
+| Al Dhale'e | 30 | 10 | 15 | 159 |
+| Al Bayda | 47 | 19 | 13 | 49 |
+| Marib | 11 | 1 | 3 | 32 |
 
 The largest case burden is concentrated in Hajjah, Al Hudaydah, Dhamar, and
 Sa'ada. These should become staff QA targets in `dims.hfs_catchments`, not SQL
 fallback targets.
+
+Local staging checkpoint, 2022 through week 5 of 2023:
+
+| managing program | valid `hf_code_link` catchment | `hf_code` match only | HFs | first reported by 2021 | first reported 2023+ | confirmed cases |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| `ADEN` | yes | yes | 6 | 6 | 0 | 1,419 |
+| `ADEN` | no | no | 6 | 6 | 0 | 85 |
+| `SANA'A` | yes | yes | 882 | 878 | 0 | 89,119 |
+| `SANA'A` | yes | no | 13 | 13 | 0 | 501 |
+| `SANA'A` | no | yes | 12 | 11 | 0 | 2,395 |
+| `SANA'A` | no | no | 288 | 258 | 1 | 24,914 |
+
+The local confirmed-case counts above use non-overlapping confirmed-case class
+rows: age-total classes through 2021 and sex-split age classes in 2022-2023.
+
+The local staging profile does not support the assumption that the mid-2023
+state had no Sana'a reporting HFs missing catchments. It shows `300`
+Sana'a-managed reporting HFs without a valid `hf_code_link` catchment in 2022
+through week 5 of 2023; `269` of those first reported in 2021 or earlier. The
+`12` HFs with `hf_code` matches but no `hf_code_link` catchment remain
+denominator-unresolved; the `hf_code` match is QA evidence only.
 
 ## PPC And Village Linkage
 
@@ -260,12 +250,12 @@ silently from one current dimension column.
 
 1. Confirm `dims.hfs_catchments` as the only operational HF-PPC catchment
    membership source for surveillance denominators.
-2. Keep `gis.yem_geo_hf_catchments` as lineage/geometry evidence only unless a
-   deliberate migration adds PPC membership.
+2. Keep GIS geometry tables out of denominator allocation and reporting-HF
+   catchment eligibility. If retained, treat them as spatial artifacts only.
 3. Create a QA surface for reporting HFs missing
    `dims.hfs_catchments.hf_code_link`, including first/last reporting year,
-   cases affected, governorate, district, owner/type, and any GIS/code-system
-   evidence.
+   cases affected, governorate, district, owner/type, and code-system evidence
+   such as `hf_code` or south-code matches.
 4. Do not fallback from `hf_code_link` to `hf_code`. Use `hf_code` matches only
    to identify code-system confusion for staff review.
 5. Decide a denominator coverage tolerance. A small missing PPC share should
