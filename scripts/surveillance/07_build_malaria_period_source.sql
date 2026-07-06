@@ -35,6 +35,9 @@ COMMENT ON SCHEMA surveillance_audit IS
   'Surveillance source-normalized, denominator, patch, and QA rebuild tables.';
 
 DROP TABLE IF EXISTS surveillance_audit.malaria_post_synthetic_facility_surface;
+DROP TABLE IF EXISTS surveillance_audit.malaria_post_source_name_variant_summary;
+DROP TABLE IF EXISTS surveillance_audit.malaria_post_unresolved_district_summary;
+DROP TABLE IF EXISTS surveillance_audit.malaria_post_unresolved_district_rows;
 DROP TABLE IF EXISTS surveillance_audit.malaria_post_unmatched_district_summary;
 DROP TABLE IF EXISTS surveillance_audit.malaria_post_unmatched_rows;
 DROP TABLE IF EXISTS surveillance_audit.malaria_period_source;
@@ -110,6 +113,25 @@ SELECT
     WHEN post_district_code_nmcp IS NOT NULL THEN post_district_name_nmcp
     ELSE dis_name
   END AS district_name,
+  CASE
+    WHEN NULLIF(trim(dis_code), '') IS NULL THEN 'blank_source_district_code'
+    WHEN post_district_code_nmcp IS NULL THEN 'unresolved_district_code'
+    ELSE 'mapped'
+  END AS district_mapping_status,
+  CASE
+    WHEN hf_code_eidews_dim IS NOT NULL THEN 'mapped'
+    WHEN NULLIF(trim(source_hf_code), '') IS NULL THEN 'blank_source_hf_code'
+    ELSE 'unresolved_hf_code'
+  END AS hf_mapping_status,
+  CASE
+    WHEN post_district_code_nmcp IS NULL THEN NULL
+    WHEN lower(regexp_replace(trim(COALESCE(dis_name, '')), '[[:space:]]+', ' ', 'g'))
+      <> lower(regexp_replace(trim(COALESCE(post_district_name_nmcp, '')), '[[:space:]]+', ' ', 'g'))
+      OR lower(regexp_replace(trim(COALESCE(gov_name_post, '')), '[[:space:]]+', ' ', 'g'))
+      <> lower(regexp_replace(trim(COALESCE(post_gov_name_nmcp, '')), '[[:space:]]+', ' ', 'g'))
+    THEN 'source_name_variant'
+    ELSE 'source_name_matches_mapping'
+  END AS district_source_name_status,
   (hf_code_eidews_dim IS NULL) AS is_synthetic
 FROM post_facility_base;
 
@@ -612,6 +634,9 @@ SELECT
   b.source_hf_code,
   b.hf_code AS synthetic_hf_code,
   b.hf_code_eidews AS synthetic_hf_code_eidews,
+  b.district_mapping_status,
+  b.hf_mapping_status,
+  b.district_source_name_status,
   b.is_synthetic
 FROM external.malaria_data_post_2023 p
 JOIN surveillance_audit.malaria_post_facility_bridge b
@@ -623,6 +648,9 @@ WHERE b.is_synthetic
 CREATE INDEX malaria_post_unmatched_rows_idx
   ON surveillance_audit.malaria_post_unmatched_rows (year, dis_code, week, hf_code);
 
+-- Compatibility surface: despite the name, this summarizes synthetic/unmatched
+-- HF rows by source district. District-code unresolved QA is built separately
+-- below so matched-HF/unmapped-district rows are not hidden.
 CREATE TABLE surveillance_audit.malaria_post_unmatched_district_summary AS
 SELECT
   p.dis_code::text AS dis_code,
@@ -645,6 +673,112 @@ ORDER BY p.dis_code
 CREATE UNIQUE INDEX malaria_post_unmatched_district_summary_uniq
   ON surveillance_audit.malaria_post_unmatched_district_summary (dis_code, dis_name);
 
+CREATE TABLE surveillance_audit.malaria_post_unresolved_district_rows AS
+SELECT
+  p.*,
+  b.dis_code AS source_dis_code,
+  b.dis_name AS source_dis_name,
+  b.gov_code AS source_gov_code,
+  b.gov_name_post AS source_gov_name,
+  b.district_code AS unresolved_district_code,
+  b.district_name AS unresolved_district_name,
+  b.gov_name AS unresolved_gov_name,
+  b.source_hf_code,
+  b.hf_code AS bridge_hf_code,
+  b.hf_code_eidews AS bridge_hf_code_eidews,
+  b.district_mapping_status,
+  b.hf_mapping_status,
+  b.is_synthetic
+FROM external.malaria_data_post_2023 p
+JOIN surveillance_audit.malaria_post_facility_bridge b
+  ON b.disease_id = p.disease_id
+WHERE b.district_mapping_status IN ('blank_source_district_code', 'unresolved_district_code')
+;
+
+CREATE INDEX malaria_post_unresolved_district_rows_idx
+  ON surveillance_audit.malaria_post_unresolved_district_rows (year, dis_code, week, hf_code);
+
+COMMENT ON TABLE surveillance_audit.malaria_post_unresolved_district_rows IS
+  'Post-source rows whose district source code does not map to an NMCP district code; independent of HF mapping status.';
+
+CREATE TABLE surveillance_audit.malaria_post_unresolved_district_summary AS
+SELECT
+  b.district_mapping_status,
+  b.dis_code AS source_dis_code,
+  b.dis_name AS source_dis_name,
+  b.gov_code AS source_gov_code,
+  b.gov_name_post AS source_gov_name,
+  COUNT(*)::bigint AS row_count,
+  COUNT(*) FILTER (WHERE b.hf_mapping_status = 'mapped')::bigint AS mapped_hf_rows,
+  COUNT(*) FILTER (WHERE b.hf_mapping_status <> 'mapped')::bigint AS unresolved_hf_rows,
+  COUNT(DISTINCT NULLIF(trim(p.hf_code::text), ''))::bigint AS source_hf_code_count,
+  MIN(p.year::int) AS first_year,
+  MAX(p.year::int) AS last_year,
+  SUM((COALESCE(p.pos_rdt::bigint, 0) + COALESCE(p.pos_mic::bigint, 0)))::bigint AS confirmed_cases,
+  SUM(p.pos_rdt::bigint) AS pos_rdt,
+  SUM(p.pos_mic::bigint) AS pos_mic,
+  SUM(p.probable_cases::bigint) AS probable_cases,
+  SUM(p.total_addmision::bigint) AS total_addmision,
+  SUM(p.total_death_of_addmision::bigint) AS total_death_of_addmision
+FROM external.malaria_data_post_2023 p
+JOIN surveillance_audit.malaria_post_facility_bridge b
+  ON b.disease_id = p.disease_id
+WHERE b.district_mapping_status IN ('blank_source_district_code', 'unresolved_district_code')
+GROUP BY
+  b.district_mapping_status,
+  b.dis_code,
+  b.dis_name,
+  b.gov_code,
+  b.gov_name_post
+ORDER BY b.dis_code, b.dis_name
+;
+
+CREATE INDEX malaria_post_unresolved_district_summary_idx
+  ON surveillance_audit.malaria_post_unresolved_district_summary (district_mapping_status, source_dis_code);
+
+COMMENT ON TABLE surveillance_audit.malaria_post_unresolved_district_summary IS
+  'Summary of post-source district codes that do not map to NMCP district codes, including both mapped-HF and unresolved-HF rows.';
+
+CREATE TABLE surveillance_audit.malaria_post_source_name_variant_summary AS
+SELECT
+  b.dis_code AS source_dis_code,
+  b.dis_name AS source_dis_name,
+  b.gov_code AS source_gov_code,
+  b.gov_name_post AS source_gov_name,
+  b.district_code AS district_code_nmcp,
+  b.district_name AS canonical_district_name,
+  b.gov_name AS canonical_gov_name,
+  b.district_source_name_status,
+  COUNT(*)::bigint AS row_count,
+  COUNT(DISTINCT NULLIF(trim(p.hf_code::text), ''))::bigint AS source_hf_code_count,
+  MIN(p.year::int) AS first_year,
+  MAX(p.year::int) AS last_year,
+  SUM((COALESCE(p.pos_rdt::bigint, 0) + COALESCE(p.pos_mic::bigint, 0)))::bigint AS confirmed_cases,
+  SUM(p.pos_rdt::bigint) AS pos_rdt,
+  SUM(p.pos_mic::bigint) AS pos_mic,
+  SUM(p.probable_cases::bigint) AS probable_cases
+FROM external.malaria_data_post_2023 p
+JOIN surveillance_audit.malaria_post_facility_bridge b
+  ON b.disease_id = p.disease_id
+WHERE b.district_source_name_status = 'source_name_variant'
+GROUP BY
+  b.dis_code,
+  b.dis_name,
+  b.gov_code,
+  b.gov_name_post,
+  b.district_code,
+  b.district_name,
+  b.gov_name,
+  b.district_source_name_status
+ORDER BY b.district_code, b.dis_code, b.dis_name
+;
+
+CREATE INDEX malaria_post_source_name_variant_summary_idx
+  ON surveillance_audit.malaria_post_source_name_variant_summary (district_code_nmcp, source_dis_code);
+
+COMMENT ON TABLE surveillance_audit.malaria_post_source_name_variant_summary IS
+  'Mapped post-source district/governorate names that differ from canonical NMCP labels; audit-only and not BI filter labels.';
+
 CREATE TABLE surveillance_audit.malaria_post_synthetic_facility_surface AS
 SELECT
   b.hf_code AS hf_code,
@@ -655,9 +789,14 @@ SELECT
   b.hf_owner,
   b.dis_code AS dis_code,
   b.dis_name AS dis_name,
+  b.gov_code AS gov_code,
+  b.gov_name_post AS source_gov_name,
   b.gov_name,
   b.district_code,
   b.district_name,
+  b.district_mapping_status,
+  b.hf_mapping_status,
+  b.district_source_name_status,
   COUNT(*)::bigint AS row_count,
   SUM(p.pos_rdt::bigint) AS pos_rdt,
   SUM(p.pos_mic::bigint) AS pos_mic,
@@ -677,9 +816,14 @@ GROUP BY
   b.hf_owner,
   b.dis_code,
   b.dis_name,
+  b.gov_code,
+  b.gov_name_post,
   b.gov_name,
   b.district_code,
-  b.district_name
+  b.district_name,
+  b.district_mapping_status,
+  b.hf_mapping_status,
+  b.district_source_name_status
 ;
 
 

@@ -19,6 +19,9 @@ expected_audit(table_name) AS (
     ('malaria_period_source'),
     ('malaria_post_unmatched_rows'),
     ('malaria_post_unmatched_district_summary'),
+    ('malaria_post_unresolved_district_rows'),
+    ('malaria_post_unresolved_district_summary'),
+    ('malaria_post_source_name_variant_summary'),
     ('malaria_post_synthetic_facility_surface'),
     ('population_village_year_base'),
     ('population_village_year'),
@@ -82,7 +85,7 @@ FROM (
     'schema_split',
     'audit_table_count',
     (SELECT count(*)::text FROM audit_actual) AS actual,
-    CASE WHEN (SELECT count(*) FROM audit_actual) >= 13 THEN 'PASS' ELSE 'FAIL' END,
+    CASE WHEN (SELECT count(*) FROM audit_actual) >= 16 THEN 'PASS' ELSE 'FAIL' END,
     'Rebuild, denominator, source-normalized, patch, and QA tables in surveillance_audit'
   UNION ALL
   SELECT

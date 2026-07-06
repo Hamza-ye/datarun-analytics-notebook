@@ -253,7 +253,10 @@ post_quality AS (
   SELECT
     count(*) AS bridge_rows,
     count(*) FILTER (WHERE is_synthetic) AS synthetic_rows,
-    count(*) FILTER (WHERE NOT is_synthetic) AS matched_rows
+    count(*) FILTER (WHERE NOT is_synthetic) AS matched_rows,
+    count(*) FILTER (WHERE district_mapping_status = 'mapped') AS district_mapped_rows,
+    count(*) FILTER (WHERE district_mapping_status <> 'mapped') AS district_unresolved_rows,
+    count(*) FILTER (WHERE district_source_name_status = 'source_name_variant') AS district_source_name_variant_rows
   FROM surveillance_audit.malaria_post_facility_bridge
 )
 SELECT section, metric, actual, status, notes
@@ -377,11 +380,44 @@ FROM (
   FROM post_quality
   UNION ALL
   SELECT
+    'post_district_bridge',
+    'row_profile',
+    jsonb_build_object(
+      'district_mapped_rows', district_mapped_rows,
+      'district_unresolved_rows', district_unresolved_rows,
+      'district_source_name_variant_rows', district_source_name_variant_rows
+    )::text,
+    'INFO',
+    'Post-2023 district code mapping and source-name variant profile'
+  FROM post_quality
+  UNION ALL
+  SELECT
     'post_facility_bridge',
     'unmatched_rows',
     (SELECT count(*)::text FROM surveillance_audit.malaria_post_unmatched_rows),
     'INFO',
     'Post-2023 rows using synthetic facility keys'
+  UNION ALL
+  SELECT
+    'post_district_bridge',
+    'unresolved_district_rows',
+    (SELECT count(*)::text FROM surveillance_audit.malaria_post_unresolved_district_rows),
+    'INFO',
+    'Post-2023 rows whose source district code does not map to NMCP'
+  UNION ALL
+  SELECT
+    'post_district_bridge',
+    'unresolved_district_summary',
+    (SELECT count(*)::text FROM surveillance_audit.malaria_post_unresolved_district_summary),
+    'INFO',
+    'Unresolved post source district-code summary rows'
+  UNION ALL
+  SELECT
+    'post_district_bridge',
+    'source_name_variant_summary',
+    (SELECT count(*)::text FROM surveillance_audit.malaria_post_source_name_variant_summary),
+    'INFO',
+    'Mapped post source district/governorate spellings that differ from canonical NMCP labels'
   UNION ALL
   SELECT
     'post_facility_bridge',
