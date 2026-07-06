@@ -369,6 +369,177 @@ COLUMN_OVERRIDES = {
 }
 
 
+COLUMN_LABEL_OVERRIDES = {
+    "period_start_date": "Period",
+    "period_end_date": "Period End",
+    "period_type": "Period Type",
+    "built_at": "Built At",
+    "greg_year": "Year",
+    "greg_month": "Month",
+    "iso_year": "ISO Year",
+    "iso_week_no": "ISO Week",
+    "iso_week_start_date": "Week Start",
+    "iso_week_end_date": "Week End",
+    "metric_date_source_field": "Date Source",
+    "metric_date_source_policy": "Date Policy",
+    "reporting_month_source_policy": "Month Policy",
+    "source_work_item_count": "Work Items",
+    "source_submission_count": "Submissions",
+    "metric_value_work_item_count": "Metric Items",
+    "unresolved_work_item_count": "Unresolved Items",
+    "warning_work_item_count": "Warning Items",
+    "source_presence_status": "Source Presence",
+    "direct_source_present": "Direct Source",
+    "tfc_source_present": "TFC Source",
+    "has_comparable_metric_difference": "Has Difference",
+    "has_source_warning_context": "Has Warning",
+    "has_source_unresolved_context": "Has Unresolved",
+    "scope_visibility_status": "Scope Status",
+    "reporting_visibility_status": "Reporting Status",
+    "management_attention_status": "Attention",
+    "reporting_visibility_quality_status": "Visibility Quality",
+    "seeded_by_current_chv_scope": "Seeded By Scope",
+    "seeded_by_tfc_target_responsibility": "Seeded By TFC",
+    "seeded_by_observed_source": "Seeded By Source",
+    "in_current_chv_scope": "In Scope",
+    "in_tfc_target_responsibility": "In TFC Responsibility",
+    "has_observed_source_history": "Has Source History",
+    "has_any_source_for_month": "Has Source This Month",
+    "no_source_observed_for_month": "No Source This Month",
+    "missing_tfc_responsibility": "Missing TFC",
+    "latest_any_source_month": "Latest Source Month",
+    "latest_direct_source_month": "Latest Direct Month",
+    "latest_tfc_source_month": "Latest TFC Month",
+    "visibility_chv_code_norm": "CHV Code",
+    "visibility_chv_name": "CHV",
+    "visibility_chv_user_name": "CHV User",
+    "visibility_tfc_team_name": "TFC",
+    "visibility_district_name": "District",
+    "visibility_governorate_name": "Governorate",
+    "visibility_chv_team_uid": "CHV UID",
+    "visibility_chv_team_code": "CHV Team Code",
+    "visibility_tfc_team_uid": "TFC UID",
+    "visibility_tfc_team_code": "TFC Code",
+    "visibility_district_code": "District Code",
+    "visibility_governorate_code": "Governorate Code",
+    "comparison_chv_code_norm": "CHV Code",
+    "comparison_chv_name": "CHV",
+    "comparison_chv_user_or_team_name": "CHV User/Team",
+    "comparison_tfc_team_name": "TFC",
+    "comparison_district_name": "District",
+    "comparison_governorate_name": "Governorate",
+    "direct_case_row_count": "Direct Cases",
+    "direct_case_tested_count": "Direct Tested",
+    "direct_case_positive_count": "Direct Positive",
+    "direct_case_managed_treatment_count": "Direct Treated",
+    "direct_case_referral_count": "Direct Referred",
+    "direct_awareness_session_count": "Direct Sessions",
+    "direct_awareness_beneficiaries_total": "Direct Reach",
+    "tfc_reported_probable_cases": "TFC Probable",
+    "tfc_reported_mrdt_tested_cases": "TFC Tested",
+    "tfc_reported_confirmed_positive_cases": "TFC Positive",
+    "tfc_reported_treated_cases": "TFC Treated",
+    "tfc_reported_referred_cases": "TFC Referred",
+    "tfc_reported_education_sessions_total": "TFC Education Sessions",
+    "tfc_reported_education_beneficiaries_total": "TFC Education Reach",
+    "tfc_reported_mrdt_received": "mRDT Received",
+    "tfc_reported_act_received": "ACT Received",
+    "delta_case_rows_vs_tfc_probable_cases": "Case Delta",
+    "delta_tested_cases": "Tested Delta",
+    "delta_confirmed_positive_cases": "Positive Delta",
+    "delta_treated_cases": "Treated Delta",
+    "delta_referred_cases": "Referred Delta",
+    "delta_awareness_vs_tfc_education_sessions": "Education Session Delta",
+    "delta_awareness_vs_tfc_education_beneficiaries": "Education Reach Delta",
+    "observed_chv_code_norm": "CHV Code",
+    "observed_chv_team_name": "CHV",
+    "observed_chv_app_user_first_names": "CHV User",
+    "observed_assignment_district_name": "Assignment District",
+    "assignment_governorate_name": "Assignment Governorate",
+    "observed_chv_admin_district_name": "Admin District",
+    "tfc_team_name": "TFC",
+    "tfc_app_user_first_names": "TFC User",
+    "observed_status": "Observed Status",
+    "observed_quality_status": "Observed Quality",
+    "context_status": "Context Status",
+    "context_quality_status": "Context Quality",
+    "service_metric_status": "Service Status",
+    "service_metric_quality_status": "Service Quality",
+    "support_metric_status": "Support Status",
+    "support_metric_quality_status": "Support Quality",
+    "awareness_session_count": "Awareness Sessions",
+    "awareness_beneficiaries_total": "Awareness Reach",
+    "case_row_count": "Cases",
+    "case_tested_count": "Tested",
+    "case_positive_count": "Positive",
+    "case_managed_treatment_count": "Treated",
+    "case_referral_count": "Referred",
+    "target_chv_code_norm": "CHV Code",
+    "target_chv_team_name": "CHV",
+    "target_chv_admin_district_name": "Admin District",
+    "target_parent_district_org_unit_name": "Parent District",
+    "target_governorate_name": "Governorate",
+    "tfc_authority_status": "TFC Authority Status",
+    "tfc_bridge_quality_status": "TFC Bridge Quality",
+}
+
+
+METRIC_LABELS = {
+    "direct_chvs": "Direct CHVs",
+    "direct_source_work_items": "Direct Work Items",
+    "direct_awareness_sessions": "Awareness Sessions",
+    "direct_awareness_beneficiaries": "Awareness Reach",
+    "direct_case_rows": "Direct Cases",
+    "direct_tested_cases": "Direct Tested",
+    "direct_positive_cases": "Direct Positive",
+    "direct_test_positivity": "Direct Positivity",
+    "direct_treated_cases": "Direct Treated",
+    "direct_referred_cases": "Direct Referred",
+    "direct_warning_items": "Direct Warnings",
+    "direct_warning_item_rate": "Direct Warning Rate",
+    "tfc_reporting_chvs": "TFC Reporting CHVs",
+    "tfc_report_rows": "TFC Report Rows",
+    "tfc_probable_cases": "TFC Probable",
+    "tfc_tested_cases": "TFC Tested",
+    "tfc_confirmed_positive_cases": "TFC Positive",
+    "tfc_test_positivity": "TFC Positivity",
+    "tfc_treated_cases": "TFC Treated",
+    "tfc_referred_cases": "TFC Referred",
+    "tfc_education_sessions": "TFC Education Sessions",
+    "tfc_mrdt_received": "mRDT Received",
+    "tfc_act_received": "ACT Received",
+    "tfc_mrdt_stockout_reports": "mRDT Stockouts",
+    "tfc_act_stockout_reports": "ACT Stockouts",
+    "tfc_warning_item_rate": "TFC Warning Rate",
+    "comparison_chv_months": "Compared CHV Months",
+    "comparison_chvs": "Compared CHVs",
+    "both_source_rows": "Both Sources",
+    "direct_only_rows": "Direct Only",
+    "tfc_only_rows": "TFC Only",
+    "rows_with_value_difference": "Rows With Difference",
+    "value_difference_rate": "Difference Rate",
+    "abs_case_row_delta": "Absolute Case Delta",
+    "abs_positive_delta": "Absolute Positive Delta",
+    "abs_treated_delta": "Absolute Treated Delta",
+    "visibility_chvs": "Visible CHVs",
+    "visibility_chv_months": "Visibility CHV Months",
+    "current_scope_chvs": "Current Scope CHVs",
+    "missing_tfc_responsibility_chvs": "Missing TFC CHVs",
+    "missing_tfc_responsibility_rate": "Missing TFC Rate",
+    "no_source_chv_months": "No Source Months",
+    "no_source_chv_month_rate": "No Source Rate",
+    "direct_source_chv_months": "Direct Source Months",
+    "tfc_source_chv_months": "TFC Source Months",
+    "both_source_chv_months": "Both Source Months",
+    "direct_only_chv_months": "Direct Only Months",
+    "tfc_only_chv_months": "TFC Only Months",
+    "source_difference_chv_months": "Source Difference Months",
+    "source_difference_chv_month_rate": "Source Difference Rate",
+    "direct_cases_visible": "Visible Direct Cases",
+    "tfc_probable_cases_visible": "Visible TFC Probable",
+}
+
+
 PREFIX_PHRASES = {
     "observed_chv": "observed CHV",
     "assignment": "CHV assignment",
@@ -405,6 +576,73 @@ PREFIX_PHRASES = {
 
 def humanize(name):
     return name.replace("_", " ")
+
+
+def title_label(name):
+    words = []
+    acronym_map = {
+        "act": "ACT",
+        "chv": "CHV",
+        "epi": "EPI",
+        "greg": "Year",
+        "hf": "HF",
+        "iso": "ISO",
+        "itns": "ITN",
+        "lsm": "LSM",
+        "mrdt": "mRDT",
+        "pf": "PF",
+        "pv": "PV",
+        "qa": "QA",
+        "tfc": "TFC",
+        "uid": "UID",
+    }
+    skip = {"observed", "reported", "metric"}
+    for raw_word in name.split("_"):
+        if raw_word in skip:
+            continue
+        words.append(acronym_map.get(raw_word, raw_word.capitalize()))
+    return " ".join(words)
+
+
+def label_for_column(name):
+    if name in COLUMN_LABEL_OVERRIDES:
+        return COLUMN_LABEL_OVERRIDES[name]
+    for prefix in (
+        "visibility_",
+        "comparison_",
+        "direct_",
+        "target_",
+        "observed_",
+        "tfc_reported_",
+        "tfc_target_",
+        "tfc_",
+        "scope_",
+    ):
+        if name.startswith(prefix):
+            return title_label(name[len(prefix):])
+    if name.startswith("delta_"):
+        return title_label(name)
+    if name.endswith("_quality_status"):
+        return f"{title_label(name[:-15])} Quality"
+    if name.endswith("_status"):
+        return f"{title_label(name[:-7])} Status"
+    if name.endswith("_count"):
+        return title_label(name[:-6])
+    if name.endswith("_total"):
+        return title_label(name[:-6])
+    if name.endswith("_name"):
+        return title_label(name[:-5])
+    if name.endswith("_code_norm"):
+        return f"{title_label(name[:-10])} Code"
+    if name.endswith("_code"):
+        return f"{title_label(name[:-5])} Code"
+    if name.endswith("_uid"):
+        return f"{title_label(name[:-4])} UID"
+    return title_label(name)
+
+
+def label_for_metric(name):
+    return METRIC_LABELS.get(name, title_label(name))
 
 
 def description_for_column(name):
@@ -483,8 +721,10 @@ with app.app_context():
         dataset.main_dttm_col = spec["main_dttm_col"]
 
         missing_column_descriptions = []
+        missing_column_labels = []
         for column in dataset.columns:
             column.description = description_for_column(column.column_name)
+            set_if_present(column, "verbose_name", label_for_column(column.column_name))
             column.is_dttm = column.column_name in {
                 "period_start_date",
                 "period_end_date",
@@ -519,8 +759,11 @@ with app.app_context():
             }
             if not column.description:
                 missing_column_descriptions.append(column.column_name)
+            if hasattr(column, "verbose_name") and not column.verbose_name:
+                missing_column_labels.append(column.column_name)
 
         existing_metrics = {metric.metric_name: metric for metric in dataset.metrics}
+        metric_labels_applied = 0
         for metric_spec in spec["metrics"]:
             metric = existing_metrics.get(metric_spec["name"])
             if metric is None:
@@ -529,15 +772,20 @@ with app.app_context():
             metric.expression = metric_spec["expression"]
             metric.description = metric_spec["description"]
             metric.d3format = metric_spec.get("d3format", "")
-            set_if_present(metric, "verbose_name", metric_spec["name"])
+            if hasattr(metric, "verbose_name"):
+                metric.verbose_name = label_for_metric(metric_spec["name"])
+                metric_labels_applied += 1
 
         db.session.flush()
         print(
             f"{dataset.id}|{dataset.table_name}|columns={len(dataset.columns)}|"
             f"missing_col_desc={len(missing_column_descriptions)}|"
-            f"metrics={len(spec['metrics'])}"
+            f"missing_col_label={len(missing_column_labels)}|"
+            f"metrics={len(spec['metrics'])}|metric_labels={metric_labels_applied}"
         )
         if missing_column_descriptions:
             print(f"missing_columns={','.join(missing_column_descriptions)}")
+        if missing_column_labels:
+            print(f"missing_labels={','.join(missing_column_labels)}")
 
     db.session.commit()

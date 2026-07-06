@@ -59,7 +59,13 @@ column.
 Dataset metadata is applied through
 [`apply_iccm_superset_dataset_metadata.py`](apply_iccm_superset_dataset_metadata.py).
 The 2026-07-06 metadata pass added descriptions to every exposed column and
-created reusable metrics on all four datasets.
+created readable column labels, reusable metrics, and readable metric labels on
+all four datasets.
+
+SQL column names remain stable technical names. Superset `verbose_name` is the
+user-facing label layer. Dashboard tables and charts should show labels such as
+`District`, `TFC`, `CHV Code`, `No Source Months`, `Direct Positivity`, and
+`Difference Rate`, not raw snake_case names.
 
 ## Dataset Metrics
 
@@ -223,6 +229,47 @@ Draft chart lane:
 | 5 | Direct/TFC Source Presence | `iccm_chv_tfc_monthly_service_comparison` | stacked bar | `both_source_rows`, `direct_only_rows`, `tfc_only_rows` | Shows source split without choosing one as truth. |
 | 6 | Reconciliation Difference Trend | `iccm_chv_tfc_monthly_service_comparison` | time-series line | `rows_with_value_difference`, `value_difference_rate`, `abs_case_row_delta`, `abs_positive_delta` | Finds divergence periods and scale. |
 | 7 | Largest CHV/Month Differences | `iccm_chv_tfc_monthly_service_comparison` | table | CHV, district, TFC, source presence, direct values, TFC values, delta values | Review queue for QA and program follow-up. |
+
+## Created Superset Assets
+
+Created on 2026-07-06:
+
+- Dashboard `187`: `ICCM Reporting Visibility`, unpublished.
+  - Charts: `507`, `508`, `509`, `510`, `511`, `512`.
+- Dashboard `188`: `ICCM Service And TFC Reconciliation`, unpublished.
+  - Charts: `513`, `514`, `515`, `516`, `517`, `518`, `519`.
+
+All charts use the accepted current-path datasets listed above. No old ICCM
+dashboard, old `iccm_work.chv_*` dataset, or `pivot` dataset is an input.
+
+The MCP dashboard builder created chart memberships and a basic generated
+layout. It did not create dashboard-native filters or polished section layout.
+Those remain UI finish work before publishing.
+
+Required dashboard-native filters:
+
+- `period_start_date`
+- governorate
+- district
+- TFC
+- CHV code/name
+- reporting visibility status
+- scope visibility status
+- management attention status
+- source presence status
+
+Recommended UI finish:
+
+- Keep dashboard `187` focused on the management queue: KPI row, visibility
+  trend, district/TFC ranking table, CHV follow-up detail.
+- Keep dashboard `188` focused on service/reconciliation review: direct service
+  trends, TFC trends, source-presence trend, difference trend, CHV/month
+  difference table.
+- Enable cross-filtering from district/TFC/CHV tables where Superset supports
+  it.
+- Apply conditional formatting in tables for no-source rows, missing TFC
+  responsibility, and nonzero direct-vs-TFC deltas.
+- Publish only after filters and layout are reviewed in the Superset UI.
 
 ## Superset Capability Notes
 
