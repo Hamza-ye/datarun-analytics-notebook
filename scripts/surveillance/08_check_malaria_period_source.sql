@@ -220,7 +220,8 @@ post_actual AS (
     sum(total_addmision)::bigint AS total_addmision,
     sum(total_death_of_addmision)::bigint AS total_death_of_addmision
   FROM new_source
-  WHERE year >= 2024
+  WHERE period_type = 'W'
+    AND year IN (SELECT year FROM post_expected)
   GROUP BY year
 ),
 post_external_parity AS (

@@ -69,15 +69,17 @@ The accepted core metric extraction rule follows the observed source shape:
   diagnostic subgroup fields for this year.
 - `2018-2021`: weekly pre rows, aggregate age classes `2` and `5`.
 - `2022`: weekly pre rows, split sex/age classes `1`, `3`, `4`, and `6`.
-- `2024` onward: post rows, top-level diagnostic-positive fields for core
-  positives and sex/age detail fields for examined totals unless a later
-  accepted source rule supersedes this.
+- Imported years in `external.malaria_data_post_2023`: post rows, top-level
+  diagnostic-positive fields for core positives and sex/age detail fields for
+  examined totals unless a later accepted source rule supersedes this.
 
 Female-total and pregnant measures are subgroup measures. They remain visible as
 subgroup fields and are not added to core totals.
 
 Missing source years and missing imported weeks are source-availability gaps,
-not zero disease activity.
+not zero disease activity. Post-source validation must derive the expected year
+set from `external.malaria_data_post_2023`, not from a hard-coded calendar
+boundary.
 
 ## Evidence
 

@@ -76,11 +76,10 @@ bad_alert_without_baseline AS (
   )
     AND baseline_n < 3
 ),
-bad_2023_zero AS (
+bad_missing_baseline_used AS (
   SELECT *
   FROM signal
-  WHERE year >= 2024
-    AND 2023 = ANY(baseline_years_used)
+  WHERE baseline_years_used && missing_baseline_years
 )
 SELECT section, metric, actual, status, notes
 FROM (
@@ -156,20 +155,19 @@ FROM (
   UNION ALL
   SELECT
     'source_gap',
-    'baseline_2023_not_treated_as_used',
-    (SELECT count(*)::text FROM bad_2023_zero),
-    CASE WHEN (SELECT count(*) FROM bad_2023_zero) = 0 THEN 'PASS' ELSE 'FAIL' END,
-    'Missing 2023 should not appear as a usable baseline year before it is imported'
+    'missing_baseline_not_treated_as_used',
+    (SELECT count(*)::text FROM bad_missing_baseline_used),
+    CASE WHEN (SELECT count(*) FROM bad_missing_baseline_used) = 0 THEN 'PASS' ELSE 'FAIL' END,
+    'A source year may be used as baseline only when it has an imported denominator-qualified row'
   UNION ALL
   SELECT
     'profile',
-    'rows_with_2023_missing_baseline',
+    'rows_with_missing_baseline_years',
     count(*)::text,
     'INFO',
-    'Current source gap visibility; this count should shrink after 2023 import'
+    'Current source gap visibility; this count changes as imports arrive'
   FROM signal
-  WHERE year >= 2024
-    AND 2023 = ANY(missing_baseline_years)
+  WHERE cardinality(missing_baseline_years) > 0
   UNION ALL
   SELECT
     'profile',

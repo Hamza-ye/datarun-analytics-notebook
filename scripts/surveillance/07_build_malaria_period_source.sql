@@ -14,9 +14,10 @@
 -- - post: week values, period_type='W'
 --
 -- NOTE:
--- - in this environment post_2023 has data only for 2024-2026;
+-- - post_2023 rows are loaded for all imported years in the external table;
 -- - pre is restricted to 2011-2022 to mirror existing MV grain;
--- - post rows are loaded for all years; add a year filter in post_norm if needed.
+-- - missing post years or full missing weeks are source-availability gaps, not
+--   zero disease activity and not algorithmic missingness.
 --
 -- Core metric source shape:
 -- - 2011-2016 and 2018-2021: pre classes 2/5 carry core totals.

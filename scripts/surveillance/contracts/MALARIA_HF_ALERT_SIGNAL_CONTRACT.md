@@ -84,10 +84,10 @@ Source-era values:
 | `legacy_weekly_2018_2022` | `year between 2018 and 2022` |
 | `current_post_2023_weekly` | `year >= 2023` |
 
-There are currently no imported 2023 rows in the accepted source facts. Missing
-2023 and any other missing source weeks are source-availability gaps, not zero
-disease activity. Baseline surfaces must expose missing baseline years instead
-of treating absent rows as zero.
+Imported 2023 rows exist in the current accepted source facts. If 2023 or any
+other source year/week is absent in another refresh state, that absence is a
+source-availability gap, not zero disease activity. Baseline surfaces must
+expose missing baseline years instead of treating absent rows as zero.
 
 ## Signal Surface
 
