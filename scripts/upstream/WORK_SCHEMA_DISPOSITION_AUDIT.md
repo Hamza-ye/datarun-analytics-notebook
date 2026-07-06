@@ -126,6 +126,7 @@ Current supply reconciliation notes:
 | `iccm_work.iccm_observed_participation_context` | `candidate` | `domain_projection_candidate` | Current ICCM context projection over observed participation plus checked CHV scope, TFC responsibility, and admin-district candidates. | Use as the checked context input for service metric profiling; do not treat as a service metric, completeness surface, denominator, or BI mart. |
 | `iccm_work.iccm_service_metric_period` | `candidate` | `service_metric_candidate` | Current ICCM direct CHV service metric period candidate for awareness and case-register values only, built from observed participation context and `tall_canonical`; TFC responsibility is context only. | Use for direct CHV service-volume dashboard inputs; do not use for TFC monthly values, stock, completeness/readiness, denominators, or removed `chv_*` path revival. |
 | `iccm_work.iccm_tfc_monthly_support_metric_period` | `candidate` | `support_reconciliation_candidate` | Current ICCM TFC-reported monthly support metric candidate, built from observed participation context and `tall_canonical`; target CHV and TFC context are filterable. | Use for TFC-reported support/reconciliation dashboard inputs; do not treat as direct CHV service truth, completeness/readiness, stock ledger/custody, denominator, or removed `chv_*` path revival. |
+| `iccm_work.iccm_chv_tfc_monthly_service_comparison` | `candidate` | `support_reconciliation_candidate` | Current ICCM CHV/month source-comparison candidate between direct CHV service rollups and TFC-reported monthly support values. | Use for source comparison/QA and management reconciliation; do not treat as a single source of truth, completeness/readiness, generated target-list reporting surface, stock ledger/custody, denominator, or BI mart. |
 | `iccm_work.iccm_observed_work_overlay` | `candidate` | `observed_work_candidate` | Transitional observed-work overlay from active events and `tall_canonical` with joined CHV scope, TFC authority, and admin-district context. | Keep only as checked evidence while replacing it with observed participation plus context projection. |
 | `iccm_work.chv_assignment_roster` | `removal_bound` | `removal_bound` | Pre-contract roster replaced by `iccm_chv_scope_input`. | Dropped from `datarun_meta`; do not recreate. |
 | `iccm_work.chv_submitted_work_fact` | `removal_bound` | `removal_bound` | Pre-contract observed-work table built from old path. | Dropped from `datarun_meta`; rebuild later only from accepted observed-work overlay if needed. |
@@ -167,6 +168,10 @@ Current ICCM reconciliation notes:
   support/reconciliation candidate for TFC-reported monthly values. It stays
   separate from direct CHV service metrics and is suitable for QA/comparison
   work only when labelled by source role.
+- `iccm_chv_tfc_monthly_service_comparison` is the checked current-path
+  CHV/month source-comparison candidate. It preserves direct CHV and
+  TFC-reported values side by side, exposes source-presence states, and does
+  not generate target-list rows for CHVs with neither source.
 - The direct CHV and TFC monthly activities should remain lanes carried by
   `activity_uid`, `template_uid`, `observed_lane`, and `work_type` columns, not
   reasons to create one observed table per activity.
@@ -176,9 +181,10 @@ Current ICCM reconciliation notes:
 Latest DB check result:
 
 - unclassified live work-schema objects: 0
-- candidate objects: 19, total size approximately 213 MB
+- candidate objects: 22, total size approximately 220 MB
 - candidate surface lanes: 6 reference, 3 observed work, 5 domain projection, 3
-  inventory/ledger, 2 downstream contract
+  inventory/ledger, 2 downstream contract, 1 service metric, 2
+  support/reconciliation
 - live removal-bound objects: 0
 - database view dependencies on removal-bound objects: 0
 

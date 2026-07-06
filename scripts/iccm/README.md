@@ -109,6 +109,15 @@ from the ICCM workflow:
 - [48_check_iccm_tfc_monthly_support_metric_period.sql](/home/hamza/datarun_analytics/scripts/iccm/48_check_iccm_tfc_monthly_support_metric_period.sql)
   checks source coverage, metric totals, warning/unresolved status, and grain
   invariants for `iccm_tfc_monthly_support_metric_period`.
+- [49_build_iccm_chv_tfc_monthly_service_comparison.sql](/home/hamza/datarun_analytics/scripts/iccm/49_build_iccm_chv_tfc_monthly_service_comparison.sql)
+  builds the current-path CHV/month source-comparison candidate from
+  `iccm_service_metric_period` and
+  `iccm_tfc_monthly_support_metric_period`. It preserves direct CHV and
+  TFC-reported values side by side and exposes source presence and deltas for
+  QA/reconciliation.
+- [50_check_iccm_chv_tfc_monthly_service_comparison.sql](/home/hamza/datarun_analytics/scripts/iccm/50_check_iccm_chv_tfc_monthly_service_comparison.sql)
+  checks comparison grain, source-total preservation, source-presence statuses,
+  and period/key exclusions for `iccm_chv_tfc_monthly_service_comparison`.
 - [37_check_iccm_legacy_removal_dependencies.sql](/home/hamza/datarun_analytics/scripts/iccm/37_check_iccm_legacy_removal_dependencies.sql)
   checks whether removal-bound ICCM `chv_*` objects have PostgreSQL
   dependencies.
@@ -137,6 +146,10 @@ This is naming hygiene for the current candidate path, not a durable endpoint:
 - `*_tfc_monthly_support_metric_period`: generated TFC monthly
   support/reconciliation metric candidate. It must not be treated as direct CHV
   service truth.
+- `*_chv_tfc_monthly_service_comparison`: generated source-comparison
+  candidate between direct CHV monthly service rollups and TFC-reported monthly
+  support values. It must not be treated as a single source of truth,
+  completeness/readiness, stock ledger/custody, or BI mart.
 - `*_observed_work_overlay`: generated observed submitted-work overlay.
 - `*_removal_dependencies` and `drop_*_removal_bound_objects`: cleanup gates.
 
@@ -165,6 +178,11 @@ Current reconciliation note:
   support metric candidate for reconciliation/QA. It is visible for monitoring
   and comparison work, but it must stay labelled separately from direct CHV
   service values.
+- `iccm_chv_tfc_monthly_service_comparison` is the current CHV/month
+  source-comparison candidate between the direct CHV service surface and the
+  TFC monthly support surface. It preserves both source roles and source
+  presence states; it is not reporting completeness/readiness and does not
+  generate rows for CHVs with neither source.
 
 ## Historical Source Stance
 
@@ -213,6 +231,7 @@ Current candidate ICCM objects in `iccm_work`:
 - `iccm_observed_participation_context`
 - `iccm_service_metric_period`
 - `iccm_tfc_monthly_support_metric_period`
+- `iccm_chv_tfc_monthly_service_comparison`
 - `iccm_observed_work_overlay`
 
 Removal-bound and dropped from `datarun_meta`:
@@ -259,5 +278,6 @@ Current provenance notes include:
 - [LEGACY_MONTHLY_CONTINUITY_NOTE.md](/home/hamza/datarun_analytics/scripts/iccm/provenance/LEGACY_MONTHLY_CONTINUITY_NOTE.md)
 - [CHV_CONTEXT.md](/home/hamza/datarun_analytics/scripts/iccm/provenance/CHV_CONTEXT.md)
 - [WORK_STRATEGY_AND_PLAN.md](/home/hamza/datarun_analytics/scripts/iccm/provenance/WORK_STRATEGY_AND_PLAN.md)
+- [task22_chv_tfc_monthly_service_comparison_2026-07-06.md](/home/hamza/datarun_analytics/scripts/iccm/provenance/task22_chv_tfc_monthly_service_comparison_2026-07-06.md)
 - dated task notes and replacement-wave notes under
   [provenance/](/home/hamza/datarun_analytics/scripts/iccm/provenance).

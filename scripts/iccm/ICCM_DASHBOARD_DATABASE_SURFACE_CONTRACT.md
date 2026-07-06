@@ -74,6 +74,7 @@ work-schema names unless source profiling proves the stated grain is wrong.
 | observed context projection | `iccm_observed_participation_context` | same observed grain as participation, with checked reference/context columns joined | May carry CHV scope, TFC target, and admin-district context with quality statuses. Context columns must name their source candidate. |
 | service metric period candidate | `iccm_service_metric_period` | CHV/team and period, with template/work-type dimensions as needed | Aggregates submitted service values from the observed source path. The first accepted build exposes direct awareness and case-register metrics only; stock-consumption requires a separate accepted extension. |
 | TFC monthly support metric period candidate | `iccm_tfc_monthly_support_metric_period` | TFC target CHV and report month | Aggregates TFC-submitted monthly support values for reconciliation/QA. It must label values as TFC-reported and must not replace direct CHV service metrics. |
+| CHV/TFC monthly comparison candidate | `iccm_chv_tfc_monthly_service_comparison` | CHV and month where either direct CHV service or TFC monthly support exists | Places direct CHV monthly rollups beside TFC-reported monthly support values. It is source comparison/QA only, not a single source of truth or completeness/readiness surface. |
 | source/scope QA candidate | `iccm_scope_quality_summary` | warning/unresolved summary grain | Supports unresolved, warning, freshness, and mismatch review. It is QA/supporting context, not a service metric fact. |
 
 Names are intentionally descriptive, not authoritative. Do not use `canonical`,
@@ -173,9 +174,56 @@ Excluded from this TFC support metric surface:
 - stock ledger/custody interpretation.
 - denominator, population, or incidence metrics.
 
-A later comparison surface may join direct CHV monthly rollups to TFC monthly
-support values by target CHV and month, but it must label the result as
-source comparison/reconciliation rather than a single source of truth.
+The current comparison surface joins direct CHV monthly rollups to TFC monthly
+support values by target CHV and month. It labels the result as source
+comparison/reconciliation rather than a single source of truth.
+
+## CHV/TFC Monthly Source Comparison
+
+`iccm_chv_tfc_monthly_service_comparison` may compare:
+
+- direct CHV monthly rollups from `iccm_service_metric_period`.
+- TFC-reported monthly support values from
+  `iccm_tfc_monthly_support_metric_period`.
+
+Accepted rules:
+
+- Grain is one CHV/month row when either source has an observed/reporting row.
+- Join key is checked CHV code/team context and report month.
+- Output must preserve source presence:
+  - both sources present.
+  - direct CHV only.
+  - TFC monthly only.
+- Comparable deltas may be exposed for case rows/probable cases, tested,
+  positives, treated, referred, and awareness/education volume.
+- TFC-reported RDT/ACT support values may be carried as TFC-only context
+  because direct stock-consumption is not accepted in the direct service
+  surface.
+- Missing one side is a comparison/QA signal, not proof of non-reporting by
+  the full target list.
+
+Excluded from this comparison surface:
+
+- target-list reporting completeness/readiness.
+- generated rows for CHVs with neither direct CHV nor TFC monthly source.
+- stock ledger/custody interpretation.
+- denominator, population, or incidence metrics.
+
+Management questions about all targeted CHVs not reporting, TFC responsibility
+missing, or CHVs with no observed source rows belong in the separate
+`iccm_scope_quality_summary` / reporting visibility surface.
+
+Current implementation:
+
+- build SQL:
+  [49_build_iccm_chv_tfc_monthly_service_comparison.sql](49_build_iccm_chv_tfc_monthly_service_comparison.sql)
+- check SQL:
+  [50_check_iccm_chv_tfc_monthly_service_comparison.sql](50_check_iccm_chv_tfc_monthly_service_comparison.sql)
+- checked row count: 1,830 CHV/month comparison rows.
+- source preservation checks: direct CHV and TFC monthly totals both preserve
+  their accepted source totals with zero deltas.
+- two direct-service rows have no service period and are therefore reported by
+  checks as not month-comparable, not assigned to a synthetic month.
 
 ## BI Consumption Rule
 
