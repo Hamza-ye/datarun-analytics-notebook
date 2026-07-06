@@ -75,7 +75,7 @@ work-schema names unless source profiling proves the stated grain is wrong.
 | service metric period candidate | `iccm_service_metric_period` | CHV/team and period, with template/work-type dimensions as needed | Aggregates submitted service values from the observed source path. The first accepted build exposes direct awareness and case-register metrics only; stock-consumption requires a separate accepted extension. |
 | TFC monthly support metric period candidate | `iccm_tfc_monthly_support_metric_period` | TFC target CHV and report month | Aggregates TFC-submitted monthly support values for reconciliation/QA. It must label values as TFC-reported and must not replace direct CHV service metrics. |
 | CHV/TFC monthly comparison candidate | `iccm_chv_tfc_monthly_service_comparison` | CHV and month where either direct CHV service or TFC monthly support exists | Places direct CHV monthly rollups beside TFC-reported monthly support values. It is source comparison/QA only, not a single source of truth or completeness/readiness surface. |
-| source/scope QA candidate | `iccm_scope_quality_summary` | CHV and reporting month from the accepted visibility month set | Supports no-source row visibility, missing TFC responsibility review, unresolved/warning context, freshness, and mismatch review. It is QA/supporting context, not a service metric fact or final completeness/readiness surface. |
+| source/scope QA surface | `iccm_scope_quality_summary` | CHV and reporting month from the accepted visibility month set | Supports no-source row visibility, missing TFC responsibility review, unresolved/warning context, freshness, current app activity, and mismatch review. It is QA/supporting context, not a service metric fact or final completeness/readiness surface. |
 
 Names are intentionally descriptive, not authoritative. Do not use `canonical`,
 `official`, `final`, or broad `fact` names until the surface role and grain are
@@ -276,29 +276,31 @@ Current implementation:
   71 TFC teams, and 74 districts.
 - source preservation checks: all rows and totals from
   `iccm_chv_tfc_monthly_service_comparison` preserve with zero deltas.
-- shape and flag invariants: zero issues.
+- shape, flag, and app-activity invariants: zero issues.
 
-Profiled candidate extension:
+Accepted app activity extension:
 
-- `public.user_last_seen` can provide CHV user activity/adoption visibility.
-- Join path profiled on 2026-07-06:
-  `public.user_last_seen.user_id -> public.app_user.id` and
-  `public.team_user.user_id -> public.team.id -> public.team.uid`.
+- `public.user_last_seen` is accepted as current app interaction/adoption
+  evidence inside `iccm_scope_quality_summary`.
+- Join path:
+  `public.team_user.user_id -> public.team.id -> public.team.uid`, with
+  `public.user_last_seen.user_id` used to determine whether assigned users have
+  ever interacted with the app and when they were last seen.
 - `iccm_scope_quality_summary.visibility_chv_team_uid` matched
-  `public.team.uid` for all 2,048 current-scope CHV teams profiled.
-- Current-scope profile at profiling time:
+  `public.team.uid` for all 2,048 current-scope CHV teams checked.
+- Current-scope check result:
   - 1,718 CHVs had assigned users that had never appeared in
     `public.user_last_seen`.
   - 255 CHVs had users seen before the last 30 days.
   - 74 CHVs had users seen in the last 30 days.
   - 1 CHV had no assigned user.
-- This is a management visibility/adoption signal, not service reporting,
-  final completeness/readiness, or proof of clinical non-reporting.
-
-If accepted, this signal should extend the scope-quality/reporting visibility
-surface or a tightly owned companion visibility surface. It should not be
-implemented as an unrelated dashboard-only join that later agents must
-rediscover.
+- App activity columns use the snapshot policy
+  `current_user_last_seen_snapshot`. They are current app-adoption context
+  repeated on CHV/month visibility rows; they are not historical service
+  reporting truth, final completeness/readiness, or proof of clinical
+  non-reporting.
+- Assigned app-user counts are setup context only. They must not be treated as
+  proof that a CHV is operationally active or reporting.
 
 ## BI Consumption Rule
 

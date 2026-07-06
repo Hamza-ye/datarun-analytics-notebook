@@ -1,4 +1,4 @@
--- Check the ICCM scope quality / reporting visibility candidate.
+-- Check the ICCM scope quality / reporting visibility surface.
 --
 -- Read-only. This verifies the generated CHV/month visibility surface against
 -- the accepted current-path inputs:
@@ -91,7 +91,63 @@ GROUP BY
 ORDER BY no_source_rows DESC, missing_tfc_responsibility_rows DESC
 LIMIT 40;
 
-\echo '5) Source totals preserved from comparison rows'
+\echo '5) Current CHV app activity visibility'
+SELECT
+    app_activity_visibility_status,
+    count(*) AS month_rows,
+    count(DISTINCT visibility_chv_join_key) AS chv_join_keys,
+    count(DISTINCT visibility_chv_join_key) FILTER (
+        WHERE in_current_chv_scope
+    ) AS current_scope_chvs,
+    count(DISTINCT visibility_chv_join_key) FILTER (
+        WHERE app_activity_attention_needed
+    ) AS current_scope_attention_chvs,
+    min(latest_user_seen_at) AS oldest_latest_user_seen_at,
+    max(latest_user_seen_at) AS newest_latest_user_seen_at
+FROM iccm_work.iccm_scope_quality_summary
+GROUP BY app_activity_visibility_status
+ORDER BY current_scope_attention_chvs DESC, current_scope_chvs DESC;
+
+\echo '6) Latest month app activity attention by district/TFC'
+WITH latest_month AS (
+    SELECT max(period_start_date) AS period_start_date
+    FROM iccm_work.iccm_scope_quality_summary
+)
+SELECT
+    s.period_start_date,
+    s.visibility_district_code,
+    s.visibility_district_name,
+    s.visibility_tfc_team_code,
+    s.visibility_tfc_team_name,
+    count(DISTINCT s.visibility_chv_join_key) FILTER (
+        WHERE s.app_activity_attention_needed
+    ) AS app_activity_attention_chvs,
+    count(DISTINCT s.visibility_chv_join_key) FILTER (
+        WHERE s.app_user_never_seen
+    ) AS app_user_never_seen_chvs,
+    count(DISTINCT s.visibility_chv_join_key) FILTER (
+        WHERE s.app_user_inactive_30d
+    ) AS app_user_inactive_30d_chvs,
+    count(DISTINCT s.visibility_chv_join_key) FILTER (
+        WHERE s.no_app_user_assigned
+    ) AS no_app_user_assigned_chvs
+FROM iccm_work.iccm_scope_quality_summary s
+JOIN latest_month lm
+    ON lm.period_start_date = s.period_start_date
+WHERE s.in_current_chv_scope
+GROUP BY
+    s.period_start_date,
+    s.visibility_district_code,
+    s.visibility_district_name,
+    s.visibility_tfc_team_code,
+    s.visibility_tfc_team_name
+ORDER BY
+    app_user_never_seen_chvs DESC,
+    app_user_inactive_30d_chvs DESC,
+    no_app_user_assigned_chvs DESC
+LIMIT 40;
+
+\echo '7) Source totals preserved from comparison rows'
 WITH expected AS (
     SELECT
         count(*)::numeric AS comparison_rows,
@@ -166,7 +222,7 @@ FROM (
 ) q
 ORDER BY metric;
 
-\echo '6) Invariants that should return zero rows'
+\echo '8) Invariants that should return zero rows'
 WITH expected_shape AS (
     WITH month_universe AS (
         SELECT count(DISTINCT period_start_date) AS month_count
@@ -279,6 +335,41 @@ invalid_reporting_status AS (
         'no_source_observed_for_month'
     )
 ),
+invalid_app_activity_status AS (
+    SELECT count(*) AS issue_count
+    FROM iccm_work.iccm_scope_quality_summary
+    WHERE app_activity_visibility_status NOT IN (
+        'no_app_user_assigned',
+        'assigned_app_user_never_seen',
+        'app_user_seen_but_inactive_30d',
+        'app_user_seen_recently_30d',
+        'no_chv_team_uid_for_app_activity',
+        'no_app_activity_context'
+    )
+),
+current_scope_missing_app_activity_context AS (
+    SELECT count(*) AS issue_count
+    FROM iccm_work.iccm_scope_quality_summary
+    WHERE in_current_chv_scope
+      AND app_activity_visibility_status IN (
+          'no_chv_team_uid_for_app_activity',
+          'no_app_activity_context'
+      )
+),
+app_activity_flag_mismatch AS (
+    SELECT count(*) AS issue_count
+    FROM iccm_work.iccm_scope_quality_summary
+    WHERE app_activity_attention_needed IS DISTINCT FROM (
+        in_current_chv_scope
+        AND app_activity_visibility_status IN (
+            'no_app_user_assigned',
+            'assigned_app_user_never_seen',
+            'app_user_seen_but_inactive_30d',
+            'no_app_activity_context',
+            'no_chv_team_uid_for_app_activity'
+        )
+    )
+),
 source_total_delta AS (
     WITH expected AS (
         SELECT
@@ -316,6 +407,15 @@ SELECT 'missing_tfc_flag_mismatch', issue_count
 FROM missing_tfc_flag_mismatch
 UNION ALL
 SELECT 'invalid_reporting_status', issue_count FROM invalid_reporting_status
+UNION ALL
+SELECT 'invalid_app_activity_status', issue_count
+FROM invalid_app_activity_status
+UNION ALL
+SELECT 'current_scope_missing_app_activity_context', issue_count
+FROM current_scope_missing_app_activity_context
+UNION ALL
+SELECT 'app_activity_flag_mismatch', issue_count
+FROM app_activity_flag_mismatch
 UNION ALL
 SELECT 'source_total_delta', issue_count FROM source_total_delta
 ORDER BY invariant;

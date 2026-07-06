@@ -8,7 +8,7 @@ from superset.app import create_app
 VISIBILITY_DASHBOARD_ID = 187
 SERVICE_DASHBOARD_ID = 188
 
-VISIBILITY_CHARTS = [507, 508, 509, 510, 511, 512]
+VISIBILITY_CHARTS = [507, 508, 509, 524, 510, 511, 512]
 SERVICE_CHARTS = [521, 523, 520, 522, 519, 518, 515, 516, 513, 514, 517]
 
 
@@ -210,9 +210,10 @@ def visibility_layout(slices):
         layout,
         "ROW-visibility-kpis",
         [
-            {"chart_id": 507, "width": 4, "height": 22},
-            {"chart_id": 509, "width": 4, "height": 22},
-            {"chart_id": 508, "width": 4, "height": 22},
+            {"chart_id": 507, "width": 3, "height": 22},
+            {"chart_id": 509, "width": 3, "height": 22},
+            {"chart_id": 508, "width": 3, "height": 22},
+            {"chart_id": 524, "width": 3, "height": 22},
         ],
         slices,
     )
@@ -395,6 +396,9 @@ def polish_charts(slices):
         "current_scope_chvs",
         "no_source_chv_months",
         "missing_tfc_responsibility_chvs",
+        "app_activity_attention_chvs",
+        "app_user_never_seen_chvs",
+        "app_user_inactive_30d_chvs",
         "source_difference_chv_months",
         "direct_source_chv_months",
         "tfc_source_chv_months",
@@ -402,6 +406,7 @@ def polish_charts(slices):
     visibility_followup_metrics = [
         "no_source_chv_months",
         "source_difference_chv_months",
+        "app_activity_attention_chvs",
         "direct_cases_visible",
         "tfc_probable_cases_visible",
     ]
@@ -421,6 +426,7 @@ def polish_charts(slices):
         507: "Current Scope CHVs",
         508: "Missing TFC Responsibility",
         509: "No-source CHV Months",
+        524: "App Users Never Seen",
         510: "Reporting Visibility Trend",
         513: "Direct Awareness Reach",
         514: "TFC Supplies And Stockouts",
@@ -481,10 +487,13 @@ def polish_charts(slices):
                 "visibility_chv_name",
                 "scope_visibility_status",
                 "reporting_visibility_status",
+                "app_activity_visibility_status",
                 "management_attention_status",
                 "latest_any_source_month",
                 "latest_direct_source_month",
                 "latest_tfc_source_month",
+                "latest_user_seen_at",
+                "days_since_latest_user_seen",
                 "missing_tfc_responsibility",
             ],
             "allow_rearrange_columns": False,
@@ -499,10 +508,13 @@ def polish_charts(slices):
                 "visibility_chv_name",
                 "scope_visibility_status",
                 "reporting_visibility_status",
+                "app_activity_visibility_status",
                 "management_attention_status",
                 "latest_any_source_month",
                 "latest_direct_source_month",
                 "latest_tfc_source_month",
+                "latest_user_seen_at",
+                "days_since_latest_user_seen",
                 "missing_tfc_responsibility",
             ],
             "include_search": False,
@@ -650,6 +662,12 @@ with app.app_context():
             "NATIVE_FILTER-iccm-visibility-reporting-status",
             "Reporting Status",
             [(167, "reporting_visibility_status")],
+            VISIBILITY_CHARTS,
+        ),
+        native_select_filter(
+            "NATIVE_FILTER-iccm-visibility-app-activity",
+            "App Activity",
+            [(167, "app_activity_visibility_status")],
             VISIBILITY_CHARTS,
         ),
     ]

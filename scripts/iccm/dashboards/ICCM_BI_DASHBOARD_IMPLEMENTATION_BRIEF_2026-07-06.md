@@ -54,7 +54,7 @@ column.
 | `iccm_service_metric_period` | 169 | `SELECT * FROM iccm_work.iccm_service_metric_period` | Direct CHV awareness and case-register service metrics. | TFC monthly values, stock ledger/custody, completeness/readiness, denominators. |
 | `iccm_tfc_monthly_support_metric_period` | 170 | `SELECT * FROM iccm_work.iccm_tfc_monthly_support_metric_period` | TFC-reported monthly support/reconciliation values. | Direct CHV service truth, final completeness/readiness, stock ledger/custody. |
 | `iccm_chv_tfc_monthly_service_comparison` | 168 | `SELECT * FROM iccm_work.iccm_chv_tfc_monthly_service_comparison` | CHV/month side-by-side source comparison and deltas. | Single source of truth, generated target-list completeness, stock ledger/custody. |
-| `iccm_scope_quality_summary` | 167 | `SELECT * FROM iccm_work.iccm_scope_quality_summary` | CHV/month reporting visibility, no-source rows, missing TFC responsibility. | Final completeness/readiness or official reporting calendar. |
+| `iccm_scope_quality_summary` | 167 | `SELECT * FROM iccm_work.iccm_scope_quality_summary` | CHV/month reporting visibility, no-source rows, missing TFC responsibility, and current app activity. | Final completeness/readiness, official reporting calendar, or service reporting truth from app activity. |
 
 Dataset metadata is applied through
 [`apply_iccm_superset_dataset_metadata.py`](apply_iccm_superset_dataset_metadata.py).
@@ -137,6 +137,12 @@ Dataset: `iccm_scope_quality_summary`
 | `current_scope_chvs` | count distinct CHVs where `in_current_chv_scope` | CHVs in current CHV scope. |
 | `missing_tfc_responsibility_chvs` | count distinct CHVs where `missing_tfc_responsibility` | Current-scope CHVs with no checked TFC responsibility. |
 | `missing_tfc_responsibility_rate` | missing-responsibility CHVs divided by current-scope CHVs | Share of current-scope CHVs with no checked TFC responsibility. |
+| `app_activity_attention_chvs` | count distinct current-scope CHVs where `app_activity_attention_needed` | CHVs whose current app activity needs management follow-up. |
+| `app_activity_attention_rate` | app-activity attention CHVs divided by current-scope CHVs | Share of current-scope CHVs whose current app activity needs management follow-up. |
+| `app_user_never_seen_chvs` | count distinct current-scope CHVs where `app_user_never_seen` | CHVs with assigned app users that have never appeared in `user_last_seen`. |
+| `app_user_inactive_30d_chvs` | count distinct current-scope CHVs where `app_user_inactive_30d` | CHVs whose latest assigned-user app interaction is older than 30 days. |
+| `app_user_seen_recently_30d_chvs` | count distinct current-scope CHVs where `app_user_seen_recently_30d` | CHVs with assigned users seen in the app in the last 30 days. |
+| `no_app_user_assigned_chvs` | count distinct current-scope CHVs where `no_app_user_assigned` | CHVs with no app user assigned to the CHV team. |
 | `no_source_chv_months` | count rows where `no_source_observed_for_month` | CHV/month rows with no direct or TFC source observed. |
 | `no_source_chv_month_rate` | no-source rows divided by all visibility rows | Share of CHV/month visibility rows with no source observed. |
 | `direct_source_chv_months` | count rows where `direct_source_present` | CHV/month rows with direct CHV source observed. |
@@ -159,12 +165,14 @@ Default filters:
   `visibility_tfc_team_name`.
 - `reporting_visibility_status`, `scope_visibility_status`,
   `management_attention_status`.
+- `app_activity_visibility_status`.
 
 Top section:
 
 - KPI: current visibility CHVs.
 - KPI: no-source CHV/month rows.
 - KPI: missing TFC responsibility CHVs.
+- KPI: app users never seen.
 
 Primary attention section:
 
@@ -186,9 +194,10 @@ Implemented chart lane:
 | 1 | Current Scope CHVs | `iccm_scope_quality_summary` | KPI / Big Number | `current_scope_chvs` | Immediate denominator for visibility follow-up. |
 | 2 | No-source CHV Months | `iccm_scope_quality_summary` | KPI / Big Number | `no_source_chv_months` | Main management attention signal. |
 | 3 | Missing TFC Responsibility | `iccm_scope_quality_summary` | KPI / Big Number | `missing_tfc_responsibility_chvs` | Shows where supervisor responsibility needs cleanup. |
-| 4 | District/TFC Attention Ranking | `iccm_scope_quality_summary` | native table | district, TFC, `current_scope_chvs`, `no_source_chv_months`, `missing_tfc_responsibility_chvs`, `source_difference_chv_months`, direct/TFC source rows | Primary click surface for management follow-up. |
-| 5 | Reporting Visibility Trend | `iccm_scope_quality_summary` | time-series line | `no_source_chv_months`, `direct_only_chv_months`, `tfc_only_chv_months`, `both_source_chv_months` | Shows whether visibility is improving or degrading. |
-| 6 | CHV Follow-up Queue | `iccm_scope_quality_summary` | native table | CHV, district, TFC, scope status, reporting status, latest source months, attention status, no-source/source-difference/case metrics | Investigation queue after filtering. |
+| 4 | App Users Never Seen | `iccm_scope_quality_summary` | KPI / Big Number | `app_user_never_seen_chvs` | Immediate app-adoption attention signal. |
+| 5 | District/TFC Attention Ranking | `iccm_scope_quality_summary` | native table | district, TFC, `current_scope_chvs`, `no_source_chv_months`, `missing_tfc_responsibility_chvs`, app-activity attention metrics, `source_difference_chv_months`, direct/TFC source rows | Primary click surface for management follow-up. |
+| 6 | Reporting Visibility Trend | `iccm_scope_quality_summary` | time-series line | `no_source_chv_months`, `direct_only_chv_months`, `tfc_only_chv_months`, `both_source_chv_months` | Shows whether visibility is improving or degrading. |
+| 7 | CHV Follow-up Queue | `iccm_scope_quality_summary` | native table | CHV, district, TFC, scope status, reporting status, app activity status, latest source months, latest app seen, attention status, no-source/source-difference/case metrics | Investigation queue after filtering. |
 
 ## Dashboard 2: ICCM Service And TFC Reconciliation
 
@@ -244,7 +253,7 @@ Implemented chart lane:
 Created on 2026-07-06:
 
 - Dashboard `187`: `ICCM Reporting Visibility`, unpublished.
-  - Charts: `507`, `508`, `509`, `510`, `511`, `512`.
+  - Charts: `507`, `508`, `509`, `510`, `511`, `512`, `524`.
 - Dashboard `188`: `ICCM Service And TFC Reconciliation`, unpublished.
   - Charts: `513`, `514`, `515`, `516`, `517`, `518`, `519`, `520`,
     `521`, `522`, `523`.
@@ -268,6 +277,7 @@ Implemented dashboard-native filters:
 - reporting visibility status
 - scope visibility status
 - management attention status
+- app activity status
 - source presence status
 
 Default period behavior:
@@ -324,18 +334,19 @@ this slice, not an accepted dashboard dependency. It can be reconsidered after
 the current native-table dashboards are stable by creating a small disposable
 test chart and validating that the plugin renders in the deployed frontend.
 
-## Profiled Candidate: User Activity Visibility
+## Accepted Extension: User Activity Visibility
 
-`public.user_last_seen` was profiled on 2026-07-06 as a candidate management
-signal for CHVs who have an assigned app user but have not yet appeared in the
-last-seen table.
+`public.user_last_seen` is now exposed through `iccm_scope_quality_summary` as
+current app interaction/adoption context for CHVs who have assigned app users
+but may not have interacted with the system.
 
 Evidence:
 
 - table shape: `user_id`, `last_seen`, and Airbyte metadata columns.
 - row profile: 1,864 users, all with non-null `last_seen`.
-- join path: `public.user_last_seen.user_id -> public.app_user.id` and
-  `public.team_user.user_id -> public.team.id -> public.team.uid`.
+- join path: `public.team_user.user_id -> public.team.id ->
+  public.team.uid`, with `public.user_last_seen.user_id` used as the
+  interaction evidence.
 - `iccm_scope_quality_summary.visibility_chv_team_uid` matched
   `public.team.uid` for all 2,048 profiled current-scope CHV teams.
 - current-scope result:
@@ -347,11 +358,16 @@ Evidence:
 
 Standing:
 
-- This is a useful management/adoption signal.
-- It is not yet part of the accepted Superset datasets or dashboards.
-- It should be added only through the accepted scope-quality/reporting
-  visibility surface, or through a tightly owned companion visibility surface,
-  so the dashboard does not hide a separate uncontracted join.
+- This is an accepted management/adoption signal inside the reporting
+  visibility surface.
+- It is not direct service reporting truth and must not be used to infer
+  clinical service volume.
+- Assigned app-user counts are setup context only, not proof that a CHV is
+  operationally active or reporting.
+- Dataset `167` now exposes app-activity columns, six app-activity metrics, and
+  readable labels/descriptions.
+- Dashboard `187` includes chart `524` (`App Users Never Seen`) and an
+  `App Activity` native filter.
 
 ## Glossary
 

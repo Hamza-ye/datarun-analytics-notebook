@@ -36,6 +36,17 @@ surface boundary is documented in
 | No Source Rate | Share of visibility rows with no source observed. |
 | Missing TFC CHVs | Current-scope CHVs without checked TFC responsibility. |
 | Missing TFC Rate | Share of current-scope CHVs missing checked TFC responsibility. |
+| App Activity Status | Current assigned-user app interaction category for the CHV team. |
+| App Activity Attention | Current-scope CHVs whose app activity status needs management follow-up. |
+| App Users Never Seen | Current-scope CHVs with assigned app users that have never appeared in `user_last_seen`. |
+| App User Inactive 30d | Current-scope CHVs whose latest assigned-user interaction is older than 30 days. |
+| App User Seen 30d | Current-scope CHVs with assigned users seen in the app in the last 30 days. |
+| No App User Assigned | Current-scope CHVs with no app user assigned to the CHV team. |
+| Assigned App Users | Number of app users assigned to the CHV team. |
+| Seen App Users | Number of assigned app users that appear in `user_last_seen`. |
+| Never-seen App Users | Number of assigned app users that have never appeared in `user_last_seen`. |
+| Latest App Seen | Most recent app interaction timestamp from assigned CHV users. |
+| Days Since App Seen | Days since the most recent assigned-user app interaction. |
 | Direct Source Months | CHV/month rows where direct CHV source is present. |
 | TFC Source Months | CHV/month rows where TFC monthly source is present. |
 | Both Source Months | CHV/month rows where both direct CHV and TFC monthly sources are present. |
@@ -109,8 +120,11 @@ surface boundary is documented in
   dashboard shows alignment or divergence; it does not declare one source as
   the final truth.
 - `ICCM Reporting Visibility` is for management follow-up on reporting
-  visibility, no-source rows, and missing TFC responsibility.
+  visibility, no-source rows, missing TFC responsibility, and app-adoption
+  follow-up.
 - `ICCM Service And TFC Reconciliation` is for service monitoring and
   source-comparison review.
+- App activity is interaction/adoption context. It is not direct clinical
+  service reporting truth.
 - These dashboards do not settle final completeness/readiness, stock
   ledger/custody, or denominator/population questions.

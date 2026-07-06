@@ -1,4 +1,4 @@
--- Build the ICCM scope quality / reporting visibility candidate.
+-- Build the ICCM scope quality / reporting visibility surface.
 --
 -- Grain:
 -- - one CHV / reporting month visibility row.
@@ -248,6 +248,49 @@ admin_rollup AS (
     WHERE ap.chv_join_key IS NOT NULL
     GROUP BY ap.chv_join_key
 ),
+app_activity_rollup AS (
+    SELECT
+        CASE
+            WHEN t.uid IS NOT NULL THEN 'team:' || t.uid
+            WHEN t.code IS NOT NULL THEN 'code:' || t.code
+        END AS chv_join_key,
+        min(t.uid) AS app_activity_chv_team_uid,
+        min(t.code) AS app_activity_chv_team_code,
+        count(DISTINCT tu.user_id) FILTER (
+            WHERE tu.user_id IS NOT NULL
+        )::integer AS app_user_assigned_count,
+        count(DISTINCT uls.user_id) FILTER (
+            WHERE uls.user_id IS NOT NULL
+        )::integer AS app_user_seen_count,
+        count(DISTINCT tu.user_id) FILTER (
+            WHERE tu.user_id IS NOT NULL
+              AND uls.user_id IS NULL
+        )::integer AS app_user_never_seen_count,
+        max(uls.last_seen) AS latest_user_seen_at,
+        CASE
+            WHEN count(DISTINCT tu.user_id) FILTER (
+                WHERE tu.user_id IS NOT NULL
+            ) = 0 THEN 'no_app_user_assigned'
+            WHEN count(DISTINCT uls.user_id) FILTER (
+                WHERE uls.user_id IS NOT NULL
+            ) = 0 THEN 'assigned_app_user_never_seen'
+            WHEN max(uls.last_seen) < now() - interval '30 days'
+                THEN 'app_user_seen_but_inactive_30d'
+            ELSE 'app_user_seen_recently_30d'
+        END AS app_activity_visibility_status
+    FROM public.team t
+    LEFT JOIN public.team_user tu
+        ON tu.team_id = t.id
+    LEFT JOIN public.user_last_seen uls
+        ON uls.user_id = tu.user_id
+    WHERE t.uid IS NOT NULL
+       OR t.code IS NOT NULL
+    GROUP BY
+        CASE
+            WHEN t.uid IS NOT NULL THEN 'team:' || t.uid
+            WHEN t.code IS NOT NULL THEN 'code:' || t.code
+        END
+),
 source_history AS (
     SELECT
         comparison_chv_join_key AS chv_join_key,
@@ -377,6 +420,23 @@ joined AS (
         ar.admin_governorate_name,
         ar.admin_status,
         ar.admin_quality_status,
+        aar.app_activity_chv_team_uid,
+        aar.app_activity_chv_team_code,
+        aar.app_user_assigned_count,
+        aar.app_user_seen_count,
+        aar.app_user_never_seen_count,
+        aar.latest_user_seen_at,
+        CASE
+            WHEN aar.app_activity_visibility_status IS NOT NULL
+                THEN aar.app_activity_visibility_status
+            WHEN COALESCE(
+                sr.scope_chv_team_uid,
+                tr.tfc_matched_chv_team_uid,
+                ar.admin_chv_team_uid,
+                c.comparison_chv_team_uid
+            ) IS NULL THEN 'no_chv_team_uid_for_app_activity'
+            ELSE 'no_app_activity_context'
+        END AS app_activity_visibility_status,
         sh.observed_month_row_count,
         sh.observed_both_source_month_count,
         sh.observed_direct_only_month_count,
@@ -443,6 +503,8 @@ joined AS (
         ON tr.chv_join_key = b.chv_join_key
     LEFT JOIN admin_rollup ar
         ON ar.chv_join_key = b.chv_join_key
+    LEFT JOIN app_activity_rollup aar
+        ON aar.chv_join_key = b.chv_join_key
     LEFT JOIN source_history sh
         ON sh.chv_join_key = b.chv_join_key
     LEFT JOIN iccm_work.iccm_chv_tfc_monthly_service_comparison c
@@ -454,6 +516,22 @@ classified AS (
         j.*,
         j.comparison_key IS NOT NULL AS has_any_source_for_month,
         NOT (j.comparison_key IS NOT NULL) AS no_source_observed_for_month,
+        COALESCE(j.app_user_assigned_count, 0) = 0
+            AS no_app_user_assigned,
+        j.app_activity_visibility_status = 'assigned_app_user_never_seen'
+            AS app_user_never_seen,
+        j.app_activity_visibility_status = 'app_user_seen_but_inactive_30d'
+            AS app_user_inactive_30d,
+        j.app_activity_visibility_status = 'app_user_seen_recently_30d'
+            AS app_user_seen_recently_30d,
+        j.in_current_chv_scope
+            AND j.app_activity_visibility_status IN (
+                'no_app_user_assigned',
+                'assigned_app_user_never_seen',
+                'app_user_seen_but_inactive_30d',
+                'no_app_activity_context',
+                'no_chv_team_uid_for_app_activity'
+            ) AS app_activity_attention_needed,
         j.in_current_chv_scope
             AND NOT j.in_tfc_target_responsibility
             AS missing_tfc_responsibility,
@@ -587,6 +665,22 @@ SELECT
     in_current_chv_scope,
     in_tfc_target_responsibility,
     has_observed_source_history,
+    app_activity_visibility_status,
+    no_app_user_assigned,
+    app_user_never_seen,
+    app_user_inactive_30d,
+    app_user_seen_recently_30d,
+    app_activity_attention_needed,
+    COALESCE(app_user_assigned_count, 0)::integer AS app_user_assigned_count,
+    COALESCE(app_user_seen_count, 0)::integer AS app_user_seen_count,
+    COALESCE(app_user_never_seen_count, 0)::integer
+        AS app_user_never_seen_count,
+    latest_user_seen_at,
+    CASE
+        WHEN latest_user_seen_at IS NULL THEN NULL::integer
+        ELSE (current_date - latest_user_seen_at::date)::integer
+    END AS days_since_latest_user_seen,
+    'current_user_last_seen_snapshot'::text AS app_activity_snapshot_policy,
     has_any_source_for_month,
     no_source_observed_for_month,
     missing_tfc_responsibility,
@@ -705,6 +799,12 @@ CREATE INDEX iccm_scope_quality_summary_status_idx
         reporting_visibility_status
     );
 
+CREATE INDEX iccm_scope_quality_summary_app_activity_idx
+    ON iccm_work.iccm_scope_quality_summary (
+        app_activity_visibility_status,
+        period_start_date
+    );
+
 CREATE INDEX iccm_scope_quality_summary_tfc_idx
     ON iccm_work.iccm_scope_quality_summary (
         visibility_tfc_team_uid,
@@ -724,6 +824,6 @@ CREATE INDEX iccm_scope_quality_summary_chv_idx
     );
 
 COMMENT ON TABLE iccm_work.iccm_scope_quality_summary IS
-    'Generated ICCM scope quality and reporting visibility candidate at CHV/reporting-month grain. It crosses current CHV scope, TFC target responsibility, and observed-source CHV keys with observed months from the accepted comparison surface, exposing missing TFC responsibility and no-source rows. It is not final completeness/readiness, an official due calendar, stock ledger/custody, denominator, or BI mart.';
+    'Generated ICCM scope quality and reporting visibility surface at CHV/reporting-month grain. It crosses current CHV scope, TFC target responsibility, and observed-source CHV keys with observed months from the accepted comparison surface, exposing missing TFC responsibility, no-source rows, and current app-activity visibility from public.user_last_seen. App activity is user interaction/adoption context, not service reporting truth. This surface is not final completeness/readiness, an official due calendar, stock ledger/custody, denominator, or BI mart.';
 
 ANALYZE iccm_work.iccm_scope_quality_summary;

@@ -267,6 +267,40 @@ DATASETS = {
                 "d3format": ".2%",
             },
             {
+                "name": "app_activity_attention_chvs",
+                "expression": "COUNT(DISTINCT CASE WHEN app_activity_attention_needed THEN visibility_chv_join_key END)",
+                "description": "Current-scope CHVs whose app user activity needs management attention.",
+            },
+            {
+                "name": "app_activity_attention_rate",
+                "expression": (
+                    "COUNT(DISTINCT CASE WHEN app_activity_attention_needed THEN visibility_chv_join_key END)::numeric / "
+                    "NULLIF(COUNT(DISTINCT CASE WHEN in_current_chv_scope THEN visibility_chv_join_key END), 0)"
+                ),
+                "description": "Share of current-scope CHVs whose app user activity needs management attention.",
+                "d3format": ".2%",
+            },
+            {
+                "name": "app_user_never_seen_chvs",
+                "expression": "COUNT(DISTINCT CASE WHEN in_current_chv_scope AND app_user_never_seen THEN visibility_chv_join_key END)",
+                "description": "Current-scope CHVs with an assigned app user that has never been seen in the system.",
+            },
+            {
+                "name": "app_user_inactive_30d_chvs",
+                "expression": "COUNT(DISTINCT CASE WHEN in_current_chv_scope AND app_user_inactive_30d THEN visibility_chv_join_key END)",
+                "description": "Current-scope CHVs whose latest assigned-user interaction is older than 30 days.",
+            },
+            {
+                "name": "app_user_seen_recently_30d_chvs",
+                "expression": "COUNT(DISTINCT CASE WHEN in_current_chv_scope AND app_user_seen_recently_30d THEN visibility_chv_join_key END)",
+                "description": "Current-scope CHVs with an assigned app user seen in the last 30 days.",
+            },
+            {
+                "name": "no_app_user_assigned_chvs",
+                "expression": "COUNT(DISTINCT CASE WHEN in_current_chv_scope AND no_app_user_assigned THEN visibility_chv_join_key END)",
+                "description": "Current-scope CHVs with no app user assigned to the CHV team.",
+            },
+            {
                 "name": "no_source_chv_months",
                 "expression": "SUM(CASE WHEN no_source_observed_for_month THEN 1 ELSE 0 END)",
                 "description": "CHV/month rows with no direct or TFC source observed.",
@@ -366,6 +400,18 @@ COLUMN_OVERRIDES = {
     "has_any_source_for_month": "True when any accepted source is observed for the month.",
     "no_source_observed_for_month": "True when no direct or TFC source is observed for the CHV/month.",
     "missing_tfc_responsibility": "True when a current-scope CHV has no checked TFC responsibility.",
+    "app_activity_visibility_status": "Current app user activity category for the CHV team. This is login/interaction evidence, not service reporting truth.",
+    "no_app_user_assigned": "True when no app user is assigned to the CHV team.",
+    "app_user_never_seen": "True when the CHV team has an assigned app user that has never appeared in user_last_seen.",
+    "app_user_inactive_30d": "True when the CHV team's latest assigned-user interaction is older than 30 days.",
+    "app_user_seen_recently_30d": "True when the CHV team has an assigned app user seen in the last 30 days.",
+    "app_activity_attention_needed": "True when current app activity status needs management follow-up.",
+    "app_user_assigned_count": "Number of app users assigned to the CHV team.",
+    "app_user_seen_count": "Number of assigned app users that appear in user_last_seen.",
+    "app_user_never_seen_count": "Number of assigned app users that have never appeared in user_last_seen.",
+    "latest_user_seen_at": "Most recent interaction timestamp from assigned CHV app users.",
+    "days_since_latest_user_seen": "Days since the most recent assigned-user interaction; null when no user was seen.",
+    "app_activity_snapshot_policy": "Policy describing how app activity visibility was captured.",
 }
 
 
@@ -407,6 +453,18 @@ COLUMN_LABEL_OVERRIDES = {
     "has_any_source_for_month": "Has Source This Month",
     "no_source_observed_for_month": "No Source This Month",
     "missing_tfc_responsibility": "Missing TFC",
+    "app_activity_visibility_status": "App Activity Status",
+    "no_app_user_assigned": "No App User Assigned",
+    "app_user_never_seen": "App User Never Seen",
+    "app_user_inactive_30d": "App User Inactive 30d",
+    "app_user_seen_recently_30d": "App User Seen 30d",
+    "app_activity_attention_needed": "App Activity Attention",
+    "app_user_assigned_count": "Assigned App Users",
+    "app_user_seen_count": "Seen App Users",
+    "app_user_never_seen_count": "Never-seen App Users",
+    "latest_user_seen_at": "Latest App Seen",
+    "days_since_latest_user_seen": "Days Since App Seen",
+    "app_activity_snapshot_policy": "App Activity Policy",
     "latest_any_source_month": "Latest Source Month",
     "latest_direct_source_month": "Latest Direct Month",
     "latest_tfc_source_month": "Latest TFC Month",
@@ -526,6 +584,12 @@ METRIC_LABELS = {
     "current_scope_chvs": "Current Scope CHVs",
     "missing_tfc_responsibility_chvs": "Missing TFC CHVs",
     "missing_tfc_responsibility_rate": "Missing TFC Rate",
+    "app_activity_attention_chvs": "App Activity Attention CHVs",
+    "app_activity_attention_rate": "App Activity Attention Rate",
+    "app_user_never_seen_chvs": "App User Never Seen CHVs",
+    "app_user_inactive_30d_chvs": "App User Inactive 30d CHVs",
+    "app_user_seen_recently_30d_chvs": "App User Seen 30d CHVs",
+    "no_app_user_assigned_chvs": "No App User Assigned CHVs",
     "no_source_chv_months": "No Source Months",
     "no_source_chv_month_rate": "No Source Rate",
     "direct_source_chv_months": "Direct Source Months",
@@ -756,6 +820,7 @@ with app.app_context():
                 "latest_any_source_month",
                 "latest_direct_source_month",
                 "latest_tfc_source_month",
+                "latest_user_seen_at",
             }
             if not column.description:
                 missing_column_descriptions.append(column.column_name)
