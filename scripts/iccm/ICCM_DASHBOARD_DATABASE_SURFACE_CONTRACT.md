@@ -73,6 +73,7 @@ work-schema names unless source profiling proves the stated grain is wrong.
 | observed participation | `iccm_observed_participation` | one active root event or submitted work item, preserving submission/event/tall lineage | Carries source-faithful observed work only. It must not own CHV scope, TFC responsibility, admin district, denominator, or completeness meaning. |
 | observed context projection | `iccm_observed_participation_context` | same observed grain as participation, with checked reference/context columns joined | May carry CHV scope, TFC target, and admin-district context with quality statuses. Context columns must name their source candidate. |
 | service metric period candidate | `iccm_service_metric_period` | CHV/team and period, with template/work-type dimensions as needed | Aggregates submitted service values from the observed source path. The first accepted build exposes direct awareness and case-register metrics only; stock-consumption requires a separate accepted extension. |
+| TFC monthly support metric period candidate | `iccm_tfc_monthly_support_metric_period` | TFC target CHV and report month | Aggregates TFC-submitted monthly support values for reconciliation/QA. It must label values as TFC-reported and must not replace direct CHV service metrics. |
 | source/scope QA candidate | `iccm_scope_quality_summary` | warning/unresolved summary grain | Supports unresolved, warning, freshness, and mismatch review. It is QA/supporting context, not a service metric fact. |
 
 Names are intentionally descriptive, not authoritative. Do not use `canonical`,
@@ -149,6 +150,32 @@ CHV submitted service rows for CHV-level service metrics.
 
 If a metric uses TFC monthly report values, the metric must label that source
 clearly and keep it separate from direct CHV-submitted values.
+
+The first accepted TFC monthly support metric surface is
+`iccm_tfc_monthly_support_metric_period`.
+
+Accepted rules:
+
+- Source rows are TFC monthly support rows from
+  `iccm_observed_participation_context`.
+- Metric period comes from the submitted `month` field and is normalized to
+  month start/end dates.
+- Output values must be named as TFC-reported support values.
+- Target CHV, TFC team, target district, and target admin context must remain
+  filterable.
+- Warnings and unresolved target/context states must stay visible as status
+  columns.
+
+Excluded from this TFC support metric surface:
+
+- direct CHV-submitted service values.
+- claims of reporting completeness/readiness.
+- stock ledger/custody interpretation.
+- denominator, population, or incidence metrics.
+
+A later comparison surface may join direct CHV monthly rollups to TFC monthly
+support values by target CHV and month, but it must label the result as
+source comparison/reconciliation rather than a single source of truth.
 
 ## BI Consumption Rule
 

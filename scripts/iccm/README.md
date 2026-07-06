@@ -101,6 +101,14 @@ from the ICCM workflow:
 - [46_check_iccm_service_metric_period.sql](/home/hamza/datarun_analytics/scripts/iccm/46_check_iccm_service_metric_period.sql)
   checks source coverage, additive metric totals, warning/unresolved status,
   and TFC join duplication for `iccm_service_metric_period`.
+- [47_build_iccm_tfc_monthly_support_metric_period.sql](/home/hamza/datarun_analytics/scripts/iccm/47_build_iccm_tfc_monthly_support_metric_period.sql)
+  builds the current-path TFC monthly support metric candidate from
+  `iccm_observed_participation_context` and `tall_canonical`. It labels values
+  as TFC-reported support/reconciliation metrics and keeps them separate from
+  direct CHV service metrics.
+- [48_check_iccm_tfc_monthly_support_metric_period.sql](/home/hamza/datarun_analytics/scripts/iccm/48_check_iccm_tfc_monthly_support_metric_period.sql)
+  checks source coverage, metric totals, warning/unresolved status, and grain
+  invariants for `iccm_tfc_monthly_support_metric_period`.
 - [37_check_iccm_legacy_removal_dependencies.sql](/home/hamza/datarun_analytics/scripts/iccm/37_check_iccm_legacy_removal_dependencies.sql)
   checks whether removal-bound ICCM `chv_*` objects have PostgreSQL
   dependencies.
@@ -126,6 +134,9 @@ This is naming hygiene for the current candidate path, not a durable endpoint:
 - `*_service_metric_period`: generated service metric candidate over checked
   observed context at a declared service period grain. It must name accepted
   source value fields and excluded concerns.
+- `*_tfc_monthly_support_metric_period`: generated TFC monthly
+  support/reconciliation metric candidate. It must not be treated as direct CHV
+  service truth.
 - `*_observed_work_overlay`: generated observed submitted-work overlay.
 - `*_removal_dependencies` and `drop_*_removal_bound_objects`: cleanup gates.
 
@@ -150,6 +161,10 @@ Current reconciliation note:
   candidate for awareness and case-register only. It is built through the
   current observed/context path, not through archived `chv_*` tables, pivots,
   or old dashboard surfaces.
+- `iccm_tfc_monthly_support_metric_period` is the current TFC-reported monthly
+  support metric candidate for reconciliation/QA. It is visible for monitoring
+  and comparison work, but it must stay labelled separately from direct CHV
+  service values.
 
 ## Historical Source Stance
 
@@ -197,6 +212,7 @@ Current candidate ICCM objects in `iccm_work`:
 - `iccm_observed_participation`
 - `iccm_observed_participation_context`
 - `iccm_service_metric_period`
+- `iccm_tfc_monthly_support_metric_period`
 - `iccm_observed_work_overlay`
 
 Removal-bound and dropped from `datarun_meta`:

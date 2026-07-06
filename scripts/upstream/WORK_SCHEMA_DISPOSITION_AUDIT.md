@@ -28,6 +28,9 @@ Candidate surface lanes:
 - `service_metric_candidate`: service metric output from accepted observed and
   context inputs at a declared period/grain; not a completeness, denominator,
   stock ledger, reconciliation, or BI mart surface.
+- `support_reconciliation_candidate`: support or reconciliation metric output
+  from accepted observed/context inputs; not direct service truth,
+  completeness, denominator, stock ledger, or BI mart surface.
 - `inventory_ledger_candidate`: routine inventory-path handoff, selected
   stock snapshot, or inference candidate; not a completeness surface, mart, or
   BI product.
@@ -122,6 +125,7 @@ Current supply reconciliation notes:
 | `iccm_work.iccm_observed_participation` | `candidate` | `observed_work_candidate` | Current ICCM observed-participation candidate from active platform submissions, events, and `tall_canonical`; source-faithful and without joined reference context. | Check as the base observed input before building context projection or service metrics. |
 | `iccm_work.iccm_observed_participation_context` | `candidate` | `domain_projection_candidate` | Current ICCM context projection over observed participation plus checked CHV scope, TFC responsibility, and admin-district candidates. | Use as the checked context input for service metric profiling; do not treat as a service metric, completeness surface, denominator, or BI mart. |
 | `iccm_work.iccm_service_metric_period` | `candidate` | `service_metric_candidate` | Current ICCM direct CHV service metric period candidate for awareness and case-register values only, built from observed participation context and `tall_canonical`; TFC responsibility is context only. | Use for direct CHV service-volume dashboard inputs; do not use for TFC monthly values, stock, completeness/readiness, denominators, or removed `chv_*` path revival. |
+| `iccm_work.iccm_tfc_monthly_support_metric_period` | `candidate` | `support_reconciliation_candidate` | Current ICCM TFC-reported monthly support metric candidate, built from observed participation context and `tall_canonical`; target CHV and TFC context are filterable. | Use for TFC-reported support/reconciliation dashboard inputs; do not treat as direct CHV service truth, completeness/readiness, stock ledger/custody, denominator, or removed `chv_*` path revival. |
 | `iccm_work.iccm_observed_work_overlay` | `candidate` | `observed_work_candidate` | Transitional observed-work overlay from active events and `tall_canonical` with joined CHV scope, TFC authority, and admin-district context. | Keep only as checked evidence while replacing it with observed participation plus context projection. |
 | `iccm_work.chv_assignment_roster` | `removal_bound` | `removal_bound` | Pre-contract roster replaced by `iccm_chv_scope_input`. | Dropped from `datarun_meta`; do not recreate. |
 | `iccm_work.chv_submitted_work_fact` | `removal_bound` | `removal_bound` | Pre-contract observed-work table built from old path. | Dropped from `datarun_meta`; rebuild later only from accepted observed-work overlay if needed. |
@@ -159,6 +163,10 @@ Current ICCM reconciliation notes:
   candidate for direct CHV awareness and case-register values. It excludes TFC
   monthly report values, stock, completeness/readiness, denominators, and the
   removed `chv_*` path.
+- `iccm_tfc_monthly_support_metric_period` is the checked current-path
+  support/reconciliation candidate for TFC-reported monthly values. It stays
+  separate from direct CHV service metrics and is suitable for QA/comparison
+  work only when labelled by source role.
 - The direct CHV and TFC monthly activities should remain lanes carried by
   `activity_uid`, `template_uid`, `observed_lane`, and `work_type` columns, not
   reasons to create one observed table per activity.
