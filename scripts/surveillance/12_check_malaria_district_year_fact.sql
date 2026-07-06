@@ -146,6 +146,49 @@ FROM (
   UNION ALL
   SELECT
     'metric_boundary',
+    'district_mapping_status_values',
+    count(*)::text,
+    CASE WHEN count(*) = 0 THEN 'PASS' ELSE 'FAIL' END,
+    'District-year mapping status outside accepted values'
+  FROM district_year
+  WHERE district_mapping_status NOT IN (
+    'mapped',
+    'unresolved_district_code',
+    'blank_source_district_code'
+  )
+    OR (
+      district_source_name_status IS NOT NULL
+      AND district_source_name_status NOT IN (
+        'source_name_matches_mapping',
+        'source_name_variant'
+      )
+    )
+  UNION ALL
+  SELECT
+    'metric_boundary',
+    'unresolved_district_counts_only',
+    count(*)::text,
+    CASE WHEN count(*) = 0 THEN 'PASS' ELSE 'FAIL' END,
+    'Unresolved district-year rows should remain counts-only'
+  FROM district_year
+  WHERE district_mapping_status <> 'mapped'
+    AND case_population_metric_status <> 'counts_only'
+  UNION ALL
+  SELECT
+    'metric_boundary',
+    'unresolved_district_neutral_labels',
+    count(*)::text,
+    CASE WHEN count(*) = 0 THEN 'PASS' ELSE 'FAIL' END,
+    'Unresolved district-year rows should not expose raw post names as BI labels'
+  FROM district_year
+  WHERE district_mapping_status <> 'mapped'
+    AND (
+      district_name IS DISTINCT FROM 'Unresolved source district'
+      OR governorate_name IS DISTINCT FROM 'Unresolved source governorate'
+    )
+  UNION ALL
+  SELECT
+    'metric_boundary',
     'counts_only_rate_columns',
     count(*)::text,
     CASE WHEN count(*) = 0 THEN 'PASS' ELSE 'FAIL' END,

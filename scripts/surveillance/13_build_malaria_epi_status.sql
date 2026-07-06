@@ -27,6 +27,8 @@ WITH observed AS (
     f.district_code,
     f.district_name,
     f.governorate_name,
+    f.district_mapping_status,
+    f.district_source_name_status,
     f.first_period_start_date,
     f.last_period_start_date,
     f.district_period_rows,
@@ -54,7 +56,8 @@ WITH observed AS (
       THEN 'MIXED_PERIOD_GRAIN'
       ELSE 'INCOMPLETE_PERIOD_COVERAGE'
     END AS data_completeness_flag,
-    f.has_district_population_denominator
+    f.district_mapping_status = 'mapped'
+      AND f.has_district_population_denominator
       AND f.district_population_year IS NOT NULL
       AND f.district_population_year > 0 AS has_usable_denominator
   FROM surveillance.malaria_district_year_fact f
@@ -91,6 +94,8 @@ SELECT
   o.district_code,
   o.district_name,
   o.governorate_name,
+  o.district_mapping_status,
+  o.district_source_name_status,
   o.first_period_start_date,
   o.last_period_start_date,
   o.district_period_rows,
@@ -162,6 +167,8 @@ WITH observed AS (
     f.district_code,
     f.district_name,
     f.governorate_name,
+    f.district_mapping_status,
+    f.district_source_name_status,
     f.hf_period_rows,
     f.hf_count,
     f.confirmed_cases AS period_confirmed_cases,
@@ -178,7 +185,8 @@ WITH observed AS (
       WHEN f.period_type = 'M' AND f.week BETWEEN 1 AND 12 THEN 'OBSERVED_MONTH'
       ELSE 'INVALID_PERIOD_NUMBER'
     END AS data_completeness_flag,
-    f.has_district_population_denominator
+    f.district_mapping_status = 'mapped'
+      AND f.has_district_population_denominator
       AND f.district_population_year IS NOT NULL
       AND f.district_population_year > 0 AS has_usable_denominator
   FROM surveillance.malaria_district_period_fact f
@@ -224,6 +232,8 @@ SELECT
   o.district_code,
   o.district_name,
   o.governorate_name,
+  o.district_mapping_status,
+  o.district_source_name_status,
   o.hf_period_rows,
   o.hf_count,
   o.period_confirmed_cases,

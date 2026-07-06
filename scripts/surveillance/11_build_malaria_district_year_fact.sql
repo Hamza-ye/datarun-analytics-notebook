@@ -30,6 +30,16 @@ district_year AS (
     district_code,
     min(district_name) FILTER (WHERE district_name IS NOT NULL) AS district_name,
     min(governorate_name) FILTER (WHERE governorate_name IS NOT NULL) AS governorate_name,
+    CASE
+      WHEN bool_or(district_mapping_status = 'unresolved_district_code') THEN 'unresolved_district_code'
+      WHEN bool_or(district_mapping_status = 'blank_source_district_code') THEN 'blank_source_district_code'
+      ELSE 'mapped'
+    END AS district_mapping_status,
+    CASE
+      WHEN bool_or(district_source_name_status = 'source_name_variant') THEN 'source_name_variant'
+      WHEN bool_or(district_source_name_status = 'source_name_matches_mapping') THEN 'source_name_matches_mapping'
+      ELSE NULL
+    END AS district_source_name_status,
     min(period_start_date) AS first_period_start_date,
     max(period_start_date) AS last_period_start_date,
 
@@ -49,6 +59,9 @@ district_year AS (
     sum(rows_with_hf_population_denominator)::bigint AS rows_with_hf_population_denominator,
     sum(rows_without_hf_population_denominator)::bigint AS rows_without_hf_population_denominator,
     sum(synthetic_facility_rows)::bigint AS synthetic_facility_rows,
+    sum(district_unresolved_hf_period_rows)::bigint AS district_unresolved_hf_period_rows,
+    sum(hf_unresolved_hf_period_rows)::bigint AS hf_unresolved_hf_period_rows,
+    sum(district_source_name_variant_hf_period_rows)::bigint AS district_source_name_variant_hf_period_rows,
     sum(population_quality_ok_rows)::bigint AS population_quality_ok_rows,
     sum(population_missing_ppc_rows)::bigint AS population_missing_ppc_rows,
     sum(population_shared_ppc_rows)::bigint AS population_shared_ppc_rows,
@@ -118,6 +131,7 @@ district_year_status AS (
     dy.*,
     CASE
       WHEN dy.year < r.min_year OR dy.year > r.max_year THEN 'OUTSIDE_DENOMINATOR_RANGE'
+      WHEN dy.district_mapping_status <> 'mapped' THEN 'UNRESOLVED_DISTRICT_CODE'
       WHEN NOT dy.has_district_population_denominator
         OR dy.district_population_year IS NULL
         OR dy.district_population_year <= 0
@@ -196,6 +210,7 @@ SELECT
     ELSE NULL
   END AS inpatient_case_fatality_ratio,
   CASE
+    WHEN dy.case_population_metric_reason = 'UNRESOLVED_DISTRICT_CODE' THEN 'UNRESOLVED_DISTRICT_CODE'
     WHEN dy.case_population_metric_reason = 'OUTSIDE_DENOMINATOR_RANGE' THEN 'NO_DISTRICT_POPULATION_DENOMINATOR'
     WHEN NOT dy.has_district_population_denominator THEN 'NO_DISTRICT_POPULATION_DENOMINATOR'
     WHEN dy.no_hf_population_surface_rows > 0 THEN 'HAS_HF_WITHOUT_POPULATION_SURFACE'
@@ -218,5 +233,8 @@ CREATE INDEX malaria_district_year_fact_quality_idx
 
 CREATE INDEX malaria_district_year_fact_metric_status_idx
   ON surveillance.malaria_district_year_fact (case_population_metric_status, case_population_metric_reason);
+
+CREATE INDEX malaria_district_year_fact_mapping_status_idx
+  ON surveillance.malaria_district_year_fact (district_mapping_status, year);
 
 COMMIT;

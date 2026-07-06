@@ -765,6 +765,9 @@ SELECT
   managing_program,
   program_scope,
   source_era,
+  district_mapping_status,
+  hf_mapping_status,
+  district_source_name_status,
 
   COALESCE(pos_rdt, 0) AS rdt_positive_cases,
   COALESCE(pos_mic, 0) AS microscopy_positive_cases,
@@ -910,6 +913,9 @@ CREATE INDEX malaria_hf_period_fact_population_quality_idx
 CREATE INDEX malaria_hf_period_fact_scope_idx
   ON surveillance.malaria_hf_period_fact (program_scope, source_era, year);
 
+CREATE INDEX malaria_hf_period_fact_mapping_status_idx
+  ON surveillance.malaria_hf_period_fact (district_mapping_status, hf_mapping_status, year);
+
 CREATE TABLE surveillance.malaria_hf_year_fact AS
 WITH denominator_range AS (
   SELECT
@@ -929,6 +935,21 @@ hf_year AS (
     min(f.managing_program) FILTER (WHERE f.managing_program IS NOT NULL) AS managing_program,
     min(f.program_scope) FILTER (WHERE f.program_scope IS NOT NULL) AS program_scope,
     min(f.source_era) FILTER (WHERE f.source_era IS NOT NULL) AS source_era,
+    CASE
+      WHEN bool_or(f.district_mapping_status = 'unresolved_district_code') THEN 'unresolved_district_code'
+      WHEN bool_or(f.district_mapping_status = 'blank_source_district_code') THEN 'blank_source_district_code'
+      ELSE 'mapped'
+    END AS district_mapping_status,
+    CASE
+      WHEN bool_or(f.hf_mapping_status = 'unresolved_hf_code') THEN 'unresolved_hf_code'
+      WHEN bool_or(f.hf_mapping_status = 'blank_source_hf_code') THEN 'blank_source_hf_code'
+      ELSE 'mapped'
+    END AS hf_mapping_status,
+    CASE
+      WHEN bool_or(f.district_source_name_status = 'source_name_variant') THEN 'source_name_variant'
+      WHEN bool_or(f.district_source_name_status = 'source_name_matches_mapping') THEN 'source_name_matches_mapping'
+      ELSE NULL
+    END AS district_source_name_status,
     min(f.district_code) FILTER (WHERE f.district_code IS NOT NULL) AS district_code,
     min(f.district_name) FILTER (WHERE f.district_name IS NOT NULL) AS district_name,
     min(f.gov_name) FILTER (WHERE f.gov_name IS NOT NULL) AS governorate_name,
@@ -1007,6 +1028,9 @@ hf_year AS (
     bool_or(f.has_missing_population) AS has_missing_population,
     bool_or(f.facility_has_population_surface) AS facility_has_population_surface,
     bool_or(f.facility_is_synthetic) AS facility_is_synthetic,
+    count(*) FILTER (WHERE f.district_mapping_status <> 'mapped') AS district_unresolved_period_rows,
+    count(*) FILTER (WHERE f.hf_mapping_status <> 'mapped') AS hf_unresolved_period_rows,
+    count(*) FILTER (WHERE f.district_source_name_status = 'source_name_variant') AS district_source_name_variant_period_rows,
     bool_or(f.case_population_district_mismatch) AS case_population_district_mismatch,
     bool_or(f.has_hf_population_denominator) AS has_hf_population_denominator,
     min(f.hf_population_quality_flag) FILTER (WHERE f.hf_population_quality_flag IS NOT NULL) AS hf_population_quality_flag
@@ -1090,5 +1114,8 @@ CREATE INDEX malaria_hf_year_fact_metric_status_idx
 
 CREATE INDEX malaria_hf_year_fact_scope_idx
   ON surveillance.malaria_hf_year_fact (program_scope, source_era, year);
+
+CREATE INDEX malaria_hf_year_fact_mapping_status_idx
+  ON surveillance.malaria_hf_year_fact (district_mapping_status, hf_mapping_status, year);
 
 COMMIT;

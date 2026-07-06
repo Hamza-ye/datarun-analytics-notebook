@@ -108,11 +108,11 @@ SELECT
   END AS district_code,
   CASE
     WHEN post_district_code_nmcp IS NOT NULL THEN post_gov_name_nmcp
-    ELSE gov_name_post
+    ELSE 'Unresolved source governorate'
   END AS gov_name,
   CASE
     WHEN post_district_code_nmcp IS NOT NULL THEN post_district_name_nmcp
-    ELSE dis_name
+    ELSE 'Unresolved source district'
   END AS district_name,
   CASE
     WHEN NULLIF(trim(dis_code), '') IS NULL THEN 'blank_source_district_code'
@@ -208,6 +208,9 @@ pre_wide AS (
     hf_owner,
     hf_code_eidews,
     hf_code_mapped,
+    'mapped'::text AS district_mapping_status,
+    'mapped'::text AS hf_mapping_status,
+    NULL::text AS district_source_name_status,
     (
       COALESCE(SUM(confirmed_total) FILTER (
         WHERE (
@@ -388,6 +391,9 @@ post_norm AS (
     b.hf_owner,
     b.hf_code_eidews,
     b.hf_code_mapped,
+    b.district_mapping_status,
+    b.hf_mapping_status,
+    b.district_source_name_status,
     (COALESCE(p.pos_rdt::bigint, 0) + COALESCE(p.pos_mic::bigint, 0))::bigint AS confirmed_cases,
     (
       COALESCE(p.mls5_rpt_tt::bigint, 0)
@@ -515,6 +521,21 @@ SELECT
   hf_owner,
   hf_code_eidews,
   hf_code_mapped,
+  CASE
+    WHEN bool_or(district_mapping_status = 'unresolved_district_code') THEN 'unresolved_district_code'
+    WHEN bool_or(district_mapping_status = 'blank_source_district_code') THEN 'blank_source_district_code'
+    ELSE 'mapped'
+  END AS district_mapping_status,
+  CASE
+    WHEN bool_or(hf_mapping_status = 'unresolved_hf_code') THEN 'unresolved_hf_code'
+    WHEN bool_or(hf_mapping_status = 'blank_source_hf_code') THEN 'blank_source_hf_code'
+    ELSE 'mapped'
+  END AS hf_mapping_status,
+  CASE
+    WHEN bool_or(district_source_name_status = 'source_name_variant') THEN 'source_name_variant'
+    WHEN bool_or(district_source_name_status = 'source_name_matches_mapping') THEN 'source_name_matches_mapping'
+    ELSE NULL
+  END AS district_source_name_status,
   SUM(confirmed_cases)::bigint AS confirmed_cases,
   SUM(rdt_examined_total)::bigint AS rdt_examined_total,
   SUM(mic_examined_total)::bigint AS mic_examined_total,

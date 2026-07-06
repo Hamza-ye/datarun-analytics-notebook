@@ -45,6 +45,27 @@ invalid_source_era AS (
     'unclassified_source_era'
   )
 ),
+invalid_mapping_status AS (
+  SELECT *
+  FROM signal
+  WHERE district_mapping_status NOT IN (
+    'mapped',
+    'unresolved_district_code',
+    'blank_source_district_code'
+  )
+    OR hf_mapping_status NOT IN (
+      'mapped',
+      'unresolved_hf_code',
+      'blank_source_hf_code'
+    )
+    OR (
+      district_source_name_status IS NOT NULL
+      AND district_source_name_status NOT IN (
+        'source_name_matches_mapping',
+        'source_name_variant'
+      )
+    )
+),
 bad_outside_scope_signal AS (
   SELECT *
   FROM signal
@@ -124,6 +145,13 @@ FROM (
     (SELECT count(*)::text FROM invalid_source_era),
     CASE WHEN (SELECT count(*) FROM invalid_source_era) = 0 THEN 'PASS' ELSE 'FAIL' END,
     'Source era outside accepted contract values'
+  UNION ALL
+  SELECT
+    'values',
+    'invalid_mapping_status',
+    (SELECT count(*)::text FROM invalid_mapping_status),
+    CASE WHEN (SELECT count(*) FROM invalid_mapping_status) = 0 THEN 'PASS' ELSE 'FAIL' END,
+    'Mapping status outside accepted contract values'
   UNION ALL
   SELECT
     'policy',

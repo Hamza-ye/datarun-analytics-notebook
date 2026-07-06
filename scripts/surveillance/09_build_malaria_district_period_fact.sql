@@ -8,7 +8,7 @@
 -- - period_type + year + week + district_code
 --
 -- Metric naming policy:
--- - Keep raw source labels in surveillance_audit.malaria_period_source.
+-- - Keep raw post source labels in surveillance_audit QA tables.
 -- - Expose readable metric names in analytical facts.
 
 BEGIN;
@@ -25,11 +25,24 @@ WITH district_period AS (
     f.district_code AS district_code,
     min(f.district_name) FILTER (WHERE f.district_name IS NOT NULL) AS district_name,
     min(f.gov_name) FILTER (WHERE f.gov_name IS NOT NULL) AS governorate_name,
+    CASE
+      WHEN bool_or(f.district_mapping_status = 'unresolved_district_code') THEN 'unresolved_district_code'
+      WHEN bool_or(f.district_mapping_status = 'blank_source_district_code') THEN 'blank_source_district_code'
+      ELSE 'mapped'
+    END AS district_mapping_status,
+    CASE
+      WHEN bool_or(f.district_source_name_status = 'source_name_variant') THEN 'source_name_variant'
+      WHEN bool_or(f.district_source_name_status = 'source_name_matches_mapping') THEN 'source_name_matches_mapping'
+      ELSE NULL
+    END AS district_source_name_status,
     count(*) AS hf_period_rows,
     count(DISTINCT f.hf_code) AS hf_count,
     count(*) FILTER (WHERE f.has_hf_population_denominator) AS rows_with_hf_population_denominator,
     count(*) FILTER (WHERE NOT f.has_hf_population_denominator) AS rows_without_hf_population_denominator,
     count(*) FILTER (WHERE f.facility_is_synthetic) AS synthetic_facility_rows,
+    count(*) FILTER (WHERE f.district_mapping_status <> 'mapped') AS district_unresolved_hf_period_rows,
+    count(*) FILTER (WHERE f.hf_mapping_status <> 'mapped') AS hf_unresolved_hf_period_rows,
+    count(*) FILTER (WHERE f.district_source_name_status = 'source_name_variant') AS district_source_name_variant_hf_period_rows,
     count(*) FILTER (WHERE f.fact_population_quality_flag = 'OK') AS population_quality_ok_rows,
     count(*) FILTER (WHERE f.fact_population_quality_flag = 'HF_HAS_MISSING_PPC_POPULATION') AS population_missing_ppc_rows,
     count(*) FILTER (WHERE f.fact_population_quality_flag = 'HF_HAS_SHARED_PPC_ALLOCATION') AS population_shared_ppc_rows,
@@ -112,6 +125,7 @@ SELECT
     ELSE NULL
   END AS inpatient_case_fatality_ratio,
   CASE
+    WHEN dp.district_mapping_status <> 'mapped' THEN 'UNRESOLVED_DISTRICT_CODE'
     WHEN pop.district_code_nmcp IS NULL THEN 'NO_DISTRICT_POPULATION_DENOMINATOR'
     WHEN dp.no_hf_population_surface_rows > 0 THEN 'HAS_HF_WITHOUT_POPULATION_SURFACE'
     WHEN dp.no_hf_population_denominator_rows > 0 THEN 'HAS_HF_WITHOUT_POPULATION_DENOMINATOR'
@@ -133,5 +147,8 @@ CREATE INDEX malaria_district_period_fact_period_idx
 
 CREATE INDEX malaria_district_period_fact_quality_idx
   ON surveillance.malaria_district_period_fact (district_fact_population_quality_flag, has_district_population_denominator);
+
+CREATE INDEX malaria_district_period_fact_mapping_status_idx
+  ON surveillance.malaria_district_period_fact (district_mapping_status, year, week);
 
 COMMIT;

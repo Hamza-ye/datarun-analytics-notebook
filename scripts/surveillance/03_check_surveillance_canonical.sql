@@ -182,6 +182,44 @@ WITH checks AS (
   UNION ALL
   SELECT
     'scope',
+    'malaria_hf_period_fact_mapping_status_values',
+    count(*)::text,
+    CASE WHEN count(*) = 0 THEN 'PASS' ELSE 'FAIL' END,
+    'HF-period mapping status outside accepted values'
+  FROM surveillance.malaria_hf_period_fact
+  WHERE district_mapping_status NOT IN (
+    'mapped',
+    'unresolved_district_code',
+    'blank_source_district_code'
+  )
+    OR hf_mapping_status NOT IN (
+      'mapped',
+      'unresolved_hf_code',
+      'blank_source_hf_code'
+    )
+    OR (
+      district_source_name_status IS NOT NULL
+      AND district_source_name_status NOT IN (
+        'source_name_matches_mapping',
+        'source_name_variant'
+      )
+    )
+  UNION ALL
+  SELECT
+    'scope',
+    'malaria_hf_period_fact_unresolved_labels',
+    count(*)::text,
+    CASE WHEN count(*) = 0 THEN 'PASS' ELSE 'FAIL' END,
+    'Unresolved source district rows should use neutral BI labels; raw post names belong in QA tables'
+  FROM surveillance.malaria_hf_period_fact
+  WHERE district_mapping_status <> 'mapped'
+    AND (
+      district_name IS DISTINCT FROM 'Unresolved source district'
+      OR gov_name IS DISTINCT FROM 'Unresolved source governorate'
+    )
+  UNION ALL
+  SELECT
+    'scope',
     'malaria_hf_year_fact_program_scope_values',
     count(*)::text,
     CASE WHEN count(*) = 0 THEN 'PASS' ELSE 'FAIL' END,
@@ -208,6 +246,44 @@ WITH checks AS (
     'current_post_2023_weekly',
     'unclassified_source_era'
   )
+  UNION ALL
+  SELECT
+    'scope',
+    'malaria_hf_year_fact_mapping_status_values',
+    count(*)::text,
+    CASE WHEN count(*) = 0 THEN 'PASS' ELSE 'FAIL' END,
+    'HF-year mapping status outside accepted values'
+  FROM surveillance.malaria_hf_year_fact
+  WHERE district_mapping_status NOT IN (
+    'mapped',
+    'unresolved_district_code',
+    'blank_source_district_code'
+  )
+    OR hf_mapping_status NOT IN (
+      'mapped',
+      'unresolved_hf_code',
+      'blank_source_hf_code'
+    )
+    OR (
+      district_source_name_status IS NOT NULL
+      AND district_source_name_status NOT IN (
+        'source_name_matches_mapping',
+        'source_name_variant'
+      )
+    )
+  UNION ALL
+  SELECT
+    'scope',
+    'malaria_hf_year_fact_unresolved_labels',
+    count(*)::text,
+    CASE WHEN count(*) = 0 THEN 'PASS' ELSE 'FAIL' END,
+    'Unresolved source district HF-year rows should use neutral BI labels'
+  FROM surveillance.malaria_hf_year_fact
+  WHERE district_mapping_status <> 'mapped'
+    AND (
+      district_name IS DISTINCT FROM 'Unresolved source district'
+      OR governorate_name IS DISTINCT FROM 'Unresolved source governorate'
+    )
   UNION ALL
   SELECT
     'duplicates',

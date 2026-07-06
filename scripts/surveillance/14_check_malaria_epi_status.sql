@@ -84,6 +84,26 @@ FROM (
   )
   UNION ALL
   SELECT
+    'annual_base',
+    'invalid_mapping_status',
+    count(*)::text,
+    CASE WHEN count(*) = 0 THEN 'PASS' ELSE 'FAIL' END,
+    'Annual EPI mapping status outside accepted values'
+  FROM annual_epi
+  WHERE district_mapping_status NOT IN (
+    'mapped',
+    'unresolved_district_code',
+    'blank_source_district_code'
+  )
+    OR (
+      district_source_name_status IS NOT NULL
+      AND district_source_name_status NOT IN (
+        'source_name_matches_mapping',
+        'source_name_variant'
+      )
+    )
+  UNION ALL
+  SELECT
     'annual_policy',
     'incomplete_year_classified_as_normal_alert_epidemic',
     count(*)::text,
@@ -142,6 +162,26 @@ FROM (
     'INSUFFICIENT_DENOMINATOR',
     'INVALID_PERIOD_NUMBER'
   )
+  UNION ALL
+  SELECT
+    'period_base',
+    'invalid_mapping_status',
+    count(*)::text,
+    CASE WHEN count(*) = 0 THEN 'PASS' ELSE 'FAIL' END,
+    'Period EPI mapping status outside accepted values'
+  FROM period_epi
+  WHERE district_mapping_status NOT IN (
+    'mapped',
+    'unresolved_district_code',
+    'blank_source_district_code'
+  )
+    OR (
+      district_source_name_status IS NOT NULL
+      AND district_source_name_status NOT IN (
+        'source_name_matches_mapping',
+        'source_name_variant'
+      )
+    )
   UNION ALL
   SELECT
     'annual_status_profile',
