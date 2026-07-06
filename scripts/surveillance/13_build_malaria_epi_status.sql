@@ -1,4 +1,4 @@
--- Build malaria EPI status tables from the canonical district facts.
+-- Build malaria EPI status tables from the surveillance district facts.
 --
 -- Sources:
 -- - surveillance.malaria_district_year_fact

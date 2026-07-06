@@ -29,6 +29,7 @@ WITH observed AS (
     f.nmcp_unit_name,
     f.district_code,
     f.gov_name,
+    f.governorate_name,
     f.district_name,
     f.hf_code,
     f.hf_name,

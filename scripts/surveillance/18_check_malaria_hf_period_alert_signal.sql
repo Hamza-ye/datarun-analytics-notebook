@@ -126,6 +126,26 @@ FROM (
     'Duplicate period_type/year/period_number/hf_code signal rows'
   UNION ALL
   SELECT
+    'shape',
+    'governorate_name_alias_present',
+    count(*)::text,
+    CASE WHEN count(*) = 1 THEN 'PASS' ELSE 'FAIL' END,
+    'HF alert signal should expose governorate_name as the BI-facing governorate dimension'
+  FROM information_schema.columns
+  WHERE table_schema = 'surveillance'
+    AND table_name = 'malaria_hf_period_alert_signal'
+    AND column_name = 'governorate_name'
+  UNION ALL
+  SELECT
+    'shape',
+    'governorate_alias_parity',
+    count(*)::text,
+    CASE WHEN count(*) = 0 THEN 'PASS' ELSE 'FAIL' END,
+    'Compatibility gov_name and BI-facing governorate_name should stay identical until gov_name is retired'
+  FROM signal
+  WHERE gov_name IS DISTINCT FROM governorate_name
+  UNION ALL
+  SELECT
     'values',
     'invalid_signal_code',
     (SELECT count(*)::text FROM invalid_signal_code),

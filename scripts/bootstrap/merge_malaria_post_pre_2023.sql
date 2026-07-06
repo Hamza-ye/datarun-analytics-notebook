@@ -1,3 +1,9 @@
+-- HISTORICAL/RETIRED BOOTSTRAP SQL.
+--
+-- Do not run this as an active malaria surveillance refresh. Current rebuilds
+-- live under scripts/surveillance/ and include separate unresolved district
+-- QA, imported post-year parity, and BI-safe naming/status handling.
+--
 -- Merge baseline: external.malaria_data_pre_2023 + external.malaria_data_post_2023
 -- Goal:
 -- - one wide row per period + facility
@@ -14,9 +20,10 @@
 -- - post: week values, period_type='W'
 --
 -- NOTE:
--- - in this environment post_2023 has data only for 2024-2026;
--- - pre is restricted to 2011-2022 to mirror existing MV grain;
--- - post rows are loaded for all years; add a year filter in post_norm if needed.
+-- - this retired bootstrap copy contains stale comments and older QA behavior;
+-- - pre is restricted to 2011-2022 to mirror the historical MV grain;
+-- - use scripts/surveillance/07_build_malaria_period_source.sql for the active
+--   imported post-year behavior.
 
 BEGIN;
 

@@ -1,4 +1,4 @@
--- Build the canonical surveillance HF catchment bridge directly from dims.
+-- Build the surveillance HF catchment bridge directly from dims.
 --
 -- This replaces the active dependency on analytics.mv_hf_catchments_surface.
 -- The old analytics MV remains available as a historical/parity reference until

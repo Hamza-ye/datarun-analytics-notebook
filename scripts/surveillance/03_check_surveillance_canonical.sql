@@ -1,4 +1,4 @@
--- Validation checks for the canonical surveillance schema.
+-- Validation checks for the malaria surveillance analytical surfaces.
 
 WITH checks AS (
   SELECT
@@ -84,7 +84,7 @@ WITH checks AS (
       WHEN (SELECT count(*) FROM surveillance.malaria_hf_period_fact) = (SELECT count(*) FROM surveillance_audit.malaria_period_source) THEN 'PASS'
       ELSE 'FAIL'
     END,
-    'Fact rows vs canonical source-normalized malaria rows'
+    'Fact rows vs source-normalized malaria rows'
   UNION ALL
   SELECT
     'base',
@@ -150,6 +150,26 @@ WITH checks AS (
       OR column_name LIKE '%\_rate' ESCAPE '\'
       OR column_name LIKE '%\_per_capita%' ESCAPE '\'
     )
+  UNION ALL
+  SELECT
+    'base',
+    'malaria_hf_period_fact_governorate_name_alias',
+    count(*)::text,
+    CASE WHEN count(*) = 1 THEN 'PASS' ELSE 'FAIL' END,
+    'HF-period fact should expose governorate_name as the BI-facing governorate dimension'
+  FROM information_schema.columns
+  WHERE table_schema = 'surveillance'
+    AND table_name = 'malaria_hf_period_fact'
+    AND column_name = 'governorate_name'
+  UNION ALL
+  SELECT
+    'base',
+    'malaria_hf_period_fact_governorate_alias_parity',
+    count(*)::text,
+    CASE WHEN count(*) = 0 THEN 'PASS' ELSE 'FAIL' END,
+    'Compatibility gov_name and BI-facing governorate_name should stay identical until gov_name is retired'
+  FROM surveillance.malaria_hf_period_fact
+  WHERE gov_name IS DISTINCT FROM governorate_name
   UNION ALL
   SELECT
     'scope',

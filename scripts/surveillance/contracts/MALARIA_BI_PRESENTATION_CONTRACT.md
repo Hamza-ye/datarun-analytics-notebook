@@ -133,6 +133,10 @@ be presented as valid incidence/rate metrics.
 
 Dashboard datasets and charts must expose or respect:
 
+- compatible dimension naming from
+  [SURVEILLANCE_NAMING_CONVENTION.md](SURVEILLANCE_NAMING_CONVENTION.md):
+  use `governorate_name` for the BI-facing governorate dimension in new
+  datasets; legacy `gov_name` is compatibility-only.
 - `period_type`, `year`, and `week`; for monthly rows, `week` stores the source
   month number.
 - imported/current coverage fields rather than treating missing source years or
@@ -147,6 +151,11 @@ Dashboard datasets and charts must expose or respect:
 - synthetic/unresolved facility context:
   - `synthetic_facility_rows` at district grains
   - `facility_is_synthetic` at HF grain
+- unresolved district/source-code context:
+  - `district_mapping_status`
+  - `hf_mapping_status`
+  - `district_source_name_status`
+  - `district_unresolved_hf_period_rows` at district grains
 - operating scope and source-era filters on HF alert signal outputs:
   - `program_scope`
   - `source_era`

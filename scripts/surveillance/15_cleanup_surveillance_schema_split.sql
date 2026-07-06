@@ -1,6 +1,6 @@
 -- Keep the BI-facing surveillance schema clean after a successful refresh.
 --
--- The canonical surface lives in `surveillance`.
+-- The active surveillance analytical surfaces live in `surveillance`.
 -- Rebuild internals, denominator spine, source-normalized tables, patch tables,
 -- and QA/audit tables live in `surveillance_audit`.
 

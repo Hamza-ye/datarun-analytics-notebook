@@ -48,9 +48,12 @@ substrates, and QA surfaces. They are not default dashboard datasets.
 | `surveillance_audit.population_ppc_hf_year` | `ppc_code + hf_code + year` | PPC-to-HF allocated population. |
 | `surveillance_audit.population_hf_year` | `hf_code + year` | allocated HF-year denominator. |
 | `surveillance_audit.population_district_year` | `district_code_nmcp + year` | district-year denominator. |
-| `surveillance_audit.malaria_post_unmatched_rows` | source row | unresolved post rows retained with synthetic facility keys. |
-| `surveillance_audit.malaria_post_unmatched_district_summary` | source district | unresolved post row summary. |
+| `surveillance_audit.malaria_post_unmatched_rows` | source row | unresolved post facility rows retained with synthetic facility keys. |
+| `surveillance_audit.malaria_post_unmatched_district_summary` | source district over synthetic HF rows | compatibility surface summarizing synthetic/unmatched HF rows by source district. |
 | `surveillance_audit.malaria_post_synthetic_facility_surface` | synthetic facility | synthetic facility burden summary. |
+| `surveillance_audit.malaria_post_unresolved_district_rows` | source row | post rows whose source district code does not map to NMCP. |
+| `surveillance_audit.malaria_post_unresolved_district_summary` | source district code/name | unresolved district/source-code summary independent of HF mapping status. |
+| `surveillance_audit.malaria_post_source_name_variant_summary` | mapped source district/governorate name variant | mapped post source name spellings that differ from NMCP mapped labels. |
 
 ## Fact Policies
 
@@ -61,6 +64,9 @@ HF-period fact:
 - preserves case rows when denominator is missing.
 - exposes missing, partial, shared-PPC, and synthetic-facility denominator
   conditions through quality flags.
+- exposes `district_mapping_status`, `hf_mapping_status`, and
+  `district_source_name_status` so unresolved source-code issues do not rely on
+  display labels.
 - keeps additive numerators and annual denominator context for QA and
   eligibility. Annual denominator values on period rows are not additive across
   periods.
@@ -84,6 +90,8 @@ District facts:
 - carry annual district population once per district-year.
 - keep period coverage, denominator quality, and synthetic facility rollups for
   dashboard filters and annotations.
+- use neutral unresolved district/governorate labels for unmapped post district
+  codes and expose raw source names only in QA/audit tables.
 - district-year may expose annual case/population rates using the metric
   boundary status fields.
 - district-period does not expose scaled case/population rate columns.
@@ -110,7 +118,7 @@ HF alert signal:
 | Post source row to facility bridge | `disease_id` |
 | Catchment bridge to denominator allocation | `ppc_code + facility_code_resolved` |
 
-Avoid in new canonical work:
+Avoid in new surveillance work:
 
 - old `analytics` materialized views as active inputs.
 - post `hf_code -> hf_code_mapped` fallback.

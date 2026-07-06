@@ -46,8 +46,8 @@ Post-2023 source data:
 - Health facility code join:
   `external.malaria_data_post_2023.hf_code =
   dims.dim_health_facilities.hf_code_eidews`
-- Raw post `gov_name` and `dis_name` may use different spellings from canonical
-  NMCP names and must not drive BI-facing filters when a mapping exists.
+- Raw post `gov_name` and `dis_name` may use different spellings from NMCP
+  mapped names and must not drive BI-facing filters when a mapping exists.
 
 ## Core Model
 
@@ -56,7 +56,7 @@ Resolved and mapped rows:
 - Included in additive counts.
 - Included in rates, district/HF metrics, and signal logic where denominators
   qualify.
-- BI-facing district and governorate labels use canonical NMCP labels.
+- BI-facing district and governorate labels use NMCP mapped labels.
 
 HF unresolved but district mapped:
 
@@ -67,7 +67,7 @@ HF unresolved but district mapped:
 District unresolved:
 
 - Included in national additive case counts.
-- Not merged into canonical district filters.
+- Not merged into default district filters.
 - Excluded from district denominator and district rate logic.
 - Surfaced in unresolved district/source-code QA.
 - Raw post district/governorate names stay audit-only.
@@ -138,7 +138,7 @@ interpretation.
 
 ## Trace Findings To Preserve
 
-Active canonical SQL mostly matches the intended source conventions:
+Active source SQL mostly matches the intended source conventions:
 
 - `scripts/surveillance/07_build_malaria_period_source.sql` post bridge joins
   post district codes through `district_code_heram_who_` and post HF codes
@@ -224,7 +224,7 @@ Pass 2: Fix current 2023 drift.
 
 Pass 3: Contain BI-facing labels.
 
-- Ensure BI-facing facts keep canonical NMCP district/governorate labels when a
+- Ensure BI-facing facts keep NMCP mapped district/governorate labels when a
   post source district code maps.
 - For unresolved district rows, use explicit unresolved status and neutral or
   synthetic identifiers rather than raw post names as normal filter labels.
@@ -246,7 +246,7 @@ Pass 4: Align contracts and docs.
 Pass 5: Validate behavior.
 
 - Check additive parity to external post rows by all imported post years.
-- Check that mapped district codes have one BI-facing canonical district and
+- Check that mapped district codes have one BI-facing mapped district and
   governorate label.
 - Check that raw post name variants remain audit-only.
 - Check that unresolved district rows are counted nationally but are not

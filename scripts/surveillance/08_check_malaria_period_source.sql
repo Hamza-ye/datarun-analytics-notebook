@@ -418,7 +418,7 @@ FROM (
     'source_name_variant_summary',
     (SELECT count(*)::text FROM surveillance_audit.malaria_post_source_name_variant_summary),
     'INFO',
-    'Mapped post source district/governorate spellings that differ from canonical NMCP labels'
+    'Mapped post source district/governorate spellings that differ from NMCP mapped labels'
   UNION ALL
   SELECT
     'post_facility_bridge',

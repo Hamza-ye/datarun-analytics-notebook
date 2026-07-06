@@ -1,4 +1,4 @@
--- Remove duplicate canonical objects that were created during bootstrap in
+-- Remove duplicate legacy objects that were created during bootstrap in
 -- analytics/gis after the surveillance schema has been validated.
 --
 -- This intentionally does not drop historical/parity or still-needed staging

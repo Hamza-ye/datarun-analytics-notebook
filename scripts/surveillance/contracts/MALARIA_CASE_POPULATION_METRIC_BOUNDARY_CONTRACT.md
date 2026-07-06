@@ -51,7 +51,7 @@ population values across period rows.
 | `surveillance.malaria_hf_year_fact` | `year + hf_code` | HF annual case/population metric surface | yes, when eligibility status allows |
 | `surveillance_audit.population_hf_year` | `year + hf_code` | HF denominator owner | denominator only |
 | `surveillance_audit.population_district_year` | `year + district_code_nmcp` | district denominator owner | denominator only |
-| `surveillance_audit.malaria_post_*` QA tables | source QA grains | unresolved/synthetic facility cleanup evidence | no |
+| `surveillance_audit.malaria_post_*` QA tables | source QA grains | unresolved facility, district-code, and source-name cleanup evidence | no |
 
 `surveillance.malaria_hf_year_fact` is the accepted HF year-grain metric
 surface.
@@ -138,6 +138,7 @@ District status mapping:
 | district annual denominator exists but case rows include HFs without HF population surface | `valid_with_warning` | rates allowed as district population rates with HF-denominator warning visible |
 | district annual denominator is missing | `counts_only` | cases visible; no district rate |
 | district denominator has missing PPC/HF population | `counts_only` | cases visible; rate withheld because partial denominator can inflate rates |
+| `district_mapping_status <> 'mapped'` | `counts_only` | cases visible nationally; no defensible mapped district denominator |
 | year outside denominator range | `counts_only` | cases visible; denominator contract does not cover the year |
 
 District population rates are district-population metrics. They are not proof

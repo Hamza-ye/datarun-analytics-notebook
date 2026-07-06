@@ -1,9 +1,16 @@
+-- HISTORICAL/RETIRED BOOTSTRAP SQL.
+--
+-- Do not run this as an active malaria surveillance refresh. It can recreate
+-- older analytics materialized views with pre-contract geography fallback and
+-- naming behavior. Current rebuilds live under scripts/surveillance/.
+--
 -- Analytics surface for Superset:
 -- 1) facility-level catchment enrichment (population + match metadata)
 -- 2) malaria fact enriched with population/context
 -- 3) period-level quantiles for robust dashboard distributions
 --
--- This file creates production objects intended for BI usage.
+-- Historical note: this file originally created production objects intended for
+-- BI usage. It is no longer the active production path.
 
 BEGIN;
 

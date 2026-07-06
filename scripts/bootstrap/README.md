@@ -8,8 +8,13 @@ Active malaria surveillance work now lives in:
 
 - [../surveillance/README.md](/home/hamza/datarun_analytics/scripts/surveillance/README.md)
 
-Do not add new canonical malaria surveillance surfaces here unless the work is
-strictly bootstrap discovery or historical parity documentation.
+Do not add or run new malaria surveillance analytical surfaces here unless the
+work is strictly bootstrap discovery or historical parity documentation.
+
+Some historical SQL in this folder can still recreate old analytics materialized
+views. Those files predate the current surveillance contracts and may carry
+stale source-year, naming, and unresolved-code behavior. Treat them as evidence
+only; active rebuilds belong in `scripts/surveillance/`.
 
 ## Purpose
 

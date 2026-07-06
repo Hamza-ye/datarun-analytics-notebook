@@ -47,9 +47,42 @@ Rules:
 - Post-2023 rows are retained. Unresolved facilities receive deterministic
   synthetic HF keys under the synthetic facility contract.
 - Post district mapping uses `dis_code -> district_code_heram_who_`.
+- Mapped post district/governorate labels use NMCP mapped labels from
+  `dims.district_codes_mapping`, not raw post source spellings.
+- Unmapped post district codes are retained with `UNRESOLVED_DH_*` district
+  codes, neutral BI-facing labels, and `district_mapping_status` values.
+- Raw post `dis_code`, `gov_code`, `dis_name`, and `gov_name` are exposed in
+  QA/audit surfaces, not default BI filters.
 - No fallback from post `hf_code` to `hf_code_mapped` is used.
-- Raw abbreviations stay in `surveillance_audit.malaria_period_source`.
+- Raw metric abbreviations stay in `surveillance_audit.malaria_period_source`.
   BI-facing facts expose readable metric names.
+
+## Post Source QA Surfaces
+
+Unresolved post facility QA:
+
+- `surveillance_audit.malaria_post_unmatched_rows`
+- `surveillance_audit.malaria_post_unmatched_district_summary`
+- `surveillance_audit.malaria_post_synthetic_facility_surface`
+
+Unresolved post district/source-code QA:
+
+- `surveillance_audit.malaria_post_unresolved_district_rows`
+- `surveillance_audit.malaria_post_unresolved_district_summary`
+- `surveillance_audit.malaria_post_source_name_variant_summary`
+
+`malaria_post_unmatched_district_summary` is a compatibility surface grouped by
+source district over synthetic/unmatched HF rows. It is not the full unresolved
+district-code QA surface.
+
+Accepted status fields:
+
+- `district_mapping_status`: `mapped`, `unresolved_district_code`,
+  `blank_source_district_code`
+- `hf_mapping_status`: `mapped`, `unresolved_hf_code`,
+  `blank_source_hf_code`
+- `district_source_name_status`: `source_name_matches_mapping`,
+  `source_name_variant`, or `NULL`
 
 ## Period Semantics
 

@@ -1,11 +1,11 @@
--- Refresh the canonical malaria surveillance denominator and fact surfaces.
+-- Refresh malaria surveillance denominator and fact surfaces.
 --
--- The active canonical layer uses refresh-built tables instead of materialized
--- views to keep dependencies explicit and avoid MV-on-MV cascades.
+-- The active surveillance layer uses refresh-built tables instead of
+-- materialized views to keep dependencies explicit and avoid MV-on-MV cascades.
 --
 -- Prerequisite:
 -- - run 07_build_malaria_period_source.sql first, or use
---   refresh_surveillance_canonical.sh.
+--   refresh_surveillance_surfaces.sh.
 
 BEGIN;
 
@@ -13,7 +13,7 @@ CREATE SCHEMA IF NOT EXISTS surveillance;
 CREATE SCHEMA IF NOT EXISTS surveillance_audit;
 
 COMMENT ON SCHEMA surveillance IS
-  'Canonical malaria surveillance BI-facing analytical surfaces.';
+  'Malaria surveillance BI-facing analytical surfaces.';
 
 COMMENT ON SCHEMA surveillance_audit IS
   'Surveillance source-normalized, denominator, patch, and QA rebuild tables.';
@@ -755,6 +755,7 @@ SELECT
   nmcp_unit_name,
   district_code,
   gov_name,
+  gov_name AS governorate_name,
   district_name,
   hf_code,
   hf_name,
@@ -952,7 +953,7 @@ hf_year AS (
     END AS district_source_name_status,
     min(f.district_code) FILTER (WHERE f.district_code IS NOT NULL) AS district_code,
     min(f.district_name) FILTER (WHERE f.district_name IS NOT NULL) AS district_name,
-    min(f.gov_name) FILTER (WHERE f.gov_name IS NOT NULL) AS governorate_name,
+    min(f.governorate_name) FILTER (WHERE f.governorate_name IS NOT NULL) AS governorate_name,
     min(f.period_start_date) AS first_period_start_date,
     max(f.period_start_date) AS last_period_start_date,
 

@@ -86,7 +86,7 @@ Population quality flags surface these conditions:
 | valid CSV single PPC/year | use CSV population |
 | duplicate valid CSV PPC/year | sum duplicate rows and flag `CSV_DUPLICATE_PPC_AGGREGATED` |
 | missing, invalid, or sentinel CSV | fallback to 2004/2022 anchor CAGR when anchors qualify |
-| approved manual override | patch replaces canonical value |
+| approved manual override | patch replaces baseline value |
 | PPC belongs to multiple HFs | split equally and flag shared PPC allocation |
 | missing denominator | preserve case rows and expose denominator quality flags |
 

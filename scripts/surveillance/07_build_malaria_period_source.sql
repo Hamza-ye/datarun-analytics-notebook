@@ -1,4 +1,4 @@
--- Build canonical malaria period source from external pre and post malaria tables
+-- Build source-normalized malaria period rows from external pre and post tables
 -- Goal:
 -- - one wide row per period + facility
 -- - post_2023 style schema for BI
@@ -768,8 +768,8 @@ SELECT
   b.gov_code AS source_gov_code,
   b.gov_name_post AS source_gov_name,
   b.district_code AS district_code_nmcp,
-  b.district_name AS canonical_district_name,
-  b.gov_name AS canonical_gov_name,
+  b.district_name AS nmcp_district_name,
+  b.gov_name AS nmcp_governorate_name,
   b.district_source_name_status,
   COUNT(*)::bigint AS row_count,
   COUNT(DISTINCT NULLIF(trim(p.hf_code::text), ''))::bigint AS source_hf_code_count,
@@ -799,7 +799,7 @@ CREATE INDEX malaria_post_source_name_variant_summary_idx
   ON surveillance_audit.malaria_post_source_name_variant_summary (district_code_nmcp, source_dis_code);
 
 COMMENT ON TABLE surveillance_audit.malaria_post_source_name_variant_summary IS
-  'Mapped post-source district/governorate names that differ from canonical NMCP labels; audit-only and not BI filter labels.';
+  'Mapped post-source district/governorate names that differ from NMCP mapped labels; audit-only and not BI filter labels.';
 
 CREATE TABLE surveillance_audit.malaria_post_synthetic_facility_surface AS
 SELECT

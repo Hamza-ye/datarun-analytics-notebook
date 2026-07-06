@@ -1,5 +1,5 @@
 -- Adopt the already-imported customer population CSV raw table into the
--- canonical surveillance schema.
+-- surveillance audit schema.
 --
 -- This is an initial migration script. Future refreshes should use
 -- 02_refresh_surveillance_canonical.sql after the raw table is already present.
@@ -10,7 +10,7 @@ CREATE SCHEMA IF NOT EXISTS surveillance;
 CREATE SCHEMA IF NOT EXISTS surveillance_audit;
 
 COMMENT ON SCHEMA surveillance IS
-  'Canonical malaria surveillance BI-facing analytical surfaces.';
+  'Malaria surveillance BI-facing analytical surfaces.';
 
 COMMENT ON SCHEMA surveillance_audit IS
   'Surveillance source-normalized, denominator, patch, and QA rebuild tables.';

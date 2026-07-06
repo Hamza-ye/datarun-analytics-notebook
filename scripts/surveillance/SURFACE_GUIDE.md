@@ -5,7 +5,7 @@ not the owner of detailed contract rules. Use [contracts/README.md](contracts/RE
 for the authoritative contract map.
 
 For layer diagrams, grains, joins, and schema boundaries, use
-[CANONICAL_LAYER_GUIDE.md](CANONICAL_LAYER_GUIDE.md).
+[SURVEILLANCE_LAYER_GUIDE.md](SURVEILLANCE_LAYER_GUIDE.md).
 
 ## Current Readiness
 
@@ -69,7 +69,7 @@ metric surfaces named in the case/population metric boundary.
 Normal refresh:
 
 ```bash
-scripts/surveillance/refresh_surveillance_canonical.sh
+scripts/surveillance/refresh_surveillance_surfaces.sh
 ```
 
 Validation:
@@ -81,3 +81,6 @@ psql -d datarun_meta -v ON_ERROR_STOP=1 -f scripts/surveillance/03_check_surveil
 The refresh wrapper rebuilds the source-normalized case substrate, denominator
 tables, BI-facing facts, HF alert signal surface, EPI status evidence tables,
 and schema split checks.
+
+`refresh_surveillance_canonical.sh` remains only as a compatibility wrapper for
+older operational habits.

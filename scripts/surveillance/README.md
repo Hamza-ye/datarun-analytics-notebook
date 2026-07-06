@@ -11,7 +11,7 @@ old bootstrap materialized views as active inputs for new surveillance work.
 
 - [contracts/README.md](contracts/README.md): contract index and ownership.
 - [SURFACE_GUIDE.md](SURFACE_GUIDE.md): current BI-facing surface summary.
-- [CANONICAL_LAYER_GUIDE.md](CANONICAL_LAYER_GUIDE.md): layer and grain map.
+- [SURVEILLANCE_LAYER_GUIDE.md](SURVEILLANCE_LAYER_GUIDE.md): layer and grain map.
 - [provenance/malaria_bi_dashboard_implementation_brief_2026-07-05.md](provenance/malaria_bi_dashboard_implementation_brief_2026-07-05.md):
   Superset-ready implementation handoff for the accepted BI boundary.
 
@@ -43,6 +43,7 @@ old bootstrap materialized views as active inputs for new surveillance work.
 | Case/population metrics | [contracts/MALARIA_CASE_POPULATION_METRIC_BOUNDARY_CONTRACT.md](contracts/MALARIA_CASE_POPULATION_METRIC_BOUNDARY_CONTRACT.md) |
 | HF alert signal | [contracts/MALARIA_HF_ALERT_SIGNAL_CONTRACT.md](contracts/MALARIA_HF_ALERT_SIGNAL_CONTRACT.md) |
 | EPI status boundary | [contracts/MALARIA_EPI_STATUS_BOUNDARY_CONTRACT.md](contracts/MALARIA_EPI_STATUS_BOUNDARY_CONTRACT.md) |
+| Naming convention | [contracts/SURVEILLANCE_NAMING_CONVENTION.md](contracts/SURVEILLANCE_NAMING_CONVENTION.md) |
 
 ## Schemas
 
@@ -68,7 +69,8 @@ normalized, patched, allocated, or checked belong in `surveillance_audit`.
 Keep executable refresh/check scripts at this root:
 
 - numbered SQL scripts
-- `refresh_surveillance_canonical.sh`
+- `refresh_surveillance_surfaces.sh`
+- `refresh_surveillance_canonical.sh` compatibility wrapper for older usage
 
 Keep durable contracts in:
 
@@ -87,7 +89,7 @@ scripts/surveillance/provenance/
 Normal refresh:
 
 ```bash
-scripts/surveillance/refresh_surveillance_canonical.sh
+scripts/surveillance/refresh_surveillance_surfaces.sh
 ```
 
 Validation:
@@ -96,8 +98,10 @@ Validation:
 psql -d datarun_meta -v ON_ERROR_STOP=1 -f scripts/surveillance/03_check_surveillance_canonical.sql
 ```
 
-The wrapper is the normal entry point. The numbered SQL scripts remain at the
-root as explicit rebuild/check components.
+The surface refresh wrapper is the normal entry point. The old
+`refresh_surveillance_canonical.sh` name remains as a compatibility wrapper
+only. The numbered SQL scripts remain at the root as explicit rebuild/check
+components.
 
 Do not rerun `01_adopt_population_raw.sql` as a normal refresh. It is a
 one-time migration from the old bootstrap location. Do not rerun
