@@ -117,6 +117,6 @@ Invariant checks all returned zero issues:
 candidate for CHV/month source comparison and reconciliation. It can feed a QA
 or management monitoring dashboard when labelled as comparison evidence.
 
-The next separate surface should be `iccm_scope_quality_summary` / reporting
-visibility for management questions about CHVs with no observed source rows and
-missing TFC responsibility by TFC/district.
+The separate `iccm_scope_quality_summary` / reporting visibility surface now
+carries management questions about CHVs with no observed source rows and missing
+TFC responsibility by TFC/district.

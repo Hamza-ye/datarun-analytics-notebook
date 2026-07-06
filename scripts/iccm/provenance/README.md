@@ -29,6 +29,7 @@ Current contents include:
   `task19_service_metric_field_profile_2026-07-06.md` /
   `task20_service_metric_period_2026-07-06.md` /
   `task21_tfc_monthly_support_metric_period_2026-07-06.md` /
-  `task22_chv_tfc_monthly_service_comparison_2026-07-06.md`.
+  `task22_chv_tfc_monthly_service_comparison_2026-07-06.md` /
+  `task23_scope_quality_summary_2026-07-06.md`.
 - replacement/investigation notes such as
   `stock_pressure_replacement_waves_2026-06-30.md`.

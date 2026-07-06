@@ -75,7 +75,7 @@ work-schema names unless source profiling proves the stated grain is wrong.
 | service metric period candidate | `iccm_service_metric_period` | CHV/team and period, with template/work-type dimensions as needed | Aggregates submitted service values from the observed source path. The first accepted build exposes direct awareness and case-register metrics only; stock-consumption requires a separate accepted extension. |
 | TFC monthly support metric period candidate | `iccm_tfc_monthly_support_metric_period` | TFC target CHV and report month | Aggregates TFC-submitted monthly support values for reconciliation/QA. It must label values as TFC-reported and must not replace direct CHV service metrics. |
 | CHV/TFC monthly comparison candidate | `iccm_chv_tfc_monthly_service_comparison` | CHV and month where either direct CHV service or TFC monthly support exists | Places direct CHV monthly rollups beside TFC-reported monthly support values. It is source comparison/QA only, not a single source of truth or completeness/readiness surface. |
-| source/scope QA candidate | `iccm_scope_quality_summary` | warning/unresolved summary grain | Supports unresolved, warning, freshness, and mismatch review. It is QA/supporting context, not a service metric fact. |
+| source/scope QA candidate | `iccm_scope_quality_summary` | CHV and reporting month from the accepted visibility month set | Supports no-source row visibility, missing TFC responsibility review, unresolved/warning context, freshness, and mismatch review. It is QA/supporting context, not a service metric fact or final completeness/readiness surface. |
 
 Names are intentionally descriptive, not authoritative. Do not use `canonical`,
 `official`, `final`, or broad `fact` names until the surface role and grain are
@@ -224,6 +224,59 @@ Current implementation:
   their accepted source totals with zero deltas.
 - two direct-service rows have no service period and are therefore reported by
   checks as not month-comparable, not assigned to a synthetic month.
+
+## Scope Quality / Reporting Visibility
+
+`iccm_scope_quality_summary` may answer management visibility questions such as:
+
+- which CHVs have no observed source row for a reporting month.
+- which CHVs have direct CHV service rows, TFC monthly rows, both, or neither.
+- which current CHV scope rows have no checked TFC responsibility.
+- how these states group by TFC, district, and CHV.
+
+Accepted rules:
+
+- Target universe is the union of current CHV scope, current TFC target
+  responsibility, and CHV keys already observed in the accepted comparison
+  surface.
+- Reporting months come from observed months present in
+  `iccm_chv_tfc_monthly_service_comparison`. This is a visibility month set,
+  not a final due-calendar contract.
+- Grain is one CHV/reporting-month visibility row.
+- Source presence values must come from the accepted comparison surface where a
+  source row exists; generated no-source rows must be labelled explicitly.
+- TFC responsibility status must come from
+  `iccm_tfc_chv_authority_input`, not from old `chv_*` tables or dashboard
+  assets.
+- CHV scope and assignment context must come from `iccm_chv_scope_input`.
+- CHV admin district context may come from `iccm_chv_admin_district_input` and
+  must remain admin/context evidence, not service-area truth.
+
+Excluded from this visibility surface:
+
+- final reporting completeness/readiness.
+- an official reporting calendar or deadline policy.
+- stock ledger/custody interpretation.
+- denominators, population, or incidence metrics.
+- old `chv_*`, pivot, or legacy Superset surfaces.
+
+This surface may be used for urgent management monitoring because it exposes
+scope gaps and no-source rows honestly. A future completeness/readiness
+contract can replace or refine its month policy, but it must not silently
+reinterpret these rows as final completeness facts.
+
+Current implementation:
+
+- build SQL:
+  [51_build_iccm_scope_quality_summary.sql](51_build_iccm_scope_quality_summary.sql)
+- check SQL:
+  [52_check_iccm_scope_quality_summary.sql](52_check_iccm_scope_quality_summary.sql)
+- checked row count: 20,670 CHV/month visibility rows.
+- checked CHV keys: 2,067 across 10 observed months, 2,048 current CHV teams,
+  71 TFC teams, and 74 districts.
+- source preservation checks: all rows and totals from
+  `iccm_chv_tfc_monthly_service_comparison` preserve with zero deltas.
+- shape and flag invariants: zero issues.
 
 ## BI Consumption Rule
 

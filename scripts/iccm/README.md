@@ -118,6 +118,14 @@ from the ICCM workflow:
 - [50_check_iccm_chv_tfc_monthly_service_comparison.sql](/home/hamza/datarun_analytics/scripts/iccm/50_check_iccm_chv_tfc_monthly_service_comparison.sql)
   checks comparison grain, source-total preservation, source-presence statuses,
   and period/key exclusions for `iccm_chv_tfc_monthly_service_comparison`.
+- [51_build_iccm_scope_quality_summary.sql](/home/hamza/datarun_analytics/scripts/iccm/51_build_iccm_scope_quality_summary.sql)
+  builds the current-path CHV/month reporting visibility candidate from
+  current CHV scope, TFC target responsibility, admin-district context, and the
+  checked CHV/TFC monthly comparison surface. It exposes no-source rows and
+  missing TFC responsibility without claiming final completeness/readiness.
+- [52_check_iccm_scope_quality_summary.sql](/home/hamza/datarun_analytics/scripts/iccm/52_check_iccm_scope_quality_summary.sql)
+  checks generated shape, source-total preservation, missing-TFC flags, and
+  status invariants for `iccm_scope_quality_summary`.
 - [37_check_iccm_legacy_removal_dependencies.sql](/home/hamza/datarun_analytics/scripts/iccm/37_check_iccm_legacy_removal_dependencies.sql)
   checks whether removal-bound ICCM `chv_*` objects have PostgreSQL
   dependencies.
@@ -150,6 +158,10 @@ This is naming hygiene for the current candidate path, not a durable endpoint:
   candidate between direct CHV monthly service rollups and TFC-reported monthly
   support values. It must not be treated as a single source of truth,
   completeness/readiness, stock ledger/custody, or BI mart.
+- `*_scope_quality_summary`: generated reporting visibility and QA candidate
+  over current scope, TFC responsibility, and observed source presence. It may
+  generate no-source rows, but it must not be treated as final
+  completeness/readiness or an official due calendar.
 - `*_observed_work_overlay`: generated observed submitted-work overlay.
 - `*_removal_dependencies` and `drop_*_removal_bound_objects`: cleanup gates.
 
@@ -183,6 +195,11 @@ Current reconciliation note:
   TFC monthly support surface. It preserves both source roles and source
   presence states; it is not reporting completeness/readiness and does not
   generate rows for CHVs with neither source.
+- `iccm_scope_quality_summary` is the current CHV/month reporting visibility
+  candidate. It crosses current CHV scope, TFC target responsibility, and
+  observed-source keys with observed months from the comparison surface so
+  management can filter no-source rows and missing TFC responsibility by
+  district/TFC. It is not final completeness/readiness.
 
 ## Historical Source Stance
 
@@ -232,6 +249,7 @@ Current candidate ICCM objects in `iccm_work`:
 - `iccm_service_metric_period`
 - `iccm_tfc_monthly_support_metric_period`
 - `iccm_chv_tfc_monthly_service_comparison`
+- `iccm_scope_quality_summary`
 - `iccm_observed_work_overlay`
 
 Removal-bound and dropped from `datarun_meta`:
@@ -279,5 +297,6 @@ Current provenance notes include:
 - [CHV_CONTEXT.md](/home/hamza/datarun_analytics/scripts/iccm/provenance/CHV_CONTEXT.md)
 - [WORK_STRATEGY_AND_PLAN.md](/home/hamza/datarun_analytics/scripts/iccm/provenance/WORK_STRATEGY_AND_PLAN.md)
 - [task22_chv_tfc_monthly_service_comparison_2026-07-06.md](/home/hamza/datarun_analytics/scripts/iccm/provenance/task22_chv_tfc_monthly_service_comparison_2026-07-06.md)
+- [task23_scope_quality_summary_2026-07-06.md](/home/hamza/datarun_analytics/scripts/iccm/provenance/task23_scope_quality_summary_2026-07-06.md)
 - dated task notes and replacement-wave notes under
   [provenance/](/home/hamza/datarun_analytics/scripts/iccm/provenance).
