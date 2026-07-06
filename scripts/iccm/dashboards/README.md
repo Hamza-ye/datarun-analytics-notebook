@@ -13,5 +13,8 @@ or dashboards.
 Current files:
 
 - [ICCM_BI_DASHBOARD_IMPLEMENTATION_BRIEF_2026-07-06.md](ICCM_BI_DASHBOARD_IMPLEMENTATION_BRIEF_2026-07-06.md)
+- [ICCM_DASHBOARD_GLOSSARY_EN.md](ICCM_DASHBOARD_GLOSSARY_EN.md)
+- [ICCM_DASHBOARD_GLOSSARY_AR.md](ICCM_DASHBOARD_GLOSSARY_AR.md)
 - [MCP_WORK_REGISTRY.md](MCP_WORK_REGISTRY.md)
 - [apply_iccm_superset_dataset_metadata.py](apply_iccm_superset_dataset_metadata.py)
+- [apply_iccm_superset_dashboard_layout.py](apply_iccm_superset_dashboard_layout.py)

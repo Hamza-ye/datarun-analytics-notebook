@@ -153,7 +153,8 @@ Dataset: `iccm_scope_quality_summary`
 
 Default filters:
 
-- `period_start_date`: latest available month by default.
+- `period_start_date`: latest completed month by default. The current open
+  month can be selected intentionally when management wants in-month review.
 - `visibility_governorate_name`, `visibility_district_name`,
   `visibility_tfc_team_name`.
 - `reporting_visibility_status`, `scope_visibility_status`,
@@ -164,71 +165,79 @@ Top section:
 - KPI: current visibility CHVs.
 - KPI: no-source CHV/month rows.
 - KPI: missing TFC responsibility CHVs.
-- KPI: direct-source CHV/months.
-- KPI: TFC-source CHV/months.
 
 Primary attention section:
 
 - ranked table by district/TFC with no-source rows, missing TFC responsibility,
   direct-source rows, and TFC-source rows.
-- stacked bar by district for reporting visibility status.
-- trend by month for no-source, direct-only, TFC-only, and both-source rows.
+- this table is the primary click/cross-filter surface.
 
 Investigation section:
 
+- trend by month for no-source, direct-only, TFC-only, and both-source rows.
 - CHV table with CHV code/name, district, TFC, scope status, TFC responsibility
   status, latest source month, reporting visibility status, and management
   attention status.
 
-Draft chart lane:
+Implemented chart lane:
 
 | order | chart title | dataset | chart type | metrics / columns | purpose |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Current Scope CHVs | `iccm_scope_quality_summary` | KPI / Big Number | `current_scope_chvs` | Immediate denominator for visibility follow-up. |
-| 2 | CHV Months With No Source | `iccm_scope_quality_summary` | KPI / Big Number | `no_source_chv_months`, optional `no_source_chv_month_rate` | Main management attention signal. |
-| 3 | CHVs Missing TFC Responsibility | `iccm_scope_quality_summary` | KPI / Big Number | `missing_tfc_responsibility_chvs`, optional `missing_tfc_responsibility_rate` | Shows where supervisor responsibility needs cleanup. |
-| 4 | Reporting Visibility By Month | `iccm_scope_quality_summary` | time-series line or area | `no_source_chv_months`, `direct_only_chv_months`, `tfc_only_chv_months`, `both_source_chv_months` | Shows whether visibility is improving or degrading. |
-| 5 | District/TFC Attention Ranking | `iccm_scope_quality_summary` | table | district, TFC, `current_scope_chvs`, `no_source_chv_months`, `missing_tfc_responsibility_chvs`, `source_difference_chv_months` | Primary click surface for management follow-up. |
-| 6 | CHV Follow-up Detail | `iccm_scope_quality_summary` | table | CHV, district, TFC, scope status, reporting status, latest source months, management attention status | Investigation table after filtering. |
+| 2 | No-source CHV Months | `iccm_scope_quality_summary` | KPI / Big Number | `no_source_chv_months` | Main management attention signal. |
+| 3 | Missing TFC Responsibility | `iccm_scope_quality_summary` | KPI / Big Number | `missing_tfc_responsibility_chvs` | Shows where supervisor responsibility needs cleanup. |
+| 4 | District/TFC Attention Ranking | `iccm_scope_quality_summary` | native table | district, TFC, `current_scope_chvs`, `no_source_chv_months`, `missing_tfc_responsibility_chvs`, `source_difference_chv_months`, direct/TFC source rows | Primary click surface for management follow-up. |
+| 5 | Reporting Visibility Trend | `iccm_scope_quality_summary` | time-series line | `no_source_chv_months`, `direct_only_chv_months`, `tfc_only_chv_months`, `both_source_chv_months` | Shows whether visibility is improving or degrading. |
+| 6 | CHV Follow-up Queue | `iccm_scope_quality_summary` | native table | CHV, district, TFC, scope status, reporting status, latest source months, attention status, no-source/source-difference/case metrics | Investigation queue after filtering. |
 
 ## Dashboard 2: ICCM Service And TFC Reconciliation
 
 Default filters:
 
-- `period_start_date`.
+- `period_start_date`: latest completed month by default. The current open
+  month can be selected intentionally when management wants in-month review.
 - district, TFC, CHV code/name.
-- direct service status and TFC support status where applicable.
+- source presence where applicable.
 
-Direct service section:
+Top section:
+
+- KPI: direct positive cases.
+- KPI: TFC positive cases.
+- KPI: rows with comparable direct-vs-TFC value differences.
+- KPI: difference rate.
+
+Source reconciliation section:
+
+- monthly reconciliation difference trend.
+- monthly source-presence distribution.
+
+Service volume section:
 
 - monthly direct case rows, tested cases, positive cases, and test positivity.
-- monthly direct treated and referred cases.
-- monthly direct awareness sessions and beneficiaries.
-
-TFC support section:
-
 - monthly TFC probable, tested, confirmed positive, treated, and referred
   cases.
-- TFC education sessions and beneficiaries.
+- monthly direct awareness sessions and beneficiaries.
 - TFC mRDT/ACT received and stockout report counts.
 
-Comparison section:
+Investigation section:
 
-- source-presence distribution.
-- rows with comparable value differences.
 - ranked CHV/month table by absolute case/positive/treatment deltas.
 
-Draft chart lane:
+Implemented chart lane:
 
 | order | chart title | dataset | chart type | metrics / columns | purpose |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Direct CHV Service Trend | `iccm_service_metric_period` | time-series line | `direct_case_rows`, `direct_tested_cases`, `direct_positive_cases`, `direct_test_positivity` | Service-awareness of what CHVs directly recorded. |
-| 2 | Direct Awareness Reach | `iccm_service_metric_period` | time-series line or bar | `direct_awareness_sessions`, `direct_awareness_beneficiaries` | Shows community awareness activity and reach. |
-| 3 | TFC Monthly Service Trend | `iccm_tfc_monthly_support_metric_period` | time-series line | `tfc_probable_cases`, `tfc_tested_cases`, `tfc_confirmed_positive_cases`, `tfc_test_positivity` | Parallel TFC-reported service picture. |
-| 4 | TFC Support Supplies | `iccm_tfc_monthly_support_metric_period` | bar or mixed time-series | `tfc_mrdt_received`, `tfc_act_received`, `tfc_mrdt_stockout_reports`, `tfc_act_stockout_reports` | Shows support and stockout signals from TFC reports. |
-| 5 | Direct/TFC Source Presence | `iccm_chv_tfc_monthly_service_comparison` | stacked bar | `both_source_rows`, `direct_only_rows`, `tfc_only_rows` | Shows source split without choosing one as truth. |
-| 6 | Reconciliation Difference Trend | `iccm_chv_tfc_monthly_service_comparison` | time-series line | `rows_with_value_difference`, `value_difference_rate`, `abs_case_row_delta`, `abs_positive_delta` | Finds divergence periods and scale. |
-| 7 | Largest CHV/Month Differences | `iccm_chv_tfc_monthly_service_comparison` | table | CHV, district, TFC, source presence, direct values, TFC values, delta values | Review queue for QA and program follow-up. |
+| 1 | Direct Positive Cases | `iccm_service_metric_period` | KPI / Big Number | `direct_positive_cases` | Immediate direct-service volume signal. |
+| 2 | TFC Positive Cases | `iccm_tfc_monthly_support_metric_period` | KPI / Big Number | `tfc_confirmed_positive_cases` | Immediate TFC-reported volume signal. |
+| 3 | Rows With Difference | `iccm_chv_tfc_monthly_service_comparison` | KPI / Big Number | `rows_with_value_difference` | Immediate reconciliation attention signal. |
+| 4 | Difference Rate | `iccm_chv_tfc_monthly_service_comparison` | KPI / Big Number | `value_difference_rate` | Normalized reconciliation attention signal. |
+| 5 | Reconciliation Difference Trend | `iccm_chv_tfc_monthly_service_comparison` | mixed time-series | `rows_with_value_difference`, `value_difference_rate`, `abs_case_row_delta`, `abs_positive_delta` | Finds divergence periods and scale. |
+| 6 | Source Presence | `iccm_chv_tfc_monthly_service_comparison` | stacked time-series bar | `both_source_rows`, `direct_only_rows`, `tfc_only_rows` | Shows source split without choosing one as truth. |
+| 7 | Direct Cases And Positivity | `iccm_service_metric_period` | mixed time-series | `direct_case_rows`, `direct_tested_cases`, `direct_positive_cases`, `direct_test_positivity` | Service-awareness of what CHVs directly recorded. |
+| 8 | TFC Cases And Positivity | `iccm_tfc_monthly_support_metric_period` | mixed time-series | `tfc_probable_cases`, `tfc_tested_cases`, `tfc_confirmed_positive_cases`, `tfc_test_positivity` | Parallel TFC-reported service picture. |
+| 9 | Direct Awareness Reach | `iccm_service_metric_period` | mixed time-series | `direct_awareness_sessions`, `direct_awareness_beneficiaries` | Shows community awareness activity and reach. |
+| 10 | TFC Supplies And Stockouts | `iccm_tfc_monthly_support_metric_period` | mixed time-series | `tfc_mrdt_received`, `tfc_act_received`, `tfc_mrdt_stockout_reports`, `tfc_act_stockout_reports` | Shows support and stockout signals from TFC reports. |
+| 11 | CHV-month Difference Queue | `iccm_chv_tfc_monthly_service_comparison` | native table | CHV, district, TFC, source presence, direct values, TFC values, delta values | Review queue for QA and program follow-up. |
 
 ## Created Superset Assets
 
@@ -237,16 +246,19 @@ Created on 2026-07-06:
 - Dashboard `187`: `ICCM Reporting Visibility`, unpublished.
   - Charts: `507`, `508`, `509`, `510`, `511`, `512`.
 - Dashboard `188`: `ICCM Service And TFC Reconciliation`, unpublished.
-  - Charts: `513`, `514`, `515`, `516`, `517`, `518`, `519`.
+  - Charts: `513`, `514`, `515`, `516`, `517`, `518`, `519`, `520`,
+    `521`, `522`, `523`.
 
 All charts use the accepted current-path datasets listed above. No old ICCM
 dashboard, old `iccm_work.chv_*` dataset, or `pivot` dataset is an input.
 
-The MCP dashboard builder created chart memberships and a basic generated
-layout. It did not create dashboard-native filters or polished section layout.
-Those remain UI finish work before publishing.
+Dashboard layout, chart membership, native filters, cross-filter metadata, and
+table chart display parameters are managed by
+[`apply_iccm_superset_dashboard_layout.py`](apply_iccm_superset_dashboard_layout.py).
+The script also clears stale chart query contexts and uses Superset's native
+`table` visualization for queue tables.
 
-Required dashboard-native filters:
+Implemented dashboard-native filters:
 
 - `period_start_date`
 - governorate
@@ -258,18 +270,21 @@ Required dashboard-native filters:
 - management attention status
 - source presence status
 
+Default period behavior:
+
+- both dashboards default to the latest completed month from
+  `iccm_scope_quality_summary`.
+- on 2026-07-06 the latest completed month was `2026-06-01`; `2026-07-01` was
+  available but open and therefore not the default.
+
 Recommended UI finish:
 
-- Keep dashboard `187` focused on the management queue: KPI row, visibility
-  trend, district/TFC ranking table, CHV follow-up detail.
-- Keep dashboard `188` focused on service/reconciliation review: direct service
-  trends, TFC trends, source-presence trend, difference trend, CHV/month
-  difference table.
-- Enable cross-filtering from district/TFC/CHV tables where Superset supports
-  it.
+- Review the unpublished dashboards visually before publishing.
 - Apply conditional formatting in tables for no-source rows, missing TFC
-  responsibility, and nonzero direct-vs-TFC deltas.
-- Publish only after filters and layout are reviewed in the Superset UI.
+  responsibility, and nonzero direct-vs-TFC deltas if the native table editor
+  supports the desired rules cleanly.
+- Publish only after filters, table rendering, and chart sizing are reviewed in
+  the Superset UI.
 
 ## Superset Capability Notes
 
@@ -283,8 +298,6 @@ Can be created through MCP or Superset app-context scripts:
 
 Likely manual or UI-finished work:
 
-- polished dashboard grid layout.
-- dashboard-native filter configuration and cross-filter behavior.
 - conditional formatting rules in tables.
 - drill-to-detail behavior beyond regular filter interactions.
 - chart types not exposed by the MCP schema or not accepted by `generate_chart`.
@@ -292,8 +305,57 @@ Likely manual or UI-finished work:
 When MCP cannot produce a chart exactly, create the dataset and metric surface,
 document the intended chart, and finish it manually in Superset.
 
+## Table Visualization Standing
+
+The current accepted ICCM dashboards use Superset's native `table`
+visualization for the district/TFC, CHV follow-up, and CHV-month difference
+queues.
+
+The deployed Superset 6.1 static bundle contains the `ag-grid-table` plugin
+package and registration code, but browser testing showed a runtime error when
+saved charts used `ag-grid-table`:
+
+```text
+Error: Item with key "ag-grid-table" is not registered.
+```
+
+Because of that observed runtime behavior, `ag-grid-table` is evidence only for
+this slice, not an accepted dashboard dependency. It can be reconsidered after
+the current native-table dashboards are stable by creating a small disposable
+test chart and validating that the plugin renders in the deployed frontend.
+
+## Profiled Candidate: User Activity Visibility
+
+`public.user_last_seen` was profiled on 2026-07-06 as a candidate management
+signal for CHVs who have an assigned app user but have not yet appeared in the
+last-seen table.
+
+Evidence:
+
+- table shape: `user_id`, `last_seen`, and Airbyte metadata columns.
+- row profile: 1,864 users, all with non-null `last_seen`.
+- join path: `public.user_last_seen.user_id -> public.app_user.id` and
+  `public.team_user.user_id -> public.team.id -> public.team.uid`.
+- `iccm_scope_quality_summary.visibility_chv_team_uid` matched
+  `public.team.uid` for all 2,048 profiled current-scope CHV teams.
+- current-scope result:
+  - 1,718 CHVs had assigned users that had never appeared in
+    `public.user_last_seen`.
+  - 255 CHVs had users seen before the last 30 days.
+  - 74 CHVs had users seen in the last 30 days.
+  - 1 CHV had no assigned user.
+
+Standing:
+
+- This is a useful management/adoption signal.
+- It is not yet part of the accepted Superset datasets or dashboards.
+- It should be added only through the accepted scope-quality/reporting
+  visibility surface, or through a tightly owned companion visibility surface,
+  so the dashboard does not hide a separate uncontracted join.
+
 ## Glossary
 
-A user-facing glossary is required after the first saved dataset/chart pass.
-Create English and Arabic versions after the final dashboard columns and metric
-labels are known.
+User-facing English and Arabic glossary files are maintained in this directory:
+
+- [ICCM_DASHBOARD_GLOSSARY_EN.md](ICCM_DASHBOARD_GLOSSARY_EN.md)
+- [ICCM_DASHBOARD_GLOSSARY_AR.md](ICCM_DASHBOARD_GLOSSARY_AR.md)

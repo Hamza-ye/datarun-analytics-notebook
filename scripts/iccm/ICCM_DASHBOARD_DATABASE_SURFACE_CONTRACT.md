@@ -278,6 +278,28 @@ Current implementation:
   `iccm_chv_tfc_monthly_service_comparison` preserve with zero deltas.
 - shape and flag invariants: zero issues.
 
+Profiled candidate extension:
+
+- `public.user_last_seen` can provide CHV user activity/adoption visibility.
+- Join path profiled on 2026-07-06:
+  `public.user_last_seen.user_id -> public.app_user.id` and
+  `public.team_user.user_id -> public.team.id -> public.team.uid`.
+- `iccm_scope_quality_summary.visibility_chv_team_uid` matched
+  `public.team.uid` for all 2,048 current-scope CHV teams profiled.
+- Current-scope profile at profiling time:
+  - 1,718 CHVs had assigned users that had never appeared in
+    `public.user_last_seen`.
+  - 255 CHVs had users seen before the last 30 days.
+  - 74 CHVs had users seen in the last 30 days.
+  - 1 CHV had no assigned user.
+- This is a management visibility/adoption signal, not service reporting,
+  final completeness/readiness, or proof of clinical non-reporting.
+
+If accepted, this signal should extend the scope-quality/reporting visibility
+surface or a tightly owned companion visibility surface. It should not be
+implemented as an unrelated dashboard-only join that later agents must
+rediscover.
+
 ## BI Consumption Rule
 
 Superset datasets must be created only from accepted current-path database
