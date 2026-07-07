@@ -7,6 +7,18 @@ This brief turns the accepted surveillance BI and case/population metric
 contracts into Superset-ready datasets, metrics, and dashboard sections. It does
 not create or change Superset assets.
 
+2026-07-07 correction: district hard-table surfaces are now paused/demoted, and
+the former single `dashboard_default_included` flag is not accepted as a global
+filter. Additive burden charts must use reported time/scope/source filters
+without denominator eligibility. Denominator eligibility gates only incidence,
+case/population rates, and signal evaluation.
+
+Current profile evidence from 2026-07-07: filtering current weekly rows to
+denominator-qualified signal rows would exclude `91,181 / 310,622` reported
+confirmed cases (`29.35%`) across the current post-2023 weekly scope, and
+`345 / 1,142` reported confirmed cases (`30.21%`) in the latest imported week.
+That filter is therefore not a valid default for reported burden totals.
+
 Contract authority:
 
 - [../contracts/MALARIA_BI_PRESENTATION_CONTRACT.md](../contracts/MALARIA_BI_PRESENTATION_CONTRACT.md)
@@ -45,17 +57,19 @@ instruction source rather than changing the metric boundary.
 
 ## Dataset Plan
 
-Keep the five direct Superset virtual datasets from accepted surfaces. Their
+Keep direct Superset virtual datasets only for active accepted surfaces. Their
 names stay close to the source surface so later agents cannot mistake the
 grain.
 
 | Superset dataset name | SQL | main time column | grain | use |
 | --- | --- | --- | --- | --- |
-| `surveillance_malaria_district_period_fact` | `SELECT * FROM surveillance.malaria_district_period_fact` | `period_start_date` | `period_type + year + week + district_code` | default maps, period trends, district QA |
 | `surveillance_malaria_hf_period_fact` | `SELECT * FROM surveillance.malaria_hf_period_fact` | `period_start_date` | `period_type + year + week + hf_code` | HF drilldown, facility QA |
-| `surveillance_malaria_district_year_fact` | `SELECT * FROM surveillance.malaria_district_year_fact` | `first_period_start_date` | `year + district_code` | district annual rates, annual district summaries |
 | `surveillance_malaria_hf_year_fact` | `SELECT * FROM surveillance.malaria_hf_year_fact` | `first_period_start_date` | `year + hf_code` | HF annual rates and denominator QA |
 | `surveillance_malaria_hf_period_alert_signal` | `SELECT * FROM surveillance.malaria_hf_period_alert_signal` | `period_start_date` | `period_type + year + period_number + hf_code` | HF alert signal, baseline context, and review queue |
+
+Previously created Superset datasets over paused district hard tables are
+historical assets that need migration or removal. Do not use them as active
+dashboard sources until district aggregation is reaccepted.
 
 For `Surveillance Dashboard V2`, add one Superset-only presentation virtual
 dataset. It joins accepted HF-period facts to accepted HF-period alert signals
@@ -128,8 +142,12 @@ SELECT
   f.period_type = 'W'
     AND f.program_scope = 'current_nmcp_scope'
     AND f.source_era = 'current_post_2023_weekly'
-    AND s.case_population_metric_status IN ('eligible', 'valid_with_warning')
-      AS dashboard_default_included,
+      AS dashboard_reported_burden_scope_included,
+  f.period_type = 'W'
+    AND f.program_scope = 'current_nmcp_scope'
+    AND f.source_era = 'current_post_2023_weekly'
+    AND COALESCE(s.has_signal_denominator, false)
+      AS dashboard_denominator_metric_scope_included,
   f.period_start_date = max(f.period_start_date) FILTER (
     WHERE f.period_type = 'W'
       AND f.program_scope = 'current_nmcp_scope'
@@ -172,7 +190,8 @@ Use these filters where the backing dataset contains the field:
 | `source_era` | HF facts and HF alert signal |
 | `signal_code` | HF alert signal |
 | `signal_method` | HF alert signal |
-| `dashboard_default_included` | Dashboard V2 presentation dataset |
+| `dashboard_reported_burden_scope_included` | Dashboard V2 presentation dataset; use for additive burden/testing/death charts |
+| `dashboard_denominator_metric_scope_included` | Dashboard V2 presentation dataset; use only for incidence, rate, and denominator-qualified signal charts |
 | `is_latest_current_week` | Dashboard V2 presentation dataset |
 
 Missing periods or missing imported source files must be labeled as source
@@ -207,16 +226,19 @@ Do not define case/population rates on period datasets.
 
 ### District Year Metrics
 
-Use these on `surveillance_malaria_district_year_fact`.
+District hard-table datasets are paused/demoted. Do not use
+`surveillance_malaria_district_year_fact` for active V2 dashboards until
+district aggregation is reaccepted. The expressions below are historical review
+criteria only.
 
 | metric label | Superset expression |
 | --- | --- |
 | Confirmed cases | `SUM(confirmed_cases)` |
 | District population | `SUM(district_population_year)` |
-| Confirmed cases per 1,000 district population | `1000 * SUM(CASE WHEN case_population_metric_status IN ('eligible', 'valid_with_warning') THEN confirmed_cases ELSE 0 END) / NULLIF(SUM(CASE WHEN case_population_metric_status IN ('eligible', 'valid_with_warning') THEN district_population_year ELSE 0 END), 0)` |
-| Confirmed cases per 100,000 district population | `100000 * SUM(CASE WHEN case_population_metric_status IN ('eligible', 'valid_with_warning') THEN confirmed_cases ELSE 0 END) / NULLIF(SUM(CASE WHEN case_population_metric_status IN ('eligible', 'valid_with_warning') THEN district_population_year ELSE 0 END), 0)` |
+| Confirmed cases per 1,000 district population | `1000 * SUM(CASE WHEN case_population_metric_status IN ('eligible', 'eligible_with_warning') THEN confirmed_cases ELSE 0 END) / NULLIF(SUM(CASE WHEN case_population_metric_status IN ('eligible', 'eligible_with_warning') THEN district_population_year ELSE 0 END), 0)` |
+| Confirmed cases per 100,000 district population | `100000 * SUM(CASE WHEN case_population_metric_status IN ('eligible', 'eligible_with_warning') THEN confirmed_cases ELSE 0 END) / NULLIF(SUM(CASE WHEN case_population_metric_status IN ('eligible', 'eligible_with_warning') THEN district_population_year ELSE 0 END), 0)` |
 | Count-only district-years | `SUM(CASE WHEN case_population_metric_status = 'counts_only' THEN 1 ELSE 0 END)` |
-| Warning district-years | `SUM(CASE WHEN case_population_metric_status = 'valid_with_warning' THEN 1 ELSE 0 END)` |
+| Warning district-years | `SUM(CASE WHEN case_population_metric_status = 'eligible_with_warning' THEN 1 ELSE 0 END)` |
 | Eligible district-years | `SUM(CASE WHEN case_population_metric_status = 'eligible' THEN 1 ELSE 0 END)` |
 
 Rate charts must expose `case_population_metric_status` and
@@ -231,10 +253,10 @@ Use these on `surveillance_malaria_hf_year_fact`.
 | --- | --- |
 | Confirmed cases | `SUM(confirmed_cases)` |
 | HF allocated population | `SUM(hf_population_year)` |
-| Confirmed cases per 1,000 allocated HF population | `1000 * SUM(CASE WHEN case_population_metric_status IN ('eligible', 'valid_with_warning') THEN confirmed_cases ELSE 0 END) / NULLIF(SUM(CASE WHEN case_population_metric_status IN ('eligible', 'valid_with_warning') THEN hf_population_year ELSE 0 END), 0)` |
-| Confirmed cases per 100,000 allocated HF population | `100000 * SUM(CASE WHEN case_population_metric_status IN ('eligible', 'valid_with_warning') THEN confirmed_cases ELSE 0 END) / NULLIF(SUM(CASE WHEN case_population_metric_status IN ('eligible', 'valid_with_warning') THEN hf_population_year ELSE 0 END), 0)` |
+| Confirmed cases per 1,000 allocated HF population | `1000 * SUM(CASE WHEN case_population_metric_status IN ('eligible', 'eligible_with_warning') THEN confirmed_cases ELSE 0 END) / NULLIF(SUM(CASE WHEN case_population_metric_status IN ('eligible', 'eligible_with_warning') THEN hf_population_year ELSE 0 END), 0)` |
+| Confirmed cases per 100,000 allocated HF population | `100000 * SUM(CASE WHEN case_population_metric_status IN ('eligible', 'eligible_with_warning') THEN confirmed_cases ELSE 0 END) / NULLIF(SUM(CASE WHEN case_population_metric_status IN ('eligible', 'eligible_with_warning') THEN hf_population_year ELSE 0 END), 0)` |
 | Count-only HF-years | `SUM(CASE WHEN case_population_metric_status = 'counts_only' THEN 1 ELSE 0 END)` |
-| Warning HF-years | `SUM(CASE WHEN case_population_metric_status = 'valid_with_warning' THEN 1 ELSE 0 END)` |
+| Warning HF-years | `SUM(CASE WHEN case_population_metric_status = 'eligible_with_warning' THEN 1 ELSE 0 END)` |
 | Eligible HF-years | `SUM(CASE WHEN case_population_metric_status = 'eligible' THEN 1 ELSE 0 END)` |
 
 HF rate labels must say allocated HF population. Do not label them as proof of
@@ -256,7 +278,7 @@ Use these on `surveillance_malaria_hf_period_alert_signal`.
 | Insufficient denominator rows | `SUM(CASE WHEN signal_code = 'insufficient_denominator' THEN 1 ELSE 0 END)` |
 | Outside current scope rows | `SUM(CASE WHEN signal_code = 'not_evaluated_outside_scope' THEN 1 ELSE 0 END)` |
 | Eligible denominator rows | `SUM(CASE WHEN case_population_metric_status = 'eligible' THEN 1 ELSE 0 END)` |
-| Warning denominator rows | `SUM(CASE WHEN case_population_metric_status = 'valid_with_warning' THEN 1 ELSE 0 END)` |
+| Warning denominator rows | `SUM(CASE WHEN case_population_metric_status = 'eligible_with_warning' THEN 1 ELSE 0 END)` |
 | Counts-only denominator rows | `SUM(CASE WHEN case_population_metric_status = 'counts_only' THEN 1 ELSE 0 END)` |
 | Rows with signal denominator | `SUM(CASE WHEN has_signal_denominator THEN 1 ELSE 0 END)` |
 | Current NMCP-scope rows | `SUM(CASE WHEN program_scope = 'current_nmcp_scope' THEN 1 ELSE 0 END)` |
@@ -315,20 +337,27 @@ Use this order for `Surveillance Dashboard V2`.
 
 1. National monitoring
    - Dataset: `surveillance_malaria_hf_period_dashboard_v2`.
-   - Default filters: `dashboard_default_included = true`; weekly time grain.
-   - Charts: weekly cases per 1,000 allocated HF population, confirmed-case
-     trend, RDT positivity trend, and alert/action signal burden.
+   - Default scope for additive charts:
+     `dashboard_reported_burden_scope_included = true`; weekly time grain.
+   - Denominator-qualified charts additionally use
+     `dashboard_denominator_metric_scope_included = true` or an internal
+     denominator-qualified metric expression.
+   - Charts: weekly cases per 1,000 allocated HF population, reported
+     confirmed-case trend, RDT positivity trend, and alert/action signal
+     burden.
    - Keep this section small; it should draw attention to signals, not totals
      inventory.
 
 2. Governorate triage table
    - Dataset: `surveillance_malaria_hf_period_dashboard_v2`.
-   - Default filters: `dashboard_default_included = true` and
+   - Default filters: `dashboard_reported_burden_scope_included = true` and
      `is_latest_current_week = true`.
    - Dimensions: `governorate_name`.
-   - Metrics: confirmed cases, weekly cases per 1,000 allocated HF population,
-     RDT positivity, alert/action rows, HFs above alert/action threshold, max
-     incidence z-score, denominator-qualified rows.
+   - Metrics: reported confirmed cases, weekly cases per 1,000 allocated HF
+     population, RDT positivity, alert/action rows, HFs above alert/action
+     threshold, max incidence z-score, denominator-qualified rows.
+   - Do not filter the whole table to denominator-qualified rows unless the
+     confirmed-case column is explicitly labeled denominator-qualified burden.
    - Sort primarily by alert/action burden or max incidence z-score. Enable
      cross-filtering from this table to the lower sections.
 
@@ -356,8 +385,6 @@ Use this order for `Surveillance Dashboard V2`.
 
 6. Annual case/population metrics
    - Dataset: `surveillance_malaria_hf_year_fact`.
-   - Secondary dataset: `surveillance_malaria_district_year_fact` only when a
-     full-district population denominator view is explicitly needed.
    - Charts: annual HF allocated-population rates and status/reason tables.
    - Keep annual metrics separate from weekly alert/incidence monitoring.
 
@@ -382,8 +409,8 @@ These are explicit gaps, not reasons to create parallel surfaces:
 - District EPI/status labels remain candidate work. The V2 dashboard may show
   accepted HF alert/action signals without accepting district EPI labels.
 - The current accepted case/population status values are `eligible`,
-  `valid_with_warning`, and `counts_only`; there is no separate `valid` value
-  in the current surface.
+  `eligible_with_warning`, and `counts_only`; there is no separate `valid` or
+  `valid_with_warning` value in the current surface.
 
 ## Production Draft Created
 
@@ -440,17 +467,20 @@ Dashboard `186` has:
 - native filters on NMCP unit, governorate, district, HF, HF owner, signal
   code, and denominator status.
 - dashboard cross-filtering enabled.
-- default chart-level filters for weekly, current NMCP scope,
-  post-2023 source era, and denominator-qualified rows where appropriate.
+- default chart-level filters for weekly, current NMCP scope, and post-2023
+  source era. Denominator-qualified row filters are appropriate only for
+  incidence, rate, and signal-denominator charts, not additive reported burden.
 
-Direct SQL sanity check for the V2 default scope returned:
+Direct SQL profile for the corrected V2 scope on 2026-07-07:
 
-| check | result |
-| --- | --- |
-| latest current weekly period | `2026-06-08` |
-| latest-week default rows | `959` HF-period rows |
-| latest-week default governorates | `14` |
-| latest-week default HFs | `959` |
+| slice | HF-period rows | reported confirmed cases | denominator-qualified confirmed cases | confirmed cases excluded by denominator filter |
+| --- | ---: | ---: | ---: | ---: |
+| all current post-2023 weekly scope | `304,931` | `310,622` | `219,441` | `91,181` (`29.35%`) |
+| latest imported week | `2,144` | `1,142` | `797` | `345` (`30.21%`) |
+
+Use the reported scope for additive burden charts. Use the
+denominator-qualified scope only for incidence, rate, and signal-denominator
+metrics.
 
 MCP `get_chart_data` may warn that generated charts have no saved
 `query_context` and may not replay chart filters exactly. Validate chart

@@ -52,13 +52,13 @@ WITH observed AS (
     y.case_population_metric_status,
     y.case_population_metric_reason,
     CASE
-      WHEN y.case_population_metric_status IN ('eligible', 'eligible_with_warning', 'valid_with_warning')
+      WHEN y.case_population_metric_status IN ('eligible', 'eligible_with_warning')
         AND f.hf_population_year IS NOT NULL
         AND f.hf_population_year > 0
       THEN (f.confirmed_cases::numeric / f.hf_population_year) * 1000
       ELSE NULL
     END AS period_incidence_per_1k_allocated_hf_population,
-    y.case_population_metric_status IN ('eligible', 'eligible_with_warning', 'valid_with_warning')
+    y.case_population_metric_status IN ('eligible', 'eligible_with_warning')
       AND f.hf_population_year IS NOT NULL
       AND f.hf_population_year > 0 AS has_signal_denominator
   FROM surveillance.malaria_hf_period_fact f

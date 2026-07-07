@@ -12,8 +12,10 @@ weekly, current NMCP-scope health-facility reporting by default.
 - Use the national cards and trends for the fast situation read.
 - Use the governorate table first, then drill down to district and health
   facility.
-- The default view includes rows with usable denominator status:
-  `eligible` and `valid_with_warning`.
+- Reported burden defaults include weekly, current NMCP-scope, current-source
+  rows whether or not they have denominator eligibility.
+- Incidence and signal metrics use denominator-qualified rows:
+  `eligible` and `eligible_with_warning`.
 - Missing imported source weeks are not treated as zero cases.
 
 ## Main Metrics
@@ -59,9 +61,9 @@ weekly, current NMCP-scope health-facility reporting by default.
 
 | dashboard name | meaning |
 | --- | --- |
-| Denominator status | Eligibility of the row for population-based metrics. Current values are `eligible`, `valid_with_warning`, and `counts_only`. |
+| Denominator status | Eligibility of the row for population-based metrics. Current values are `eligible`, `eligible_with_warning`, and `counts_only`. |
 | eligible | Row has a usable denominator and no blocking warning for incidence/signal use. |
-| valid_with_warning | Row can be used for incidence/signal metrics, but should remain visible for QA review. |
+| eligible_with_warning | Row can be used for incidence/signal metrics, but should remain visible for QA review. |
 | counts_only | Row is usable for case counts, but not for incidence or population-denominator metrics. |
 | Denominator status reason | Short reason explaining the denominator status. |
 | Has signal denominator | True when the row has denominator-qualified allocated HF population for signal evaluation. |
@@ -70,7 +72,8 @@ weekly, current NMCP-scope health-facility reporting by default.
 | Synthetic facility | True when the source row uses an unresolved/synthetic facility key. These rows remain visible so staff can resolve them. |
 | Rows with sufficient baseline | Rows with at least 3 usable baseline observations. |
 | Rows with insufficient baseline | Rows with fewer than 3 usable baseline observations. |
-| V2 default included | True when a row matches the dashboard default: weekly, current NMCP scope, current post-2023 source era, and denominator-qualified status. |
+| V2 reported burden scope | True when a row matches the reported-burden dashboard scope: weekly, current NMCP scope, and current post-2023 source era. |
+| V2 denominator metric scope | True when a row matches the reported-burden scope and has denominator-qualified status for incidence/signal metrics. |
 | Latest current week | True when the row belongs to the latest imported current weekly period. |
 
 ## Geography, Facility, And Scope

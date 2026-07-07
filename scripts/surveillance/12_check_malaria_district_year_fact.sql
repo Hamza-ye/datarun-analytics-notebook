@@ -147,7 +147,7 @@ FROM (
     CASE WHEN count(*) = 0 THEN 'PASS' ELSE 'FAIL' END,
     'District-year metric status outside accepted classes'
   FROM district_year
-  WHERE case_population_metric_status NOT IN ('eligible', 'valid_with_warning', 'counts_only')
+  WHERE case_population_metric_status NOT IN ('eligible', 'eligible_with_warning', 'counts_only')
   UNION ALL
   SELECT
     'metric_boundary',

@@ -2,8 +2,13 @@
 
 Date: 2026-07-05
 
-Status: SQL alignment evidence for
+Status: superseded SQL alignment evidence for
 `../contracts/MALARIA_CASE_POPULATION_METRIC_BOUNDARY_CONTRACT.md`.
+
+Superseded by the 2026-07-07 denominator coverage and surface-demotion passes.
+The accepted warning status is now `eligible_with_warning`, not
+`valid_with_warning`, and district hard-table rollups are paused/demoted. Keep
+the counts below as historical evidence only.
 
 ## Refresh
 

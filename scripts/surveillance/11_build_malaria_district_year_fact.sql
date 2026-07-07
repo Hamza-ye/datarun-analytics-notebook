@@ -164,7 +164,7 @@ SELECT
     WHEN dy.case_population_metric_reason IN (
       'HAS_SHARED_PPC_ALLOCATION',
       'HAS_HF_WITHOUT_POPULATION_SURFACE'
-    ) THEN 'valid_with_warning'
+    ) THEN 'eligible_with_warning'
     ELSE 'counts_only'
   END AS case_population_metric_status,
   CASE

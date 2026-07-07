@@ -34,17 +34,27 @@ joins accepted HF-period facts to accepted HF-period alert signals at the same
 grain. This is a Superset presentation convenience, not a new database
 authority.
 
-Default production filters:
+Default production scope filters for reported burden, testing, deaths, and
+other additive metrics:
 
 - `period_type = 'W'`.
 - `program_scope = 'current_nmcp_scope'`.
 - `source_era = 'current_post_2023_weekly'`.
-- denominator-qualified case/population rows:
-  `case_population_metric_status in ('eligible', 'eligible_with_warning')`.
 
-The current accepted status vocabulary does not contain a separate `valid`
-value. If a future source exposes `valid`, it must map explicitly to the
-denominator-qualified status family before dashboard defaults include it.
+Do not add denominator eligibility as a global default filter for additive
+burden totals. Doing so turns reported burden into denominator-qualified burden
+and silently removes valid reported cases from counts.
+
+Default production filters for incidence, case/population rates, and signal
+evaluation may additionally require denominator-qualified rows:
+
+- `case_population_metric_status in ('eligible', 'eligible_with_warning')`, or
+  the owning signal field such as `has_signal_denominator = true`.
+
+If a chart intentionally shows denominator-qualified burden, the title or
+subtitle must say so. The current accepted status vocabulary does not contain
+`valid` or `valid_with_warning`; older V2 drafts that used
+`valid_with_warning` must migrate to `eligible_with_warning`.
 
 The top-level national section should stay small: weekly incidence, testing
 positivity, confirmed-case trend, and alert/action signal burden. QA belongs in
