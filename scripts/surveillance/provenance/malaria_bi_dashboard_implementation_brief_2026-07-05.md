@@ -440,7 +440,7 @@ Dashboard:
 
 | Superset ID | title | status |
 | --- | --- | --- |
-| `186` | `Surveillance Dashboard V2 - Production Draft` | draft/unpublished |
+| `186` | `Surveillance Alerts Dashboard V2` | published, needs migration away from `dashboard_default_included` |
 
 The earlier urgent dashboard remains unchanged:
 
@@ -463,9 +463,9 @@ Saved production-draft charts:
 | `498` | `Malaria V2 - RDT positivity` | national KPI |
 | `499` | `Malaria V2 - HFs above alert/action` | national KPI |
 | `500` | `Malaria V2 - Weekly incidence and cases trend` | national trend |
-| `501` | `Malaria V2 - RDT positivity trend` | national trend |
+| `501` | `Malaria V2 - RDT positivity trend` | detached; migrate only if reattached |
 | `502` | `Malaria V2 - Alert/action trend` | national trend |
-| `503` | `Malaria V2 - Governorate triage table` | governorate cross-filter surface |
+| `503` | `Malaria V2 - Governorate triage table` | governorate cross-filter surface; shared by dashboards `185` and `186` |
 | `504` | `Malaria V2 - District triage table` | district investigation |
 | `505` | `Malaria V2 - HF alert/action review queue` | HF investigation |
 | `506` | `Malaria V2 - Denominator and signal status QA` | QA/status inspection |

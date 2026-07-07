@@ -4,7 +4,7 @@ Date: 2026-07-06
 Status: user guide, not a contract.
 
 This guide explains the epidemiological and QA terms used on
-`Surveillance Dashboard V2 - Production Draft` in Superset. The dashboard uses
+`Surveillance Alerts Dashboard V2` in Superset. The dashboard uses
 weekly, current NMCP-scope health-facility reporting by default.
 
 ## How To Read The Dashboard
