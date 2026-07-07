@@ -88,6 +88,8 @@ DROP TABLE IF EXISTS surveillance_audit.population_hf_year;
 DROP TABLE IF EXISTS surveillance_audit.population_ppc_hf_year;
 DROP TABLE IF EXISTS surveillance_audit.population_village_year;
 DROP TABLE IF EXISTS surveillance_audit.population_village_year_base;
+DROP TABLE IF EXISTS surveillance_audit.reporting_hf_catchment_status;
+DROP TABLE IF EXISTS surveillance_audit.reporting_hf_scope_status;
 DROP TABLE IF EXISTS surveillance_audit.hf_catchment_bridge;
 
 CREATE TABLE surveillance_audit.hf_catchment_bridge AS
@@ -132,12 +134,18 @@ resolved AS (
     hf_link.hf_name AS hf_name_link,
     hf_link.hf_type AS hf_type_link,
     hf_link.hf_owner AS hf_owner_link,
+    hf_source.hf_code AS source_hf_code_norm,
+    hf_source.hf_name AS source_hf_name_match,
+    hf_source.hf_type AS source_hf_type_match,
+    hf_source.hf_owner AS source_hf_owner_match,
     v.location_pop2004,
     v.location_pop2022,
     v.location_urban_rural AS village_urban_rural
   FROM source s
   LEFT JOIN dims.dim_health_facilities hf_link
     ON hf_link.hf_code::text = s.source_hf_code_link
+  LEFT JOIN dims.dim_health_facilities hf_source
+    ON hf_source.hf_code::text = s.source_hf_code
   LEFT JOIN dims.district_codes_mapping dm
     ON dm.district_code_nmcp::text = s.source_district_id_nmcp
   LEFT JOIN dims.m_villages_locations v
@@ -185,7 +193,16 @@ SELECT
   urban_rural_id,
   urban_rural AS urban_rural_name,
   source_hf_code,
-  source_hf_code_link
+  source_hf_code_link,
+  source_hf_code_norm IS NOT NULL AS source_hf_code_match_ok,
+  source_hf_code_norm AS source_hf_code_match_hf_code,
+  source_hf_name_match AS source_hf_code_match_hf_name,
+  source_hf_type_match AS source_hf_code_match_hf_type,
+  source_hf_owner_match AS source_hf_code_match_hf_owner,
+  source_hf_code_norm IS NOT NULL
+    AND hf_code_link_norm IS NOT NULL
+    AND source_hf_code_norm::text <> hf_code_link_norm::text
+    AS source_hf_code_conflicts_with_hf_code_link
 FROM resolved;
 
 ALTER TABLE surveillance_audit.hf_catchment_bridge
@@ -199,6 +216,182 @@ CREATE INDEX hf_catchment_bridge_facility_idx
 
 CREATE INDEX hf_catchment_bridge_ppc_idx
   ON surveillance_audit.hf_catchment_bridge (ppc_code);
+
+CREATE TABLE surveillance_audit.reporting_hf_scope_status AS
+WITH reporting AS (
+  SELECT
+    hf_code::text AS hf_code,
+    min(hf_name) FILTER (WHERE hf_name IS NOT NULL) AS reporting_hf_name,
+    min(hf_type) FILTER (WHERE hf_type IS NOT NULL) AS reporting_hf_type,
+    min(hf_owner) FILTER (WHERE hf_owner IS NOT NULL) AS reporting_hf_owner,
+    min(gov_name) FILTER (WHERE gov_name IS NOT NULL) AS reporting_gov_name,
+    min(district_name) FILTER (WHERE district_name IS NOT NULL) AS reporting_district_name,
+    min(year) AS first_report_year,
+    max(year) AS last_report_year,
+    bool_or(year <= 2021) AS reported_by_2021,
+    bool_or(year > 2021) AS reported_after_2021,
+    count(*) AS reporting_period_rows,
+    sum(COALESCE(confirmed_cases, 0))::bigint AS confirmed_cases_all_years,
+    sum(COALESCE(confirmed_cases, 0)) FILTER (WHERE year > 2021)::bigint AS confirmed_cases_after_2021
+  FROM surveillance_audit.malaria_period_source
+  WHERE hf_code IS NOT NULL
+  GROUP BY hf_code::text
+),
+scoped AS (
+  SELECT
+    r.*,
+    dhf.hf_name AS dim_hf_name,
+    dhf.hf_type AS dim_hf_type,
+    dhf.hf_owner AS dim_hf_owner,
+    dhf.managing_program,
+    CASE
+      WHEN r.hf_code LIKE 'UNRESOLVED\_%' ESCAPE '\' OR dhf.hf_code IS NULL THEN 'unresolved_scope'
+      WHEN dhf.managing_program = 'SANA''A' THEN 'current_nmcp_scope'
+      WHEN dhf.managing_program = 'ADEN' THEN 'outside_current_scope'
+      ELSE 'other_scope'
+    END AS dimension_program_scope
+  FROM reporting r
+  LEFT JOIN dims.dim_health_facilities dhf
+    ON dhf.hf_code::text = r.hf_code
+)
+SELECT
+  hf_code,
+  COALESCE(dim_hf_name, reporting_hf_name) AS hf_name,
+  COALESCE(dim_hf_type, reporting_hf_type) AS hf_type,
+  COALESCE(dim_hf_owner, reporting_hf_owner) AS hf_owner,
+  reporting_gov_name,
+  reporting_district_name,
+  managing_program,
+  dimension_program_scope,
+  CASE
+    WHEN dimension_program_scope = 'unresolved_scope' THEN 'unresolved_scope'
+    WHEN reported_after_2021 THEN 'current_nmcp_scope'
+    WHEN managing_program = 'SANA''A' THEN 'current_nmcp_scope'
+    WHEN managing_program = 'ADEN' THEN 'outside_current_scope'
+    ELSE 'other_scope'
+  END AS effective_program_scope,
+  CASE
+    WHEN dimension_program_scope = 'unresolved_scope' THEN 'unresolved_or_synthetic_hf'
+    WHEN reported_after_2021 THEN 'reported_after_2021_continuity'
+    WHEN managing_program = 'SANA''A' THEN 'dim_managing_program_sanaa'
+    WHEN managing_program = 'ADEN' THEN 'dim_managing_program_aden'
+    ELSE 'dim_managing_program_other'
+  END AS effective_program_scope_basis,
+  CASE
+    WHEN dimension_program_scope = 'unresolved_scope' THEN 'needs_hf_identity_review'
+    WHEN reported_after_2021 AND managing_program IS DISTINCT FROM 'SANA''A'
+    THEN 'review_dimension_scope_post_2021_reporting'
+    ELSE 'no_review_required'
+  END AS scope_review_status,
+  first_report_year,
+  last_report_year,
+  reported_by_2021,
+  reported_after_2021,
+  reporting_period_rows,
+  confirmed_cases_all_years,
+  COALESCE(confirmed_cases_after_2021, 0) AS confirmed_cases_after_2021,
+  now() AS built_at
+FROM scoped;
+
+ALTER TABLE surveillance_audit.reporting_hf_scope_status
+  ADD CONSTRAINT reporting_hf_scope_status_pk PRIMARY KEY (hf_code);
+
+CREATE INDEX reporting_hf_scope_status_effective_scope_idx
+  ON surveillance_audit.reporting_hf_scope_status (effective_program_scope, scope_review_status);
+
+CREATE TABLE surveillance_audit.reporting_hf_catchment_status AS
+WITH reporting AS (
+  SELECT
+    m.hf_code::text AS hf_code,
+    min(m.hf_name) FILTER (WHERE m.hf_name IS NOT NULL) AS reporting_hf_name,
+    min(m.gov_name) FILTER (WHERE m.gov_name IS NOT NULL) AS reporting_gov_name,
+    min(m.district_name) FILTER (WHERE m.district_name IS NOT NULL) AS reporting_district_name,
+    min(m.year) AS first_report_year,
+    max(m.year) AS last_report_year,
+    bool_or(m.year <= 2021) AS reported_by_2021,
+    bool_or(m.year > 2021) AS reported_after_2021,
+    count(*) AS reporting_period_rows,
+    sum(COALESCE(m.confirmed_cases, 0))::bigint AS confirmed_cases_all_years,
+    sum(COALESCE(m.confirmed_cases, 0)) FILTER (WHERE m.year > 2021)::bigint AS confirmed_cases_after_2021
+  FROM surveillance_audit.malaria_period_source m
+  WHERE m.hf_code IS NOT NULL
+  GROUP BY m.hf_code::text
+),
+bridge_by_link AS (
+  SELECT
+    source_hf_code_link::text AS hf_code,
+    count(*) AS catchment_rows_by_hf_code_link,
+    count(DISTINCT ppc_code) FILTER (WHERE ppc_code IS NOT NULL AND ppc_code <> '0') AS ppc_count_by_hf_code_link
+  FROM surveillance_audit.hf_catchment_bridge
+  WHERE source_hf_code_link IS NOT NULL
+    AND facility_match_ok
+  GROUP BY source_hf_code_link::text
+),
+bridge_by_source_hf_code AS (
+  SELECT
+    source_hf_code::text AS hf_code,
+    count(*) AS catchment_rows_by_source_hf_code,
+    count(DISTINCT ppc_code) FILTER (WHERE ppc_code IS NOT NULL AND ppc_code <> '0') AS ppc_count_by_source_hf_code
+  FROM surveillance_audit.hf_catchment_bridge
+  WHERE source_hf_code IS NOT NULL
+    AND source_hf_code_match_ok
+  GROUP BY source_hf_code::text
+)
+SELECT
+  r.hf_code,
+  COALESCE(scope.hf_name, dhf.hf_name, r.reporting_hf_name) AS hf_name,
+  COALESCE(scope.hf_type, dhf.hf_type) AS hf_type,
+  COALESCE(scope.hf_owner, dhf.hf_owner) AS hf_owner,
+  r.reporting_gov_name,
+  r.reporting_district_name,
+  dhf.managing_program,
+  scope.dimension_program_scope,
+  scope.effective_program_scope,
+  scope.effective_program_scope_basis,
+  scope.scope_review_status,
+  COALESCE(bl.catchment_rows_by_hf_code_link, 0) AS catchment_rows_by_hf_code_link,
+  COALESCE(bl.ppc_count_by_hf_code_link, 0) AS ppc_count_by_hf_code_link,
+  COALESCE(bs.catchment_rows_by_source_hf_code, 0) AS catchment_rows_by_source_hf_code,
+  COALESCE(bs.ppc_count_by_source_hf_code, 0) AS ppc_count_by_source_hf_code,
+  bl.hf_code IS NOT NULL AS has_hf_code_link_catchment,
+  bs.hf_code IS NOT NULL AS has_source_hf_code_catchment_evidence,
+  CASE
+    WHEN r.hf_code LIKE 'UNRESOLVED\_%' ESCAPE '\' OR dhf.hf_code IS NULL
+    THEN 'unresolved_or_synthetic_hf'
+    WHEN bl.hf_code IS NOT NULL THEN 'linked_by_hf_code_link'
+    WHEN bs.hf_code IS NOT NULL THEN 'missing_hf_code_link_has_hf_code_evidence'
+    ELSE 'missing_hf_code_link_no_catchment_evidence'
+  END AS catchment_mapping_status,
+  CASE
+    WHEN r.hf_code LIKE 'UNRESOLVED\_%' ESCAPE '\' OR dhf.hf_code IS NULL
+    THEN 'resolve_hf_identity_first'
+    WHEN bl.hf_code IS NOT NULL THEN 'no_action'
+    WHEN bs.hf_code IS NOT NULL THEN 'review_code_system_collision_do_not_fallback'
+    ELSE 'add_or_review_hf_code_link_catchment'
+  END AS staff_action_hint,
+  r.first_report_year,
+  r.last_report_year,
+  r.reported_by_2021,
+  r.reported_after_2021,
+  r.reporting_period_rows,
+  r.confirmed_cases_all_years,
+  COALESCE(r.confirmed_cases_after_2021, 0) AS confirmed_cases_after_2021,
+  now() AS built_at
+FROM reporting r
+LEFT JOIN dims.dim_health_facilities dhf
+  ON dhf.hf_code::text = r.hf_code
+LEFT JOIN surveillance_audit.reporting_hf_scope_status scope
+  ON scope.hf_code = r.hf_code
+LEFT JOIN bridge_by_link bl
+  ON bl.hf_code = r.hf_code
+LEFT JOIN bridge_by_source_hf_code bs
+  ON bs.hf_code = r.hf_code;
+
+ALTER TABLE surveillance_audit.reporting_hf_catchment_status
+  ADD CONSTRAINT reporting_hf_catchment_status_pk PRIMARY KEY (hf_code);
+
+CREATE INDEX reporting_hf_catchment_status_mapping_idx
+  ON surveillance_audit.reporting_hf_catchment_status (catchment_mapping_status, effective_program_scope);
 
 CREATE TABLE surveillance_audit.population_village_year_base AS
 WITH years AS (
@@ -321,11 +514,6 @@ selected AS (
     ry.ppc_code,
     ry.year,
     CASE
-      WHEN raw.ppc_code IS NOT NULL
-        AND raw.nonnumeric_rows = 0
-        AND raw.sentinel_growth_rows = 0
-        AND COALESCE(raw.population_sum_positive, 0) > 0
-      THEN raw.population_sum_positive
       WHEN ry.ref_pop2004 IS NOT NULL
         AND ry.ref_pop2022 IS NOT NULL
         AND ry.ref_pop2004 > 0
@@ -338,11 +526,6 @@ selected AS (
       ELSE NULL
     END AS population_value,
     CASE
-      WHEN raw.ppc_code IS NOT NULL
-        AND raw.nonnumeric_rows = 0
-        AND raw.sentinel_growth_rows = 0
-        AND COALESCE(raw.population_sum_positive, 0) > 0
-      THEN 'customer_csv_2026'
       WHEN ry.ref_pop2004 IS NOT NULL
         AND ry.ref_pop2022 IS NOT NULL
         AND ry.ref_pop2004 > 0
@@ -351,18 +534,6 @@ selected AS (
       ELSE 'missing'
     END AS population_source,
     CASE
-      WHEN raw.ppc_code IS NOT NULL
-        AND raw.nonnumeric_rows = 0
-        AND raw.sentinel_growth_rows = 0
-        AND COALESCE(raw.population_sum_positive, 0) > 0
-        AND raw.source_rows = 1
-      THEN 'csv_2020_2026_single_ppc'
-      WHEN raw.ppc_code IS NOT NULL
-        AND raw.nonnumeric_rows = 0
-        AND raw.sentinel_growth_rows = 0
-        AND COALESCE(raw.population_sum_positive, 0) > 0
-        AND raw.source_rows > 1
-      THEN 'csv_2020_2026_ppc_sum'
       WHEN ry.ref_pop2004 IS NOT NULL
         AND ry.ref_pop2022 IS NOT NULL
         AND ry.ref_pop2004 > 0
@@ -377,6 +548,14 @@ selected AS (
       THEN 'fallback_projected_2004_2022_cagr'
       ELSE 'missing_no_valid_population'
     END AS population_method,
+    CASE
+      WHEN ry.ref_pop2004 IS NOT NULL
+        AND ry.ref_pop2022 IS NOT NULL
+        AND ry.ref_pop2004 > 0
+        AND ry.ref_pop2022 > 0
+      THEN 'ANCHOR_CAGR_OK'
+      ELSE 'MISSING_NO_VALID_POPULATION_ANCHORS'
+    END AS quality_flag,
     CASE
       WHEN raw.ppc_code IS NOT NULL
         AND raw.nonnumeric_rows = 0
@@ -399,7 +578,7 @@ selected AS (
       WHEN COALESCE(raw.population_sum_positive, 0) <= 0
       THEN 'FALLBACK_CSV_NONPOSITIVE_POPULATION'
       ELSE 'FALLBACK_OTHER'
-    END AS quality_flag,
+    END AS raw_population_evidence_quality_flag,
     raw.source_rows,
     raw.numeric_rows,
     raw.nonnumeric_rows,
@@ -423,6 +602,7 @@ SELECT
   population_source,
   population_method,
   quality_flag,
+  raw_population_evidence_quality_flag,
   population_value IS NOT NULL AND population_value > 0 AS use_in_denominator,
   source_rows,
   numeric_rows,
@@ -468,6 +648,7 @@ SELECT
   CASE WHEN p.ppc_code IS NOT NULL THEN 'patch' ELSE b.population_source END AS population_source,
   CASE WHEN p.ppc_code IS NOT NULL THEN 'manual_patch' ELSE b.population_method END AS population_method,
   CASE WHEN p.ppc_code IS NOT NULL THEN 'PATCHED' ELSE b.quality_flag END AS quality_flag,
+  CASE WHEN p.ppc_code IS NOT NULL THEN 'PATCHED' ELSE b.raw_population_evidence_quality_flag END AS raw_population_evidence_quality_flag,
   COALESCE(p.patched_population_value, b.population_value) IS NOT NULL
     AND COALESCE(p.patched_population_value, b.population_value) > 0 AS use_in_denominator,
   p.ppc_code IS NOT NULL AS is_patched,
@@ -540,6 +721,7 @@ allocated AS (
     pop.population_source,
     pop.population_method,
     pop.quality_flag AS population_quality_flag,
+    pop.raw_population_evidence_quality_flag,
     pop.use_in_denominator,
     CASE
       WHEN card.hf_count_for_ppc = 1 THEN 1::numeric
@@ -576,6 +758,7 @@ SELECT
   population_source,
   population_method,
   population_quality_flag,
+  raw_population_evidence_quality_flag,
   use_in_denominator,
   now() AS built_at
 FROM allocated;
@@ -601,13 +784,38 @@ SELECT
   count(DISTINCT ppc_code) FILTER (WHERE use_in_denominator) AS ppc_with_population_count,
   count(DISTINCT ppc_code) FILTER (WHERE NOT use_in_denominator) AS ppc_without_population_count,
   count(DISTINCT ppc_code) FILTER (WHERE allocation_method = 'equal_split_shared_ppc') AS shared_ppc_count,
+  count(DISTINCT ppc_code) FILTER (WHERE population_source = 'dims_population_anchor') AS population_anchor_ppc_count,
+  count(DISTINCT ppc_code) FILTER (WHERE population_quality_flag = 'MISSING_NO_VALID_POPULATION_ANCHORS') AS missing_anchor_ppc_count,
   sum(catchment_rows) AS catchment_pair_rows,
   sum(allocated_population_value) AS hf_population_year,
-  count(*) FILTER (WHERE population_quality_flag = 'CSV_CLEAN_SINGLE_PPC') AS csv_clean_ppc_rows,
-  count(*) FILTER (WHERE population_quality_flag = 'CSV_DUPLICATE_PPC_AGGREGATED') AS csv_duplicate_ppc_rows,
-  count(*) FILTER (WHERE population_quality_flag LIKE 'FALLBACK_%') AS fallback_ppc_rows,
+  count(*) FILTER (WHERE raw_population_evidence_quality_flag = 'CSV_CLEAN_SINGLE_PPC') AS csv_clean_ppc_rows,
+  count(*) FILTER (WHERE raw_population_evidence_quality_flag = 'CSV_DUPLICATE_PPC_AGGREGATED') AS csv_duplicate_ppc_rows,
+  count(*) FILTER (WHERE raw_population_evidence_quality_flag LIKE 'FALLBACK_%') AS fallback_ppc_rows,
+  count(DISTINCT ppc_code) FILTER (WHERE raw_population_evidence_quality_flag IN (
+    'FALLBACK_CSV_NONNUMERIC',
+    'FALLBACK_CSV_SENTINEL_GROWTH',
+    'FALLBACK_CSV_NONPOSITIVE_POPULATION',
+    'FALLBACK_OTHER'
+  )) AS invalid_raw_population_evidence_ppc_count,
   bool_or(allocation_method = 'equal_split_shared_ppc') AS has_shared_ppc_allocation,
   bool_or(NOT use_in_denominator) AS has_missing_population,
+  count(DISTINCT ppc_code) FILTER (WHERE use_in_denominator)::numeric
+    / NULLIF(count(DISTINCT ppc_code), 0) AS ppc_population_coverage_fraction,
+  0.95::numeric AS denominator_coverage_threshold,
+  CASE
+    WHEN count(DISTINCT ppc_code) = 0 THEN 'no_ppc_memberships'
+    WHEN count(DISTINCT ppc_code) FILTER (WHERE use_in_denominator) = count(DISTINCT ppc_code) THEN 'complete'
+    WHEN count(DISTINCT ppc_code) FILTER (WHERE use_in_denominator)::numeric
+      / NULLIF(count(DISTINCT ppc_code), 0) >= 0.95
+    THEN 'partial_ge_95pct'
+    WHEN count(DISTINCT ppc_code) FILTER (WHERE use_in_denominator) > 0 THEN 'partial_below_95pct'
+    ELSE 'no_ppc_population'
+  END AS denominator_coverage_status,
+  COALESCE(
+    count(DISTINCT ppc_code) FILTER (WHERE use_in_denominator)::numeric
+      / NULLIF(count(DISTINCT ppc_code), 0),
+    0
+  ) >= 0.95 AS denominator_coverage_meets_threshold,
   CASE
     WHEN bool_or(NOT use_in_denominator) THEN 'HAS_MISSING_PPC_POPULATION'
     WHEN bool_or(allocation_method = 'equal_split_shared_ppc') THEN 'HAS_SHARED_PPC_ALLOCATION'
@@ -639,10 +847,23 @@ SELECT
   sum(ppc_count) AS ppc_hf_memberships,
   sum(ppc_with_population_count) AS ppc_hf_memberships_with_population,
   sum(ppc_without_population_count) AS ppc_hf_memberships_without_population,
+  sum(population_anchor_ppc_count) AS ppc_hf_memberships_with_population_anchors,
+  sum(missing_anchor_ppc_count) AS ppc_hf_memberships_missing_population_anchors,
   sum(shared_ppc_count) AS shared_ppc_hf_memberships,
   sum(hf_population_year) AS district_population_year,
   bool_or(has_shared_ppc_allocation) AS has_shared_ppc_allocation,
   bool_or(has_missing_population) AS has_missing_population,
+  sum(ppc_with_population_count)::numeric / NULLIF(sum(ppc_count), 0) AS ppc_population_coverage_fraction,
+  0.95::numeric AS denominator_coverage_threshold,
+  CASE
+    WHEN sum(ppc_count) = 0 THEN 'no_ppc_memberships'
+    WHEN sum(ppc_with_population_count) = sum(ppc_count) THEN 'complete'
+    WHEN sum(ppc_with_population_count)::numeric / NULLIF(sum(ppc_count), 0) >= 0.95 THEN 'partial_ge_95pct'
+    WHEN sum(ppc_with_population_count) > 0 THEN 'partial_below_95pct'
+    ELSE 'no_ppc_population'
+  END AS denominator_coverage_status,
+  COALESCE(sum(ppc_with_population_count)::numeric / NULLIF(sum(ppc_count), 0), 0) >= 0.95
+    AS denominator_coverage_meets_threshold,
   CASE
     WHEN bool_or(has_missing_population) THEN 'HAS_MISSING_HF_POPULATION'
     WHEN bool_or(has_shared_ppc_allocation) THEN 'HAS_SHARED_PPC_ALLOCATION'
@@ -673,12 +894,16 @@ joined AS (
   SELECT
     b.*,
     NULLIF(dhf.managing_program, '') AS managing_program,
+    scope.dimension_program_scope,
     CASE
+      WHEN scope.effective_program_scope IS NOT NULL THEN scope.effective_program_scope
+      WHEN dhf.hf_code IS NULL OR b.hf_code LIKE 'UNRESOLVED\_%' THEN 'unresolved_scope'
       WHEN dhf.managing_program = 'SANA''A' THEN 'current_nmcp_scope'
       WHEN dhf.managing_program = 'ADEN' THEN 'outside_current_scope'
-      WHEN dhf.hf_code IS NULL OR b.hf_code LIKE 'UNRESOLVED\_%' THEN 'unresolved_scope'
       ELSE 'other_scope'
     END AS program_scope,
+    scope.effective_program_scope_basis,
+    scope.scope_review_status,
     CASE
       WHEN b.year BETWEEN 2011 AND 2016 THEN 'legacy_monthly_2011_2016'
       WHEN b.year = 2017 THEN 'transition_total_only_2017'
@@ -696,11 +921,18 @@ joined AS (
     hp.ppc_count AS population_ppc_count,
     hp.ppc_with_population_count,
     hp.ppc_without_population_count,
+    hp.population_anchor_ppc_count,
+    hp.missing_anchor_ppc_count,
     hp.shared_ppc_count,
     hp.catchment_pair_rows,
     hp.csv_clean_ppc_rows,
     hp.csv_duplicate_ppc_rows,
     hp.fallback_ppc_rows,
+    hp.invalid_raw_population_evidence_ppc_count,
+    hp.ppc_population_coverage_fraction,
+    hp.denominator_coverage_threshold,
+    hp.denominator_coverage_status,
+    hp.denominator_coverage_meets_threshold,
     hp.has_shared_ppc_allocation,
     hp.has_missing_population,
     hp.population_quality_flag AS hf_population_quality_flag,
@@ -716,6 +948,8 @@ joined AS (
   FROM base b
   LEFT JOIN dims.dim_health_facilities dhf
     ON dhf.hf_code::text = b.hf_code
+  LEFT JOIN surveillance_audit.reporting_hf_scope_status scope
+    ON scope.hf_code = b.hf_code
   LEFT JOIN surveillance_audit.population_hf_year hp
     ON hp.hf_code = b.hf_code
    AND hp.year = b.year
@@ -739,6 +973,7 @@ SELECT
     WHEN facility_is_synthetic THEN 'SYNTHETIC_FACILITY'
     WHEN NOT facility_has_population_surface THEN 'NO_HF_POPULATION_SURFACE'
     WHEN NOT (hf_population_year IS NOT NULL AND hf_population_year > 0) THEN 'NO_HF_POPULATION_DENOMINATOR'
+    WHEN has_missing_population AND denominator_coverage_meets_threshold THEN 'HF_HAS_MINOR_MISSING_PPC_POPULATION'
     WHEN has_missing_population THEN 'HF_HAS_MISSING_PPC_POPULATION'
     WHEN has_shared_ppc_allocation THEN 'HF_HAS_SHARED_PPC_ALLOCATION'
     ELSE 'OK'
@@ -764,7 +999,10 @@ SELECT
   hf_code_eidews,
   hf_code_mapped,
   managing_program,
+  dimension_program_scope,
   program_scope,
+  effective_program_scope_basis,
+  scope_review_status,
   source_era,
   district_mapping_status,
   hf_mapping_status,
@@ -883,11 +1121,18 @@ SELECT
   population_ppc_count,
   ppc_with_population_count,
   ppc_without_population_count,
+  population_anchor_ppc_count,
+  missing_anchor_ppc_count,
   shared_ppc_count,
   catchment_pair_rows,
   csv_clean_ppc_rows,
   csv_duplicate_ppc_rows,
   fallback_ppc_rows,
+  invalid_raw_population_evidence_ppc_count,
+  ppc_population_coverage_fraction,
+  denominator_coverage_threshold,
+  denominator_coverage_status,
+  denominator_coverage_meets_threshold,
   has_shared_ppc_allocation,
   has_missing_population,
   hf_population_quality_flag,
@@ -934,7 +1179,10 @@ hf_year AS (
     min(f.hf_code_eidews) FILTER (WHERE f.hf_code_eidews IS NOT NULL) AS hf_code_eidews,
     min(f.hf_code_mapped) FILTER (WHERE f.hf_code_mapped IS NOT NULL) AS hf_code_mapped,
     min(f.managing_program) FILTER (WHERE f.managing_program IS NOT NULL) AS managing_program,
+    min(f.dimension_program_scope) FILTER (WHERE f.dimension_program_scope IS NOT NULL) AS dimension_program_scope,
     min(f.program_scope) FILTER (WHERE f.program_scope IS NOT NULL) AS program_scope,
+    min(f.effective_program_scope_basis) FILTER (WHERE f.effective_program_scope_basis IS NOT NULL) AS effective_program_scope_basis,
+    min(f.scope_review_status) FILTER (WHERE f.scope_review_status IS NOT NULL) AS scope_review_status,
     min(f.source_era) FILTER (WHERE f.source_era IS NOT NULL) AS source_era,
     CASE
       WHEN bool_or(f.district_mapping_status = 'unresolved_district_code') THEN 'unresolved_district_code'
@@ -1020,11 +1268,18 @@ hf_year AS (
     max(f.population_ppc_count) AS population_ppc_count,
     max(f.ppc_with_population_count) AS ppc_with_population_count,
     max(f.ppc_without_population_count) AS ppc_without_population_count,
+    max(f.population_anchor_ppc_count) AS population_anchor_ppc_count,
+    max(f.missing_anchor_ppc_count) AS missing_anchor_ppc_count,
     max(f.shared_ppc_count) AS shared_ppc_count,
     max(f.catchment_pair_rows) AS catchment_pair_rows,
     max(f.csv_clean_ppc_rows) AS csv_clean_ppc_rows,
     max(f.csv_duplicate_ppc_rows) AS csv_duplicate_ppc_rows,
     max(f.fallback_ppc_rows) AS fallback_ppc_rows,
+    max(f.invalid_raw_population_evidence_ppc_count) AS invalid_raw_population_evidence_ppc_count,
+    max(f.ppc_population_coverage_fraction) AS ppc_population_coverage_fraction,
+    max(f.denominator_coverage_threshold) AS denominator_coverage_threshold,
+    min(f.denominator_coverage_status) FILTER (WHERE f.denominator_coverage_status IS NOT NULL) AS denominator_coverage_status,
+    bool_or(f.denominator_coverage_meets_threshold) AS denominator_coverage_meets_threshold,
     bool_or(f.has_shared_ppc_allocation) AS has_shared_ppc_allocation,
     bool_or(f.has_missing_population) AS has_missing_population,
     bool_or(f.facility_has_population_surface) AS facility_has_population_surface,
@@ -1048,7 +1303,8 @@ hf_year_status AS (
       WHEN h.facility_is_synthetic THEN 'SYNTHETIC_FACILITY'
       WHEN NOT h.facility_has_population_surface THEN 'NO_HF_POPULATION_SURFACE'
       WHEN NOT h.has_hf_population_denominator THEN 'NO_HF_POPULATION_DENOMINATOR'
-      WHEN h.has_missing_population THEN 'HF_HAS_MISSING_PPC_POPULATION'
+      WHEN h.has_missing_population AND h.denominator_coverage_meets_threshold THEN 'HF_DENOMINATOR_PARTIAL_GE_95PCT'
+      WHEN h.has_missing_population THEN 'HF_DENOMINATOR_COVERAGE_BELOW_THRESHOLD'
       WHEN h.has_shared_ppc_allocation THEN 'HF_HAS_SHARED_PPC_ALLOCATION'
       ELSE 'OK'
     END AS case_population_metric_reason
@@ -1059,25 +1315,40 @@ SELECT
   h.*,
   CASE
     WHEN h.case_population_metric_reason = 'OK' THEN 'eligible'
-    WHEN h.case_population_metric_reason = 'HF_HAS_SHARED_PPC_ALLOCATION' THEN 'valid_with_warning'
+    WHEN h.case_population_metric_reason IN (
+      'HF_HAS_SHARED_PPC_ALLOCATION',
+      'HF_DENOMINATOR_PARTIAL_GE_95PCT'
+    ) THEN 'eligible_with_warning'
     ELSE 'counts_only'
   END AS case_population_metric_status,
   CASE
-    WHEN h.case_population_metric_reason IN ('OK', 'HF_HAS_SHARED_PPC_ALLOCATION')
+    WHEN h.case_population_metric_reason IN (
+      'OK',
+      'HF_HAS_SHARED_PPC_ALLOCATION',
+      'HF_DENOMINATOR_PARTIAL_GE_95PCT'
+    )
       AND h.hf_population_year IS NOT NULL
       AND h.hf_population_year > 0
     THEN h.confirmed_cases::numeric / h.hf_population_year
     ELSE NULL
   END AS confirmed_cases_per_capita,
   CASE
-    WHEN h.case_population_metric_reason IN ('OK', 'HF_HAS_SHARED_PPC_ALLOCATION')
+    WHEN h.case_population_metric_reason IN (
+      'OK',
+      'HF_HAS_SHARED_PPC_ALLOCATION',
+      'HF_DENOMINATOR_PARTIAL_GE_95PCT'
+    )
       AND h.hf_population_year IS NOT NULL
       AND h.hf_population_year > 0
     THEN (h.confirmed_cases::numeric / h.hf_population_year) * 1000
     ELSE NULL
   END AS confirmed_cases_per_1k_population,
   CASE
-    WHEN h.case_population_metric_reason IN ('OK', 'HF_HAS_SHARED_PPC_ALLOCATION')
+    WHEN h.case_population_metric_reason IN (
+      'OK',
+      'HF_HAS_SHARED_PPC_ALLOCATION',
+      'HF_DENOMINATOR_PARTIAL_GE_95PCT'
+    )
       AND h.hf_population_year IS NOT NULL
       AND h.hf_population_year > 0
     THEN (h.confirmed_cases::numeric / h.hf_population_year) * 100000

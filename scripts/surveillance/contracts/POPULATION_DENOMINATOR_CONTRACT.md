@@ -49,9 +49,14 @@ Rules:
 ## Population Source Priority
 
 1. Active manual patch in `surveillance_audit.population_village_year_patch`.
-2. Valid customer CSV population for `ppc_code + year`.
-3. 2004/2022 population anchors from dimensions using CAGR.
-4. Missing or unusable denominator if no source qualifies.
+2. 2004/2022 population anchors from dimensions using CAGR.
+3. Missing or unusable denominator if no approved source qualifies.
+
+The 2020-2026 customer CSV remains imported as raw evidence in
+`surveillance_audit.population_villages_2026_raw`, but it is not accepted as an
+automatic denominator authority. Parsed CSV fields may be used for QA and
+review; they become denominator authority only through an approved manual patch
+or a future contract change.
 
 Anchor fallback preference:
 
@@ -83,12 +88,39 @@ Population quality flags surface these conditions:
 
 | condition | expected handling |
 | --- | --- |
-| valid CSV single PPC/year | use CSV population |
-| duplicate valid CSV PPC/year | sum duplicate rows and flag `CSV_DUPLICATE_PPC_AGGREGATED` |
-| missing, invalid, or sentinel CSV | fallback to 2004/2022 anchor CAGR when anchors qualify |
+| valid CSV single PPC/year | retain as raw evidence; do not use automatically as denominator |
+| duplicate valid CSV PPC/year | retain as raw evidence; do not use automatically as denominator |
+| missing, invalid, or sentinel CSV | retain as raw evidence; denominator still comes from anchors or patch |
 | approved manual override | patch replaces baseline value |
 | PPC belongs to multiple HFs | split equally and flag shared PPC allocation |
 | missing denominator | preserve case rows and expose denominator quality flags |
+
+HF-year and district-year denominator owners expose coverage fields:
+
+- `ppc_population_coverage_fraction`
+- `denominator_coverage_threshold`
+- `denominator_coverage_status`
+- `denominator_coverage_meets_threshold`
+
+Current accepted threshold:
+
+```text
+>= 0.95 PPC population coverage
+```
+
+Rows at or above the threshold may be denominator-eligible with warning. Rows
+below the threshold remain counts-only for population-based rates and signals.
+
+## Staff QA Surfaces
+
+The refresh also builds staff-facing QA surfaces:
+
+- `surveillance_audit.reporting_hf_scope_status`
+- `surveillance_audit.reporting_hf_catchment_status`
+
+These tables preserve reporting continuity, effective scope evidence, missing
+catchment status, and code-system evidence such as `hf_code` matches. A
+`hf_code` match is QA evidence only; it is not a fallback denominator join.
 
 ## Evidence
 

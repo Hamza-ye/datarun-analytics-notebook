@@ -40,7 +40,7 @@ Default production filters:
 - `program_scope = 'current_nmcp_scope'`.
 - `source_era = 'current_post_2023_weekly'`.
 - denominator-qualified case/population rows:
-  `case_population_metric_status in ('eligible', 'valid_with_warning')`.
+  `case_population_metric_status in ('eligible', 'eligible_with_warning')`.
 
 The current accepted status vocabulary does not contain a separate `valid`
 value. If a future source exposes `valid`, it must map explicitly to the
@@ -69,10 +69,9 @@ period change or left out of production KPIs.
 
 ## Accepted Inputs
 
-Use district facts for default maps, district trends, and annual summaries:
-
-- `surveillance.malaria_district_period_fact`
-- `surveillance.malaria_district_year_fact`
+District hard-table facts are paused/demoted until their aggregation role is
+reaccepted against the corrected denominator eligibility model. Prefer virtual
+datasets or reviewed queries that aggregate from the HF-level surfaces.
 
 Use the HF-period fact for drilldown, facility reporting, and denominator QA:
 
@@ -81,7 +80,6 @@ Use the HF-period fact for drilldown, facility reporting, and denominator QA:
 Use year-grain metric facts for case/population rates:
 
 - `surveillance.malaria_hf_year_fact`
-- `surveillance.malaria_district_year_fact`
 
 Use the HF alert signal table for management triage and facility follow-up:
 
@@ -142,9 +140,10 @@ Dashboard datasets and charts must expose or respect:
 - imported/current coverage fields rather than treating missing source years or
   missing imported weeks as zero.
 - denominator quality filters:
-  - `district_fact_population_quality_flag`
-  - `district_year_population_quality_flag`
   - `fact_population_quality_flag`
+  - `ppc_population_coverage_fraction`
+  - `denominator_coverage_status`
+  - `denominator_coverage_meets_threshold`
 - case/population metric status fields on year-grain metric facts:
   - `case_population_metric_status`
   - `case_population_metric_reason`
@@ -155,9 +154,10 @@ Dashboard datasets and charts must expose or respect:
   - `district_mapping_status`
   - `hf_mapping_status`
   - `district_source_name_status`
-  - `district_unresolved_hf_period_rows` at district grains
 - operating scope and source-era filters on HF alert signal outputs:
   - `program_scope`
+  - `dimension_program_scope`
+  - `scope_review_status`
   - `source_era`
 
 Synthetic facility consumer handling is owned by:
@@ -182,6 +182,7 @@ Excluded from the first decision-facing dashboard boundary:
 
 - `surveillance.malaria_epi_district_year`
 - `surveillance.malaria_epi_district_period`
+- paused/demoted district hard-table rollups until reaccepted
 - elimination-stage case/foci workflow metrics unless separately accepted
 - public outbreak or epidemic classification until accepted by the EPI/status
   contract

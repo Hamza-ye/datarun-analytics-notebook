@@ -187,6 +187,20 @@ WITH checks AS (
   UNION ALL
   SELECT
     'scope',
+    'reporting_hf_scope_status_rows',
+    (SELECT count(*)::text FROM surveillance_audit.reporting_hf_scope_status),
+    CASE WHEN (SELECT count(*) FROM surveillance_audit.reporting_hf_scope_status) > 0 THEN 'PASS' ELSE 'FAIL' END,
+    'Effective/reporting-continuity scope audit rows'
+  UNION ALL
+  SELECT
+    'scope',
+    'reporting_hf_catchment_status_rows',
+    (SELECT count(*)::text FROM surveillance_audit.reporting_hf_catchment_status),
+    CASE WHEN (SELECT count(*) FROM surveillance_audit.reporting_hf_catchment_status) > 0 THEN 'PASS' ELSE 'FAIL' END,
+    'Reporting HF catchment mapping QA rows'
+  UNION ALL
+  SELECT
+    'scope',
     'malaria_hf_period_fact_source_era_values',
     count(*)::text,
     CASE WHEN count(*) = 0 THEN 'PASS' ELSE 'FAIL' END,
@@ -403,7 +417,7 @@ WITH checks AS (
     CASE WHEN count(*) = 0 THEN 'PASS' ELSE 'FAIL' END,
     'HF-year metric status outside accepted classes'
   FROM surveillance.malaria_hf_year_fact
-  WHERE case_population_metric_status NOT IN ('eligible', 'valid_with_warning', 'counts_only')
+  WHERE case_population_metric_status NOT IN ('eligible', 'eligible_with_warning', 'counts_only')
   UNION ALL
   SELECT
     'metric_boundary',

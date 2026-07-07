@@ -47,7 +47,8 @@ Use:
 
 - `surveillance.malaria_hf_period_fact`
 - `surveillance.malaria_hf_year_fact`
-- `dims.dim_health_facilities.managing_program`
+- `surveillance_audit.reporting_hf_scope_status`
+- `dims.dim_health_facilities.managing_program` as dimension evidence
 
 Do not use:
 
@@ -58,20 +59,28 @@ Do not use:
 
 ## Operating Scope
 
-`dims.dim_health_facilities.managing_program` is accepted as the initial
-operating-scope evidence.
+Operating scope is based on reviewed/effective reporting continuity evidence.
+`dims.dim_health_facilities.managing_program` remains dimension evidence, but it
+is not the only authority when reporting continuity after 2021 contradicts or
+outdates the dimension.
 
 Program scope values:
 
 | value | rule | dashboard handling |
 | --- | --- | --- |
-| `current_nmcp_scope` | `managing_program = 'SANA''A'` | default included scope |
-| `outside_current_scope` | `managing_program = 'ADEN'` | retained, not default evaluated |
+| `current_nmcp_scope` | HF reported after 2021, or dimension evidence indicates Sana'a scope | default included scope |
+| `outside_current_scope` | dimension evidence indicates ADEN/outside scope and the HF did not keep reporting after 2021 | retained, not default evaluated |
 | `unresolved_scope` | no matching dimension HF or synthetic facility | retained for QA, not default evaluated |
 | `other_scope` | any other managing program value, including blank values with a dimension match | retained, not default evaluated |
 
+The fact surfaces also expose `dimension_program_scope`,
+`effective_program_scope_basis`, and `scope_review_status` so staff can see
+where effective scope differs from dimension evidence.
+
 This scope label is separate from denominator eligibility. Do not overload
-`case_population_metric_status` with operating-scope meaning.
+`case_population_metric_status` with operating-scope meaning. Denominator
+status values used by the signal include `eligible` and
+`eligible_with_warning`.
 
 ## Source Era
 

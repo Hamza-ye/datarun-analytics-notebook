@@ -82,7 +82,7 @@ separates three states:
 | status class | meaning | dashboard handling |
 | --- | --- | --- |
 | `eligible` | denominator is present and defensible for the metric grain | may be used in public/default rate metrics |
-| `valid_with_warning` | denominator is present but carries a known allocation or source warning | may be shown when the warning is visible in filters/labels |
+| `eligible_with_warning` | denominator is present and meets the accepted threshold, but carries a known allocation, source, or partial-coverage warning | may be shown when the warning is visible in filters/labels |
 | `counts_only` | denominator is missing, partial enough to bias rates, outside range, or source entity is unresolved | observed cases remain visible; rate is not decision-facing |
 
 Exact SQL values may be more specific, but they must map clearly to these three
@@ -105,8 +105,9 @@ HF status mapping:
 | source condition | metric status | handling |
 | --- | --- | --- |
 | `fact_population_quality_flag = 'OK'` | `eligible` | public/default HF allocated-population rates allowed |
-| `fact_population_quality_flag = 'HF_HAS_SHARED_PPC_ALLOCATION'` | `valid_with_warning` | rates allowed only with shared-PPC allocation warning visible |
-| `fact_population_quality_flag = 'HF_HAS_MISSING_PPC_POPULATION'` | `counts_only` | cases visible; rate withheld because partial denominator can inflate rates |
+| shared PPC allocation only | `eligible_with_warning` | rates allowed only with shared-PPC allocation warning visible |
+| missing PPC population with `ppc_population_coverage_fraction >= 0.95` | `eligible_with_warning` | rates allowed with partial-coverage warning visible |
+| missing PPC population with `ppc_population_coverage_fraction < 0.95` | `counts_only` | cases visible; rate withheld because partial denominator can inflate rates |
 | `fact_population_quality_flag = 'NO_HF_POPULATION_DENOMINATOR'` | `counts_only` | cases visible; no defensible HF denominator |
 | `fact_population_quality_flag = 'NO_HF_POPULATION_SURFACE'` | `counts_only` | cases visible; no HF denominator surface |
 | `fact_population_quality_flag = 'SYNTHETIC_FACILITY'` | `counts_only` | unresolved facility cases visible through QA/synthetic handling |
@@ -126,6 +127,11 @@ assignment.
 District annual case/population metrics are accepted only at
 `year + district_code` grain.
 
+Current district hard-table rollups are paused/demoted while denominator
+eligibility and district scoped aggregation are being corrected. Prefer
+aggregating from HF-level surfaces in BI virtual datasets or explicit reviewed
+queries unless a hard district table has a documented operational reason.
+
 The district-year surface should carry `district_population_year` once per
 district-year and aggregate cases from district-period rows.
 
@@ -134,8 +140,9 @@ District status mapping:
 | source condition | metric status | handling |
 | --- | --- | --- |
 | district annual denominator exists and district denominator quality is `OK` | `eligible` | public/default district rates allowed |
-| district annual denominator exists and only shared-PPC allocation warning is present | `valid_with_warning` | rates allowed with allocation warning visible |
-| district annual denominator exists but case rows include HFs without HF population surface | `valid_with_warning` | rates allowed as district population rates with HF-denominator warning visible |
+| district annual denominator exists and only shared-PPC allocation warning is present | `eligible_with_warning` | rates allowed with allocation warning visible |
+| district annual denominator exists and missing PPC population remains within accepted coverage threshold | `eligible_with_warning` | rates allowed with coverage warning visible |
+| district annual denominator exists but case rows include HFs without HF population surface | `eligible_with_warning` only when the scoped aggregation contract allows it | otherwise counts-only |
 | district annual denominator is missing | `counts_only` | cases visible; no district rate |
 | district denominator has missing PPC/HF population | `counts_only` | cases visible; rate withheld because partial denominator can inflate rates |
 | `district_mapping_status <> 'mapped'` | `counts_only` | cases visible nationally; no defensible mapped district denominator |
@@ -204,10 +211,10 @@ Aligned SQL state:
 - `surveillance.malaria_hf_year_fact` exists.
 - HF-year and district-year surfaces expose `case_population_metric_status` and
   `case_population_metric_reason`.
-- `surveillance.malaria_district_year_fact` follows the district status rules
-  above.
-- `surveillance.malaria_district_period_fact` no longer exposes scaled
-  case/population rate columns.
+- HF-year status values are `eligible`, `eligible_with_warning`, and
+  `counts_only`.
+- District hard-table rollups are paused/demoted until district aggregation is
+  rebuilt from the corrected denominator eligibility model.
 - checks prove annual denominators are counted once in year-grain metric
   surfaces.
 

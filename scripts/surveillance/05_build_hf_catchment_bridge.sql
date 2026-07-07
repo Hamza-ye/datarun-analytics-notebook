@@ -53,12 +53,18 @@ resolved AS (
     hf_link.hf_name AS hf_name_link,
     hf_link.hf_type AS hf_type_link,
     hf_link.hf_owner AS hf_owner_link,
+    hf_source.hf_code AS source_hf_code_norm,
+    hf_source.hf_name AS source_hf_name_match,
+    hf_source.hf_type AS source_hf_type_match,
+    hf_source.hf_owner AS source_hf_owner_match,
     v.location_pop2004,
     v.location_pop2022,
     v.location_urban_rural AS village_urban_rural
   FROM source s
   LEFT JOIN dims.dim_health_facilities hf_link
     ON hf_link.hf_code::text = s.source_hf_code_link
+  LEFT JOIN dims.dim_health_facilities hf_source
+    ON hf_source.hf_code::text = s.source_hf_code
   LEFT JOIN dims.district_codes_mapping dm
     ON dm.district_code_nmcp::text = s.source_district_id_nmcp
   LEFT JOIN dims.m_villages_locations v
@@ -106,7 +112,16 @@ SELECT
   urban_rural_id,
   urban_rural AS urban_rural_name,
   source_hf_code,
-  source_hf_code_link
+  source_hf_code_link,
+  source_hf_code_norm IS NOT NULL AS source_hf_code_match_ok,
+  source_hf_code_norm AS source_hf_code_match_hf_code,
+  source_hf_name_match AS source_hf_code_match_hf_name,
+  source_hf_type_match AS source_hf_code_match_hf_type,
+  source_hf_owner_match AS source_hf_code_match_hf_owner,
+  source_hf_code_norm IS NOT NULL
+    AND hf_code_link_norm IS NOT NULL
+    AND source_hf_code_norm::text <> hf_code_link_norm::text
+    AS source_hf_code_conflicts_with_hf_code_link
 FROM resolved;
 
 ALTER TABLE surveillance_audit.hf_catchment_bridge

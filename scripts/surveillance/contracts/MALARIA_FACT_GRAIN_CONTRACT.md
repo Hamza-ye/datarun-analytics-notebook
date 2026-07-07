@@ -39,6 +39,8 @@ substrates, and QA surfaces. They are not default dashboard datasets.
 | table | grain | purpose |
 | --- | --- | --- |
 | `surveillance_audit.hf_catchment_bridge` | `catchment_id` | catchment/PPC/HF bridge for denominator construction. |
+| `surveillance_audit.reporting_hf_scope_status` | `hf_code` | reporting-continuity and effective program-scope review surface. |
+| `surveillance_audit.reporting_hf_catchment_status` | `hf_code` | reporting HF catchment QA surface for missing `hf_code_link` catchments and code-system evidence. |
 | `surveillance_audit.malaria_post_facility_bridge` | `disease_id` | post-2023 facility and district resolver. |
 | `surveillance_audit.malaria_period_source` | `period_type + year + week + hf_code` | source-normalized pre/post case substrate. |
 | `surveillance_audit.population_villages_2026_raw` | raw CSV row | raw customer population landing table. |
@@ -64,6 +66,10 @@ HF-period fact:
 - preserves case rows when denominator is missing.
 - exposes missing, partial, shared-PPC, and synthetic-facility denominator
   conditions through quality flags.
+- exposes denominator coverage fields so small missing PPC gaps can be
+  distinguished from materially incomplete denominators.
+- exposes effective program scope, the dimension-derived scope evidence, and
+  scope review status.
 - exposes `district_mapping_status`, `hf_mapping_status`, and
   `district_source_name_status` so unresolved source-code issues do not rely on
   display labels.
@@ -81,7 +87,7 @@ HF-year fact:
 - exposes `case_population_metric_status` and
   `case_population_metric_reason`.
 - populates case/population rate fields only for `eligible` and
-  `valid_with_warning` rows.
+  `eligible_with_warning` rows.
 
 District facts:
 
@@ -95,6 +101,8 @@ District facts:
 - district-year may expose annual case/population rates using the metric
   boundary status fields.
 - district-period does not expose scaled case/population rate columns.
+- district aggregate marts are paused/demoted until their role is reaccepted
+  against the corrected denominator eligibility model.
 
 HF alert signal:
 
