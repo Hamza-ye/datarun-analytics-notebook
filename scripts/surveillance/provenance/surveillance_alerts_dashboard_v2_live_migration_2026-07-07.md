@@ -1,0 +1,78 @@
+# Surveillance Alerts Dashboard V2 Live Migration
+
+Date: 2026-07-07
+
+Scope: live Superset dataset `164`, dashboard `186`, and saved charts on
+dataset `164`.
+
+## Changes Applied
+
+Dataset `164`, `surveillance_malaria_hf_period_dashboard_v2`:
+
+- Removed `dashboard_default_included` from the dataset SQL and column metadata.
+- Added `dashboard_reported_burden_scope_included`.
+- Added `dashboard_denominator_metric_scope_included`.
+- Updated `case_population_metric_status` description to the accepted values:
+  `eligible`, `eligible_with_warning`, and `counts_only`.
+- Added weighted threshold metrics:
+  - `weighted_baseline_median_per_1k_allocated_hf_population`
+  - `weighted_alert_threshold_per_1k_allocated_hf_population`
+  - `weighted_action_threshold_per_1k_allocated_hf_population`
+
+Chart filter migrations:
+
+| Superset ID | chart | migrated filter |
+| --- | --- | --- |
+| `496` | `Malaria V2 - Weekly incidence per 1k` | `dashboard_denominator_metric_scope_included = true` |
+| `497` | `Malaria V2 - Alert/action rows` | `dashboard_denominator_metric_scope_included = true` |
+| `498` | `Malaria V2 - RDT positivity` | `dashboard_reported_burden_scope_included = true` |
+| `499` | `Malaria V2 - HFs above alert/action` | `dashboard_denominator_metric_scope_included = true` |
+| `500` | `Malaria V2 - Weekly incidence and weighted thresholds` | `dashboard_denominator_metric_scope_included = true` |
+| `501` | `Malaria V2 - RDT positivity trend` | `dashboard_reported_burden_scope_included = true`; remains detached |
+| `502` | `Malaria V2 - Alert/action trend` | `dashboard_denominator_metric_scope_included = true` |
+| `503` | `Malaria V2 - Governorate triage table (Latest current week)` | `dashboard_reported_burden_scope_included = true` |
+| `504` | `Malaria V2 - District triage table` | `dashboard_reported_burden_scope_included = true` |
+| `505` | `Malaria V2 - HF alert/action review queue` | `dashboard_denominator_metric_scope_included = true` |
+
+Chart `506`, `Malaria V2 - Denominator and signal status QA`, already used
+explicit source/scope filters and was left on those filters.
+
+Chart `500` was repurposed from the old mixed incidence/cases chart into the
+incidence and weighted-threshold trend:
+
+- `weekly_cases_per_1k_allocated_hf_population`
+- `weighted_baseline_median_per_1k_allocated_hf_population`
+- `weighted_alert_threshold_per_1k_allocated_hf_population`
+- `weighted_action_threshold_per_1k_allocated_hf_population`
+
+New chart `525`, `Malaria V2 - Reported confirmed cases trend`, was created and
+attached to dashboard `186` as the separate reported-burden trend.
+
+Chart `503` remains shared by dashboards `185` and `186`. It was updated in
+place because removing `dashboard_default_included` from dataset `164` would
+otherwise leave the shared chart broken. Dashboard `185` therefore inherits the
+corrected reported-burden filter for chart `503`.
+
+## Validation
+
+Live metadata validation after migration:
+
+- Dataset `164` SQL no longer contains `dashboard_default_included`.
+- Dataset `164` SQL contains both new scope flags.
+- Dataset `164` column metadata contains:
+  - `dashboard_reported_burden_scope_included`
+  - `dashboard_denominator_metric_scope_included`
+- Dataset `164` has all three weighted threshold metrics.
+- Saved charts on dataset `164` no longer reference `dashboard_default_included`
+  in `params` or `query_context`.
+- Chart `501` remains detached from dashboards.
+- Dashboard `186` contains charts:
+  `496`, `497`, `498`, `499`, `500`, `502`, `503`, `504`, `505`, `506`, and
+  `525`.
+- Dashboard `186` layout includes chart `525`.
+
+Dataset SQL compilation/count check:
+
+| rows total | reported-scope rows | denominator-metric rows |
+| --- | --- | --- |
+| `589750` | `304931` | `188561` |

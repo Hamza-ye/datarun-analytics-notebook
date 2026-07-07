@@ -440,7 +440,7 @@ Dashboard:
 
 | Superset ID | title | status |
 | --- | --- | --- |
-| `186` | `Surveillance Alerts Dashboard V2` | published, needs migration away from `dashboard_default_included` |
+| `186` | `Surveillance Alerts Dashboard V2` | published, migrated away from `dashboard_default_included` |
 
 The earlier urgent dashboard remains unchanged:
 
@@ -452,7 +452,7 @@ Presentation dataset:
 
 | Superset ID | dataset | status |
 | --- | --- | --- |
-| `164` | `surveillance_malaria_hf_period_dashboard_v2` | active Superset-only presentation dataset |
+| `164` | `surveillance_malaria_hf_period_dashboard_v2` | active Superset-only presentation dataset; migrated on 2026-07-07 |
 
 Saved production-draft charts:
 
@@ -462,13 +462,14 @@ Saved production-draft charts:
 | `497` | `Malaria V2 - Alert/action rows` | national KPI |
 | `498` | `Malaria V2 - RDT positivity` | national KPI |
 | `499` | `Malaria V2 - HFs above alert/action` | national KPI |
-| `500` | `Malaria V2 - Weekly incidence and cases trend` | split migration accepted: separate reported case trend from incidence/threshold trend |
+| `500` | `Malaria V2 - Weekly incidence and weighted thresholds` | incidence and weighted-threshold trend |
 | `501` | `Malaria V2 - RDT positivity trend` | detached; do not reattach |
 | `502` | `Malaria V2 - Alert/action trend` | national trend |
 | `503` | `Malaria V2 - Governorate triage table` | governorate cross-filter surface; shared by dashboards `185` and `186` |
 | `504` | `Malaria V2 - District triage table` | district investigation |
 | `505` | `Malaria V2 - HF alert/action review queue` | HF investigation |
 | `506` | `Malaria V2 - Denominator and signal status QA` | QA/status inspection |
+| `525` | `Malaria V2 - Reported confirmed cases trend` | reported-burden trend created during chart `500` split |
 
 Browser-load repair:
 

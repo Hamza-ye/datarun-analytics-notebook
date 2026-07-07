@@ -21,6 +21,10 @@ Current user-facing dashboard guides:
 - [malaria_dashboard_v2_glossary_en.md](malaria_dashboard_v2_glossary_en.md)
 - [malaria_dashboard_v2_glossary_ar.md](malaria_dashboard_v2_glossary_ar.md)
 
+Current Superset migration records:
+
+- [surveillance_alerts_dashboard_v2_live_migration_2026-07-07.md](surveillance_alerts_dashboard_v2_live_migration_2026-07-07.md)
+
 If historical wording in this folder conflicts with the current contracts, use
 the contracts. In particular, the current contract is HF-period cases plus
 catchment/PPC-aware denominator allocation, not direct case assignment to
