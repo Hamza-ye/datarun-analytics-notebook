@@ -24,9 +24,9 @@ Chart filter migrations:
 | Superset ID | chart | migrated filter |
 | --- | --- | --- |
 | `496` | `Malaria V2 - Weekly incidence per 1k` | `dashboard_denominator_metric_scope_included = true` |
-| `497` | `Malaria V2 - Alert/action rows` | `dashboard_denominator_metric_scope_included = true` |
+| `497` | `Malaria V2 - Above action rows` | `dashboard_denominator_metric_scope_included = true` |
 | `498` | `Malaria V2 - RDT positivity` | `dashboard_reported_burden_scope_included = true` |
-| `499` | `Malaria V2 - HFs above alert/action` | `dashboard_denominator_metric_scope_included = true` |
+| `499` | `Malaria V2 - HFs above action` | `dashboard_denominator_metric_scope_included = true` |
 | `500` | `Malaria V2 - Weekly incidence and weighted thresholds` | `dashboard_denominator_metric_scope_included = true` |
 | `501` | `Malaria V2 - RDT positivity trend` | `dashboard_reported_burden_scope_included = true`; remains detached |
 | `502` | `Malaria V2 - Alert/action trend` | `dashboard_denominator_metric_scope_included = true` |
@@ -131,3 +131,20 @@ cleared for charts `496`, `497`, `498`, `499`, `500`, `502`, `503`, `504`,
 See
 `surveillance_alerts_dashboard_v2_cache_performance_2026-07-07.md` for the
 validation counts and timing profile.
+
+## Follow-Up Action Triage Refinement
+
+Later on 2026-07-07, the action-signal comparison was corrected from
+`current incidence >= threshold` to `current incidence > threshold`. This avoids
+classifying zero-case rows as action when the historical action threshold is
+zero.
+
+Dataset `164` received action-focused metrics:
+
+- `hfs_above_action_threshold`
+- `confirmed_cases_in_action_rows`
+- `confirmed_cases_in_alert_action_rows`
+
+Chart `497` now highlights above-action rows, and chart `499` highlights HFs
+above action. Governorate, district, and HF triage tables expose action rows,
+HFs above action, and confirmed cases in action rows as first-review fields.

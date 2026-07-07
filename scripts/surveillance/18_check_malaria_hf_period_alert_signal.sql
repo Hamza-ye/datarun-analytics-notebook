@@ -97,6 +97,15 @@ bad_alert_without_baseline AS (
   )
     AND baseline_n < 3
 ),
+bad_zero_case_alert_action AS (
+  SELECT *
+  FROM signal
+  WHERE signal_code IN (
+    'above_alert_threshold',
+    'above_action_threshold'
+  )
+    AND period_confirmed_cases <= 0
+),
 bad_missing_baseline_used AS (
   SELECT *
   FROM signal
@@ -193,6 +202,13 @@ FROM (
     (SELECT count(*)::text FROM bad_baseline_signal),
     CASE WHEN (SELECT count(*) FROM bad_baseline_signal) = 0 THEN 'PASS' ELSE 'FAIL' END,
     'Current-scope denominator-qualified rows with baseline_n < 3 should be insufficient_baseline'
+  UNION ALL
+  SELECT
+    'policy',
+    'zero_case_rows_not_alert_action',
+    (SELECT count(*)::text FROM bad_zero_case_alert_action),
+    CASE WHEN (SELECT count(*) FROM bad_zero_case_alert_action) = 0 THEN 'PASS' ELSE 'FAIL' END,
+    'Zero-case rows should not be classified above alert/action when zero thresholds exist'
   UNION ALL
   SELECT
     'policy',

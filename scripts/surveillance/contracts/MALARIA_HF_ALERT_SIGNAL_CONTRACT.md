@@ -156,14 +156,16 @@ For each target HF-period row:
 5. Use the 75th percentile as the alert threshold.
 6. Use mean plus 2 standard deviations as the action threshold when standard
    deviation exists.
+7. Compare current incidence to thresholds with strict `>` logic; equality with
+   a zero threshold is not an alert or action signal.
 
 ## Signal Codes
 
 | code | meaning |
 | --- | --- |
-| `within_expected_range` | evaluated incidence is below alert and action thresholds |
-| `above_alert_threshold` | evaluated incidence is at or above the 75th percentile threshold |
-| `above_action_threshold` | evaluated incidence is at or above mean plus 2 standard deviations |
+| `within_expected_range` | evaluated incidence is not above alert or action thresholds |
+| `above_alert_threshold` | evaluated incidence is above the 75th percentile threshold and not above the action threshold |
+| `above_action_threshold` | evaluated incidence is above mean plus 2 standard deviations |
 | `insufficient_baseline` | fewer than 3 usable baseline observations |
 | `insufficient_denominator` | target period lacks denominator-qualified incidence |
 | `not_evaluated_outside_scope` | row is outside current NMCP scope |

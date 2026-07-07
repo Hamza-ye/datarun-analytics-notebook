@@ -45,7 +45,7 @@ Superset metadata validation:
 | --- | --- |
 | dataset `164` SQL | `SELECT * FROM surveillance.malaria_hf_period_dashboard_v2_cache` |
 | dataset columns | `48` |
-| dataset metrics | `21` |
+| dataset metrics | `21` at cache migration; later `24` after action-triage metrics were added |
 | checked dashboard chart IDs | `496`, `497`, `498`, `499`, `500`, `502`, `503`, `504`, `505`, `506`, `525` |
 | stale `dashboard_default_included` references | none found |
 

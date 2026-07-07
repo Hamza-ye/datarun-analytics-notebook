@@ -232,7 +232,10 @@ can be grouped consistently by national, governorate, district, and HF.
 | Above alert threshold rows | `SUM(CASE WHEN signal_code = 'above_alert_threshold' THEN 1 ELSE 0 END)` | integer |
 | Above action threshold rows | `SUM(CASE WHEN signal_code = 'above_action_threshold' THEN 1 ELSE 0 END)` | integer |
 | Alert/action rows | `SUM(CASE WHEN signal_code IN ('above_alert_threshold', 'above_action_threshold') THEN 1 ELSE 0 END)` | integer |
+| HFs above action threshold | `COUNT(DISTINCT CASE WHEN signal_code = 'above_action_threshold' THEN hf_code END)` | integer |
 | HFs above alert/action threshold | `COUNT(DISTINCT CASE WHEN signal_code IN ('above_alert_threshold', 'above_action_threshold') THEN hf_code END)` | integer |
+| Confirmed cases in action rows | `SUM(CASE WHEN signal_code = 'above_action_threshold' THEN confirmed_cases ELSE 0 END)` | integer |
+| Confirmed cases in alert/action rows | `SUM(CASE WHEN signal_code IN ('above_alert_threshold', 'above_action_threshold') THEN confirmed_cases ELSE 0 END)` | integer |
 | Max incidence z-score | `MAX(period_incidence_z_score)` | numeric |
 | Rows with sufficient baseline | `SUM(CASE WHEN baseline_n >= 3 THEN 1 ELSE 0 END)` | integer |
 | Rows with insufficient baseline | `SUM(CASE WHEN baseline_n < 3 THEN 1 ELSE 0 END)` | integer |
@@ -246,6 +249,9 @@ may fail to convert when rendering charts.
 The weekly incidence metric is intended for weekly time grain or latest-week
 tables. Do not use it as an annual or arbitrary multi-period cumulative
 incidence metric.
+
+Alert and action signal metrics count rows strictly above the accepted
+threshold. Equality with a zero threshold is not a signal.
 
 For cross-filterable national, governorate, district, and HF threshold trend
 charts, use the row-grain V2 presentation dataset with the weighted threshold
@@ -312,9 +318,10 @@ Use this order for `Surveillance Dashboard V2`.
    - Default filters: `dashboard_reported_burden_scope_included = true` and
      `is_latest_current_week = true`.
    - Dimensions: `governorate_name`.
-   - Metrics: reported confirmed cases, weekly cases per 1,000 allocated HF
-     population, RDT positivity, alert/action rows, HFs above alert/action
-     threshold, max incidence z-score, denominator-qualified rows.
+   - Metrics: action rows, HFs above action, confirmed cases in action rows,
+     alert rows, confirmed cases in alert/action rows, reported confirmed cases,
+     weekly cases per 1,000 allocated HF population, RDT positivity, max
+     incidence z-score, denominator-qualified rows.
    - Do not filter the whole table to denominator-qualified rows unless the
      confirmed-case column is explicitly labeled denominator-qualified burden.
    - Sort primarily by alert/action burden or max incidence z-score. Enable
@@ -395,9 +402,9 @@ Saved production-draft charts:
 | Superset ID | chart | role |
 | --- | --- | --- |
 | `496` | `Malaria V2 - Weekly incidence per 1k` | national KPI |
-| `497` | `Malaria V2 - Alert/action rows` | national KPI |
+| `497` | `Malaria V2 - Above action rows` | national KPI |
 | `498` | `Malaria V2 - RDT positivity` | national KPI |
-| `499` | `Malaria V2 - HFs above alert/action` | national KPI |
+| `499` | `Malaria V2 - HFs above action` | national KPI |
 | `500` | `Malaria V2 - Weekly incidence and weighted thresholds` | incidence and weighted-threshold trend |
 | `501` | `Malaria V2 - RDT positivity trend` | detached; do not reattach |
 | `502` | `Malaria V2 - Alert/action trend` | national trend |

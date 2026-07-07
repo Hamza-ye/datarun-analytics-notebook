@@ -168,11 +168,11 @@ SELECT
     WHEN s.baseline_n < 3 THEN 'insufficient_baseline'
     WHEN s.action_threshold_mean_plus_2sd_per_1k_allocated_hf_population IS NOT NULL
       AND s.period_incidence_per_1k_allocated_hf_population
-        >= s.action_threshold_mean_plus_2sd_per_1k_allocated_hf_population
+        > s.action_threshold_mean_plus_2sd_per_1k_allocated_hf_population
     THEN 'above_action_threshold'
     WHEN s.alert_threshold_p75_per_1k_allocated_hf_population IS NOT NULL
       AND s.period_incidence_per_1k_allocated_hf_population
-        >= s.alert_threshold_p75_per_1k_allocated_hf_population
+        > s.alert_threshold_p75_per_1k_allocated_hf_population
     THEN 'above_alert_threshold'
     ELSE 'within_expected_range'
   END AS signal_code,
@@ -182,11 +182,11 @@ SELECT
     WHEN s.baseline_n < 3 THEN 0
     WHEN s.action_threshold_mean_plus_2sd_per_1k_allocated_hf_population IS NOT NULL
       AND s.period_incidence_per_1k_allocated_hf_population
-        >= s.action_threshold_mean_plus_2sd_per_1k_allocated_hf_population
+        > s.action_threshold_mean_plus_2sd_per_1k_allocated_hf_population
     THEN 3
     WHEN s.alert_threshold_p75_per_1k_allocated_hf_population IS NOT NULL
       AND s.period_incidence_per_1k_allocated_hf_population
-        >= s.alert_threshold_p75_per_1k_allocated_hf_population
+        > s.alert_threshold_p75_per_1k_allocated_hf_population
     THEN 2
     ELSE 1
   END AS signal_rank,

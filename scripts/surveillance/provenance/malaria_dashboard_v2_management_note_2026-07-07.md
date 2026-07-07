@@ -66,6 +66,21 @@ governorate, district, or national epidemic threshold.
 
 The dashboard should say this clearly near threshold charts.
 
+## How To Prioritize Review
+
+Action signals should be more visible than combined alert/action totals. A
+useful triage order is:
+
+1. places with action rows.
+2. places with more HFs above action.
+3. places with more confirmed cases inside action rows.
+4. places with alert rows but no action rows.
+5. places with high incidence or high max z-score.
+
+`Max incidence z-score` means the largest standardized distance above one HF's
+own baseline in the selected area. Because one small HF can drive the maximum,
+use it to decide where to drill down, not as a burden total.
+
 ## Evidence Behind The Migration
 
 Live inspection on 2026-07-07 found the draft dashboard still using one global

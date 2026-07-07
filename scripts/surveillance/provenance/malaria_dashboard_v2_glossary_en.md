@@ -19,6 +19,8 @@ For a shorter management explanation, use
 - Incidence and signal metrics use denominator-qualified rows:
   `eligible` and `eligible_with_warning`.
 - Missing imported source weeks are not treated as zero cases.
+- For investigation, start with action signals, then alert signals, then burden
+  and data-quality context.
 
 ## Main Metrics
 
@@ -34,12 +36,31 @@ For a shorter management explanation, use
 | Inpatient case fatality | `Inpatient deaths / inpatient admissions`. |
 | Weekly cases per 1,000 allocated HF population | Weekly confirmed cases divided by the allocated health-facility population, multiplied by 1,000. This is an HF-scope surveillance incidence metric, not full district-population incidence. |
 | Weighted baseline/alert/action thresholds | Population-weighted summaries of HF-specific baseline and threshold values for the selected dashboard scope. They help interpret selected reporting HFs, but they are not official district, governorate, or national epidemic thresholds. |
-| Alert/action rows | Count of health-facility-week rows above either the alert or action threshold. |
+| Alert/action rows | Count of health-facility-week rows strictly above either the alert or action threshold. |
 | Above alert threshold rows | Health-facility-week rows above the alert threshold but below the action threshold. |
-| Above action threshold rows | Health-facility-week rows at or above the higher action threshold. |
+| Above action threshold rows | Health-facility-week rows strictly above the higher action threshold. These deserve first review. |
+| HFs above action threshold | Number of distinct health facilities with at least one action signal in the selected view. |
 | HFs above alert/action threshold | Number of distinct health facilities with at least one alert or action signal in the selected view. |
-| Max incidence z-score | Highest standardized incidence signal in the selected group. Higher values mean the current week is farther above that facility's historical baseline. |
+| Confirmed cases in action rows | Confirmed cases reported by rows strictly above the action threshold. This helps prioritize action signals that also carry real case burden. |
+| Confirmed cases in alert/action rows | Confirmed cases reported by rows above either the alert or action threshold. |
+| Max incidence z-score | Highest standardized incidence signal in the selected group. It flags the most statistically unusual HF row, but one small HF can dominate it, so use it as a drilldown clue rather than a burden KPI. |
 | Denominator-qualified rows | Rows with a usable allocated HF population denominator for incidence and signal calculations. |
+
+## Investigation Priority
+
+For governorate, district, and HF triage tables, a practical review order is:
+
+1. `Above action threshold rows`
+2. `HFs above action threshold`
+3. `Confirmed cases in action rows`
+4. `Above alert threshold rows`
+5. `Confirmed cases in alert/action rows`
+6. `Weekly cases per 1,000 allocated HF population`
+7. `Max incidence z-score`
+8. denominator and baseline status
+
+This order keeps urgent action signals visible without hiding reported burden or
+data-quality caveats.
 
 ## Alert And Baseline Terms
 
@@ -57,8 +78,8 @@ For a shorter management explanation, use
 | Baseline mean per 1,000 | Mean historical same-period incidence per 1,000 allocated HF population. |
 | Baseline stddev per 1,000 | Historical standard deviation of same-period incidence. Used for z-score and action threshold context. |
 | Alert threshold p75 per 1,000 | 75th percentile of the usable historical same-period incidence. |
-| Action threshold mean + 2SD per 1,000 | Baseline mean plus two standard deviations. Used as the higher action threshold. |
-| Incidence z-score | `(current incidence - baseline mean) / baseline standard deviation`, when a standard deviation is available. |
+| Action threshold mean + 2SD per 1,000 | Baseline mean plus two standard deviations. Used as the higher action threshold. A row is action only when current incidence is strictly above this value. |
+| Incidence z-score | `(current incidence - baseline mean) / baseline standard deviation`, when a standard deviation is available. A value above `2` usually means the row is beyond the action line, but z-score is not a case count. |
 
 ## Status And QA Terms
 
@@ -110,8 +131,8 @@ read this table for their meaning.
 | label shown | meaning |
 | --- | --- |
 | within_expected_range | Current incidence is below the alert/action thresholds for that HF-period. |
-| above_alert_threshold | Current incidence is above the alert threshold and below the action threshold. |
-| above_action_threshold | Current incidence is at or above the action threshold and should be reviewed first. |
+| above_alert_threshold | Current incidence is above the alert threshold and not above the action threshold. |
+| above_action_threshold | Current incidence is above the action threshold and should be reviewed first. |
 | insufficient_baseline | The row has a usable denominator, but fewer than 3 usable historical same-period observations. |
 | insufficient_denominator | The row lacks eligible denominator context, so no incidence signal is calculated. |
 | not_evaluated_outside_scope | The row is outside the dashboard's current signal-evaluation scope. |
