@@ -1,5 +1,11 @@
 -- Build malaria EPI status tables from the surveillance district facts.
 --
+-- PARKED/PAUSED BUILDER:
+-- Current district EPI hard tables are not part of the default surveillance
+-- refresh and are not public classification surfaces. Rebuild only after the
+-- EPI/status method and corrected denominator eligibility model are accepted.
+-- The schema cleanup drops stale copies from `surveillance`.
+--
 -- Sources:
 -- - surveillance.malaria_district_year_fact
 -- - surveillance.malaria_district_period_fact

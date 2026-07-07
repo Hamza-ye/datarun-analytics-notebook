@@ -46,12 +46,17 @@ population values across period rows.
 | surface | grain | role | rate authority |
 | --- | --- | --- | --- |
 | `surveillance.malaria_hf_period_fact` | `period_type + year + week + hf_code` | low-grain observed case fact, trends, coverage, facility QA | no |
-| `surveillance.malaria_district_period_fact` | `period_type + year + week + district_code` | district maps, trends, period drilldown, denominator QA | no for annual or multi-period rates |
-| `surveillance.malaria_district_year_fact` | `year + district_code` | district annual case/population metric surface | yes, when eligibility status allows |
 | `surveillance.malaria_hf_year_fact` | `year + hf_code` | HF annual case/population metric surface | yes, when eligibility status allows |
 | `surveillance_audit.population_hf_year` | `year + hf_code` | HF denominator owner | denominator only |
 | `surveillance_audit.population_district_year` | `year + district_code_nmcp` | district denominator owner | denominator only |
 | `surveillance_audit.malaria_post_*` QA tables | source QA grains | unresolved facility, district-code, and source-name cleanup evidence | no |
+
+Paused district hard-table builders:
+
+| parked surface | grain | role | rate authority |
+| --- | --- | --- | --- |
+| `surveillance.malaria_district_period_fact` | `period_type + year + week + district_code` | paused district maps/trends/drilldown mart | no |
+| `surveillance.malaria_district_year_fact` | `year + district_code` | paused district annual case/population metric surface | no until reaccepted |
 
 `surveillance.malaria_hf_year_fact` is the accepted HF year-grain metric
 surface.
@@ -124,18 +129,19 @@ assignment.
 
 ## District Metrics
 
-District annual case/population metrics are accepted only at
-`year + district_code` grain.
+When district annual case/population metrics are reintroduced, they are
+accepted only at `year + district_code` grain.
 
 Current district hard-table rollups are paused/demoted while denominator
 eligibility and district scoped aggregation are being corrected. Prefer
 aggregating from HF-level surfaces in BI virtual datasets or explicit reviewed
 queries unless a hard district table has a documented operational reason.
 
-The district-year surface should carry `district_population_year` once per
-district-year and aggregate cases from district-period rows.
+A future accepted district-year surface should carry `district_population_year`
+once per district-year and aggregate cases from a reviewed district aggregation
+path.
 
-District status mapping:
+Future district status mapping:
 
 | source condition | metric status | handling |
 | --- | --- | --- |
@@ -144,7 +150,7 @@ District status mapping:
 | district annual denominator exists and missing PPC population remains within accepted coverage threshold | `eligible_with_warning` | rates allowed with coverage warning visible |
 | district annual denominator exists but case rows include HFs without HF population surface | `eligible_with_warning` only when the scoped aggregation contract allows it | otherwise counts-only |
 | district annual denominator is missing | `counts_only` | cases visible; no district rate |
-| district denominator has missing PPC/HF population | `counts_only` | cases visible; rate withheld because partial denominator can inflate rates |
+| district denominator has missing PPC/HF population below the accepted coverage threshold | `counts_only` | cases visible; rate withheld because partial denominator can inflate rates |
 | `district_mapping_status <> 'mapped'` | `counts_only` | cases visible nationally; no defensible mapped district denominator |
 | year outside denominator range | `counts_only` | cases visible; denominator contract does not cover the year |
 
@@ -193,12 +199,15 @@ Use period facts for:
 - facility/district drilldown.
 - data quality annotations.
 
-Use year-grain metric surfaces for:
+Use active year-grain metric surfaces for:
 
 - annual HF case/population rates.
-- annual district case/population rates.
 - multi-year rate charts.
 - cross-entity ranking by rate.
+
+Annual district case/population rates require a reaccepted district aggregation
+surface or reviewed BI/query aggregation that counts each district denominator
+once.
 
 District EPI/status tables are governed by their own acceptance boundary. Do
 not use this metric contract to bypass that review or create replacement status
@@ -209,7 +218,7 @@ surfaces.
 Aligned SQL state:
 
 - `surveillance.malaria_hf_year_fact` exists.
-- HF-year and district-year surfaces expose `case_population_metric_status` and
+- HF-year surfaces expose `case_population_metric_status` and
   `case_population_metric_reason`.
 - HF-year status values are `eligible`, `eligible_with_warning`, and
   `counts_only`.

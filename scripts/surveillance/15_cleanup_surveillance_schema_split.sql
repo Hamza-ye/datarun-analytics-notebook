@@ -3,6 +3,10 @@
 -- The active surveillance analytical surfaces live in `surveillance`.
 -- Rebuild internals, denominator spine, source-normalized tables, patch tables,
 -- and QA/audit tables live in `surveillance_audit`.
+--
+-- District-period, district-year, and district EPI hard tables are paused /
+-- demoted. Keep district aggregation in reviewed BI virtual datasets or future
+-- accepted SQL surfaces, not stale hard tables.
 
 BEGIN;
 
@@ -23,5 +27,9 @@ DROP TABLE IF EXISTS surveillance.population_ppc_hf_year;
 DROP TABLE IF EXISTS surveillance.population_hf_year;
 DROP TABLE IF EXISTS surveillance.population_district_year;
 DROP TABLE IF EXISTS surveillance.malaria_hf_period_semantic_fact;
+DROP TABLE IF EXISTS surveillance.malaria_district_period_fact;
+DROP TABLE IF EXISTS surveillance.malaria_district_year_fact;
+DROP TABLE IF EXISTS surveillance.malaria_epi_district_period;
+DROP TABLE IF EXISTS surveillance.malaria_epi_district_year;
 
 COMMIT;

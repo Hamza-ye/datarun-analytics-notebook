@@ -1,6 +1,6 @@
 # Malaria EPI Status Boundary Contract
 
-Status: candidate implementation under review.
+Status: paused candidate implementation under review.
 
 This contract defines the current standing of malaria EPI status objects so they
 do not drift into decision-facing dashboard authority before review and so later
@@ -9,7 +9,9 @@ work does not create parallel status surfaces to avoid the current tables.
 ## Current Standing
 
 The first decision-facing surveillance dashboard is routine malaria control and
-burden monitoring, not an elimination-stage case/foci workflow.
+burden monitoring, not an elimination-stage case/foci workflow. Current
+district EPI hard tables are paused/demoted; they are not built by the default
+refresh and are not public classification surfaces.
 
 This is a dashboard modeling boundary, not a permanent national policy
 declaration. If subnational pre-elimination or elimination workflows are later
@@ -19,7 +21,7 @@ BI presentation boundary.
 
 ## Current EPI Evidence Objects
 
-Current EPI status tables:
+Current parked EPI status builders:
 
 | table | source | grain |
 | --- | --- | --- |
@@ -28,7 +30,8 @@ Current EPI status tables:
 
 These objects are evidence from the current implementation and are the objects
 to evaluate for promotion, refactor, rename, or retirement. Do not add a second
-district EPI/status table family to avoid reviewing them.
+district EPI/status table family to avoid reviewing them. If reaccepted, they
+must be rebuilt against the corrected denominator eligibility model.
 
 ## Current Candidate Method
 
@@ -77,6 +80,8 @@ The following are deliberately not settled here:
 - naming of accepted EPI outputs.
 - whether current EPI tables should be renamed, parked outside `surveillance`,
   or rebuilt after method acceptance.
+- whether EPI status should remain a hard SQL table or be implemented as a
+  reviewed BI/query layer after HF-level eligibility is fixed.
 
 Acceptance rule: the next EPI/status work must promote, refactor, rename, or
 retire `surveillance.malaria_epi_district_year` and

@@ -1,5 +1,10 @@
 -- Build district-period malaria analytical fact with readable case metric names.
 --
+-- PARKED/PAUSED BUILDER:
+-- This hard district rollup is not part of the default surveillance refresh.
+-- Rebuild it only after district aggregation and denominator eligibility rules
+-- are reaccepted. The schema cleanup drops stale copies from `surveillance`.
+--
 -- Source:
 -- - surveillance.malaria_hf_period_fact
 -- - surveillance_audit.population_district_year

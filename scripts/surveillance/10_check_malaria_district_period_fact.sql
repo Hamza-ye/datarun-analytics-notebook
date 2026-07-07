@@ -1,4 +1,9 @@
 -- Validation checks for surveillance.malaria_district_period_fact.
+--
+-- PARKED/PAUSED CHECK:
+-- The district-period hard table is not part of the default surveillance
+-- refresh. Use only when intentionally reviewing or reaccepting the parked
+-- district-period builder.
 
 WITH hf_source AS (
   SELECT * FROM surveillance.malaria_hf_period_fact

@@ -1,4 +1,9 @@
 -- Validation checks for surveillance.malaria_district_year_fact.
+--
+-- PARKED/PAUSED CHECK:
+-- The district-year hard table is not part of the default surveillance refresh.
+-- Use only when intentionally reviewing or reaccepting the parked district-year
+-- builder.
 
 WITH district_period AS (
   SELECT * FROM surveillance.malaria_district_period_fact

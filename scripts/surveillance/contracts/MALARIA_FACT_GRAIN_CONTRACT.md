@@ -16,20 +16,30 @@ period_type + year + week + hf_code
 Catchments and PPCs build population denominators. They do not create a direct
 case-to-catchment event grain.
 
-## BI-Facing Analytical Surfaces
+## Active BI-Facing Analytical Surfaces
 
-Tables in `surveillance` are BI-facing analytical surfaces or explicitly marked
-candidate surfaces under review.
+Active tables in `surveillance` are HF-level BI-facing analytical surfaces.
+District aggregation should be done through reviewed BI virtual datasets or
+explicit reviewed SQL until hard district rollups are reaccepted.
 
 | table | grain | role |
 | --- | --- | --- |
 | `surveillance.malaria_hf_period_fact` | `period_type + year + week + hf_code` | Low-grain malaria case fact. |
 | `surveillance.malaria_hf_year_fact` | `year + hf_code` | HF annual case/population metric surface. |
-| `surveillance.malaria_district_period_fact` | `period_type + year + week + district_code` | District-period aggregate mart for maps, trends, and period drilldown. |
-| `surveillance.malaria_district_year_fact` | `year + district_code` | District-year aggregate mart for annual summaries. |
 | `surveillance.malaria_hf_period_alert_signal` | `period_type + year + period_number + hf_code` | HF-period alert signal for program triage and dashboard review. |
-| `surveillance.malaria_epi_district_year` | `year + district_code` | Candidate annual district EPI/status evidence under review. Promote, refactor, rename, or retire before dashboard classification. |
-| `surveillance.malaria_epi_district_period` | `period_type + year + period_number + district_code` | Candidate period district EPI/status evidence under review. Promote, refactor, rename, or retire before dashboard classification. |
+
+## Parked District And EPI Builders
+
+The following SQL builders remain in the repository for traceability and
+review, but the default refresh does not build them and schema cleanup drops
+stale copies from `surveillance`.
+
+| parked table | grain | status |
+| --- | --- | --- |
+| `surveillance.malaria_district_period_fact` | `period_type + year + week + district_code` | paused until district aggregation rules are reaccepted |
+| `surveillance.malaria_district_year_fact` | `year + district_code` | paused until district denominator eligibility is reaccepted |
+| `surveillance.malaria_epi_district_year` | `year + district_code` | parked candidate evidence; not a public classification surface |
+| `surveillance.malaria_epi_district_period` | `period_type + year + period_number + district_code` | parked candidate evidence; not a public classification surface |
 
 ## Audit And Rebuild Surfaces
 
@@ -89,20 +99,18 @@ HF-year fact:
 - populates case/population rate fields only for `eligible` and
   `eligible_with_warning` rows.
 
-District facts:
+Paused district hard-table builders:
 
 - are aggregate marts, not the low-grain case base.
-- reconcile back to the HF-period fact.
-- carry annual district population once per district-year.
-- keep period coverage, denominator quality, and synthetic facility rollups for
-  dashboard filters and annotations.
-- use neutral unresolved district/governorate labels for unmapped post district
-  codes and expose raw source names only in QA/audit tables.
-- district-year may expose annual case/population rates using the metric
-  boundary status fields.
-- district-period does not expose scaled case/population rate columns.
-- district aggregate marts are paused/demoted until their role is reaccepted
-  against the corrected denominator eligibility model.
+- must reconcile back to the HF-period fact if reaccepted.
+- must carry annual district population once per district-year if reaccepted.
+- must use neutral unresolved district/governorate labels for unmapped post
+  district codes and expose raw source names only in QA/audit tables if
+  reaccepted.
+- must apply the corrected denominator coverage and eligibility model before
+  exposing district rates.
+- are paused/demoted until their role is reaccepted against the corrected
+  denominator eligibility model.
 
 HF alert signal:
 

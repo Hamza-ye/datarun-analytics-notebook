@@ -1,5 +1,11 @@
 -- Build district-year malaria analytical fact.
 --
+-- PARKED/PAUSED BUILDER:
+-- This hard district-year rollup is not part of the default surveillance
+-- refresh. Rebuild it only after district aggregation and denominator
+-- eligibility rules are reaccepted. The schema cleanup drops stale copies from
+-- `surveillance`.
+--
 -- Source:
 -- - surveillance.malaria_district_period_fact
 --

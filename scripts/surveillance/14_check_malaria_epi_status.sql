@@ -1,4 +1,9 @@
 -- Validation checks for malaria EPI status tables.
+--
+-- PARKED/PAUSED CHECK:
+-- Current district EPI hard tables are not part of the default surveillance
+-- refresh. Use only when intentionally reviewing or reaccepting the parked
+-- EPI/status builders.
 
 WITH annual_source AS (
   SELECT * FROM surveillance.malaria_district_year_fact
