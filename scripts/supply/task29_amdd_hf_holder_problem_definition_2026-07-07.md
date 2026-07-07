@@ -53,6 +53,21 @@ responsibility, target-list, and campaign-reference concerns must first remain
 visible as source context/status, not silently merged into routine requirement
 classes.
 
+## Work Goals
+
+The current work has four goals:
+
+1. Define the AMDD-only stock-touching problem segment without waiting for ITN
+   or a generic campaign reference model.
+2. Preserve earlier profiled findings as evidence that must be validated or
+   rejected, not as hidden role decisions.
+3. Keep AMDD holder, campaign management, user/team responsibility, reporting,
+   target-list, product, and routine inventory concerns in separate lanes until
+   a later slice explicitly joins them.
+4. Give the next agent a clean handoff that can continue design work without
+   reconnecting to the temporary read-only replica, while clearly marking what
+   still needs database validation.
+
 ## Current Documented Standing
 
 The active supply docs already establish these facts:
@@ -305,6 +320,164 @@ These are problem boundaries, not final design rules:
 - Routine and AMDD may later meet through a shared inventory or downstream
   interface, but the first AMDD definition must not assume they share one stock
   pool, one holder role, or one reporting denominator.
+
+## Prior Active-Doc Evidence And Context
+
+Earlier AMDD/campaign/routine docs provide real profiled evidence and modeling
+constraints that should be carried into the next slice. These findings should be
+validated before they are promoted into accepted AMDD roles, signs, or holder
+rules. They should not be discarded just because earlier guardrails are not
+allowed to block AMDD-specific work.
+
+| prior evidence/context | how to use it in the AMDD problem |
+| --- | --- |
+| Platform and layer contracts require metadata + active submissions/events/tall as the observed source path, with UIDs as selectors and labels as diagnostics. | Start any AMDD profiling or build from the standard platform observed path. Do not restart from pivots or raw JSON unless a documented exception is needed. |
+| `supply_campaign_team_movement_authority_projection` keeps observed movement, planned store/work context, observed store/work context, AMDD property corroboration, selected Team, and managed-team relation separate. | Reuse the separation of concerns. Do not flatten those columns into one custody owner or holder role. |
+| AMDD team movement store/work context included MU-like, admin-like, and health-facility-like platform org units. | A facility-like org unit can be a store point. Classify platform org-unit identity separately from AMDD chain-point role. |
+| AMDD `wh_org_unit_uid` properties fully corroborated the `wh_team_*` profiled slice. | Treat as strong corroboration when present, not as a required source for every AMDD template. |
+| `team_managed_teams` resolved selected Team rows in the AMDD team movement slice. | Treat as selectable-team/access/reachability evidence for templates with Team fields, not as universal custody or ownership. |
+| Routine custody docs explicitly separate campaign, temporary custody, returns, warehouse, and routine dispatch. | Do not inherit routine MU/HF receipt semantics into AMDD just because a template label is similar. |
+| Routine inventory handoff has accepted routine-only semantics for `target_hf_code`, receipt sign, selected stocktake snapshots, and inferred/apparent consumption. | Use as a later interface pattern only. Do not copy routine signs, holder denominator, or inference rules into AMDD before AMDD declares them. |
+| Prior notes distinguish corrupted/expired HF returns from campaign team returns of stock not handed over to HFs. | Keep `hf_return_904` and `wh_team_returns_904` as separate return contexts until closeout policy decides their signs and meaning. |
+| AMDD product quantity projection is checked, but it embeds observed source extraction inside the projection build. | Use it as transition evidence for expected category/quantity behavior. Do not consume it as the durable observed layer for AMDD inventory. |
+| Product bridge uses source category plus source quantity context, and separates `movement_quantity` from `stocktake_balance`. | AMDD HF-holder product work must re-check category coverage and quantity context before accepting product/base-unit rows. |
+| ITN planned-scope profiling supports a broad campaign comparison family, but lacks observed movement rows in this database. | ITN is evidence for later generic campaign promotion only. It does not block AMDD-only profiling or modeling. |
+| Active README and layer reconciliation mark archived legacy/pivot paths as removal-bound or provenance-only. | Use archived traces only to understand history and questions; do not make them validation inputs or runtime dependencies. |
+
+The common modeling lesson is:
+
+```text
+source evidence/context
+-> candidate role/status
+-> accepted role only after the slice declares source authority and checks it
+```
+
+This means earlier guardrails should be carried as review context and failure
+policies, not as pre-baked AMDD roles.
+
+Final pass finding: there is no active AMDD HF-holder inventory build already
+waiting in the repository. The active material is a checked AMDD team/store
+authority projection, a checked AMDD team/store product quantity projection,
+read-only campaign/HF-holder profiling scaffolding, a shared product bridge,
+and routine-only inventory contracts that define a possible future meeting
+shape without defining AMDD.
+
+## What Can Continue Without Database Connection
+
+The following work does not need the database connection to return:
+
+1. Keep this problem definition as the AMDD-only handoff.
+2. Draft the next read-only profiling questions and expected output columns.
+3. Decide the first candidate source set to profile, without accepting roles:
+   `hf_receipt_902`, `hf_return_904`, `wh_stocktake_901`, and the already
+   checked `wh_team_*` context as comparison evidence.
+4. Decide the layer sequence and candidate surface responsibilities before
+   writing build SQL.
+5. Prepare agent handoffs that say ITN is only a generic campaign-promotion
+   comparison gate, not an AMDD blocker.
+
+This work is enough to continue problem modeling and design discussion. It is
+not enough to accept counts, statuses, product coverage, holder roles, or
+movement signs.
+
+## What Must Wait For Database Validation
+
+These decisions must wait for a connected profiling/check pass:
+
+1. Final row counts and active/deleted reconciliation for each AMDD template.
+2. Whether `hf_receipt_902` and `hf_return_904` are sufficient for the first
+   AMDD HF-holder movement slice.
+3. Whether any `wh_stocktake_901` rows qualify as holder stock snapshots, and
+   at what holder grain.
+4. Whether AMDD target groups, generic health-facility groups, CHV groups, and
+   platform org-unit levels support one holder denominator or require
+   status-bearing alternatives.
+5. Whether additional category values or explicit UOM rows require product
+   bridge extension before AMDD HF-holder quantity rows can be accepted.
+6. Whether existing AMDD team/store projections should be consumed as context,
+   rebuilt from a new observed AMDD layer, or left only as comparison evidence.
+7. Movement signs, return meaning, closeout semantics, and any routine meeting
+   grain.
+
+## User Questions To Keep Visible
+
+The AMDD slice should help answer these questions without mixing layers:
+
+1. Which AMDD submissions directly change, observe, or reconcile stock at the
+   holder boundary?
+2. Which platform org unit is referenced, and is it acting as a holder, target,
+   temporary store/distribution point, team work point, or another AMDD
+   chain point for that row?
+3. Is the same platform health facility also a temporary store or target in the
+   same campaign context?
+4. Which stock movement or stock-position effect is represented: receive,
+   return, transfer, disburse, observe balance, reconcile, or unknown?
+5. Which campaign/user/team/target-list fields are only lineage or status, and
+   which, if any, classify the chain-point role?
+6. At what grain can AMDD later meet routine without importing AMDD management
+   stories into routine requirements: platform org unit, bridged HF, AMDD
+   holder, product, month/period, or another accepted holder-period grain?
+7. What downstream chain begins after this boundary: consumer/patient service,
+   campaign closeout, stock reconciliation, readiness, or reporting?
+
+## Candidate Modeling Path, Not Yet Accepted
+
+If the next profiling pass supports it, the clean minimal path is likely:
+
+```text
+read-only AMDD holder-lane profile
+-> AMDD observed stock movement/detail candidate
+-> AMDD holder or chain-point context projection
+-> AMDD product quantity projection through the shared product bridge
+-> AMDD inventory/closeout handoff only after signs and status policy settle
+-> later routine meeting surface, if a shared holder/product/period grain is
+   explicitly accepted
+```
+
+The path should prefer activity/template/source context as columns instead of
+creating one table per AMDD template. Candidate object names and exact grains
+should be chosen only after the read-only profile proves the row shape.
+
+Do not begin with a ledger. Do not begin with BI. Do not begin by promoting
+campaign relationships into `ref_core`. Do not make ITN a prerequisite for the
+AMDD-only lane unless the work changes into a generic campaign model.
+
+## Read-Only Profiling Handoff For Connection Return
+
+The next connected pass should profile, without creating durable objects:
+
+1. Source dictionary: activity UID, template UIDs, template versions,
+   canonical elements, repeat parents, output names, field roles, and disabled
+   config collisions.
+2. Active source footprint: submissions, root events, detail events, tall rows,
+   active/deleted exclusions, and pivot lag only as diagnostic evidence.
+3. Field lanes: `Team`, category, quantity, UOM, date/voucher/context fields,
+   and `wh_entry_type` or equivalent stocktake context fields.
+4. Row conservation: root/detail event counts, category/quantity pair
+   completeness, duplicate source values, missing quantities, and parse
+   quality.
+5. Assignment and observed org unit: assignment target resolved through
+   `public.org_unit.id`, observed submission org unit, alignment/mismatch, and
+   missing assignment cases.
+6. Org-unit classification evidence: AMDD HFS target groups, generic
+   `health_facilities`, AMDD CHV target/groups, malaria-unit groups, admin
+   level, and any temporary/store-like signals.
+7. Team and responsibility evidence: submitting team, selected `Team` field
+   where present, active same-activity assignment, `team_managed_teams`, and
+   user/team evidence as lineage or status only.
+8. AMDD properties evidence: `assignment.properties_map.wh_org_unit_uid` and
+   `team.properties_map.wh_org_unit_uid` when present, as corroboration rather
+   than a required source for all templates.
+9. Product bridge pressure: all category values by template and quantity
+   context, explicit UOM rows, bridge hits/misses, and unsupported quantity
+   contexts.
+10. Return and stocktake split: keep `hf_return_904`, `wh_team_returns_904`,
+    `wh_stocktake_901`, and `wh_team_*` movement rows separate until the
+    profile shows which roles and signs can be accepted.
+
+The expected output of that pass is a short decision note: first accepted AMDD
+candidate scope, required unresolved/status columns, whether stocktake enters
+the first slice, and whether product bridge work is required before any build.
 
 ## Open Questions For The Next Slice
 
