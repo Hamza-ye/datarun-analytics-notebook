@@ -14,6 +14,13 @@ The stable contracts are documented in:
 
 - [../contracts/README.md](../contracts/README.md)
 
+Current user-facing dashboard guides:
+
+- [malaria_dashboard_v2_management_note_2026-07-07.md](malaria_dashboard_v2_management_note_2026-07-07.md)
+- [malaria_dashboard_v2_management_note_ar_2026-07-07.md](malaria_dashboard_v2_management_note_ar_2026-07-07.md)
+- [malaria_dashboard_v2_glossary_en.md](malaria_dashboard_v2_glossary_en.md)
+- [malaria_dashboard_v2_glossary_ar.md](malaria_dashboard_v2_glossary_ar.md)
+
 If historical wording in this folder conflicts with the current contracts, use
 the contracts. In particular, the current contract is HF-period cases plus
 catchment/PPC-aware denominator allocation, not direct case assignment to

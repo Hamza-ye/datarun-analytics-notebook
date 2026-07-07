@@ -1,11 +1,13 @@
-# Surveillance Dashboard V2 Glossary
+# Surveillance Alerts Dashboard V2 Glossary
 
-Date: 2026-07-06
+Date: 2026-07-07
 Status: user guide, not a contract.
 
 This guide explains the epidemiological and QA terms used on
 `Surveillance Alerts Dashboard V2` in Superset. The dashboard uses
 weekly, current NMCP-scope health-facility reporting by default.
+For a shorter management explanation, use
+`malaria_dashboard_v2_management_note_2026-07-07.md`.
 
 ## How To Read The Dashboard
 

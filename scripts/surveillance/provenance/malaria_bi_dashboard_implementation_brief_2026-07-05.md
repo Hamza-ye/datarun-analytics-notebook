@@ -462,8 +462,8 @@ Saved production-draft charts:
 | `497` | `Malaria V2 - Alert/action rows` | national KPI |
 | `498` | `Malaria V2 - RDT positivity` | national KPI |
 | `499` | `Malaria V2 - HFs above alert/action` | national KPI |
-| `500` | `Malaria V2 - Weekly incidence and cases trend` | national trend |
-| `501` | `Malaria V2 - RDT positivity trend` | detached; migrate only if reattached |
+| `500` | `Malaria V2 - Weekly incidence and cases trend` | split migration accepted: separate reported case trend from incidence/threshold trend |
+| `501` | `Malaria V2 - RDT positivity trend` | detached; do not reattach |
 | `502` | `Malaria V2 - Alert/action trend` | national trend |
 | `503` | `Malaria V2 - Governorate triage table` | governorate cross-filter surface; shared by dashboards `185` and `186` |
 | `504` | `Malaria V2 - District triage table` | district investigation |

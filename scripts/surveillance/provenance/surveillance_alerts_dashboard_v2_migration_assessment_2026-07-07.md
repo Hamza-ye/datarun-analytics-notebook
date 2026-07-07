@@ -133,8 +133,14 @@ with separate metric logic:
 - incidence plus weighted baseline/alert/action thresholds, using internal
   denominator-qualified and population-weighted metric expressions.
 
-Chart `501` is not on dashboard `186`. It only needs migration if it is
-reattached as an RDT positivity trend.
+The accepted decision is to split chart `500`. The alternative was to keep one
+mixed chart and make each metric protect its own eligibility logic internally.
+That works technically, but it places reported counts, denominator-qualified
+incidence, and weighted thresholds into one chart with different units and
+different row-eligibility rules. Splitting is easier to explain and harder to
+misread.
+
+Chart `501` is not on dashboard `186`. Accepted decision: do not reattach it.
 
 Chart `506` should remain a QA/status table, but its vocabulary and descriptions
 should be checked after dataset `164` is migrated.
@@ -157,6 +163,11 @@ Reported burden and testing totals use the current weekly NMCP reporting scope;
 incidence and alert signals use only rows with eligible denominator context.
 ```
 
+Concise management-facing wording is documented in:
+
+- `malaria_dashboard_v2_management_note_2026-07-07.md`
+- `malaria_dashboard_v2_management_note_ar_2026-07-07.md`
+
 ## User Clicks Or Small Manual Actions
 
 These do not need source or metric redesign:
@@ -165,7 +176,6 @@ These do not need source or metric redesign:
 - Reapply table sort order in the Superset UI.
 - Choose final axis formatting and colors.
 - Review the wording of dashboard markdown notes.
-- Decide whether chart `501` should be reattached or left unused.
 
 ## Decisions Before Live Migration
 
@@ -173,13 +183,16 @@ These do not need source or metric redesign:
    duplicate it for dashboard `186` before changing filters, unless dashboard
    `185` should intentionally inherit the same migration.
 
-2. Chart `500` should be either split or rebuilt. Recommended action: split the
-   reported case trend from the incidence/threshold trend. The two measures have
-   different eligibility rules and different units.
+2. Chart `500` will be split into a reported case trend and an
+   incidence/threshold trend. The two measures have different eligibility rules
+   and different units.
 
-3. The old `dashboard_default_included` field should be removed after chart
-   migration. Recommended action: keep it only during the migration transaction
-   if needed to avoid a short live break.
+3. Chart `501` stays detached and should not be reattached during this
+   migration.
+
+4. The old `dashboard_default_included` field should be removed after chart
+   migration. It may exist only during the migration transaction if needed to
+   avoid a short live break; the accepted final state removes it.
 
 ## Caveats And How To Remove Them
 
@@ -208,4 +221,3 @@ Source-data work that would reduce or remove caveats:
 - Define and accept a real district/governorate/national threshold methodology
   if official aggregate thresholds are required. Population-weighted HF
   threshold summaries are not that methodology.
-
