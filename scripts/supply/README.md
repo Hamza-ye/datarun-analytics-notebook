@@ -239,6 +239,7 @@ Removal-bound legacy cleanup gate:
 
 ## Current Notes
 
+- [task29_amdd_hf_holder_problem_definition_2026-07-07.md](/home/hamza/datarun_analytics/scripts/supply/task29_amdd_hf_holder_problem_definition_2026-07-07.md)
 - [task28_routine_inventory_consumer_contract_exploration_2026-07-04.md](/home/hamza/datarun_analytics/scripts/supply/task28_routine_inventory_consumer_contract_exploration_2026-07-04.md)
 - [task27_routine_inventory_period_inference_build_plan_2026-07-03.md](/home/hamza/datarun_analytics/scripts/supply/task27_routine_inventory_period_inference_build_plan_2026-07-03.md)
 - [task26_routine_inventory_movement_handoff_build_plan_2026-07-03.md](/home/hamza/datarun_analytics/scripts/supply/task26_routine_inventory_movement_handoff_build_plan_2026-07-03.md)
