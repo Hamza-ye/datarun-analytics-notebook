@@ -7,6 +7,10 @@ current dashboard readiness or source metric acceptance. Use the current
 contracts and `malaria_source_semantics_profile_2026-07-05.md` for the current
 standing: source metric extraction is accepted, rebuilt, and validated; EPI
 status remains provisional and is not a decision-facing dashboard input.
+Population row counts and denominator year-range evidence in this note are also
+historical. The accepted denominator range was expanded to `2018-2026` on
+2026-07-07; see
+`population_denominator_range_expansion_2026-07-07.md`.
 
 ## Decision
 

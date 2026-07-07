@@ -186,9 +186,9 @@ Default dashboard filters:
 
 `source_era` is import/source-table provenance. It must not be used as proof
 that 2023+ is the start of the current source system or current operations.
-Under the accepted denominator history, 2023 is mainly the first year where
-the 2020-2022 denominator-qualified history can usually provide a three-year
-baseline.
+Alert/action readiness depends on whether the same HF and same reporting period
+has at least 3 prior denominator-qualified observations inside the accepted
+denominator history.
 
 Allowed public wording:
 

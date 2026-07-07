@@ -7,6 +7,8 @@ the June build was internally consistent with inherited behavior; they do not
 prove the pre-2023 source metric extraction rule. Use
 `malaria_source_semantics_profile_2026-07-05.md` for current source-semantics
 evidence.
+The population allocation range noted here was also historical; the accepted
+denominator range was expanded to `2018-2026` on 2026-07-07.
 
 ## Purpose
 

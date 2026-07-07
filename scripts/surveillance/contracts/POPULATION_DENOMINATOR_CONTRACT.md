@@ -8,7 +8,7 @@ malaria surveillance facts.
 Current denominator year range:
 
 ```text
-2020-2026
+2018-2026
 ```
 
 Case rows outside this denominator range are preserved, but they are not
@@ -57,6 +57,10 @@ The 2020-2026 customer CSV remains imported as raw evidence in
 automatic denominator authority. Parsed CSV fields may be used for QA and
 review; they become denominator authority only through an approved manual patch
 or a future contract change.
+
+Years before the CSV range, currently 2018-2019, are denominator-eligible only
+through the accepted 2004/2022 population anchors and CAGR method, or through an
+approved manual patch. They must not be treated as CSV-derived years.
 
 Anchor fallback preference:
 

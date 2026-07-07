@@ -395,7 +395,7 @@ CREATE INDEX reporting_hf_catchment_status_mapping_idx
 
 CREATE TABLE surveillance_audit.population_village_year_base AS
 WITH years AS (
-  SELECT generate_series(2020, 2026)::int AS year
+  SELECT generate_series(2018, 2026)::int AS year
 ),
 reference_ppc AS (
   SELECT
@@ -569,6 +569,8 @@ selected AS (
         AND COALESCE(raw.population_sum_positive, 0) > 0
         AND raw.source_rows > 1
       THEN 'CSV_DUPLICATE_PPC_AGGREGATED'
+      WHEN ry.year < 2020
+      THEN 'NO_CSV_YEAR_AVAILABLE'
       WHEN raw.ppc_code IS NULL
       THEN 'FALLBACK_NO_CSV_MATCH'
       WHEN raw.nonnumeric_rows > 0

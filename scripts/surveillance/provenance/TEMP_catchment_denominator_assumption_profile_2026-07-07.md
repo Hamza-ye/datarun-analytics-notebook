@@ -7,6 +7,11 @@ denominator decision pass. This file documents observed behavior and decision
 boundaries before changing active SQL, contracts, or BI surfaces. It is not a
 durable contract.
 
+Superseded range note: this temporary profile describes the then-current
+`2020-2026` denominator surface. Later on 2026-07-07, the accepted denominator
+range was expanded to `2018-2026`; see
+`population_denominator_range_expansion_2026-07-07.md`.
+
 ## Main Instruction
 
 Treat existing docs, contracts, SQL, and database tables as evidence of intended
@@ -211,8 +216,9 @@ Interpretation:
 
 ## Population Assumption Risk
 
-The current denominator surfaces cover `2020-2026`. That makes pre-2020 EPI
-classification structurally denominator-limited under the current contract.
+At the time of this temporary profile, the denominator surfaces covered
+`2020-2026`. That made pre-2020 EPI classification structurally
+denominator-limited under the then-current contract.
 
 The larger questionable issue is the all-or-nothing population completeness
 gate:

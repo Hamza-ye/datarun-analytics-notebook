@@ -25,8 +25,15 @@ WITH checks AS (
     'base',
     'population_village_year_rows',
     (SELECT count(*)::text FROM surveillance_audit.population_village_year),
-    CASE WHEN (SELECT count(*) FROM surveillance_audit.population_village_year) = 755937 THEN 'PASS' ELSE 'WARN' END,
-    'Expected from current 107,991 PPCs * 7 years'
+    CASE
+      WHEN (SELECT count(*) FROM surveillance_audit.population_village_year) = (
+        SELECT count(DISTINCT ppc_code) * count(DISTINCT year)
+        FROM surveillance_audit.population_village_year
+      )
+      THEN 'PASS'
+      ELSE 'WARN'
+    END,
+    'Expected one row per PPC per accepted denominator year'
   UNION ALL
   SELECT
     'base',
@@ -35,7 +42,7 @@ WITH checks AS (
       'min_year', min(year),
       'max_year', max(year)
     )::text,
-    CASE WHEN min(year) = 2020 AND max(year) = 2026 THEN 'PASS' ELSE 'FAIL' END,
+    CASE WHEN min(year) = 2018 AND max(year) = 2026 THEN 'PASS' ELSE 'FAIL' END,
     'Current denominator surface year range'
   FROM surveillance_audit.population_village_year
   UNION ALL
@@ -52,21 +59,21 @@ WITH checks AS (
     'base',
     'population_ppc_hf_year_rows',
     (SELECT count(*)::text FROM surveillance_audit.population_ppc_hf_year),
-    CASE WHEN (SELECT count(*) FROM surveillance_audit.population_ppc_hf_year) = 759052 THEN 'PASS' ELSE 'WARN' END,
+    CASE WHEN (SELECT count(*) FROM surveillance_audit.population_ppc_hf_year) > 0 THEN 'PASS' ELSE 'FAIL' END,
     'PPC-HF-year allocation rows'
   UNION ALL
   SELECT
     'base',
     'population_hf_year_rows',
     (SELECT count(*)::text FROM surveillance_audit.population_hf_year),
-    CASE WHEN (SELECT count(*) FROM surveillance_audit.population_hf_year) = 91567 THEN 'PASS' ELSE 'WARN' END,
+    CASE WHEN (SELECT count(*) FROM surveillance_audit.population_hf_year) > 0 THEN 'PASS' ELSE 'FAIL' END,
     'HF-year population rows'
   UNION ALL
   SELECT
     'base',
     'population_district_year_rows',
     (SELECT count(*)::text FROM surveillance_audit.population_district_year),
-    CASE WHEN (SELECT count(*) FROM surveillance_audit.population_district_year) = 1610 THEN 'PASS' ELSE 'WARN' END,
+    CASE WHEN (SELECT count(*) FROM surveillance_audit.population_district_year) > 0 THEN 'PASS' ELSE 'FAIL' END,
     'District-year population rows'
   UNION ALL
   SELECT

@@ -6,6 +6,12 @@ Status: profiling evidence for
 `../contracts/POPULATION_DENOMINATOR_CONTRACT.md`. This file records observed
 counts and assumptions; the contract remains the current authority.
 
+Superseded range note: this profile was produced when the denominator surface
+covered `2020-2026`. On 2026-07-07 the accepted denominator range was expanded
+to `2018-2026`; see
+`population_denominator_range_expansion_2026-07-07.md` for the current range
+decision and validation record.
+
 ## Scope
 
 Reviewed:
@@ -58,7 +64,8 @@ minor implementation detail.
 
 ## Population Year Range And Counts
 
-The population denominator surface currently covers `2020-2026`.
+At the time of this profile, the population denominator surface covered
+`2020-2026`.
 
 | layer | rows | distinct key |
 | --- | ---: | ---: |
@@ -120,8 +127,9 @@ HF-period malaria fact denominator quality:
 | `NO_HF_POPULATION_SURFACE` | 261,974 | 4,521 | 1,097,851 |
 | `SYNTHETIC_FACILITY` | 7,863 | 178 | 8,908 |
 
-Rows before 2020 have no denominator. For 2020 onward, many rows still need
-quality filters because denominator coverage is not universal.
+At the time of this profile, rows before 2020 had no denominator. For 2020
+onward, many rows still needed quality filters because denominator coverage was
+not universal.
 
 ## Verdict
 
@@ -135,7 +143,7 @@ The denominator path is internally consistent:
 
 Important warnings:
 
-- denominator coverage starts at 2020.
+- at the time of this profile, denominator coverage started at 2020.
 - `ppc_code = '0'` is retained in the bridge but excluded from denominator
   construction.
 - shared PPC equal-split allocation affects a small number of PPCs but can be

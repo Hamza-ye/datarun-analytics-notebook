@@ -157,9 +157,11 @@ The corrected meanings are:
   interpretation.
 
 `source_era` remains useful as import/source-table provenance, but it is not an
-operational scope rule. The fact that alert/action baselines become interpretable
-mainly from 2023 reflects the accepted 2020-2022 denominator-qualified baseline
-history, not a different source system beginning in 2023.
+operational scope rule. Alert/action baseline readiness depends on same-HF,
+same-period denominator-qualified history, not a different source system
+beginning in 2023. Later on 2026-07-07, the accepted denominator range was
+expanded to `2018-2026`, so some 2021-2022 rows may also become baseline-ready
+where the same HF/week has enough prior denominator-qualified observations.
 
 Live Superset dataset `164` metadata was refreshed after this cache change. The
 new `dashboard_baseline_signal_scope_included` column is visible in Explore, and

@@ -47,10 +47,9 @@ burden totals. Doing so turns reported burden into denominator-qualified burden
 and silently removes valid reported cases from counts.
 
 Do not use `source_era` as an operational scope filter. It is import/source-table
-provenance. The weekly reporting-continuity scope begins in 2018; 2023 is the
-first year where the accepted denominator history can usually provide a
-three-year baseline for alert/action interpretation, not the start of the
-current reporting system.
+provenance. The weekly reporting-continuity scope begins in 2018. Alert/action
+baseline readiness is controlled by same-HF/same-period denominator-qualified
+history, not by the post-2023 import path.
 
 Default production filters for incidence, case/population rates, and signal
 evaluation may additionally require denominator-qualified rows:
@@ -149,7 +148,7 @@ QA/convenience fields unless the owning metric contract says otherwise.
 Case/population rate fields belong on year-grain metric facts.
 
 Case/population rates are denominator-qualified. The current denominator surface
-covers `2020-2026`; periods outside that range, rows without usable denominator
+covers `2018-2026`; periods outside that range, rows without usable denominator
 quality, or aggregations that count annual denominators more than once must not
 be presented as valid incidence/rate metrics.
 
