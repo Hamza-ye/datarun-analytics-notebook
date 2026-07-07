@@ -24,6 +24,7 @@ Current user-facing dashboard guides:
 Current Superset migration records:
 
 - [surveillance_alerts_dashboard_v2_live_migration_2026-07-07.md](surveillance_alerts_dashboard_v2_live_migration_2026-07-07.md)
+- [surveillance_alerts_dashboard_v2_cache_performance_2026-07-07.md](surveillance_alerts_dashboard_v2_cache_performance_2026-07-07.md)
 
 If historical wording in this folder conflicts with the current contracts, use
 the contracts. In particular, the current contract is HF-period cases plus

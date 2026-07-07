@@ -15,6 +15,9 @@ For layer diagrams, grains, joins, and schema boundaries, use
   period-grain facts are not rate-authoritative annual or multi-period
   surfaces.
 - HF alert signal outputs are accepted for program triage and dashboard review.
+- `surveillance.malaria_hf_period_dashboard_v2_cache` is an accepted
+  presentation cache for the production Superset dashboard; it is not a new
+  source of truth.
 - Synthetic post facilities have an accepted consumer rule.
 - District-period, district-year, and district EPI hard tables are paused /
   demoted until district aggregation is reaccepted against the corrected
@@ -30,6 +33,7 @@ For layer diagrams, grains, joins, and schema boundaries, use
 | `surveillance.malaria_hf_period_fact` | low-grain malaria case fact | `period_type + year + week + hf_code` | accepted BI input under [MALARIA_BI_PRESENTATION_CONTRACT.md](contracts/MALARIA_BI_PRESENTATION_CONTRACT.md) |
 | `surveillance.malaria_hf_year_fact` | HF annual case/population metric surface | `year + hf_code` | accepted year-grain metric input under [MALARIA_CASE_POPULATION_METRIC_BOUNDARY_CONTRACT.md](contracts/MALARIA_CASE_POPULATION_METRIC_BOUNDARY_CONTRACT.md) |
 | `surveillance.malaria_hf_period_alert_signal` | HF period alert signal | `period_type + year + period_number + hf_code` | accepted program triage input under [MALARIA_HF_ALERT_SIGNAL_CONTRACT.md](contracts/MALARIA_HF_ALERT_SIGNAL_CONTRACT.md) |
+| `surveillance.malaria_hf_period_dashboard_v2_cache` | Dashboard V2 presentation cache | `period_type + year + period_number + hf_code` | performance surface for Superset dataset `164`; rebuilds from the accepted HF-period fact and alert signal |
 
 Paused/demoted SQL builders remain in the repository for review, but the
 refresh entrypoint drops their outputs from `surveillance`:
@@ -63,6 +67,8 @@ Default public BI datasets should come from:
 - `surveillance.malaria_hf_year_fact`
 - `surveillance.malaria_hf_period_fact`
 - `surveillance.malaria_hf_period_alert_signal`
+- `surveillance.malaria_hf_period_dashboard_v2_cache`, only for the production
+  Dashboard V2 presentation dataset
 
 District and governorate counts should aggregate from HF-level accepted
 surfaces in reviewed BI virtual datasets or explicit reviewed SQL until a hard
@@ -89,8 +95,9 @@ psql -d datarun_meta -v ON_ERROR_STOP=1 -f scripts/surveillance/03_check_surveil
 ```
 
 The refresh wrapper rebuilds the source-normalized case substrate, denominator
-tables, HF-level BI-facing facts, HF alert signal surface, and schema split
-checks. It skips and drops paused district/EPI hard tables.
+tables, HF-level BI-facing facts, HF alert signal surface, Dashboard V2
+presentation cache, and schema split checks. It skips and drops paused
+district/EPI hard tables.
 
 `refresh_surveillance_canonical.sh` remains only as a compatibility wrapper for
 older operational habits.

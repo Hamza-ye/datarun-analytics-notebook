@@ -14,7 +14,7 @@ Superset assets live.
 | 2026-07-05 | active | virtual dataset | `160` | `surveillance_malaria_hf_period_fact` | `SELECT * FROM surveillance.malaria_hf_period_fact` | urgent routine malaria BI boundary | Main time column `period_start_date`; 133 columns; 12 reusable metrics; 38 key column descriptions. HF drilldown and QA only, not annual rate authority. |
 | 2026-07-05 | active | virtual dataset | `162` | `surveillance_malaria_hf_year_fact` | `SELECT * FROM surveillance.malaria_hf_year_fact` | urgent routine malaria BI boundary | Main time column `first_period_start_date`; 87 columns; 17 reusable metrics; 53 key column descriptions. HF annual allocated-population metric surface. |
 | 2026-07-05 | active | virtual dataset | `163` | `surveillance_malaria_hf_period_alert_signal` | `SELECT * FROM surveillance.malaria_hf_period_alert_signal` | urgent routine malaria BI boundary | Promoted from user test dataset `srvllnc.hf_period_alert_signal`; main time column `period_start_date`; 40 columns; 29 reusable metrics; all columns described. HF-period alert signal, status counts, denominator status counts, period-grain incidence, baseline, alert threshold, and action threshold metrics. |
-| 2026-07-06 | active, migrated | virtual dataset | `164` | `surveillance_malaria_hf_period_dashboard_v2` | virtual join of `surveillance.malaria_hf_period_fact` and `surveillance.malaria_hf_period_alert_signal` | production Surveillance Alerts Dashboard V2 | Superset-only presentation dataset. Live migration on 2026-07-07 removed `dashboard_default_included`, added reported-burden and denominator-metric scope flags, and added weighted threshold metrics. |
+| 2026-07-06 | active, migrated | virtual dataset | `164` | `surveillance_malaria_hf_period_dashboard_v2` | `SELECT * FROM surveillance.malaria_hf_period_dashboard_v2_cache` | production Surveillance Alerts Dashboard V2 | Presentation dataset backed by the physical Dashboard V2 cache. Live migration on 2026-07-07 removed `dashboard_default_included`, added reported-burden and denominator-metric scope flags, added weighted threshold metrics, and switched from the slow virtual join to the refreshed cache. |
 | 2026-07-05 | active | chart | `485` | `Malaria - HF metric eligibility status` | dataset `162` | denominator/status QA | Donut chart by HF-year `case_population_metric_status`. |
 | 2026-07-05 | active | chart | `487` | `Malaria - HF drilldown and QA table` | dataset `160` | HF drilldown and QA | Aggregate table by governorate, district, HF, population quality flag, and synthetic flag with confirmed cases. |
 | 2026-07-06 | active, migrated | chart | `496` | `Malaria V2 - Weekly incidence per 1k` | dataset `164` | production national KPI | Uses denominator-metric scope. |
@@ -41,9 +41,12 @@ them. Those deleted assets are intentionally absent from this registry.
 
 The production `Surveillance Alerts Dashboard V2` dashboard is saved as
 dashboard `186` and uses dataset `164` plus charts `496`-`500`, `502`-`506`,
-and `525`. Live migration on 2026-07-07 removed the old global
-denominator-qualified default flag. Chart `501` exists but is not attached to
-dashboard `186`; accepted decision is to leave it detached.
+and `525`. Dataset `164` now reads from
+`surveillance.malaria_hf_period_dashboard_v2_cache`, which is rebuilt by the
+normal surveillance refresh after the HF-period fact and HF alert signal.
+Live migration on 2026-07-07 removed the old global denominator-qualified
+default flag. Chart `501` exists but is not attached to dashboard `186`;
+accepted decision is to leave it detached.
 
 On 2026-07-06, the saved table charts `503`-`506` were corrected after the
 browser reported `Found invalid orderby options` when opening dashboard `186`.

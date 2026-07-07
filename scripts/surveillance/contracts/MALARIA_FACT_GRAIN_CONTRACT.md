@@ -27,6 +27,7 @@ explicit reviewed SQL until hard district rollups are reaccepted.
 | `surveillance.malaria_hf_period_fact` | `period_type + year + week + hf_code` | Low-grain malaria case fact. |
 | `surveillance.malaria_hf_year_fact` | `year + hf_code` | HF annual case/population metric surface. |
 | `surveillance.malaria_hf_period_alert_signal` | `period_type + year + period_number + hf_code` | HF-period alert signal for program triage and dashboard review. |
+| `surveillance.malaria_hf_period_dashboard_v2_cache` | `period_type + year + period_number + hf_code` | Dashboard V2 presentation cache built from the HF-period fact and alert signal. |
 
 ## Parked District And EPI Builders
 
@@ -122,6 +123,16 @@ HF alert signal:
 - exposes missing and unusable baseline years explicitly.
 - owns the accepted HF threshold signal. Any later public classification
   workflow must consume or extend it rather than duplicate HF threshold logic.
+
+Dashboard V2 presentation cache:
+
+- is built from `surveillance.malaria_hf_period_fact` and
+  `surveillance.malaria_hf_period_alert_signal`.
+- preserves one row per accepted HF-period fact row.
+- materializes Dashboard V2 scope flags, latest-week flag, and signal fields for
+  Superset performance.
+- is not a source of new analytical authority; source semantics remain owned by
+  the accepted facts and alert signal.
 
 ## Joins To Use
 

@@ -29,10 +29,11 @@ national -> governorate -> district -> health facility
 
 Metric definitions must not change by level. The dashboard may aggregate the
 same HF-period rows upward for national, governorate, district, and HF views.
-The preferred Superset implementation is a virtual presentation dataset that
-joins accepted HF-period facts to accepted HF-period alert signals at the same
-grain. This is a Superset presentation convenience, not a new database
-authority.
+The preferred Superset implementation is a presentation dataset that joins
+accepted HF-period facts to accepted HF-period alert signals at the same grain.
+For production Dashboard V2, this join is materialized as
+`surveillance.malaria_hf_period_dashboard_v2_cache` for performance. This cache
+is a presentation convenience, not a new database authority.
 
 Default production scope filters for reported burden, testing, deaths, and
 other additive metrics:
@@ -94,6 +95,11 @@ Use year-grain metric facts for case/population rates:
 Use the HF alert signal table for management triage and facility follow-up:
 
 - `surveillance.malaria_hf_period_alert_signal`
+
+Use the Dashboard V2 presentation cache only for the production Superset
+dashboard that needs the HF-period fact and alert signal fields together:
+
+- `surveillance.malaria_hf_period_dashboard_v2_cache`
 
 Do not use these as default public datasets:
 

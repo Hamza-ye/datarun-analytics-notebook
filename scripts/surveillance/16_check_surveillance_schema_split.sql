@@ -4,7 +4,8 @@ WITH expected_surface(table_name) AS (
   VALUES
     ('malaria_hf_period_fact'),
     ('malaria_hf_year_fact'),
-    ('malaria_hf_period_alert_signal')
+    ('malaria_hf_period_alert_signal'),
+    ('malaria_hf_period_dashboard_v2_cache')
 ),
 expected_audit(table_name) AS (
   VALUES
@@ -62,8 +63,8 @@ FROM (
     'schema_split' AS section,
     'surface_table_count' AS metric,
     (SELECT count(*)::text FROM surface_actual) AS actual,
-    CASE WHEN (SELECT count(*) FROM surface_actual) = 3 THEN 'PASS' ELSE 'FAIL' END AS status,
-    'Only active BI-facing HF-level surface tables should remain in surveillance' AS notes
+    CASE WHEN (SELECT count(*) FROM surface_actual) = 4 THEN 'PASS' ELSE 'FAIL' END AS status,
+    'Only active BI-facing HF-level and Dashboard V2 presentation surface tables should remain in surveillance' AS notes
   UNION ALL
   SELECT
     'schema_split',

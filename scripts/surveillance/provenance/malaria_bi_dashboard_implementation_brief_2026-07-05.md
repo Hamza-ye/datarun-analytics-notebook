@@ -66,99 +66,30 @@ grain.
 | `surveillance_malaria_hf_period_fact` | `SELECT * FROM surveillance.malaria_hf_period_fact` | `period_start_date` | `period_type + year + week + hf_code` | HF drilldown, facility QA |
 | `surveillance_malaria_hf_year_fact` | `SELECT * FROM surveillance.malaria_hf_year_fact` | `first_period_start_date` | `year + hf_code` | HF annual rates and denominator QA |
 | `surveillance_malaria_hf_period_alert_signal` | `SELECT * FROM surveillance.malaria_hf_period_alert_signal` | `period_start_date` | `period_type + year + period_number + hf_code` | HF alert signal, baseline context, and review queue |
+| `surveillance_malaria_hf_period_dashboard_v2` | `SELECT * FROM surveillance.malaria_hf_period_dashboard_v2_cache` | `period_start_date` | `period_type + year + period_number + hf_code` | production Dashboard V2 presentation cache |
 
 Previously created Superset datasets over paused district hard tables were
 removed from Superset on 2026-07-07. Do not recreate them unless district
 aggregation is reaccepted.
 
-For `Surveillance Dashboard V2`, add one Superset-only presentation virtual
-dataset. It joins accepted HF-period facts to accepted HF-period alert signals
-at the same grain and keeps dashboard metrics consistent across national,
-governorate, district, and HF levels. This is not a new database object and does
-not replace the accepted facts.
+For `Surveillance Dashboard V2`, use one Superset presentation dataset. It
+reads from the physical dashboard cache built by
+`19_build_malaria_hf_period_dashboard_v2_cache.sql`, which joins accepted
+HF-period facts to accepted HF-period alert signals at the same grain and
+materializes Dashboard V2 flags for performance. The cache does not replace the
+accepted facts; it is refreshed after those accepted surfaces by
+`refresh_surveillance_surfaces.sh`.
 
-Suggested dataset name:
+Dataset name:
 
 ```text
 surveillance_malaria_hf_period_dashboard_v2
 ```
 
-Suggested SQL:
+Dataset SQL:
 
 ```sql
-SELECT
-  f.period_type,
-  f.year,
-  f.week AS period_number,
-  f.period_start_date,
-  f.nmcp_unit_name,
-  f.gov_name AS governorate_name,
-  f.district_code,
-  f.district_name,
-  f.hf_code,
-  f.hf_name,
-  f.hf_type,
-  f.hf_owner,
-  f.managing_program,
-  f.program_scope,
-  f.source_era,
-  f.confirmed_cases,
-  f.probable_cases,
-  f.rdt_examined_total,
-  f.rdt_positive_total,
-  f.microscopy_examined_total,
-  f.microscopy_positive_total,
-  f.inpatient_admissions,
-  f.inpatient_deaths,
-  f.hf_population_year,
-  f.fact_population_quality_flag,
-  f.has_hf_population_denominator,
-  f.facility_is_synthetic,
-  s.case_population_metric_status,
-  s.case_population_metric_reason,
-  s.has_signal_denominator,
-  s.period_incidence_per_1k_allocated_hf_population,
-  s.baseline_n,
-  s.baseline_years_used,
-  s.missing_baseline_years,
-  s.unusable_baseline_years,
-  s.baseline_median_per_1k_allocated_hf_population,
-  s.baseline_mean_per_1k_allocated_hf_population,
-  s.baseline_stddev_per_1k_allocated_hf_population,
-  s.alert_threshold_p75_per_1k_allocated_hf_population,
-  s.action_threshold_mean_plus_2sd_per_1k_allocated_hf_population,
-  s.signal_code,
-  s.signal_rank,
-  s.signal_method,
-  CASE
-    WHEN s.baseline_stddev_per_1k_allocated_hf_population > 0
-      AND s.period_incidence_per_1k_allocated_hf_population IS NOT NULL
-    THEN (
-      s.period_incidence_per_1k_allocated_hf_population
-      - s.baseline_mean_per_1k_allocated_hf_population
-    ) / s.baseline_stddev_per_1k_allocated_hf_population
-    ELSE NULL
-  END AS period_incidence_z_score,
-  f.period_type = 'W'
-    AND f.program_scope = 'current_nmcp_scope'
-    AND f.source_era = 'current_post_2023_weekly'
-      AS dashboard_reported_burden_scope_included,
-  f.period_type = 'W'
-    AND f.program_scope = 'current_nmcp_scope'
-    AND f.source_era = 'current_post_2023_weekly'
-    AND COALESCE(s.has_signal_denominator, false)
-      AS dashboard_denominator_metric_scope_included,
-  f.period_start_date = max(f.period_start_date) FILTER (
-    WHERE f.period_type = 'W'
-      AND f.program_scope = 'current_nmcp_scope'
-      AND f.source_era = 'current_post_2023_weekly'
-  ) OVER () AS is_latest_current_week
-FROM surveillance.malaria_hf_period_fact f
-LEFT JOIN surveillance.malaria_hf_period_alert_signal s
-  ON s.period_type = f.period_type
- AND s.year = f.year
- AND s.period_number = f.week
- AND s.hf_code = f.hf_code
+SELECT * FROM surveillance.malaria_hf_period_dashboard_v2_cache
 ```
 
 Do not create public BI datasets from:
@@ -177,17 +108,17 @@ Use these filters where the backing dataset contains the field:
 | `year` | active surveillance datasets |
 | `period_type` | period datasets |
 | `week` | period datasets; month number for monthly rows |
-| `governorate_name` | HF-period facts and alert signal datasets |
-| `district_name` / `district_code` | HF-period facts and alert signal datasets |
-| `hf_name` / `hf_code` | HF facts |
+| `governorate_name` | HF-period facts, alert signal, and Dashboard V2 presentation datasets |
+| `district_name` / `district_code` | HF-period facts, alert signal, and Dashboard V2 presentation datasets |
+| `hf_name` / `hf_code` | HF facts and Dashboard V2 presentation dataset |
 | `case_population_metric_status` | year facts |
 | `case_population_metric_reason` | year facts |
 | `fact_population_quality_flag` | HF period fact |
 | `facility_is_synthetic` | HF facts |
 | `program_scope` | HF facts and HF alert signal |
 | `source_era` | HF facts and HF alert signal |
-| `signal_code` | HF alert signal |
-| `signal_method` | HF alert signal |
+| `signal_code` | HF alert signal and Dashboard V2 presentation dataset |
+| `signal_method` | HF alert signal and Dashboard V2 presentation dataset |
 | `dashboard_reported_burden_scope_included` | Dashboard V2 presentation dataset; use for additive burden/testing/death charts |
 | `dashboard_denominator_metric_scope_included` | Dashboard V2 presentation dataset; use only for incidence, rate, and denominator-qualified signal charts |
 | `is_latest_current_week` | Dashboard V2 presentation dataset |
@@ -457,7 +388,7 @@ Presentation dataset:
 
 | Superset ID | dataset | status |
 | --- | --- | --- |
-| `164` | `surveillance_malaria_hf_period_dashboard_v2` | active Superset-only presentation dataset; migrated on 2026-07-07 |
+| `164` | `surveillance_malaria_hf_period_dashboard_v2` | active cache-backed presentation dataset; migrated on 2026-07-07 |
 
 Saved production-draft charts:
 

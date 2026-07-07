@@ -21,6 +21,7 @@ explicit reviewed SQL until hard district rollups are reaccepted.
 | `surveillance.malaria_hf_period_fact` | `period_type + year + week + hf_code` | Low-grain analytical case fact. | [MALARIA_FACT_GRAIN_CONTRACT.md](contracts/MALARIA_FACT_GRAIN_CONTRACT.md) |
 | `surveillance.malaria_hf_year_fact` | `year + hf_code` | HF annual case/population metric surface. | [MALARIA_CASE_POPULATION_METRIC_BOUNDARY_CONTRACT.md](contracts/MALARIA_CASE_POPULATION_METRIC_BOUNDARY_CONTRACT.md) |
 | `surveillance.malaria_hf_period_alert_signal` | `period_type + year + period_number + hf_code` | HF-period alert signal for program triage and dashboard review. | [MALARIA_HF_ALERT_SIGNAL_CONTRACT.md](contracts/MALARIA_HF_ALERT_SIGNAL_CONTRACT.md) |
+| `surveillance.malaria_hf_period_dashboard_v2_cache` | `period_type + year + period_number + hf_code` | Dashboard V2 presentation cache built from the HF-period fact and alert signal. | [MALARIA_BI_PRESENTATION_CONTRACT.md](contracts/MALARIA_BI_PRESENTATION_CONTRACT.md) |
 
 ### Parked District And EPI Builders
 

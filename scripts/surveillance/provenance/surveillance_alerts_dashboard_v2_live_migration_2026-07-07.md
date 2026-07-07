@@ -109,3 +109,25 @@ Validation after this fix:
 - chart `500` `query_context` cleared for regeneration by Superset.
 - charts `496`-`499` have explicit `period_start_date` temporal filters with
   `No filter` plus their existing latest-week filters.
+
+## Follow-Up Performance Cache
+
+Later on 2026-07-07, dataset `164` was switched from the heavy Superset virtual
+join to the physical presentation cache:
+
+```sql
+SELECT * FROM surveillance.malaria_hf_period_dashboard_v2_cache
+```
+
+The cache preserves the same grain and Dashboard V2 fields, but materializes the
+fact/signal join, split scope flags, latest-week flag, and double-precision
+rate/threshold columns. It is rebuilt by the normal surveillance refresh after
+the accepted HF-period fact and HF-period alert signal.
+
+Dataset `164` metadata was refreshed and saved chart `query_context` values were
+cleared for charts `496`, `497`, `498`, `499`, `500`, `502`, `503`, `504`,
+`505`, `506`, and `525`.
+
+See
+`surveillance_alerts_dashboard_v2_cache_performance_2026-07-07.md` for the
+validation counts and timing profile.
