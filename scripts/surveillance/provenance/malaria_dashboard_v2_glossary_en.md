@@ -31,6 +31,7 @@ weekly, current NMCP-scope health-facility reporting by default.
 | Inpatient deaths | Malaria deaths among admitted inpatient cases. |
 | Inpatient case fatality | `Inpatient deaths / inpatient admissions`. |
 | Weekly cases per 1,000 allocated HF population | Weekly confirmed cases divided by the allocated health-facility population, multiplied by 1,000. This is an HF-scope surveillance incidence metric, not full district-population incidence. |
+| Weighted baseline/alert/action thresholds | Population-weighted summaries of HF-specific baseline and threshold values for the selected dashboard scope. They help interpret selected reporting HFs, but they are not official district, governorate, or national epidemic thresholds. |
 | Alert/action rows | Count of health-facility-week rows above either the alert or action threshold. |
 | Above alert threshold rows | Health-facility-week rows above the alert threshold but below the action threshold. |
 | Above action threshold rows | Health-facility-week rows at or above the higher action threshold. |

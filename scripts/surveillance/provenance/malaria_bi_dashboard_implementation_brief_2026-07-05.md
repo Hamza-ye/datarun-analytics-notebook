@@ -67,9 +67,9 @@ grain.
 | `surveillance_malaria_hf_year_fact` | `SELECT * FROM surveillance.malaria_hf_year_fact` | `first_period_start_date` | `year + hf_code` | HF annual rates and denominator QA |
 | `surveillance_malaria_hf_period_alert_signal` | `SELECT * FROM surveillance.malaria_hf_period_alert_signal` | `period_start_date` | `period_type + year + period_number + hf_code` | HF alert signal, baseline context, and review queue |
 
-Previously created Superset datasets over paused district hard tables are
-historical assets that need migration or removal. Do not use them as active
-dashboard sources until district aggregation is reaccepted.
+Previously created Superset datasets over paused district hard tables were
+removed from Superset on 2026-07-07. Do not recreate them unless district
+aggregation is reaccepted.
 
 For `Surveillance Dashboard V2`, add one Superset-only presentation virtual
 dataset. It joins accepted HF-period facts to accepted HF-period alert signals
@@ -174,16 +174,14 @@ Use these filters where the backing dataset contains the field:
 
 | filter | datasets |
 | --- | --- |
-| `year` | all four datasets |
+| `year` | active surveillance datasets |
 | `period_type` | period datasets |
 | `week` | period datasets; month number for monthly rows |
-| `governorate_name` | district and HF facts |
-| `district_name` / `district_code` | district and HF facts |
+| `governorate_name` | HF-period facts and alert signal datasets |
+| `district_name` / `district_code` | HF-period facts and alert signal datasets |
 | `hf_name` / `hf_code` | HF facts |
 | `case_population_metric_status` | year facts |
 | `case_population_metric_reason` | year facts |
-| `district_fact_population_quality_flag` | district period fact |
-| `district_year_population_quality_flag` | district year fact |
 | `fact_population_quality_flag` | HF period fact |
 | `facility_is_synthetic` | HF facts |
 | `program_scope` | HF facts and HF alert signal |
@@ -204,8 +202,8 @@ row-level ratio columns for final KPIs.
 
 ### Period Dataset Metrics
 
-Use these on `surveillance_malaria_district_period_fact` and, where useful for
-drilldown, on `surveillance_malaria_hf_period_fact`.
+Use these on `surveillance_malaria_hf_period_fact` and compatible V2
+presentation datasets.
 
 | metric label | Superset expression |
 | --- | --- |
@@ -220,30 +218,9 @@ drilldown, on `surveillance_malaria_hf_period_fact`.
 | Inpatient admissions | `SUM(inpatient_admissions)` |
 | Inpatient deaths | `SUM(inpatient_deaths)` |
 | Inpatient case fatality | `SUM(inpatient_deaths) / NULLIF(SUM(inpatient_admissions), 0)` |
-| Synthetic facility rows | `SUM(synthetic_facility_rows)` on district period, or `SUM(CASE WHEN facility_is_synthetic THEN 1 ELSE 0 END)` on HF period |
+| Synthetic facility rows | `SUM(CASE WHEN facility_is_synthetic THEN 1 ELSE 0 END)` |
 
 Do not define case/population rates on period datasets.
-
-### District Year Metrics
-
-District hard-table datasets are paused/demoted. Do not use
-`surveillance_malaria_district_year_fact` for active V2 dashboards until
-district aggregation is reaccepted. The expressions below are historical review
-criteria only.
-
-| metric label | Superset expression |
-| --- | --- |
-| Confirmed cases | `SUM(confirmed_cases)` |
-| District population | `SUM(district_population_year)` |
-| Confirmed cases per 1,000 district population | `1000 * SUM(CASE WHEN case_population_metric_status IN ('eligible', 'eligible_with_warning') THEN confirmed_cases ELSE 0 END) / NULLIF(SUM(CASE WHEN case_population_metric_status IN ('eligible', 'eligible_with_warning') THEN district_population_year ELSE 0 END), 0)` |
-| Confirmed cases per 100,000 district population | `100000 * SUM(CASE WHEN case_population_metric_status IN ('eligible', 'eligible_with_warning') THEN confirmed_cases ELSE 0 END) / NULLIF(SUM(CASE WHEN case_population_metric_status IN ('eligible', 'eligible_with_warning') THEN district_population_year ELSE 0 END), 0)` |
-| Count-only district-years | `SUM(CASE WHEN case_population_metric_status = 'counts_only' THEN 1 ELSE 0 END)` |
-| Warning district-years | `SUM(CASE WHEN case_population_metric_status = 'eligible_with_warning' THEN 1 ELSE 0 END)` |
-| Eligible district-years | `SUM(CASE WHEN case_population_metric_status = 'eligible' THEN 1 ELSE 0 END)` |
-
-Rate charts must expose `case_population_metric_status` and
-`case_population_metric_reason` through filters, breakdown, tooltip, subtitle,
-or an adjacent QA chart.
 
 ### HF Year Metrics
 
@@ -318,6 +295,9 @@ can be grouped consistently by national, governorate, district, and HF.
 | Inpatient deaths | `SUM(inpatient_deaths)` | integer |
 | Inpatient case fatality | `SUM(inpatient_deaths) / NULLIF(SUM(inpatient_admissions), 0)` | percent |
 | Weekly cases per 1,000 allocated HF population | `1000 * SUM(CASE WHEN has_signal_denominator THEN confirmed_cases ELSE 0 END) / NULLIF(SUM(CASE WHEN has_signal_denominator THEN hf_population_year ELSE 0 END), 0)` | numeric |
+| Weighted baseline median per 1,000 allocated HF population | `SUM(CASE WHEN has_signal_denominator AND baseline_median_per_1k_allocated_hf_population IS NOT NULL THEN baseline_median_per_1k_allocated_hf_population * hf_population_year ELSE 0 END) / NULLIF(SUM(CASE WHEN has_signal_denominator AND baseline_median_per_1k_allocated_hf_population IS NOT NULL THEN hf_population_year ELSE 0 END), 0)` | numeric |
+| Weighted alert threshold per 1,000 allocated HF population | `SUM(CASE WHEN has_signal_denominator AND alert_threshold_p75_per_1k_allocated_hf_population IS NOT NULL THEN alert_threshold_p75_per_1k_allocated_hf_population * hf_population_year ELSE 0 END) / NULLIF(SUM(CASE WHEN has_signal_denominator AND alert_threshold_p75_per_1k_allocated_hf_population IS NOT NULL THEN hf_population_year ELSE 0 END), 0)` | numeric |
+| Weighted action threshold per 1,000 allocated HF population | `SUM(CASE WHEN has_signal_denominator AND action_threshold_mean_plus_2sd_per_1k_allocated_hf_population IS NOT NULL THEN action_threshold_mean_plus_2sd_per_1k_allocated_hf_population * hf_population_year ELSE 0 END) / NULLIF(SUM(CASE WHEN has_signal_denominator AND action_threshold_mean_plus_2sd_per_1k_allocated_hf_population IS NOT NULL THEN hf_population_year ELSE 0 END), 0)` | numeric |
 | Above alert threshold rows | `SUM(CASE WHEN signal_code = 'above_alert_threshold' THEN 1 ELSE 0 END)` | integer |
 | Above action threshold rows | `SUM(CASE WHEN signal_code = 'above_action_threshold' THEN 1 ELSE 0 END)` | integer |
 | Alert/action rows | `SUM(CASE WHEN signal_code IN ('above_alert_threshold', 'above_action_threshold') THEN 1 ELSE 0 END)` | integer |
@@ -330,6 +310,49 @@ can be grouped consistently by national, governorate, district, and HF.
 The weekly incidence metric is intended for weekly time grain or latest-week
 tables. Do not use it as an annual or arbitrary multi-period cumulative
 incidence metric.
+
+For cross-filterable national, governorate, district, and HF threshold trend
+charts, use the row-grain V2 presentation dataset with the weighted threshold
+metrics above. Do not create a virtual dataset that pre-aggregates only
+`period_start_date` and threshold values; it will not cross-filter by
+governorate, district, or HF. Do not use `SUM()` or plain `AVG()` on threshold
+rate columns as final metrics. Threshold columns are per-HF rates; summing them
+turns the chart into a row-count artifact.
+
+2026-07-07 query assessment: the draft query that summed
+`action_threshold_mean_plus_2sd_per_1k_allocated_hf_population`,
+`alert_threshold_p75_per_1k_allocated_hf_population`, and
+`baseline_median_per_1k_allocated_hf_population` grouped by week is not
+correct for an aggregate trend. In current post-2023 weekly NMCP scope, the
+median summed action threshold was `600.84`, while the median
+population-weighted action threshold was `0.7274` per 1,000. The median
+sum-to-weighted ratio was `825.2x`. Plain averages were also materially
+different from weighted thresholds: median relative differences were `49.96%`
+for action, `46.67%` for alert, and `46.99%` for baseline. This is not a
+negligible correction.
+
+Recommended dashboard chart for this family:
+
+- Use a time-series chart over the row-grain V2 presentation dataset, not a
+  pre-aggregated SQL dataset.
+- Plot `Weekly cases per 1,000 allocated HF population` with the weighted
+  baseline, alert, and action threshold metrics.
+- Keep alert/action row counts and affected HF counts nearby; those are the
+  more directly actionable management measures.
+- Let dashboard filters for governorate, district, and HF narrow the row-grain
+  dataset before the weighted metrics are calculated.
+- For a single HF filter, the threshold line is the HF's own baseline/threshold
+  signal. For multi-HF selections, the line is a population-weighted summary of
+  HF-specific signals.
+
+Suggested chart subtitle or description:
+
+```text
+Incidence and thresholds use denominator-qualified reporting HFs with allocated
+HF catchment population. Aggregate threshold lines are population-weighted
+summaries of HF-specific baselines for the selected scope; they are not official
+district, governorate, or national epidemic thresholds.
+```
 
 ## Dashboard Sections
 
@@ -387,10 +410,6 @@ Use this order for `Surveillance Dashboard V2`.
    - Dataset: `surveillance_malaria_hf_year_fact`.
    - Charts: annual HF allocated-population rates and status/reason tables.
    - Keep annual metrics separate from weekly alert/incidence monitoring.
-
-Do not build the V2 governorate or district interaction surface from
-`surveillance_malaria_district_year_fact`; that surface answers full district
-annual denominator questions, not current weekly HF-scope operations.
 
 ## Missing Or Not Yet Accepted For V2
 

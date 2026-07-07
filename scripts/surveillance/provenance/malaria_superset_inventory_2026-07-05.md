@@ -82,9 +82,14 @@ from the accepted datasets, rather than mutating existing legacy dashboards
 first. Existing assets may be inspected later as migration evidence, not design
 authority.
 
-## Next Superset-Safe Action
+## Superseded Next Superset-Safe Action
 
-Create the four virtual datasets named in the implementation brief:
+This action list is superseded. On 2026-07-07, the district hard-table
+Superset datasets were removed and should not be recreated unless district
+aggregation is reaccepted. The current Superset migration should use only the
+active HF-level surveillance surfaces and the V2 presentation dataset.
+
+Original action list:
 
 - `surveillance_malaria_district_period_fact`
 - `surveillance_malaria_hf_period_fact`
