@@ -24,7 +24,7 @@ WITH latest_current_week AS (
   FROM surveillance.malaria_hf_period_fact
   WHERE period_type = 'W'
     AND program_scope = 'current_nmcp_scope'
-    AND source_era = 'current_post_2023_weekly'
+    AND year >= 2018
 )
 SELECT
   f.period_type,
@@ -89,14 +89,26 @@ SELECT
   END AS period_incidence_z_score,
   f.period_type = 'W'
     AND f.program_scope = 'current_nmcp_scope'
-    AND f.source_era = 'current_post_2023_weekly'
+    AND f.year >= 2018
       AS dashboard_reported_burden_scope_included,
   f.period_type = 'W'
     AND f.program_scope = 'current_nmcp_scope'
-    AND f.source_era = 'current_post_2023_weekly'
+    AND f.year >= 2018
     AND COALESCE(s.has_signal_denominator, false)
       AS dashboard_denominator_metric_scope_included,
-  COALESCE(f.period_start_date = l.latest_period_start_date, false)
+  f.period_type = 'W'
+    AND f.program_scope = 'current_nmcp_scope'
+    AND f.year >= 2018
+    AND COALESCE(s.has_signal_denominator, false)
+    AND COALESCE(s.baseline_n, 0) >= 3
+      AS dashboard_baseline_signal_scope_included,
+  COALESCE(
+    f.period_type = 'W'
+    AND f.program_scope = 'current_nmcp_scope'
+    AND f.year >= 2018
+    AND f.period_start_date = l.latest_period_start_date,
+    false
+  )
       AS is_latest_current_week,
   now() AS built_at
 FROM surveillance.malaria_hf_period_fact f
@@ -136,6 +148,11 @@ CREATE INDEX malaria_hf_period_dashboard_v2_cache_denominator_period_idx
     (period_start_date, governorate_name, district_name, hf_code)
   WHERE dashboard_denominator_metric_scope_included;
 
+CREATE INDEX malaria_hf_period_dashboard_v2_cache_baseline_signal_period_idx
+  ON surveillance.malaria_hf_period_dashboard_v2_cache
+    (period_start_date, governorate_name, district_name, hf_code)
+  WHERE dashboard_baseline_signal_scope_included;
+
 CREATE INDEX malaria_hf_period_dashboard_v2_cache_qa_idx
   ON surveillance.malaria_hf_period_dashboard_v2_cache
     (
@@ -157,9 +174,12 @@ COMMENT ON TABLE surveillance.malaria_hf_period_dashboard_v2_cache IS
   'Presentation cache for Surveillance Alerts Dashboard V2. Refreshes from accepted HF-period fact and HF-period alert signal surfaces.';
 
 COMMENT ON COLUMN surveillance.malaria_hf_period_dashboard_v2_cache.dashboard_reported_burden_scope_included IS
-  'Dashboard V2 flag for additive reported burden/testing/death charts: weekly, current NMCP scope, current post-2023 source era.';
+  'Dashboard V2 flag for additive reported burden/testing/death charts: weekly current NMCP reporting-continuity scope from 2018 onward.';
 
 COMMENT ON COLUMN surveillance.malaria_hf_period_dashboard_v2_cache.dashboard_denominator_metric_scope_included IS
   'Dashboard V2 flag for incidence, threshold, and denominator-qualified signal charts: reported-burden scope plus signal denominator eligibility.';
+
+COMMENT ON COLUMN surveillance.malaria_hf_period_dashboard_v2_cache.dashboard_baseline_signal_scope_included IS
+  'Dashboard V2 flag for baseline-ready alert/action signal charts: denominator-metric scope plus at least 3 usable baseline observations.';
 
 COMMIT;

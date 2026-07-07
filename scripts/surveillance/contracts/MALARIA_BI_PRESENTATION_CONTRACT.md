@@ -40,17 +40,27 @@ other additive metrics:
 
 - `period_type = 'W'`.
 - `program_scope = 'current_nmcp_scope'`.
-- `source_era = 'current_post_2023_weekly'`.
+- `year >= 2018`.
 
 Do not add denominator eligibility as a global default filter for additive
 burden totals. Doing so turns reported burden into denominator-qualified burden
 and silently removes valid reported cases from counts.
+
+Do not use `source_era` as an operational scope filter. It is import/source-table
+provenance. The weekly reporting-continuity scope begins in 2018; 2023 is the
+first year where the accepted denominator history can usually provide a
+three-year baseline for alert/action interpretation, not the start of the
+current reporting system.
 
 Default production filters for incidence, case/population rates, and signal
 evaluation may additionally require denominator-qualified rows:
 
 - `case_population_metric_status in ('eligible', 'eligible_with_warning')`, or
   the owning signal field such as `has_signal_denominator = true`.
+
+Alert/action threshold charts that require an interpretable baseline should use
+the owning signal fields, for example `baseline_n >= 3` or the Dashboard V2
+presentation flag `dashboard_baseline_signal_scope_included = true`.
 
 If a chart intentionally shows denominator-qualified burden, the title or
 subtitle must say so. The current accepted status vocabulary does not contain

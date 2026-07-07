@@ -13,11 +13,15 @@ filter. Additive burden charts must use reported time/scope/source filters
 without denominator eligibility. Denominator eligibility gates only incidence,
 case/population rates, and signal evaluation.
 
-Current profile evidence from 2026-07-07: filtering current weekly rows to
-denominator-qualified signal rows would exclude `91,181 / 310,622` reported
-confirmed cases (`29.35%`) across the current post-2023 weekly scope, and
-`345 / 1,142` reported confirmed cases (`30.21%`) in the latest imported week.
-That filter is therefore not a valid default for reported burden totals.
+2026-07-07 scope correction: `source_era` is import/source-table provenance,
+not proof of a different current reporting system. Dashboard V2 reported burden
+scope is weekly current NMCP reporting-continuity rows from 2018 onward.
+Denominator-qualified scope is a separate rate/signal eligibility flag.
+
+Earlier 2026-07-07 profile evidence showed that filtering current weekly rows
+to denominator-qualified signal rows excluded a material share of reported
+confirmed cases. That filter is therefore not a valid default for reported
+burden totals.
 
 Contract authority:
 
@@ -121,6 +125,7 @@ Use these filters where the backing dataset contains the field:
 | `signal_method` | HF alert signal and Dashboard V2 presentation dataset |
 | `dashboard_reported_burden_scope_included` | Dashboard V2 presentation dataset; use for additive burden/testing/death charts |
 | `dashboard_denominator_metric_scope_included` | Dashboard V2 presentation dataset; use only for incidence, rate, and denominator-qualified signal charts |
+| `dashboard_baseline_signal_scope_included` | Dashboard V2 presentation dataset; use when alert/action threshold interpretation requires at least 3 usable baseline observations |
 | `is_latest_current_week` | Dashboard V2 presentation dataset |
 
 Missing periods or missing imported source files must be labeled as source
@@ -190,7 +195,7 @@ Use these on `surveillance_malaria_hf_period_alert_signal`.
 | Counts-only denominator rows | `SUM(CASE WHEN case_population_metric_status = 'counts_only' THEN 1 ELSE 0 END)` |
 | Rows with signal denominator | `SUM(CASE WHEN has_signal_denominator THEN 1 ELSE 0 END)` |
 | Current NMCP-scope rows | `SUM(CASE WHEN program_scope = 'current_nmcp_scope' THEN 1 ELSE 0 END)` |
-| Current post-2023 source rows | `SUM(CASE WHEN source_era = 'current_post_2023_weekly' THEN 1 ELSE 0 END)` |
+| Post-2023 import-path rows | `SUM(CASE WHEN source_era = 'current_post_2023_weekly' THEN 1 ELSE 0 END)` |
 | HFs above action threshold | `COUNT(DISTINCT CASE WHEN signal_code = 'above_action_threshold' THEN hf_code END)` |
 | HFs above alert or action threshold | `COUNT(DISTINCT CASE WHEN signal_code IN ('above_alert_threshold', 'above_action_threshold') THEN hf_code END)` |
 | Districts with alert/action rows | `COUNT(DISTINCT CASE WHEN signal_code IN ('above_alert_threshold', 'above_action_threshold') THEN district_code END)` |
@@ -265,7 +270,8 @@ turns the chart into a row-count artifact.
 `action_threshold_mean_plus_2sd_per_1k_allocated_hf_population`,
 `alert_threshold_p75_per_1k_allocated_hf_population`, and
 `baseline_median_per_1k_allocated_hf_population` grouped by week is not
-correct for an aggregate trend. In current post-2023 weekly NMCP scope, the
+correct for an aggregate trend. In the then-profiled post-2023-only weekly
+NMCP subset, the
 median summed action threshold was `600.84`, while the median
 population-weighted action threshold was `0.7274` per 1,000. The median
 sum-to-weighted ratio was `825.2x`. Plain averages were also materially
@@ -307,6 +313,8 @@ Use this order for `Surveillance Dashboard V2`.
    - Denominator-qualified charts additionally use
      `dashboard_denominator_metric_scope_included = true` or an internal
      denominator-qualified metric expression.
+   - Alert/action threshold charts that require interpretable baselines use
+     `dashboard_baseline_signal_scope_included = true`.
    - Charts: weekly cases per 1,000 allocated HF population, reported
      confirmed-case trend, RDT positivity trend, and alert/action signal
      burden.
@@ -430,20 +438,23 @@ Dashboard `186` has:
 - native filters on NMCP unit, governorate, district, HF, HF owner, signal
   code, and denominator status.
 - dashboard cross-filtering enabled.
-- default chart-level filters for weekly, current NMCP scope, and post-2023
-  source era. Denominator-qualified row filters are appropriate only for
-  incidence, rate, and signal-denominator charts, not additive reported burden.
+- default chart-level filters using the Dashboard V2 scope flags. Additive
+  burden/testing/death charts use `dashboard_reported_burden_scope_included`.
+  Incidence/rate charts use `dashboard_denominator_metric_scope_included`.
+  Alert/action threshold interpretation can use
+  `dashboard_baseline_signal_scope_included`.
 
-Direct SQL profile for the corrected V2 scope on 2026-07-07:
+Direct SQL profile for the earlier post-2023-only V2 scope on 2026-07-07:
 
 | slice | HF-period rows | reported confirmed cases | denominator-qualified confirmed cases | confirmed cases excluded by denominator filter |
 | --- | ---: | ---: | ---: | ---: |
-| all current post-2023 weekly scope | `304,931` | `310,622` | `219,441` | `91,181` (`29.35%`) |
+| earlier post-2023-only weekly subset | `304,931` | `310,622` | `219,441` | `91,181` (`29.35%`) |
 | latest imported week | `2,144` | `1,142` | `797` | `345` (`30.21%`) |
 
-Use the reported scope for additive burden charts. Use the
-denominator-qualified scope only for incidence, rate, and signal-denominator
-metrics.
+Use the reported scope for additive burden charts. Use the denominator-qualified
+scope only for incidence, rate, and signal-denominator metrics. Use the
+baseline signal scope when a chart requires interpretable alert/action
+thresholds rather than denominator-only incidence.
 
 MCP `get_chart_data` may warn that generated charts have no saved
 `query_context` and may not replay chart filters exactly. Validate chart

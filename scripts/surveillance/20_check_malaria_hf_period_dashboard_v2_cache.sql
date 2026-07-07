@@ -45,7 +45,7 @@ bad_reported_flag AS (
   WHERE dashboard_reported_burden_scope_included IS DISTINCT FROM (
     period_type = 'W'
     AND program_scope = 'current_nmcp_scope'
-    AND source_era = 'current_post_2023_weekly'
+    AND year >= 2018
   )
 ),
 bad_denominator_flag AS (
@@ -54,8 +54,19 @@ bad_denominator_flag AS (
   WHERE dashboard_denominator_metric_scope_included IS DISTINCT FROM (
     period_type = 'W'
     AND program_scope = 'current_nmcp_scope'
-    AND source_era = 'current_post_2023_weekly'
+    AND year >= 2018
     AND COALESCE(has_signal_denominator, false)
+  )
+),
+bad_baseline_signal_flag AS (
+  SELECT *
+  FROM cache
+  WHERE dashboard_baseline_signal_scope_included IS DISTINCT FROM (
+    period_type = 'W'
+    AND program_scope = 'current_nmcp_scope'
+    AND year >= 2018
+    AND COALESCE(has_signal_denominator, false)
+    AND COALESCE(baseline_n, 0) >= 3
   )
 ),
 latest_current_week AS (
@@ -68,7 +79,11 @@ bad_latest_flag AS (
   FROM cache c
   CROSS JOIN latest_current_week l
   WHERE c.is_latest_current_week IS DISTINCT FROM
-    COALESCE(c.period_start_date = l.latest_period_start_date, false)
+    COALESCE(
+      c.dashboard_reported_burden_scope_included
+      AND c.period_start_date = l.latest_period_start_date,
+      false
+    )
 ),
 dashboard_default_included_column AS (
   SELECT column_name
@@ -84,6 +99,7 @@ expected_indexes(indexname) AS (
     ('malaria_hf_period_dashboard_v2_cache_denominator_latest_idx'),
     ('malaria_hf_period_dashboard_v2_cache_reported_period_idx'),
     ('malaria_hf_period_dashboard_v2_cache_denominator_period_idx'),
+    ('malaria_hf_period_dashboard_v2_cache_baseline_signal_period_idx'),
     ('malaria_hf_period_dashboard_v2_cache_qa_idx'),
     ('malaria_hf_period_dashboard_v2_cache_signal_idx')
 ),
@@ -159,7 +175,7 @@ FROM (
     'reported_burden_flag_matches_contract',
     (SELECT count(*)::text FROM bad_reported_flag),
     CASE WHEN (SELECT count(*) FROM bad_reported_flag) = 0 THEN 'PASS' ELSE 'FAIL' END,
-    'Reported burden scope is weekly + current NMCP scope + current post-2023 source era'
+    'Reported burden scope is weekly + current NMCP reporting-continuity scope from 2018 onward'
   UNION ALL
   SELECT
     'policy',
@@ -167,6 +183,13 @@ FROM (
     (SELECT count(*)::text FROM bad_denominator_flag),
     CASE WHEN (SELECT count(*) FROM bad_denominator_flag) = 0 THEN 'PASS' ELSE 'FAIL' END,
     'Denominator metric scope is reported-burden scope plus signal denominator eligibility'
+  UNION ALL
+  SELECT
+    'policy',
+    'baseline_signal_flag_matches_contract',
+    (SELECT count(*)::text FROM bad_baseline_signal_flag),
+    CASE WHEN (SELECT count(*) FROM bad_baseline_signal_flag) = 0 THEN 'PASS' ELSE 'FAIL' END,
+    'Baseline signal scope is denominator-metric scope plus at least 3 usable baseline observations'
   UNION ALL
   SELECT
     'policy',
@@ -183,6 +206,8 @@ FROM (
       count(*) FILTER (WHERE dashboard_reported_burden_scope_included),
       'denominator_metric_rows',
       count(*) FILTER (WHERE dashboard_denominator_metric_scope_included),
+      'baseline_signal_rows',
+      count(*) FILTER (WHERE dashboard_baseline_signal_scope_included),
       'latest_current_week_rows',
       count(*) FILTER (WHERE is_latest_current_week)
     )::text,

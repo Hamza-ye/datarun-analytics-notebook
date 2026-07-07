@@ -24,18 +24,19 @@ Chart filter migrations:
 | Superset ID | chart | migrated filter |
 | --- | --- | --- |
 | `496` | `Malaria V2 - Weekly incidence per 1k` | `dashboard_denominator_metric_scope_included = true` |
-| `497` | `Malaria V2 - Above action rows` | `dashboard_denominator_metric_scope_included = true` |
+| `497` | `Malaria V2 - Above action rows` | `dashboard_baseline_signal_scope_included = true` |
 | `498` | `Malaria V2 - RDT positivity` | `dashboard_reported_burden_scope_included = true` |
-| `499` | `Malaria V2 - HFs above action` | `dashboard_denominator_metric_scope_included = true` |
-| `500` | `Malaria V2 - Weekly incidence and weighted thresholds` | `dashboard_denominator_metric_scope_included = true` |
+| `499` | `Malaria V2 - HFs above action` | `dashboard_baseline_signal_scope_included = true` |
+| `500` | `Malaria V2 - Weekly incidence and weighted thresholds` | `dashboard_baseline_signal_scope_included = true` |
 | `501` | `Malaria V2 - RDT positivity trend` | `dashboard_reported_burden_scope_included = true`; remains detached |
-| `502` | `Malaria V2 - Alert/action trend` | `dashboard_denominator_metric_scope_included = true` |
+| `502` | `Malaria V2 - Alert/action trend` | `dashboard_baseline_signal_scope_included = true` |
 | `503` | `Malaria V2 - Governorate triage table (Latest current week)` | `dashboard_reported_burden_scope_included = true` |
 | `504` | `Malaria V2 - District triage table` | `dashboard_reported_burden_scope_included = true` |
-| `505` | `Malaria V2 - HF alert/action review queue` | `dashboard_denominator_metric_scope_included = true` |
+| `505` | `Malaria V2 - HF alert/action review queue` | `dashboard_baseline_signal_scope_included = true` |
 
-Chart `506`, `Malaria V2 - Denominator and signal status QA`, already used
-explicit source/scope filters and was left on those filters.
+Chart `506`, `Malaria V2 - Denominator and signal status QA`, now uses
+`dashboard_reported_burden_scope_included = true` so QA status is profiled over
+the same current NMCP weekly reporting-continuity scope as reported burden.
 
 Chart `500` was repurposed from the old mixed incidence/cases chart into the
 incidence and weighted-threshold trend:
@@ -138,6 +139,46 @@ Later on 2026-07-07, the action-signal comparison was corrected from
 `current incidence >= threshold` to `current incidence > threshold`. This avoids
 classifying zero-case rows as action when the historical action threshold is
 zero.
+
+## Follow-Up Weekly Scope Correction
+
+Later on 2026-07-07, the Dashboard V2 presentation cache scope flags were
+corrected so operational dashboard eligibility no longer depends on
+`source_era = 'current_post_2023_weekly'`.
+
+The corrected meanings are:
+
+- `dashboard_reported_burden_scope_included`: weekly current NMCP
+  reporting-continuity rows from 2018 onward.
+- `dashboard_denominator_metric_scope_included`: reported-burden scope plus
+  denominator eligibility for incidence/rate metrics.
+- `dashboard_baseline_signal_scope_included`: denominator-metric scope plus at
+  least 3 usable baseline observations for alert/action threshold
+  interpretation.
+
+`source_era` remains useful as import/source-table provenance, but it is not an
+operational scope rule. The fact that alert/action baselines become interpretable
+mainly from 2023 reflects the accepted 2020-2022 denominator-qualified baseline
+history, not a different source system beginning in 2023.
+
+Live Superset dataset `164` metadata was refreshed after this cache change. The
+new `dashboard_baseline_signal_scope_included` column is visible in Explore, and
+`dashboard_default_included` remains absent.
+
+The `is_latest_current_week` flag was also tightened to apply only to rows that
+are inside `dashboard_reported_burden_scope_included` and match the latest
+current weekly period date.
+
+Saved chart filters were updated as follows:
+
+| Superset ID | chart | corrected filter |
+| --- | --- | --- |
+| `497` | `Malaria V2 - Above action rows` | `dashboard_baseline_signal_scope_included = true` |
+| `499` | `Malaria V2 - HFs above action` | `dashboard_baseline_signal_scope_included = true` |
+| `500` | `Malaria V2 - Weekly incidence and weighted thresholds` | `dashboard_baseline_signal_scope_included = true` |
+| `502` | `Malaria V2 - Alert/action trend` | `dashboard_baseline_signal_scope_included = true` |
+| `505` | `Malaria V2 - HF alert/action review queue` | `dashboard_baseline_signal_scope_included = true`; retains `signal_code in ('above_alert_threshold', 'above_action_threshold')` |
+| `506` | `Malaria V2 - Denominator and signal status QA` | `dashboard_reported_burden_scope_included = true`; removed the old explicit `source_era = 'current_post_2023_weekly'` filter |
 
 Dataset `164` received action-focused metrics:
 

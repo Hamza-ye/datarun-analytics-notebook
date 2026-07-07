@@ -179,9 +179,16 @@ extend this signal surface rather than rebuild a parallel HF threshold path.
 Default dashboard filters:
 
 - `program_scope = 'current_nmcp_scope'`.
-- `source_era = 'current_post_2023_weekly'` for current operations.
+- `period_type = 'W'` and `year >= 2018` for current NMCP weekly reporting
+  continuity.
 - show `insufficient_baseline` and `insufficient_denominator` in QA/context
   views, not as zero-risk rows.
+
+`source_era` is import/source-table provenance. It must not be used as proof
+that 2023+ is the start of the current source system or current operations.
+Under the accepted denominator history, 2023 is mainly the first year where
+the 2020-2022 denominator-qualified history can usually provide a three-year
+baseline.
 
 Allowed public wording:
 

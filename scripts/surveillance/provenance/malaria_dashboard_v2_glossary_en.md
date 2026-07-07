@@ -96,8 +96,9 @@ data-quality caveats.
 | Synthetic facility | True when the source row uses an unresolved/synthetic facility key. These rows remain visible so staff can resolve them. |
 | Rows with sufficient baseline | Rows with at least 3 usable baseline observations. |
 | Rows with insufficient baseline | Rows with fewer than 3 usable baseline observations. |
-| V2 reported burden scope | True when a row matches the reported-burden dashboard scope: weekly, current NMCP scope, and current post-2023 source era. |
+| V2 reported burden scope | True when a row matches the reported-burden dashboard scope: weekly current NMCP reporting-continuity rows from 2018 onward. |
 | V2 denominator metric scope | True when a row matches the reported-burden scope and has denominator-qualified status for incidence/signal metrics. |
+| V2 baseline signal scope | True when a row matches the denominator metric scope and has at least 3 usable baseline observations for alert/action interpretation. |
 | Latest current week | True when the row belongs to the latest imported current weekly period. |
 
 ## DB Labels Shown In QA Tables
@@ -156,9 +157,9 @@ read this table for their meaning.
 | current_nmcp_scope | Current NMCP operational reporting scope used by dashboard defaults. |
 | outside_current_scope | Reporting row is outside the current NMCP operational scope. |
 | unresolved_scope | Scope cannot yet be resolved, usually because the source facility mapping is unresolved. |
-| current_post_2023_weekly | Current weekly source era from the post-2023 reporting source. |
-| legacy_weekly_2018_2022 | Legacy weekly source era before the post-2023 source. |
-| legacy_monthly_2011_2016 | Legacy monthly source era. |
+| current_post_2023_weekly | Weekly rows loaded through the post-2023 import/source-table path. This is provenance, not proof of a different current source system. |
+| legacy_weekly_2018_2022 | Weekly rows loaded through the pre-2023 import/source-table path for 2018-2022. This is provenance, not a reason to exclude the rows from current weekly reporting continuity. |
+| legacy_monthly_2011_2016 | Historical monthly rows loaded through the pre-2023 import path. |
 | transition_total_only_2017 | Transition year with total-only/limited metric structure. |
 
 ## Geography, Facility, And Scope
@@ -174,7 +175,7 @@ read this table for their meaning.
 | Managing program | Program ownership value from the health-facility dimension. |
 | NMCP unit | NMCP unit name carried from the accepted HF-period fact. |
 | Program scope | Operational scope label. V2 defaults to `current_nmcp_scope`. |
-| Source era | Source-system era label. V2 defaults to `current_post_2023_weekly`. |
+| Source era | Import/source-table provenance label. V2 operational scope should use the dashboard scope flags, not `source_era` alone. |
 | Period type | Source period grain. V2 defaults to weekly rows. |
 | Period number | Week number for weekly rows, or month number for monthly rows. |
 | Period start date | Start date of the reporting period and the dashboard time column. |

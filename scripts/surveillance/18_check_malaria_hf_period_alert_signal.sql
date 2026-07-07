@@ -247,15 +247,16 @@ FROM (
   UNION ALL
   SELECT
     'profile',
-    'current_scope_recent_signal_summary',
+    'current_scope_weekly_signal_summary',
     COALESCE(jsonb_object_agg(signal_code, row_count ORDER BY signal_code)::text, '{}'),
     'INFO',
-    'Current-scope current-era rows by signal code'
+    'Current NMCP weekly reporting-continuity rows from 2018 onward by signal code'
   FROM (
     SELECT signal_code, count(*) AS row_count
     FROM signal
     WHERE program_scope = 'current_nmcp_scope'
-      AND source_era = 'current_post_2023_weekly'
+      AND period_type = 'W'
+      AND year >= 2018
     GROUP BY signal_code
   ) s
 ) checks

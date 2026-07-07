@@ -13,6 +13,12 @@ Follow-up: the live migration was applied later on 2026-07-07 and is documented
 in `surveillance_alerts_dashboard_v2_live_migration_2026-07-07.md`. Treat this
 file as the pre-migration assessment and decision record.
 
+Later correction: the post-migration dashboard scope was further corrected so
+`source_era = 'current_post_2023_weekly'` is not treated as the operational
+current-scope rule. Current Dashboard V2 reported-burden scope is weekly current
+NMCP reporting-continuity rows from 2018 onward. The SQL snippets below are kept
+as historical assessment evidence, not current implementation guidance.
+
 ## Live Findings
 
 Dashboard `186` is published and currently contains charts `496`, `497`, `498`,

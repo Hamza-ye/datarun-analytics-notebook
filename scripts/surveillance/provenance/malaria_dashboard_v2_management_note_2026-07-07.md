@@ -89,10 +89,11 @@ make case and testing charts show denominator-qualified burden instead of
 reported burden.
 
 The same inspection found a draft threshold query that summed per-facility
-threshold rates. That is not interpretable. In current post-2023 weekly NMCP
-scope, the median summed action threshold was `600.84`, while the median
-population-weighted action threshold was `0.7274` per 1,000. The median ratio
-between them was `825.2x`.
+threshold rates. That is not interpretable. In the then-profiled post-2023
+weekly NMCP subset, the median summed action threshold was `600.84`, while the
+median population-weighted action threshold was `0.7274` per 1,000. The median
+ratio between them was `825.2x`. That subset was profile evidence, not a rule
+that current weekly operations start in 2023.
 
 ## What Would Remove The Caveats
 
