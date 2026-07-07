@@ -76,3 +76,36 @@ Dataset SQL compilation/count check:
 | rows total | reported-scope rows | denominator-metric rows |
 | --- | --- | --- |
 | `589750` | `304931` | `188561` |
+
+## Follow-Up Chart Fix
+
+Later on 2026-07-07, the weekly incidence and weighted-threshold charts raised
+a Superset DB-engine error because PostgreSQL returned unbounded `numeric`
+precision from denominator divisions. The saved Superset metrics were updated
+to cast rate numerators and denominators to `double precision`:
+
+- `weekly_cases_per_1k_allocated_hf_population`
+- `weighted_baseline_median_per_1k_allocated_hf_population`
+- `weighted_alert_threshold_per_1k_allocated_hf_population`
+- `weighted_action_threshold_per_1k_allocated_hf_population`
+- `rdt_positivity`
+- `inpatient_case_fatality`
+
+Chart `500` was also converted from `mixed_timeseries` to
+`echarts_timeseries_line`. The earlier split migration removed its secondary
+series, so keeping a mixed-timeseries chart left Explore with missing required
+settings.
+
+Charts `496`-`499` were given an explicit `No filter` temporal range in their
+saved chart metadata. They still use `is_latest_current_week = true`; the added
+time-range metadata is only to keep Superset Explore from treating the saved
+KPI card configuration as incomplete.
+
+Validation after this fix:
+
+- latest-week incidence metric type: `double precision`.
+- latest-week weighted action-threshold metric type: `double precision`.
+- chart `500` viz type: `echarts_timeseries_line`.
+- chart `500` `query_context` cleared for regeneration by Superset.
+- charts `496`-`499` have explicit `period_start_date` temporal filters with
+  `No filter` plus their existing latest-week filters.

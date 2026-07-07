@@ -79,6 +79,67 @@ For a shorter management explanation, use
 | V2 denominator metric scope | True when a row matches the reported-burden scope and has denominator-qualified status for incidence/signal metrics. |
 | Latest current week | True when the row belongs to the latest imported current weekly period. |
 
+## DB Labels Shown In QA Tables
+
+These labels are shown as English database values in the dashboard. Users can
+read this table for their meaning.
+
+### Denominator Status Values
+
+| label shown | meaning |
+| --- | --- |
+| eligible | Row can be used for incidence, rates, and alert/signal metrics. |
+| eligible_with_warning | Row can be used for incidence, rates, and alert/signal metrics, but has a visible data-quality warning. |
+| counts_only | Row is valid for reported case/testing totals, but not for denominator-based metrics or alert/signal evaluation. |
+
+### Denominator Status Reasons
+
+| label shown | meaning |
+| --- | --- |
+| OK | Usable denominator context is present and no blocking denominator warning was found. |
+| HF_DENOMINATOR_PARTIAL_GE_95PCT | Some PPC population is missing, but accepted population coverage is at least 95%; use with warning. |
+| HF_HAS_SHARED_PPC_ALLOCATION | One or more PPC catchment allocations are shared or non-unique; use with allocation warning. |
+| HF_DENOMINATOR_COVERAGE_BELOW_THRESHOLD | Missing PPC population is above the accepted tolerance; keep counts but do not use for rates/signals. |
+| NO_HF_POPULATION_DENOMINATOR | No usable HF population denominator is available for this row. |
+| NO_HF_POPULATION_SURFACE | The facility/year does not have an accepted HF population surface. |
+| OUTSIDE_DENOMINATOR_RANGE | The period is outside the current accepted denominator years. Missing denominator years are not disease zeroes. |
+| SYNTHETIC_FACILITY | The source row is attached to an unresolved/synthetic facility key; staff should resolve the source code or mapping. |
+
+### Signal Codes
+
+| label shown | meaning |
+| --- | --- |
+| within_expected_range | Current incidence is below the alert/action thresholds for that HF-period. |
+| above_alert_threshold | Current incidence is above the alert threshold and below the action threshold. |
+| above_action_threshold | Current incidence is at or above the action threshold and should be reviewed first. |
+| insufficient_baseline | The row has a usable denominator, but fewer than 3 usable historical same-period observations. |
+| insufficient_denominator | The row lacks eligible denominator context, so no incidence signal is calculated. |
+| not_evaluated_outside_scope | The row is outside the dashboard's current signal-evaluation scope. |
+
+### Population Quality Flags
+
+| label shown | meaning |
+| --- | --- |
+| OK | Accepted HF population denominator is present without blocking warnings. |
+| HF_HAS_MINOR_MISSING_PPC_POPULATION | Some PPC population is missing, but coverage meets the accepted threshold for warning-level use. |
+| HF_HAS_MISSING_PPC_POPULATION | PPC population coverage is below the accepted threshold. |
+| HF_HAS_SHARED_PPC_ALLOCATION | PPC allocation is shared or non-unique. |
+| NO_HF_POPULATION_DENOMINATOR | No usable HF population denominator is available. |
+| NO_HF_POPULATION_SURFACE | No accepted HF population surface exists for the row's facility/year. |
+| SYNTHETIC_FACILITY | The facility key is unresolved or synthetic. |
+
+### Scope And Source Labels
+
+| label shown | meaning |
+| --- | --- |
+| current_nmcp_scope | Current NMCP operational reporting scope used by dashboard defaults. |
+| outside_current_scope | Reporting row is outside the current NMCP operational scope. |
+| unresolved_scope | Scope cannot yet be resolved, usually because the source facility mapping is unresolved. |
+| current_post_2023_weekly | Current weekly source era from the post-2023 reporting source. |
+| legacy_weekly_2018_2022 | Legacy weekly source era before the post-2023 source. |
+| legacy_monthly_2011_2016 | Legacy monthly source era. |
+| transition_total_only_2017 | Transition year with total-only/limited metric structure. |
+
 ## Geography, Facility, And Scope
 
 | dashboard name | meaning |

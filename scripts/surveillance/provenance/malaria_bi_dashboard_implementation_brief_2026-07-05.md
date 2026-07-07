@@ -307,6 +307,11 @@ can be grouped consistently by national, governorate, district, and HF.
 | Rows with insufficient baseline | `SUM(CASE WHEN baseline_n < 3 THEN 1 ELSE 0 END)` | integer |
 | Denominator-qualified rows | `SUM(CASE WHEN has_signal_denominator THEN 1 ELSE 0 END)` | integer |
 
+Superset implementation note: saved ratio/rate metrics on dataset `164` should
+cast numerators and denominators to `double precision`. PostgreSQL can otherwise
+return unbounded `numeric` precision from denominator divisions, which Superset
+may fail to convert when rendering charts.
+
 The weekly incidence metric is intended for weekly time grain or latest-week
 tables. Do not use it as an annual or arbitrary multi-period cumulative
 incidence metric.
