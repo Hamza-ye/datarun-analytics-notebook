@@ -48,10 +48,13 @@ Do not include routine MU/HF receipt, HF stocktake reporting, warehouse
 movement, MIDS-specific policy, corrupted/expired HF returns, or stock-transfer
 closeout in the first custody slice.
 
-Use latest ITN Phase 3 as a comparison probe for planned scope, assignment
-target context, form eligibility, and managed-team structure. Do not use it as
-an observed movement slice yet because current public submissions/events/tall
-rows have not been synced into this database for ITN.
+Keep ITN Phase 3 as a separate comparison slice for planned scope, assignment
+target context, form eligibility, and managed-team structure. It is evidence for
+later generic campaign reference-layer promotion only; it must not gate
+AMDD-specific projection, product quantity, or future AMDD-only
+custody/inventory/closeout design. Do not use ITN as an observed movement slice
+yet because current public submissions/events/tall rows have not been synced
+into this database for ITN.
 
 ## Boundary Contract
 
@@ -313,6 +316,11 @@ Current status:
    outside manager-side managed-team links are explained and observed ITN
    movement is profiled when available.
 
+This generic-promotion deferral does not block AMDD-specific work. AMDD may be
+continued as its own campaign slice when the next contract declares AMDD-only
+accepted inputs, observed extraction boundaries, inventory/closeout rules, and
+status semantics without claiming a generic campaign model.
+
 ## Current Campaign Implementation
 
 Implemented AMDD projection:
@@ -332,11 +340,16 @@ Implemented ITN planned-scope profile:
 - [../supply/33_profile_itn_phase3_campaign_planned_scope.sql](/home/hamza/datarun_analytics/scripts/supply/33_profile_itn_phase3_campaign_planned_scope.sql)
 - [../supply/task19_itn_phase3_campaign_planned_scope_2026-07-03.md](/home/hamza/datarun_analytics/scripts/supply/task19_itn_phase3_campaign_planned_scope_2026-07-03.md)
 
-Do not promote this into `ref_core` yet. AMDD plus ITN now support a candidate
-campaign relationship shape, but ITN still lacks observed projection rows in
-this database. A reusable relationship should be extracted only after deciding
-how to represent the four ITN field teams outside manager-side managed-team
-links, and after observed ITN movement is profiled when synced.
+Do not promote a generic campaign relationship into `ref_core` yet. AMDD plus
+ITN now support a candidate campaign relationship shape, but ITN still lacks
+observed projection rows in this database. A reusable relationship should be
+extracted only after deciding how to represent the four ITN field teams outside
+manager-side managed-team links, and after observed ITN movement is profiled
+when synced.
+
+This is a generic-promotion gate only. It does not make ITN a prerequisite for
+AMDD-specific candidate work, as long as that work remains explicitly AMDD-only
+and does not promote AMDD behavior into shared `ref_core` campaign rules.
 
 Reusable promotion should use activity/template/team/org unit UIDs or declared
 domain bridges for source selection. Codes and names may remain in projections

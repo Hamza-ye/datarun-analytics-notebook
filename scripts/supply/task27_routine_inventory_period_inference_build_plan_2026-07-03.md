@@ -24,9 +24,10 @@ BI mart, AMDD/campaign path, or ICCM path.
 3. Check row count, grain, formula, period exclusion, warning visibility, and
    dependency isolation.
 4. Commit the inference surface.
-5. Pause before completeness/readiness dependency, BI outputs, AMDD/campaign
-   inventory, ICCM stock work, generalized inventory naming, or accepting
-   nonconsecutive-gap inference.
+5. For routine continuation, pause before completeness/readiness dependency,
+   BI outputs, ICCM stock work, generalized inventory naming, or accepting
+   nonconsecutive-gap inference. AMDD inventory or closeout must be opened as a
+   separate AMDD-only slice, not folded into this routine inference surface.
 
 ## Output Grain
 
@@ -241,6 +242,7 @@ Check result:
 
 This is the checked standard closed-consecutive inferred/apparent consumption
 surface. It intentionally excludes open periods and closed nonconsecutive gaps.
-The next step should pause before completeness/readiness dependency, BI output,
-AMDD/campaign inventory, ICCM stock work, generalized inventory naming, or any
-decision to infer across nonconsecutive gaps.
+The next routine step should pause before completeness/readiness dependency, BI
+output, ICCM stock work, generalized inventory naming, or any decision to infer
+across nonconsecutive gaps. AMDD inventory or closeout belongs in a separate
+AMDD-only slice with its own accepted inputs and status semantics.

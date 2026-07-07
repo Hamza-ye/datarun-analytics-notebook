@@ -122,20 +122,24 @@ assignment target store/work context
 ```
 
 AMDD `wh_org_unit_uid` properties are fully aligned in this slice, but remain
-corroborating evidence rather than the generic rule. That keeps the pattern open
-for ITN, where assignment/team properties are not populated.
+corroborating evidence rather than the generic rule. That keeps generic
+campaign promotion open for ITN or another campaign slice without making ITN a
+prerequisite for AMDD-specific work.
 
 ## Next Viable Work
 
 1. Register the new object in the work-schema disposition audit as a
    `domain_projection_candidate`.
 2. Run the disposition check and keep unclassified live objects at zero.
-3. Compare this AMDD result against ITN Phase 3 planned-scope metadata. Do not
-   build observed ITN movement until ITN submissions/events/tall are synced.
-4. Only after AMDD plus another campaign slice behave similarly, decide whether
-   a reusable campaign relationship belongs in `ref_core`.
+3. For AMDD-specific next work, define the AMDD-only observed extraction,
+   accepted inputs, movement/custody or closeout boundary, and status semantics
+   before consuming this projection as an inventory or closeout input.
+4. For generic campaign `ref_core` promotion only, compare AMDD with ITN or
+   another campaign slice. Do not build observed ITN movement until ITN
+   submissions/events/tall are synced.
 
 ## Questions for Hamza
 
-None for the AMDD projection. ITN observed movement still depends on whether
-its submissions/projections are synced into this database.
+None for the AMDD projection. ITN observed movement remains a separate slice
+and depends on whether its submissions/projections are synced into this
+database.

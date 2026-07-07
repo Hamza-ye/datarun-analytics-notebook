@@ -12,8 +12,12 @@ Script:
 
 ## Purpose
 
-Compare ITN Phase 3 planned-scope metadata against the AMDD campaign movement
-candidate boundary without building observed ITN movement.
+Record ITN Phase 3 planned-scope metadata as its own campaign comparison slice
+without building observed ITN movement.
+
+This note is evidence for later generic campaign reference-layer promotion. It
+does not gate AMDD-specific candidate work or require AMDD to wait for observed
+ITN submissions/events/tall.
 
 Current ITN slice:
 
@@ -152,8 +156,10 @@ campaign template eligibility
 -> optional observed overlay when submissions/events/tall exist
 ```
 
-AMDD can test the observed overlay now. ITN can only test planned scope and
-managed-team structure until its observed source projections are synced.
+AMDD can continue as an AMDD-only slice when a future contract declares its
+accepted inputs and custody/inventory/closeout boundary. ITN can only test
+planned scope and managed-team structure until its observed source projections
+are synced.
 
 ## Questions for Hamza
 

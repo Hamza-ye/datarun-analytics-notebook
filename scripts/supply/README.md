@@ -114,9 +114,11 @@ assignment target store/work context, observed submission org unit, AMDD
 property corroboration, selected Team, and `team_managed_teams`. It is not a
 ledger, stock balance, closeout, or final custody policy.
 
-ITN Phase 3 is profiled as planned-scope metadata only. Do not build observed
-ITN movement until its submissions/events/tall projections are synced into this
-database.
+ITN Phase 3 is profiled as a separate planned-scope metadata slice only. Do not
+build observed ITN movement until its submissions/events/tall projections are
+synced into this database. ITN or another campaign slice is relevant when
+promoting reusable campaign relationships into `ref_core`; it is not a
+prerequisite for AMDD-specific candidate work.
 
 Product/quantity evidence is projected separately after joining the campaign
 authority projection to the product bridge. Do not add product/base-unit
@@ -195,11 +197,15 @@ and authority context separate from product/base-unit meaning.
 Completed in `df5947b`: AMDD campaign movement rows now have a checked product
 quantity projection through the same product bridge.
 
-1. Pause before completeness/readiness dependency, BI outputs, AMDD/campaign
-   inventory, ICCM stock work, generalized inventory naming, or any decision to
-   infer across nonconsecutive stocktake gaps.
-2. If BI-facing outputs are needed, define their accepted input and status
-   semantics from the checked routine inference surface first.
+1. For the routine inventory path, pause before completeness/readiness
+   dependency, BI outputs, ICCM stock work, generalized inventory naming, or any
+   decision to infer across nonconsecutive stocktake gaps.
+2. If BI-facing routine outputs are needed, define their accepted input and
+   status semantics from the checked routine inference surface first.
+3. AMDD campaign inventory or closeout can be opened as its own AMDD-only
+   slice when its accepted inputs, observed extraction boundary,
+   movement/custody rules, and status semantics are declared. ITN is relevant
+   only if promoting reusable campaign relationships into `ref_core`.
 
 Retired downstream marts:
 

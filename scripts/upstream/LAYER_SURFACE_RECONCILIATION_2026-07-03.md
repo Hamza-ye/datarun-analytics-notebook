@@ -125,8 +125,8 @@ become an input to the next layer.
 | `supply_work.supply_routine_stock_movement_observed_detail` | conforms as observed event/detail rows | keep as source-faithful observed input; do not add reference, authority, product, ledger, completeness, or BI meaning |
 | `supply_work.supply_routine_stock_movement_authority_projection` | conforms structurally; name has `authority`, which means projection context, not final authority or custody | keep name and object while SQL/DB comments make the projection meaning clear |
 | `supply_work.supply_routine_stock_product_quantity_projection` | conforms structurally as product quantity projection | keep as routine product quantity output, not ledger input until inventory handoff |
-| `supply_work.supply_campaign_team_movement_authority_projection` | checked AMDD campaign domain projection; not inventory path | park as stress-test projection; do not promote campaign relationships into `ref_core` or inventory until ITN/other campaign evidence is reviewed |
-| `supply_work.supply_campaign_team_movement_product_quantity_projection` | checked AMDD product quantity evidence; embedded observed extraction is transitional | park as stress-test projection or refactor to consume an accepted observed surface before inventory/ledger |
+| `supply_work.supply_campaign_team_movement_authority_projection` | checked AMDD campaign domain projection; not current inventory input | keep as AMDD domain projection; do not promote AMDD behavior into generic `ref_core` campaign rules by naming or reuse alone |
+| `supply_work.supply_campaign_team_movement_product_quantity_projection` | checked AMDD product quantity evidence; embedded observed extraction is transitional | keep as AMDD product quantity projection; before AMDD inventory/ledger, separate observed extraction from authority/product meaning or consume an accepted AMDD observed movement surface |
 | `supply_work.supply_hf_reporting_observed_overlay` | downstream observed numerator support, not product/inventory input | keep parked in downstream completeness lane or rename during completeness promotion |
 | `supply_work.supply_hf_reporting_completeness_month_mvp` | temporary downstream completeness candidate | keep `_mvp` only while parked; rename/promote only when downstream completeness is accepted |
 | `iccm_work.iccm_chv_scope_input` | generated reference candidate | collapse promotable parts into reference relationships/bridges or keep parked |
@@ -206,8 +206,10 @@ activity.
   handoff are conformed. Routine closed-consecutive inferred/apparent period
   inference is checked under the accepted routine inventory/ledger handoff
   contract.
-- AMDD campaign authority and product quantity projections are checked and
-  parked. They are not current inventory inputs.
+- AMDD campaign authority and product quantity projections are checked. They
+  are not current inventory inputs, but AMDD-specific next work is not gated by
+  ITN as long as it remains AMDD-only and does not promote generic campaign
+  `ref_core` rules.
 - ICCM generated reference candidates and observed overlay are checked and
   parked. They are not durable observed-extraction or downstream contracts.
 - HF completeness is parked as a downstream completeness candidate. It is not a
@@ -222,15 +224,16 @@ surfaces as inputs.
 
 | front | current status | next safe action |
 | --- | --- | --- |
-| routine inventory/ledger | accepted handoff contract; snapshot selector, movement handoff, and closed-consecutive period inference built and checked | Pause before completeness/readiness, BI, campaign inventory, ICCM stock work, generalized inventory naming, or any decision to infer across nonconsecutive stocktake gaps. |
-| AMDD/campaign inventory or closeout | parked | Separate campaign observed extraction from authority/product projections, or make campaign projections consume an accepted observed movement surface first. |
+| routine inventory/ledger | accepted handoff contract; snapshot selector, movement handoff, and closed-consecutive period inference built and checked | For routine continuation, pause before completeness/readiness, BI, ICCM stock work, generalized inventory naming, or any decision to infer across nonconsecutive stocktake gaps. |
+| AMDD inventory or closeout | parked AMDD-specific next layer | Define AMDD-only accepted inputs, observed extraction boundary, movement signs, custody/closeout semantics, and status policy; do not wait on ITN unless promoting a generic campaign model. |
+| generic campaign reference model | gated | Use ITN or other campaign evidence only when promoting reusable campaign relationships into `ref_core`; this gate does not block AMDD-only candidate work. |
 | ICCM downstream analytics or product/stock work | parked | Split observed participation from CHV scope, TFC responsibility, and admin-district reference context before accepting any durable downstream surface. |
 | HF completeness/readiness | parked downstream candidate | Promote/rename only after a downstream completeness contract is accepted; do not feed product, inventory, or reference work from it. |
 | removal-bound historical objects | closed to new work | Use only archive/provenance for human context; do not use them as validation, comparison, or runtime inputs. |
 
 ## Out Of Scope
 
-- `ref_core` promotion for campaign.
+- generic `ref_core` promotion for campaign.
 - ITN observed movement before synced submissions/events/tall rows exist.
 - BI dashboards or marts.
 - Archive cleanup.
