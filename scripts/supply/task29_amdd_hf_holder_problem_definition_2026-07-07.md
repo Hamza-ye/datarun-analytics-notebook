@@ -380,6 +380,147 @@ This work is enough to continue problem modeling and design discussion. It is
 not enough to accept counts, statuses, product coverage, holder roles, or
 movement signs.
 
+## No-DB Continuation Decisions
+
+No user answer is blocking this stage. The safe working decisions before the
+connection returns are:
+
+| question | current no-DB decision | connection-return gate |
+| --- | --- | --- |
+| What is the first source scope? | Profile all AMDD stock-touching templates, but treat `hf_receipt_902` and `hf_return_904` as the first likely HF-holder movement candidates. Profile `wh_stocktake_901` beside them, not inside the first movement build by default. | Accept or reject stocktake inclusion only after source-row and role profiling. |
+| Can a platform HF also be a temporary store or target? | Yes. Model platform org-unit identity separately from AMDD chain-point role and stock effect. | Require a role/status column before using the same org unit as holder, target, store, or work point. |
+| Do campaign user/team/management fields define holder roles? | No by default. They are lineage, eligibility, responsibility, reachability, or status evidence until a source authority declares otherwise. | Promote only fields that prove role classification or authority for this AMDD slice. |
+| Does ITN block AMDD? | No. ITN remains a generic campaign-promotion comparison gate only. | Reopen ITN only if the work changes from AMDD-only to reusable campaign `ref_core` promotion. |
+| Does routine inventory define AMDD signs or holder denominator? | No. Routine is an accepted routine-only contract and a possible later interface pattern. | Join or compare only after AMDD declares its own accepted holder, signs, product quantity, and status semantics. |
+| How do we handle routine inventory negatives? | Do not change routine inferred/apparent consumption to hide negatives. AMDD should first create its own accepted HF-touching stock interface; only then can AMDD evidence explain, reconcile, or create an adjusted downstream view for routine negative rows that touch the same holder/product/period. | Stop before any adjusted routine/AMDD view until the AMDD interface and meeting grain are accepted. |
+
+## Open Question Triage
+
+The existing open questions split into three groups:
+
+| group | questions | handling now |
+| --- | --- | --- |
+| Answerable now as design stance | ITN gating, routine inheritance, user/team/campaign management scope, and whether a platform HF can have multiple AMDD roles. | Answered above: keep AMDD-only, keep roles separate, keep management/user fields as status/lineage unless proven otherwise. |
+| Must be profiled first | First accepted source scope, holder denominator, `wh_stocktake_901` role, product bridge gaps, assignment/observed org-unit mismatches, and category/UOM coverage. | Prepare read-only profiling and pause after the profile result. |
+| Must wait for an accepted AMDD handoff | Movement signs, return/closeout meaning, whether AMDD modifies or explains routine negative inference, and the routine meeting grain. | Do not build ledger, BI, or adjusted routine outputs before these are contracted. |
+
+Therefore the next work does not need more domain answers before the database
+returns. It needs a strict profiling sequence and stop points.
+
+## Connection-Restored Sequence
+
+When the database connection returns, move in this order:
+
+1. Reconfirm source schema placement.
+   Check whether canonical config and active projection tables are in the lab
+   expected schemas or the temporary-replica shape. Do not write durable SQL
+   until the source path is confirmed.
+2. Run one read-only AMDD holder-lane profile.
+   The profile should cover the eight AMDD templates listed in this note, with
+   source dictionary, active footprint, field lanes, row conservation, org-unit
+   classification, team/responsibility evidence, properties corroboration, and
+   product bridge pressure.
+3. Write a short profiling decision note.
+   The note should decide the first accepted candidate scope, unresolved/status
+   columns, whether `wh_stocktake_901` enters the first slice, and whether the
+   product bridge must be extended before any build.
+4. Accept the first AMDD source-slice contract or stop.
+   If the profile cannot support one clean source slice, stop with unresolved
+   findings instead of building a projection.
+5. Build the smallest accepted AMDD observed detail candidate.
+   Keep source lineage, template, field roles, raw category/quantity, parsed
+   quantity, assignment target, observed org unit, and source-quality status.
+   Do not add product/base-unit meaning, signs, custody, closeout, or routine
+   reconciliation here.
+6. Build an AMDD holder or chain-point context projection only if the observed
+   candidate is clean.
+   This projection may classify candidate holder/store/target/work-point roles
+   and carry campaign/user/team evidence as status. It must not settle inventory
+   math.
+7. Build AMDD product quantity only after product bridge pressure is closed.
+   Use the shared product bridge pattern with `movement_quantity` and
+   `stocktake_balance` separated.
+8. Pause before AMDD inventory, closeout, or routine interface work.
+   Signs, stocktake handling, return meaning, and the routine meeting grain
+   need an explicit contract before any ledger-like or adjusted downstream
+   output.
+
+## Expected Read-Only Profile Outputs
+
+The first connected pass should produce profile result sets shaped like these.
+Names are descriptive, not accepted table names.
+
+| result set | minimum columns |
+| --- | --- |
+| AMDD template lane summary | `activity_uid`, `template_uid`, `template_code`, `candidate_lane`, `active_submissions`, `root_events`, `detail_events`, `tall_rows`, `team_field_count`, `repeat_field_count`, `category_field_count`, `quantity_field_count`, `uom_field_count`, `stocktake_context_field_count` |
+| AMDD observed detail profile | `source_row_key`, `submission_uid`, `event_id`, `parent_event_id`, `template_uid`, `template_code`, `row_role`, `source_category_value`, `source_quantity_raw_text`, `source_quantity_raw_number`, `quantity_parse_status`, `source_quantity_context_candidate`, `category_value_count`, `quantity_value_count` |
+| AMDD holder context profile | `submission_uid`, `assignment_uid`, `submitting_team_uid`, `observed_org_unit_uid`, `assignment_target_org_unit_uid`, `target_equals_observed_flag`, `org_unit_level`, `amdd_hfs_target_flag`, `health_facilities_flag`, `amdd_chv_target_flag`, `malaria_unit_group_flag`, `admin_or_temp_signal`, `chain_point_role_candidate`, `chain_point_role_status` |
+| AMDD team/status profile | `submission_uid`, `template_uid`, `submitting_team_uid`, `selected_team_uid`, `selected_team_resolved_flag`, `managed_team_link_flag`, `same_activity_assignment_flag`, `assignment_wh_org_unit_uid`, `team_wh_org_unit_uid`, `properties_corrob_status` |
+| AMDD product bridge pressure | `template_uid`, `candidate_lane`, `source_category_value`, `source_quantity_context_candidate`, `rows`, `source_quantity_sum`, `explicit_uom_rows`, `bridge_match_status`, `required_bridge_action` |
+| AMDD first-scope decision summary | `candidate_lane`, `include_in_first_slice_candidate`, `blocking_issue_count`, `required_status_columns`, `requires_product_bridge_change`, `requires_user_decision`, `decision_note` |
+
+Do not profile the routine negative interface as a first-pass build dependency.
+Only after AMDD observed/detail, holder context, and product quantity are
+accepted should a later comparison profile use columns like
+`holder_identity_key`, `product_key`, `business_month`,
+`routine_negative_row_count`, `accepted_amdd_touch_count`,
+`accepted_amdd_touch_quantity`, and `amdd_routine_explanation_status`.
+
+## Stop And Pause Points
+
+Stop before build SQL if:
+
+- source tables or schema placement differ in a way that changes the observed
+  extraction path;
+- active submission/event/tall row conservation does not reconcile;
+- the same source row can map to more than one candidate holder role without a
+  status-bearing representation;
+- category/quantity rows cannot be paired cleanly at detail-event grain;
+- product bridge gaps would make accepted quantity rows incomplete;
+- `hf_return_904` and `wh_team_returns_904` cannot be separated by source
+  context;
+- `wh_stocktake_901` is mixed or ambiguous and the first slice depends on it.
+
+Pause after the read-only profile even if it is clean. The next accepted source
+scope should be a deliberate decision, not an accidental consequence of the
+profile script.
+
+Pause before any AMDD/routine meeting surface. A shared grain such as
+holder/product/month is a downstream interface, not a lower-layer source fact.
+
+## Contract Handoffs That May Land
+
+The likely contract handoffs, in order, are:
+
+| handoff | purpose | must not do |
+| --- | --- | --- |
+| AMDD holder-lane source-scope note | Declares first accepted source templates, source authority, row grain, required statuses, and exclusions. | Must not define ledger signs, closeout, BI, or routine adjustment. |
+| AMDD observed stock detail candidate | Source-faithful event/detail rows for accepted AMDD templates. | Must not own product bridge, holder role, signs, custody, or routine reconciliation. |
+| AMDD holder/chain-point context projection | Adds assignment/observed org-unit context, target groups, role candidates, and campaign/user/team status. | Must not collapse user responsibility, target lists, and holder roles into one routine-like requirement class. |
+| AMDD product quantity projection | Adds product/base-unit meaning through the shared product bridge. | Must not redefine product master or inventory math. |
+| AMDD inventory/closeout handoff contract | Defines movement signs, stocktake role, return meaning, and accepted stock-effect statuses. | Must not rely on ITN or routine semantics as shortcuts. |
+| AMDD/routine interface contract | Defines whether and how AMDD evidence explains or adjusts routine negative inferred rows at a shared holder/product/period grain. | Must not mutate routine inference silently or hide negative QA evidence. |
+
+## Inventory-Negative Interface Principle
+
+Routine negative inferred/apparent consumption rows are current QA evidence, not
+an error to erase in the routine layer. AMDD may help explain or resolve a
+subset of those negatives only if AMDD stock-touching evidence is accepted at a
+compatible grain.
+
+The future interface should therefore be:
+
+```text
+routine inferred/apparent row
++ accepted AMDD HF-touching movement/snapshot evidence at the same holder,
+   product, and period grain
+-> explanation/reconciliation status or adjusted downstream view
+```
+
+That future interface must carry both original routine inference and AMDD
+evidence. It should not overwrite the routine input formula, drop negative rows,
+or imply that every routine negative is campaign-related.
+
 ## What Must Wait For Database Validation
 
 These decisions must wait for a connected profiling/check pass:
