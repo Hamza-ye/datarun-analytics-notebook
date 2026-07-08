@@ -293,7 +293,7 @@ unresolved policy.
 | Which distribution teams are assigned to target holders? | active eligible assignment target org units for receipt/return/stocktake templates | Candidate. Must preserve template role and target context status. |
 | Which submitted rows validate or use those references? | active `public.data_submission`, `public.events`, `public.tall_canonical` under the platform source contract | Observed work only. It must not create target lists or holder authority. |
 | Which product/unit meaning applies? | supply product/unit bridge plus AMDD-specific profile for stocktake units | Downstream. Not accepted by this worksheet. |
-| Which rows affect inventory or closeout? | later AMDD inventory/closeout contract | Deferred. Requires signs, stocktake role, destruction/return policy, and accepted holder grain. |
+| Which rows affect inventory, accountability, or closeout? | later AMDD inventory/closeout contract | Deferred. Requires signs, stocktake role, destruction/return policy, accepted holder grain, and a deliberate campaign inventory strategy. |
 
 ## Resolved Problem-Space Decisions
 
@@ -318,6 +318,43 @@ These are no longer open questions for this worksheet:
   same user. The reference model must keep team ID, user occupancy,
   assignment, template eligibility, selected Team, and holder/store role status
   separate.
+- Custody, ownership, and accountability are not source-authority facts in
+  this worksheet. In domain terms, they decide which holder is responsible for
+  stock quantities at a point in the campaign chain and how calculations move
+  or reconcile stock between holders. Those choices belong to the later
+  inventory strategy/contract after reference inputs are accepted.
+- `disbursement_invoice_903`, `inbound_receipt_902`, and
+  `stock_transfer_905` stay parked for the first reference pass. Reopen them
+  only after target-holder, store-point, and selectable-distribution-team
+  relationships are accepted.
+
+## Layer Sequence
+
+Use this order to keep the work from drifting:
+
+1. Reference/source-authority layer: accept the durable inputs and statuses for
+   `campaign_target_holder`, `store_point`, and
+   `selectable_distribution_team`.
+2. Observed extraction layer: project submissions/events/tall rows onto the
+   accepted reference keys and statuses. Observed AMDD stock rows should
+   consume the reference layer, not define it.
+3. Product/unit layer: bridge raw product/category/UOM values after holder and
+   source rows are stable.
+4. Inventory/accountability layer: choose movement signs, custody,
+   accountability, closeout order, and reconciliation behavior.
+5. Reporting/consumer layer: add user-facing reporting classes such as CHV
+   presentation needs after the core reference/inventory surfaces exist.
+
+Many intermediate objects should remain projections/checks until their layer's
+contract is accepted.
+
+## Non-Blocking Backlog
+
+- CHV team-to-org-unit bridge/reporting class: user-facing reporting will
+  likely need a CHV picture as a class, and CHVs can appear as both teams and
+  org units. This should be a named follow-up slice, but it must not block the
+  first AMDD reference pass because org-unit target-holder scope is enough for
+  the minimal target-holder/store-point model.
 
 ## Working Picture
 
@@ -377,8 +414,9 @@ routine negative inference evidence.
 - Do not treat `team` as domain role without assignment/template context.
 - Do not collapse store-point role and distribution-team role because they
   share one user or even one team. Keep assignment/template role status.
-- Do not treat `team_managed_teams` as custody or ownership. It is selectable
-  access unless a later AMDD contract says more.
+- Do not treat `team_managed_teams` as stock custody, stock ownership, or
+  quantity accountability. It is selectable access unless a later AMDD
+  inventory/accountability contract says more.
 - Do not treat `wh_org_unit_uid` as a universal override for assignment target
   or as final custody/stock ownership. It is candidate store-point context
   until accepted with quality statuses.
@@ -393,23 +431,21 @@ routine negative inference evidence.
 
 The next clean AMDD work should stay reference-first:
 
-1. Decide the first accepted AMDD reference candidate scope:
-   `campaign_target_holder`, `store_point`, and `selectable_distribution_team`
-   are the likely minimal set.
-2. Draft candidate relationship/target-list shapes with source filters,
-   statuses, and unresolved behavior.
-3. Only then build or refactor observed AMDD stock/detail surfaces to consume
-   those reference keys/statuses.
-4. Keep product/unit and inventory/closeout separate until their own contracts.
+1. Draft the minimal AMDD reference candidate shapes for
+   `campaign_target_holder`, `store_point`, and
+   `selectable_distribution_team`.
+2. Include source filters, source keys, role/status columns, unresolved
+   behavior, and check queries for those reference candidates.
+3. Decide how `wh_stocktake_901` is classified before letting it drive any
+   stock-position or reconciliation surface.
+4. Build observed AMDD stock/detail projections only after they can consume
+   accepted reference keys/statuses.
+5. Keep product/unit, custody/accountability, inventory signs, closeout, BI,
+   and CHV reporting-class work in their proper later layers.
 
 ## Open Questions
 
 Only these remain open before an accepted AMDD reference build:
 
-1. Should CHV team-to-org-unit identity be bridged by same CHV code in this
-   AMDD slice, or is org-unit target-holder scope enough for the first pass?
-2. Which exact `wh_stocktake_901` statuses are needed: target-holder snapshot,
+1. Which exact `wh_stocktake_901` statuses are needed: target-holder snapshot,
    store-point snapshot, admin/synthetic context, unresolved, or another label?
-3. Should `disbursement_invoice_903`, `inbound_receipt_902`, and
-   `stock_transfer_905` enter the first reference pass, or stay parked until
-   target-holder/store-point relationships are accepted?
