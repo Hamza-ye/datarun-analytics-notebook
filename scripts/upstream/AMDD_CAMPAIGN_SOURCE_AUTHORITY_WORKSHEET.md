@@ -327,6 +327,30 @@ These are no longer open questions for this worksheet:
   `stock_transfer_905` stay parked for the first reference pass. Reopen them
   only after target-holder, store-point, and selectable-distribution-team
   relationships are accepted.
+- `wh_stocktake_901` is not a single global holder type. It is classified at
+  planned assignment/team/template grain:
+  - `target_holder_snapshot` when the assignment target is HF/CHV
+    target-holder context and the assigned team has target-holder template
+    eligibility.
+  - `store_point_snapshot` when the assignment target is also a store-team
+    template target and the assigned team has store-team template eligibility.
+  - `classification_issue` only for rows that do not fit the durable rule.
+    These issue rows surface for upstream patching and do not redefine the
+    algorithm or block classified rows.
+
+Current `wh_stocktake_901` profile:
+
+| status | eligible assignments | teams | target org units | observed submissions | meaning |
+| --- | ---: | ---: | ---: | ---: | --- |
+| `target_holder_snapshot` | 1,326 | 90 | 1,325 | 1,177 | HF/CHV target-holder stocktake. |
+| `store_point_snapshot` | 29 | 29 | 28 | 40 | Store-point stocktake, including level-2/admin store points, malaria-unit/store points, and HFs used as store points. |
+| `classification_issue` | 1 | 1 | 1 | 0 | Upstream metadata issue, not a blocking algorithm case. |
+
+The one current `classification_issue` row is:
+
+| assignment_uid | team_code | target_org_unit_uid | org_unit_code | org_unit_name | level | reason |
+| --- | --- | --- | --- | --- | ---: | --- |
+| `J6zhjFfvqFQ` | `2001051` | `gcm2mYaS43a` | `2011021` | `المركز الصحي الوعري` | null | Target context is `other_platform_org_unit`; team has target-holder template eligibility but the org unit is not classified as AMDD HFS/CHV/generic HF/CHV, store target, parked middle target, admin, or malaria-unit context. No observed `wh_stocktake_901` submissions currently depend on it. |
 
 ## Layer Sequence
 
@@ -381,8 +405,9 @@ AMDD reference questions
 
   mixed stocktake scope:
     wh_stocktake_901 assignment targets
-    -> row/template holder-role status:
-       target holder, store point, MU-like point, admin/synthetic context, unresolved
+    -> planned holder status:
+       target_holder_snapshot, store_point_snapshot, classification_issue
+    -> issue rows surface for upstream patching without blocking classified rows
 
 Observed supply/product/inventory
   observed rows validate or consume reference context
@@ -420,6 +445,8 @@ routine negative inference evidence.
 - Do not treat `wh_org_unit_uid` as a universal override for assignment target
   or as final custody/stock ownership. It is candidate store-point context
   until accepted with quality statuses.
+- Do not let issue rows define the algorithm or block the algorithm. Surface
+  them with identifiers and expected patch path; keep classified rows moving.
 - Do not use pivots as authority for durable work. They may be diagnostics only
   when reconciled to public source rows.
 - Do not promote generic campaign rules from AMDD. AMDD can be modeled as its
@@ -436,8 +463,9 @@ The next clean AMDD work should stay reference-first:
    `selectable_distribution_team`.
 2. Include source filters, source keys, role/status columns, unresolved
    behavior, and check queries for those reference candidates.
-3. Decide how `wh_stocktake_901` is classified before letting it drive any
-   stock-position or reconciliation surface.
+3. Include `wh_stocktake_901` holder-status classification and issue surfacing
+   in the reference/profile checks before it drives any stock-position or
+   reconciliation surface.
 4. Build observed AMDD stock/detail projections only after they can consume
    accepted reference keys/statuses.
 5. Keep product/unit, custody/accountability, inventory signs, closeout, BI,
@@ -445,7 +473,6 @@ The next clean AMDD work should stay reference-first:
 
 ## Open Questions
 
-Only these remain open before an accepted AMDD reference build:
-
-1. Which exact `wh_stocktake_901` statuses are needed: target-holder snapshot,
-   store-point snapshot, admin/synthetic context, unresolved, or another label?
+No blocking source-authority questions remain for the minimal AMDD reference
+pass. Remaining work items are implementation, checks, and upstream issue
+patches surfaced by those checks.

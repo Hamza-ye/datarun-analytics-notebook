@@ -1010,3 +1010,258 @@ WHERE tc.activity_uid = 'JD0PHjVL1r5'
   )
 GROUP BY ce.safe_name
 ORDER BY ce.safe_name;
+
+\echo '15) wh_stocktake_901 planned holder classification'
+WITH team_roles AS (
+    SELECT
+        team_id,
+        bool_or(template_code IN ('hf_receipt_902', 'hf_return_904'))
+            AS target_holder_team_role,
+        bool_or(template_code IN ('wh_team_receipt_902', 'wh_team_returns_904'))
+            AS store_team_role,
+        bool_or(template_code IN (
+            'disbursement_invoice_903',
+            'inbound_receipt_902',
+            'stock_transfer_905'
+        )) AS parked_middle_team_role,
+        string_agg(DISTINCT template_code, ',' ORDER BY template_code)
+            AS eligible_templates
+    FROM amdd_profile_assignment_template
+    WHERE form_eligible_flag
+    GROUP BY team_id
+),
+store_targets AS (
+    SELECT DISTINCT assignment_target_org_unit_uid
+    FROM amdd_profile_assignment_template
+    WHERE form_eligible_flag
+      AND template_code IN ('wh_team_receipt_902', 'wh_team_returns_904')
+),
+parked_targets AS (
+    SELECT DISTINCT assignment_target_org_unit_uid
+    FROM amdd_profile_assignment_template
+    WHERE form_eligible_flag
+      AND template_code IN (
+          'disbursement_invoice_903',
+          'inbound_receipt_902',
+          'stock_transfer_905'
+      )
+),
+observed_stocktake AS (
+    SELECT assignment_uid, count(*) AS observed_submissions
+    FROM amdd_profile_observed_submission
+    WHERE template_code = 'wh_stocktake_901'
+    GROUP BY assignment_uid
+),
+classified AS (
+    SELECT
+        at.assignment_uid,
+        at.team_id,
+        at.team_code,
+        at.team_name,
+        at.assignment_target_org_unit_uid,
+        at.assignment_target_org_unit_code,
+        at.assignment_target_org_unit_name,
+        at.assignment_target_org_unit_level,
+        at.target_context_candidate,
+        tr.target_holder_team_role,
+        tr.store_team_role,
+        tr.parked_middle_team_role,
+        tr.eligible_templates,
+        COALESCE(
+            at.assignment_wh_org_unit_uid,
+            at.team_wh_org_unit_uid
+        ) AS candidate_store_org_unit_uid,
+        EXISTS (
+            SELECT 1
+            FROM store_targets st
+            WHERE st.assignment_target_org_unit_uid =
+                  at.assignment_target_org_unit_uid
+        ) AS target_is_store_template_target,
+        EXISTS (
+            SELECT 1
+            FROM parked_targets pt
+            WHERE pt.assignment_target_org_unit_uid =
+                  at.assignment_target_org_unit_uid
+        ) AS target_is_parked_middle_target
+    FROM amdd_profile_assignment_template at
+    JOIN team_roles tr
+        ON tr.team_id = at.team_id
+    WHERE at.form_eligible_flag
+      AND at.template_code = 'wh_stocktake_901'
+),
+classified_status AS (
+    SELECT
+        c.*,
+        CASE
+            WHEN c.target_context_candidate IN (
+                    'amdd_hfs_target',
+                    'amdd_chv_target',
+                    'generic_health_facility',
+                    'generic_chv'
+                 )
+             AND c.target_holder_team_role
+                THEN 'target_holder_snapshot'
+            WHEN c.target_is_store_template_target
+             AND c.store_team_role
+                THEN 'store_point_snapshot'
+            WHEN c.target_is_store_template_target
+                THEN 'store_point_snapshot_issue'
+            WHEN c.target_is_parked_middle_target
+                THEN 'parked_middle_context'
+            WHEN c.target_context_candidate IN (
+                    'admin_or_high_level_context',
+                    'malaria_unit_group'
+                 )
+                THEN 'admin_or_synthetic_context'
+            ELSE 'classification_issue'
+        END AS proposed_stocktake_status
+    FROM classified c
+)
+SELECT
+    cs.proposed_stocktake_status,
+    cs.target_context_candidate,
+    count(*) AS eligible_assignment_rows,
+    count(DISTINCT cs.assignment_uid) AS assignments,
+    count(DISTINCT cs.team_id) AS teams,
+    count(DISTINCT cs.assignment_target_org_unit_uid) AS target_org_units,
+    COALESCE(sum(obs.observed_submissions), 0) AS observed_submissions
+FROM classified_status cs
+LEFT JOIN observed_stocktake obs
+    ON obs.assignment_uid = cs.assignment_uid
+GROUP BY cs.proposed_stocktake_status, cs.target_context_candidate
+ORDER BY cs.proposed_stocktake_status, cs.target_context_candidate;
+
+\echo '16) wh_stocktake_901 classification issues to surface, not block'
+WITH team_roles AS (
+    SELECT
+        team_id,
+        bool_or(template_code IN ('hf_receipt_902', 'hf_return_904'))
+            AS target_holder_team_role,
+        bool_or(template_code IN ('wh_team_receipt_902', 'wh_team_returns_904'))
+            AS store_team_role,
+        bool_or(template_code IN (
+            'disbursement_invoice_903',
+            'inbound_receipt_902',
+            'stock_transfer_905'
+        )) AS parked_middle_team_role,
+        string_agg(DISTINCT template_code, ',' ORDER BY template_code)
+            AS eligible_templates
+    FROM amdd_profile_assignment_template
+    WHERE form_eligible_flag
+    GROUP BY team_id
+),
+store_targets AS (
+    SELECT DISTINCT assignment_target_org_unit_uid
+    FROM amdd_profile_assignment_template
+    WHERE form_eligible_flag
+      AND template_code IN ('wh_team_receipt_902', 'wh_team_returns_904')
+),
+parked_targets AS (
+    SELECT DISTINCT assignment_target_org_unit_uid
+    FROM amdd_profile_assignment_template
+    WHERE form_eligible_flag
+      AND template_code IN (
+          'disbursement_invoice_903',
+          'inbound_receipt_902',
+          'stock_transfer_905'
+      )
+),
+observed_stocktake AS (
+    SELECT assignment_uid, count(*) AS observed_submissions
+    FROM amdd_profile_observed_submission
+    WHERE template_code = 'wh_stocktake_901'
+    GROUP BY assignment_uid
+),
+classified AS (
+    SELECT
+        at.assignment_uid,
+        at.team_code,
+        at.team_name,
+        at.assignment_target_org_unit_uid,
+        at.assignment_target_org_unit_code,
+        at.assignment_target_org_unit_name,
+        at.assignment_target_org_unit_level,
+        at.target_context_candidate,
+        tr.target_holder_team_role,
+        tr.store_team_role,
+        tr.parked_middle_team_role,
+        tr.eligible_templates,
+        COALESCE(
+            at.assignment_wh_org_unit_uid,
+            at.team_wh_org_unit_uid
+        ) AS candidate_store_org_unit_uid,
+        EXISTS (
+            SELECT 1
+            FROM store_targets st
+            WHERE st.assignment_target_org_unit_uid =
+                  at.assignment_target_org_unit_uid
+        ) AS target_is_store_template_target,
+        EXISTS (
+            SELECT 1
+            FROM parked_targets pt
+            WHERE pt.assignment_target_org_unit_uid =
+                  at.assignment_target_org_unit_uid
+        ) AS target_is_parked_middle_target
+    FROM amdd_profile_assignment_template at
+    JOIN team_roles tr
+        ON tr.team_id = at.team_id
+    WHERE at.form_eligible_flag
+      AND at.template_code = 'wh_stocktake_901'
+),
+classified_status AS (
+    SELECT
+        c.*,
+        CASE
+            WHEN c.target_context_candidate IN (
+                    'amdd_hfs_target',
+                    'amdd_chv_target',
+                    'generic_health_facility',
+                    'generic_chv'
+                 )
+             AND c.target_holder_team_role
+                THEN 'target_holder_snapshot'
+            WHEN c.target_is_store_template_target
+             AND c.store_team_role
+                THEN 'store_point_snapshot'
+            WHEN c.target_is_store_template_target
+                THEN 'store_point_snapshot_issue'
+            WHEN c.target_is_parked_middle_target
+                THEN 'parked_middle_context'
+            WHEN c.target_context_candidate IN (
+                    'admin_or_high_level_context',
+                    'malaria_unit_group'
+                 )
+                THEN 'admin_or_synthetic_context'
+            ELSE 'classification_issue'
+        END AS proposed_stocktake_status
+    FROM classified c
+)
+SELECT
+    cs.proposed_stocktake_status,
+    cs.assignment_uid,
+    cs.team_code,
+    cs.team_name,
+    cs.assignment_target_org_unit_uid,
+    cs.assignment_target_org_unit_code,
+    cs.assignment_target_org_unit_name,
+    cs.assignment_target_org_unit_level,
+    cs.target_context_candidate,
+    cs.target_holder_team_role,
+    cs.store_team_role,
+    cs.parked_middle_team_role,
+    cs.target_is_store_template_target,
+    cs.target_is_parked_middle_target,
+    cs.candidate_store_org_unit_uid,
+    COALESCE(obs.observed_submissions, 0) AS observed_submissions,
+    cs.eligible_templates
+FROM classified_status cs
+LEFT JOIN observed_stocktake obs
+    ON obs.assignment_uid = cs.assignment_uid
+WHERE cs.proposed_stocktake_status IN (
+    'classification_issue',
+    'store_point_snapshot_issue'
+)
+ORDER BY
+    cs.proposed_stocktake_status,
+    cs.team_code,
+    cs.assignment_target_org_unit_uid;
