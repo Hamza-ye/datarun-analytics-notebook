@@ -68,7 +68,7 @@ needed to clarify the upstream contract boundary.
 Product identity, submitted category bridges, unit conventions, and base-unit
 multipliers belong with the owning domain until a shared product surface is
 accepted. The current supply bridge lives in
-[../supply/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md](/home/hamza/datarun_analytics/scripts/supply/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md).
+[../supply/contracts/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md](/home/hamza/datarun_analytics/scripts/supply/contracts/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md).
 
 ## Update Rule
 

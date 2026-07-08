@@ -338,7 +338,7 @@ managed-team relation as separate columns.
 Implemented ITN planned-scope profile:
 
 - [../supply/33_profile_itn_phase3_campaign_planned_scope.sql](/home/hamza/datarun_analytics/scripts/supply/33_profile_itn_phase3_campaign_planned_scope.sql)
-- [../supply/task19_itn_phase3_campaign_planned_scope_2026-07-03.md](/home/hamza/datarun_analytics/scripts/supply/task19_itn_phase3_campaign_planned_scope_2026-07-03.md)
+- [../supply/provenance/task19_itn_phase3_campaign_planned_scope_2026-07-03.md](/home/hamza/datarun_analytics/scripts/supply/provenance/task19_itn_phase3_campaign_planned_scope_2026-07-03.md)
 
 Do not promote a generic campaign relationship into `ref_core` yet. AMDD plus
 ITN now support a candidate campaign relationship shape, but ITN still lacks
@@ -361,13 +361,13 @@ Read-only profile:
 [../supply/34_profile_campaign_movement_value_lanes.sql](/home/hamza/datarun_analytics/scripts/supply/34_profile_campaign_movement_value_lanes.sql).
 
 Task note:
-[../supply/task20_campaign_movement_value_lanes_2026-07-03.md](/home/hamza/datarun_analytics/scripts/supply/task20_campaign_movement_value_lanes_2026-07-03.md).
+[../supply/provenance/task20_campaign_movement_value_lanes_2026-07-03.md](/home/hamza/datarun_analytics/scripts/supply/provenance/task20_campaign_movement_value_lanes_2026-07-03.md).
 
 Related product/unit convention profile:
-[../supply/task21_supply_product_unit_conventions_2026-07-03.md](/home/hamza/datarun_analytics/scripts/supply/task21_supply_product_unit_conventions_2026-07-03.md).
+[../supply/provenance/task21_supply_product_unit_conventions_2026-07-03.md](/home/hamza/datarun_analytics/scripts/supply/provenance/task21_supply_product_unit_conventions_2026-07-03.md).
 
 Active product/unit bridge:
-[SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md](/home/hamza/datarun_analytics/scripts/supply/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md).
+[SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md](/home/hamza/datarun_analytics/scripts/supply/contracts/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md).
 
 Implemented AMDD product quantity projection:
 

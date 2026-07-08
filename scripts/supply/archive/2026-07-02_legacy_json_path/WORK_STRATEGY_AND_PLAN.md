@@ -454,13 +454,13 @@ Short notes:
 
 - 2026-06-29: Task 6 built
   `supply_work.supply_stocktake_completeness_fact`; notes are in
-  [task6_stocktake_completeness_fact_2026-06-29.md](/home/hamza/datarun_analytics/scripts/supply/task6_stocktake_completeness_fact_2026-06-29.md).
+  [task6_stocktake_completeness_fact_2026-06-29.md](/home/hamza/datarun_analytics/scripts/supply/archive/2026-07-02_legacy_json_path/task6_stocktake_completeness_fact_2026-06-29.md).
   The denominator is current active `hf_msr` assignments, not a reconstructed
   historical assignment lifecycle. One source stocktake root in the current
   window belongs to a now-deleted assignment and remains outside this first
   completeness denominator.
 - 2026-06-29: Task 5A profiled inferred consumption feasibility in
-  [task5a_inferred_consumption_path_2026-06-29.md](/home/hamza/datarun_analytics/scripts/supply/task5a_inferred_consumption_path_2026-06-29.md).
+  [task5a_inferred_consumption_path_2026-06-29.md](/home/hamza/datarun_analytics/scripts/supply/archive/2026-07-02_legacy_json_path/task5a_inferred_consumption_path_2026-06-29.md).
   The path is feasible as a flagged inferred movement surface. It should not be
   labeled actual consumption, and it should not be derived from the monthly
   period mart because that mart sums stocktake balances.
@@ -468,26 +468,26 @@ Short notes:
   `supply_regular_assignment_roster`,
   `supply_regular_stock_event_fact`, and
   `supply_facility_commodity_period_fact`. Build notes are in
-  [task3_regular_assignment_roster_2026-06-29.md](/home/hamza/datarun_analytics/scripts/supply/task3_regular_assignment_roster_2026-06-29.md),
-  [task4_regular_stock_event_fact_2026-06-29.md](/home/hamza/datarun_analytics/scripts/supply/task4_regular_stock_event_fact_2026-06-29.md),
+  [task3_regular_assignment_roster_2026-06-29.md](/home/hamza/datarun_analytics/scripts/supply/archive/2026-07-02_assignment_roster_retired/task3_regular_assignment_roster_2026-06-29.md),
+  [task4_regular_stock_event_fact_2026-06-29.md](/home/hamza/datarun_analytics/scripts/supply/archive/2026-07-02_legacy_json_path/task4_regular_stock_event_fact_2026-06-29.md),
   and
-  [task5_facility_commodity_period_fact_2026-06-29.md](/home/hamza/datarun_analytics/scripts/supply/task5_facility_commodity_period_fact_2026-06-29.md).
+  [task5_facility_commodity_period_fact_2026-06-29.md](/home/hamza/datarun_analytics/scripts/supply/archive/2026-07-02_legacy_json_path/task5_facility_commodity_period_fact_2026-06-29.md).
   The period mart is detail-based and not a completeness surface.
 - 2026-06-29: Task 2 profiled regular commodity/UOM behavior in
-  [task2_regular_commodity_uom_2026-06-29.md](/home/hamza/datarun_analytics/scripts/supply/task2_regular_commodity_uom_2026-06-29.md).
+  [task2_regular_commodity_uom_2026-06-29.md](/home/hamza/datarun_analytics/scripts/supply/archive/2026-07-02_legacy_json_path/task2_regular_commodity_uom_2026-06-29.md).
   The regular lane does not need a UOM side table for the first build. `MRDT25`
   and `DRDT10` are pack-coded receipt categories and should get a separate
   convention-unit quantity; stocktake RDT categories are cassette/test-unit
   categories. Campaign and old-template category variants stay out of this lane.
 - 2026-06-29: Task 1A validated the preferred source path through
   `public.events` and current `public.data_submission.form_data` in
-  [task1a_public_payload_path_2026-06-29.md](/home/hamza/datarun_analytics/scripts/supply/task1a_public_payload_path_2026-06-29.md).
+  [task1a_public_payload_path_2026-06-29.md](/home/hamza/datarun_analytics/scripts/supply/archive/2026-07-02_legacy_json_path/task1a_public_payload_path_2026-06-29.md).
   Regular pivot event counts currently reconcile, but regular stocktake has 211
   public detail events absent from the current payload. Those rows should be
   flagged and excluded from default quantity metrics, not filled from pivot
   values.
 - 2026-06-29: Task 1 regular-lane contracts were written in
-  [task1_regular_lane_contracts_2026-06-29.md](/home/hamza/datarun_analytics/scripts/supply/task1_regular_lane_contracts_2026-06-29.md)
+  [task1_regular_lane_contracts_2026-06-29.md](/home/hamza/datarun_analytics/scripts/supply/archive/2026-07-02_legacy_json_path/task1_regular_lane_contracts_2026-06-29.md)
   after profiling with
   [02_profile_supply_regular_contracts.sql](/home/hamza/datarun_analytics/scripts/supply/02_profile_supply_regular_contracts.sql).
   The regular atomic grain is `source_table + event_id`; root rows remain in
@@ -495,4 +495,4 @@ Short notes:
 - 2026-06-29: Task 0 profiled the supply sources with
   [01_profile_supply_context.sql](/home/hamza/datarun_analytics/scripts/supply/01_profile_supply_context.sql).
   Findings are in
-  [task0_source_profile_2026-06-29.md](/home/hamza/datarun_analytics/scripts/supply/task0_source_profile_2026-06-29.md).
+  [task0_source_profile_2026-06-29.md](/home/hamza/datarun_analytics/scripts/supply/archive/2026-07-02_legacy_json_path/task0_source_profile_2026-06-29.md).

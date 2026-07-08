@@ -354,7 +354,7 @@ Task 1 is complete.
 Task 1A source-path addendum is also complete and should be read before
 implementation:
 
-- [task1a_public_payload_path_2026-06-29.md](/home/hamza/datarun_analytics/scripts/supply/task1a_public_payload_path_2026-06-29.md)
+- [task1a_public_payload_path_2026-06-29.md](/home/hamza/datarun_analytics/scripts/supply/archive/2026-07-02_legacy_json_path/task1a_public_payload_path_2026-06-29.md)
 
 Next task:
 

@@ -31,7 +31,7 @@ Observed evidence for this contract comes from:
 ```text
 supply_work.supply_routine_stock_movement_observed_detail
 scripts/supply/35_profile_supply_product_unit_conventions.sql
-scripts/supply/task21_supply_product_unit_conventions_2026-07-03.md
+scripts/supply/provenance/task21_supply_product_unit_conventions_2026-07-03.md
 ```
 
 The old `commodity_key`, `commodity_family`, `quantity_convention_units`, and

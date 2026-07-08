@@ -77,8 +77,8 @@ VALUES
         'valid',
         'reviewed_category_unit_rule',
         NULL,
-        'scripts/supply/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md',
-        'scripts/supply/task21_supply_product_unit_conventions_2026-07-03.md'
+        'scripts/supply/contracts/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md',
+        'scripts/supply/provenance/task21_supply_product_unit_conventions_2026-07-03.md'
     ),
     (
         'datarun_public',
@@ -92,8 +92,8 @@ VALUES
         'valid',
         'reviewed_category_unit_rule',
         NULL,
-        'scripts/supply/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md',
-        'scripts/supply/task21_supply_product_unit_conventions_2026-07-03.md'
+        'scripts/supply/contracts/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md',
+        'scripts/supply/provenance/task21_supply_product_unit_conventions_2026-07-03.md'
     ),
     (
         'datarun_public',
@@ -107,8 +107,8 @@ VALUES
         'valid',
         'reviewed_category_unit_rule',
         NULL,
-        'scripts/supply/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md',
-        'scripts/supply/task21_supply_product_unit_conventions_2026-07-03.md'
+        'scripts/supply/contracts/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md',
+        'scripts/supply/provenance/task21_supply_product_unit_conventions_2026-07-03.md'
     ),
     (
         'datarun_public',
@@ -122,8 +122,8 @@ VALUES
         'valid',
         'reviewed_category_unit_rule',
         NULL,
-        'scripts/supply/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md',
-        'scripts/supply/task21_supply_product_unit_conventions_2026-07-03.md'
+        'scripts/supply/contracts/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md',
+        'scripts/supply/provenance/task21_supply_product_unit_conventions_2026-07-03.md'
     ),
     (
         'datarun_public',
@@ -137,8 +137,8 @@ VALUES
         'valid',
         'reviewed_category_unit_rule',
         NULL,
-        'scripts/supply/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md',
-        'scripts/supply/task21_supply_product_unit_conventions_2026-07-03.md'
+        'scripts/supply/contracts/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md',
+        'scripts/supply/provenance/task21_supply_product_unit_conventions_2026-07-03.md'
     ),
     (
         'datarun_public',
@@ -152,8 +152,8 @@ VALUES
         'valid',
         'reviewed_category_unit_rule',
         NULL,
-        'scripts/supply/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md',
-        'scripts/supply/task21_supply_product_unit_conventions_2026-07-03.md'
+        'scripts/supply/contracts/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md',
+        'scripts/supply/provenance/task21_supply_product_unit_conventions_2026-07-03.md'
     ),
     (
         'datarun_public',
@@ -167,8 +167,8 @@ VALUES
         'valid',
         'current_convention_unit',
         NULL,
-        'scripts/supply/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md',
-        'scripts/supply/task21_supply_product_unit_conventions_2026-07-03.md'
+        'scripts/supply/contracts/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md',
+        'scripts/supply/provenance/task21_supply_product_unit_conventions_2026-07-03.md'
     ),
     (
         'datarun_public',
@@ -182,8 +182,8 @@ VALUES
         'valid',
         'current_convention_unit',
         NULL,
-        'scripts/supply/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md',
-        'scripts/supply/task21_supply_product_unit_conventions_2026-07-03.md'
+        'scripts/supply/contracts/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md',
+        'scripts/supply/provenance/task21_supply_product_unit_conventions_2026-07-03.md'
     ),
     (
         'datarun_public',
@@ -197,8 +197,8 @@ VALUES
         'valid',
         'current_convention_unit',
         NULL,
-        'scripts/supply/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md',
-        'scripts/supply/task21_supply_product_unit_conventions_2026-07-03.md'
+        'scripts/supply/contracts/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md',
+        'scripts/supply/provenance/task21_supply_product_unit_conventions_2026-07-03.md'
     ),
     (
         'datarun_public',
@@ -212,8 +212,8 @@ VALUES
         'valid',
         'current_convention_unit',
         NULL,
-        'scripts/supply/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md',
-        'scripts/supply/task21_supply_product_unit_conventions_2026-07-03.md'
+        'scripts/supply/contracts/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md',
+        'scripts/supply/provenance/task21_supply_product_unit_conventions_2026-07-03.md'
     ),
     (
         'datarun_public',
@@ -227,8 +227,8 @@ VALUES
         'valid',
         'current_convention_unit',
         NULL,
-        'scripts/supply/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md',
-        'scripts/supply/task21_supply_product_unit_conventions_2026-07-03.md'
+        'scripts/supply/contracts/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md',
+        'scripts/supply/provenance/task21_supply_product_unit_conventions_2026-07-03.md'
     ),
     (
         'datarun_public',
@@ -242,8 +242,8 @@ VALUES
         'valid',
         'current_convention_unit',
         NULL,
-        'scripts/supply/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md',
-        'scripts/supply/task21_supply_product_unit_conventions_2026-07-03.md'
+        'scripts/supply/contracts/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md',
+        'scripts/supply/provenance/task21_supply_product_unit_conventions_2026-07-03.md'
     ),
     (
         'datarun_public',
@@ -257,8 +257,8 @@ VALUES
         'valid',
         'current_convention_unit',
         NULL,
-        'scripts/supply/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md',
-        'scripts/supply/task21_supply_product_unit_conventions_2026-07-03.md'
+        'scripts/supply/contracts/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md',
+        'scripts/supply/provenance/task21_supply_product_unit_conventions_2026-07-03.md'
     ),
     (
         'datarun_public',
@@ -272,8 +272,8 @@ VALUES
         'valid',
         'current_convention_unit',
         NULL,
-        'scripts/supply/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md',
-        'scripts/supply/task21_supply_product_unit_conventions_2026-07-03.md'
+        'scripts/supply/contracts/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md',
+        'scripts/supply/provenance/task21_supply_product_unit_conventions_2026-07-03.md'
     ),
     (
         'datarun_public',
@@ -287,8 +287,8 @@ VALUES
         'valid',
         'current_convention_unit',
         NULL,
-        'scripts/supply/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md',
-        'scripts/supply/task21_supply_product_unit_conventions_2026-07-03.md'
+        'scripts/supply/contracts/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md',
+        'scripts/supply/provenance/task21_supply_product_unit_conventions_2026-07-03.md'
     ),
     (
         'datarun_public',
@@ -302,8 +302,8 @@ VALUES
         'valid',
         'current_convention_unit',
         NULL,
-        'scripts/supply/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md',
-        'scripts/supply/task21_supply_product_unit_conventions_2026-07-03.md'
+        'scripts/supply/contracts/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md',
+        'scripts/supply/provenance/task21_supply_product_unit_conventions_2026-07-03.md'
     ),
     (
         'datarun_public',
@@ -317,8 +317,8 @@ VALUES
         'valid',
         'current_convention_unit',
         NULL,
-        'scripts/supply/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md',
-        'scripts/supply/task21_supply_product_unit_conventions_2026-07-03.md'
+        'scripts/supply/contracts/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md',
+        'scripts/supply/provenance/task21_supply_product_unit_conventions_2026-07-03.md'
     ),
     (
         'datarun_public',
@@ -332,8 +332,8 @@ VALUES
         'valid',
         'current_convention_unit',
         NULL,
-        'scripts/supply/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md',
-        'scripts/supply/task21_supply_product_unit_conventions_2026-07-03.md'
+        'scripts/supply/contracts/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md',
+        'scripts/supply/provenance/task21_supply_product_unit_conventions_2026-07-03.md'
     );
 
 COMMENT ON TABLE supply_work.supply_product_unit_bridge IS

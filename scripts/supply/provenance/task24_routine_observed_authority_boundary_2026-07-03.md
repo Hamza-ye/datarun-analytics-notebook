@@ -10,7 +10,7 @@ Remove routine assignment-scope reference context from the observed extraction
 surface without creating a new routine table family.
 
 This subwave corrects only the routine leak identified in
-[../upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md](/home/hamza/datarun_analytics/scripts/upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md).
+[../../upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md](/home/hamza/datarun_analytics/scripts/upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md).
 AMDD embedded observed extraction and ICCM observed-overlay reference joins
 remain separate cleanup targets.
 

@@ -2,7 +2,11 @@
 
 Date started: 2026-06-29
 
-This folder contains the current supply candidate scripts and notes.
+This folder contains the current supply candidate scripts and routing docs.
+Contract docs live under
+[contracts/](/home/hamza/datarun_analytics/scripts/supply/contracts), and
+task notes, profiling notes, investigation notes, and other provenance docs live
+under [provenance/](/home/hamza/datarun_analytics/scripts/supply/provenance).
 Stress-test-derived surfaces are either conformed to the durable layer
 convention or explicitly parked as temporary candidates.
 Pre-contract and JSON-backed work under
@@ -130,7 +134,7 @@ AMDD campaign quantity projections.
 
 Supply product/unit bridge:
 
-- [SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md](/home/hamza/datarun_analytics/scripts/supply/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md)
+- [SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md](/home/hamza/datarun_analytics/scripts/supply/contracts/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md)
 - [36_build_supply_product_unit_bridge.sql](/home/hamza/datarun_analytics/scripts/supply/36_build_supply_product_unit_bridge.sql)
 - [37_check_supply_product_unit_bridge.sql](/home/hamza/datarun_analytics/scripts/supply/37_check_supply_product_unit_bridge.sql)
 
@@ -145,7 +149,7 @@ consumption method, completeness surface, or BI mart.
 
 Routine inventory/ledger handoff:
 
-- [SUPPLY_ROUTINE_INVENTORY_LEDGER_HANDOFF_CONTRACT.md](/home/hamza/datarun_analytics/scripts/supply/SUPPLY_ROUTINE_INVENTORY_LEDGER_HANDOFF_CONTRACT.md)
+- [SUPPLY_ROUTINE_INVENTORY_LEDGER_HANDOFF_CONTRACT.md](/home/hamza/datarun_analytics/scripts/supply/contracts/SUPPLY_ROUTINE_INVENTORY_LEDGER_HANDOFF_CONTRACT.md)
 
 This accepted contract defines the routine-only handoff boundary for later
 selected stocktake snapshots, receipt movement rows, and inferred/apparent
@@ -253,29 +257,29 @@ Removal-bound legacy cleanup gate:
 - [26_check_supply_legacy_removal_dependencies.sql](/home/hamza/datarun_analytics/scripts/supply/26_check_supply_legacy_removal_dependencies.sql)
 - [30_drop_supply_removal_bound_objects.sql](/home/hamza/datarun_analytics/scripts/supply/30_drop_supply_removal_bound_objects.sql)
 
-## Current Notes
+## Provenance Notes
 
-- [task30_amdd_hf_holder_source_lane_profile_2026-07-08.md](/home/hamza/datarun_analytics/scripts/supply/task30_amdd_hf_holder_source_lane_profile_2026-07-08.md)
-- [task29_amdd_hf_holder_problem_definition_2026-07-07.md](/home/hamza/datarun_analytics/scripts/supply/task29_amdd_hf_holder_problem_definition_2026-07-07.md)
-- [task28_routine_inventory_consumer_contract_exploration_2026-07-04.md](/home/hamza/datarun_analytics/scripts/supply/task28_routine_inventory_consumer_contract_exploration_2026-07-04.md)
-- [task27_routine_inventory_period_inference_build_plan_2026-07-03.md](/home/hamza/datarun_analytics/scripts/supply/task27_routine_inventory_period_inference_build_plan_2026-07-03.md)
-- [task26_routine_inventory_movement_handoff_build_plan_2026-07-03.md](/home/hamza/datarun_analytics/scripts/supply/task26_routine_inventory_movement_handoff_build_plan_2026-07-03.md)
-- [task25_routine_stocktake_snapshot_selection_build_plan_2026-07-03.md](/home/hamza/datarun_analytics/scripts/supply/task25_routine_stocktake_snapshot_selection_build_plan_2026-07-03.md)
-- [task24_routine_observed_authority_boundary_2026-07-03.md](/home/hamza/datarun_analytics/scripts/supply/task24_routine_observed_authority_boundary_2026-07-03.md)
+- [task30_amdd_hf_holder_source_lane_profile_2026-07-08.md](/home/hamza/datarun_analytics/scripts/supply/provenance/task30_amdd_hf_holder_source_lane_profile_2026-07-08.md)
+- [task29_amdd_hf_holder_problem_definition_2026-07-07.md](/home/hamza/datarun_analytics/scripts/supply/provenance/task29_amdd_hf_holder_problem_definition_2026-07-07.md)
+- [task28_routine_inventory_consumer_contract_exploration_2026-07-04.md](/home/hamza/datarun_analytics/scripts/supply/provenance/task28_routine_inventory_consumer_contract_exploration_2026-07-04.md)
+- [task27_routine_inventory_period_inference_build_plan_2026-07-03.md](/home/hamza/datarun_analytics/scripts/supply/provenance/task27_routine_inventory_period_inference_build_plan_2026-07-03.md)
+- [task26_routine_inventory_movement_handoff_build_plan_2026-07-03.md](/home/hamza/datarun_analytics/scripts/supply/provenance/task26_routine_inventory_movement_handoff_build_plan_2026-07-03.md)
+- [task25_routine_stocktake_snapshot_selection_build_plan_2026-07-03.md](/home/hamza/datarun_analytics/scripts/supply/provenance/task25_routine_stocktake_snapshot_selection_build_plan_2026-07-03.md)
+- [task24_routine_observed_authority_boundary_2026-07-03.md](/home/hamza/datarun_analytics/scripts/supply/provenance/task24_routine_observed_authority_boundary_2026-07-03.md)
 - [../upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md](/home/hamza/datarun_analytics/scripts/upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md)
-- [task23_campaign_team_movement_product_quantity_projection_2026-07-03.md](/home/hamza/datarun_analytics/scripts/supply/task23_campaign_team_movement_product_quantity_projection_2026-07-03.md)
-- [task22_routine_stock_product_quantity_projection_2026-07-03.md](/home/hamza/datarun_analytics/scripts/supply/task22_routine_stock_product_quantity_projection_2026-07-03.md)
-- [task21_supply_product_unit_conventions_2026-07-03.md](/home/hamza/datarun_analytics/scripts/supply/task21_supply_product_unit_conventions_2026-07-03.md)
-- [task20_campaign_movement_value_lanes_2026-07-03.md](/home/hamza/datarun_analytics/scripts/supply/task20_campaign_movement_value_lanes_2026-07-03.md)
-- [task19_itn_phase3_campaign_planned_scope_2026-07-03.md](/home/hamza/datarun_analytics/scripts/supply/task19_itn_phase3_campaign_planned_scope_2026-07-03.md)
-- [task18_campaign_team_movement_authority_projection_2026-07-03.md](/home/hamza/datarun_analytics/scripts/supply/task18_campaign_team_movement_authority_projection_2026-07-03.md)
-- [task17_drop_supply_removal_bound_objects_2026-07-02.md](/home/hamza/datarun_analytics/scripts/supply/task17_drop_supply_removal_bound_objects_2026-07-02.md)
-- [task16_hf_reporting_completeness_mvp_2026-07-02.md](/home/hamza/datarun_analytics/scripts/supply/task16_hf_reporting_completeness_mvp_2026-07-02.md)
-- [task15_mvp_gates_and_legacy_cleanup_2026-07-02.md](/home/hamza/datarun_analytics/scripts/supply/task15_mvp_gates_and_legacy_cleanup_2026-07-02.md)
-- [task14_close_legacy_json_path_2026-07-02.md](/home/hamza/datarun_analytics/scripts/supply/task14_close_legacy_json_path_2026-07-02.md)
-- [task13_routine_stock_movement_authority_projection_2026-07-02.md](/home/hamza/datarun_analytics/scripts/supply/task13_routine_stock_movement_authority_projection_2026-07-02.md)
-- [task12_routine_stock_movement_observed_detail_2026-07-02.md](/home/hamza/datarun_analytics/scripts/supply/task12_routine_stock_movement_observed_detail_2026-07-02.md)
-- [task8_routine_authority_exceptions_2026-07-02.md](/home/hamza/datarun_analytics/scripts/supply/task8_routine_authority_exceptions_2026-07-02.md)
+- [task23_campaign_team_movement_product_quantity_projection_2026-07-03.md](/home/hamza/datarun_analytics/scripts/supply/provenance/task23_campaign_team_movement_product_quantity_projection_2026-07-03.md)
+- [task22_routine_stock_product_quantity_projection_2026-07-03.md](/home/hamza/datarun_analytics/scripts/supply/provenance/task22_routine_stock_product_quantity_projection_2026-07-03.md)
+- [task21_supply_product_unit_conventions_2026-07-03.md](/home/hamza/datarun_analytics/scripts/supply/provenance/task21_supply_product_unit_conventions_2026-07-03.md)
+- [task20_campaign_movement_value_lanes_2026-07-03.md](/home/hamza/datarun_analytics/scripts/supply/provenance/task20_campaign_movement_value_lanes_2026-07-03.md)
+- [task19_itn_phase3_campaign_planned_scope_2026-07-03.md](/home/hamza/datarun_analytics/scripts/supply/provenance/task19_itn_phase3_campaign_planned_scope_2026-07-03.md)
+- [task18_campaign_team_movement_authority_projection_2026-07-03.md](/home/hamza/datarun_analytics/scripts/supply/provenance/task18_campaign_team_movement_authority_projection_2026-07-03.md)
+- [task17_drop_supply_removal_bound_objects_2026-07-02.md](/home/hamza/datarun_analytics/scripts/supply/provenance/task17_drop_supply_removal_bound_objects_2026-07-02.md)
+- [task16_hf_reporting_completeness_mvp_2026-07-02.md](/home/hamza/datarun_analytics/scripts/supply/provenance/task16_hf_reporting_completeness_mvp_2026-07-02.md)
+- [task15_mvp_gates_and_legacy_cleanup_2026-07-02.md](/home/hamza/datarun_analytics/scripts/supply/provenance/task15_mvp_gates_and_legacy_cleanup_2026-07-02.md)
+- [task14_close_legacy_json_path_2026-07-02.md](/home/hamza/datarun_analytics/scripts/supply/provenance/task14_close_legacy_json_path_2026-07-02.md)
+- [task13_routine_stock_movement_authority_projection_2026-07-02.md](/home/hamza/datarun_analytics/scripts/supply/provenance/task13_routine_stock_movement_authority_projection_2026-07-02.md)
+- [task12_routine_stock_movement_observed_detail_2026-07-02.md](/home/hamza/datarun_analytics/scripts/supply/provenance/task12_routine_stock_movement_observed_detail_2026-07-02.md)
+- [task8_routine_authority_exceptions_2026-07-02.md](/home/hamza/datarun_analytics/scripts/supply/provenance/task8_routine_authority_exceptions_2026-07-02.md)
 
 ## Object Disposition
 

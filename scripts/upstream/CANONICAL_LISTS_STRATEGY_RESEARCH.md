@@ -60,7 +60,7 @@ Profile script:
 
 Existing domain evidence used:
 
-- [task0_source_profile_2026-06-29.md](/home/hamza/datarun_analytics/scripts/supply/task0_source_profile_2026-06-29.md)
+- [task0_source_profile_2026-06-29.md](/home/hamza/datarun_analytics/scripts/supply/archive/2026-07-02_legacy_json_path/task0_source_profile_2026-06-29.md)
   shows supply routine lanes resolving through `activity`, `team`,
   `assignment`, and `org_unit`.
 - [task3_regular_assignment_roster_2026-06-29.md](/home/hamza/datarun_analytics/scripts/supply/archive/2026-07-02_assignment_roster_retired/task3_regular_assignment_roster_2026-06-29.md)

@@ -93,7 +93,7 @@ current AMDD observed rows because most category values do not resolve to
    `supply_campaign_team_movement_authority_projection` yet.
 3. Use the shared supply product/unit bridge before any downstream stock
    movement quantity work:
-   [SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md](/home/hamza/datarun_analytics/scripts/supply/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md).
+   [SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md](/home/hamza/datarun_analytics/scripts/supply/contracts/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md).
 4. Re-run this profile after ITN submissions/events/tall are synced before
    deciding whether ITN uses the same quantity/value shape.
 

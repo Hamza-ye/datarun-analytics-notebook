@@ -53,7 +53,7 @@ There is no active `scripts/product` folder and no live `product_work` schema.
 
 Current supply product/unit bridge:
 
-- `scripts/supply/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md`
+- `scripts/supply/contracts/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md`
 - `scripts/supply/36_build_supply_product_unit_bridge.sql`
 - `scripts/supply/37_check_supply_product_unit_bridge.sql`
 - `supply_work.supply_product_unit_bridge`
