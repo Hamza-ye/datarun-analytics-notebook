@@ -189,6 +189,22 @@ authority context and the product bridge. It keeps movement type, raw source
 quantity, and base-unit quantity side by side. It is not a ledger, stock
 balance, campaign closeout, custody policy, completeness surface, or BI mart.
 
+AMDD direct HF-holder source-lane profile and observed-detail candidate:
+
+- [49_profile_supply_amdd_hf_holder_source_lanes.sql](/home/hamza/datarun_analytics/scripts/supply/49_profile_supply_amdd_hf_holder_source_lanes.sql)
+- [50_build_supply_amdd_hf_holder_observed_detail.sql](/home/hamza/datarun_analytics/scripts/supply/50_build_supply_amdd_hf_holder_observed_detail.sql)
+- [51_check_supply_amdd_hf_holder_observed_detail.sql](/home/hamza/datarun_analytics/scripts/supply/51_check_supply_amdd_hf_holder_observed_detail.sql)
+
+The read-only profile supports `hf_receipt_902` and `wh_stocktake_901` as the
+first direct AMDD HF-holder observed lanes. It keeps `hf_return_904` as a
+separate damaged/expired stock destruction lane, not a normal HF return, and
+keeps team/store and transfer/invoice templates as context.
+
+The build/check scripts for `supply_amdd_hf_holder_observed_detail` are prepared
+but have not been executed because they create a persistent `supply_work` table
+and require explicit write approval. Do not treat this object as a live
+candidate until the build and check pass.
+
 Next path:
 
 Completed in `fbbbd66`: lower routine layers now keep observed source values
@@ -239,6 +255,7 @@ Removal-bound legacy cleanup gate:
 
 ## Current Notes
 
+- [task30_amdd_hf_holder_source_lane_profile_2026-07-08.md](/home/hamza/datarun_analytics/scripts/supply/task30_amdd_hf_holder_source_lane_profile_2026-07-08.md)
 - [task29_amdd_hf_holder_problem_definition_2026-07-07.md](/home/hamza/datarun_analytics/scripts/supply/task29_amdd_hf_holder_problem_definition_2026-07-07.md)
 - [task28_routine_inventory_consumer_contract_exploration_2026-07-04.md](/home/hamza/datarun_analytics/scripts/supply/task28_routine_inventory_consumer_contract_exploration_2026-07-04.md)
 - [task27_routine_inventory_period_inference_build_plan_2026-07-03.md](/home/hamza/datarun_analytics/scripts/supply/task27_routine_inventory_period_inference_build_plan_2026-07-03.md)
