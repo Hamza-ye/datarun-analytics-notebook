@@ -372,6 +372,46 @@ Use this order to keep the work from drifting:
 Many intermediate objects should remain projections/checks until their layer's
 contract is accepted.
 
+## Work Progress Loop
+
+Every AMDD pass must be small enough to stage and commit as a coherent unit.
+Use this loop:
+
+1. State the domain question and the owning layer.
+2. Declare source filters, source keys, grain, and status columns before
+   looking at downstream quantities.
+3. Profile from platform/source rows first. Build a persistent object only
+   after the source question and checks are stable.
+4. Prove row conservation, declared grain uniqueness, and unresolved/issue-row
+   visibility.
+5. Update this worksheet or the owning contract with the accepted answer.
+6. Stage and commit the coherent pass before starting the next one.
+
+Observed submissions can validate or consume reference context, but they must
+not create planned scope, target-list membership, holder classification, or
+store-point relationships.
+
+Stop and ask the user before moving forward when any of these appear:
+
+- accepted planned rows would be dropped instead of surfaced with a status.
+- observed rows land on an unresolved reference status that affects the
+  current layer's accepted output.
+- declared grain checks find duplicates that would change row counts or
+  quantities downstream.
+- a source conflict requires a domain policy choice, such as stock custody,
+  accountability, movement sign, closeout order, destruction handling, or
+  reconciliation ownership.
+- product/unit evidence affects MIDS calculations, especially RDT/PMQ
+  pack/cassette behavior.
+- a persistent database object would be created, replaced, dropped, or promoted
+  from candidate evidence to an active input.
+
+Do not stop for issue rows that are fully surfaced with source identifiers and
+do not affect accepted rows. Those rows should become patch/work items for
+upstream metadata. Do not stop because a store context lacks a
+`team_managed_teams` link when the candidate store UID and store assignment
+status support a synthetic or unmanaged store-point context.
+
 ## Non-Blocking Backlog
 
 - CHV team-to-org-unit bridge/reporting class: user-facing reporting will
@@ -379,6 +419,12 @@ contract is accepted.
   org units. This should be a named follow-up slice, but it must not block the
   first AMDD reference pass because org-unit target-holder scope is enough for
   the minimal target-holder/store-point model.
+- AMDD legacy surface disposition: after the reference candidate and observed
+  extraction boundaries are accepted, review existing `supply_work` AMDD
+  projections and prepared MVP scripts. Each leftover must either remain a
+  candidate with a declared lane and active consumer, be refactored to consume
+  the accepted reference/observed surfaces, or become `removal_bound`. New work
+  must not depend on parked evidence or old MVP tables.
 
 ## Working Picture
 
@@ -458,7 +504,7 @@ routine negative inference evidence.
 
 The next clean AMDD work should stay reference-first:
 
-1. Draft the minimal AMDD reference candidate shapes for
+1. Draft/profile the minimal AMDD reference candidate shapes for
    `campaign_target_holder`, `store_point`, and
    `selectable_distribution_team`.
 2. Include source filters, source keys, role/status columns, unresolved

@@ -194,21 +194,25 @@ authority context and the product bridge. It keeps movement type, raw source
 quantity, and base-unit quantity side by side. It is not a ledger, stock
 balance, campaign closeout, custody policy, completeness surface, or BI mart.
 
-AMDD direct HF-holder source-lane profile and observed-detail candidate:
+AMDD direct holder source-lane profile and parked observed-detail candidate:
 
 - [49_profile_supply_amdd_hf_holder_source_lanes.sql](/home/hamza/datarun_analytics/scripts/supply/49_profile_supply_amdd_hf_holder_source_lanes.sql)
 - [50_build_supply_amdd_hf_holder_observed_detail.sql](/home/hamza/datarun_analytics/scripts/supply/50_build_supply_amdd_hf_holder_observed_detail.sql)
 - [51_check_supply_amdd_hf_holder_observed_detail.sql](/home/hamza/datarun_analytics/scripts/supply/51_check_supply_amdd_hf_holder_observed_detail.sql)
 
-The read-only profile supports `hf_receipt_902` and `wh_stocktake_901` as the
-first direct AMDD HF-holder observed lanes. It keeps `hf_return_904` as a
-separate damaged/expired stock destruction lane, not a normal HF return, and
-keeps team/store and transfer/invoice templates as context.
+These files are parked evidence while the upstream AMDD reference pass is in
+progress. `wh_stocktake_901` is now known to be mixed
+`target_holder_snapshot` / `store_point_snapshot` / `classification_issue`
+context, not an HF-only lane. `hf_return_904` is a separate damaged/expired
+stock removal lane at the targeted HF, not a normal HF return. Team/store and
+transfer/invoice templates remain context until their source-authority
+questions are accepted upstream.
 
 The build/check scripts for `supply_amdd_hf_holder_observed_detail` are prepared
 but have not been executed because they create a persistent `supply_work` table
-and require explicit write approval. Do not treat this object as a live
-candidate until the build and check pass.
+and require explicit write approval. Do not execute or treat this object as a
+live candidate until it is refactored to consume the accepted AMDD
+reference-status surface and its build/check pass.
 
 Next path:
 
