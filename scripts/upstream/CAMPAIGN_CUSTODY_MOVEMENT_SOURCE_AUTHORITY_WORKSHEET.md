@@ -8,6 +8,11 @@ Status: boundary/probe worksheet under
 Read-only profile:
 [06_profile_campaign_custody_boundary.sql](/home/hamza/datarun_analytics/scripts/upstream/06_profile_campaign_custody_boundary.sql).
 
+Current AMDD source-authority work starts from
+[AMDD_CAMPAIGN_SOURCE_AUTHORITY_WORKSHEET.md](/home/hamza/datarun_analytics/scripts/upstream/AMDD_CAMPAIGN_SOURCE_AUTHORITY_WORKSHEET.md).
+The cross-campaign comparison material in this older worksheet is provenance
+only and must not gate or shape AMDD-specific reference work.
+
 ## Goal
 
 Define the smallest campaign/custody movement slice before promoting generic

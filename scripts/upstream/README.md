@@ -46,6 +46,10 @@ contract is deliberately patched.
 - [LAYER_SURFACE_RECONCILIATION_2026-07-03.md](/home/hamza/datarun_analytics/scripts/upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md): dated standing record for conformed and parked stress-test-derived surfaces before further inventory/ledger or downstream work.
 - [DECISION_GATE_REGISTER.md](/home/hamza/datarun_analytics/scripts/upstream/DECISION_GATE_REGISTER.md): non-contract register for provisional decisions that should be triggered by later durable work.
 
+2026-07-09:
+
+- [AMDD_CAMPAIGN_SOURCE_AUTHORITY_WORKSHEET.md](/home/hamza/datarun_analytics/scripts/upstream/AMDD_CAMPAIGN_SOURCE_AUTHORITY_WORKSHEET.md): AMDD reference-first problem definition and source-authority worksheet.
+
 SQL checks and builds:
 
 - `01_check_platform_canonical_contract.sql`
@@ -54,6 +58,7 @@ SQL checks and builds:
 - `04_build_ref_core_minimal_spine.sql`
 - `05_check_ref_core_minimal_spine.sql`
 - `06_profile_campaign_custody_boundary.sql`
+- `07_profile_amdd_campaign_source_authority.sql`
 
 ## Working Boundary
 

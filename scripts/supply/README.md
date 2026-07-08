@@ -104,25 +104,26 @@ MU route/group context comes from `ref_core.relationship` with
 this a catchment relation in active supply docs; catchment is reserved for
 village/population work unless a source explicitly uses it.
 
-Campaign team movement authority and value-lane evidence:
+AMDD campaign source-authority and value-lane evidence:
 
+- [../upstream/AMDD_CAMPAIGN_SOURCE_AUTHORITY_WORKSHEET.md](/home/hamza/datarun_analytics/scripts/upstream/AMDD_CAMPAIGN_SOURCE_AUTHORITY_WORKSHEET.md)
 - [31_build_supply_campaign_team_movement_authority_projection.sql](/home/hamza/datarun_analytics/scripts/supply/31_build_supply_campaign_team_movement_authority_projection.sql)
 - [32_check_supply_campaign_team_movement_authority_projection.sql](/home/hamza/datarun_analytics/scripts/supply/32_check_supply_campaign_team_movement_authority_projection.sql)
 - [33_profile_itn_phase3_campaign_planned_scope.sql](/home/hamza/datarun_analytics/scripts/supply/33_profile_itn_phase3_campaign_planned_scope.sql)
 - [34_profile_campaign_movement_value_lanes.sql](/home/hamza/datarun_analytics/scripts/supply/34_profile_campaign_movement_value_lanes.sql)
 - [35_profile_supply_product_unit_conventions.sql](/home/hamza/datarun_analytics/scripts/supply/35_profile_supply_product_unit_conventions.sql)
 
-The current campaign slice is AMDD-only and covers `wh_team_receipt_902` and
-`wh_team_returns_904`. It is a domain projection candidate used to pressure-test
-assignment target store/work context, observed submission org unit, AMDD
-property corroboration, selected Team, and `team_managed_teams`. It is not a
-ledger, stock balance, closeout, or final custody policy.
+The current AMDD source-authority surface starts upstream from planned
+DataRun context: activity/template scope, `assignment.forms`,
+`team.form_permissions`, assignment target org units, `team_managed_teams`,
+and observed rows only as validation or consumption. The older AMDD campaign
+team movement projection remains evidence only until the AMDD reference pass
+accepts its holder/store/team relationships. It is not a ledger, stock balance,
+closeout, or final custody policy.
 
-ITN Phase 3 is profiled as a separate planned-scope metadata slice only. Do not
-build observed ITN movement until its submissions/events/tall projections are
-synced into this database. ITN or another campaign slice is relevant when
-promoting reusable campaign relationships into `ref_core`; it is not a
-prerequisite for AMDD-specific candidate work.
+Non-AMDD campaign comparison/profiling notes are provenance only for possible
+generic campaign promotion. They are not prerequisites for AMDD-specific
+source-authority, observed, product, or inventory work.
 
 Product/quantity evidence is projected separately after joining the campaign
 authority projection to the product bridge. Do not add product/base-unit
@@ -224,8 +225,9 @@ quantity projection through the same product bridge.
    status semantics from the checked routine inference surface first.
 3. AMDD campaign inventory or closeout can be opened as its own AMDD-only
    slice when its accepted inputs, observed extraction boundary,
-   movement/custody rules, and status semantics are declared. ITN is relevant
-   only if promoting reusable campaign relationships into `ref_core`.
+   movement/custody rules, and status semantics are declared. Non-AMDD
+   campaign comparison is relevant only if promoting reusable campaign
+   relationships into `ref_core`.
 
 Retired downstream marts:
 

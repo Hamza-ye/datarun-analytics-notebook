@@ -1,0 +1,415 @@
+# AMDD Campaign Source Authority Worksheet
+
+Date: 2026-07-09
+
+Status: problem definition and source-authority worksheet under
+[REFERENCE_LIST_LAYERING_CONTRACT.md](/home/hamza/datarun_analytics/scripts/upstream/REFERENCE_LIST_LAYERING_CONTRACT.md).
+
+Read-only profile:
+[07_profile_amdd_campaign_source_authority.sql](/home/hamza/datarun_analytics/scripts/upstream/07_profile_amdd_campaign_source_authority.sql).
+
+This document is the AMDD reference-first handoff. It replaces the need to
+infer AMDD holder/custody meaning from downstream supply projections. Existing
+AMDD supply tables and provenance notes remain evidence only until a specific
+AMDD source-authority question is accepted.
+
+## Purpose
+
+Define the AMDD campaign problem space in the same durable reference-layer
+pattern used for routing, routine supply, and ICCM:
+
+```text
+source records
+-> conformed platform identities
+-> explicit source-authority questions
+-> candidate relationships / target lists / profiles
+-> observed rows that validate or consume those references
+-> product, inventory, closeout, and reconciliation only after that
+```
+
+AMDD must not start from observed stock rows and then infer a reference model.
+The first AMDD task is to profile and declare operational scope, target-holder
+scope, store-point context, selectable-team access, and observed-work boundaries
+separately.
+
+This worksheet does not define product units, stock movement signs, inventory
+balances, closeout policy, routine adjustment, BI, or generic campaign rules.
+
+## DataRun Semantics To Preserve
+
+DataRun is a general operational data-collection platform. It does not know the
+domain meaning of AMDD, routine supply, CHV work, or store custody. It records
+who can collect which form, against which assigned org unit, and which source
+values were submitted.
+
+Use these source meanings:
+
+| source concept | platform meaning | AMDD modeling rule |
+| --- | --- | --- |
+| `activity` | operational workflow/campaign | source selector and activity context, not domain semantics by itself |
+| `data_template` | form shape available in an activity | template-specific source lane; UID is the selector, code/name are labels |
+| `assignment.forms` | templates assignable for work against an org unit | planned form scope; required before target-holder or store-point claims |
+| `team.form_permissions` | templates the team can submit | access/sync eligibility; required with `assignment.forms` |
+| `assignment.org_unit_id` | internal FK to the assigned/targeted platform org unit | resolve through `public.org_unit.id` to `org_unit.uid`; then classify role |
+| `org_unit_group` / `org_unit_group_members` | curated platform group membership | optional classification or target-list evidence only; groups require active maintenance and may be stale unless a target-list contract declares owner/freshness/failure policy |
+| `team` | operational persona/role, usually occupied by one user | not a domain role without a declared relationship |
+| `team_managed_teams` | selectable/sync access from one team to other teams | in AMDD, evidence that a store-point team can select managed distribution teams in Team fields |
+| `team_user` | user occupancy of operational team/persona | enrichment/responsibility evidence only; do not collapse multiple team roles into one domain role because they share a user |
+| `data_submission.org_unit_uid` | observed submitted org unit | observed context; validates planned assignment target when aligned |
+| `tall_canonical` Team field | selected team value in an observed form | observed selected-team/counterparty evidence; does not create planned scope |
+| `assignment.properties_map.wh_org_unit_uid` / `team.properties_map.wh_org_unit_uid` | AMDD workaround to point at already-defined org units when natural platform relations were insufficient | corroborating or supplemental context only when declared for the question |
+
+Internal DB `id` values are for referential integrity. Analytics and domain
+business keys must use external platform UIDs such as `org_unit.uid`,
+`team.uid`, `assignment.uid`, and `data_template.uid`.
+
+## AMDD Domain Vocabulary
+
+Use these words narrowly:
+
+| term | meaning in this worksheet |
+| --- | --- |
+| `campaign_target_holder` | AMDD target that can receive or hold MIDS during the campaign. It may be a health facility org unit or a CHV org unit. |
+| `store_point` | temporary campaign distribution/store work point represented by a platform org unit. It may look like an MU, HF, admin/location, temporary building, synthetic store point, or another platform org unit. A store point can exist as context even when no team role manages it. |
+| `store_point_team` | team/persona assigned to a store-point org unit and allowed to submit store-point templates. This is optional/corroborating for store-point context, not required for every synthetic store point. |
+| `distribution_team` | team/persona managed/selectable by a store-point team and assigned to campaign target-holder org units for delivery/receipt/stocktake work. |
+| `selected Team` | observed Team field value. In AMDD `wh_team_*`, it is evidence of the managed team selected by the submitting store-point team. |
+| `holder role` | role/status assigned by the AMDD reference pass after evaluating template, assignment target, group context, team role, and workaround evidence. It is not implied by org-unit type alone. |
+
+AMDD CHVs can appear both as teams and as org units. The same CHV code may
+bridge those two platform identities, but that bridge must be declared when a
+slice needs it. In AMDD, CHV org units can be target holders receiving MIDS,
+similar to targeted health-facility org units.
+
+## Current Evidence Standing
+
+The read-only profile ran against `datarun_meta` on 2026-07-09.
+
+AMDD activity:
+
+```text
+activity_uid: JD0PHjVL1r5
+activity_code: amdd202601
+```
+
+Template dictionary:
+
+| template | role candidate | Team field | repeat field | category/quantity | UOM | entry type |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| `hf_receipt_902` | campaign target receipt | 0 | 1 | yes | yes | 0 |
+| `hf_return_904` | damaged/expired removal | 0 | 1 | yes | yes | 0 |
+| `wh_stocktake_901` | campaign stocktake snapshot | 0 | 1 | yes | yes | 1 |
+| `wh_team_receipt_902` | store-team issue/receipt | 1 | 1 | yes | yes | 0 |
+| `wh_team_returns_904` | store-team return | 1 | 1 | yes | no | 0 |
+| `disbursement_invoice_903` | campaign invoice/issue | 0 | 1 | yes | yes | 0 |
+| `inbound_receipt_902` | campaign inbound receipt | 0 | 1 | yes | no | 0 |
+| `stock_transfer_905` | campaign stock transfer | 0 | 1 | yes | no | 0 |
+
+Planned form eligibility:
+
+| template | eligible assignment rows | eligible teams | target org units | target levels |
+| --- | ---: | ---: | ---: | --- |
+| `hf_receipt_902` | 1,327 | 90 | 1,327 | 4 |
+| `hf_return_904` | 1,213 | 90 | 1,213 | 4 |
+| `wh_stocktake_901` | 1,356 | 108 | 1,350 | 2, 4 |
+| `wh_team_receipt_902` | 30 | 29 | 29 | 2, 4 |
+| `wh_team_returns_904` | 30 | 29 | 29 | 2, 4 |
+| `disbursement_invoice_903` | 3 | 1 | 3 | 4 |
+| `inbound_receipt_902` | 1 | 1 | 1 | 4 |
+| `stock_transfer_905` | 1 | 1 | 1 | 4 |
+
+Observed active submissions:
+
+| template | submissions | assignments | submitting teams | observed org units | assignment target matched observed org unit |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `hf_receipt_902` | 1,414 | 1,308 | 86 | 1,308 | 1,414 |
+| `wh_stocktake_901` | 1,217 | 1,151 | 97 | 1,148 | 1,217 |
+| `hf_return_904` | 94 | 88 | 17 | 88 | 94 |
+| `wh_team_receipt_902` | 84 | 21 | 21 | 21 | 84 |
+| `disbursement_invoice_903` | 50 | 38 | 30 | 38 | 0 |
+| `wh_team_returns_904` | 31 | 13 | 13 | 13 | 31 |
+| `inbound_receipt_902` | 1 | 1 | 1 | 1 | 1 |
+| `stock_transfer_905` | 1 | 1 | 1 | 1 | 1 |
+
+The `disbursement_invoice_903` mismatch is a reference-context signal. Do not
+classify it as a first/middle chain point until its source question is profiled.
+
+Follow-up profile findings on 2026-07-09:
+
+- `amd_01_jan2026_hfs_target` and `amd_01_jan2026_chvs_target` are
+  `public.org_unit_group` rows, not generated assignment authority. They were
+  created by `hamza` (`hfs`: 2026-01-05, 1,229 members; `chvs`:
+  2026-01-07, 105 members). Per
+  [REFERENCE_LIST_LAYERING_CONTRACT.md](/home/hamza/datarun_analytics/scripts/upstream/REFERENCE_LIST_LAYERING_CONTRACT.md),
+  org-unit groups are optional curated/classification overlays unless a
+  target-list contract declares freshness owner, maintenance process, and
+  failure policy.
+- Group coverage is useful evidence but not enough authority by itself:
+  `amd_01_jan2026_hfs_target` intersects eligible assignments for
+  `hf_receipt_902` (1,221 org units), `hf_return_904` (1,211),
+  `wh_stocktake_901` (1,221), and small first/middle/store templates.
+  `amd_01_jan2026_chvs_target` intersects `hf_receipt_902` and
+  `wh_stocktake_901` with 104 org units each.
+- For target-holder templates, `wh_org_unit_uid` behaves as a candidate
+  store-point UID linked to the assigned target-holder/distribution-team
+  context. It must not become final custody or stock ownership by itself.
+  Store UID, store assignment, managed-team link, and synthetic-store status
+  are separate statuses.
+- Current evidence strongly supports the property as store-point context:
+  target rows with a candidate store UID also resolve to a store assignment.
+  Managed-team corroboration is strong but incomplete: HFS target rows have
+  1,185/1,221 links for `hf_receipt_902`, 1,175/1,211 for `hf_return_904`,
+  and 1,185/1,226 for `wh_stocktake_901`; CHV target rows have 104/104 for
+  receipt and stocktake. Missing rows currently have no fallback manager-team
+  assignment link in `team_managed_teams`, so they must remain visible as
+  uncorroborated/synthetic-or-unmanaged store context.
+- `hf_return_904` is not a normal return lane. Domain meaning is confirmed as
+  corrupted/expired stock removed from the targeted HF by the distribution
+  team during the distribution visit. Source evidence supports the target-HF
+  and distribution-team context: 94 active submissions, all AMDD HFS targets,
+  all observed org units matching assignment target, 94 with candidate store
+  UID, and 93 with store-team-managed-submitting-team corroboration. Observed
+  detail rows populate category, expiry date, and quantity.
+- Role overlap exists and must not be flattened. Among 108 eligible AMDD
+  teams, 29 have store role evidence, 90 have target-holder role evidence, and
+  11 same team IDs have both. Through `team_user`, 26 users have both store
+  and target-holder teams. Observed `wh_team_*` Team selections never select
+  the submitting team itself, but 37 rows select a different team occupied by
+  the same user.
+
+## Planned Target Context Evidence
+
+AMDD target-holder and store-point context must start from planned eligibility:
+
+```text
+activity/template UID
++ active assignment
++ assignment.forms contains template UID
++ team.form_permissions allows ADD_SUBMISSIONS for that template
++ assignment.org_unit_id resolved through public.org_unit.id
+```
+
+Target context by eligible assignment:
+
+| template | strongest planned context signals |
+| --- | --- |
+| `hf_receipt_902` | 1,214 AMDD HFS target rows; 104 AMDD CHV target rows; small unresolved/null-level or other rows |
+| `hf_return_904` | 1,206 AMDD HFS target rows; small unresolved/null-level or other rows |
+| `wh_stocktake_901` | 1,219 AMDD HFS target rows; 104 AMDD CHV target rows; 13 admin/high-level rows; 9 malaria-unit-group rows; small generic-HF/other rows |
+| `wh_team_receipt_902` | 13 admin/high-level rows; 9 malaria-unit-group rows; 5 AMDD HFS target rows; 2 generic-HF rows; 1 other row |
+| `wh_team_returns_904` | same planned target shape as `wh_team_receipt_902` |
+
+Implications:
+
+- `amd_01_jan2026_hfs_target` is a manually curated health-facility target
+  group signal for AMDD. It is not by itself a stock-holder, reporting
+  denominator, inventory truth, or durable authority unless a target-list
+  contract accepts its freshness and failure policy.
+- AMDD CHV target org units are real target-holder candidates for this
+  campaign because CHVs were targeted by teams and given MIDS like HFs.
+- `wh_stocktake_901` is mixed. It may be a stocktake for target holders,
+  store points, MU-like points, or admin/synthetic contexts. It must carry
+  holder-role status and cannot be treated as HF-only.
+- `wh_team_*` assignment targets look like store-point contexts, not direct
+  target-holder rows by default.
+
+The team-code `<800` idea is not accepted for AMDD. Current AMDD profile shows
+all eligible AMDD teams in `code_gte_800`. Treat code-band rules as profiling
+hypotheses only unless a future activity-specific source authority accepts
+them.
+
+## Managed-Team Evidence
+
+AMDD has 80 managed-team rows touching eligible teams:
+
+```text
+25 manager teams -> 80 managed teams
+```
+
+All observed `wh_team_*` Team selections resolved:
+
+| template | Team rows | submissions | selected teams | rows with managed-team link | selected team has active AMDD assignment |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `wh_team_receipt_902` | 84 | 84 | 65 | 84 | 84 |
+| `wh_team_returns_904` | 31 | 31 | 21 | 31 | 31 |
+
+Interpretation:
+
+- `team_managed_teams` is selectable/sync access evidence.
+- In AMDD `wh_team_*` templates, it supports the model where a store-point team
+  opens a form against its assigned store org unit and selects one of its
+  managed distribution teams.
+- This relationship is not final custody, stock ownership, supervision, or
+  product movement sign by itself.
+
+## Workaround Property Evidence
+
+`assignment.properties_map.wh_org_unit_uid` and
+`team.properties_map.wh_org_unit_uid` were AMDD workarounds to represent
+relations that could not be modeled naturally by assignment, forms, teams, and
+managed-team links alone.
+
+Profile result:
+
+| template | eligible rows | assignment `wh_org_unit_uid` matches assignment target | team `wh_org_unit_uid` matches assignment target |
+| --- | ---: | ---: | ---: |
+| `wh_team_receipt_902` | 30 | 29 | 29 |
+| `wh_team_returns_904` | 30 | 29 | 29 |
+| `wh_stocktake_901` | 1,356 | 34 | 34 |
+| `hf_receipt_902` | 1,327 | 5 | 5 |
+| `hf_return_904` | 1,213 | 5 | 5 |
+| `disbursement_invoice_903` | 3 | 0 | 0 |
+| `inbound_receipt_902` | 1 | 0 | 0 |
+| `stock_transfer_905` | 1 | 0 | 0 |
+
+Interpretation:
+
+- For `wh_team_*`, the workaround property strongly corroborates the assigned
+  store-point org unit.
+- For target-holder templates such as `hf_receipt_902`,
+  `hf_return_904`, and most `wh_stocktake_901`, the property usually differs
+  from the assignment target. That should not be read as a data error by
+  default. Current profiling supports reading it as candidate store-point
+  context for the target-holder/distribution-team assignment, with separate
+  status columns for store assignment, managed-team corroboration, and
+  synthetic/unmanaged store-point cases.
+- The property is not a universal replacement for `assignment.org_unit_id`.
+  The natural DataRun relationship path remains assignment/forms/permissions
+  first. Use properties only when the natural model cannot express the needed
+  AMDD relation, and keep their status visible.
+
+## Source-Authority Questions
+
+Use this table as the AMDD decision register. Rows are not accepted until a
+profile/check proves their grain, source filters, quality statuses, and
+unresolved policy.
+
+| domain question | candidate source authority | current standing |
+| --- | --- | --- |
+| Which AMDD templates are in scope? | `public.activity.uid`, `public.data_template.uid`, `assignment.forms`, `team.form_permissions` | Source selectors are known; template role labels are candidates. |
+| Which org units are AMDD campaign target holders? | active eligible assignment target org units for target-holder templates, resolved via `assignment.org_unit_id -> public.org_unit.uid`; AMDD HFS/CHV groups as stale-prone/manual role evidence | Candidate. Includes HFs and CHV org units. Not a stock denominator yet. |
+| Which org units are AMDD store points? | active eligible assignment target org units for store-point templates; `wh_org_unit_uid` as candidate store-point context when present; synthetic/unmanaged cases allowed | Candidate. Strongest current evidence is `wh_team_*` plus property-store assignment coverage. Managed-team link is corroboration, not a hard requirement. |
+| Which store-point teams can select which distribution teams? | `public.team_managed_teams`, activity-scoped to AMDD, joined to Team-field templates and team assignments | Candidate selectable-team/access relationship, not custody by itself. |
+| Which distribution teams are assigned to target holders? | active eligible assignment target org units for receipt/return/stocktake templates | Candidate. Must preserve template role and target context status. |
+| Which submitted rows validate or use those references? | active `public.data_submission`, `public.events`, `public.tall_canonical` under the platform source contract | Observed work only. It must not create target lists or holder authority. |
+| Which product/unit meaning applies? | supply product/unit bridge plus AMDD-specific profile for stocktake units | Downstream. Not accepted by this worksheet. |
+| Which rows affect inventory or closeout? | later AMDD inventory/closeout contract | Deferred. Requires signs, stocktake role, destruction/return policy, and accepted holder grain. |
+
+## Resolved Problem-Space Decisions
+
+These are no longer open questions for this worksheet:
+
+- AMDD HFS/CHV target groups are manual org-unit-group evidence. They can
+  support review and classification, but they are not accepted target-list
+  authority unless a later target-list contract declares owner, freshness,
+  last validation, and stale/incomplete failure policy.
+- For target-holder templates, `wh_org_unit_uid` answers candidate store-point
+  context, not target-holder identity. A future reference build must preserve
+  at least these separate statuses: `store_uid_status`,
+  `store_assignment_status`, `managed_team_link_status`, and
+  `store_context_status`. Rows with store UID but no manager link are allowed
+  to remain as `synthetic_or_unmanaged_store_context` rather than being
+  rejected.
+- `hf_return_904` is the AMDD damaged/expired removal lane at the targeted HF.
+  It is not a normal HF return and not the same lane as
+  `wh_team_returns_904`. Its inventory sign, closeout order, and reconciliation
+  effect belong to the later AMDD inventory/closeout contract.
+- Store-point and distribution-team roles can overlap through the same team or
+  same user. The reference model must keep team ID, user occupancy,
+  assignment, template eligibility, selected Team, and holder/store role status
+  separate.
+
+## Working Picture
+
+Current AMDD picture:
+
+```text
+DataRun operational layer
+  activity amdd202601
+  -> templates in assignment.forms
+  -> team.form_permissions
+  -> assignment target org unit
+  -> optional Team field selected from managed teams
+  -> observed submissions/events/tall values
+
+AMDD reference questions
+  target-holder scope:
+    hf_receipt_902 / hf_return_904 / relevant wh_stocktake_901 assignment targets
+    -> HFS or CHV target-holder context
+
+  store-point scope:
+    wh_team_receipt_902 / wh_team_returns_904 assignment targets
+    -> store-point org-unit context
+    -> selected managed distribution team
+
+  mixed stocktake scope:
+    wh_stocktake_901 assignment targets
+    -> row/template holder-role status:
+       target holder, store point, MU-like point, admin/synthetic context, unresolved
+
+Observed supply/product/inventory
+  observed rows validate or consume reference context
+  product bridge comes later
+  inventory/closeout comes after holder role, signs, and stocktake semantics
+```
+
+Future AMDD/routine meeting, if needed:
+
+```text
+accepted AMDD campaign_target_holder/product/period evidence
++ accepted routine holder/product/period evidence
+-> comparison or reconciliation surface
+```
+
+That future interface must preserve both sides. It must not import AMDD
+campaign management into routine requirements, and it must not overwrite
+routine negative inference evidence.
+
+## Failure Modes To Avoid
+
+- Do not derive planned scope from observed submissions.
+- Do not call every AMDD HFS target a stock holder without template/status.
+- Do not call every `wh_stocktake_901` row an HF stocktake.
+- Do not use generic `health_facilities` alone for AMDD target-holder scope;
+  AMDD has CHV target-holder rows and other context.
+- Do not use AMDD target org-unit groups as authority without freshness owner,
+  maintenance process, and stale/incomplete failure policy.
+- Do not treat `team` as domain role without assignment/template context.
+- Do not collapse store-point role and distribution-team role because they
+  share one user or even one team. Keep assignment/template role status.
+- Do not treat `team_managed_teams` as custody or ownership. It is selectable
+  access unless a later AMDD contract says more.
+- Do not treat `wh_org_unit_uid` as a universal override for assignment target
+  or as final custody/stock ownership. It is candidate store-point context
+  until accepted with quality statuses.
+- Do not use pivots as authority for durable work. They may be diagnostics only
+  when reconciled to public source rows.
+- Do not promote generic campaign rules from AMDD. AMDD can be modeled as its
+  own source-authority slice.
+- Do not start product quantity, inventory, closeout, or BI until the AMDD
+  reference context is accepted.
+
+## Next Work
+
+The next clean AMDD work should stay reference-first:
+
+1. Decide the first accepted AMDD reference candidate scope:
+   `campaign_target_holder`, `store_point`, and `selectable_distribution_team`
+   are the likely minimal set.
+2. Draft candidate relationship/target-list shapes with source filters,
+   statuses, and unresolved behavior.
+3. Only then build or refactor observed AMDD stock/detail surfaces to consume
+   those reference keys/statuses.
+4. Keep product/unit and inventory/closeout separate until their own contracts.
+
+## Open Questions
+
+Only these remain open before an accepted AMDD reference build:
+
+1. Should CHV team-to-org-unit identity be bridged by same CHV code in this
+   AMDD slice, or is org-unit target-holder scope enough for the first pass?
+2. Which exact `wh_stocktake_901` statuses are needed: target-holder snapshot,
+   store-point snapshot, admin/synthetic context, unresolved, or another label?
+3. Should `disbursement_invoice_903`, `inbound_receipt_902`, and
+   `stock_transfer_905` enter the first reference pass, or stay parked until
+   target-holder/store-point relationships are accepted?
