@@ -398,6 +398,69 @@ Current issue work items:
 | Active observed receipt on deleted assignment | submission `LLSur41Q9vc`, assignment `KhPdcd7Zs4k`, team `1103005`, CHV target org unit `Te9g2XoEmWO` / code `9110144`. The assignment has `assignment_deleted = true`; the team still has `ADD_SUBMISSIONS`. | If the assignment was valid planned scope, restore/fix the upstream assignment and re-run. If the submission is valid but the assignment should stay deleted, carry it as deleted-assignment observed issue. If the submission is invalid, remove/delete upstream. Do not let this observed row create planned target-holder scope. |
 | Malaria-unit target-holder source rows without observed dependency | assignment `yMJ0t7LqUiE`, team `1705`, org unit `eeRl0TyVvXg` / code `1704021`, source rows for `hf_receipt_902` and `hf_return_904`. | Non-blocking. Patch upstream only if this org unit was intended to be an AMDD target holder. Otherwise it remains issue/source context and does not affect accepted rows. |
 
+## Observed Consumption Profile
+
+The read-only observed-consumption profile
+[52_profile_supply_amdd_observed_reference_consumption.sql](/home/hamza/datarun_analytics/scripts/supply/52_profile_supply_amdd_observed_reference_consumption.sql)
+ran against `datarun_meta` on 2026-07-09. It consumes the reference candidate
+statuses above and does not create persistent objects.
+
+Active submissions by observed status:
+
+| lane | status | submissions |
+| --- | --- | ---: |
+| `hf_receipt_902` | `accepted_candidate` | 1,412 |
+| `hf_receipt_902` | `classification_issue` | 1 |
+| `hf_receipt_902` | `deleted_assignment_observed_issue` | 1 |
+| `hf_return_904` | `accepted_candidate` | 94 |
+| `wh_stocktake_901` | `target_holder_snapshot` | 1,177 |
+| `wh_stocktake_901` | `store_point_snapshot` | 40 |
+| `wh_team_receipt_902` | `store_point_template_assignment` | 84 |
+| `wh_team_returns_904` | `store_point_template_assignment` | 31 |
+
+Accepted/detail payload standing:
+
+| lane/status | detail rows | submissions with detail | note |
+| --- | ---: | ---: | --- |
+| `hf_receipt_902` / `accepted_candidate` | 8,928 | 1,391 | category and quantity parse clean. |
+| `hf_return_904` / `accepted_candidate` | 293 | 49 | damaged/expired removal detail; not normal return. |
+| `wh_stocktake_901` / `target_holder_snapshot` | 7,339 | 1,155 | 7,238 rows have no observed UOM field value and 101 rows have UOM. Product/unit handling belongs to the next layer. |
+| `wh_stocktake_901` / `store_point_snapshot` | 238 | 40 | store-point stocktake detail, not HF-only. |
+| `wh_team_receipt_902` / `store_point_template_assignment` | 536 | 83 | store-team issue/receipt detail; selected Team values resolve to selectable-team candidates. |
+| `wh_team_returns_904` / `store_point_template_assignment` | 197 | 31 | store-team return detail; selected Team values resolve to selectable-team candidates. |
+
+Observed checks:
+
+| check | status |
+| --- | --- |
+| detail duplicate event id | pass |
+| accepted detail missing category | pass |
+| accepted detail missing or bad quantity | pass |
+| observed stocktake detail on classification issue | pass |
+| store-team detail missing selectable Team | pass |
+| target-holder detail on reference issue | review: 11 detail rows from the two known receipt issue submissions |
+
+Active submissions without extracted detail rows are visible and should not be
+hidden by a detail-only surface:
+
+| lane/status | submissions without detail rows |
+| --- | ---: |
+| `hf_receipt_902` / `accepted_candidate` | 21 |
+| `hf_return_904` / `accepted_candidate` | 45 |
+| `wh_stocktake_901` / `target_holder_snapshot` | 22 |
+| `wh_team_receipt_902` / `store_point_template_assignment` | 1 |
+
+Implications:
+
+- A future observed detail table can safely be detail-grain only if no-detail
+  submissions are carried by a separate observed-participation/quality surface
+  or explicitly declared out of scope for product/inventory detail.
+- The two receipt issue submissions should be carried as issue statuses unless
+  upstream metadata is patched first.
+- Product/unit work must not assume the source UOM field is populated. Most
+  accepted AMDD detail rows have category and quantity but no observed UOM
+  value.
+
 ## Layer Sequence
 
 Use this order to keep the work from drifting:
@@ -548,24 +611,29 @@ routine negative inference evidence.
 
 ## Next Work
 
-The next clean AMDD work should stay reference-first:
+The next clean AMDD work can move one layer down, while still carrying
+reference statuses explicitly:
 
-1. Draft/profile the minimal AMDD reference candidate shapes for
-   `campaign_target_holder`, `store_point`, and
-   `selectable_distribution_team`.
-2. Include source filters, source keys, role/status columns, unresolved
-   behavior, and check queries for those reference candidates.
-3. Include `wh_stocktake_901` holder-status classification and issue surfacing
-   in the reference/profile checks before it drives any stock-position or
-   reconciliation surface.
-4. Build observed AMDD stock/detail projections only after they can consume
-   accepted reference keys/statuses.
-5. Keep product/unit, custody/accountability, inventory signs, closeout, BI,
-   and CHV reporting-class work in their proper later layers.
+1. Decide whether to patch the two receipt issue rows upstream now or carry
+   them as observed issue statuses in the first persistent observed surface.
+2. Decide whether no-detail active submissions stay in a separate
+   observed-participation/quality surface or are deliberately out of scope for
+   product/inventory detail.
+3. Profile AMDD product/unit behavior for accepted detail rows, especially
+   RDT/PMQ pack/cassette conventions and rows without observed UOM values.
+4. Build a persistent AMDD observed-detail candidate only after its input
+   reference statuses, issue statuses, no-detail policy, and checks are
+   declared.
+5. Keep custody/accountability, inventory signs, closeout, BI, and CHV
+   reporting-class work in their proper later layers.
 
 ## Open Questions
 
 No blocking source-authority questions remain for the clean minimal AMDD
-reference candidates. Before accepting an observed extraction output, resolve
-or intentionally carry the current observed receipt issue rows listed in
-`Reference Candidate Shape Profile`.
+reference candidates. Before accepting a persistent observed extraction output:
+
+- resolve or intentionally carry the current observed receipt issue rows listed
+  in `Reference Candidate Shape Profile`.
+- choose whether active submissions without detail rows are carried in a
+  separate observed-participation/quality surface or declared out of scope for
+  product/inventory detail.

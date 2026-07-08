@@ -199,6 +199,7 @@ AMDD direct holder source-lane profile and parked observed-detail candidate:
 - [49_profile_supply_amdd_hf_holder_source_lanes.sql](/home/hamza/datarun_analytics/scripts/supply/49_profile_supply_amdd_hf_holder_source_lanes.sql)
 - [50_build_supply_amdd_hf_holder_observed_detail.sql](/home/hamza/datarun_analytics/scripts/supply/50_build_supply_amdd_hf_holder_observed_detail.sql)
 - [51_check_supply_amdd_hf_holder_observed_detail.sql](/home/hamza/datarun_analytics/scripts/supply/51_check_supply_amdd_hf_holder_observed_detail.sql)
+- [52_profile_supply_amdd_observed_reference_consumption.sql](/home/hamza/datarun_analytics/scripts/supply/52_profile_supply_amdd_observed_reference_consumption.sql)
 
 These files are parked evidence while the upstream AMDD reference pass is in
 progress. `wh_stocktake_901` is now known to be mixed
@@ -213,6 +214,11 @@ but have not been executed because they create a persistent `supply_work` table
 and require explicit write approval. Do not execute or treat this object as a
 live candidate until it is refactored to consume the accepted AMDD
 reference-status surface and its build/check pass.
+
+The read-only observed-consumption profile confirms that the AMDD observed
+detail rows can consume upstream reference statuses without deriving planned
+scope from submissions. It also surfaces no-detail submissions and the two
+known receipt issue statuses. It does not build a persistent table.
 
 Next path:
 
