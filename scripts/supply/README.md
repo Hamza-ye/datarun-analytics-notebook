@@ -218,7 +218,10 @@ reference-status surface and its build/check pass.
 The read-only observed-consumption profile confirms that the AMDD observed
 detail rows can consume upstream reference statuses without deriving planned
 scope from submissions. It also surfaces no-detail submissions and the two
-known receipt issue statuses. It does not build a persistent table.
+known receipt issue statuses. Its product-readiness checks show that AMDD
+stocktake rows need explicit product/unit bridge rules for movement-style
+stocktake category values before inventory work. It does not build a persistent
+table.
 
 Next path:
 

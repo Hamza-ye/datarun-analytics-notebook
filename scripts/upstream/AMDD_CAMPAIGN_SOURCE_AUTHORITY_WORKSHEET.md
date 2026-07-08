@@ -461,6 +461,32 @@ Implications:
   accepted AMDD detail rows have category and quantity but no observed UOM
   value.
 
+Product/unit readiness findings from the same profile:
+
+| finding | result | implication |
+| --- | --- | --- |
+| accepted movement rows | Most accepted `hf_receipt_902`, `hf_return_904`, `wh_team_receipt_902`, and `wh_team_returns_904` detail rows join the current `supply_product_unit_bridge`. | Current movement bridge is usable for mapped rows. |
+| accepted movement aliases | 42 accepted `hf_receipt_902` rows are unmapped (`MRDT`, `DRDT`, `PMQ`); 1 accepted `hf_return_904` row is unmapped (`DRDT25`). | Product bridge needs alias decisions or these rows remain product issues. |
+| accepted stocktake rows | 7,549 accepted `wh_stocktake_901` rows use categories that exist in the bridge only under `movement_quantity`; 28 more stocktake rows use currently unmapped aliases (`MRDT`, `DRDT`, `PMQ`). | AMDD stocktake cannot use the current bridge as-is. It needs explicit `stocktake_balance` rules for AMDD category values. |
+| accepted quantity parsing | accepted detail has no unusable quantity rows. | Product issues are category/context rules, not quantity parsing. |
+
+RDT/PMQ stocktake diagnostic evidence:
+
+| holder status | category | nonzero rows | nonzero divisible by pack divisor | nonzero not divisible | max raw quantity | implication |
+| --- | --- | ---: | ---: | ---: | ---: | --- |
+| `store_point_snapshot` | `MRDT25` | 31 | 1 | 30 | 2,330 | Store-point stocktake values are not mostly multiples of 25. |
+| `store_point_snapshot` | `DRDT10` | 26 | 4 | 22 | 496 | Store-point stocktake values are not mostly multiples of 10. |
+| `store_point_snapshot` | `PMQ15MGTape10Tablets` | 24 | 3 | 21 | 706 | PMQ store-point values are not mostly multiples of 10. |
+| `target_holder_snapshot` | `MRDT25` | 426 | 11 | 415 | 1,161 | Target-holder stocktake values are mostly not multiples of 25 after excluding zero rows. |
+| `target_holder_snapshot` | `DRDT10` | 54 | 18 | 36 | 60 | Target-holder stocktake values are mixed, not a clean pack-multiple signal. |
+| `target_holder_snapshot` | `PMQ15MGTape10Tablets` | 200 | 19 | 181 | 410 | PMQ target-holder values are mostly not multiples of 10 after excluding zero rows. |
+
+This does not support a blanket rule that store-point stocktake quantities are
+pack/kit counts while HF/target-holder stocktake quantities are cassette/tablet
+counts. It supports a stricter next step: define AMDD stocktake
+`source_category_value + stocktake_balance` product/unit rows deliberately,
+with holder status visible, before any inventory calculation consumes them.
+
 ## Layer Sequence
 
 Use this order to keep the work from drifting:
@@ -619,8 +645,10 @@ reference statuses explicitly:
 2. Decide whether no-detail active submissions stay in a separate
    observed-participation/quality surface or are deliberately out of scope for
    product/inventory detail.
-3. Profile AMDD product/unit behavior for accepted detail rows, especially
-   RDT/PMQ pack/cassette conventions and rows without observed UOM values.
+3. Decide AMDD stocktake product/unit rules for movement-style stocktake
+   categories such as `MRDT25`, `DRDT10`, `PMQ15MGTape10Tablets`, and
+   `PMQTape10Tablets` under `stocktake_balance`; do not reuse the movement
+   multiplier by default.
 4. Build a persistent AMDD observed-detail candidate only after its input
    reference statuses, issue statuses, no-detail policy, and checks are
    declared.
@@ -637,3 +665,5 @@ reference candidates. Before accepting a persistent observed extraction output:
 - choose whether active submissions without detail rows are carried in a
   separate observed-participation/quality surface or declared out of scope for
   product/inventory detail.
+- accept or patch AMDD stocktake product/unit bridge rules for the
+  movement-style category values used in `wh_stocktake_901`.

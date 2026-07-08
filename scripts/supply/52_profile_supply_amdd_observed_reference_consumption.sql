@@ -1238,3 +1238,229 @@ LEFT JOIN detail_submission ds
 WHERE ds.submission_uid IS NULL
 GROUP BY ss.template_code, ss.observed_lane, ss.reference_status
 ORDER BY ss.template_code, ss.reference_status;
+
+DROP TABLE IF EXISTS amdd_obs_product_join_candidate;
+CREATE TEMP TABLE amdd_obs_product_join_candidate AS
+SELECT
+    d.source_row_id,
+    d.template_code,
+    d.observed_lane,
+    d.reference_consumption_status,
+    d.source_quantity_context,
+    d.submission_uid,
+    d.assignment_uid,
+    d.event_id,
+    d.source_category_value,
+    d.source_category_ref_uid,
+    d.source_category_option_code,
+    d.source_category_option_name,
+    d.quantity_raw,
+    d.uom_quality_status,
+    b.product_key,
+    b.product_family,
+    b.submitted_unit_key,
+    b.base_unit_key,
+    b.base_unit_multiplier,
+    b.rule_status,
+    b.rule_status_reason,
+    CASE
+        WHEN d.quantity_quality_status <> 'ok' THEN 'unusable_quantity'
+        WHEN b.source_category_value IS NOT NULL THEN b.rule_status
+        WHEN EXISTS (
+            SELECT 1
+            FROM supply_work.supply_product_unit_bridge bx
+            WHERE bx.source_system = d.source_system
+              AND bx.source_category_value = d.source_category_value
+        ) THEN 'unexpected_source_quantity_context'
+        ELSE 'unmapped_source_category'
+    END AS product_join_status,
+    CASE
+        WHEN b.source_category_value IS NOT NULL
+            THEN d.quantity_raw * b.base_unit_multiplier
+    END AS quantity_base_unit
+FROM amdd_obs_detail_candidate d
+LEFT JOIN supply_work.supply_product_unit_bridge b
+    ON b.source_system = d.source_system
+   AND b.source_category_value = d.source_category_value
+   AND b.source_quantity_context = d.source_quantity_context
+WHERE d.reference_consumption_status IN (
+    'accepted_candidate',
+    'target_holder_snapshot',
+    'store_point_snapshot',
+    'store_point_template_assignment'
+);
+
+CREATE INDEX amdd_obs_product_join_candidate_status_idx
+    ON amdd_obs_product_join_candidate (template_code, product_join_status);
+
+\echo '7) Product bridge readiness for accepted AMDD detail rows'
+SELECT
+    template_code,
+    observed_lane,
+    reference_consumption_status,
+    source_quantity_context,
+    product_join_status,
+    product_family,
+    product_key,
+    submitted_unit_key,
+    base_unit_key,
+    base_unit_multiplier,
+    count(*) AS detail_rows,
+    count(DISTINCT submission_uid) AS submissions,
+    sum(quantity_raw) AS quantity_raw_sum,
+    sum(quantity_base_unit) AS quantity_base_unit_sum
+FROM amdd_obs_product_join_candidate
+GROUP BY
+    template_code,
+    observed_lane,
+    reference_consumption_status,
+    source_quantity_context,
+    product_join_status,
+    product_family,
+    product_key,
+    submitted_unit_key,
+    base_unit_key,
+    base_unit_multiplier
+ORDER BY
+    template_code,
+    reference_consumption_status,
+    product_join_status,
+    product_family,
+    product_key;
+
+\echo '8) Product bridge issue categories'
+SELECT
+    template_code,
+    reference_consumption_status,
+    source_quantity_context,
+    product_join_status,
+    source_category_value,
+    source_category_option_code,
+    source_category_option_name,
+    count(*) AS detail_rows,
+    count(DISTINCT submission_uid) AS submissions,
+    sum(quantity_raw) AS quantity_raw_sum
+FROM amdd_obs_product_join_candidate
+WHERE product_join_status NOT IN ('valid', 'valid_with_warning')
+GROUP BY
+    template_code,
+    reference_consumption_status,
+    source_quantity_context,
+    product_join_status,
+    source_category_value,
+    source_category_option_code,
+    source_category_option_name
+ORDER BY
+    template_code,
+    reference_consumption_status,
+    product_join_status,
+    source_category_value;
+
+\echo '9) AMDD stocktake raw RDT/PMQ quantity divisibility diagnostics'
+WITH focused AS (
+    SELECT
+        *,
+        CASE
+            WHEN source_category_value = 'MRDT25'
+              OR lower(COALESCE(source_category_value, '')) LIKE '%mrdt%'
+                THEN 25::numeric
+            WHEN source_category_value = 'DRDT10'
+              OR lower(COALESCE(source_category_value, '')) LIKE '%drdt%'
+                THEN 10::numeric
+            WHEN source_category_value IN (
+                    'PMQ15MGTape10Tablets',
+                    'PMQTape10Tablets',
+                    'Primaquin_15_mg_tablet',
+                    'Primaquin_7.5_mg_tablet'
+                 )
+              OR lower(COALESCE(source_category_value, '')) LIKE '%prima%'
+              OR lower(COALESCE(source_category_value, '')) LIKE '%pmq%'
+                THEN 10::numeric
+        END AS diagnostic_divisor
+    FROM amdd_obs_product_join_candidate
+    WHERE template_code = 'wh_stocktake_901'
+      AND (
+            source_category_value IN (
+                'MRDT25',
+                'DRDT10',
+                'PMQ15MGTape10Tablets',
+                'PMQTape10Tablets',
+                'mrdt_cassette',
+                'drdt_cassette',
+                'Primaquin_15_mg_tablet',
+                'Primaquin_7.5_mg_tablet'
+            )
+         OR lower(COALESCE(source_category_value, '')) LIKE '%mrdt%'
+         OR lower(COALESCE(source_category_value, '')) LIKE '%drdt%'
+         OR lower(COALESCE(source_category_value, '')) LIKE '%prima%'
+         OR lower(COALESCE(source_category_value, '')) LIKE '%pmq%'
+      )
+)
+SELECT
+    reference_consumption_status,
+    source_category_value,
+    product_join_status,
+    diagnostic_divisor,
+    count(*) AS detail_rows,
+    count(DISTINCT submission_uid) AS submissions,
+    min(quantity_raw) AS min_quantity_raw,
+    max(quantity_raw) AS max_quantity_raw,
+    sum(quantity_raw) AS quantity_raw_sum,
+    count(*) FILTER (WHERE quantity_raw = 0) AS zero_quantity_rows,
+    count(*) FILTER (WHERE quantity_raw <> 0) AS nonzero_quantity_rows,
+    count(*) FILTER (
+        WHERE diagnostic_divisor IS NOT NULL
+          AND mod(quantity_raw, diagnostic_divisor) = 0
+    ) AS divisible_by_diagnostic_divisor_rows,
+    count(*) FILTER (
+        WHERE diagnostic_divisor IS NOT NULL
+          AND mod(quantity_raw, diagnostic_divisor) <> 0
+    ) AS not_divisible_by_diagnostic_divisor_rows,
+    count(*) FILTER (
+        WHERE diagnostic_divisor IS NOT NULL
+          AND quantity_raw <> 0
+          AND mod(quantity_raw, diagnostic_divisor) = 0
+    ) AS nonzero_divisible_by_diagnostic_divisor_rows,
+    count(*) FILTER (
+        WHERE diagnostic_divisor IS NOT NULL
+          AND quantity_raw <> 0
+          AND mod(quantity_raw, diagnostic_divisor) <> 0
+    ) AS nonzero_not_divisible_by_diagnostic_divisor_rows,
+    count(*) FILTER (
+        WHERE diagnostic_divisor IS NOT NULL
+          AND quantity_raw > diagnostic_divisor
+    ) AS greater_than_one_pack_rows
+FROM focused
+GROUP BY
+    reference_consumption_status,
+    source_category_value,
+    product_join_status,
+    diagnostic_divisor
+ORDER BY reference_consumption_status, source_category_value;
+
+\echo '10) Product bridge stop-condition checks'
+WITH checks AS (
+    SELECT
+        'accepted_detail_unmapped_source_category' AS check_name,
+        count(*) AS issue_count
+    FROM amdd_obs_product_join_candidate
+    WHERE product_join_status = 'unmapped_source_category'
+    UNION ALL
+    SELECT
+        'accepted_detail_unexpected_quantity_context' AS check_name,
+        count(*) AS issue_count
+    FROM amdd_obs_product_join_candidate
+    WHERE product_join_status = 'unexpected_source_quantity_context'
+    UNION ALL
+    SELECT
+        'accepted_detail_unusable_quantity' AS check_name,
+        count(*) AS issue_count
+    FROM amdd_obs_product_join_candidate
+    WHERE product_join_status = 'unusable_quantity'
+)
+SELECT
+    check_name,
+    issue_count,
+    CASE WHEN issue_count = 0 THEN 'pass' ELSE 'review' END AS check_status
+FROM checks
+ORDER BY check_name;
