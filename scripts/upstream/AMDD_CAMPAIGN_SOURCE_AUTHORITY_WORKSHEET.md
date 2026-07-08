@@ -8,6 +8,9 @@ Status: problem definition and source-authority worksheet under
 Read-only profile:
 [07_profile_amdd_campaign_source_authority.sql](/home/hamza/datarun_analytics/scripts/upstream/07_profile_amdd_campaign_source_authority.sql).
 
+Reference candidate-shape profile:
+[08_profile_amdd_reference_candidate_shapes.sql](/home/hamza/datarun_analytics/scripts/upstream/08_profile_amdd_reference_candidate_shapes.sql).
+
 This document is the AMDD reference-first handoff. It replaces the need to
 infer AMDD holder/custody meaning from downstream supply projections. Existing
 AMDD supply tables and provenance notes remain evidence only until a specific
@@ -352,6 +355,49 @@ The one current `classification_issue` row is:
 | --- | --- | --- | --- | --- | ---: | --- |
 | `J6zhjFfvqFQ` | `2001051` | `gcm2mYaS43a` | `2011021` | `المركز الصحي الوعري` | null | Target context is `other_platform_org_unit`; team has target-holder template eligibility but the org unit is not classified as AMDD HFS/CHV/generic HF/CHV, store target, parked middle target, admin, or malaria-unit context. No observed `wh_stocktake_901` submissions currently depend on it. |
 
+## Reference Candidate Shape Profile
+
+The read-only reference candidate-shape profile ran against `datarun_meta` on
+2026-07-09. It does not create persistent objects.
+
+Candidate source shapes:
+
+| candidate | current profile result | standing |
+| --- | --- | --- |
+| `campaign_target_holder` | 1,221 AMDD HFS target org units and 104 AMDD CHV target org units have accepted source rows. Accepted source rows come from `hf_receipt_902`, `hf_return_904`, and `wh_stocktake_901` rows classified as `target_holder_snapshot`. | Clean candidate for accepted rows. Issue rows are surfaced separately and must not define the algorithm. |
+| `store_point` | 29 store org-unit candidates have store-template assignment evidence. Context mix: 13 admin/high-level, 8 malaria-unit-group, 5 AMDD HFS target, 2 generic HF, and 1 other platform org unit. All current property store UIDs resolve to a store-template assignment; no current row needs `synthetic_or_unmanaged_store_context`, but that status remains valid for future rows. | Clean candidate. Store points can be HFs or non-HF contexts. |
+| `selectable_distribution_team` | 83 manager-store-team/store-org/managed-team rows: 25 manager store teams, 25 store org units, and 80 managed teams. All rows currently land in `selectable_target_holder_distribution_team`. | Clean selectable-access candidate, not custody or stock ownership. |
+| `wh_stocktake_901` holder status | 1,326 `target_holder_snapshot` assignments, 29 `store_point_snapshot` assignments, and 1 `classification_issue` assignment. | Clean candidate for classified rows. |
+
+Observed rows consuming the candidate statuses:
+
+| observed lane | result |
+| --- | --- |
+| `hf_receipt_902` | 1,412 accepted candidate submissions, 1 `classification_issue`, and 1 `missing_reference_status`. |
+| `hf_return_904` | 94 accepted candidate submissions. |
+| `wh_stocktake_901` | 1,177 `target_holder_snapshot` submissions and 40 `store_point_snapshot` submissions. No observed stocktake row is on `classification_issue`. |
+| `wh_team_receipt_902` / `wh_team_returns_904` | all observed submissions land on store-template assignments. Observed Team fields resolve to selectable-team candidates. |
+| parked middle templates | 50 `disbursement_invoice_903`, 1 `inbound_receipt_902`, and 1 `stock_transfer_905` submissions remain parked for a later source-authority question. |
+
+Reference checks:
+
+| check | status |
+| --- | --- |
+| target-holder source duplicate assignment/template | pass |
+| stocktake duplicate assignment status | pass |
+| observed stocktake rows on classification issue | pass |
+| observed `wh_team_*` rows without store assignment | pass |
+| observed Team field rows missing selectable candidate | pass |
+| observed target-holder rows on issue status | review: 1 row |
+
+Current issue work items:
+
+| issue | source identifiers | implication |
+| --- | --- | --- |
+| Unclassified target-holder/source assignment | assignment `J6zhjFfvqFQ`, team `2001051`, org unit `gcm2mYaS43a` / code `2011021`, observed receipt submission `zW3GVPE4bbE`. The same assignment also appears as issue source rows for `hf_return_904` and `wh_stocktake_901`, but no observed stocktake depends on it. | If `gcm2mYaS43a` is a real AMDD target-holder HF/CHV, patch upstream classification/group/metadata and re-run. If it is not a target holder, keep the observed receipt as an issue row in observed extraction. Do not broaden the algorithm from this row. |
+| Active observed receipt on deleted assignment | submission `LLSur41Q9vc`, assignment `KhPdcd7Zs4k`, team `1103005`, CHV target org unit `Te9g2XoEmWO` / code `9110144`. The assignment has `assignment_deleted = true`; the team still has `ADD_SUBMISSIONS`. | If the assignment was valid planned scope, restore/fix the upstream assignment and re-run. If the submission is valid but the assignment should stay deleted, carry it as deleted-assignment observed issue. If the submission is invalid, remove/delete upstream. Do not let this observed row create planned target-holder scope. |
+| Malaria-unit target-holder source rows without observed dependency | assignment `yMJ0t7LqUiE`, team `1705`, org unit `eeRl0TyVvXg` / code `1704021`, source rows for `hf_receipt_902` and `hf_return_904`. | Non-blocking. Patch upstream only if this org unit was intended to be an AMDD target holder. Otherwise it remains issue/source context and does not affect accepted rows. |
+
 ## Layer Sequence
 
 Use this order to keep the work from drifting:
@@ -519,6 +565,7 @@ The next clean AMDD work should stay reference-first:
 
 ## Open Questions
 
-No blocking source-authority questions remain for the minimal AMDD reference
-pass. Remaining work items are implementation, checks, and upstream issue
-patches surfaced by those checks.
+No blocking source-authority questions remain for the clean minimal AMDD
+reference candidates. Before accepting an observed extraction output, resolve
+or intentionally carry the current observed receipt issue rows listed in
+`Reference Candidate Shape Profile`.

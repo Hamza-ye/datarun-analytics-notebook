@@ -59,6 +59,7 @@ SQL checks and builds:
 - `05_check_ref_core_minimal_spine.sql`
 - `06_profile_campaign_custody_boundary.sql`
 - `07_profile_amdd_campaign_source_authority.sql`
+- `08_profile_amdd_reference_candidate_shapes.sql`
 
 ## Working Boundary
 

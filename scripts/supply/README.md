@@ -107,9 +107,9 @@ village/population work unless a source explicitly uses it.
 AMDD campaign source-authority and value-lane evidence:
 
 - [../upstream/AMDD_CAMPAIGN_SOURCE_AUTHORITY_WORKSHEET.md](/home/hamza/datarun_analytics/scripts/upstream/AMDD_CAMPAIGN_SOURCE_AUTHORITY_WORKSHEET.md)
+- [../upstream/08_profile_amdd_reference_candidate_shapes.sql](/home/hamza/datarun_analytics/scripts/upstream/08_profile_amdd_reference_candidate_shapes.sql)
 - [31_build_supply_campaign_team_movement_authority_projection.sql](/home/hamza/datarun_analytics/scripts/supply/31_build_supply_campaign_team_movement_authority_projection.sql)
 - [32_check_supply_campaign_team_movement_authority_projection.sql](/home/hamza/datarun_analytics/scripts/supply/32_check_supply_campaign_team_movement_authority_projection.sql)
-- [33_profile_itn_phase3_campaign_planned_scope.sql](/home/hamza/datarun_analytics/scripts/supply/33_profile_itn_phase3_campaign_planned_scope.sql)
 - [34_profile_campaign_movement_value_lanes.sql](/home/hamza/datarun_analytics/scripts/supply/34_profile_campaign_movement_value_lanes.sql)
 - [35_profile_supply_product_unit_conventions.sql](/home/hamza/datarun_analytics/scripts/supply/35_profile_supply_product_unit_conventions.sql)
 
