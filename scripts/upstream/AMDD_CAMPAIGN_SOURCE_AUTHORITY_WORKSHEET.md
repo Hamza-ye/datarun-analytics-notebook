@@ -489,6 +489,61 @@ as smallest-UOM counts with multiplier `1`, keeps those rows
 If inventory later confirms store-point stocktake was counted in pack/kit/tape
 units, patch only those warning-gated rows and re-run the profile.
 
+## Pivot Compatibility Preflight
+
+The read-only pivot-context profile
+[09_profile_amdd_campaign_pivot_context.sql](/home/hamza/datarun_analytics/scripts/upstream/09_profile_amdd_campaign_pivot_context.sql)
+ran against `datarun_meta` on 2026-07-09 before AMDD
+inventory/accountability input profiling.
+
+Pivot tables remain compatibility/provenance evidence only. They do not change
+the source-authority boundary: durable AMDD work still starts from public
+metadata, active `data_submission`, `events`, and `tall_canonical`.
+
+The profile answered the `wh_stocktake_hf_901` question:
+
+| template | AMDD assignment rows | AMDD active submissions | AMDD active events | conclusion |
+| --- | ---: | ---: | ---: | --- |
+| `wh_stocktake_hf_901` | 0 | 0 | 0 | Not part of the current AMDD surface. It is the routine HF stocktake/reporting template, not the AMDD campaign stocktake template. |
+
+Current routine/HF reporting footprint for `wh_stocktake_hf_901`:
+
+| activity | public active submissions | public active events | pivot submissions | pivot rows |
+| --- | ---: | ---: | ---: | ---: |
+| `hf_msr` / `c1bnCUk9Ywi` | 6,407 | 45,134 | 6,101 | 43,002 |
+
+This also confirms the standing pivot rule: even useful pivots may lag public
+source rows. `wh_stocktake_hf_901` should not be imported into AMDD inventory
+to fill a perceived stocktake gap.
+
+For the five current AMDD active supply lanes, pivot detail event IDs reconcile
+exactly to the current 53/54 observed detail surface:
+
+| template | pivot detail events | 53/54 observed detail rows | pivot missing from 53/54 | 53/54 missing from pivot |
+| --- | ---: | ---: | ---: | ---: |
+| `hf_receipt_902` | 8,939 | 8,939 | 0 | 0 |
+| `hf_return_904` | 293 | 293 | 0 | 0 |
+| `wh_stocktake_901` | 7,577 | 7,577 | 0 | 0 |
+| `wh_team_receipt_902` | 536 | 536 | 0 | 0 |
+| `wh_team_returns_904` | 197 | 197 | 0 | 0 |
+
+The pivot profile strengthened, but did not change, current assumptions:
+
+- AMDD `wh_stocktake_901` is the campaign stocktake input. It uses
+  movement-style category labels in stocktake balance rows and remains mixed
+  target-holder/store-point context.
+- Routine `wh_stocktake_hf_901` has `wh_category_hf` and
+  `consumed_quantity` shape, but zero AMDD activity footprint.
+- AMDD `wh_team_*` pivots carry `team` / `team_uid`, assigned team, and
+  assigned org-unit context, matching the store-point team selecting a managed
+  distribution team model.
+- `fact_disbursement_invoice_903` exists but currently has zero rows while
+  public source has AMDD submissions/events; `fact_stock_transfer_905` is
+  absent. Parked middle-chain work must start from public source tables, not
+  from pivots.
+- No pivot evidence contradicts using the current 53/54 pair as the AMDD
+  observed/status input for inventory/accountability profiling.
+
 Persistent observed/status candidate:
 
 [53_build_supply_amdd_campaign_observed_detail.sql](/home/hamza/datarun_analytics/scripts/supply/53_build_supply_amdd_campaign_observed_detail.sql)

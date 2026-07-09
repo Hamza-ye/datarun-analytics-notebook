@@ -60,6 +60,7 @@ SQL checks and builds:
 - `06_profile_campaign_custody_boundary.sql`
 - `07_profile_amdd_campaign_source_authority.sql`
 - `08_profile_amdd_reference_candidate_shapes.sql`
+- `09_profile_amdd_campaign_pivot_context.sql`
 
 ## Working Boundary
 

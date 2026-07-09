@@ -51,6 +51,7 @@ The handoff must not consume:
   `supply_work.supply_campaign_team_movement_product_quantity_projection`,
   unless a later revision explicitly reconciles those candidates with 53/54;
 - parked HF-holder-only AMDD build/check outputs from 50/51;
+- routine `wh_stocktake_hf_901` / `pivot.fact_wh_stocktake_hf_901` rows;
 - parked `disbursement_invoice_903`, `inbound_receipt_902`, or
   `stock_transfer_905` rows as accepted chain effects;
 - archived JSON-path facts, legacy marts, or removal-bound objects.
@@ -329,6 +330,7 @@ This contract does not accept:
 - reporting completeness or denominator readiness;
 - BI-facing metrics;
 - parked invoice, inbound receipt, or transfer templates as stock effects;
+- routine `wh_stocktake_hf_901` stocktake rows;
 - product/unit changes for direct-HF aliases or stocktake pack/kit questions.
 
 ## Build Stop Points
