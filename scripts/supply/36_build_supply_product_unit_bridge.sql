@@ -1,7 +1,8 @@
 -- Build the supply product/unit bridge for profiled supply categories.
 --
--- Current scope: all routine and AMDD categories profiled in
--- task21_supply_product_unit_conventions_2026-07-03.md.
+-- Current scope: all routine and AMDD movement categories profiled in
+-- task21_supply_product_unit_conventions_2026-07-03.md, plus provisional
+-- AMDD stocktake category rows profiled in the AMDD source-authority pass.
 --
 -- valid_with_warning rows let downstream work move forward without pretending
 -- every product/unit decision is settled.
@@ -97,6 +98,36 @@ VALUES
     ),
     (
         'datarun_public',
+        'MRDT25',
+        'stocktake_balance',
+        'mrdt',
+        'mRDT',
+        'cassette',
+        'cassette',
+        1,
+        'valid_with_warning',
+        'provisional_smallest_uom_stocktake',
+        'amdd_stocktake_unit_confirmation',
+        'scripts/supply/contracts/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md',
+        'scripts/upstream/AMDD_CAMPAIGN_SOURCE_AUTHORITY_WORKSHEET.md'
+    ),
+    (
+        'datarun_public',
+        'MRDT',
+        'stocktake_balance',
+        'mrdt',
+        'mRDT',
+        'cassette',
+        'cassette',
+        1,
+        'valid_with_warning',
+        'provisional_smallest_uom_stocktake',
+        'amdd_stocktake_unit_confirmation',
+        'scripts/supply/contracts/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md',
+        'scripts/upstream/AMDD_CAMPAIGN_SOURCE_AUTHORITY_WORKSHEET.md'
+    ),
+    (
+        'datarun_public',
         'DRDT10',
         'movement_quantity',
         'drdt',
@@ -124,6 +155,36 @@ VALUES
         NULL,
         'scripts/supply/contracts/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md',
         'scripts/supply/provenance/task21_supply_product_unit_conventions_2026-07-03.md'
+    ),
+    (
+        'datarun_public',
+        'DRDT10',
+        'stocktake_balance',
+        'drdt',
+        'dRDT',
+        'cassette',
+        'cassette',
+        1,
+        'valid_with_warning',
+        'provisional_smallest_uom_stocktake',
+        'amdd_stocktake_unit_confirmation',
+        'scripts/supply/contracts/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md',
+        'scripts/upstream/AMDD_CAMPAIGN_SOURCE_AUTHORITY_WORKSHEET.md'
+    ),
+    (
+        'datarun_public',
+        'DRDT',
+        'stocktake_balance',
+        'drdt',
+        'dRDT',
+        'cassette',
+        'cassette',
+        1,
+        'valid_with_warning',
+        'provisional_smallest_uom_stocktake',
+        'amdd_stocktake_unit_confirmation',
+        'scripts/supply/contracts/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md',
+        'scripts/upstream/AMDD_CAMPAIGN_SOURCE_AUTHORITY_WORKSHEET.md'
     ),
     (
         'datarun_public',
@@ -157,6 +218,21 @@ VALUES
     ),
     (
         'datarun_public',
+        'ARTINJ',
+        'stocktake_balance',
+        'artesunate_injection',
+        'artesunate_injection',
+        'ampoule',
+        'ampoule',
+        1,
+        'valid',
+        'reviewed_category_unit_rule',
+        NULL,
+        'scripts/supply/contracts/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md',
+        'scripts/upstream/AMDD_CAMPAIGN_SOURCE_AUTHORITY_WORKSHEET.md'
+    ),
+    (
+        'datarun_public',
         'ACT20',
         'movement_quantity',
         'act20',
@@ -184,6 +260,21 @@ VALUES
         NULL,
         'scripts/supply/contracts/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md',
         'scripts/supply/provenance/task21_supply_product_unit_conventions_2026-07-03.md'
+    ),
+    (
+        'datarun_public',
+        'ACT20',
+        'stocktake_balance',
+        'act20',
+        'ACT',
+        'current_convention_unit',
+        'current_convention_unit',
+        1,
+        'valid',
+        'current_convention_unit',
+        NULL,
+        'scripts/supply/contracts/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md',
+        'scripts/upstream/AMDD_CAMPAIGN_SOURCE_AUTHORITY_WORKSHEET.md'
     ),
     (
         'datarun_public',
@@ -217,6 +308,21 @@ VALUES
     ),
     (
         'datarun_public',
+        'ACT40',
+        'stocktake_balance',
+        'act40',
+        'ACT',
+        'current_convention_unit',
+        'current_convention_unit',
+        1,
+        'valid',
+        'current_convention_unit',
+        NULL,
+        'scripts/supply/contracts/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md',
+        'scripts/upstream/AMDD_CAMPAIGN_SOURCE_AUTHORITY_WORKSHEET.md'
+    ),
+    (
+        'datarun_public',
         'ACT60',
         'movement_quantity',
         'act60',
@@ -244,6 +350,21 @@ VALUES
         NULL,
         'scripts/supply/contracts/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md',
         'scripts/supply/provenance/task21_supply_product_unit_conventions_2026-07-03.md'
+    ),
+    (
+        'datarun_public',
+        'ACT60',
+        'stocktake_balance',
+        'act60',
+        'ACT',
+        'current_convention_unit',
+        'current_convention_unit',
+        1,
+        'valid',
+        'current_convention_unit',
+        NULL,
+        'scripts/supply/contracts/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md',
+        'scripts/upstream/AMDD_CAMPAIGN_SOURCE_AUTHORITY_WORKSHEET.md'
     ),
     (
         'datarun_public',
@@ -277,6 +398,21 @@ VALUES
     ),
     (
         'datarun_public',
+        'ACT80',
+        'stocktake_balance',
+        'act80',
+        'ACT',
+        'current_convention_unit',
+        'current_convention_unit',
+        1,
+        'valid',
+        'current_convention_unit',
+        NULL,
+        'scripts/supply/contracts/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md',
+        'scripts/upstream/AMDD_CAMPAIGN_SOURCE_AUTHORITY_WORKSHEET.md'
+    ),
+    (
+        'datarun_public',
         'PMQ15MGTape10Tablets',
         'movement_quantity',
         'primaquine_15mg',
@@ -307,6 +443,21 @@ VALUES
     ),
     (
         'datarun_public',
+        'PMQ15MGTape10Tablets',
+        'stocktake_balance',
+        'primaquine_15mg',
+        'primaquine',
+        'current_convention_unit',
+        'current_convention_unit',
+        1,
+        'valid_with_warning',
+        'provisional_smallest_uom_stocktake',
+        'amdd_stocktake_unit_confirmation',
+        'scripts/supply/contracts/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md',
+        'scripts/upstream/AMDD_CAMPAIGN_SOURCE_AUTHORITY_WORKSHEET.md'
+    ),
+    (
+        'datarun_public',
         'PMQTape10Tablets',
         'movement_quantity',
         'primaquine_7_5mg',
@@ -334,6 +485,36 @@ VALUES
         NULL,
         'scripts/supply/contracts/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md',
         'scripts/supply/provenance/task21_supply_product_unit_conventions_2026-07-03.md'
+    ),
+    (
+        'datarun_public',
+        'PMQTape10Tablets',
+        'stocktake_balance',
+        'primaquine_7_5mg',
+        'primaquine',
+        'current_convention_unit',
+        'current_convention_unit',
+        1,
+        'valid_with_warning',
+        'provisional_smallest_uom_stocktake',
+        'amdd_stocktake_unit_confirmation',
+        'scripts/supply/contracts/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md',
+        'scripts/upstream/AMDD_CAMPAIGN_SOURCE_AUTHORITY_WORKSHEET.md'
+    ),
+    (
+        'datarun_public',
+        'PMQ',
+        'stocktake_balance',
+        'primaquine_7_5mg',
+        'primaquine',
+        'current_convention_unit',
+        'current_convention_unit',
+        1,
+        'valid_with_warning',
+        'provisional_smallest_uom_stocktake',
+        'amdd_stocktake_unit_confirmation',
+        'scripts/supply/contracts/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md',
+        'scripts/upstream/AMDD_CAMPAIGN_SOURCE_AUTHORITY_WORKSHEET.md'
     );
 
 COMMENT ON TABLE supply_work.supply_product_unit_bridge IS

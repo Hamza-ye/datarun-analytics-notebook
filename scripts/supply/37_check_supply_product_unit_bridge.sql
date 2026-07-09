@@ -4,8 +4,8 @@
 -- bridge, when valid row definitions drift, or when explicit UOM values
 -- appear and require a new product-boundary profile.
 --
--- The active bridge currently has no product/unit warning gates. The generic
--- warning status remains available for future profiled product/unit caveats.
+-- The active bridge includes warning-gated AMDD stocktake rows where the
+-- provisional smallest-UOM convention must remain visible to downstream work.
 
 \pset null 'NULL'
 
@@ -324,11 +324,11 @@ INSERT INTO product_unit_bridge_check_failures (
 )
 SELECT
     'error',
-    'bridge_row_count_not_eighteen',
+    'bridge_row_count_not_thirty',
     row_count,
-    'Current contract covers eighteen profiled supply category/source-quantity-context rows.'
+    'Current contract covers thirty profiled supply category/source-quantity-context rows, including provisional AMDD stocktake rows.'
 FROM bridge_count
-WHERE row_count <> 18;
+WHERE row_count <> 30;
 
 WITH duplicate_grain AS (
     SELECT
@@ -363,22 +363,34 @@ WITH expected_rows AS (
         VALUES
             ('MRDT25', 'movement_quantity', 'mrdt', 'mRDT', 'pack_25_cassettes', 'cassette', 25::numeric, 'valid', 'reviewed_category_unit_rule', NULL::text),
             ('mrdt_cassette', 'stocktake_balance', 'mrdt', 'mRDT', 'cassette', 'cassette', 1::numeric, 'valid', 'reviewed_category_unit_rule', NULL::text),
+            ('MRDT25', 'stocktake_balance', 'mrdt', 'mRDT', 'cassette', 'cassette', 1::numeric, 'valid_with_warning', 'provisional_smallest_uom_stocktake', 'amdd_stocktake_unit_confirmation'),
+            ('MRDT', 'stocktake_balance', 'mrdt', 'mRDT', 'cassette', 'cassette', 1::numeric, 'valid_with_warning', 'provisional_smallest_uom_stocktake', 'amdd_stocktake_unit_confirmation'),
             ('DRDT10', 'movement_quantity', 'drdt', 'dRDT', 'pack_10_cassettes', 'cassette', 10::numeric, 'valid', 'reviewed_category_unit_rule', NULL::text),
             ('drdt_cassette', 'stocktake_balance', 'drdt', 'dRDT', 'cassette', 'cassette', 1::numeric, 'valid', 'reviewed_category_unit_rule', NULL::text),
+            ('DRDT10', 'stocktake_balance', 'drdt', 'dRDT', 'cassette', 'cassette', 1::numeric, 'valid_with_warning', 'provisional_smallest_uom_stocktake', 'amdd_stocktake_unit_confirmation'),
+            ('DRDT', 'stocktake_balance', 'drdt', 'dRDT', 'cassette', 'cassette', 1::numeric, 'valid_with_warning', 'provisional_smallest_uom_stocktake', 'amdd_stocktake_unit_confirmation'),
             ('ARTINJ', 'movement_quantity', 'artesunate_injection', 'artesunate_injection', 'ampoule', 'ampoule', 1::numeric, 'valid', 'reviewed_category_unit_rule', NULL::text),
             ('Artesunate_60_mg_ampoule', 'stocktake_balance', 'artesunate_injection', 'artesunate_injection', 'ampoule', 'ampoule', 1::numeric, 'valid', 'reviewed_category_unit_rule', NULL::text),
+            ('ARTINJ', 'stocktake_balance', 'artesunate_injection', 'artesunate_injection', 'ampoule', 'ampoule', 1::numeric, 'valid', 'reviewed_category_unit_rule', NULL::text),
             ('ACT20', 'movement_quantity', 'act20', 'ACT', 'current_convention_unit', 'current_convention_unit', 1::numeric, 'valid', 'current_convention_unit', NULL::text),
             ('act20_tape', 'stocktake_balance', 'act20', 'ACT', 'current_convention_unit', 'current_convention_unit', 1::numeric, 'valid', 'current_convention_unit', NULL::text),
+            ('ACT20', 'stocktake_balance', 'act20', 'ACT', 'current_convention_unit', 'current_convention_unit', 1::numeric, 'valid', 'current_convention_unit', NULL::text),
             ('ACT40', 'movement_quantity', 'act40', 'ACT', 'current_convention_unit', 'current_convention_unit', 1::numeric, 'valid', 'current_convention_unit', NULL::text),
             ('act40_tape', 'stocktake_balance', 'act40', 'ACT', 'current_convention_unit', 'current_convention_unit', 1::numeric, 'valid', 'current_convention_unit', NULL::text),
+            ('ACT40', 'stocktake_balance', 'act40', 'ACT', 'current_convention_unit', 'current_convention_unit', 1::numeric, 'valid', 'current_convention_unit', NULL::text),
             ('ACT60', 'movement_quantity', 'act60', 'ACT', 'current_convention_unit', 'current_convention_unit', 1::numeric, 'valid', 'current_convention_unit', NULL::text),
             ('act60_tape', 'stocktake_balance', 'act60', 'ACT', 'current_convention_unit', 'current_convention_unit', 1::numeric, 'valid', 'current_convention_unit', NULL::text),
+            ('ACT60', 'stocktake_balance', 'act60', 'ACT', 'current_convention_unit', 'current_convention_unit', 1::numeric, 'valid', 'current_convention_unit', NULL::text),
             ('ACT80', 'movement_quantity', 'act80', 'ACT', 'current_convention_unit', 'current_convention_unit', 1::numeric, 'valid', 'current_convention_unit', NULL::text),
             ('act80_tape', 'stocktake_balance', 'act80', 'ACT', 'current_convention_unit', 'current_convention_unit', 1::numeric, 'valid', 'current_convention_unit', NULL::text),
+            ('ACT80', 'stocktake_balance', 'act80', 'ACT', 'current_convention_unit', 'current_convention_unit', 1::numeric, 'valid', 'current_convention_unit', NULL::text),
             ('PMQ15MGTape10Tablets', 'movement_quantity', 'primaquine_15mg', 'primaquine', 'current_convention_unit', 'current_convention_unit', 1::numeric, 'valid', 'current_convention_unit', NULL::text),
             ('Primaquin_15_mg_tablet', 'stocktake_balance', 'primaquine_15mg', 'primaquine', 'current_convention_unit', 'current_convention_unit', 1::numeric, 'valid', 'current_convention_unit', NULL::text),
+            ('PMQ15MGTape10Tablets', 'stocktake_balance', 'primaquine_15mg', 'primaquine', 'current_convention_unit', 'current_convention_unit', 1::numeric, 'valid_with_warning', 'provisional_smallest_uom_stocktake', 'amdd_stocktake_unit_confirmation'),
             ('PMQTape10Tablets', 'movement_quantity', 'primaquine_7_5mg', 'primaquine', 'current_convention_unit', 'current_convention_unit', 1::numeric, 'valid', 'current_convention_unit', NULL::text),
-            ('Primaquin_7.5_mg_tablet', 'stocktake_balance', 'primaquine_7_5mg', 'primaquine', 'current_convention_unit', 'current_convention_unit', 1::numeric, 'valid', 'current_convention_unit', NULL::text)
+            ('Primaquin_7.5_mg_tablet', 'stocktake_balance', 'primaquine_7_5mg', 'primaquine', 'current_convention_unit', 'current_convention_unit', 1::numeric, 'valid', 'current_convention_unit', NULL::text),
+            ('PMQTape10Tablets', 'stocktake_balance', 'primaquine_7_5mg', 'primaquine', 'current_convention_unit', 'current_convention_unit', 1::numeric, 'valid_with_warning', 'provisional_smallest_uom_stocktake', 'amdd_stocktake_unit_confirmation'),
+            ('PMQ', 'stocktake_balance', 'primaquine_7_5mg', 'primaquine', 'current_convention_unit', 'current_convention_unit', 1::numeric, 'valid_with_warning', 'provisional_smallest_uom_stocktake', 'amdd_stocktake_unit_confirmation')
     ) AS v(
         source_category_value,
         source_quantity_context,

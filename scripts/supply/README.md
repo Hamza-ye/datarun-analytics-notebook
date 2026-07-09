@@ -131,7 +131,9 @@ meaning to the campaign authority projection.
 
 Routine and AMDD campaign category values share product meaning. The supply
 product/unit bridge is built in this folder and consumed by both routine and
-AMDD campaign quantity projections.
+AMDD campaign quantity projections. It also carries provisional AMDD stocktake
+rows with an explicit `amdd_stocktake_unit_confirmation` gate so stocktake
+work can move without hiding the remaining inventory-unit decision.
 
 Supply product/unit bridge:
 
@@ -218,10 +220,11 @@ reference-status surface and its build/check pass.
 The read-only observed-consumption profile confirms that the AMDD observed
 detail rows can consume upstream reference statuses without deriving planned
 scope from submissions. It also surfaces no-detail submissions and the two
-known receipt issue statuses. Its product-readiness checks show that AMDD
-stocktake rows need explicit product/unit bridge rules for movement-style
-stocktake category values before inventory work. It does not build a persistent
-table.
+known receipt issue statuses. Its product-readiness checks now show AMDD
+stocktake rows joining the product bridge, with RDT/PMQ stocktake rows
+warning-gated. The remaining product issues are direct-HF movement aliases:
+`MRDT`, `DRDT`, `PMQ`, and one `DRDT25` return row. It does not build a
+persistent table.
 
 Next path:
 

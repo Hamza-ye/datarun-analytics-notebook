@@ -466,8 +466,8 @@ Product/unit readiness findings from the same profile:
 | finding | result | implication |
 | --- | --- | --- |
 | accepted movement rows | Most accepted `hf_receipt_902`, `hf_return_904`, `wh_team_receipt_902`, and `wh_team_returns_904` detail rows join the current `supply_product_unit_bridge`. | Current movement bridge is usable for mapped rows. |
-| accepted movement aliases | 42 accepted `hf_receipt_902` rows are unmapped (`MRDT`, `DRDT`, `PMQ`); 1 accepted `hf_return_904` row is unmapped (`DRDT25`). | Product bridge needs alias decisions or these rows remain product issues. |
-| accepted stocktake rows | 7,549 accepted `wh_stocktake_901` rows use categories that exist in the bridge only under `movement_quantity`; 28 more stocktake rows use currently unmapped aliases (`MRDT`, `DRDT`, `PMQ`). | AMDD stocktake cannot use the current bridge as-is. It needs explicit `stocktake_balance` rules for AMDD category values. |
+| accepted direct-HF movement aliases | 42 accepted `hf_receipt_902` rows still do not have accepted movement rules: `MRDT` 20 rows, `DRDT` 3 rows, and `PMQ` 19 rows. One accepted `hf_return_904` row has unmapped `DRDT25`. | Product bridge needs a lane-safe decision for direct-HF movement aliases before those rows are product-complete. |
+| accepted stocktake rows | All 7,577 accepted `wh_stocktake_901` detail rows now join the bridge: 4,848 rows are `valid` and 2,729 RDT/PMQ rows are `valid_with_warning` under `amdd_stocktake_unit_confirmation`. | Stocktake can move into candidate product projections with the warning visible. Inventory/reconciliation acceptance must still close or deliberately carry the stocktake unit gate. |
 | accepted quantity parsing | accepted detail has no unusable quantity rows. | Product issues are category/context rules, not quantity parsing. |
 
 RDT/PMQ stocktake diagnostic evidence:
@@ -483,9 +483,11 @@ RDT/PMQ stocktake diagnostic evidence:
 
 This does not support a blanket rule that store-point stocktake quantities are
 pack/kit counts while HF/target-holder stocktake quantities are cassette/tablet
-counts. It supports a stricter next step: define AMDD stocktake
-`source_category_value + stocktake_balance` product/unit rows deliberately,
-with holder status visible, before any inventory calculation consumes them.
+counts. The current bridge therefore treats AMDD stocktake RDT/PMQ quantities
+as smallest-UOM counts with multiplier `1`, keeps those rows
+`valid_with_warning`, and carries the `amdd_stocktake_unit_confirmation` gate.
+If inventory later confirms store-point stocktake was counted in pack/kit/tape
+units, patch only those warning-gated rows and re-run the profile.
 
 ## Layer Sequence
 
@@ -645,10 +647,10 @@ reference statuses explicitly:
 2. Decide whether no-detail active submissions stay in a separate
    observed-participation/quality surface or are deliberately out of scope for
    product/inventory detail.
-3. Decide AMDD stocktake product/unit rules for movement-style stocktake
-   categories such as `MRDT25`, `DRDT10`, `PMQ15MGTape10Tablets`, and
-   `PMQTape10Tablets` under `stocktake_balance`; do not reuse the movement
-   multiplier by default.
+3. Decide the direct-HF movement alias rule for `MRDT`, `DRDT`, `PMQ`, and
+   `DRDT25` in `hf_receipt_902` / `hf_return_904`. Based on field convention,
+   these are likely smallest-UOM rows, but the decision must be lane-safe
+   because `movement_quantity` also covers store/team movement rows.
 4. Build a persistent AMDD observed-detail candidate only after its input
    reference statuses, issue statuses, no-detail policy, and checks are
    declared.
@@ -665,5 +667,7 @@ reference candidates. Before accepting a persistent observed extraction output:
 - choose whether active submissions without detail rows are carried in a
   separate observed-participation/quality surface or declared out of scope for
   product/inventory detail.
-- accept or patch AMDD stocktake product/unit bridge rules for the
-  movement-style category values used in `wh_stocktake_901`.
+- close or carry the `amdd_stocktake_unit_confirmation` gate before accepting
+  AMDD inventory/reconciliation outputs.
+- decide the lane-safe direct-HF movement alias rule for `MRDT`, `DRDT`,
+  `PMQ`, and `DRDT25`.
