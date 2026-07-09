@@ -2,8 +2,8 @@
 
 Date: 2026-07-09
 
-Status: draft for review. This document defines the AMDD-only handoff boundary
-before any AMDD inventory/accountability build SQL is accepted.
+Status: accepted. This document defines the AMDD-only handoff boundary before
+any AMDD inventory/accountability build SQL is accepted.
 
 ## Purpose
 
@@ -58,7 +58,7 @@ The handoff must not consume:
 
 ## Current Evidence Snapshot
 
-These counts describe the current `datarun_meta` evidence used while drafting
+These counts describe the current `datarun_meta` evidence used while accepting
 this contract. They are evidence, not permanent thresholds.
 
 | evidence | count |
@@ -170,9 +170,14 @@ and product_readiness_status in ('valid', 'valid_with_warning')
 and base_unit_quantity is not null
 ```
 
-`valid_with_warning` rows may enter the candidate handoff when the warning is
-not otherwise marked blocking by this contract. The warning must remain visible
-and must not be rewritten as clean `valid`.
+`valid_with_warning` rows are eligible for the candidate handoff under this
+contract. The warning must remain visible and must not be rewritten as clean
+`valid`.
+
+A later contract revision may make a specific warning gate blocking only with
+explicit evidence and justification. If that happens, update the owning layer
+and rerun downstream surfaces instead of adding defensive assumptions in
+inventory code.
 
 Current eligible-with-warning gate:
 
@@ -224,10 +229,11 @@ as:
 - `submission_last_modified_date`;
 - `event_created_at`.
 
-The first build may derive a parsed `business_date` only if the profile proves
-a safe parsing rule and keeps the raw source value. It must not use routine
-monthly stocktake selection, routine receipt windows, closed-consecutive
-period inference, or routine consumption formulas.
+The first build must keep the raw source date value. It may add a parsed
+`business_date` only as a helper column if the profile proves a safe parsing
+rule. The parsed date must not drive routine monthly stocktake selection,
+routine receipt windows, closed-consecutive period inference, or routine
+consumption formulas.
 
 Any selected stocktake snapshot policy for AMDD must be declared after this
 handoff, before reconciliation or balance comparison depends on selected
@@ -235,16 +241,16 @@ snapshots.
 
 ## Required Output Shape
 
-The first build should create:
+The first build must create:
 
 ```text
 supply_work.supply_amdd_inventory_accountability_handoff
 ```
 
-The handoff may include both detail-grain rows and submission-status-only rows
-if the output key and `source_row_grain` make the distinction explicit. If the
-implementation keeps no-detail submissions in a separate companion table, the
-companion must be clearly named and checked with the handoff.
+This handoff table must include both detail-grain rows and
+submission-status-only rows. The output key and `source_row_grain` must make
+the distinction explicit. Do not split no-detail submissions into a companion
+table for this first handoff unless this contract is deliberately revised.
 
 Required minimal columns:
 
@@ -290,7 +296,7 @@ Required minimal columns:
 - `source_surface`
 - `source_status`
 
-The handoff should stay lean. Detailed row-review fields belong in a separate
+The handoff must stay lean. Detailed row-review fields belong in a separate
 QA/audit surface if they grow beyond the minimal status needed to route rows.
 
 ## Check Requirements
@@ -346,7 +352,7 @@ Stop before accepting build SQL if any of these appear:
   into AMDD;
 - parked middle-chain templates are treated as resolved stock effects.
 
-## Accepted Defaults For This Draft
+## Accepted Decisions
 
 - `hf_receipt_902` is inbound stock to the campaign target holder when
   reference and product status are ready.

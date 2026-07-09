@@ -63,13 +63,11 @@ Current standing:
   source-reported consumption.
 - The AMDD campaign observed/detail status candidate now covers the five active
   supply lanes with reference statuses, no-detail submission visibility, and
-  product bridge readiness statuses. It is not an inventory/ledger input until
-  the AMDD inventory/accountability contract accepts how issue/status rows are
-  carried forward.
-- The AMDD inventory/accountability handoff contract is drafted for review in
+  product bridge readiness statuses. It is an AMDD inventory/accountability
+  input only through the accepted AMDD handoff contract.
+- The AMDD inventory/accountability handoff contract is accepted in
   [contracts/SUPPLY_AMDD_INVENTORY_ACCOUNTABILITY_HANDOFF_CONTRACT.md](/home/hamza/datarun_analytics/scripts/supply/contracts/SUPPLY_AMDD_INVENTORY_ACCOUNTABILITY_HANDOFF_CONTRACT.md).
-  Do not build AMDD inventory/accountability SQL until that contract is
-  reviewed and accepted.
+  Task32 profiling may proceed from that accepted boundary.
 - Layer and naming rules are recorded in
   [../upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md](/home/hamza/datarun_analytics/scripts/upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md).
 
@@ -240,10 +238,10 @@ AMDD inventory/accountability handoff contract:
 
 - [SUPPLY_AMDD_INVENTORY_ACCOUNTABILITY_HANDOFF_CONTRACT.md](/home/hamza/datarun_analytics/scripts/supply/contracts/SUPPLY_AMDD_INVENTORY_ACCOUNTABILITY_HANDOFF_CONTRACT.md)
 
-This draft contract defines the AMDD-only boundary for stock-effect,
+This accepted contract defines the AMDD-only boundary for stock-effect,
 stock-snapshot, and accountability-edge handoff rows from the current 53/54
-surfaces. It must be reviewed before Task32 profiling and Task33 build/check
-work depend on it.
+surfaces. Task32 profiling should use it as the input contract before Task33
+build/check work.
 
 Next path:
 
