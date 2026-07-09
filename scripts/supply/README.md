@@ -67,7 +67,10 @@ Current standing:
   input only through the accepted AMDD handoff contract.
 - The AMDD inventory/accountability handoff contract is accepted in
   [contracts/SUPPLY_AMDD_INVENTORY_ACCOUNTABILITY_HANDOFF_CONTRACT.md](/home/hamza/datarun_analytics/scripts/supply/contracts/SUPPLY_AMDD_INVENTORY_ACCOUNTABILITY_HANDOFF_CONTRACT.md).
-  Task32 profiling may proceed from that accepted boundary.
+- Task32 AMDD inventory/accountability input profiling is complete in
+  [provenance/task32_amdd_inventory_accountability_input_profile_2026-07-09.md](/home/hamza/datarun_analytics/scripts/supply/provenance/task32_amdd_inventory_accountability_input_profile_2026-07-09.md).
+  It produced no error findings; Task33 build/check work is ready from that
+  accepted boundary.
 - Layer and naming rules are recorded in
   [../upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md](/home/hamza/datarun_analytics/scripts/upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md).
 
@@ -237,11 +240,14 @@ moves heavy row-review detail into a separate QA/audit surface.
 AMDD inventory/accountability handoff contract:
 
 - [SUPPLY_AMDD_INVENTORY_ACCOUNTABILITY_HANDOFF_CONTRACT.md](/home/hamza/datarun_analytics/scripts/supply/contracts/SUPPLY_AMDD_INVENTORY_ACCOUNTABILITY_HANDOFF_CONTRACT.md)
+- [55_profile_supply_amdd_inventory_accountability_inputs.sql](/home/hamza/datarun_analytics/scripts/supply/55_profile_supply_amdd_inventory_accountability_inputs.sql)
+- [provenance/task32_amdd_inventory_accountability_input_profile_2026-07-09.md](/home/hamza/datarun_analytics/scripts/supply/provenance/task32_amdd_inventory_accountability_input_profile_2026-07-09.md)
 
 This accepted contract defines the AMDD-only boundary for stock-effect,
 stock-snapshot, and accountability-edge handoff rows from the current 53/54
-surfaces. Task32 profiling should use it as the input contract before Task33
-build/check work.
+surfaces. Task32 profiling passed with no error findings. Task33 build/check
+work must create the first AMDD inventory/accountability handoff from the
+accepted contract and profile result.
 
 Next path:
 
@@ -256,12 +262,12 @@ quantity projection through the same product bridge.
    decision to infer across nonconsecutive stocktake gaps.
 2. If BI-facing routine outputs are needed, define their accepted input and
    status semantics from the checked routine inference surface first.
-3. AMDD campaign inventory or closeout can be opened as its own AMDD-only
-   slice when its accepted inputs, observed extraction boundary,
-   movement/custody rules, and status semantics are declared. Before that,
-   decide or carry the direct-HF alias gate for `MRDT`, `DRDT`, `PMQ`, and
-   `DRDT25`, and carry unresolved/reference issue rows with status instead of
-   dropping them. The active sequencing/onboarding surface for this work is
+3. AMDD campaign inventory/accountability is now ready for Task33 build/check
+   work. The accepted input boundary is the AMDD inventory/accountability
+   contract plus the Task32 profile result. Direct-HF alias gate rows for
+   `MRDT`, `DRDT`, `PMQ`, and `DRDT25` remain visible product issue rows, and
+   reference/no-detail rows remain carried with status instead of being
+   dropped. The active sequencing/onboarding surface for this work is
    [task31_amdd_inventory_accountability_work_plan_2026-07-09.md](/home/hamza/datarun_analytics/scripts/supply/provenance/task31_amdd_inventory_accountability_work_plan_2026-07-09.md).
    Non-AMDD campaign comparison is relevant only if promoting reusable
    campaign relationships into `ref_core`.

@@ -185,6 +185,9 @@ layers.
 
 ### Task 32: AMDD Inventory Input Profile
 
+Status: complete. See
+[task32_amdd_inventory_accountability_input_profile_2026-07-09.md](/home/hamza/datarun_analytics/scripts/supply/provenance/task32_amdd_inventory_accountability_input_profile_2026-07-09.md).
+
 Create:
 
 ```text
