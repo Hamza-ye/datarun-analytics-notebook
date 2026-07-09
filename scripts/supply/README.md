@@ -66,6 +66,10 @@ Current standing:
   product bridge readiness statuses. It is not an inventory/ledger input until
   the AMDD inventory/accountability contract accepts how issue/status rows are
   carried forward.
+- The AMDD inventory/accountability handoff contract is drafted for review in
+  [contracts/SUPPLY_AMDD_INVENTORY_ACCOUNTABILITY_HANDOFF_CONTRACT.md](/home/hamza/datarun_analytics/scripts/supply/contracts/SUPPLY_AMDD_INVENTORY_ACCOUNTABILITY_HANDOFF_CONTRACT.md).
+  Do not build AMDD inventory/accountability SQL until that contract is
+  reviewed and accepted.
 - Layer and naming rules are recorded in
   [../upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md](/home/hamza/datarun_analytics/scripts/upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md).
 
@@ -231,6 +235,15 @@ submissions, 43 accepted direct-HF product issue rows, and 2,729 stocktake
 warning-gate rows under `amdd_stocktake_unit_confirmation`. These rows should
 stay visible in downstream AMDD surfaces unless a later contract deliberately
 moves heavy row-review detail into a separate QA/audit surface.
+
+AMDD inventory/accountability handoff contract:
+
+- [SUPPLY_AMDD_INVENTORY_ACCOUNTABILITY_HANDOFF_CONTRACT.md](/home/hamza/datarun_analytics/scripts/supply/contracts/SUPPLY_AMDD_INVENTORY_ACCOUNTABILITY_HANDOFF_CONTRACT.md)
+
+This draft contract defines the AMDD-only boundary for stock-effect,
+stock-snapshot, and accountability-edge handoff rows from the current 53/54
+surfaces. It must be reviewed before Task32 profiling and Task33 build/check
+work depend on it.
 
 Next path:
 
