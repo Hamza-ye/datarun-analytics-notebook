@@ -20,6 +20,10 @@
 --   inventory ledger, stock balance, campaign closeout, custody policy,
 --   completeness surface, BI mart, or generic campaign contract.
 --
+-- Issue/status rows are carried forward when they can remain source-visible.
+-- Readiness booleans and status columns are routing hints, not deletion rules.
+-- Heavy row-review workflow belongs to a separate QA/audit surface.
+--
 -- In scope for this observed profile:
 -- - hf_receipt_902
 -- - hf_return_904
@@ -1263,13 +1267,13 @@ statused AS (
         j.*,
         CASE
             WHEN NOT j.reference_accepted_flag
-                THEN 'not_product_eligible_reference_status'
+                THEN 'product_not_ready_reference_status'
             ELSE j.product_join_status
         END AS product_readiness_status,
         (
             j.reference_accepted_flag
             AND j.product_join_status IN ('valid', 'valid_with_warning')
-        ) AS product_quantity_eligible_flag
+        ) AS product_quantity_ready_flag
     FROM joined j
 )
 SELECT
@@ -1377,8 +1381,8 @@ detail_summary AS (
         submission_uid,
         count(*) AS detail_rows,
         count(*) FILTER (WHERE reference_accepted_flag) AS reference_accepted_detail_rows,
-        count(*) FILTER (WHERE product_quantity_eligible_flag)
-            AS product_quantity_eligible_detail_rows,
+        count(*) FILTER (WHERE product_quantity_ready_flag)
+            AS product_quantity_ready_detail_rows,
         count(*) FILTER (
             WHERE reference_accepted_flag
               AND product_join_status = 'valid_with_warning'
@@ -1386,11 +1390,7 @@ detail_summary AS (
         count(*) FILTER (
             WHERE reference_accepted_flag
               AND product_join_status NOT IN ('valid', 'valid_with_warning')
-        ) AS product_issue_detail_rows,
-        count(*) FILTER (WHERE category_quality_status <> 'ok')
-            AS category_issue_detail_rows,
-        count(*) FILTER (WHERE quantity_quality_status <> 'ok')
-            AS quantity_issue_detail_rows
+        ) AS product_issue_detail_rows
     FROM supply_work.supply_amdd_campaign_observed_detail
     GROUP BY submission_uid
 ),
@@ -1412,12 +1412,10 @@ statused AS (
         COALESCE(ds.detail_rows, 0) AS detail_rows,
         COALESCE(ds.reference_accepted_detail_rows, 0)
             AS reference_accepted_detail_rows,
-        COALESCE(ds.product_quantity_eligible_detail_rows, 0)
-            AS product_quantity_eligible_detail_rows,
+        COALESCE(ds.product_quantity_ready_detail_rows, 0)
+            AS product_quantity_ready_detail_rows,
         COALESCE(ds.product_warning_detail_rows, 0) AS product_warning_detail_rows,
         COALESCE(ds.product_issue_detail_rows, 0) AS product_issue_detail_rows,
-        COALESCE(ds.category_issue_detail_rows, 0) AS category_issue_detail_rows,
-        COALESCE(ds.quantity_issue_detail_rows, 0) AS quantity_issue_detail_rows,
         COALESCE(ds.detail_rows, 0) > 0 AS has_observed_detail_flag,
         CASE
             WHEN COALESCE(ds.detail_rows, 0) = 0 THEN 'no_detail_rows'
@@ -1432,7 +1430,7 @@ SELECT
     CASE
         WHEN NOT has_observed_detail_flag THEN 'no_detail_rows'
         WHEN NOT reference_accepted_flag
-            THEN 'not_product_eligible_reference_status'
+            THEN 'product_not_ready_reference_status'
         WHEN product_issue_detail_rows > 0 THEN 'product_issue_rows'
         WHEN product_warning_detail_rows > 0 THEN 'valid_with_warning'
         ELSE 'valid'

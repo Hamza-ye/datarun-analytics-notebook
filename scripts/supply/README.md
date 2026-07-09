@@ -64,7 +64,8 @@ Current standing:
 - The AMDD campaign observed/detail status candidate now covers the five active
   supply lanes with reference statuses, no-detail submission visibility, and
   product bridge readiness statuses. It is not an inventory/ledger input until
-  the AMDD inventory/accountability contract accepts the remaining issue gates.
+  the AMDD inventory/accountability contract accepts how issue/status rows are
+  carried forward.
 - Layer and naming rules are recorded in
   [../upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md](/home/hamza/datarun_analytics/scripts/upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md).
 
@@ -227,7 +228,9 @@ The current AMDD observed/detail status pair is built by 53/54. It creates:
 The check passes with no structural errors. It intentionally surfaces four
 review classes: 11 target-holder reference issue detail rows, 89 no-detail
 submissions, 43 accepted direct-HF product issue rows, and 2,729 stocktake
-warning-gate rows under `amdd_stocktake_unit_confirmation`.
+warning-gate rows under `amdd_stocktake_unit_confirmation`. These rows should
+stay visible in downstream AMDD surfaces unless a later contract deliberately
+moves heavy row-review detail into a separate QA/audit surface.
 
 Next path:
 
@@ -246,7 +249,8 @@ quantity projection through the same product bridge.
    slice when its accepted inputs, observed extraction boundary,
    movement/custody rules, and status semantics are declared. Before that,
    decide or carry the direct-HF alias gate for `MRDT`, `DRDT`, `PMQ`, and
-   `DRDT25`. Non-AMDD campaign comparison is relevant only if promoting
+   `DRDT25`, and carry unresolved/reference issue rows with status instead of
+   dropping them. Non-AMDD campaign comparison is relevant only if promoting
    reusable campaign relationships into `ref_core`.
 
 Retired downstream marts:

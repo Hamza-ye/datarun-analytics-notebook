@@ -510,6 +510,13 @@ The check has no structural errors. It carries current issues as review rows:
 | `accepted_product_issue_detail_rows` | 43 detail rows | Direct-HF product aliases remain visible until the lane-safe alias rule is accepted. |
 | `stocktake_warning_gate_rows` | 2,729 detail rows | RDT/PMQ stocktake rows carry `amdd_stocktake_unit_confirmation`. |
 
+Routing precedent from the routine supply path applies here: issue and warning
+states are data products, not debug leftovers. If a row can be carried forward
+with source identifiers and a compact status, carry it. Do not silently drop it
+from the next surface. Keep the core handoff lean; detailed row-review workflow
+belongs in checks or a separate QA/audit surface if it grows beyond minimal
+status and lineage.
+
 ## Layer Sequence
 
 Use this order to keep the work from drifting:
@@ -690,5 +697,5 @@ product/inventory outputs:
 - decide the lane-safe direct-HF movement alias rule for `MRDT`, `DRDT`,
   `PMQ`, and `DRDT25`.
 - decide whether the two carried target-holder reference issue submissions are
-  patched upstream before inventory, or remain issue rows excluded from accepted
-  inventory calculations.
+  patched upstream before inventory, or remain carried as issue/status rows in
+  the inventory handoff.

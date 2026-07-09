@@ -4,6 +4,9 @@
 -- issue visibility. Known AMDD reference/product gaps are surfaced as review
 -- rows instead of blocking the candidate.
 --
+-- Review findings here are visibility handoffs. They do not mean the source
+-- rows should disappear from later AMDD surfaces.
+--
 -- This is not an inventory ledger, stock balance, campaign closeout, custody
 -- policy, completeness surface, BI mart, or generic campaign contract.
 
@@ -359,7 +362,7 @@ WHERE status NOT IN (
     'unmapped_source_category',
     'unexpected_source_quantity_context',
     'unusable_quantity',
-    'not_product_eligible_reference_status',
+    'product_not_ready_reference_status',
     'no_detail_rows',
     'product_issue_rows'
 )
