@@ -1,0 +1,355 @@
+# Task 31: AMDD Inventory Accountability Work Plan
+
+Date: 2026-07-09
+
+Status: active work plan. This is not a contract and does not create or accept
+database objects. It defines the sequence, pause points, accepted inputs, and
+handoffs for the AMDD inventory/accountability work so future sessions can
+continue without reopening the same upstream investigations.
+
+## Goals
+
+Build the AMDD campaign inventory/accountability path from the current durable
+layers, ending with cleanly checked `supply_work` candidate tables and matching
+documentation.
+
+The work must answer only the AMDD stock-accountability problem:
+
+```text
+AMDD source authority and observed/status candidates
+-> AMDD inventory/accountability contract
+-> profiled candidate inputs
+-> inventory/accountability handoff rows
+-> later AMDD reconciliation and routine interface only after acceptance
+```
+
+The work must keep these concerns separate:
+
+- platform source extraction;
+- AMDD planned holder/store/team context;
+- observed submission/detail status;
+- product/base-unit meaning;
+- inventory/accountability signs and stock effects;
+- QA/audit visibility;
+- later routine negative-inventory interface.
+
+## Definition Of Done
+
+The AMDD inventory/accountability path is done for this slice only when:
+
+1. An AMDD inventory/accountability handoff contract exists under
+   `scripts/supply/contracts/` and declares accepted inputs, holder grain,
+   row types, signs, stocktake policy, status policy, and exclusions.
+2. A read-only profile SQL proves the candidate input shape from the accepted
+   current surfaces before any persistent inventory table is built.
+3. Build/check SQL creates checked AMDD inventory/accountability candidate
+   table(s) in `supply_work`.
+4. Checks prove grain uniqueness, row conservation from accepted inputs,
+   warning/issue visibility, product-readiness behavior, and dependency
+   isolation from parked/removal-bound artifacts.
+5. Issue rows that can be carried forward remain visible. They are not silently
+   dropped, and they do not redefine the algorithm.
+6. README, work-schema disposition audit, contract references, and provenance
+   notes agree about which artifacts are active inputs, candidates, parked
+   evidence, backlog items, or removal-bound.
+7. Any user decision or external inventory-staff answer that changes product
+   units, signs, or holder meaning is applied at the narrow owning layer and
+   downstream surfaces are rerun.
+
+## Current Accepted Starting Point
+
+Start from these documented facts. Do not re-derive them from observed stock
+rows unless the source data changed and the corresponding profile/check is
+being rerun.
+
+| fact | current source |
+| --- | --- |
+| AMDD must be reference-first: planned DataRun context comes before observed rows. | [AMDD_CAMPAIGN_SOURCE_AUTHORITY_WORKSHEET.md](/home/hamza/datarun_analytics/scripts/upstream/AMDD_CAMPAIGN_SOURCE_AUTHORITY_WORKSHEET.md) |
+| Inventory/ledger work requires a separate contract for signs, stocktake selection, windows, reconciliation, and accepted input projections. | [REFERENCE_LIST_LAYERING_CONTRACT.md](/home/hamza/datarun_analytics/scripts/upstream/REFERENCE_LIST_LAYERING_CONTRACT.md) |
+| Current AMDD observed/status path is the 53/54 pair. | [53_build_supply_amdd_campaign_observed_detail.sql](/home/hamza/datarun_analytics/scripts/supply/53_build_supply_amdd_campaign_observed_detail.sql), [54_check_supply_amdd_campaign_observed_detail.sql](/home/hamza/datarun_analytics/scripts/supply/54_check_supply_amdd_campaign_observed_detail.sql) |
+| Product/base-unit meaning comes from the current supply product/unit bridge. | [SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md](/home/hamza/datarun_analytics/scripts/supply/contracts/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md) |
+| Routine inventory is accepted only for routine surfaces and must not consume AMDD/campaign projections. Its shape is precedent only. | [SUPPLY_ROUTINE_INVENTORY_LEDGER_HANDOFF_CONTRACT.md](/home/hamza/datarun_analytics/scripts/supply/contracts/SUPPLY_ROUTINE_INVENTORY_LEDGER_HANDOFF_CONTRACT.md) |
+| Old AMDD source-lane and product projections are evidence until explicitly reused or superseded. | [WORK_SCHEMA_DISPOSITION_AUDIT.md](/home/hamza/datarun_analytics/scripts/upstream/WORK_SCHEMA_DISPOSITION_AUDIT.md) |
+
+Current 53/54 database outputs:
+
+| table | standing |
+| --- | --- |
+| `supply_work.supply_amdd_campaign_observed_detail` | Current AMDD detail-grain observed/reference/product-readiness candidate. |
+| `supply_work.supply_amdd_campaign_observed_submission_status` | Current AMDD submission-grain companion for no-detail and status visibility. |
+
+Current known review classes:
+
+| class | current count | handling |
+| --- | ---: | --- |
+| target-holder reference issue detail rows | 11 | Carry visibly. Do not let them define the algorithm. |
+| no-detail submissions | 89 | Carry at submission grain unless a later source contract says no detail means zero. |
+| direct-HF product issue detail rows | 43 | Carry visibly until a lane-safe direct-HF alias rule is accepted or deliberately carried. |
+| AMDD stocktake warning-gate rows | 2,729 | Usable as `valid_with_warning` under `amdd_stocktake_unit_confirmation`. |
+
+## Active Inputs For The Next Contract
+
+The AMDD inventory/accountability contract may consume only:
+
+- `supply_work.supply_amdd_campaign_observed_detail`;
+- `supply_work.supply_amdd_campaign_observed_submission_status`;
+- `supply_work.supply_product_unit_bridge`;
+- source docs and checks listed in this plan as evidence.
+
+The contract may use the routine inventory contract only as a pattern for
+layer discipline, warning visibility, QA separation, and check requirements.
+It must not copy routine signs, monthly stocktake selection, receipt windows,
+or inferred-consumption rules into AMDD without declaring them for AMDD.
+
+## Parked Or Evidence-Only Artifacts
+
+These must not become active inventory inputs by accident:
+
+| artifact | current handling |
+| --- | --- |
+| `49_profile_supply_amdd_hf_holder_source_lanes.sql` | Evidence/profile only. |
+| `50_build_supply_amdd_hf_holder_observed_detail.sql` and `51_check_supply_amdd_hf_holder_observed_detail.sql` | Parked HF-holder-only build/check pair; predates mixed stocktake holder classification. Do not execute for new inventory work. |
+| `52_profile_supply_amdd_observed_reference_consumption.sql` | Evidence/profile for the current 53/54 path. |
+| `supply_work.supply_campaign_team_movement_authority_projection` | Checked domain candidate and evidence. Not a ledger, stock balance, closeout, or final custody policy. |
+| `supply_work.supply_campaign_team_movement_product_quantity_projection` | Checked product-aware campaign movement candidate. Do not use as the primary AMDD inventory input unless the new contract explicitly reconciles it with 53/54. |
+| `disbursement_invoice_903`, `inbound_receipt_902`, `stock_transfer_905` | Parked middle/first chain templates until target-holder, store-point, and selectable-team relationships are accepted for that slice. |
+| Old removal-bound supply objects | Must remain absent and unused. |
+
+Non-AMDD campaign comparison/profiling is not a prerequisite for this AMDD-only
+inventory/accountability path.
+
+## Safe Product Assumptions
+
+Proceed with the current product bridge rule:
+
+```text
+AMDD wh_stocktake_901 RDT/PMQ stocktake values
+-> smallest-UOM multiplier 1
+-> valid_with_warning
+-> decision gate amdd_stocktake_unit_confirmation
+```
+
+This is safe enough to build candidate AMDD inventory surfaces because the gate
+stays visible. If inventory staff later confirms a different convention for
+store-point stocktake packs/kits/tapes, patch the product bridge or consuming
+product projection at that narrow gate and rerun downstream surfaces.
+
+Direct-HF movement aliases remain product issue rows for now:
+
+```text
+MRDT, DRDT, PMQ, DRDT25 under movement_quantity
+```
+
+They must be carried visibly. They are not clean product-complete rows until a
+lane-safe direct-HF alias/unit decision is accepted.
+
+## Work Sequence
+
+### Task 31A: AMDD Inventory/Accountability Handoff Contract
+
+Create:
+
+```text
+scripts/supply/contracts/SUPPLY_AMDD_INVENTORY_ACCOUNTABILITY_HANDOFF_CONTRACT.md
+```
+
+The contract must be durable. It should not narrate progress. It should define:
+
+- purpose and non-goals;
+- accepted inputs;
+- holder grain and holder role/status;
+- row types: movement, snapshot, status-only;
+- movement signs and stock-effect semantics;
+- stocktake policy;
+- no-detail submission policy;
+- product readiness and warning/issue carry-forward policy;
+- minimal required output columns;
+- required checks;
+- exclusions and future interfaces.
+
+Pause for Hamza review before any build SQL.
+
+Questions to resolve or explicitly carry in the contract:
+
+| question | default if not answered yet | impact |
+| --- | --- | --- |
+| Is `hf_return_904` accepted as damaged/expired removal from the target holder? | Yes, model as negative/removal from target holder. | Defines target-holder stock effect. |
+| Is `wh_team_receipt_902` store-point/team issue to selected distribution team? | Carry as store/team movement candidate until accepted. | Defines store and distribution-team accountability. |
+| Is `wh_team_returns_904` selected distribution-team return to store point? | Carry as store/team movement candidate until accepted. | Defines closeout/accountability direction. |
+| Are no-detail submissions status-only? | Yes, unless a source contract later says no detail means zero. | Prevents fake zero detail rows. |
+| Should direct-HF aliases enter core calculations? | No, carry visibly as product issue rows until accepted. | Prevents silent unit mistakes. |
+
+Stop if the contract starts defining source extraction, target-list authority,
+product bridge rows, BI metrics, or routine adjustments. Those belong to other
+layers.
+
+### Task 32: AMDD Inventory Input Profile
+
+Create:
+
+```text
+scripts/supply/55_profile_supply_amdd_inventory_accountability_inputs.sql
+```
+
+This must be read-only. It profiles only the accepted current inputs and should
+show:
+
+- rows by template/lane/reference status/product readiness;
+- candidate movement rows;
+- candidate snapshot rows;
+- no-detail submissions;
+- direct-HF product issue rows;
+- stocktake warning-gate rows;
+- reference issue rows;
+- parked or unmodeled lane counts that could affect later reconciliation.
+
+Pause after the profile. Do not modify the algorithm from edge cases. Edge
+cases surface as issue/status rows or upstream patch work.
+
+### Task 33: AMDD Inventory/Accountability Candidate Build
+
+Create:
+
+```text
+scripts/supply/56_build_supply_amdd_inventory_accountability_handoff.sql
+scripts/supply/57_check_supply_amdd_inventory_accountability_handoff.sql
+```
+
+Expected database output name:
+
+```text
+supply_work.supply_amdd_inventory_accountability_handoff
+```
+
+If no-detail submissions need their own persistent companion after profiling,
+use a clearly named companion such as:
+
+```text
+supply_work.supply_amdd_inventory_accountability_submission_status
+```
+
+The core handoff should stay lean and carry only minimal routing/status
+columns. Heavy row review belongs in a later QA/audit surface.
+
+Required candidate behavior:
+
+- carry usable and issue-visible rows;
+- calculate stock effects only for rows that are ready under the contract;
+- keep warning gates and product/reference issue statuses visible;
+- do not drop no-detail submissions silently;
+- do not infer missing chain movement as zero;
+- do not consume parked/removal-bound artifacts.
+
+Pause after the check passes and commit the coherent pass before starting
+reconciliation or stocktake-selection work.
+
+### Task 34: AMDD Stocktake Snapshot Policy
+
+Decide and document whether AMDD stocktake is:
+
+- submission-grain evidence only;
+- selected latest snapshot per holder/product/campaign period;
+- selected by campaign closeout timing;
+- split between target-holder and store-point snapshot rules.
+
+Do not copy routine monthly selection by default. AMDD stocktake belongs to a
+campaign/accountability window unless a contract declares a monthly interface.
+
+If selection changes balances or reconciliation, draft/review the policy before
+build SQL.
+
+### Task 35: AMDD Accountability/Reconciliation Candidate
+
+Only after Task 33 and any needed Task 34 contract/policy are accepted, build a
+candidate reconciliation surface that compares accepted AMDD stock effects and
+snapshots.
+
+Candidate comparison inputs may include:
+
+- target-holder receipts;
+- damaged/expired removals;
+- accepted store/team issue/return effects;
+- accepted stocktake snapshots;
+- product/readiness/status context.
+
+The candidate must not treat parked invoice/inbound/transfer templates as zero
+or resolved. They remain visible as not-yet-modeled chain context until their
+source-authority question is opened.
+
+### Task 36: AMDD/Routine Interface
+
+Future only. Start this after AMDD inventory/accountability is accepted.
+
+Purpose:
+
+```text
+Compare accepted AMDD holder/product/period evidence with routine negative
+inferred/apparent consumption rows.
+```
+
+Rules:
+
+- do not mutate routine inference silently;
+- do not hide routine negative QA evidence;
+- do not use AMDD rows to patch routine unless the shared holder/product/period
+  grain and status policy are accepted.
+
+### Task 37: Supply Artifact Disposition Cleanup
+
+After the AMDD inventory/accountability candidate lands, update:
+
+- `scripts/supply/README.md`;
+- `scripts/upstream/WORK_SCHEMA_DISPOSITION_AUDIT.md`;
+- relevant provenance notes, especially the task29 handoff list status;
+- contract references;
+- comments on any old SQL that remains parked/evidence-only.
+
+Every supply artifact should be classified as one of:
+
+- active input;
+- checked candidate;
+- contract;
+- read-only profile/evidence;
+- parked backlog item;
+- removal-bound.
+
+## Planned Pause And Commit Points
+
+Pause and commit after each coherent pass:
+
+| pause | commit content | ask Hamza |
+| --- | --- | --- |
+| After Task 31A contract draft | Contract doc only, plus README link if useful. | Review signs, holder grain, no-detail policy, direct-HF alias carry, and exclusions. |
+| After Task 32 profile | Read-only profile SQL and profile note/README update. | Confirm whether profile findings change contract decisions or only create issue rows. |
+| After Task 33 build/check | Build/check SQL, README, disposition audit, DB comments if added. | Confirm whether inventory handoff is accepted for reconciliation. |
+| After Task 34 policy if needed | Stocktake policy contract/profile/build docs. | Accept snapshot selection before balance/reconciliation work. |
+| After Task 35 reconciliation candidate | Reconciliation SQL/check/docs. | Decide whether to open AMDD/routine interface. |
+| After Task 37 cleanup | Disposition and provenance cleanup. | Confirm no active supply surface remains ambiguous. |
+
+Open questions must be surfaced in chat at each pause with concrete choices and
+impact. Answered questions should be folded back into the owning contract or
+work-plan section rather than left only as chat history.
+
+## Backlog Items That Must Not Be Lost
+
+| backlog item | when to reopen |
+| --- | --- |
+| Direct-HF alias/unit rule for `MRDT`, `DRDT`, `PMQ`, `DRDT25` movement rows. | When accepting those rows into product-complete inventory effects. |
+| Inventory staff answer on stocktake RDT/PMQ/pack-kit conventions. | Patch product bridge gate if it contradicts the current smallest-UOM assumption. |
+| `disbursement_invoice_903`, `inbound_receipt_902`, `stock_transfer_905`. | After accepted target-holder/store-point/selectable-team relationships are sufficient for first/middle chain modeling. |
+| Synthetic or unmanaged store-point cases. | When profile shows rows needing that status or when store-point accountability needs final acceptance. |
+| Heavy row-level audit workflow. | After core handoff exists and issue review exceeds lean status columns. |
+| AMDD/routine negative-inventory interface. | After AMDD inventory/accountability handoff and reconciliation are accepted. |
+
+## Do Not Reopen Without New Evidence
+
+- Do not derive planned AMDD scope from observed submissions.
+- Do not use org-unit groups alone as final target-list authority.
+- Do not collapse team, user, assignment, selected Team, store point, holder,
+  custody, and accountability into one role.
+- Do not treat `team_managed_teams` as stock ownership or custody by itself.
+- Do not treat `hf_return_904` as a normal warehouse return.
+- Do not treat `wh_stocktake_901` as HF-only.
+- Do not use the parked HF-holder-only 50/51 build pair as an input.
+- Do not borrow routine monthly inference or stocktake selection rules for AMDD
+  unless an AMDD contract accepts them.

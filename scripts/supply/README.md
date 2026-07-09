@@ -250,8 +250,10 @@ quantity projection through the same product bridge.
    movement/custody rules, and status semantics are declared. Before that,
    decide or carry the direct-HF alias gate for `MRDT`, `DRDT`, `PMQ`, and
    `DRDT25`, and carry unresolved/reference issue rows with status instead of
-   dropping them. Non-AMDD campaign comparison is relevant only if promoting
-   reusable campaign relationships into `ref_core`.
+   dropping them. The active sequencing/onboarding surface for this work is
+   [task31_amdd_inventory_accountability_work_plan_2026-07-09.md](/home/hamza/datarun_analytics/scripts/supply/provenance/task31_amdd_inventory_accountability_work_plan_2026-07-09.md).
+   Non-AMDD campaign comparison is relevant only if promoting reusable
+   campaign relationships into `ref_core`.
 
 Retired downstream marts:
 
@@ -285,6 +287,7 @@ Removal-bound legacy cleanup gate:
 
 ## Provenance Notes
 
+- [task31_amdd_inventory_accountability_work_plan_2026-07-09.md](/home/hamza/datarun_analytics/scripts/supply/provenance/task31_amdd_inventory_accountability_work_plan_2026-07-09.md)
 - [task30_amdd_hf_holder_source_lane_profile_2026-07-08.md](/home/hamza/datarun_analytics/scripts/supply/provenance/task30_amdd_hf_holder_source_lane_profile_2026-07-08.md)
 - [task29_amdd_hf_holder_problem_definition_2026-07-07.md](/home/hamza/datarun_analytics/scripts/supply/provenance/task29_amdd_hf_holder_problem_definition_2026-07-07.md)
 - [task28_routine_inventory_consumer_contract_exploration_2026-07-04.md](/home/hamza/datarun_analytics/scripts/supply/provenance/task28_routine_inventory_consumer_contract_exploration_2026-07-04.md)
