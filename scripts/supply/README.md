@@ -61,10 +61,10 @@ Current standing:
 - The routine inventory period inference is checked for closed consecutive
   stocktake periods and remains labeled as inferred/apparent consumption, not
   source-reported consumption.
-- The AMDD campaign authority and product quantity candidates currently read
-  platform source rows directly inside their projection builds. They are valid
-  checked candidates, but not a durable reason to create one observed extraction
-  path per activity. They are not current inventory/ledger inputs.
+- The AMDD campaign observed/detail status candidate now covers the five active
+  supply lanes with reference statuses, no-detail submission visibility, and
+  product bridge readiness statuses. It is not an inventory/ledger input until
+  the AMDD inventory/accountability contract accepts the remaining issue gates.
 - Layer and naming rules are recorded in
   [../upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md](/home/hamza/datarun_analytics/scripts/upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md).
 
@@ -196,35 +196,38 @@ authority context and the product bridge. It keeps movement type, raw source
 quantity, and base-unit quantity side by side. It is not a ledger, stock
 balance, campaign closeout, custody policy, completeness surface, or BI mart.
 
-AMDD direct holder source-lane profile and parked observed-detail candidate:
+AMDD direct holder source-lane evidence and current observed/status candidate:
 
 - [49_profile_supply_amdd_hf_holder_source_lanes.sql](/home/hamza/datarun_analytics/scripts/supply/49_profile_supply_amdd_hf_holder_source_lanes.sql)
 - [50_build_supply_amdd_hf_holder_observed_detail.sql](/home/hamza/datarun_analytics/scripts/supply/50_build_supply_amdd_hf_holder_observed_detail.sql)
 - [51_check_supply_amdd_hf_holder_observed_detail.sql](/home/hamza/datarun_analytics/scripts/supply/51_check_supply_amdd_hf_holder_observed_detail.sql)
 - [52_profile_supply_amdd_observed_reference_consumption.sql](/home/hamza/datarun_analytics/scripts/supply/52_profile_supply_amdd_observed_reference_consumption.sql)
+- [53_build_supply_amdd_campaign_observed_detail.sql](/home/hamza/datarun_analytics/scripts/supply/53_build_supply_amdd_campaign_observed_detail.sql)
+- [54_check_supply_amdd_campaign_observed_detail.sql](/home/hamza/datarun_analytics/scripts/supply/54_check_supply_amdd_campaign_observed_detail.sql)
 
-These files are parked evidence while the upstream AMDD reference pass is in
-progress. `wh_stocktake_901` is now known to be mixed
+The 49-52 profile/evidence files and old 50/51 HF-holder build pair are parked
+evidence. `wh_stocktake_901` is now known to be mixed
 `target_holder_snapshot` / `store_point_snapshot` / `classification_issue`
 context, not an HF-only lane. `hf_return_904` is a separate damaged/expired
 stock removal lane at the targeted HF, not a normal HF return. Team/store and
 transfer/invoice templates remain context until their source-authority
 questions are accepted upstream.
 
-The build/check scripts for `supply_amdd_hf_holder_observed_detail` are prepared
-but have not been executed because they create a persistent `supply_work` table
-and require explicit write approval. Do not execute or treat this object as a
-live candidate until it is refactored to consume the accepted AMDD
-reference-status surface and its build/check pass.
+The `supply_amdd_hf_holder_observed_detail` build/check pair remains parked
+because it is HF-holder only and predates the mixed holder/reference pass. Do
+not execute or use it as an input to new work.
 
-The read-only observed-consumption profile confirms that the AMDD observed
-detail rows can consume upstream reference statuses without deriving planned
-scope from submissions. It also surfaces no-detail submissions and the two
-known receipt issue statuses. Its product-readiness checks now show AMDD
-stocktake rows joining the product bridge, with RDT/PMQ stocktake rows
-warning-gated. The remaining product issues are direct-HF movement aliases:
-`MRDT`, `DRDT`, `PMQ`, and one `DRDT25` return row. It does not build a
-persistent table.
+The current AMDD observed/detail status pair is built by 53/54. It creates:
+
+- `supply_work.supply_amdd_campaign_observed_detail`: 17,542 detail rows across
+  the five active AMDD supply lanes.
+- `supply_work.supply_amdd_campaign_observed_submission_status`: 2,840 active
+  submissions, including 89 no-detail submissions carried at submission grain.
+
+The check passes with no structural errors. It intentionally surfaces four
+review classes: 11 target-holder reference issue detail rows, 89 no-detail
+submissions, 43 accepted direct-HF product issue rows, and 2,729 stocktake
+warning-gate rows under `amdd_stocktake_unit_confirmation`.
 
 Next path:
 
@@ -241,9 +244,10 @@ quantity projection through the same product bridge.
    status semantics from the checked routine inference surface first.
 3. AMDD campaign inventory or closeout can be opened as its own AMDD-only
    slice when its accepted inputs, observed extraction boundary,
-   movement/custody rules, and status semantics are declared. Non-AMDD
-   campaign comparison is relevant only if promoting reusable campaign
-   relationships into `ref_core`.
+   movement/custody rules, and status semantics are declared. Before that,
+   decide or carry the direct-HF alias gate for `MRDT`, `DRDT`, `PMQ`, and
+   `DRDT25`. Non-AMDD campaign comparison is relevant only if promoting
+   reusable campaign relationships into `ref_core`.
 
 Retired downstream marts:
 
@@ -314,6 +318,8 @@ Candidate:
 - `supply_work.supply_routine_inventory_period_inference`
 - `supply_work.supply_campaign_team_movement_authority_projection`
 - `supply_work.supply_campaign_team_movement_product_quantity_projection`
+- `supply_work.supply_amdd_campaign_observed_detail`
+- `supply_work.supply_amdd_campaign_observed_submission_status`
 
 Downstream candidate, not an input to the current product/inventory lower-layer
 path:

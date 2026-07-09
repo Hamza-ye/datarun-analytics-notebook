@@ -489,6 +489,27 @@ as smallest-UOM counts with multiplier `1`, keeps those rows
 If inventory later confirms store-point stocktake was counted in pack/kit/tape
 units, patch only those warning-gated rows and re-run the profile.
 
+Persistent observed/status candidate:
+
+[53_build_supply_amdd_campaign_observed_detail.sql](/home/hamza/datarun_analytics/scripts/supply/53_build_supply_amdd_campaign_observed_detail.sql)
+and
+[54_check_supply_amdd_campaign_observed_detail.sql](/home/hamza/datarun_analytics/scripts/supply/54_check_supply_amdd_campaign_observed_detail.sql)
+now persist the accepted observed/status shape:
+
+| surface | grain | rows | role |
+| --- | --- | ---: | --- |
+| `supply_work.supply_amdd_campaign_observed_detail` | one active detail event row with AMDD reference and product-readiness statuses | 17,542 | Detail-grain source/status candidate for the five active AMDD supply lanes. |
+| `supply_work.supply_amdd_campaign_observed_submission_status` | one active submission | 2,840 | Submission-grain companion for active submissions, including no-detail visibility. |
+
+The check has no structural errors. It carries current issues as review rows:
+
+| review class | count | meaning |
+| --- | ---: | --- |
+| `target_holder_detail_on_reference_issue` | 11 detail rows | The two known receipt issue submissions are carried as issue statuses. |
+| `active_submissions_without_detail_rows` | 89 submissions | No-detail submissions stay at submission grain, not faked into detail rows. |
+| `accepted_product_issue_detail_rows` | 43 detail rows | Direct-HF product aliases remain visible until the lane-safe alias rule is accepted. |
+| `stocktake_warning_gate_rows` | 2,729 detail rows | RDT/PMQ stocktake rows carry `amdd_stocktake_unit_confirmation`. |
+
 ## Layer Sequence
 
 Use this order to keep the work from drifting:
@@ -639,35 +660,35 @@ routine negative inference evidence.
 
 ## Next Work
 
-The next clean AMDD work can move one layer down, while still carrying
-reference statuses explicitly:
+The next clean AMDD work can move toward product/inventory design from the
+checked observed/status candidate, while still carrying reference and product
+readiness statuses explicitly:
 
-1. Decide whether to patch the two receipt issue rows upstream now or carry
-   them as observed issue statuses in the first persistent observed surface.
-2. Decide whether no-detail active submissions stay in a separate
-   observed-participation/quality surface or are deliberately out of scope for
-   product/inventory detail.
-3. Decide the direct-HF movement alias rule for `MRDT`, `DRDT`, `PMQ`, and
+1. Decide the direct-HF movement alias rule for `MRDT`, `DRDT`, `PMQ`, and
    `DRDT25` in `hf_receipt_902` / `hf_return_904`. Based on field convention,
    these are likely smallest-UOM rows, but the decision must be lane-safe
    because `movement_quantity` also covers store/team movement rows.
-4. Build a persistent AMDD observed-detail candidate only after its input
-   reference statuses, issue statuses, no-detail policy, and checks are
-   declared.
-5. Keep custody/accountability, inventory signs, closeout, BI, and CHV
+2. Decide whether the two receipt reference issue submissions should be patched
+   upstream or remain carried as issue statuses for the first inventory slice.
+   They no longer block the observed/status candidate.
+3. Close or deliberately carry `amdd_stocktake_unit_confirmation` before
+   accepting AMDD inventory/reconciliation outputs.
+4. Define the AMDD inventory/accountability contract: holder grain, movement
+   signs, stocktake role, damaged/expired removal behavior, closeout order, and
+   reconciliation status vocabulary.
+5. Keep BI, generic campaign promotion, and CHV
    reporting-class work in their proper later layers.
 
 ## Open Questions
 
-No blocking source-authority questions remain for the clean minimal AMDD
-reference candidates. Before accepting a persistent observed extraction output:
+No blocking source-authority or observed-extraction questions remain for the
+clean minimal AMDD reference/status candidate. Before accepting AMDD
+product/inventory outputs:
 
-- resolve or intentionally carry the current observed receipt issue rows listed
-  in `Reference Candidate Shape Profile`.
-- choose whether active submissions without detail rows are carried in a
-  separate observed-participation/quality surface or declared out of scope for
-  product/inventory detail.
 - close or carry the `amdd_stocktake_unit_confirmation` gate before accepting
   AMDD inventory/reconciliation outputs.
 - decide the lane-safe direct-HF movement alias rule for `MRDT`, `DRDT`,
   `PMQ`, and `DRDT25`.
+- decide whether the two carried target-holder reference issue submissions are
+  patched upstream before inventory, or remain issue rows excluded from accepted
+  inventory calculations.
