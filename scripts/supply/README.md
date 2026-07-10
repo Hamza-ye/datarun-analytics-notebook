@@ -315,6 +315,7 @@ Removal-bound legacy cleanup gate:
 ## Provenance Notes
 
 - [task31_amdd_inventory_accountability_work_plan_2026-07-09.md](/home/hamza/datarun_analytics/scripts/supply/provenance/task31_amdd_inventory_accountability_work_plan_2026-07-09.md)
+- [task34_amdd_stocktake_snapshot_policy_profile_2026-07-10.md](/home/hamza/datarun_analytics/scripts/supply/provenance/task34_amdd_stocktake_snapshot_policy_profile_2026-07-10.md)
 - [task33_amdd_inventory_accountability_handoff_2026-07-10.md](/home/hamza/datarun_analytics/scripts/supply/provenance/task33_amdd_inventory_accountability_handoff_2026-07-10.md)
 - [task32_amdd_inventory_accountability_input_profile_2026-07-09.md](/home/hamza/datarun_analytics/scripts/supply/provenance/task32_amdd_inventory_accountability_input_profile_2026-07-09.md)
 - [task30_amdd_hf_holder_source_lane_profile_2026-07-08.md](/home/hamza/datarun_analytics/scripts/supply/provenance/task30_amdd_hf_holder_source_lane_profile_2026-07-08.md)
