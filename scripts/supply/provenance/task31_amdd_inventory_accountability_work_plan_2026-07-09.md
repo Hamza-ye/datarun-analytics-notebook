@@ -211,6 +211,9 @@ cases surface as issue/status rows or upstream patch work.
 
 ### Task 33: AMDD Inventory/Accountability Candidate Build
 
+Status: complete. See
+[task33_amdd_inventory_accountability_handoff_2026-07-10.md](/home/hamza/datarun_analytics/scripts/supply/provenance/task33_amdd_inventory_accountability_handoff_2026-07-10.md).
+
 Create:
 
 ```text
@@ -224,12 +227,9 @@ Expected database output name:
 supply_work.supply_amdd_inventory_accountability_handoff
 ```
 
-If no-detail submissions need their own persistent companion after profiling,
-use a clearly named companion such as:
-
-```text
-supply_work.supply_amdd_inventory_accountability_submission_status
-```
+No no-detail companion table was created. No-detail submissions are carried in
+`supply_work.supply_amdd_inventory_accountability_handoff` at
+`source_row_grain = 'submission_status_only'`.
 
 The core handoff should stay lean and carry only minimal routing/status
 columns. Heavy row review belongs in a later QA/audit surface.

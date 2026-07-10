@@ -31,9 +31,9 @@ Candidate surface lanes:
 - `support_reconciliation_candidate`: support or reconciliation metric output
   from accepted observed/context inputs; not direct service truth,
   completeness, denominator, stock ledger, or BI mart surface.
-- `inventory_ledger_candidate`: routine inventory-path handoff, selected
-  stock snapshot, or inference candidate; not a completeness surface, mart, or
-  BI product.
+- `inventory_ledger_candidate`: routine or campaign inventory-path handoff,
+  selected stock snapshot, or inference candidate; not a completeness surface,
+  mart, or BI product.
 - `downstream_contract_candidate`: completeness, readiness, metric, mart, BI, or
   monitoring output candidate. It must consume reference/observed inputs instead
   of defining upstream authority.
@@ -66,6 +66,7 @@ treated as the durable pattern for future activities.
 | `supply_work.supply_campaign_team_movement_product_quantity_projection` | `candidate` | `domain_projection_candidate` | Product-aware AMDD campaign receipt/return quantity projection from observed detail rows, campaign movement authority context, and the product bridge. | Current product path output for AMDD campaign movement rows; reconcile embedded observed extraction before inventory/ledger. Do not treat as a ledger, stock balance, campaign closeout, custody policy, completeness surface, or BI mart. |
 | `supply_work.supply_amdd_campaign_observed_detail` | `candidate` | `domain_projection_candidate` | AMDD campaign detail-grain projection for the five active supply lanes, consuming AMDD reference statuses and the product bridge readiness status. | Current AMDD observed/reference/product-readiness candidate. It carries issue statuses and warning gates forward as visible rows; do not treat as an inventory ledger, stock balance, custody policy, closeout, completeness surface, BI mart, generic campaign contract, or heavy audit surface. |
 | `supply_work.supply_amdd_campaign_observed_submission_status` | `candidate` | `domain_projection_candidate` | AMDD campaign submission-grain companion surface for active submissions, including no-detail submissions and aggregated detail/product readiness statuses. | Current AMDD no-detail/status companion. Use it to keep no-detail submissions visible without faking detail rows; do not treat as completeness, inventory, closeout, BI, or detailed row-review audit. |
+| `supply_work.supply_amdd_inventory_accountability_handoff` | `candidate` | `inventory_ledger_candidate` | AMDD-only inventory/accountability handoff carrying detail rows and no-detail status rows from current AMDD observed/status surfaces with holder sides, signs, readiness, warnings, and issue visibility. | Current AMDD inventory/accountability handoff; not final stock balance, selected stocktake policy, closeout reconciliation, routine adjustment, completeness, BI, or generic campaign work. |
 | `supply_work.supply_hf_reporting_observed_overlay` | `candidate` | `downstream_contract_candidate` | HF stocktake observed-participation support for the completeness candidate. | Useful downstream monitoring semantics; not an input to the current product/inventory lower-layer path. Extract or refactor findings only during the inventory/ledger handoff. |
 | `supply_work.supply_hf_reporting_completeness_month_mvp` | `candidate` | `downstream_contract_candidate` | Current monitoring completeness output for 2026-01 onward. | Useful downstream monitoring semantics; not an input to the current product/inventory lower-layer path. Extract or refactor findings only during the inventory/ledger handoff. |
 | `supply_work.supply_routine_stock_event_fact_canonical` | `removal_bound` | `removal_bound` | Old routine observed-work name overclaimed fact/canonical meaning. Replaced by `supply_routine_stock_movement_observed_detail`. | Drop if present; do not recreate. |
@@ -117,6 +118,11 @@ Current supply reconciliation notes:
   candidates under it. `supply_routine_inventory_period_inference` is the
   checked closed-consecutive inferred/apparent consumption candidate under the
   same contract.
+- The AMDD inventory/accountability handoff contract is accepted.
+  `supply_amdd_inventory_accountability_handoff` is the checked AMDD inventory
+  handoff under it. It carries warnings, product/reference issues, and
+  no-detail submissions visibly and does not select stocktake snapshots or
+  perform reconciliation.
 
 ## ICCM Work
 
@@ -189,8 +195,8 @@ Current ICCM reconciliation notes:
 Latest DB check result:
 
 - unclassified live work-schema objects: 0
-- candidate objects: 25, total size approximately 267 MB
-- candidate surface lanes: 6 reference, 3 observed work, 7 domain projection, 3
+- candidate objects: 26, total size approximately 285 MB
+- candidate surface lanes: 6 reference, 3 observed work, 7 domain projection, 4
   inventory/ledger, 3 downstream contract, 1 service metric, 2
   support/reconciliation
 - live removal-bound objects: 0

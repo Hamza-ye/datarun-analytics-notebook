@@ -69,8 +69,14 @@ Current standing:
   [contracts/SUPPLY_AMDD_INVENTORY_ACCOUNTABILITY_HANDOFF_CONTRACT.md](/home/hamza/datarun_analytics/scripts/supply/contracts/SUPPLY_AMDD_INVENTORY_ACCOUNTABILITY_HANDOFF_CONTRACT.md).
 - Task32 AMDD inventory/accountability input profiling is complete in
   [provenance/task32_amdd_inventory_accountability_input_profile_2026-07-09.md](/home/hamza/datarun_analytics/scripts/supply/provenance/task32_amdd_inventory_accountability_input_profile_2026-07-09.md).
-  It produced no error findings; Task33 build/check work is ready from that
-  accepted boundary.
+  It produced no error findings and served as the accepted Task33 input
+  boundary.
+- Task33 AMDD inventory/accountability handoff is complete in
+  [56_build_supply_amdd_inventory_accountability_handoff.sql](/home/hamza/datarun_analytics/scripts/supply/56_build_supply_amdd_inventory_accountability_handoff.sql)
+  and
+  [57_check_supply_amdd_inventory_accountability_handoff.sql](/home/hamza/datarun_analytics/scripts/supply/57_check_supply_amdd_inventory_accountability_handoff.sql).
+  The checked output is
+  `supply_work.supply_amdd_inventory_accountability_handoff`.
 - Layer and naming rules are recorded in
   [../upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md](/home/hamza/datarun_analytics/scripts/upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md).
 
@@ -242,12 +248,16 @@ AMDD inventory/accountability handoff contract:
 - [SUPPLY_AMDD_INVENTORY_ACCOUNTABILITY_HANDOFF_CONTRACT.md](/home/hamza/datarun_analytics/scripts/supply/contracts/SUPPLY_AMDD_INVENTORY_ACCOUNTABILITY_HANDOFF_CONTRACT.md)
 - [55_profile_supply_amdd_inventory_accountability_inputs.sql](/home/hamza/datarun_analytics/scripts/supply/55_profile_supply_amdd_inventory_accountability_inputs.sql)
 - [provenance/task32_amdd_inventory_accountability_input_profile_2026-07-09.md](/home/hamza/datarun_analytics/scripts/supply/provenance/task32_amdd_inventory_accountability_input_profile_2026-07-09.md)
+- [56_build_supply_amdd_inventory_accountability_handoff.sql](/home/hamza/datarun_analytics/scripts/supply/56_build_supply_amdd_inventory_accountability_handoff.sql)
+- [57_check_supply_amdd_inventory_accountability_handoff.sql](/home/hamza/datarun_analytics/scripts/supply/57_check_supply_amdd_inventory_accountability_handoff.sql)
+- [provenance/task33_amdd_inventory_accountability_handoff_2026-07-10.md](/home/hamza/datarun_analytics/scripts/supply/provenance/task33_amdd_inventory_accountability_handoff_2026-07-10.md)
 
 This accepted contract defines the AMDD-only boundary for stock-effect,
 stock-snapshot, and accountability-edge handoff rows from the current 53/54
 surfaces. Task32 profiling passed with no error findings. Task33 build/check
-work must create the first AMDD inventory/accountability handoff from the
-accepted contract and profile result.
+passed and created
+`supply_work.supply_amdd_inventory_accountability_handoff` with all detail,
+issue, warning, and no-detail status rows carried in one surface.
 
 Next path:
 
@@ -262,12 +272,12 @@ quantity projection through the same product bridge.
    decision to infer across nonconsecutive stocktake gaps.
 2. If BI-facing routine outputs are needed, define their accepted input and
    status semantics from the checked routine inference surface first.
-3. AMDD campaign inventory/accountability is now ready for Task33 build/check
-   work. The accepted input boundary is the AMDD inventory/accountability
-   contract plus the Task32 profile result. Direct-HF alias gate rows for
-   `MRDT`, `DRDT`, `PMQ`, and `DRDT25` remain visible product issue rows, and
-   reference/no-detail rows remain carried with status instead of being
-   dropped. The active sequencing/onboarding surface for this work is
+3. AMDD campaign inventory/accountability has a checked Task33 handoff. Next,
+   pause at Task34 to declare the AMDD stocktake snapshot policy before any
+   reconciliation or balance comparison depends on selected snapshots.
+   Direct-HF alias gate rows for `MRDT`, `DRDT`, `PMQ`, and `DRDT25` remain
+   visible product issue rows, and reference/no-detail rows remain carried with
+   status instead of being dropped. The active sequencing/onboarding surface is
    [task31_amdd_inventory_accountability_work_plan_2026-07-09.md](/home/hamza/datarun_analytics/scripts/supply/provenance/task31_amdd_inventory_accountability_work_plan_2026-07-09.md).
    Non-AMDD campaign comparison is relevant only if promoting reusable
    campaign relationships into `ref_core`.
@@ -305,6 +315,8 @@ Removal-bound legacy cleanup gate:
 ## Provenance Notes
 
 - [task31_amdd_inventory_accountability_work_plan_2026-07-09.md](/home/hamza/datarun_analytics/scripts/supply/provenance/task31_amdd_inventory_accountability_work_plan_2026-07-09.md)
+- [task33_amdd_inventory_accountability_handoff_2026-07-10.md](/home/hamza/datarun_analytics/scripts/supply/provenance/task33_amdd_inventory_accountability_handoff_2026-07-10.md)
+- [task32_amdd_inventory_accountability_input_profile_2026-07-09.md](/home/hamza/datarun_analytics/scripts/supply/provenance/task32_amdd_inventory_accountability_input_profile_2026-07-09.md)
 - [task30_amdd_hf_holder_source_lane_profile_2026-07-08.md](/home/hamza/datarun_analytics/scripts/supply/provenance/task30_amdd_hf_holder_source_lane_profile_2026-07-08.md)
 - [task29_amdd_hf_holder_problem_definition_2026-07-07.md](/home/hamza/datarun_analytics/scripts/supply/provenance/task29_amdd_hf_holder_problem_definition_2026-07-07.md)
 - [task28_routine_inventory_consumer_contract_exploration_2026-07-04.md](/home/hamza/datarun_analytics/scripts/supply/provenance/task28_routine_inventory_consumer_contract_exploration_2026-07-04.md)
@@ -344,6 +356,7 @@ Candidate:
 - `supply_work.supply_campaign_team_movement_product_quantity_projection`
 - `supply_work.supply_amdd_campaign_observed_detail`
 - `supply_work.supply_amdd_campaign_observed_submission_status`
+- `supply_work.supply_amdd_inventory_accountability_handoff`
 
 Downstream candidate, not an input to the current product/inventory lower-layer
 path:
