@@ -1,8 +1,9 @@
 -- Profile AMDD stocktake snapshot policy candidates.
 --
 -- Task34 read-only profile. This consumes the checked Task33 AMDD
--- inventory/accountability handoff, and reads public.activity to compare the
--- accepted planned campaign window with AMDD stocktake timing evidence.
+-- inventory/accountability handoff, and reads ref_core.campaign_instance to
+-- compare the accepted planned campaign window with AMDD stocktake timing
+-- evidence.
 -- It profiles wh_stocktake_901 snapshot rows before any selected stocktake
 -- surface or reconciliation build exists.
 --
@@ -258,18 +259,22 @@ ORDER BY
 \echo '3) Activity planned window vs stocktake timing evidence'
 WITH act AS (
     SELECT
-        uid,
-        code,
-        name,
-        start_date,
-        end_date,
-        valid_from,
-        valid_to,
-        created_date,
-        last_modified_date,
-        planned_duration_days
-    FROM public.activity
-    WHERE uid = 'JD0PHjVL1r5'
+        ci.activity_uid AS uid,
+        ci.activity_code AS code,
+        ci.activity_name AS name,
+        ci.planned_start_date AS start_date,
+        ci.planned_end_date AS end_date,
+        a.valid_from,
+        a.valid_to,
+        ci.activity_created_date AS created_date,
+        ci.activity_last_modified_date AS last_modified_date,
+        a.planned_duration_days
+    FROM ref_core.campaign_instance ci
+    JOIN public.activity a
+        ON a.uid = ci.activity_uid
+    WHERE ci.campaign_family_key = 'amdd_medicine_distribution'
+      AND ci.campaign_instance_acceptance_status =
+          'accepted_campaign_instance'
 ),
 stocktake AS (
     SELECT
@@ -584,9 +589,11 @@ WHERE rows > 0;
 
 WITH missing_activity_window AS (
     SELECT count(*) AS rows
-    FROM public.activity act
-    WHERE act.uid = 'JD0PHjVL1r5'
-      AND (act.start_date IS NULL OR act.end_date IS NULL)
+    FROM ref_core.campaign_instance ci
+    WHERE ci.campaign_family_key = 'amdd_medicine_distribution'
+      AND ci.campaign_instance_acceptance_status =
+          'accepted_campaign_instance'
+      AND (ci.planned_start_date IS NULL OR ci.planned_end_date IS NULL)
 )
 INSERT INTO amdd_stocktake_policy_profile_findings
 SELECT
@@ -600,13 +607,15 @@ WHERE rows > 0;
 WITH outside_activity_window AS (
     SELECT count(*) AS rows
     FROM amdd_stocktake_policy_detail d
-    JOIN public.activity act
-        ON act.uid = d.activity_uid
+    JOIN ref_core.campaign_instance ci
+        ON ci.activity_uid = d.activity_uid
     WHERE d.inventory_effect_ready_flag
-      AND act.uid = 'JD0PHjVL1r5'
+      AND ci.campaign_family_key = 'amdd_medicine_distribution'
+      AND ci.campaign_instance_acceptance_status =
+          'accepted_campaign_instance'
       AND (
-          d.source_business_date < act.start_date::date
-          OR d.source_business_date > act.end_date::date
+          d.source_business_date < ci.planned_start_date::date
+          OR d.source_business_date > ci.planned_end_date::date
       )
 )
 INSERT INTO amdd_stocktake_policy_profile_findings

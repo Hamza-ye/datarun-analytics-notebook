@@ -200,15 +200,11 @@ WHERE rows <> distinct_keys
    OR rows <> distinct_submissions;
 
 WITH template_scope AS (
-    SELECT *
-    FROM (
-        VALUES
-            ('JD0PHjVL1r5', 'z0xxGWenaov'),
-            ('JD0PHjVL1r5', 'm47cGQCkrKC'),
-            ('JD0PHjVL1r5', 'QBVcGxiko2q'),
-            ('JD0PHjVL1r5', 'KyX2QVNHAy5'),
-            ('JD0PHjVL1r5', 'PBPpagrcHRm')
-    ) AS v(activity_uid, template_uid)
+    SELECT activity_uid, template_uid
+    FROM ref_core.campaign_template_role
+    WHERE campaign_family_key = 'amdd_medicine_distribution'
+      AND campaign_instance_acceptance_status = 'accepted_campaign_instance'
+      AND role_status = 'accepted_template_role'
 ),
 expected_submissions AS (
     SELECT count(*) AS rows
@@ -234,15 +230,11 @@ CROSS JOIN actual_submissions a
 WHERE e.rows <> a.rows;
 
 WITH template_scope AS (
-    SELECT *
-    FROM (
-        VALUES
-            ('JD0PHjVL1r5', 'z0xxGWenaov'),
-            ('JD0PHjVL1r5', 'm47cGQCkrKC'),
-            ('JD0PHjVL1r5', 'QBVcGxiko2q'),
-            ('JD0PHjVL1r5', 'KyX2QVNHAy5'),
-            ('JD0PHjVL1r5', 'PBPpagrcHRm')
-    ) AS v(activity_uid, template_uid)
+    SELECT activity_uid, template_uid
+    FROM ref_core.campaign_template_role
+    WHERE campaign_family_key = 'amdd_medicine_distribution'
+      AND campaign_instance_acceptance_status = 'accepted_campaign_instance'
+      AND role_status = 'accepted_template_role'
 ),
 field_role AS (
     SELECT

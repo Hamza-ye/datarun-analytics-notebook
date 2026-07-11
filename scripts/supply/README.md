@@ -90,10 +90,15 @@ Current standing:
   3 parked middle-chain template roles. Downstream AMDD observed/handoff and
   stocktake work should consume those role/status rows instead of hardcoding
   template codes as permanent business logic.
-- Current pause before selected AMDD stocktake build: patch downstream AMDD
-  observed/handoff/profile scripts to consume the accepted campaign reference
-  candidate where practical, rerun checks, then return to stocktake policy
-  acceptance and selected stocktake build.
+- Downstream AMDD observed/status, inventory handoff, and stocktake profile
+  scripts have been patched to consume the accepted campaign reference
+  candidate where practical. Rebuild/check reruns preserved current row counts
+  and review classes: 17,542 observed detail rows, 2,840 submission-status
+  rows, 17,631 inventory handoff rows, 43 product issue rows, 89 no-detail
+  submissions, 2,729 stocktake unit-warning rows, and 11 target-holder
+  reference issue detail rows.
+- Current pause before selected AMDD stocktake build: review/accept the
+  stocktake selection policy, then build the selected stocktake surface.
 - Layer and naming rules are recorded in
   [../upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md](/home/hamza/datarun_analytics/scripts/upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md).
 

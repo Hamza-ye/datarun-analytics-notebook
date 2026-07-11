@@ -3,7 +3,9 @@
 Date: 2026-07-10
 
 Status: complete. Profile ran against the checked Task33 AMDD handoff on
-2026-07-11. Policy draft is in
+2026-07-11, then reran on 2026-07-12 after downstream AMDD scope was patched
+to consume `ref_core.campaign_instance` and `ref_core.campaign_template_role`.
+Policy draft is in
 [../contracts/SUPPLY_AMDD_STOCKTAKE_SNAPSHOT_SELECTION_CONTRACT.md](/home/hamza/datarun_analytics/scripts/supply/contracts/SUPPLY_AMDD_STOCKTAKE_SNAPSHOT_SELECTION_CONTRACT.md).
 
 ## Purpose
@@ -21,8 +23,9 @@ Prepared profile script:
 scripts/supply/58_profile_supply_amdd_stocktake_snapshot_policy.sql
 ```
 
-The script is read-only in the work-schema sense: it consumes only
-`supply_work.supply_amdd_inventory_accountability_handoff`, creates
+The script is read-only in the work-schema sense: it consumes
+`supply_work.supply_amdd_inventory_accountability_handoff` plus
+`ref_core.campaign_instance` for accepted campaign-window metadata, creates
 session-local temp tables, and contains no persistent table writes or drops.
 
 ## Profile Result
@@ -41,6 +44,11 @@ session-local temp tables, and contains no persistent table writes or drops.
 | warning-ready stocktake detail rows | 2,729 |
 | accepted planned activity window | `2026-01-09..2026-01-15` |
 | stocktake detail rows outside planned activity window | 217 |
+
+The 2026-07-12 ref-aware rerun produced the same profile finding counts:
+206 competing holder/product groups, 13 ordering-disagreement groups, 22
+stocktake no-detail status-only rows, 217 stocktake rows outside the planned
+campaign window, and 2,729 warning-ready stocktake detail rows.
 
 The evidence supports source business date as the primary ordering signal for
 both target-holder and store-point stocktakes. Store-point stocktakes have more

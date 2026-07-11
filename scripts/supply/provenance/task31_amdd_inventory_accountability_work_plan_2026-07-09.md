@@ -218,6 +218,14 @@ Wave 3: Downstream AMDD observed/handoff cleanup.
 - Preserve reference issue, product issue, warning, no-detail, and
   out-of-window rows visibly.
 
+Status as of 2026-07-12: complete for the current downstream input surface.
+`53/54`, `56/57`, and `58` now consume `ref_core.campaign_instance` and
+`ref_core.campaign_template_role` where practical. Reruns preserved current
+row counts and review classes: 17,542 observed detail rows, 2,840
+submission-status rows, 17,631 inventory handoff rows, 43 product issue rows,
+89 no-detail submissions, 2,729 stocktake unit-warning rows, and 11
+target-holder reference issue detail rows.
+
 Wave 4: Stocktake policy acceptance.
 
 - Re-run/review Task34 against the ref-aware surface.

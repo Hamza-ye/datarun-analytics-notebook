@@ -10,9 +10,11 @@
 -- - supply_work.supply_amdd_campaign_observed_submission_status
 --
 -- Separation of concerns:
--- - planned reference status comes from assignment/forms, team permissions,
---   assignment target org units, store/team selectable access, and AMDD
---   reference classification;
+-- - accepted campaign activity/template scope comes from
+--   ref_core.campaign_instance and ref_core.campaign_template_role;
+-- - planned holder/status context comes from assignment/forms, team
+--   permissions, assignment target org units, store/team selectable access,
+--   and AMDD reference classification;
 -- - observed values come from active public.data_submission + public.events +
 --   public.tall_canonical;
 -- - no-detail submissions stay at submission grain, not faked into detail rows;
@@ -41,91 +43,66 @@
 
 DROP TABLE IF EXISTS amdd_obs_template_scope;
 CREATE TEMP TABLE amdd_obs_template_scope AS
-SELECT *
-FROM (
-    VALUES
-        (
-            'JD0PHjVL1r5',
-            'z0xxGWenaov',
-            'hf_receipt_902',
-            'target_holder_receipt',
-            'movement_quantity'
-        ),
-        (
-            'JD0PHjVL1r5',
-            'm47cGQCkrKC',
-            'hf_return_904',
-            'target_holder_damaged_expired_removal',
-            'movement_quantity'
-        ),
-        (
-            'JD0PHjVL1r5',
-            'QBVcGxiko2q',
-            'wh_stocktake_901',
-            'stocktake_snapshot',
-            'stocktake_balance'
-        ),
-        (
-            'JD0PHjVL1r5',
-            'KyX2QVNHAy5',
-            'wh_team_receipt_902',
-            'store_team_issue_or_receipt',
-            'movement_quantity'
-        ),
-        (
-            'JD0PHjVL1r5',
-            'PBPpagrcHRm',
-            'wh_team_returns_904',
-            'store_team_return',
-            'movement_quantity'
-        )
-) AS v(
-    activity_uid,
-    template_uid,
-    template_code,
-    observed_lane,
-    source_quantity_context
-);
+SELECT
+    ctr.activity_uid,
+    ctr.template_uid,
+    ctr.template_code,
+    CASE
+        WHEN ctr.inventory_lane_role = 'stocktake_snapshot'
+            THEN 'stocktake_snapshot'
+        ELSE ctr.template_role
+    END AS observed_lane,
+    CASE
+        WHEN ctr.inventory_lane_role = 'stocktake_snapshot'
+            THEN 'stocktake_balance'
+        ELSE 'movement_quantity'
+    END AS source_quantity_context
+FROM ref_core.campaign_template_role ctr
+WHERE ctr.campaign_family_key = 'amdd_medicine_distribution'
+  AND ctr.campaign_instance_acceptance_status = 'accepted_campaign_instance'
+  AND ctr.role_status = 'accepted_template_role';
 
 CREATE INDEX amdd_obs_template_scope_uid_idx
     ON amdd_obs_template_scope (activity_uid, template_uid);
 
 DROP TABLE IF EXISTS amdd_obs_reference_template_scope;
 CREATE TEMP TABLE amdd_obs_reference_template_scope AS
-WITH amdd_activity AS (
-    SELECT
-        id AS activity_id,
-        uid AS activity_uid,
-        code AS activity_code,
-        name AS activity_name
-    FROM public.activity
-    WHERE uid = 'JD0PHjVL1r5'
-),
-template_dict(template_uid, reference_lane, template_role_candidate) AS (
-    VALUES
-        ('z0xxGWenaov', 'target_holder_work', 'campaign_target_receipt'),
-        ('m47cGQCkrKC', 'target_holder_work', 'damaged_expired_removal'),
-        ('QBVcGxiko2q', 'mixed_holder_work', 'campaign_stocktake_snapshot'),
-        ('KyX2QVNHAy5', 'store_team_work', 'store_team_issue_or_receipt'),
-        ('PBPpagrcHRm', 'store_team_work', 'store_team_return'),
-        ('TL8aYAW2SkP', 'parked_middle_work', 'campaign_invoice_or_issue'),
-        ('c8cIacTgINs', 'parked_middle_work', 'campaign_inbound_receipt'),
-        ('liQui5RJ2Lh', 'parked_middle_work', 'campaign_stock_transfer')
-)
 SELECT
-    act.activity_id,
-    act.activity_uid,
-    act.activity_code,
-    act.activity_name,
-    td.template_uid,
-    dt.code AS template_code,
-    dt.name AS template_name,
-    td.reference_lane,
-    td.template_role_candidate
-FROM amdd_activity act
-CROSS JOIN template_dict td
-LEFT JOIN public.data_template dt
-    ON dt.uid = td.template_uid;
+    act.id AS activity_id,
+    ctr.activity_uid,
+    ctr.activity_code,
+    ctr.activity_name,
+    ctr.template_uid,
+    ctr.template_code,
+    ctr.template_name,
+    CASE
+        WHEN ctr.inventory_lane_role IN (
+                'target_holder_inbound_movement',
+                'target_holder_removal_movement'
+             )
+            THEN 'target_holder_work'
+        WHEN ctr.inventory_lane_role = 'stocktake_snapshot'
+            THEN 'mixed_holder_work'
+        WHEN ctr.inventory_lane_role = 'store_team_movement_candidate'
+            THEN 'store_team_work'
+        WHEN ctr.inventory_lane_role = 'parked_middle_chain'
+            THEN 'parked_middle_work'
+        ELSE 'unmapped_reference_lane'
+    END AS reference_lane,
+    CASE ctr.template_role
+        WHEN 'target_holder_receipt' THEN 'campaign_target_receipt'
+        WHEN 'target_holder_damaged_expired_removal'
+            THEN 'damaged_expired_removal'
+        WHEN 'mixed_holder_stocktake_snapshot'
+            THEN 'campaign_stocktake_snapshot'
+        ELSE ctr.template_role
+    END AS template_role_candidate
+FROM ref_core.campaign_template_role ctr
+JOIN public.activity act
+    ON act.uid = ctr.activity_uid
+WHERE ctr.campaign_family_key = 'amdd_medicine_distribution'
+  AND ctr.campaign_instance_acceptance_status = 'accepted_campaign_instance'
+  AND ctr.role_status IN ('accepted_template_role', 'parked_template_role');
 
 CREATE INDEX amdd_obs_reference_template_scope_uid_idx
     ON amdd_obs_reference_template_scope (template_uid);
@@ -482,7 +459,7 @@ JOIN public.team mt
     ON mt.id = tmt.managed_team_id
 JOIN public.activity act
     ON act.id = mt.activity_id
-   AND act.uid = 'JD0PHjVL1r5';
+   AND act.uid = sta.activity_uid;
 
 CREATE INDEX amdd_obs_selectable_distribution_team_idx
     ON amdd_obs_selectable_distribution_team (manager_team_id, managed_team_id);
