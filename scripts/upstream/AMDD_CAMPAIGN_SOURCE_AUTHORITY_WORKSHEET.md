@@ -146,6 +146,13 @@ holder classification, stocktake selection, movement signs, product/unit
 gates, accountability, closeout, and routine interface rules remain downstream
 supply concerns.
 
+They also do not replace `ref_core.target_list`. AMDD target-holder lists,
+store-point lists, or CHV/HF denominator membership still need their own
+target-list or relationship projection when that question is asked. The generic
+activity/template surfaces only say which activity/template work is eligible
+and what declared role a template plays before downstream supply modeling uses
+that scope.
+
 The activity/template semantic-role candidate carries:
 
 ```text

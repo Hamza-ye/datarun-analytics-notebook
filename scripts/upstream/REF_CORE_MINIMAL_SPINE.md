@@ -217,6 +217,17 @@ rows. It does not promote AMDD-specific holder classification, store-point
 semantics, stocktake selection, movement signs, product/unit decisions,
 accountability, closeout, or routine reconciliation.
 
+These surfaces are intentionally not another target-list shape. Target lists
+answer denominator membership questions such as "which health facilities or
+CHVs are targeted?" and should be generated from relationship rows after the
+target entity and bridge are declared. `activity_template_scope` answers the
+platform eligibility question "which templates are available for an activity
+through assignments and permissions?" `activity_semantic_role` and
+`activity_template_semantic_role` answer declaration questions: which work
+family an activity belongs to, and which role a template plays inside that
+work family. Downstream target lists and supply projections may consume those
+answers, but they should not be collapsed into target-list membership.
+
 The future HF/CHV case-stock overlap readiness slice may consume this spine for
 identity, bridge, and scope membership. It must not add consumption,
 reconciliation, period-alignment, or correlation rules to `ref_core`.
