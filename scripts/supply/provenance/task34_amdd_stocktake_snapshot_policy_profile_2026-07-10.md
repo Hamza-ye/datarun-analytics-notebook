@@ -2,8 +2,9 @@
 
 Date: 2026-07-10
 
-Status: pending database run. The profile script is prepared, but the database
-connection timed out before it could complete.
+Status: complete. Profile ran against the checked Task33 AMDD handoff on
+2026-07-11. Policy draft is in
+[../contracts/SUPPLY_AMDD_STOCKTAKE_SNAPSHOT_SELECTION_CONTRACT.md](/home/hamza/datarun_analytics/scripts/supply/contracts/SUPPLY_AMDD_STOCKTAKE_SNAPSHOT_SELECTION_CONTRACT.md).
 
 ## Purpose
 
@@ -24,6 +25,29 @@ The script is read-only in the work-schema sense: it consumes only
 `supply_work.supply_amdd_inventory_accountability_handoff`, creates
 session-local temp tables, and contains no persistent table writes or drops.
 
+## Profile Result
+
+| profile item | result |
+| --- | ---: |
+| eligible target-holder stocktake detail rows | 7,339 |
+| eligible store-point stocktake detail rows | 238 |
+| target-holder holder/product groups | 7,110 |
+| store-point holder/product groups | 132 |
+| all source business dates parse as `YYYY-MM-DD` | yes |
+| target-holder competing holder/product groups | 130 |
+| store-point competing holder/product groups | 76 |
+| source-date vs platform ordering disagreement groups | 13 |
+| no-detail stocktake submissions | 22 |
+| warning-ready stocktake detail rows | 2,729 |
+
+The evidence supports source business date as the primary ordering signal for
+both target-holder and store-point stocktakes. Store-point stocktakes have more
+competing submissions, which is expected for store/accountability operations;
+that does not require a different algorithm.
+
+Ordering disagreements and competing submissions must surface as warnings.
+They do not define the algorithm.
+
 ## What The Profile Must Answer
 
 The profile is designed to answer:
@@ -42,9 +66,10 @@ The profile is designed to answer:
 
 ## Decision Boundary
 
-Do not accept a stocktake selection policy until the profile runs.
+Do not build a selected stocktake table until the policy contract is reviewed
+and accepted.
 
-The likely clean policy, if the profile supports it, is:
+The drafted policy is:
 
 ```text
 one selected stocktake snapshot per
@@ -53,21 +78,14 @@ using source business date first, then platform last-modified/event time as
 tie-breaker, with non-selected rows retained as source evidence.
 ```
 
-This is only a hypothesis until the profile output confirms source-date
-quality and competing-submission behavior.
-
 ## User Decision Points
 
-Only route a decision to Hamza if the profile shows that the data cannot choose
-cleanly. Examples:
+No blocking user decision surfaced from the profile. Review is still required
+because the policy affects downstream reconciliation. The review should focus
+on whether AMDD has an official closeout date/window that should replace the
+source-date ordering rule.
 
-- competing submissions for the same holder/product select differently by
-  source date vs platform modified date;
-- store-point and target-holder stocktakes clearly behave differently;
-- source business date is missing or unparseable for enough rows that a
-  platform timestamp policy would become a domain/accountability choice;
-- an official AMDD closeout date/window is required to identify the accountable
-  snapshot.
+If no closeout date/window is required, the drafted source-date-first policy is
+the clean next policy.
 
 No AMDD/routine reconciliation should start before this policy is accepted.
-

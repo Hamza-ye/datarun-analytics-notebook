@@ -248,7 +248,7 @@ reconciliation or stocktake-selection work.
 
 ### Task 34: AMDD Stocktake Snapshot Policy
 
-Status: profile script prepared; database run pending. See
+Status: profile complete and policy contract drafted for review. See
 [task34_amdd_stocktake_snapshot_policy_profile_2026-07-10.md](/home/hamza/datarun_analytics/scripts/supply/provenance/task34_amdd_stocktake_snapshot_policy_profile_2026-07-10.md).
 
 Decide and document whether AMDD stocktake is:
