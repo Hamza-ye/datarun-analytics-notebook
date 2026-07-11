@@ -2,8 +2,8 @@
 
 Date: 2026-07-12
 
-Status: draft for review. Do not build Task35 SQL from this contract until it
-is accepted.
+Status: accepted on 2026-07-12 after anti-duplication review. Task35 build SQL
+may be drafted from this contract.
 
 ## Purpose
 
@@ -62,6 +62,24 @@ Task35 must not consume:
 - `wh_stocktake_hf_901`;
 - archived, removal-bound, completeness, or BI surfaces.
 
+## Active Surface Purpose Map
+
+Task35 exists only if it produces a different grain and purpose from the
+current active surfaces.
+
+| surface | purpose | Task35 relationship |
+| --- | --- | --- |
+| `supply_amdd_campaign_observed_detail` | Source-faithful observed detail with reference and product readiness status. | Upstream input only through the handoff; do not duplicate it. |
+| `supply_amdd_campaign_observed_submission_status` | Submission-level visibility for active submissions, including no-detail submissions. | Upstream status input only through the handoff; do not turn no-detail into zeros. |
+| `supply_amdd_inventory_accountability_handoff` | Detail/status rows reclassified into inventory row types, holder sides, signs, and readiness. | Component source for Task35 aggregations. |
+| `supply_amdd_stocktake_snapshot_selection` | One selected stocktake snapshot per holder role, holder, product, and base unit. | Snapshot source for Task35 calculations. |
+| `supply_amdd_stocktake_snapshot_selection_source` | Selected and non-selected submission-level stocktake evidence. | Warning/source evidence only; not a second calculation snapshot. |
+
+Task35 must not persist another detail-grain copy of the handoff with a few
+extra columns. If the proposed build cannot aggregate to the required
+comparison grain, stop and revise the contract instead of creating another
+near-duplicate table.
+
 ## Output Standing
 
 The first Task35 build must create:
@@ -91,6 +109,10 @@ base_unit_key
 | `target_holder_balance_comparison` | Compare AMDD target-holder receipts, damaged/expired removals, and the selected target-holder stocktake snapshot. |
 | `distribution_team_accountability_comparison` | Compare stock issued to a selected distribution team, stock returned by that team, and target-holder receipt quantities submitted by that team. |
 | `store_point_component_status` | Carry store-point issue, return, and selected store-point snapshot components without pretending final store closeout is solved. |
+
+The output row count must be driven by distinct lane/holder/product/base-unit
+groups, not by event/detail/submission rows. Detail lineage may be carried as
+counts and key arrays only.
 
 ## Target-Holder Balance Comparison
 
@@ -258,6 +280,37 @@ bridge gate and rerun downstream surfaces.
 No-detail submissions are status-only. They must not become zero quantities,
 missing-visit proof, or row exclusions.
 
+## Routine Negative Interface Boundary
+
+Routine negative inferred/apparent consumption remains planned, but it is not
+Task35.
+
+The later AMDD/routine interface may compare:
+
+```text
+supply_work.supply_routine_inventory_period_inference
+```
+
+negative rows against accepted AMDD HF-target evidence only after Task35 is
+built and accepted.
+
+The likely meeting grain is:
+
+```text
+routine target_hf_code / stock_org_unit_uid
+product_key + base_unit_key
+routine business_month or accepted campaign-overlap period
+```
+
+joined to AMDD target-holder rows by accepted HF/target holder identity,
+product/base unit, and period overlap. That future interface may explain or
+classify routine negative rows; it must not overwrite routine inferred values,
+hide the negative QA flag, or imply every routine negative is campaign-related.
+
+AMDD selected stocktakes may become explanatory evidence at that interface
+only after the Task35 target-holder comparison is accepted. Do not use AMDD
+stocktakes as routine beginning balances inside Task35.
+
 ## Component Status
 
 The output must carry one `component_status` value per output row. Allowed
@@ -323,6 +376,8 @@ The Task35 check must prove:
 11. store-point rows are labeled `component_only` unless a later accepted
     contract adds opening/inbound/transfer components;
 12. no AMDD/routine interface or routine adjustment is performed.
+13. the output is aggregated to the required comparison grain and is not a
+    detail-grain copy of `supply_amdd_inventory_accountability_handoff`.
 
 Checks should assert contract invariants, not exact historical row counts.
 

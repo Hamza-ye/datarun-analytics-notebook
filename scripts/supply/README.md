@@ -107,10 +107,10 @@ Current standing:
   The checked outputs are
   `supply_work.supply_amdd_stocktake_snapshot_selection` and
   `supply_work.supply_amdd_stocktake_snapshot_selection_source`.
-- Task35 AMDD reconciliation/accountability candidate contract is drafted in
+- Task35 AMDD reconciliation/accountability candidate contract is accepted in
   [contracts/SUPPLY_AMDD_RECONCILIATION_ACCOUNTABILITY_CANDIDATE_CONTRACT.md](/home/hamza/datarun_analytics/scripts/supply/contracts/SUPPLY_AMDD_RECONCILIATION_ACCOUNTABILITY_CANDIDATE_CONTRACT.md).
-  The next AMDD pause is contract review before reconciliation or balance
-  comparison SQL.
+  The next AMDD step is Task35 build/check SQL at comparison grain, not another
+  detail-row copy of the handoff.
 - Layer and naming rules are recorded in
   [../upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md](/home/hamza/datarun_analytics/scripts/upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md).
 
@@ -319,10 +319,11 @@ AMDD reconciliation/accountability candidate contract:
 
 - [SUPPLY_AMDD_RECONCILIATION_ACCOUNTABILITY_CANDIDATE_CONTRACT.md](/home/hamza/datarun_analytics/scripts/supply/contracts/SUPPLY_AMDD_RECONCILIATION_ACCOUNTABILITY_CANDIDATE_CONTRACT.md)
 
-The Task35 contract is a draft for review. It defines three candidate lanes:
+The Task35 contract is accepted. It defines three candidate lanes:
 target-holder balance comparison, distribution-team accountability
-comparison, and store-point component status. It does not authorize build SQL
-until reviewed and accepted.
+comparison, and store-point component status. It explicitly forbids another
+detail-grain copy of the handoff and keeps the AMDD/routine negative interface
+as Task36/future work.
 
 Next path:
 
@@ -338,9 +339,9 @@ quantity projection through the same product bridge.
 2. If BI-facing routine outputs are needed, define their accepted input and
    status semantics from the checked routine inference surface first.
 3. AMDD campaign inventory/accountability has a checked Task33 handoff, a
-   checked Task34 selected-stocktake surface, and a draft Task35
-   reconciliation/accountability contract. Next: review/accept the contract
-   before creating Task35 SQL.
+   checked Task34 selected-stocktake surface, and an accepted Task35
+   reconciliation/accountability contract. Next: create Task35 build/check SQL
+   at comparison grain, not detail grain.
    Direct-HF alias gate rows for `MRDT`, `DRDT`, `PMQ`, and `DRDT25` remain
    visible product issue rows, and reference/no-detail rows remain carried with
    status instead of being dropped. The active sequencing/onboarding surface is

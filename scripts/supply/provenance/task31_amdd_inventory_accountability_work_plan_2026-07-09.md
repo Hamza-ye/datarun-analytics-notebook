@@ -402,13 +402,14 @@ supply_work.supply_amdd_stocktake_snapshot_selection_source
 
 ### Task 35: AMDD Accountability/Reconciliation Candidate
 
-Status: contract drafted for review. See
+Status: contract accepted. See
 [SUPPLY_AMDD_RECONCILIATION_ACCOUNTABILITY_CANDIDATE_CONTRACT.md](/home/hamza/datarun_analytics/scripts/supply/contracts/SUPPLY_AMDD_RECONCILIATION_ACCOUNTABILITY_CANDIDATE_CONTRACT.md).
 
-Start build SQL only after the Task35 contract is accepted. The candidate
-reconciliation surface should compare accepted AMDD stock effects and
-snapshots without turning warnings, missing chain lanes, or routine inventory
-context into hidden assumptions.
+Build SQL may proceed from the accepted contract. The candidate reconciliation
+surface must compare accepted AMDD stock effects and snapshots without turning
+warnings, missing chain lanes, or routine inventory context into hidden
+assumptions. It must aggregate to comparison grain and must not persist another
+detail-grain copy of `supply_amdd_inventory_accountability_handoff`.
 
 Candidate comparison inputs are the accepted Task35 contract components:
 
@@ -422,7 +423,7 @@ The candidate must not treat parked invoice/inbound/transfer templates as zero
 or resolved. They remain visible as not-yet-modeled chain context until their
 source-authority question is opened.
 
-Draft lanes:
+Accepted lanes:
 
 - `target_holder_balance_comparison`;
 - `distribution_team_accountability_comparison`;
@@ -450,6 +451,15 @@ Rules:
 - do not hide routine negative QA evidence;
 - do not use AMDD rows to patch routine unless the shared holder/product/period
   grain and status policy are accepted.
+
+Current planning note: routine negatives remain in sight as the Task36
+interface after Task35 is built and accepted. The likely meeting grain is
+routine `target_hf_code` / `stock_org_unit_uid`, `product_key + base_unit_key`,
+and routine `business_month` or an accepted campaign-overlap period, joined to
+accepted AMDD target-holder evidence. AMDD selected stocktakes may explain or
+classify routine negative rows at that later interface, but Task35 must not use
+AMDD stocktakes as routine beginning balances or overwrite routine inferred
+values.
 
 ### Task 37: Supply Artifact Disposition Cleanup
 
@@ -480,7 +490,7 @@ Pause and commit after each coherent pass:
 | After Task 32 profile | Read-only profile SQL and profile note/README update. | Confirm whether profile findings change contract decisions or only create issue rows. |
 | After Task 33 build/check | Build/check SQL, README, disposition audit, DB comments if added. | Confirm whether inventory handoff is accepted for reconciliation. |
 | After Task 34 selected stocktake | Stocktake policy/profile/build docs and disposition audit. | Accept selected snapshots as Task35 input before balance/reconciliation work. |
-| After Task 35 contract draft | Contract doc and README/work-plan links. | Review target-holder, distribution-team, and store-point lane semantics before SQL. |
+| After Task 35 contract acceptance | Contract doc and README/work-plan links. | Build Task35 SQL only at comparison grain; do not create another detail-row copy. |
 | After Task 35 reconciliation candidate | Reconciliation SQL/check/docs. | Decide whether to open AMDD/routine interface. |
 | After Task 37 cleanup | Disposition and provenance cleanup. | Confirm no active supply surface remains ambiguous. |
 
