@@ -77,7 +77,8 @@ Current standing:
   [57_check_supply_amdd_inventory_accountability_handoff.sql](/home/hamza/datarun_analytics/scripts/supply/57_check_supply_amdd_inventory_accountability_handoff.sql).
   The checked output is
   `supply_work.supply_amdd_inventory_accountability_handoff`.
-- Task34 AMDD stocktake policy profiling is complete. The policy draft is
+- Task34 AMDD stocktake policy profiling, contract acceptance, and selected
+  snapshot build/check are complete. The accepted contract is
   [contracts/SUPPLY_AMDD_STOCKTAKE_SNAPSHOT_SELECTION_CONTRACT.md](/home/hamza/datarun_analytics/scripts/supply/contracts/SUPPLY_AMDD_STOCKTAKE_SNAPSHOT_SELECTION_CONTRACT.md).
   `activity.start_date/end_date` is accepted as the planned AMDD activity
   window `2026-01-09..2026-01-15` for timing/status only. It is not a row
@@ -99,8 +100,14 @@ Current standing:
   rows, 17,631 inventory handoff rows, 43 product issue rows, 89 no-detail
   submissions, 1,627 stocktake unit-warning rows, and 11 target-holder
   reference issue detail rows.
-- Current AMDD stocktake selection status: policy accepted; next build the
-  selected stocktake surface and pause before reconciliation.
+- Task34 AMDD stocktake snapshot selection is built and checked in
+  [59_build_supply_amdd_stocktake_snapshot_selection.sql](/home/hamza/datarun_analytics/scripts/supply/59_build_supply_amdd_stocktake_snapshot_selection.sql)
+  and
+  [60_check_supply_amdd_stocktake_snapshot_selection.sql](/home/hamza/datarun_analytics/scripts/supply/60_check_supply_amdd_stocktake_snapshot_selection.sql).
+  The checked outputs are
+  `supply_work.supply_amdd_stocktake_snapshot_selection` and
+  `supply_work.supply_amdd_stocktake_snapshot_selection_source`.
+  The next AMDD pause is before reconciliation or balance comparison.
 - Layer and naming rules are recorded in
   [../upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md](/home/hamza/datarun_analytics/scripts/upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md).
 
@@ -289,12 +296,18 @@ AMDD stocktake snapshot selection policy:
 - [58_profile_supply_amdd_stocktake_snapshot_policy.sql](/home/hamza/datarun_analytics/scripts/supply/58_profile_supply_amdd_stocktake_snapshot_policy.sql)
 - [provenance/task34_amdd_stocktake_snapshot_policy_profile_2026-07-10.md](/home/hamza/datarun_analytics/scripts/supply/provenance/task34_amdd_stocktake_snapshot_policy_profile_2026-07-10.md)
 - [SUPPLY_AMDD_STOCKTAKE_SNAPSHOT_SELECTION_CONTRACT.md](/home/hamza/datarun_analytics/scripts/supply/contracts/SUPPLY_AMDD_STOCKTAKE_SNAPSHOT_SELECTION_CONTRACT.md)
+- [59_build_supply_amdd_stocktake_snapshot_selection.sql](/home/hamza/datarun_analytics/scripts/supply/59_build_supply_amdd_stocktake_snapshot_selection.sql)
+- [60_check_supply_amdd_stocktake_snapshot_selection.sql](/home/hamza/datarun_analytics/scripts/supply/60_check_supply_amdd_stocktake_snapshot_selection.sql)
+- [provenance/task34_amdd_stocktake_snapshot_selection_build_2026-07-12.md](/home/hamza/datarun_analytics/scripts/supply/provenance/task34_amdd_stocktake_snapshot_selection_build_2026-07-12.md)
 
 The stocktake policy contract is accepted. It uses source business date as the
 primary selected-snapshot ordering signal and keeps competing, warning,
-out-of-window, and no-detail rows visible. The next AMDD step is to build the
-selected stocktake surface from the accepted handoff and pause before
-reconciliation.
+out-of-window, and no-detail rows visible. The selected snapshot build passed
+with no error findings and created one selected snapshot per holder role,
+holder, product, and base unit. The companion source table retains selected
+and non-selected submission-level evidence. The next AMDD step is to pause for
+the reconciliation/accountability candidate contract before building balance
+comparison logic.
 The profile uses current `public`/handoff evidence as authority. Pivot facts
 are compatibility/provenance context only because they are manually synced and
 may be stale or absent.
@@ -312,9 +325,10 @@ quantity projection through the same product bridge.
    decision to infer across nonconsecutive stocktake gaps.
 2. If BI-facing routine outputs are needed, define their accepted input and
    status semantics from the checked routine inference surface first.
-3. AMDD campaign inventory/accountability has a checked Task33 handoff and an
-   accepted stocktake selection policy. Next: build the selected AMDD
-   stocktake surface, then pause before reconciliation or balance comparison.
+3. AMDD campaign inventory/accountability has a checked Task33 handoff and a
+   checked Task34 selected-stocktake surface. Next: pause before
+   reconciliation or balance comparison and define the candidate comparison
+   semantics before creating Task35 SQL.
    Direct-HF alias gate rows for `MRDT`, `DRDT`, `PMQ`, and `DRDT25` remain
    visible product issue rows, and reference/no-detail rows remain carried with
    status instead of being dropped. The active sequencing/onboarding surface is
@@ -356,6 +370,7 @@ Removal-bound legacy cleanup gate:
 
 - [task31_amdd_inventory_accountability_work_plan_2026-07-09.md](/home/hamza/datarun_analytics/scripts/supply/provenance/task31_amdd_inventory_accountability_work_plan_2026-07-09.md)
 - [task34_amdd_stocktake_snapshot_policy_profile_2026-07-10.md](/home/hamza/datarun_analytics/scripts/supply/provenance/task34_amdd_stocktake_snapshot_policy_profile_2026-07-10.md)
+- [task34_amdd_stocktake_snapshot_selection_build_2026-07-12.md](/home/hamza/datarun_analytics/scripts/supply/provenance/task34_amdd_stocktake_snapshot_selection_build_2026-07-12.md)
 - [task33_amdd_inventory_accountability_handoff_2026-07-10.md](/home/hamza/datarun_analytics/scripts/supply/provenance/task33_amdd_inventory_accountability_handoff_2026-07-10.md)
 - [task32_amdd_inventory_accountability_input_profile_2026-07-09.md](/home/hamza/datarun_analytics/scripts/supply/provenance/task32_amdd_inventory_accountability_input_profile_2026-07-09.md)
 - [task30_amdd_hf_holder_source_lane_profile_2026-07-08.md](/home/hamza/datarun_analytics/scripts/supply/provenance/task30_amdd_hf_holder_source_lane_profile_2026-07-08.md)
@@ -398,6 +413,8 @@ Candidate:
 - `supply_work.supply_amdd_campaign_observed_detail`
 - `supply_work.supply_amdd_campaign_observed_submission_status`
 - `supply_work.supply_amdd_inventory_accountability_handoff`
+- `supply_work.supply_amdd_stocktake_snapshot_selection`
+- `supply_work.supply_amdd_stocktake_snapshot_selection_source`
 
 Downstream candidate, not an input to the current product/inventory lower-layer
 path:

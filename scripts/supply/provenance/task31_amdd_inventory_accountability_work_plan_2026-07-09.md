@@ -144,11 +144,11 @@ MRDT, DRDT, PMQ, DRDT25 under movement_quantity
 They must be carried visibly. They are not clean product-complete rows until a
 lane-safe direct-HF alias/unit decision is accepted.
 
-## Current Standing Before Selected Stocktake Build
+## Current Standing Before Reconciliation
 
-As of 2026-07-12, the upstream/reference pause is closed and the AMDD
-stocktake snapshot selection contract is accepted. Selected AMDD stocktake
-build SQL may proceed from the accepted contract.
+As of 2026-07-12, the upstream/reference pause is closed, the AMDD stocktake
+snapshot selection contract is accepted, and selected AMDD stocktake build/check
+has passed. The next pause is before reconciliation or balance comparison.
 
 The current sequence is:
 
@@ -239,10 +239,24 @@ ref-aware surface and the current product bridge. The accepted contract is
 
 Wave 5: Selected stocktake build and checks.
 
-- Build the selected stocktake surface.
-- Preserve non-selected and issue rows as audit/source evidence.
-- Stop before reconciliation if new unmapped templates, holder roles, or
-  product/unit gates appear.
+Status as of 2026-07-12: complete. The build/check pair is
+[59_build_supply_amdd_stocktake_snapshot_selection.sql](/home/hamza/datarun_analytics/scripts/supply/59_build_supply_amdd_stocktake_snapshot_selection.sql)
+and
+[60_check_supply_amdd_stocktake_snapshot_selection.sql](/home/hamza/datarun_analytics/scripts/supply/60_check_supply_amdd_stocktake_snapshot_selection.sql).
+The persistent outputs are:
+
+```text
+supply_work.supply_amdd_stocktake_snapshot_selection
+supply_work.supply_amdd_stocktake_snapshot_selection_source
+```
+
+The build selected `7,242` holder-role/holder/product/base-unit snapshots from
+`7,519` eligible submission-level source snapshots and retained `277`
+non-selected source evidence rows. The check passed with no error findings.
+Review-only findings remain visible: `1,848` selected snapshots with warnings,
+`277` non-selected source evidence rows, and `22` no-detail stocktake
+status-only submissions. No new unmapped template, holder role, or product/unit
+gate appeared.
 
 Wave 6: AMDD reconciliation/interface.
 
@@ -353,10 +367,13 @@ Required candidate behavior:
 Pause after the check passes and commit the coherent pass before starting
 reconciliation or stocktake-selection work.
 
-### Task 34: AMDD Stocktake Snapshot Policy
+### Task 34: AMDD Stocktake Snapshot Selection
 
-Status: accepted. Profile complete and policy contract accepted. See
+Status: complete. Profile complete, policy contract accepted, build/check
+passed. See
 [task34_amdd_stocktake_snapshot_policy_profile_2026-07-10.md](/home/hamza/datarun_analytics/scripts/supply/provenance/task34_amdd_stocktake_snapshot_policy_profile_2026-07-10.md).
+The build note is
+[task34_amdd_stocktake_snapshot_selection_build_2026-07-12.md](/home/hamza/datarun_analytics/scripts/supply/provenance/task34_amdd_stocktake_snapshot_selection_build_2026-07-12.md).
 
 Accepted decision: AMDD stocktake selection chooses one submission-level
 snapshot per `stocktake_holder_role + stocktake_holder_uid + product_key +
@@ -369,11 +386,25 @@ Do not copy routine monthly selection by default. AMDD stocktake belongs to
 campaign/accountability evidence unless a later contract declares a monthly
 interface.
 
+Created:
+
+```text
+scripts/supply/59_build_supply_amdd_stocktake_snapshot_selection.sql
+scripts/supply/60_check_supply_amdd_stocktake_snapshot_selection.sql
+```
+
+Expected database outputs:
+
+```text
+supply_work.supply_amdd_stocktake_snapshot_selection
+supply_work.supply_amdd_stocktake_snapshot_selection_source
+```
+
 ### Task 35: AMDD Accountability/Reconciliation Candidate
 
-Only after Task 33 and any needed Task 34 contract/policy are accepted, build a
-candidate reconciliation surface that compares accepted AMDD stock effects and
-snapshots.
+Start only after Task 33 and Task 34 outputs are accepted for reconciliation.
+Build a candidate reconciliation surface that compares accepted AMDD stock
+effects and snapshots.
 
 Candidate comparison inputs may include:
 
@@ -433,7 +464,7 @@ Pause and commit after each coherent pass:
 | After Task 31A contract draft | Contract doc only, plus README link if useful. | Review signs, holder grain, no-detail policy, direct-HF alias carry, and exclusions. |
 | After Task 32 profile | Read-only profile SQL and profile note/README update. | Confirm whether profile findings change contract decisions or only create issue rows. |
 | After Task 33 build/check | Build/check SQL, README, disposition audit, DB comments if added. | Confirm whether inventory handoff is accepted for reconciliation. |
-| After Task 34 policy if needed | Stocktake policy contract/profile/build docs. | Accept snapshot selection before balance/reconciliation work. |
+| After Task 34 selected stocktake | Stocktake policy/profile/build docs and disposition audit. | Accept selected snapshots as Task35 input before balance/reconciliation work. |
 | After Task 35 reconciliation candidate | Reconciliation SQL/check/docs. | Decide whether to open AMDD/routine interface. |
 | After Task 37 cleanup | Disposition and provenance cleanup. | Confirm no active supply surface remains ambiguous. |
 
