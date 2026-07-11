@@ -39,6 +39,8 @@ session-local temp tables, and contains no persistent table writes or drops.
 | source-date vs platform ordering disagreement groups | 13 |
 | no-detail stocktake submissions | 22 |
 | warning-ready stocktake detail rows | 2,729 |
+| accepted planned activity window | `2026-01-09..2026-01-15` |
+| stocktake detail rows outside planned activity window | 217 |
 
 The evidence supports source business date as the primary ordering signal for
 both target-holder and store-point stocktakes. Store-point stocktakes have more
@@ -50,26 +52,35 @@ They do not define the algorithm.
 
 ## Date And Eligibility Investigation
 
-The current activity row is not enough by itself to define the AMDD stocktake
-window:
+The AMDD activity row was corrected upstream and verified in the mirror on
+2026-07-11. It now defines the accepted planned campaign-instance window:
 
 | field | current value |
 | --- | --- |
 | activity uid | `JD0PHjVL1r5` |
 | activity code | `amdd202601` |
 | disabled | `true` |
-| start_date | `2026-07-10 20:20:52.891364` |
-| end_date | `NULL` |
+| start_date | `2026-01-09 00:00:00` |
+| end_date | `2026-01-15 00:00:00` |
 | planned_duration_days | `NULL` |
 | created_date | `2025-11-06 23:47:28.186383` |
-| last_modified_date | `2026-07-10 20:21:37.900467` |
+| last_modified_date | `2026-07-11 20:21:37.9` |
 
-This is an activity-date mismatch to investigate, not a policy conclusion.
-Other campaign-like activities use start/end dates as operational windows, and
-the user expectation is that AMDD should have a six-day window if the fields are
-correct. The current AMDD values disagree with assignment/submission/source-date
-evidence, so the selected stocktake policy must not use the current activity
-`start_date` or `end_date` until the upstream meaning or values are accepted.
+The planned activity window is reference metadata for timing classification,
+QA, and late/exception review. It does not exclude observed rows, select
+stocktake snapshots, or define stock truth.
+The comparison is date-grain and inclusive of the end date because AMDD
+`tx_date` values are source business dates, not timestamp instants.
+
+The rerun stocktake profile showed:
+
+| holder role | detail rows | source dates in window | source dates before window | source dates after window | submission-created in window | submission-created after window |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `target_holder` | 7,339 | 7,286 | 19 | 34 | 7,243 | 96 |
+| `store_point` | 238 | 74 | 69 | 95 | 81 | 157 |
+
+Out-of-window rows remain review evidence. They do not define the selection
+algorithm and must not be dropped.
 
 Authoritative AMDD timing evidence comes from `public` plus the current
 `supply_work` handoff, not pivot facts. Pivot tables are manually synced
@@ -128,8 +139,10 @@ The profile is designed to answer:
 
 ## Decision Boundary
 
-Do not build a selected stocktake table until the policy contract is reviewed
-and accepted.
+Do not build a selected stocktake table until:
+
+1. the AMDD campaign-instance/template-role reference candidate is accepted;
+2. this policy contract is reviewed and accepted.
 
 The drafted policy is:
 
@@ -142,17 +155,12 @@ tie-breaker, with non-selected rows retained as source evidence.
 
 ## User Decision Points
 
-There is one upstream/date semantics decision to settle before any future work
-uses an official campaign window:
+The activity-date decision is closed for this campaign: use
+`2026-01-09..2026-01-15` as the accepted planned activity window for timing
+status only.
 
-```text
-Should AMDD activity.start_date/end_date be corrected and accepted as the
-campaign operational window, or should the AMDD stocktake/accountability
-surface continue to use source tx_date/submission timing only?
-```
-
-This does not block the source-date-first stocktake selection draft, because
-the current activity values are not usable as-is. It does block any contract
-that wants to use activity start/end as a closeout or reconciliation cutoff.
+The next pause is a reference-layer pause, not an inventory-policy question:
+accept an AMDD campaign-instance/template-role candidate before selected
+stocktake build SQL is created.
 
 No AMDD/routine reconciliation should start before this policy is accepted.

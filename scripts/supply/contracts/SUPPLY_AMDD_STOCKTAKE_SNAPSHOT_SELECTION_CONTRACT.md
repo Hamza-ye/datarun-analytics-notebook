@@ -2,9 +2,10 @@
 
 Date: 2026-07-11
 
-Status: draft for review. This contract becomes accepted only after explicit
-review. No selected stocktake build SQL should be accepted before this policy
-is accepted.
+Status: draft for review, paused before build. This contract becomes accepted
+only after explicit review. No selected stocktake build SQL should be accepted
+before an AMDD campaign-instance/template-role reference candidate and this
+policy are accepted.
 
 ## Purpose
 
@@ -68,7 +69,8 @@ Task34 profile results from the current handoff:
 | source-date vs platform ordering disagreement groups | 13 |
 | no-detail stocktake submissions | 22 |
 | warning-ready stocktake detail rows | 2,729 |
-| current `activity.start_date/end_date` usable as selection window | no |
+| accepted planned activity window | `2026-01-09..2026-01-15` |
+| stocktake detail rows outside planned activity window | 217 |
 | `wh_stocktake_hf_901` eligible for AMDD activity | no |
 | repeated `wh_stocktake_901` target holders | 30 of 1,133 holders |
 
@@ -76,14 +78,19 @@ The normal data pattern supports using the source business date as the primary
 stocktake ordering signal. The ordering disagreements are review-visible
 exceptions; they do not define the algorithm.
 
-Current AMDD activity date fields disagree with January stocktake timing
-evidence: `activity.start_date = 2026-07-10 20:20:52.891364` and
-`activity.end_date is NULL`, while eligible AMDD stocktake source dates are
-`2025-12-31..2026-02-01` and submission creation is
-`2026-01-09..2026-02-12`. Those fields are not accepted as the stocktake
-selection window in the current database. If upstream later corrects and
-accepts `activity.start_date/end_date` as the AMDD operational window, the
-owning policy/build can be patched narrowly and downstream surfaces rerun.
+The AMDD activity planned window is accepted from upstream
+`activity.start_date/end_date`: `2026-01-09..2026-01-15`. This window is
+campaign-instance reference metadata for timing classification, QA, and
+late/exception review. It is not a row-exclusion rule and it does not select
+the accountable stocktake snapshot. The profile found 217 stocktake detail rows
+outside that planned window; those rows remain visible review evidence.
+Window comparison is date-grain and inclusive of `activity.end_date`, because
+AMDD source `tx_date` is day-grain.
+
+Selected stocktake build remains paused until the upstream AMDD
+campaign-instance/template-role reference candidate is accepted. Downstream
+stocktake logic should consume template role/status from that reference
+candidate rather than branching permanently on template codes.
 
 `wh_stocktake_hf_901` is excluded from this AMDD contract because the current
 AMDD activity has zero `assignment.forms` eligibility, zero AMDD team add
@@ -152,9 +159,9 @@ Select the submission-level snapshot with:
 reason to demote the normal source-date policy unless future profiling shows
 that source dates are mostly unusable.
 
-Do not use the current AMDD `activity.start_date` or `activity.end_date` to
-select stocktake snapshots. The profile surfaces the mismatch as an upstream
-date-semantics question; it does not let that mismatch define the algorithm.
+Use the accepted AMDD `activity.start_date/end_date` only for planned-window
+status. Do not use the activity window to select, exclude, or zero stocktake
+snapshots. The ordering policy remains source-business-date first.
 
 For planned-campaign rows that touch an HF/CHV as target holder, repeated
 submissions for the same target holder are review signals because the normal
@@ -179,8 +186,7 @@ Warning conditions include:
 - source-date ordering disagrees with platform modified/created ordering;
 - duplicate detail rows exist inside the selected submission/product snapshot;
 - source business date is missing or unparseable in future runs.
-- future accepted activity-window fields exist and the selected/source dates
-  fall outside that accepted window.
+- selected/source dates fall outside the accepted planned activity window;
 - repeated planned-campaign target-holder submissions exist for the same
   target holder.
 

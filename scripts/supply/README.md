@@ -79,10 +79,14 @@ Current standing:
   `supply_work.supply_amdd_inventory_accountability_handoff`.
 - Task34 AMDD stocktake policy profiling is complete. The policy draft is
   [contracts/SUPPLY_AMDD_STOCKTAKE_SNAPSHOT_SELECTION_CONTRACT.md](/home/hamza/datarun_analytics/scripts/supply/contracts/SUPPLY_AMDD_STOCKTAKE_SNAPSHOT_SELECTION_CONTRACT.md).
-  Current `activity.start_date/end_date` values disagree with January AMDD
-  timing evidence and are not accepted as the stocktake selection window.
+  `activity.start_date/end_date` is accepted as the planned campaign-instance
+  window `2026-01-09..2026-01-15` for timing/status only. It is not a row
+  exclusion rule and does not select stocktake snapshots.
   `wh_stocktake_hf_901` is routine HF monthly stocktake, not AMDD-eligible in
   the current activity.
+- Pause before selected AMDD stocktake build: create and accept the upstream
+  AMDD campaign-instance/template-role reference candidate first, then return
+  downstream to finalize the stocktake policy/build.
 - Layer and naming rules are recorded in
   [../upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md](/home/hamza/datarun_analytics/scripts/upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md).
 
@@ -271,10 +275,12 @@ AMDD stocktake snapshot selection policy:
 - [provenance/task34_amdd_stocktake_snapshot_policy_profile_2026-07-10.md](/home/hamza/datarun_analytics/scripts/supply/provenance/task34_amdd_stocktake_snapshot_policy_profile_2026-07-10.md)
 - [SUPPLY_AMDD_STOCKTAKE_SNAPSHOT_SELECTION_CONTRACT.md](/home/hamza/datarun_analytics/scripts/supply/contracts/SUPPLY_AMDD_STOCKTAKE_SNAPSHOT_SELECTION_CONTRACT.md)
 
-The stocktake policy contract is a draft for review. It uses source business
-date as the primary selected-snapshot ordering signal and keeps competing,
-warning, and no-detail rows visible. Do not build a selected AMDD stocktake
-surface or start reconciliation until this policy is accepted.
+The stocktake policy contract is a draft for review and is paused before build.
+It uses source business date as the primary selected-snapshot ordering signal
+and keeps competing, warning, out-of-window, and no-detail rows visible. Do not
+build a selected AMDD stocktake surface or start reconciliation until the AMDD
+campaign-instance/template-role reference candidate and this policy are
+accepted.
 The profile uses current `public`/handoff evidence as authority. Pivot facts
 are compatibility/provenance context only because they are manually synced and
 may be stale or absent.
@@ -292,10 +298,11 @@ quantity projection through the same product bridge.
    decision to infer across nonconsecutive stocktake gaps.
 2. If BI-facing routine outputs are needed, define their accepted input and
    status semantics from the checked routine inference surface first.
-3. AMDD campaign inventory/accountability has a checked Task33 handoff. Next,
-   review and accept the Task34 stocktake snapshot selection contract before
-   any selected snapshot build, reconciliation, or balance comparison depends
-   on selected snapshots.
+3. AMDD campaign inventory/accountability has a checked Task33 handoff. Current
+   pause: return upstream and create/accept the AMDD campaign-instance and
+   template-role reference candidate keyed by project/activity/template UIDs
+   before any selected snapshot build, reconciliation, or balance comparison
+   depends on selected snapshots.
    Direct-HF alias gate rows for `MRDT`, `DRDT`, `PMQ`, and `DRDT25` remain
    visible product issue rows, and reference/no-detail rows remain carried with
    status instead of being dropped. The active sequencing/onboarding surface is

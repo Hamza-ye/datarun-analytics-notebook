@@ -143,6 +143,88 @@ MRDT, DRDT, PMQ, DRDT25 under movement_quantity
 They must be carried visibly. They are not clean product-complete rows until a
 lane-safe direct-HF alias/unit decision is accepted.
 
+## Current Pause Before Selected Stocktake Build
+
+As of 2026-07-11, do not create selected AMDD stocktake build SQL yet.
+
+The active pause is upstream/reference-layer work:
+
+```text
+project/activity campaign instance
+-> template-role reference candidate keyed by template_uid
+-> downstream observed/handoff cleanup consumes role/status
+-> stocktake selection policy acceptance
+-> selected stocktake build
+```
+
+Reason: selected stocktake, reconciliation, and balance comparison should not
+depend on hardcoded activity/template code branches. The accepted reference
+strategy says activity/template scope and source authority belong upstream.
+Codes and names are labels; UIDs and accepted role/status rows are selectors.
+
+The current AMDD activity window is fixed and accepted upstream:
+
+```text
+project_uid: n6fHFcVEpvR
+activity_uid: JD0PHjVL1r5
+planned_start_date: 2026-01-09
+planned_end_date: 2026-01-15
+```
+
+Activity dates are planned-window metadata for timing/status and review. They
+do not exclude rows, select stocktake snapshots, or define stock truth.
+Compare them to AMDD source `tx_date` at date grain and treat the end date as
+inclusive for planned-day status.
+
+### Wave Plan Back To Downstream
+
+Wave 1: Upstream AMDD campaign-instance reference candidate.
+
+- Define one campaign instance from `public.project -> public.activity`.
+- Carry project/activity UIDs, code/name labels, disabled state, planned start
+  and end dates, assignment counts, observed submission counts, and date/window
+  status.
+- Fail or flag planned AMDD mass-campaign activities with null start/end dates.
+- Do not include older AMDD-project activities in the current inventory slice
+  unless they have accepted campaign-instance status.
+
+Wave 2: Upstream AMDD template-role reference candidate.
+
+- Key by `activity_uid + template_uid`; carry template code/name only as labels.
+- Declare `template_role`, `inventory_lane_role`, assignment eligibility,
+  team add-permission status, observed submission count, and role status.
+- Unknown future templates become visible `unmapped_template_role` rows.
+- `wh_stocktake_hf_901` remains routine HF monthly stocktake unless an AMDD
+  campaign activity explicitly makes it eligible later.
+
+Wave 3: Downstream AMDD observed/handoff cleanup.
+
+- Patch AMDD observed/detail and inventory handoff scripts to consume the
+  accepted template-role/campaign-instance candidate where practical.
+- Keep the current checked Task33 handoff as the candidate input until this
+  ref-aware cleanup is accepted.
+- Preserve reference issue, product issue, warning, no-detail, and
+  out-of-window rows visibly.
+
+Wave 4: Stocktake policy acceptance.
+
+- Re-run/review Task34 against the ref-aware surface.
+- Accept the stocktake selection policy only after it consumes campaign/window
+  and template-role status rather than permanent code branches.
+
+Wave 5: Selected stocktake build and checks.
+
+- Build the selected stocktake surface.
+- Preserve non-selected and issue rows as audit/source evidence.
+- Stop before reconciliation if new unmapped templates, holder roles, or
+  product/unit gates appear.
+
+Wave 6: AMDD reconciliation/interface.
+
+- Start only after selected stocktake and movement/accountability semantics are
+  accepted.
+- Keep routine interface future-only until AMDD stock effects are accepted.
+
 ## Work Sequence
 
 ### Task 31A: AMDD Inventory/Accountability Handoff Contract

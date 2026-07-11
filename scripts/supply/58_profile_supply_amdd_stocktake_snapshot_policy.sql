@@ -1,8 +1,8 @@
 -- Profile AMDD stocktake snapshot policy candidates.
 --
 -- Task34 read-only profile. This consumes the checked Task33 AMDD
--- inventory/accountability handoff, and reads public.activity only to compare
--- current activity date fields with AMDD stocktake timing evidence.
+-- inventory/accountability handoff, and reads public.activity to compare the
+-- accepted planned campaign window with AMDD stocktake timing evidence.
 -- It profiles wh_stocktake_901 snapshot rows before any selected stocktake
 -- surface or reconciliation build exists.
 --
@@ -255,7 +255,7 @@ ORDER BY
     stocktake_holder_role,
     source_business_date_parse_status;
 
-\echo '3) Activity date fields vs stocktake timing evidence'
+\echo '3) Activity planned window vs stocktake timing evidence'
 WITH act AS (
     SELECT
         uid,
@@ -304,14 +304,27 @@ stocktake_summary AS (
             WHERE source_business_date >= (SELECT start_date::date FROM act)
         ) AS source_date_on_after_activity_start_rows,
         count(*) FILTER (
-            WHERE (SELECT end_date FROM act) IS NULL
-        ) AS activity_end_null_rows,
+            WHERE source_business_date BETWEEN
+                (SELECT start_date::date FROM act)
+                AND (SELECT end_date::date FROM act)
+        ) AS source_date_in_activity_window_rows,
+        count(*) FILTER (
+            WHERE source_business_date > (SELECT end_date::date FROM act)
+        ) AS source_date_after_activity_end_rows,
         count(*) FILTER (
             WHERE submission_created_date < (SELECT start_date FROM act)
         ) AS submission_created_before_activity_start_rows,
         count(*) FILTER (
             WHERE submission_created_date >= (SELECT start_date FROM act)
-        ) AS submission_created_on_after_activity_start_rows
+        ) AS submission_created_on_after_activity_start_rows,
+        count(*) FILTER (
+            WHERE submission_created_date::date BETWEEN
+                (SELECT start_date::date FROM act)
+                AND (SELECT end_date::date FROM act)
+        ) AS submission_created_in_activity_window_rows,
+        count(*) FILTER (
+            WHERE submission_created_date::date > (SELECT end_date::date FROM act)
+        ) AS submission_created_after_activity_end_rows
     FROM stocktake
     GROUP BY stocktake_holder_role
 )
@@ -330,9 +343,12 @@ SELECT
     valid_to::text AS max_submission_last_modified_date,
     NULL::bigint AS source_date_before_activity_start_rows,
     NULL::bigint AS source_date_on_after_activity_start_rows,
-    NULL::bigint AS activity_end_null_rows,
+    NULL::bigint AS source_date_in_activity_window_rows,
+    NULL::bigint AS source_date_after_activity_end_rows,
     NULL::bigint AS submission_created_before_activity_start_rows,
-    NULL::bigint AS submission_created_on_after_activity_start_rows
+    NULL::bigint AS submission_created_on_after_activity_start_rows,
+    NULL::bigint AS submission_created_in_activity_window_rows,
+    NULL::bigint AS submission_created_after_activity_end_rows
 FROM act
 UNION ALL
 SELECT
@@ -350,9 +366,12 @@ SELECT
     max_submission_last_modified_date::text,
     source_date_before_activity_start_rows,
     source_date_on_after_activity_start_rows,
-    activity_end_null_rows,
+    source_date_in_activity_window_rows,
+    source_date_after_activity_end_rows,
     submission_created_before_activity_start_rows,
-    submission_created_on_after_activity_start_rows
+    submission_created_on_after_activity_start_rows,
+    submission_created_in_activity_window_rows,
+    submission_created_after_activity_end_rows
 FROM stocktake_summary
 ORDER BY profile_row_type, row_name;
 
@@ -563,24 +582,41 @@ SELECT
 FROM missing_product
 WHERE rows > 0;
 
+WITH missing_activity_window AS (
+    SELECT count(*) AS rows
+    FROM public.activity act
+    WHERE act.uid = 'JD0PHjVL1r5'
+      AND (act.start_date IS NULL OR act.end_date IS NULL)
+)
+INSERT INTO amdd_stocktake_policy_profile_findings
+SELECT
+    'error',
+    'missing_accepted_activity_window',
+    rows,
+    'Accepted AMDD planned campaign activity must have non-null start_date and end_date.'
+FROM missing_activity_window
+WHERE rows > 0;
+
+WITH outside_activity_window AS (
+    SELECT count(*) AS rows
+    FROM amdd_stocktake_policy_detail d
+    JOIN public.activity act
+        ON act.uid = d.activity_uid
+    WHERE d.inventory_effect_ready_flag
+      AND act.uid = 'JD0PHjVL1r5'
+      AND (
+          d.source_business_date < act.start_date::date
+          OR d.source_business_date > act.end_date::date
+      )
+)
 INSERT INTO amdd_stocktake_policy_profile_findings
 SELECT
     'review',
-    'activity_date_fields_disagree_with_current_amdd_stocktake_timing',
-    count(*),
-    'Current public.activity start/end date values disagree with AMDD stocktake timing evidence in this database. Investigate activity-date semantics or upstream values before using them as a stocktake selection window.'
-FROM public.activity act
-WHERE act.uid = 'JD0PHjVL1r5'
-  AND (
-      act.end_date IS NULL
-      OR EXISTS (
-          SELECT 1
-          FROM amdd_stocktake_policy_detail d
-          WHERE d.inventory_effect_ready_flag
-            AND d.source_business_date < act.start_date::date
-      )
-)
-HAVING count(*) > 0;
+    'stocktake_rows_outside_planned_campaign_window',
+    rows,
+    'Stocktake source dates outside the accepted activity planned window remain visible review evidence; they do not define the selection algorithm or get excluded.'
+FROM outside_activity_window
+WHERE rows > 0;
 
 WITH no_source_date AS (
     SELECT count(*) AS rows
