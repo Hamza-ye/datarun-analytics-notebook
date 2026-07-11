@@ -188,6 +188,12 @@ Wave 1: Upstream AMDD campaign-instance reference candidate.
 - Do not include older AMDD-project activities in the current inventory slice
   unless they have accepted campaign-instance status.
 
+Status as of 2026-07-12: landed as generic campaign reference mechanics in
+`ref_core.campaign_instance`. AMDD medicine distribution is the first declared
+campaign family. The current inventory slice has exactly one accepted campaign
+instance: `activity_uid=JD0PHjVL1r5`, planned window
+`2026-01-09..2026-01-15`.
+
 Wave 2: Upstream AMDD template-role reference candidate.
 
 - Key by `activity_uid + template_uid`; carry template code/name only as labels.
@@ -196,6 +202,12 @@ Wave 2: Upstream AMDD template-role reference candidate.
 - Unknown future templates become visible `unmapped_template_role` rows.
 - `wh_stocktake_hf_901` remains routine HF monthly stocktake unless an AMDD
   campaign activity explicitly makes it eligible later.
+
+Status as of 2026-07-12: landed as generic campaign reference mechanics in
+`ref_core.campaign_template_role`. The accepted AMDD campaign has 5 accepted
+active template roles (`hf_receipt_902`, `hf_return_904`, `wh_stocktake_901`,
+`wh_team_receipt_902`, `wh_team_returns_904`) and 3 parked middle-chain roles
+(`disbursement_invoice_903`, `inbound_receipt_902`, `stock_transfer_905`).
 
 Wave 3: Downstream AMDD observed/handoff cleanup.
 

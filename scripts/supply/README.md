@@ -84,9 +84,16 @@ Current standing:
   exclusion rule and does not select stocktake snapshots.
   `wh_stocktake_hf_901` is routine HF monthly stocktake, not AMDD-eligible in
   the current activity.
-- Pause before selected AMDD stocktake build: create and accept the upstream
-  AMDD campaign-instance/template-role reference candidate first, then return
-  downstream to finalize the stocktake policy/build.
+- The upstream campaign reference candidate is now landed in
+  `ref_core.campaign_instance` and `ref_core.campaign_template_role`.
+  AMDD has 1 accepted campaign instance, 5 accepted active template roles, and
+  3 parked middle-chain template roles. Downstream AMDD observed/handoff and
+  stocktake work should consume those role/status rows instead of hardcoding
+  template codes as permanent business logic.
+- Current pause before selected AMDD stocktake build: patch downstream AMDD
+  observed/handoff/profile scripts to consume the accepted campaign reference
+  candidate where practical, rerun checks, then return to stocktake policy
+  acceptance and selected stocktake build.
 - Layer and naming rules are recorded in
   [../upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md](/home/hamza/datarun_analytics/scripts/upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md).
 

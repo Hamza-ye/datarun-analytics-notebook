@@ -130,9 +130,21 @@ Template dictionary:
 | `stock_transfer_905` | campaign stock transfer | 0 | 1 | yes | no | 0 |
 
 Template role mapping is an upstream/reference concern, not an inventory
-branching shortcut. Template UID is the selector; code/name are labels. Before
-building selected stocktake snapshots, AMDD needs a reviewed campaign-instance
-and template-role candidate that carries at least:
+branching shortcut. Template UID is the selector; code/name are labels.
+
+As of 2026-07-12, the reusable campaign mechanics are promoted into
+`ref_core`:
+
+- `ref_core.campaign_instance`
+- `ref_core.campaign_template_role`
+
+These objects declare campaign-family project/activity instances and
+activity/template role scope. AMDD medicine distribution is the first accepted
+campaign family; AMDD-specific holder classification, stocktake selection,
+movement signs, product/unit gates, accountability, closeout, and routine
+interface rules remain downstream supply concerns.
+
+The campaign template-role candidate carries:
 
 ```text
 activity_uid
@@ -149,6 +161,15 @@ Unknown future AMDD templates must land as visible `unmapped_template_role`
 rows until classified. Downstream supply work should consume role/status from
 that reference candidate instead of hardcoding template codes as permanent
 business logic.
+
+Latest `ref_core` campaign reference check on 2026-07-12:
+
+| surface | accepted/current standing |
+| --- | --- |
+| `ref_core.campaign_instance` | 1 accepted AMDD campaign instance: `JD0PHjVL1r5` / `amdd202601`, planned window `2026-01-09..2026-01-15`; 3 older AMDD project activities are inactive/disabled with no active submissions. |
+| `ref_core.campaign_template_role` | 8 AMDD template roles: 5 accepted active roles and 3 parked middle-chain roles. |
+| check findings | 0 errors, 0 review rows. |
+| disabled activity handling | `amdd202601` is disabled in DataRun but explicitly accepted for historical inventory work; disabled state is a quality warning, not an exclusion rule. |
 
 Planned form eligibility:
 

@@ -120,6 +120,34 @@ FROM (
             'not an observed-work source',
             'do not replace admin authority with catchment or TFC target district by inference',
             'candidate'
+        ),
+        (
+            'campaign_project_activity_instance_scope',
+            'campaign',
+            'campaign_reference',
+            'Which project/activity rows are declared campaign instances?',
+            'planned_scope',
+            'public.project, public.activity, public.assignment, public.data_submission',
+            'declared campaign family project uid, with activity start/end window status and observed-submission counts; current acceptance is explicit per activity',
+            'campaign_instance',
+            'campaign_instance_scope',
+            'observed submissions validate or review activity scope; they do not create campaign-family authority by themselves',
+            'accepted instances need valid planned windows; unaccepted activities with observed submissions stay visible for review',
+            'candidate'
+        ),
+        (
+            'campaign_activity_template_role_scope',
+            'campaign',
+            'campaign_reference',
+            'Which template role does each campaign activity template play?',
+            'template_role_registry',
+            'public.data_template, public.assignment, public.team, public.data_submission, public.canonical_element',
+            'activity/template scope from assignment.forms and team.form_permissions, plus observed-submission visibility; template uid is the selector',
+            'campaign_template',
+            'campaign_template_role',
+            'observed rows consume role/status after the template role is mapped; unknown templates remain unmapped rows',
+            'unmapped templates and assignment/permission mismatches are visible review statuses, not silent exclusions',
+            'candidate'
         )
 ) AS v(
     source_authority_key,

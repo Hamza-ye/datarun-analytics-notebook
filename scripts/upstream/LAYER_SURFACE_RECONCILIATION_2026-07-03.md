@@ -121,6 +121,7 @@ become an input to the next layer.
 | surface | current standing | standing rule |
 | --- | --- | --- |
 | `ref_core.*` minimal spine | validated current shared reference spine | keep narrow scope and do not add campaign/product/ledger rules |
+| `ref_core.campaign_instance` / `ref_core.campaign_template_role` | generic campaign reference mechanics landed with AMDD medicine distribution as the first accepted family | use for campaign project/activity and template-role scope; do not add AMDD holder classification, stocktake selection, movement signs, product/unit decisions, or accountability semantics |
 | `supply_work.supply_product_unit_bridge` | valid current supply product/unit bridge for profiled routine and AMDD categories | keep as supply bridge contract; do not call it a product master |
 | `supply_work.supply_routine_stock_movement_observed_detail` | conforms as observed event/detail rows | keep as source-faithful observed input; do not add reference, authority, product, ledger, completeness, or BI meaning |
 | `supply_work.supply_routine_stock_movement_authority_projection` | conforms structurally; name has `authority`, which means projection context, not final authority or custody | keep name and object while SQL/DB comments make the projection meaning clear |
@@ -206,10 +207,11 @@ activity.
   handoff are conformed. Routine closed-consecutive inferred/apparent period
   inference is checked under the accepted routine inventory/ledger handoff
   contract.
-- AMDD campaign authority and product quantity projections are checked. They
-  are not current inventory inputs, but AMDD-specific next work is not gated by
-  ITN as long as it remains AMDD-only and does not promote generic campaign
-  `ref_core` rules.
+- AMDD campaign authority and product quantity projections are checked. The
+  reusable campaign project/activity and template-role mechanics are now
+  promoted into `ref_core`; AMDD-specific holder classification, stocktake
+  selection, movement signs, product/unit gates, accountability, and closeout
+  remain downstream AMDD supply concerns.
 - ICCM generated reference candidates and observed overlay are checked and
   parked. They are not durable observed-extraction or downstream contracts.
 - HF completeness is parked as a downstream completeness candidate. It is not a
@@ -226,7 +228,8 @@ surfaces as inputs.
 | --- | --- | --- |
 | routine inventory/ledger | accepted handoff contract; snapshot selector, movement handoff, and closed-consecutive period inference built and checked | For routine continuation, pause before completeness/readiness, BI, ICCM stock work, generalized inventory naming, or any decision to infer across nonconsecutive stocktake gaps. |
 | AMDD inventory or closeout | parked AMDD-specific next layer | Define AMDD-only accepted inputs, observed extraction boundary, movement signs, custody/closeout semantics, and status policy; do not wait on ITN unless promoting a generic campaign model. |
-| generic campaign reference model | gated | Use ITN or other campaign evidence only when promoting reusable campaign relationships into `ref_core`; this gate does not block AMDD-only candidate work. |
+| generic campaign reference mechanics | landed for project/activity and template-role scope | Consume `ref_core.campaign_instance` and `ref_core.campaign_template_role`; do not treat AMDD-specific custody, holder, inventory, or closeout choices as generic campaign rules. |
+| generic campaign custody/inventory model | gated | Promote only after a second campaign or explicit source-authority pass proves reusable custody/accountability semantics. This gate does not block AMDD inventory work. |
 | ICCM downstream analytics or product/stock work | parked | Split observed participation from CHV scope, TFC responsibility, and admin-district reference context before accepting any durable downstream surface. |
 | HF completeness/readiness | parked downstream candidate | Promote/rename only after a downstream completeness contract is accepted; do not feed product, inventory, or reference work from it. |
 | removal-bound historical objects | closed to new work | Use only archive/provenance for human context; do not use them as validation, comparison, or runtime inputs. |

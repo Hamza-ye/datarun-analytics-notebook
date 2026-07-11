@@ -159,6 +159,32 @@ Narrow spine validation on 2026-07-03:
 - Work-schema disposition check returned 0 unclassified live objects, 0 live
   removal-bound objects, and 0 dependencies on removal-bound objects.
 
+Campaign reference extension on 2026-07-12:
+
+- Rebuild/check passed against `datarun_meta` on `192.168.1.210`.
+- `ref_core.source_authority_registry` now has 9 declarations, adding:
+  - `campaign_project_activity_instance_scope`;
+  - `campaign_activity_template_role_scope`.
+- `ref_core.campaign_instance` materialized view has 4 AMDD medicine
+  distribution project activities:
+  - 1 accepted campaign instance: `activity_uid=JD0PHjVL1r5`,
+    `activity_code=amdd202601`, planned window `2026-01-09..2026-01-15`,
+    3,961 active assignment rows, 2,892 active submissions, 8 active
+    submission templates.
+  - 3 inactive/disabled older AMDD project activities with assignments and no
+    active submissions. They remain visible and are not included in the current
+    AMDD inventory slice.
+- `ref_core.campaign_template_role` has 8 rows for the accepted AMDD campaign:
+  - 5 accepted active template roles: `hf_receipt_902`, `hf_return_904`,
+    `wh_stocktake_901`, `wh_team_receipt_902`, `wh_team_returns_904`.
+  - 3 parked middle-chain roles: `disbursement_invoice_903`,
+    `inbound_receipt_902`, `stock_transfer_905`.
+- Check findings: 0 errors, 0 review rows.
+- The accepted AMDD campaign activity is disabled in DataRun, but the explicit
+  campaign-instance declaration keeps it accepted for historical inventory
+  work. Disabled state is carried as `valid_with_warning`; it is not an
+  exclusion rule for declared campaign instances.
+
 ## Current Boundary
 
 `ref_core.relationship` intentionally exposes raw platform `assignment_scope`.
@@ -176,6 +202,13 @@ relationships, and named supply HF target-list membership. Observed overlays,
 product/unit bridges, stock ledgers, correlation metrics, BI products, campaign
 custody policy, and case-stock overlap analysis remain outside this spine until
 their own slice is profiled and accepted.
+
+The campaign reference extension promotes generic campaign mechanics only:
+campaign-family project/activity instances, planned-window status, and
+activity/template role scope from `assignment.forms`, `team.form_permissions`,
+and observed-submission visibility. It does not promote AMDD-specific holder
+classification, store-point semantics, stocktake selection, movement signs,
+product/unit decisions, accountability, closeout, or routine reconciliation.
 
 The future HF/CHV case-stock overlap readiness slice may consume this spine for
 identity, bridge, and scope membership. It must not add consumption,
