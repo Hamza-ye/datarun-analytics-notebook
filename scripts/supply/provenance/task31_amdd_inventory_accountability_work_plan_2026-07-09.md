@@ -402,11 +402,15 @@ supply_work.supply_amdd_stocktake_snapshot_selection_source
 
 ### Task 35: AMDD Accountability/Reconciliation Candidate
 
-Start only after Task 33 and Task 34 outputs are accepted for reconciliation.
-Build a candidate reconciliation surface that compares accepted AMDD stock
-effects and snapshots.
+Status: contract drafted for review. See
+[SUPPLY_AMDD_RECONCILIATION_ACCOUNTABILITY_CANDIDATE_CONTRACT.md](/home/hamza/datarun_analytics/scripts/supply/contracts/SUPPLY_AMDD_RECONCILIATION_ACCOUNTABILITY_CANDIDATE_CONTRACT.md).
 
-Candidate comparison inputs may include:
+Start build SQL only after the Task35 contract is accepted. The candidate
+reconciliation surface should compare accepted AMDD stock effects and
+snapshots without turning warnings, missing chain lanes, or routine inventory
+context into hidden assumptions.
+
+Candidate comparison inputs are the accepted Task35 contract components:
 
 - target-holder receipts;
 - damaged/expired removals;
@@ -417,6 +421,17 @@ Candidate comparison inputs may include:
 The candidate must not treat parked invoice/inbound/transfer templates as zero
 or resolved. They remain visible as not-yet-modeled chain context until their
 source-authority question is opened.
+
+Draft lanes:
+
+- `target_holder_balance_comparison`;
+- `distribution_team_accountability_comparison`;
+- `store_point_component_status`.
+
+Competing stocktake submissions are competing only for the selected snapshot
+at `stocktake_holder_role + stocktake_holder_uid + product_key +
+base_unit_key`. Task35 should calculate with the selected snapshot and retain
+the non-selected submissions as visible source evidence.
 
 ### Task 36: AMDD/Routine Interface
 
@@ -465,6 +480,7 @@ Pause and commit after each coherent pass:
 | After Task 32 profile | Read-only profile SQL and profile note/README update. | Confirm whether profile findings change contract decisions or only create issue rows. |
 | After Task 33 build/check | Build/check SQL, README, disposition audit, DB comments if added. | Confirm whether inventory handoff is accepted for reconciliation. |
 | After Task 34 selected stocktake | Stocktake policy/profile/build docs and disposition audit. | Accept selected snapshots as Task35 input before balance/reconciliation work. |
+| After Task 35 contract draft | Contract doc and README/work-plan links. | Review target-holder, distribution-team, and store-point lane semantics before SQL. |
 | After Task 35 reconciliation candidate | Reconciliation SQL/check/docs. | Decide whether to open AMDD/routine interface. |
 | After Task 37 cleanup | Disposition and provenance cleanup. | Confirm no active supply surface remains ambiguous. |
 
