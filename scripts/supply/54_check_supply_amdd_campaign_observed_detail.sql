@@ -201,10 +201,11 @@ WHERE rows <> distinct_keys
 
 WITH template_scope AS (
     SELECT activity_uid, template_uid
-    FROM ref_core.campaign_template_role
-    WHERE campaign_family_key = 'amdd_medicine_distribution'
-      AND campaign_instance_acceptance_status = 'accepted_campaign_instance'
-      AND role_status = 'accepted_template_role'
+    FROM ref_core.activity_template_semantic_role
+    WHERE domain_area = 'supply'
+      AND work_family_key = 'amdd_medicine_distribution'
+      AND activity_semantic_status = 'accepted_current_activity_scope'
+      AND template_semantic_status = 'accepted_template_role'
 ),
 expected_submissions AS (
     SELECT count(*) AS rows
@@ -231,10 +232,11 @@ WHERE e.rows <> a.rows;
 
 WITH template_scope AS (
     SELECT activity_uid, template_uid
-    FROM ref_core.campaign_template_role
-    WHERE campaign_family_key = 'amdd_medicine_distribution'
-      AND campaign_instance_acceptance_status = 'accepted_campaign_instance'
-      AND role_status = 'accepted_template_role'
+    FROM ref_core.activity_template_semantic_role
+    WHERE domain_area = 'supply'
+      AND work_family_key = 'amdd_medicine_distribution'
+      AND activity_semantic_status = 'accepted_current_activity_scope'
+      AND template_semantic_status = 'accepted_template_role'
 ),
 field_role AS (
     SELECT

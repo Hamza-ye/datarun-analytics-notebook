@@ -101,7 +101,7 @@ planned_end_date: 2026-01-15
 
 The planned campaign window is now an upstream convention for planned AMDD
 mass-campaign activities: `activity.start_date` and `activity.end_date` must be
-non-null and represent the planned campaign-instance window. They are
+non-null and represent the planned AMDD activity window. They are
 reference metadata for timing classification, QA, and late/exception review.
 They do not exclude observed rows, select stocktake snapshots, or define stock
 truth by themselves.
@@ -132,42 +132,44 @@ Template dictionary:
 Template role mapping is an upstream/reference concern, not an inventory
 branching shortcut. Template UID is the selector; code/name are labels.
 
-As of 2026-07-12, the reusable campaign mechanics are promoted into
-`ref_core`:
+As of 2026-07-12, reusable activity/template mechanics and semantic role rows
+are promoted into generic `ref_core` surfaces:
 
-- `ref_core.campaign_instance`
-- `ref_core.campaign_template_role`
+- `ref_core.activity_template_scope`
+- `ref_core.activity_semantic_role`
+- `ref_core.activity_template_semantic_role`
 
-These objects declare campaign-family project/activity instances and
-activity/template role scope. AMDD medicine distribution is the first accepted
-campaign family; AMDD-specific holder classification, stocktake selection,
-movement signs, product/unit gates, accountability, closeout, and routine
-interface rules remain downstream supply concerns.
+These objects do not make `campaign` the reference-layer object type. They
+declare reusable DataRun activity/template scope and domain semantic-role rows.
+AMDD medicine distribution is the first declared supply work family; AMDD
+holder classification, stocktake selection, movement signs, product/unit
+gates, accountability, closeout, and routine interface rules remain downstream
+supply concerns.
 
-The campaign template-role candidate carries:
+The activity/template semantic-role candidate carries:
 
 ```text
 activity_uid
 template_uid
-template_role
+template_semantic_role
 inventory_lane_role
 assignment_eligible_flag
 team_add_permission_flag
-observed_submission_count
-role_status
+template_semantic_status
 ```
 
 Unknown future AMDD templates must land as visible `unmapped_template_role`
 rows until classified. Downstream supply work should consume role/status from
-that reference candidate instead of hardcoding template codes as permanent
-business logic.
+the generic semantic-role surface instead of hardcoding template codes as
+permanent business logic.
 
-Latest `ref_core` campaign reference check on 2026-07-12:
+Latest `ref_core` activity/template semantic check on 2026-07-12:
 
 | surface | accepted/current standing |
 | --- | --- |
-| `ref_core.campaign_instance` | 1 accepted AMDD campaign instance: `JD0PHjVL1r5` / `amdd202601`, planned window `2026-01-09..2026-01-15`; 3 older AMDD project activities are inactive/disabled with no active submissions. |
-| `ref_core.campaign_template_role` | 8 AMDD template roles: 5 accepted active roles and 3 parked middle-chain roles. |
+| `ref_core.activity_template_scope` | generic activity/template scope for DataRun assignment, permission, observed, and template metadata. |
+| `ref_core.activity_semantic_role` | 1 accepted AMDD activity scope: `JD0PHjVL1r5` / `amdd202601`, planned window `2026-01-09..2026-01-15`; 3 older AMDD project activities are inactive/disabled with no active submissions. |
+| `ref_core.activity_template_semantic_role` | 8 AMDD template roles: 5 accepted active roles and 3 parked middle-chain roles. |
 | check findings | 0 errors, 0 review rows. |
 | disabled activity handling | `amdd202601` is disabled in DataRun but explicitly accepted for historical inventory work; disabled state is a quality warning, not an exclusion rule. |
 
@@ -353,8 +355,8 @@ unresolved policy.
 | domain question | candidate source authority | current standing |
 | --- | --- | --- |
 | Which AMDD templates are in scope? | `public.activity.uid`, `public.data_template.uid`, `assignment.forms`, `team.form_permissions` | Source selectors are known; template role labels are candidates. |
-| Which AMDD campaign instance is in scope? | `public.project.uid -> public.activity.uid`, with non-null `activity.start_date/end_date` for planned mass campaigns | Accepted for `project_uid=n6fHFcVEpvR`, `activity_uid=JD0PHjVL1r5`, planned window `2026-01-09..2026-01-15`. Needs a reusable campaign-instance candidate before selected stocktake build. |
-| Which template role does each AMDD activity template play? | `public.data_template.uid` under the accepted activity plus `assignment.forms`, `team.form_permissions`, observed submission counts, and reviewed role labels | Candidate. Must be keyed by template UID and carry code/name only as labels. Unknown templates are `unmapped_template_role`, not silent exclusions. |
+| Which AMDD activity/work-family scope is in scope? | `public.project.uid -> public.activity.uid`, with non-null `activity.start_date/end_date` for planned mass work | Accepted for `project_uid=n6fHFcVEpvR`, `activity_uid=JD0PHjVL1r5`, planned window `2026-01-09..2026-01-15`. Covered by the generic `ref_core.activity_semantic_role` candidate before selected stocktake build. |
+| Which template role does each AMDD activity template play? | `public.data_template.uid` under the accepted activity plus `assignment.forms`, `team.form_permissions`, and reviewed role labels | Candidate. Must be keyed by template UID and carry code/name only as labels. Observed submissions validate/consume downstream and are not reference authority. Unknown templates are `unmapped_template_role`, not silent exclusions. |
 | Which org units are AMDD campaign target holders? | active eligible assignment target org units for target-holder templates, resolved via `assignment.org_unit_id -> public.org_unit.uid`; AMDD HFS/CHV groups as stale-prone/manual role evidence | Candidate. Includes HFs and CHV org units. Not a stock denominator yet. |
 | Which org units are AMDD store points? | active eligible assignment target org units for store-point templates; `wh_org_unit_uid` as candidate store-point context when present; synthetic/unmanaged cases allowed | Candidate. Strongest current evidence is `wh_team_*` plus property-store assignment coverage. Managed-team link is corroboration, not a hard requirement. |
 | Which store-point teams can select which distribution teams? | `public.team_managed_teams`, activity-scoped to AMDD, joined to Team-field templates and team assignments | Candidate selectable-team/access relationship, not custody by itself. |

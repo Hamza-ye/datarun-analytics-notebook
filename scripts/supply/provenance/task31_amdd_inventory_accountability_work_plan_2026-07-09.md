@@ -178,50 +178,52 @@ inclusive for planned-day status.
 
 ### Wave Plan Back To Downstream
 
-Wave 1: Upstream AMDD campaign-instance reference candidate.
+Wave 1: Upstream AMDD activity semantic reference candidate.
 
 - Define one campaign instance from `public.project -> public.activity`.
 - Carry project/activity UIDs, code/name labels, disabled state, planned start
-  and end dates, assignment counts, observed submission counts, and date/window
-  status.
+  and end dates, assignment counts, and date/window status.
 - Fail or flag planned AMDD mass-campaign activities with null start/end dates.
 - Do not include older AMDD-project activities in the current inventory slice
-  unless they have accepted campaign-instance status.
+  unless they have accepted activity semantic status.
 
-Status as of 2026-07-12: landed as generic campaign reference mechanics in
-`ref_core.campaign_instance`. AMDD medicine distribution is the first declared
-campaign family. The current inventory slice has exactly one accepted campaign
-instance: `activity_uid=JD0PHjVL1r5`, planned window
-`2026-01-09..2026-01-15`.
+Status as of 2026-07-12: corrected to generic activity semantic rows in
+`ref_core.activity_semantic_role`. AMDD medicine distribution is the first
+declared supply work family using that generic surface. The current inventory
+slice has exactly one accepted activity scope: `activity_uid=JD0PHjVL1r5`,
+planned window `2026-01-09..2026-01-15`.
 
 Wave 2: Upstream AMDD template-role reference candidate.
 
 - Key by `activity_uid + template_uid`; carry template code/name only as labels.
 - Declare `template_role`, `inventory_lane_role`, assignment eligibility,
-  team add-permission status, observed submission count, and role status.
+  team add-permission status, and role status.
 - Unknown future templates become visible `unmapped_template_role` rows.
 - `wh_stocktake_hf_901` remains routine HF monthly stocktake unless an AMDD
   campaign activity explicitly makes it eligible later.
 
-Status as of 2026-07-12: landed as generic campaign reference mechanics in
-`ref_core.campaign_template_role`. The accepted AMDD campaign has 5 accepted
-active template roles (`hf_receipt_902`, `hf_return_904`, `wh_stocktake_901`,
-`wh_team_receipt_902`, `wh_team_returns_904`) and 3 parked middle-chain roles
-(`disbursement_invoice_903`, `inbound_receipt_902`, `stock_transfer_905`).
+Status as of 2026-07-12: corrected to generic template semantic rows in
+`ref_core.activity_template_semantic_role`, over generic
+`ref_core.activity_template_scope`. The accepted AMDD activity scope has 5
+accepted active template roles (`hf_receipt_902`, `hf_return_904`,
+`wh_stocktake_901`, `wh_team_receipt_902`, `wh_team_returns_904`) and 3 parked
+middle-chain roles (`disbursement_invoice_903`, `inbound_receipt_902`,
+`stock_transfer_905`).
 
 Wave 3: Downstream AMDD observed/handoff cleanup.
 
 - Patch AMDD observed/detail and inventory handoff scripts to consume the
-  accepted template-role/campaign-instance candidate where practical.
+  accepted activity/template semantic-role candidate where practical.
 - Keep the current checked Task33 handoff as the candidate input until this
   ref-aware cleanup is accepted.
 - Preserve reference issue, product issue, warning, no-detail, and
   out-of-window rows visibly.
 
 Status as of 2026-07-12: complete for the current downstream input surface.
-`53/54`, `56/57`, and `58` now consume `ref_core.campaign_instance` and
-`ref_core.campaign_template_role` where practical. Reruns preserved current
-row counts and review classes: 17,542 observed detail rows, 2,840
+`53/54`, `56/57`, and `58` now consume
+`ref_core.activity_semantic_role` and
+`ref_core.activity_template_semantic_role` where practical. Reruns preserved
+current row counts and review classes: 17,542 observed detail rows, 2,840
 submission-status rows, 17,631 inventory handoff rows, 43 product issue rows,
 89 no-detail submissions, 2,729 stocktake unit-warning rows, and 11
 target-holder reference issue detail rows.

@@ -112,11 +112,12 @@ Current supply reconciliation notes:
   domain candidates, but the current AMDD-wide observed/reference/product
   readiness path is `supply_amdd_campaign_observed_detail` plus
   `supply_amdd_campaign_observed_submission_status`.
-- Reusable campaign project/activity and template-role mechanics now live in
-  `ref_core.campaign_instance` and `ref_core.campaign_template_role`. Future
-  AMDD downstream cleanup should consume those role/status rows where
-  practical instead of re-declaring campaign/template scope in each supply
-  script.
+- Reusable DataRun activity/template mechanics and declared semantic-role rows
+  now live in `ref_core.activity_template_scope`,
+  `ref_core.activity_semantic_role`, and
+  `ref_core.activity_template_semantic_role`. Future AMDD downstream cleanup
+  should consume those role/status rows where practical instead of re-declaring
+  activity/template scope in each supply script.
 - The routine-only inventory/ledger handoff contract is accepted.
   `supply_routine_stocktake_snapshot_selection` and
   `supply_routine_inventory_movement_handoff` are checked inventory-path

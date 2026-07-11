@@ -4,7 +4,8 @@ Date: 2026-07-10
 
 Status: complete. Profile ran against the checked Task33 AMDD handoff on
 2026-07-11, then reran on 2026-07-12 after downstream AMDD scope was patched
-to consume `ref_core.campaign_instance` and `ref_core.campaign_template_role`.
+to consume `ref_core.activity_semantic_role` and
+`ref_core.activity_template_semantic_role`.
 Policy draft is in
 [../contracts/SUPPLY_AMDD_STOCKTAKE_SNAPSHOT_SELECTION_CONTRACT.md](/home/hamza/datarun_analytics/scripts/supply/contracts/SUPPLY_AMDD_STOCKTAKE_SNAPSHOT_SELECTION_CONTRACT.md).
 
@@ -25,8 +26,9 @@ scripts/supply/58_profile_supply_amdd_stocktake_snapshot_policy.sql
 
 The script is read-only in the work-schema sense: it consumes
 `supply_work.supply_amdd_inventory_accountability_handoff` plus
-`ref_core.campaign_instance` for accepted campaign-window metadata, creates
-session-local temp tables, and contains no persistent table writes or drops.
+`ref_core.activity_semantic_role` for accepted activity-window metadata,
+creates session-local temp tables, and contains no persistent table writes or
+drops.
 
 ## Profile Result
 
@@ -61,7 +63,7 @@ They do not define the algorithm.
 ## Date And Eligibility Investigation
 
 The AMDD activity row was corrected upstream and verified in the mirror on
-2026-07-11. It now defines the accepted planned campaign-instance window:
+2026-07-11. It now defines the accepted planned AMDD activity window:
 
 | field | current value |
 | --- | --- |
@@ -149,7 +151,7 @@ The profile is designed to answer:
 
 Do not build a selected stocktake table until:
 
-1. the AMDD campaign-instance/template-role reference candidate is accepted;
+1. the AMDD activity/template semantic-role reference candidate is accepted;
 2. this policy contract is reviewed and accepted.
 
 The drafted policy is:
@@ -168,7 +170,7 @@ The activity-date decision is closed for this campaign: use
 status only.
 
 The next pause is a reference-layer pause, not an inventory-policy question:
-accept an AMDD campaign-instance/template-role candidate before selected
+accept an AMDD activity/template semantic-role candidate before selected
 stocktake build SQL is created.
 
 No AMDD/routine reconciliation should start before this policy is accepted.

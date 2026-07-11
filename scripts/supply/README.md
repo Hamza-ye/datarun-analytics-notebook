@@ -79,19 +79,21 @@ Current standing:
   `supply_work.supply_amdd_inventory_accountability_handoff`.
 - Task34 AMDD stocktake policy profiling is complete. The policy draft is
   [contracts/SUPPLY_AMDD_STOCKTAKE_SNAPSHOT_SELECTION_CONTRACT.md](/home/hamza/datarun_analytics/scripts/supply/contracts/SUPPLY_AMDD_STOCKTAKE_SNAPSHOT_SELECTION_CONTRACT.md).
-  `activity.start_date/end_date` is accepted as the planned campaign-instance
+  `activity.start_date/end_date` is accepted as the planned AMDD activity
   window `2026-01-09..2026-01-15` for timing/status only. It is not a row
   exclusion rule and does not select stocktake snapshots.
   `wh_stocktake_hf_901` is routine HF monthly stocktake, not AMDD-eligible in
   the current activity.
-- The upstream campaign reference candidate is now landed in
-  `ref_core.campaign_instance` and `ref_core.campaign_template_role`.
-  AMDD has 1 accepted campaign instance, 5 accepted active template roles, and
-  3 parked middle-chain template roles. Downstream AMDD observed/handoff and
+- The upstream generic activity/template semantic reference candidate is now
+  landed in `ref_core.activity_template_scope`,
+  `ref_core.activity_semantic_role`, and
+  `ref_core.activity_template_semantic_role`. AMDD has 1 accepted activity
+  scope, 5 accepted active template roles, and 3 parked middle-chain template
+  roles as rows in those generic surfaces. Downstream AMDD observed/handoff and
   stocktake work should consume those role/status rows instead of hardcoding
   template codes as permanent business logic.
 - Downstream AMDD observed/status, inventory handoff, and stocktake profile
-  scripts have been patched to consume the accepted campaign reference
+  scripts have been patched to consume the accepted generic semantic-role
   candidate where practical. Rebuild/check reruns preserved current row counts
   and review classes: 17,542 observed detail rows, 2,840 submission-status
   rows, 17,631 inventory handoff rows, 43 product issue rows, 89 no-detail
@@ -291,7 +293,7 @@ The stocktake policy contract is a draft for review and is paused before build.
 It uses source business date as the primary selected-snapshot ordering signal
 and keeps competing, warning, out-of-window, and no-detail rows visible. Do not
 build a selected AMDD stocktake surface or start reconciliation until the AMDD
-campaign-instance/template-role reference candidate and this policy are
+activity/template semantic-role reference candidate and this policy are
 accepted.
 The profile uses current `public`/handoff evidence as authority. Pivot facts
 are compatibility/provenance context only because they are manually synced and
@@ -311,8 +313,8 @@ quantity projection through the same product bridge.
 2. If BI-facing routine outputs are needed, define their accepted input and
    status semantics from the checked routine inference surface first.
 3. AMDD campaign inventory/accountability has a checked Task33 handoff. Current
-   pause: return upstream and create/accept the AMDD campaign-instance and
-   template-role reference candidate keyed by project/activity/template UIDs
+   pause: return upstream and create/accept the AMDD activity/template
+   semantic-role reference candidate keyed by project/activity/template UIDs
    before any selected snapshot build, reconciliation, or balance comparison
    depends on selected snapshots.
    Direct-HF alias gate rows for `MRDT`, `DRDT`, `PMQ`, and `DRDT25` remain

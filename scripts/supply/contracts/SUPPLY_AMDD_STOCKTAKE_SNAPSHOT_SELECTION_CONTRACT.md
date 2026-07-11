@@ -4,8 +4,8 @@ Date: 2026-07-11
 
 Status: draft for review, paused before build. This contract becomes accepted
 only after explicit review. No selected stocktake build SQL should be accepted
-before an AMDD campaign-instance/template-role reference candidate and this
-policy are accepted.
+before the AMDD activity/template semantic reference candidate and this policy
+are accepted.
 
 ## Purpose
 
@@ -80,17 +80,17 @@ exceptions; they do not define the algorithm.
 
 The AMDD activity planned window is accepted from upstream
 `activity.start_date/end_date`: `2026-01-09..2026-01-15`. This window is
-campaign-instance reference metadata for timing classification, QA, and
+activity semantic reference metadata for timing classification, QA, and
 late/exception review. It is not a row-exclusion rule and it does not select
-the accountable stocktake snapshot. The profile found 217 stocktake detail rows
-outside that planned window; those rows remain visible review evidence.
+the accountable stocktake snapshot. The profile found 217 stocktake detail
+rows outside that planned window; those rows remain visible review evidence.
 Window comparison is date-grain and inclusive of `activity.end_date`, because
 AMDD source `tx_date` is day-grain.
 
 Selected stocktake build remains paused until the upstream AMDD
-campaign-instance/template-role reference candidate is accepted. Downstream
-stocktake logic should consume template role/status from that reference
-candidate rather than branching permanently on template codes.
+activity/template semantic reference candidate is accepted. Downstream
+stocktake logic should consume template role/status from that generic
+reference candidate rather than branching permanently on template codes.
 
 `wh_stocktake_hf_901` is excluded from this AMDD contract because the current
 AMDD activity has zero `assignment.forms` eligibility, zero AMDD team add

@@ -1,9 +1,9 @@
 -- Profile AMDD stocktake snapshot policy candidates.
 --
 -- Task34 read-only profile. This consumes the checked Task33 AMDD
--- inventory/accountability handoff, and reads ref_core.campaign_instance to
--- compare the accepted planned campaign window with AMDD stocktake timing
--- evidence.
+-- inventory/accountability handoff, and reads the generic
+-- ref_core.activity_semantic_role surface to compare the accepted planned
+-- AMDD activity window with AMDD stocktake timing evidence.
 -- It profiles wh_stocktake_901 snapshot rows before any selected stocktake
 -- surface or reconciliation build exists.
 --
@@ -269,12 +269,12 @@ WITH act AS (
         ci.activity_created_date AS created_date,
         ci.activity_last_modified_date AS last_modified_date,
         a.planned_duration_days
-    FROM ref_core.campaign_instance ci
+    FROM ref_core.activity_semantic_role ci
     JOIN public.activity a
         ON a.uid = ci.activity_uid
-    WHERE ci.campaign_family_key = 'amdd_medicine_distribution'
-      AND ci.campaign_instance_acceptance_status =
-          'accepted_campaign_instance'
+    WHERE ci.domain_area = 'supply'
+      AND ci.work_family_key = 'amdd_medicine_distribution'
+      AND ci.activity_semantic_status = 'accepted_current_activity_scope'
 ),
 stocktake AS (
     SELECT
@@ -589,10 +589,10 @@ WHERE rows > 0;
 
 WITH missing_activity_window AS (
     SELECT count(*) AS rows
-    FROM ref_core.campaign_instance ci
-    WHERE ci.campaign_family_key = 'amdd_medicine_distribution'
-      AND ci.campaign_instance_acceptance_status =
-          'accepted_campaign_instance'
+    FROM ref_core.activity_semantic_role ci
+    WHERE ci.domain_area = 'supply'
+      AND ci.work_family_key = 'amdd_medicine_distribution'
+      AND ci.activity_semantic_status = 'accepted_current_activity_scope'
       AND (ci.planned_start_date IS NULL OR ci.planned_end_date IS NULL)
 )
 INSERT INTO amdd_stocktake_policy_profile_findings
@@ -607,12 +607,12 @@ WHERE rows > 0;
 WITH outside_activity_window AS (
     SELECT count(*) AS rows
     FROM amdd_stocktake_policy_detail d
-    JOIN ref_core.campaign_instance ci
+    JOIN ref_core.activity_semantic_role ci
         ON ci.activity_uid = d.activity_uid
     WHERE d.inventory_effect_ready_flag
-      AND ci.campaign_family_key = 'amdd_medicine_distribution'
-      AND ci.campaign_instance_acceptance_status =
-          'accepted_campaign_instance'
+      AND ci.domain_area = 'supply'
+      AND ci.work_family_key = 'amdd_medicine_distribution'
+      AND ci.activity_semantic_status = 'accepted_current_activity_scope'
       AND (
           d.source_business_date < ci.planned_start_date::date
           OR d.source_business_date > ci.planned_end_date::date

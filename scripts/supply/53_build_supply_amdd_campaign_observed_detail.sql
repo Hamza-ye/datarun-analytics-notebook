@@ -10,8 +10,9 @@
 -- - supply_work.supply_amdd_campaign_observed_submission_status
 --
 -- Separation of concerns:
--- - accepted campaign activity/template scope comes from
---   ref_core.campaign_instance and ref_core.campaign_template_role;
+-- - accepted AMDD activity/template semantics come from the generic
+--   ref_core.activity_semantic_role and
+--   ref_core.activity_template_semantic_role surfaces;
 -- - planned holder/status context comes from assignment/forms, team
 --   permissions, assignment target org units, store/team selectable access,
 --   and AMDD reference classification;
@@ -50,17 +51,18 @@ SELECT
     CASE
         WHEN ctr.inventory_lane_role = 'stocktake_snapshot'
             THEN 'stocktake_snapshot'
-        ELSE ctr.template_role
+        ELSE ctr.template_semantic_role
     END AS observed_lane,
     CASE
         WHEN ctr.inventory_lane_role = 'stocktake_snapshot'
             THEN 'stocktake_balance'
         ELSE 'movement_quantity'
     END AS source_quantity_context
-FROM ref_core.campaign_template_role ctr
-WHERE ctr.campaign_family_key = 'amdd_medicine_distribution'
-  AND ctr.campaign_instance_acceptance_status = 'accepted_campaign_instance'
-  AND ctr.role_status = 'accepted_template_role';
+FROM ref_core.activity_template_semantic_role ctr
+WHERE ctr.domain_area = 'supply'
+  AND ctr.work_family_key = 'amdd_medicine_distribution'
+  AND ctr.activity_semantic_status = 'accepted_current_activity_scope'
+  AND ctr.template_semantic_status = 'accepted_template_role';
 
 CREATE INDEX amdd_obs_template_scope_uid_idx
     ON amdd_obs_template_scope (activity_uid, template_uid);
@@ -89,20 +91,24 @@ SELECT
             THEN 'parked_middle_work'
         ELSE 'unmapped_reference_lane'
     END AS reference_lane,
-    CASE ctr.template_role
+    CASE ctr.template_semantic_role
         WHEN 'target_holder_receipt' THEN 'campaign_target_receipt'
         WHEN 'target_holder_damaged_expired_removal'
             THEN 'damaged_expired_removal'
         WHEN 'mixed_holder_stocktake_snapshot'
             THEN 'campaign_stocktake_snapshot'
-        ELSE ctr.template_role
+        ELSE ctr.template_semantic_role
     END AS template_role_candidate
-FROM ref_core.campaign_template_role ctr
+FROM ref_core.activity_template_semantic_role ctr
 JOIN public.activity act
     ON act.uid = ctr.activity_uid
-WHERE ctr.campaign_family_key = 'amdd_medicine_distribution'
-  AND ctr.campaign_instance_acceptance_status = 'accepted_campaign_instance'
-  AND ctr.role_status IN ('accepted_template_role', 'parked_template_role');
+WHERE ctr.domain_area = 'supply'
+  AND ctr.work_family_key = 'amdd_medicine_distribution'
+  AND ctr.activity_semantic_status = 'accepted_current_activity_scope'
+  AND ctr.template_semantic_status IN (
+        'accepted_template_role',
+        'parked_template_role'
+  );
 
 CREATE INDEX amdd_obs_reference_template_scope_uid_idx
     ON amdd_obs_reference_template_scope (template_uid);

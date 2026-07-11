@@ -52,11 +52,13 @@ contract is deliberately patched.
 
 2026-07-12:
 
-- Generic campaign reference extension: `ref_core.campaign_instance` and
-  `ref_core.campaign_template_role` promote reusable campaign activity/template
-  mechanics with AMDD medicine distribution as the first accepted campaign
-  family. AMDD inventory, stocktake, product/unit, and accountability semantics
-  remain downstream supply contracts.
+- Generic activity/template semantic extension:
+  `ref_core.activity_template_scope`, `ref_core.activity_semantic_role`, and
+  `ref_core.activity_template_semantic_role` promote reusable DataRun
+  activity/template mechanics and declared semantic-role rows. AMDD medicine
+  distribution is the first declared supply work family using these generic
+  surfaces. AMDD inventory, stocktake, product/unit, and accountability
+  semantics remain downstream supply contracts.
 
 SQL checks and builds:
 
@@ -69,8 +71,8 @@ SQL checks and builds:
 - `07_profile_amdd_campaign_source_authority.sql`
 - `08_profile_amdd_reference_candidate_shapes.sql`
 - `09_profile_amdd_campaign_pivot_context.sql`
-- `10_build_ref_core_campaign_reference.sql`
-- `11_check_ref_core_campaign_reference.sql`
+- `10_build_ref_core_activity_template_semantics.sql`
+- `11_check_ref_core_activity_template_semantics.sql`
 
 ## Working Boundary
 
