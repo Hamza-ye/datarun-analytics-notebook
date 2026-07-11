@@ -1,8 +1,10 @@
 -- Profile AMDD stocktake snapshot policy candidates.
 --
--- Task34 read-only profile. This consumes only the checked Task33 AMDD
--- inventory/accountability handoff and profiles wh_stocktake_901 snapshot rows
--- before any selected stocktake surface or reconciliation build exists.
+-- Task34 read-only profile. This consumes the checked Task33 AMDD
+-- inventory/accountability handoff, and reads public.activity only to compare
+-- current activity date fields with AMDD stocktake timing evidence.
+-- It profiles wh_stocktake_901 snapshot rows before any selected stocktake
+-- surface or reconciliation build exists.
 --
 -- This is not a build script. It does not select final snapshots, perform
 -- reconciliation, infer consumption, create routine monthly periods, or hide
@@ -253,7 +255,108 @@ ORDER BY
     stocktake_holder_role,
     source_business_date_parse_status;
 
-\echo '3) Submission-level stocktake aggregation'
+\echo '3) Activity date fields vs stocktake timing evidence'
+WITH act AS (
+    SELECT
+        uid,
+        code,
+        name,
+        start_date,
+        end_date,
+        valid_from,
+        valid_to,
+        created_date,
+        last_modified_date,
+        planned_duration_days
+    FROM public.activity
+    WHERE uid = 'JD0PHjVL1r5'
+),
+stocktake AS (
+    SELECT
+        stocktake_holder_role,
+        submission_uid,
+        stocktake_holder_uid,
+        product_key,
+        source_business_date,
+        submission_created_date,
+        submission_last_modified_date
+    FROM amdd_stocktake_policy_detail
+    WHERE inventory_effect_ready_flag
+),
+stocktake_summary AS (
+    SELECT
+        stocktake_holder_role,
+        count(*) AS detail_rows,
+        count(DISTINCT submission_uid) AS submissions,
+        count(DISTINCT stocktake_holder_uid) AS holders,
+        count(DISTINCT (stocktake_holder_uid, product_key))
+            AS holder_product_groups,
+        min(source_business_date) AS min_source_business_date,
+        max(source_business_date) AS max_source_business_date,
+        min(submission_created_date) AS min_submission_created_date,
+        max(submission_created_date) AS max_submission_created_date,
+        min(submission_last_modified_date) AS min_submission_last_modified_date,
+        max(submission_last_modified_date) AS max_submission_last_modified_date,
+        count(*) FILTER (
+            WHERE source_business_date < (SELECT start_date::date FROM act)
+        ) AS source_date_before_activity_start_rows,
+        count(*) FILTER (
+            WHERE source_business_date >= (SELECT start_date::date FROM act)
+        ) AS source_date_on_after_activity_start_rows,
+        count(*) FILTER (
+            WHERE (SELECT end_date FROM act) IS NULL
+        ) AS activity_end_null_rows,
+        count(*) FILTER (
+            WHERE submission_created_date < (SELECT start_date FROM act)
+        ) AS submission_created_before_activity_start_rows,
+        count(*) FILTER (
+            WHERE submission_created_date >= (SELECT start_date FROM act)
+        ) AS submission_created_on_after_activity_start_rows
+    FROM stocktake
+    GROUP BY stocktake_holder_role
+)
+SELECT
+    'activity'::text AS profile_row_type,
+    uid AS row_name,
+    NULL::bigint AS detail_rows,
+    NULL::bigint AS submissions,
+    NULL::bigint AS holders,
+    NULL::bigint AS holder_product_groups,
+    start_date::text AS min_source_business_date,
+    end_date::text AS max_source_business_date,
+    created_date::text AS min_submission_created_date,
+    last_modified_date::text AS max_submission_created_date,
+    valid_from::text AS min_submission_last_modified_date,
+    valid_to::text AS max_submission_last_modified_date,
+    NULL::bigint AS source_date_before_activity_start_rows,
+    NULL::bigint AS source_date_on_after_activity_start_rows,
+    NULL::bigint AS activity_end_null_rows,
+    NULL::bigint AS submission_created_before_activity_start_rows,
+    NULL::bigint AS submission_created_on_after_activity_start_rows
+FROM act
+UNION ALL
+SELECT
+    'stocktake'::text AS profile_row_type,
+    stocktake_holder_role AS row_name,
+    detail_rows,
+    submissions,
+    holders,
+    holder_product_groups,
+    min_source_business_date::text,
+    max_source_business_date::text,
+    min_submission_created_date::text,
+    max_submission_created_date::text,
+    min_submission_last_modified_date::text,
+    max_submission_last_modified_date::text,
+    source_date_before_activity_start_rows,
+    source_date_on_after_activity_start_rows,
+    activity_end_null_rows,
+    submission_created_before_activity_start_rows,
+    submission_created_on_after_activity_start_rows
+FROM stocktake_summary
+ORDER BY profile_row_type, row_name;
+
+\echo '4) Submission-level stocktake aggregation'
 SELECT
     stocktake_holder_role,
     count(*) AS holder_product_submissions,
@@ -276,7 +379,7 @@ FROM amdd_stocktake_policy_submission
 GROUP BY stocktake_holder_role
 ORDER BY stocktake_holder_role;
 
-\echo '4) Holder/product competing submission profile'
+\echo '5) Holder/product competing submission profile'
 SELECT
     stocktake_holder_role,
     count(*) AS holder_product_groups,
@@ -310,7 +413,7 @@ FROM (
 GROUP BY stocktake_holder_role
 ORDER BY stocktake_holder_role;
 
-\echo '5) Timing distribution for competing holder/product groups'
+\echo '6) Timing distribution for competing holder/product groups'
 SELECT
     stocktake_holder_role,
     competing_submission_count,
@@ -346,7 +449,7 @@ FROM (
 GROUP BY stocktake_holder_role, competing_submission_count
 ORDER BY stocktake_holder_role, competing_submission_count;
 
-\echo '6) Candidate selected rows by source-date policy'
+\echo '7) Candidate selected rows by source-date policy'
 SELECT
     stocktake_holder_role,
     CASE
@@ -375,7 +478,7 @@ GROUP BY
     END
 ORDER BY stocktake_holder_role, candidate_selection_status;
 
-\echo '7) Example competing holder/product groups'
+\echo '8) Example competing holder/product groups'
 SELECT
     stocktake_holder_role,
     stocktake_holder_uid,
@@ -405,7 +508,7 @@ ORDER BY
     modified_selection_rank
 LIMIT 80;
 
-\echo '8) Stocktake no-detail submissions'
+\echo '9) Stocktake no-detail submissions'
 SELECT
     template_code,
     reference_consumption_status,
@@ -422,7 +525,7 @@ GROUP BY
     product_readiness_status
 ORDER BY reference_consumption_status, product_readiness_status;
 
-\echo '9) Policy profile findings'
+\echo '10) Policy profile findings'
 CREATE TEMP TABLE amdd_stocktake_policy_profile_findings (
     severity text NOT NULL,
     finding_name text NOT NULL,
@@ -459,6 +562,25 @@ SELECT
     'Ready AMDD stocktake rows must have product and base-unit keys before selection.'
 FROM missing_product
 WHERE rows > 0;
+
+INSERT INTO amdd_stocktake_policy_profile_findings
+SELECT
+    'review',
+    'activity_date_fields_disagree_with_current_amdd_stocktake_timing',
+    count(*),
+    'Current public.activity start/end date values disagree with AMDD stocktake timing evidence in this database. Investigate activity-date semantics or upstream values before using them as a stocktake selection window.'
+FROM public.activity act
+WHERE act.uid = 'JD0PHjVL1r5'
+  AND (
+      act.end_date IS NULL
+      OR EXISTS (
+          SELECT 1
+          FROM amdd_stocktake_policy_detail d
+          WHERE d.inventory_effect_ready_flag
+            AND d.source_business_date < act.start_date::date
+      )
+)
+HAVING count(*) > 0;
 
 WITH no_source_date AS (
     SELECT count(*) AS rows

@@ -48,6 +48,68 @@ that does not require a different algorithm.
 Ordering disagreements and competing submissions must surface as warnings.
 They do not define the algorithm.
 
+## Date And Eligibility Investigation
+
+The current activity row is not enough by itself to define the AMDD stocktake
+window:
+
+| field | current value |
+| --- | --- |
+| activity uid | `JD0PHjVL1r5` |
+| activity code | `amdd202601` |
+| disabled | `true` |
+| start_date | `2026-07-10 20:20:52.891364` |
+| end_date | `NULL` |
+| planned_duration_days | `NULL` |
+| created_date | `2025-11-06 23:47:28.186383` |
+| last_modified_date | `2026-07-10 20:21:37.900467` |
+
+This is an activity-date mismatch to investigate, not a policy conclusion.
+Other campaign-like activities use start/end dates as operational windows, and
+the user expectation is that AMDD should have a six-day window if the fields are
+correct. The current AMDD values disagree with assignment/submission/source-date
+evidence, so the selected stocktake policy must not use the current activity
+`start_date` or `end_date` until the upstream meaning or values are accepted.
+
+Authoritative AMDD timing evidence comes from `public` plus the current
+`supply_work` handoff, not pivot facts. Pivot tables are manually synced
+compatibility/provenance context and may be stale or absent.
+
+Condensed current-source profile:
+
+| template | active submissions | submissions with handoff detail | tx_date range | p50 tx_date | p90 tx_date | p95 tx_date | submission creation range |
+| --- | ---: | ---: | --- | --- | --- | --- | --- |
+| `hf_receipt_902` | 1,414 | 1,393 | `2026-01-09..2026-01-19` | `2026-01-12` | `2026-01-14` | `2026-01-15` | `2026-01-09 13:19:06..2026-02-12 13:31:35` |
+| `hf_return_904` | 94 | 49 | `2026-01-07..2026-01-15` | `2026-01-12` | `2026-01-14` | `2026-01-15` | `2026-01-08 04:47:48..2026-01-15 14:41:00` |
+| `wh_stocktake_901` | 1,217 | 1,195 | `2025-12-31..2026-02-01` | `2026-01-12` | `2026-01-14` | `2026-01-14` | `2026-01-09 13:18:50..2026-02-12 13:15:28` |
+| `wh_team_receipt_902` | 84 | 83 | `2026-01-09..2026-01-24` | `2026-01-10` | `2026-01-10` | `2026-01-11` | `2026-01-09 22:37:46..2026-02-05 18:32:37` |
+| `wh_team_returns_904` | 31 | 31 | `2026-01-09..2026-01-26` | `2026-01-15` | `2026-01-18` | `2026-01-19` | `2026-01-16 04:58:55..2026-02-05 22:02:32` |
+| `disbursement_invoice_903` | 50 | 0 | not in current handoff | NULL | NULL | NULL | `2026-01-05 05:52:54..2026-01-13 19:03:38` |
+| `inbound_receipt_902` | 1 | 0 | not in current handoff | NULL | NULL | NULL | `2026-01-24 15:29:46` |
+| `stock_transfer_905` | 1 | 0 | not in current handoff | NULL | NULL | NULL | `2026-01-14 13:50:25` |
+| `wh_stocktake_hf_901` | 0 | 0 | not AMDD | NULL | NULL | NULL | NULL |
+
+`wh_stocktake_hf_901` is not part of the AMDD activity surface in the current
+database: it has zero AMDD `assignment.forms` eligibility, zero AMDD team add
+permissions, zero AMDD submissions, and zero AMDD handoff/pivot rows. It is a
+routine HF monthly stocktake template that asks a similar stock-on-hand
+question under a different activity/submitter context.
+
+For a planned campaign, HF-touching target submissions are expected to be close
+to one responsible-team visit per targeted HF/CHV holder. This is not a hard
+rule, but repeat submissions for the same target holder are important review
+signals because they may indicate a repeat visit, correction, late sync,
+duplicate, or upstream planning issue. This applies only to submissions that
+touch an HF/CHV as the campaign target holder. It is not a generic rule for
+store-point or middle-chain work. Repeats stay visible as source evidence and
+must not define the stocktake selection algorithm by themselves:
+
+| template | holders | submissions | holders with one submission | holders with repeats | max submissions per holder |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `hf_receipt_902` | 1,307 | 1,413 | 1,219 | 88 | 9 |
+| `hf_return_904` | 88 | 94 | 83 | 5 | 3 |
+| `wh_stocktake_901` | 1,133 | 1,177 | 1,103 | 30 | 5 |
+
 ## What The Profile Must Answer
 
 The profile is designed to answer:
@@ -80,12 +142,17 @@ tie-breaker, with non-selected rows retained as source evidence.
 
 ## User Decision Points
 
-No blocking user decision surfaced from the profile. Review is still required
-because the policy affects downstream reconciliation. The review should focus
-on whether AMDD has an official closeout date/window that should replace the
-source-date ordering rule.
+There is one upstream/date semantics decision to settle before any future work
+uses an official campaign window:
 
-If no closeout date/window is required, the drafted source-date-first policy is
-the clean next policy.
+```text
+Should AMDD activity.start_date/end_date be corrected and accepted as the
+campaign operational window, or should the AMDD stocktake/accountability
+surface continue to use source tx_date/submission timing only?
+```
+
+This does not block the source-date-first stocktake selection draft, because
+the current activity values are not usable as-is. It does block any contract
+that wants to use activity start/end as a closeout or reconciliation cutoff.
 
 No AMDD/routine reconciliation should start before this policy is accepted.

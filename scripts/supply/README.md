@@ -79,6 +79,10 @@ Current standing:
   `supply_work.supply_amdd_inventory_accountability_handoff`.
 - Task34 AMDD stocktake policy profiling is complete. The policy draft is
   [contracts/SUPPLY_AMDD_STOCKTAKE_SNAPSHOT_SELECTION_CONTRACT.md](/home/hamza/datarun_analytics/scripts/supply/contracts/SUPPLY_AMDD_STOCKTAKE_SNAPSHOT_SELECTION_CONTRACT.md).
+  Current `activity.start_date/end_date` values disagree with January AMDD
+  timing evidence and are not accepted as the stocktake selection window.
+  `wh_stocktake_hf_901` is routine HF monthly stocktake, not AMDD-eligible in
+  the current activity.
 - Layer and naming rules are recorded in
   [../upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md](/home/hamza/datarun_analytics/scripts/upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md).
 
@@ -271,6 +275,9 @@ The stocktake policy contract is a draft for review. It uses source business
 date as the primary selected-snapshot ordering signal and keeps competing,
 warning, and no-detail rows visible. Do not build a selected AMDD stocktake
 surface or start reconciliation until this policy is accepted.
+The profile uses current `public`/handoff evidence as authority. Pivot facts
+are compatibility/provenance context only because they are manually synced and
+may be stale or absent.
 
 Next path:
 

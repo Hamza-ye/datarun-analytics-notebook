@@ -68,10 +68,28 @@ Task34 profile results from the current handoff:
 | source-date vs platform ordering disagreement groups | 13 |
 | no-detail stocktake submissions | 22 |
 | warning-ready stocktake detail rows | 2,729 |
+| current `activity.start_date/end_date` usable as selection window | no |
+| `wh_stocktake_hf_901` eligible for AMDD activity | no |
+| repeated `wh_stocktake_901` target holders | 30 of 1,133 holders |
 
 The normal data pattern supports using the source business date as the primary
 stocktake ordering signal. The ordering disagreements are review-visible
 exceptions; they do not define the algorithm.
+
+Current AMDD activity date fields disagree with January stocktake timing
+evidence: `activity.start_date = 2026-07-10 20:20:52.891364` and
+`activity.end_date is NULL`, while eligible AMDD stocktake source dates are
+`2025-12-31..2026-02-01` and submission creation is
+`2026-01-09..2026-02-12`. Those fields are not accepted as the stocktake
+selection window in the current database. If upstream later corrects and
+accepts `activity.start_date/end_date` as the AMDD operational window, the
+owning policy/build can be patched narrowly and downstream surfaces rerun.
+
+`wh_stocktake_hf_901` is excluded from this AMDD contract because the current
+AMDD activity has zero `assignment.forms` eligibility, zero AMDD team add
+permissions, zero AMDD submissions, and zero AMDD handoff rows for that
+template. It is a routine HF monthly stocktake template that asks a similar
+stock-on-hand question under a different activity/submitter context.
 
 ## Selection Grain
 
@@ -134,6 +152,16 @@ Select the submission-level snapshot with:
 reason to demote the normal source-date policy unless future profiling shows
 that source dates are mostly unusable.
 
+Do not use the current AMDD `activity.start_date` or `activity.end_date` to
+select stocktake snapshots. The profile surfaces the mismatch as an upstream
+date-semantics question; it does not let that mismatch define the algorithm.
+
+For planned-campaign rows that touch an HF/CHV as target holder, repeated
+submissions for the same target holder are review signals because the normal
+domain expectation is close to one responsible-team visit per targeted holder.
+This is not a hard validity rule and does not apply to store-point or
+middle-chain work.
+
 ## Selection Status
 
 Selected rows must carry a status that keeps issues visible:
@@ -151,6 +179,10 @@ Warning conditions include:
 - source-date ordering disagrees with platform modified/created ordering;
 - duplicate detail rows exist inside the selected submission/product snapshot;
 - source business date is missing or unparseable in future runs.
+- future accepted activity-window fields exist and the selected/source dates
+  fall outside that accepted window.
+- repeated planned-campaign target-holder submissions exist for the same
+  target holder.
 
 Warning rows remain eligible. Issues surface; they do not define the algorithm.
 
