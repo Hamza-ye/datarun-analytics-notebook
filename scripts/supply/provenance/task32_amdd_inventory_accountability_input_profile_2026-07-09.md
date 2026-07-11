@@ -78,7 +78,7 @@ The profile produced no error findings. The carried review findings are:
 | `no_detail_status_only_rows` | 89 | Carry at submission grain. Do not convert to zero. |
 | `product_issue_detail_rows` | 43 | Carry visibly. Do not calculate stock effect until product alias/unit rule is accepted. |
 | `reference_issue_detail_rows` | 11 | Carry visibly. Do not let issues define the algorithm. |
-| `warning_ready_rows` | 2,729 | Eligible under the contract, with warning gate visible. |
+| `warning_ready_rows` | 1,627 | Eligible under the contract, with warning gate visible. |
 
 Direct-HF product issue detail rows are the known movement aliases:
 
@@ -119,5 +119,5 @@ Task33 is ready. The first AMDD inventory/accountability handoff must:
 
 No user decision is blocking Task33. The inventory-staff answer on AMDD
 stocktake units remains a narrow product-bridge gate. If the answer changes
-store-point or target-holder RDT/PMQ unit meaning, patch that owning layer and
-rerun downstream AMDD handoff work.
+store-point or target-holder `MRDT25`/`DRDT10`/generic `PMQ` unit meaning,
+patch that owning layer and rerun downstream AMDD handoff work.

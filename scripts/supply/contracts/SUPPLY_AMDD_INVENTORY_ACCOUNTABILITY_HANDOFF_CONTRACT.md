@@ -68,7 +68,7 @@ this contract. They are evidence, not permanent thresholds.
 | target-holder reference issue detail rows | 11 |
 | active submissions without detail rows | 89 |
 | accepted direct-HF product issue detail rows | 43 |
-| AMDD stocktake warning-gate rows | 2,729 |
+| AMDD stocktake warning-gate rows | 1,627 |
 
 Accepted detail payload by current source lane:
 
@@ -183,7 +183,7 @@ Current eligible-with-warning gate:
 
 | gate | current handling |
 | --- | --- |
-| `amdd_stocktake_unit_confirmation` | Eligible for candidate stocktake snapshots as smallest-UOM multiplier `1`, with warning visible. |
+| `amdd_stocktake_unit_confirmation` | Eligible for candidate stocktake snapshots as multiplier `1`, with warning visible. Current remaining categories are `MRDT25`, `DRDT10`, and generic `PMQ` under `stocktake_balance`. |
 
 Current non-ready product issue:
 
@@ -366,7 +366,8 @@ Stop before accepting build SQL if any of these appear:
   accountability movement edge when reference and product status are ready.
 - No-detail submissions are status-only unless a later source contract says
   otherwise.
-- AMDD stocktake RDT/PMQ warning-gated rows are eligible for candidate
-  snapshots with the warning visible.
+- AMDD stocktake warning-gated rows are eligible for candidate snapshots with
+  the warning visible. Current remaining gated categories are `MRDT25`,
+  `DRDT10`, and generic `PMQ` under `stocktake_balance`.
 - Direct-HF movement aliases are carried visibly but not stock-effect-ready
   until the alias/unit gate is accepted.

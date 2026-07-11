@@ -92,11 +92,11 @@ them.
 | `MRDT25` | `movement_quantity` | `mrdt` | `mRDT` | `pack_25_cassettes` | `cassette` | 25 | `valid` | `reviewed_category_unit_rule` |  |
 | `mrdt_cassette` | `stocktake_balance` | `mrdt` | `mRDT` | `cassette` | `cassette` | 1 | `valid` | `reviewed_category_unit_rule` |  |
 | `MRDT25` | `stocktake_balance` | `mrdt` | `mRDT` | `cassette` | `cassette` | 1 | `valid_with_warning` | `provisional_smallest_uom_stocktake` | `amdd_stocktake_unit_confirmation` |
-| `MRDT` | `stocktake_balance` | `mrdt` | `mRDT` | `cassette` | `cassette` | 1 | `valid_with_warning` | `provisional_smallest_uom_stocktake` | `amdd_stocktake_unit_confirmation` |
+| `MRDT` | `stocktake_balance` | `mrdt` | `mRDT` | `cassette` | `cassette` | 1 | `valid` | `reviewed_category_unit_rule` |  |
 | `DRDT10` | `movement_quantity` | `drdt` | `dRDT` | `pack_10_cassettes` | `cassette` | 10 | `valid` | `reviewed_category_unit_rule` |  |
 | `drdt_cassette` | `stocktake_balance` | `drdt` | `dRDT` | `cassette` | `cassette` | 1 | `valid` | `reviewed_category_unit_rule` |  |
 | `DRDT10` | `stocktake_balance` | `drdt` | `dRDT` | `cassette` | `cassette` | 1 | `valid_with_warning` | `provisional_smallest_uom_stocktake` | `amdd_stocktake_unit_confirmation` |
-| `DRDT` | `stocktake_balance` | `drdt` | `dRDT` | `cassette` | `cassette` | 1 | `valid_with_warning` | `provisional_smallest_uom_stocktake` | `amdd_stocktake_unit_confirmation` |
+| `DRDT` | `stocktake_balance` | `drdt` | `dRDT` | `cassette` | `cassette` | 1 | `valid` | `reviewed_category_unit_rule` |  |
 | `ARTINJ` | `movement_quantity` | `artesunate_injection` | `artesunate_injection` | `ampoule` | `ampoule` | 1 | `valid` | `reviewed_category_unit_rule` |  |
 | `Artesunate_60_mg_ampoule` | `stocktake_balance` | `artesunate_injection` | `artesunate_injection` | `ampoule` | `ampoule` | 1 | `valid` | `reviewed_category_unit_rule` |  |
 | `ARTINJ` | `stocktake_balance` | `artesunate_injection` | `artesunate_injection` | `ampoule` | `ampoule` | 1 | `valid` | `reviewed_category_unit_rule` |  |
@@ -114,10 +114,10 @@ them.
 | `ACT80` | `stocktake_balance` | `act80` | `ACT` | `current_convention_unit` | `current_convention_unit` | 1 | `valid` | `current_convention_unit` |  |
 | `PMQ15MGTape10Tablets` | `movement_quantity` | `primaquine_15mg` | `primaquine` | `current_convention_unit` | `current_convention_unit` | 1 | `valid` | `current_convention_unit` |  |
 | `Primaquin_15_mg_tablet` | `stocktake_balance` | `primaquine_15mg` | `primaquine` | `current_convention_unit` | `current_convention_unit` | 1 | `valid` | `current_convention_unit` |  |
-| `PMQ15MGTape10Tablets` | `stocktake_balance` | `primaquine_15mg` | `primaquine` | `current_convention_unit` | `current_convention_unit` | 1 | `valid_with_warning` | `provisional_smallest_uom_stocktake` | `amdd_stocktake_unit_confirmation` |
+| `PMQ15MGTape10Tablets` | `stocktake_balance` | `primaquine_15mg` | `primaquine` | `current_convention_unit` | `current_convention_unit` | 1 | `valid` | `current_convention_unit` |  |
 | `PMQTape10Tablets` | `movement_quantity` | `primaquine_7_5mg` | `primaquine` | `current_convention_unit` | `current_convention_unit` | 1 | `valid` | `current_convention_unit` |  |
 | `Primaquin_7.5_mg_tablet` | `stocktake_balance` | `primaquine_7_5mg` | `primaquine` | `current_convention_unit` | `current_convention_unit` | 1 | `valid` | `current_convention_unit` |  |
-| `PMQTape10Tablets` | `stocktake_balance` | `primaquine_7_5mg` | `primaquine` | `current_convention_unit` | `current_convention_unit` | 1 | `valid_with_warning` | `provisional_smallest_uom_stocktake` | `amdd_stocktake_unit_confirmation` |
+| `PMQTape10Tablets` | `stocktake_balance` | `primaquine_7_5mg` | `primaquine` | `current_convention_unit` | `current_convention_unit` | 1 | `valid` | `current_convention_unit` |  |
 | `PMQ` | `stocktake_balance` | `primaquine_7_5mg` | `primaquine` | `current_convention_unit` | `current_convention_unit` | 1 | `valid_with_warning` | `provisional_smallest_uom_stocktake` | `amdd_stocktake_unit_confirmation` |
 
 ## Unit Rule
@@ -134,14 +134,23 @@ metadata has no `wh_uom` field. Therefore this contract uses reviewed source
 category plus source quantity context as the unit authority.
 
 AMDD `wh_stocktake_901` uses movement-style category values in the stocktake
-balance field. Until inventory confirms a different convention, those AMDD
-stocktake RDT/PMQ rows are treated as smallest-UOM counts with multiplier `1`
-and `valid_with_warning` status. This avoids applying receipt pack multipliers
-to stock balances. If store-point stocktake is later confirmed to use kit/pack
-counts, only the warning-gated AMDD stocktake rows should be changed.
+balance field. The reviewed stocktake labels and current convention support
+multiplier `1` for plain `MRDT`, plain `DRDT`, and the explicit PMQ tape
+categories. Pack-coded `MRDT25`/`DRDT10` and generic `PMQ` stay
+`valid_with_warning` under `amdd_stocktake_unit_confirmation` until inventory
+confirms their stocktake unit meaning. This avoids applying receipt pack
+multipliers to stock balances without review. If store-point stocktake is later
+confirmed to use kit/pack counts, only the warning-gated AMDD stocktake rows
+should be changed.
 
 If explicit UOM values appear later, they must be profiled at this boundary
 before they change the valid unit rule.
+
+Do not clear or block AMDD stocktake unit rows by `template_version_no` alone.
+The current AMDD profile after this cleanup shows the remaining warning-gated
+rows are mostly `template_version_no = 12`, with only three rows on version 11.
+Template version is review context unless a later source contract declares
+version-specific unit meaning.
 
 This bridge is meant to be correction-resilient. If a later product/unit detail
 is refined for the current supply bridge, fix the bridge or the consuming

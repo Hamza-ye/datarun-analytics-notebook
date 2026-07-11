@@ -97,7 +97,7 @@ Current standing:
   candidate where practical. Rebuild/check reruns preserved current row counts
   and review classes: 17,542 observed detail rows, 2,840 submission-status
   rows, 17,631 inventory handoff rows, 43 product issue rows, 89 no-detail
-  submissions, 2,729 stocktake unit-warning rows, and 11 target-holder
+  submissions, 1,627 stocktake unit-warning rows, and 11 target-holder
   reference issue detail rows.
 - Current pause before selected AMDD stocktake build: review/accept the
   stocktake selection policy, then build the selected stocktake surface.
@@ -262,10 +262,11 @@ The current AMDD observed/detail status pair is built by 53/54. It creates:
 
 The check passes with no structural errors. It intentionally surfaces four
 review classes: 11 target-holder reference issue detail rows, 89 no-detail
-submissions, 43 accepted direct-HF product issue rows, and 2,729 stocktake
-warning-gate rows under `amdd_stocktake_unit_confirmation`. These rows should
-stay visible in downstream AMDD surfaces unless a later contract deliberately
-moves heavy row-review detail into a separate QA/audit surface.
+submissions, 43 accepted direct-HF product issue rows, and 1,627 remaining
+stocktake warning-gate rows under `amdd_stocktake_unit_confirmation`
+(`MRDT25`, `DRDT10`, and generic `PMQ` under `stocktake_balance`). These rows
+should stay visible in downstream AMDD surfaces unless a later contract
+deliberately moves heavy row-review detail into a separate QA/audit surface.
 
 AMDD inventory/accountability handoff contract:
 

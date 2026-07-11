@@ -68,7 +68,7 @@ Task34 profile results from the current handoff:
 | store-point competing holder/product groups | 76 |
 | source-date vs platform ordering disagreement groups | 13 |
 | no-detail stocktake submissions | 22 |
-| warning-ready stocktake detail rows | 2,729 |
+| warning-ready stocktake detail rows | 1,627 |
 | accepted planned activity window | `2026-01-09..2026-01-15` |
 | stocktake detail rows outside planned activity window | 217 |
 | `wh_stocktake_hf_901` eligible for AMDD activity | no |
@@ -213,7 +213,8 @@ This contract does not accept:
 - routine negative-inventory adjustment;
 - routine monthly stocktake selection;
 - apparent or inferred consumption;
-- product bridge changes for AMDD stocktake RDT/PMQ unit confirmation;
+- product bridge changes for remaining AMDD stocktake `MRDT25`/`DRDT10`/generic
+  `PMQ` unit confirmation;
 - parked invoice, inbound, or transfer templates as stock effects;
 - BI or completeness output.
 

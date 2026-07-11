@@ -43,14 +43,15 @@ drops.
 | store-point competing holder/product groups | 76 |
 | source-date vs platform ordering disagreement groups | 13 |
 | no-detail stocktake submissions | 22 |
-| warning-ready stocktake detail rows | 2,729 |
+| warning-ready stocktake detail rows | 1,627 |
 | accepted planned activity window | `2026-01-09..2026-01-15` |
 | stocktake detail rows outside planned activity window | 217 |
 
-The 2026-07-12 ref-aware rerun produced the same profile finding counts:
+The 2026-07-12 ref-aware/product-bridge rerun produced the same profile
+finding counts except for the narrowed warning-gate count:
 206 competing holder/product groups, 13 ordering-disagreement groups, 22
 stocktake no-detail status-only rows, 217 stocktake rows outside the planned
-campaign window, and 2,729 warning-ready stocktake detail rows.
+campaign window, and 1,627 warning-ready stocktake detail rows.
 
 The evidence supports source business date as the primary ordering signal for
 both target-holder and store-point stocktakes. Store-point stocktakes have more

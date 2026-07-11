@@ -68,7 +68,7 @@ The check produced no error findings. The visible review classes are:
 | `no_detail_status_only_rows` | 89 | Carried as status-only; not converted to zero. |
 | `product_issue_detail_rows` | 43 | Carried but not stock-effect-ready. |
 | `reference_issue_detail_rows` | 11 | Carried but not stock-effect-ready. |
-| `warning_ready_rows` | 2,729 | Carried as `ready_with_warning` under `amdd_stocktake_unit_confirmation`. |
+| `warning_ready_rows` | 1,627 | Carried as `ready_with_warning` under `amdd_stocktake_unit_confirmation`. |
 
 Direct-HF product issue rows remain visible:
 

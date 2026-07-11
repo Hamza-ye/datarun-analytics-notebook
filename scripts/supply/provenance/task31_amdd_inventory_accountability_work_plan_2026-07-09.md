@@ -85,7 +85,7 @@ Current known review classes:
 | target-holder reference issue detail rows | 11 | Carry visibly. Do not let them define the algorithm. |
 | no-detail submissions | 89 | Carry at submission grain unless a later source contract says no detail means zero. |
 | direct-HF product issue detail rows | 43 | Carry visibly until a lane-safe direct-HF alias rule is accepted or deliberately carried. |
-| AMDD stocktake warning-gate rows | 2,729 | Usable as `valid_with_warning` under `amdd_stocktake_unit_confirmation`. |
+| AMDD stocktake warning-gate rows | 1,627 | Usable as `valid_with_warning` under `amdd_stocktake_unit_confirmation`. |
 
 ## Active Inputs For The Next Contract
 
@@ -123,8 +123,9 @@ inventory/accountability path.
 Proceed with the current product bridge rule:
 
 ```text
-AMDD wh_stocktake_901 RDT/PMQ stocktake values
--> smallest-UOM multiplier 1
+AMDD wh_stocktake_901 remaining warning-gated stocktake values
+(`MRDT25`, `DRDT10`, generic `PMQ`)
+-> multiplier 1
 -> valid_with_warning
 -> decision gate amdd_stocktake_unit_confirmation
 ```
@@ -225,7 +226,7 @@ Status as of 2026-07-12: complete for the current downstream input surface.
 `ref_core.activity_template_semantic_role` where practical. Reruns preserved
 current row counts and review classes: 17,542 observed detail rows, 2,840
 submission-status rows, 17,631 inventory handoff rows, 43 product issue rows,
-89 no-detail submissions, 2,729 stocktake unit-warning rows, and 11
+89 no-detail submissions, 1,627 stocktake unit-warning rows, and 11
 target-holder reference issue detail rows.
 
 Wave 4: Stocktake policy acceptance.
@@ -445,7 +446,7 @@ work-plan section rather than left only as chat history.
 | backlog item | when to reopen |
 | --- | --- |
 | Direct-HF alias/unit rule for `MRDT`, `DRDT`, `PMQ`, `DRDT25` movement rows. | When accepting those rows into product-complete inventory effects. |
-| Inventory staff answer on stocktake RDT/PMQ/pack-kit conventions. | Patch product bridge gate if it contradicts the current smallest-UOM assumption. |
+| Inventory staff answer on remaining stocktake `MRDT25`/`DRDT10`/generic `PMQ` unit conventions. | Patch product bridge gate if it contradicts the current multiplier-`1` assumption. |
 | `disbursement_invoice_903`, `inbound_receipt_902`, `stock_transfer_905`. | After accepted target-holder/store-point/selectable-team relationships are sufficient for first/middle chain modeling. |
 | Synthetic or unmanaged store-point cases. | When profile shows rows needing that status or when store-point accountability needs final acceptance. |
 | Heavy row-level audit workflow. | After core handoff exists and issue review exceeds lean status columns. |
