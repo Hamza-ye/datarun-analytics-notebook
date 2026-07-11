@@ -99,8 +99,8 @@ Current standing:
   rows, 17,631 inventory handoff rows, 43 product issue rows, 89 no-detail
   submissions, 1,627 stocktake unit-warning rows, and 11 target-holder
   reference issue detail rows.
-- Current pause before selected AMDD stocktake build: review/accept the
-  stocktake selection policy, then build the selected stocktake surface.
+- Current AMDD stocktake selection status: policy accepted; next build the
+  selected stocktake surface and pause before reconciliation.
 - Layer and naming rules are recorded in
   [../upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md](/home/hamza/datarun_analytics/scripts/upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md).
 
@@ -290,12 +290,11 @@ AMDD stocktake snapshot selection policy:
 - [provenance/task34_amdd_stocktake_snapshot_policy_profile_2026-07-10.md](/home/hamza/datarun_analytics/scripts/supply/provenance/task34_amdd_stocktake_snapshot_policy_profile_2026-07-10.md)
 - [SUPPLY_AMDD_STOCKTAKE_SNAPSHOT_SELECTION_CONTRACT.md](/home/hamza/datarun_analytics/scripts/supply/contracts/SUPPLY_AMDD_STOCKTAKE_SNAPSHOT_SELECTION_CONTRACT.md)
 
-The stocktake policy contract is a draft for review and is paused before build.
-It uses source business date as the primary selected-snapshot ordering signal
-and keeps competing, warning, out-of-window, and no-detail rows visible. Do not
-build a selected AMDD stocktake surface or start reconciliation until the AMDD
-activity/template semantic-role reference candidate and this policy are
-accepted.
+The stocktake policy contract is accepted. It uses source business date as the
+primary selected-snapshot ordering signal and keeps competing, warning,
+out-of-window, and no-detail rows visible. The next AMDD step is to build the
+selected stocktake surface from the accepted handoff and pause before
+reconciliation.
 The profile uses current `public`/handoff evidence as authority. Pivot facts
 are compatibility/provenance context only because they are manually synced and
 may be stale or absent.
@@ -313,11 +312,9 @@ quantity projection through the same product bridge.
    decision to infer across nonconsecutive stocktake gaps.
 2. If BI-facing routine outputs are needed, define their accepted input and
    status semantics from the checked routine inference surface first.
-3. AMDD campaign inventory/accountability has a checked Task33 handoff. Current
-   pause: return upstream and create/accept the AMDD activity/template
-   semantic-role reference candidate keyed by project/activity/template UIDs
-   before any selected snapshot build, reconciliation, or balance comparison
-   depends on selected snapshots.
+3. AMDD campaign inventory/accountability has a checked Task33 handoff and an
+   accepted stocktake selection policy. Next: build the selected AMDD
+   stocktake surface, then pause before reconciliation or balance comparison.
    Direct-HF alias gate rows for `MRDT`, `DRDT`, `PMQ`, and `DRDT25` remain
    visible product issue rows, and reference/no-detail rows remain carried with
    status instead of being dropped. The active sequencing/onboarding surface is

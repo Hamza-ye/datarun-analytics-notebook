@@ -2,10 +2,11 @@
 
 Date: 2026-07-11
 
-Status: draft for review, paused before build. This contract becomes accepted
-only after explicit review. No selected stocktake build SQL should be accepted
-before the AMDD activity/template semantic reference candidate and this policy
-are accepted.
+Status: accepted on 2026-07-12 after review. Selected AMDD stocktake build SQL
+may now be drafted from this contract. The AMDD activity/template semantic
+reference candidate is accepted in `ref_core.activity_template_scope`,
+`ref_core.activity_semantic_role`, and
+`ref_core.activity_template_semantic_role`.
 
 ## Purpose
 
@@ -87,10 +88,10 @@ rows outside that planned window; those rows remain visible review evidence.
 Window comparison is date-grain and inclusive of `activity.end_date`, because
 AMDD source `tx_date` is day-grain.
 
-Selected stocktake build remains paused until the upstream AMDD
-activity/template semantic reference candidate is accepted. Downstream
-stocktake logic should consume template role/status from that generic
-reference candidate rather than branching permanently on template codes.
+Selected stocktake build is no longer paused by upstream activity/template
+reference work. Downstream stocktake logic should consume template role/status
+from the accepted generic reference candidate rather than branching permanently
+on template codes.
 
 `wh_stocktake_hf_901` is excluded from this AMDD contract because the current
 AMDD activity has zero `assignment.forms` eligibility, zero AMDD team add

@@ -144,21 +144,23 @@ MRDT, DRDT, PMQ, DRDT25 under movement_quantity
 They must be carried visibly. They are not clean product-complete rows until a
 lane-safe direct-HF alias/unit decision is accepted.
 
-## Current Pause Before Selected Stocktake Build
+## Current Standing Before Selected Stocktake Build
 
-As of 2026-07-11, do not create selected AMDD stocktake build SQL yet.
+As of 2026-07-12, the upstream/reference pause is closed and the AMDD
+stocktake snapshot selection contract is accepted. Selected AMDD stocktake
+build SQL may proceed from the accepted contract.
 
-The active pause is upstream/reference-layer work:
+The current sequence is:
 
 ```text
-project/activity campaign instance
--> template-role reference candidate keyed by template_uid
--> downstream observed/handoff cleanup consumes role/status
--> stocktake selection policy acceptance
--> selected stocktake build
+accepted generic activity/template semantic reference
+-> ref-aware AMDD observed/handoff surfaces
+-> accepted stocktake selection policy
+-> selected stocktake build/check
+-> pause before reconciliation
 ```
 
-Reason: selected stocktake, reconciliation, and balance comparison should not
+Reason: selected stocktake, reconciliation, and balance comparison must not
 depend on hardcoded activity/template code branches. The accepted reference
 strategy says activity/template scope and source authority belong upstream.
 Codes and names are labels; UIDs and accepted role/status rows are selectors.
@@ -231,9 +233,9 @@ target-holder reference issue detail rows.
 
 Wave 4: Stocktake policy acceptance.
 
-- Re-run/review Task34 against the ref-aware surface.
-- Accept the stocktake selection policy only after it consumes campaign/window
-  and template-role status rather than permanent code branches.
+Status as of 2026-07-12: accepted. Task34 profile was rerun against the
+ref-aware surface and the current product bridge. The accepted contract is
+[SUPPLY_AMDD_STOCKTAKE_SNAPSHOT_SELECTION_CONTRACT.md](/home/hamza/datarun_analytics/scripts/supply/contracts/SUPPLY_AMDD_STOCKTAKE_SNAPSHOT_SELECTION_CONTRACT.md).
 
 Wave 5: Selected stocktake build and checks.
 
@@ -353,21 +355,19 @@ reconciliation or stocktake-selection work.
 
 ### Task 34: AMDD Stocktake Snapshot Policy
 
-Status: profile complete and policy contract drafted for review. See
+Status: accepted. Profile complete and policy contract accepted. See
 [task34_amdd_stocktake_snapshot_policy_profile_2026-07-10.md](/home/hamza/datarun_analytics/scripts/supply/provenance/task34_amdd_stocktake_snapshot_policy_profile_2026-07-10.md).
 
-Decide and document whether AMDD stocktake is:
+Accepted decision: AMDD stocktake selection chooses one submission-level
+snapshot per `stocktake_holder_role + stocktake_holder_uid + product_key +
+base_unit_key`, ordered by source business date first, then platform modified
+time, event time, and submission UID. Target-holder and store-point snapshots
+stay separate. No-detail submissions remain status-only. Warning and competing
+rows remain eligible and visible.
 
-- submission-grain evidence only;
-- selected latest snapshot per holder/product/campaign period;
-- selected by campaign closeout timing;
-- split between target-holder and store-point snapshot rules.
-
-Do not copy routine monthly selection by default. AMDD stocktake belongs to a
-campaign/accountability window unless a contract declares a monthly interface.
-
-If selection changes balances or reconciliation, draft/review the policy before
-build SQL.
+Do not copy routine monthly selection by default. AMDD stocktake belongs to
+campaign/accountability evidence unless a later contract declares a monthly
+interface.
 
 ### Task 35: AMDD Accountability/Reconciliation Candidate
 
