@@ -69,6 +69,7 @@ treated as the durable pattern for future activities.
 | `supply_work.supply_amdd_inventory_accountability_handoff` | `candidate` | `inventory_ledger_candidate` | AMDD-only inventory/accountability handoff carrying detail rows and no-detail status rows from current AMDD observed/status surfaces with holder sides, signs, readiness, warnings, and issue visibility. | Current AMDD inventory/accountability handoff; not final stock balance, selected stocktake policy, closeout reconciliation, routine adjustment, completeness, BI, or generic campaign work. |
 | `supply_work.supply_amdd_stocktake_snapshot_selection` | `candidate` | `inventory_ledger_candidate` | Selected AMDD stocktake snapshots at stocktake holder role + holder + product + base-unit grain, built from the checked AMDD inventory/accountability handoff under the accepted AMDD stocktake selection contract. | Current AMDD selected-stocktake candidate for later reconciliation. It is not final stock balance, closeout reconciliation, routine monthly selection, inferred consumption, completeness, BI, or a generic campaign model. |
 | `supply_work.supply_amdd_stocktake_snapshot_selection_source` | `candidate` | `inventory_ledger_candidate` | Submission-level AMDD stocktake source evidence for selected and non-selected submissions behind `supply_amdd_stocktake_snapshot_selection`. | Keep as the source-evidence companion for selected AMDD stocktake snapshots. It preserves competing/non-selected evidence and warnings; do not treat it as the selected snapshot surface, final balance, completeness, BI, or heavy row-level audit. |
+| `supply_work.supply_amdd_reconciliation_accountability_candidate` | `candidate` | `inventory_ledger_candidate` | AMDD reconciliation/accountability candidate at activity + lane + holder role + holder + product + base-unit comparison grain, built from the checked AMDD handoff and selected stocktake surfaces. | Current AMDD comparison-grain candidate. It is not a detail-grain copy, final closeout, routine adjustment, AMDD/routine interface, BI, completeness, product bridge work, or parked middle-chain resolution. |
 | `supply_work.supply_hf_reporting_observed_overlay` | `candidate` | `downstream_contract_candidate` | HF stocktake observed-participation support for the completeness candidate. | Useful downstream monitoring semantics; not an input to the current product/inventory lower-layer path. Extract or refactor findings only during the inventory/ledger handoff. |
 | `supply_work.supply_hf_reporting_completeness_month_mvp` | `candidate` | `downstream_contract_candidate` | Current monitoring completeness output for 2026-01 onward. | Useful downstream monitoring semantics; not an input to the current product/inventory lower-layer path. Extract or refactor findings only during the inventory/ledger handoff. |
 | `supply_work.supply_routine_stock_event_fact_canonical` | `removal_bound` | `removal_bound` | Old routine observed-work name overclaimed fact/canonical meaning. Replaced by `supply_routine_stock_movement_observed_detail`. | Drop if present; do not recreate. |
@@ -136,6 +137,11 @@ Current supply reconciliation notes:
   candidate under it, with `supply_amdd_stocktake_snapshot_selection_source`
   retaining selected and non-selected submission-level evidence. These surfaces
   do not perform reconciliation or balance comparison.
+- The AMDD reconciliation/accountability candidate contract is accepted.
+  `supply_amdd_reconciliation_accountability_candidate` is the checked
+  comparison-grain candidate under it. It aggregates accepted AMDD components
+  and selected snapshots; it does not perform routine adjustment or the future
+  AMDD/routine negative-inventory interface.
 
 ## ICCM Work
 

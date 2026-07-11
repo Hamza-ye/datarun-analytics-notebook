@@ -402,14 +402,29 @@ supply_work.supply_amdd_stocktake_snapshot_selection_source
 
 ### Task 35: AMDD Accountability/Reconciliation Candidate
 
-Status: contract accepted. See
+Status: complete. Contract accepted and build/check passed. See
 [SUPPLY_AMDD_RECONCILIATION_ACCOUNTABILITY_CANDIDATE_CONTRACT.md](/home/hamza/datarun_analytics/scripts/supply/contracts/SUPPLY_AMDD_RECONCILIATION_ACCOUNTABILITY_CANDIDATE_CONTRACT.md).
+Build note:
+[task35_amdd_reconciliation_accountability_candidate_2026-07-12.md](/home/hamza/datarun_analytics/scripts/supply/provenance/task35_amdd_reconciliation_accountability_candidate_2026-07-12.md).
 
-Build SQL may proceed from the accepted contract. The candidate reconciliation
-surface must compare accepted AMDD stock effects and snapshots without turning
-warnings, missing chain lanes, or routine inventory context into hidden
-assumptions. It must aggregate to comparison grain and must not persist another
-detail-grain copy of `supply_amdd_inventory_accountability_handoff`.
+Created:
+
+```text
+scripts/supply/61_build_supply_amdd_reconciliation_accountability_candidate.sql
+scripts/supply/62_check_supply_amdd_reconciliation_accountability_candidate.sql
+```
+
+Persistent output:
+
+```text
+supply_work.supply_amdd_reconciliation_accountability_candidate
+```
+
+The candidate reconciliation surface compares accepted AMDD stock effects and
+snapshots without turning warnings, missing chain lanes, or routine inventory
+context into hidden assumptions. It aggregates to comparison grain and does not
+persist another detail-grain copy of
+`supply_amdd_inventory_accountability_handoff`.
 
 Candidate comparison inputs are the accepted Task35 contract components:
 
@@ -433,6 +448,12 @@ Competing stocktake submissions are competing only for the selected snapshot
 at `stocktake_holder_role + stocktake_holder_uid + product_key +
 base_unit_key`. Task35 should calculate with the selected snapshot and retain
 the non-selected submissions as visible source evidence.
+
+Task35 produced `9,927` aggregate comparison rows and passed with no error
+findings. Review-only classes remain visible: `4,366` warning-bearing
+candidate rows, `43` product issue rows outside calculation, `11` reference
+issue rows outside calculation, and `89` no-detail status-only rows outside
+calculation.
 
 ### Task 36: AMDD/Routine Interface
 

@@ -109,8 +109,14 @@ Current standing:
   `supply_work.supply_amdd_stocktake_snapshot_selection_source`.
 - Task35 AMDD reconciliation/accountability candidate contract is accepted in
   [contracts/SUPPLY_AMDD_RECONCILIATION_ACCOUNTABILITY_CANDIDATE_CONTRACT.md](/home/hamza/datarun_analytics/scripts/supply/contracts/SUPPLY_AMDD_RECONCILIATION_ACCOUNTABILITY_CANDIDATE_CONTRACT.md).
-  The next AMDD step is Task35 build/check SQL at comparison grain, not another
-  detail-row copy of the handoff.
+- Task35 AMDD reconciliation/accountability candidate is built and checked in
+  [61_build_supply_amdd_reconciliation_accountability_candidate.sql](/home/hamza/datarun_analytics/scripts/supply/61_build_supply_amdd_reconciliation_accountability_candidate.sql)
+  and
+  [62_check_supply_amdd_reconciliation_accountability_candidate.sql](/home/hamza/datarun_analytics/scripts/supply/62_check_supply_amdd_reconciliation_accountability_candidate.sql).
+  The checked output is
+  `supply_work.supply_amdd_reconciliation_accountability_candidate`.
+  The next AMDD pause is before Task36 AMDD/routine negative-inventory
+  interface.
 - Layer and naming rules are recorded in
   [../upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md](/home/hamza/datarun_analytics/scripts/upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md).
 
@@ -318,12 +324,16 @@ may be stale or absent.
 AMDD reconciliation/accountability candidate contract:
 
 - [SUPPLY_AMDD_RECONCILIATION_ACCOUNTABILITY_CANDIDATE_CONTRACT.md](/home/hamza/datarun_analytics/scripts/supply/contracts/SUPPLY_AMDD_RECONCILIATION_ACCOUNTABILITY_CANDIDATE_CONTRACT.md)
+- [61_build_supply_amdd_reconciliation_accountability_candidate.sql](/home/hamza/datarun_analytics/scripts/supply/61_build_supply_amdd_reconciliation_accountability_candidate.sql)
+- [62_check_supply_amdd_reconciliation_accountability_candidate.sql](/home/hamza/datarun_analytics/scripts/supply/62_check_supply_amdd_reconciliation_accountability_candidate.sql)
+- [provenance/task35_amdd_reconciliation_accountability_candidate_2026-07-12.md](/home/hamza/datarun_analytics/scripts/supply/provenance/task35_amdd_reconciliation_accountability_candidate_2026-07-12.md)
 
 The Task35 contract is accepted. It defines three candidate lanes:
 target-holder balance comparison, distribution-team accountability
 comparison, and store-point component status. It explicitly forbids another
 detail-grain copy of the handoff and keeps the AMDD/routine negative interface
-as Task36/future work.
+as Task36/future work. The Task35 build/check passed with no errors and created
+`9,927` aggregate comparison rows.
 
 Next path:
 
@@ -339,9 +349,9 @@ quantity projection through the same product bridge.
 2. If BI-facing routine outputs are needed, define their accepted input and
    status semantics from the checked routine inference surface first.
 3. AMDD campaign inventory/accountability has a checked Task33 handoff, a
-   checked Task34 selected-stocktake surface, and an accepted Task35
-   reconciliation/accountability contract. Next: create Task35 build/check SQL
-   at comparison grain, not detail grain.
+   checked Task34 selected-stocktake surface, and a checked Task35
+   reconciliation/accountability candidate. Next: pause before Task36
+   AMDD/routine negative-inventory interface.
    Direct-HF alias gate rows for `MRDT`, `DRDT`, `PMQ`, and `DRDT25` remain
    visible product issue rows, and reference/no-detail rows remain carried with
    status instead of being dropped. The active sequencing/onboarding surface is
@@ -428,6 +438,7 @@ Candidate:
 - `supply_work.supply_amdd_inventory_accountability_handoff`
 - `supply_work.supply_amdd_stocktake_snapshot_selection`
 - `supply_work.supply_amdd_stocktake_snapshot_selection_source`
+- `supply_work.supply_amdd_reconciliation_accountability_candidate`
 
 Downstream candidate, not an input to the current product/inventory lower-layer
 path:
