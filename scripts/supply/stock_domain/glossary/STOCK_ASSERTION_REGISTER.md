@@ -11,7 +11,7 @@ verification, and business acceptance. It is not a contract or progress log.
 | --- | --- |
 | assertion class | `observed`, `referenced`, `derived`, `policy_calculated`, `user_decided` |
 | decision state | `documented_current`, `proposed`, `accepted_bounded`, `unresolved`, `superseded` |
-| technical state | `source_evidence`, `checked_last_replay`, `not_built`, `not_refreshed_in_sequence_0` |
+| technical state | `source_evidence`, `checked_last_replay`, `checked_local_mirror`, `not_built`, `not_refreshed_in_sequence_0` |
 | consumer review | `not_applicable`, `not_reviewed`, `reviewed_with_conditions`, `reviewed_accepted` |
 
 `accepted_bounded` means accepted within the cited contract's purpose and
@@ -51,6 +51,10 @@ exclusions. It does not mean accepted as universal management truth.
 | `SA-028` | No accepted corrective-action overlay or operational issue lifecycle currently exists. | referenced | `documented_current` | `not_built` | `not_reviewed` | Reconciliation workflow owner | [Reporting projection contract](../../contracts/SUPPLY_AMDD_ROUTINE_BOUNDARY_REPORTING_PROJECTION_CONTRACT.md) | Future DataRun template must add facts without rewriting history. |
 | `SA-029` | Replenishment need and recommended delivery quantity are not currently defined. | referenced | `unresolved` | `not_built` | `not_reviewed` | Supply policy owner | [Current baseline](../discovery/STOCK_DOMAIN_BASELINE_2026_07.md) | Requires target-stock, demand, horizon, lead-time, pack, and approval policy. |
 | `SA-030` | Surveillance/case correlation is a separately gated future intersection. | user_decided | `accepted_bounded` | `not_built` | `not_reviewed` | National management/data owners | [Upstream decision gates](../../../upstream/DECISION_GATE_REGISTER.md) | Current acceptance is only the out-of-scope boundary; the future intersection requires separate identity/scope and analytical contracts. |
+| `SA-031` | Current `hf_msr` assignment/form/permission scope uses `wh_stocktake_hf_901`; retained `wh_stocktake_901` submissions are historical and no longer currently eligible. | referenced | `documented_current` | `checked_local_mirror` | `not_reviewed` | Routine domain reviewer | [RTN-001 assessment](../provenance/rtn001_routine_activity_template_authority_assessment_2026-07-12.md) | Current eligibility does not delete historical source evidence. |
+| `SA-032` | `malariaunits_hfs` currently configures and receives submissions for `health_facility_supply_301` and `disbursement_invoice_903`, but their stock-domain roles are unresolved. | referenced | `unresolved` | `checked_local_mirror` | `not_reviewed` | Routine business reviewer | [RTN-001 assessment](../provenance/rtn001_routine_activity_template_authority_assessment_2026-07-12.md) | Operational eligibility and field population do not prove observation, movement, or accountable-stock semantics. |
+| `SA-033` | Generic activity/template semantic-role surfaces currently contain no routine work-family or template-role declarations. | referenced | `documented_current` | `checked_local_mirror` | `not_applicable` | Reference contract owner | [RTN-001 assessment](../provenance/rtn001_routine_activity_template_authority_assessment_2026-07-12.md) | Add no declarations until routine roles are accepted. |
+| `SA-034` | Operational source rows grow periodically while current routine materializations carry different build watermarks and no declared consumer refresh/readiness contract. | referenced | `documented_current` | `checked_local_mirror` | `not_reviewed` | Analytics operations + routine consumer owner | [RTN-001 assessment](../provenance/rtn001_routine_activity_template_authority_assessment_2026-07-12.md) | Source growth is expected; consumer acceptability depends on a future SLA/as-of/readiness decision. |
 
 ## Register Maintenance Rule
 

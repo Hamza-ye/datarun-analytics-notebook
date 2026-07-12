@@ -107,6 +107,10 @@ Before any Superset dashboard, chart, SQL Lab, or dataset activity, also read:
 Use the repository's local Superset MCP flow. Do not substitute the previously
 discussed public API host.
 
+Database work uses the isolated local mirror first while remote connectivity is
+unreliable. Follow [LOCAL_MIRROR_WORKFLOW.md](LOCAL_MIRROR_WORKFLOW.md) and keep
+local validation status separate from remote application/replay status.
+
 ## Task Boundary Record
 
 Every material task should create one dated provenance note using this shape:

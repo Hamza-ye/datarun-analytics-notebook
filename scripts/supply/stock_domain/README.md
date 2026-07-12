@@ -55,6 +55,7 @@ conflict and decide it explicitly before patching that contract.
 - [Decision-gate register](decisions/STOCK_DOMAIN_DECISION_GATE_REGISTER.md)
 - [Sequence 0 acceptance decision](decisions/ADR-000-SEQUENCE-0-CONTROL-FRAMEWORK.md)
 - [Agent working protocol](runbooks/AGENT_WORKING_PROTOCOL.md)
+- [Local mirror workflow](runbooks/LOCAL_MIRROR_WORKFLOW.md)
 - [Sequence 0 provenance](provenance/sequence0_stock_domain_control_framework_2026-07-12.md)
 
 Sequence 0 was accepted as a usable control framework on 2026-07-12. This does
@@ -65,7 +66,7 @@ not accept the unresolved business definitions inside it.
 | sequence | purpose | entry condition | exit gate | current status |
 | ---: | --- | --- | --- | --- |
 | 0 | Establish scope, vocabulary, evidence baseline, decisions, and working controls. | Handoff and repository evidence available. | Control framework reviewed; unresolved meanings remain visibly gated. | `accepted_2026_07_12` |
-| 1 | Reassess routine supply authority, holder meaning, snapshot policy, time, population, and consumer semantics. | Sequence 0 reviewed. | Routine is accepted as a bounded fact handoff, or its gaps are explicitly classified. | `in_progress_rtn_001` |
+| 1 | Reassess routine supply authority, holder meaning, snapshot policy, time, population, and consumer semantics. | Sequence 0 reviewed. | Routine is accepted as a bounded fact handoff, or its gaps are explicitly classified. | `rtn_001_evidence_complete_decision_pending` |
 | 2 | Reassess AMDD observations, movements, accountability lanes, boundaries, and missing middle-chain facts. | Sequence 1 findings recorded; independent AMDD evidence remains available. | AMDD observed facts and analytical interpretations are explicitly separated. | `not_started` |
 | 3 | Specify the shared stock-domain conceptual model. | Routine and AMDD assessments available. | Every value is classified as observed, referenced, derived, policy-calculated, or user-decided. | `not_started` |
 | 4 | Specify population and time semantics. | Conceptual fact families identified. | Expected population and selected-period/latest/as-of meanings are accepted. | `not_started` |
@@ -85,3 +86,7 @@ first reconstruct the routine domain independently from source/reference
 evidence and user goals, then compare that result with current contracts and
 objects. SQL, database objects, existing contracts, and Superset remain
 unchanged until a later gate authorizes a specific change.
+
+Active assessment:
+
+- [RTN-001 routine activity/template authority](provenance/rtn001_routine_activity_template_authority_assessment_2026-07-12.md)
