@@ -4,8 +4,8 @@
 -- bridge, when valid row definitions drift, or when explicit UOM values
 -- appear and require a new product-boundary profile.
 --
--- The active bridge includes warning-gated AMDD stocktake rows where the
--- provisional smallest-UOM convention must remain visible to downstream work.
+-- The active bridge accepts AMDD stocktake category/context rows where the
+-- current source evidence and conventions support one base-unit rule.
 
 \pset null 'NULL'
 
@@ -363,11 +363,11 @@ WITH expected_rows AS (
         VALUES
             ('MRDT25', 'movement_quantity', 'mrdt', 'mRDT', 'pack_25_cassettes', 'cassette', 25::numeric, 'valid', 'reviewed_category_unit_rule', NULL::text),
             ('mrdt_cassette', 'stocktake_balance', 'mrdt', 'mRDT', 'cassette', 'cassette', 1::numeric, 'valid', 'reviewed_category_unit_rule', NULL::text),
-            ('MRDT25', 'stocktake_balance', 'mrdt', 'mRDT', 'cassette', 'cassette', 1::numeric, 'valid_with_warning', 'provisional_smallest_uom_stocktake', 'amdd_stocktake_unit_confirmation'),
+            ('MRDT25', 'stocktake_balance', 'mrdt', 'mRDT', 'cassette', 'cassette', 1::numeric, 'valid', 'reviewed_category_unit_rule', NULL::text),
             ('MRDT', 'stocktake_balance', 'mrdt', 'mRDT', 'cassette', 'cassette', 1::numeric, 'valid', 'reviewed_category_unit_rule', NULL::text),
             ('DRDT10', 'movement_quantity', 'drdt', 'dRDT', 'pack_10_cassettes', 'cassette', 10::numeric, 'valid', 'reviewed_category_unit_rule', NULL::text),
             ('drdt_cassette', 'stocktake_balance', 'drdt', 'dRDT', 'cassette', 'cassette', 1::numeric, 'valid', 'reviewed_category_unit_rule', NULL::text),
-            ('DRDT10', 'stocktake_balance', 'drdt', 'dRDT', 'cassette', 'cassette', 1::numeric, 'valid_with_warning', 'provisional_smallest_uom_stocktake', 'amdd_stocktake_unit_confirmation'),
+            ('DRDT10', 'stocktake_balance', 'drdt', 'dRDT', 'cassette', 'cassette', 1::numeric, 'valid', 'reviewed_category_unit_rule', NULL::text),
             ('DRDT', 'stocktake_balance', 'drdt', 'dRDT', 'cassette', 'cassette', 1::numeric, 'valid', 'reviewed_category_unit_rule', NULL::text),
             ('ARTINJ', 'movement_quantity', 'artesunate_injection', 'artesunate_injection', 'ampoule', 'ampoule', 1::numeric, 'valid', 'reviewed_category_unit_rule', NULL::text),
             ('Artesunate_60_mg_ampoule', 'stocktake_balance', 'artesunate_injection', 'artesunate_injection', 'ampoule', 'ampoule', 1::numeric, 'valid', 'reviewed_category_unit_rule', NULL::text),
@@ -390,7 +390,7 @@ WITH expected_rows AS (
             ('PMQTape10Tablets', 'movement_quantity', 'primaquine_7_5mg', 'primaquine', 'current_convention_unit', 'current_convention_unit', 1::numeric, 'valid', 'current_convention_unit', NULL::text),
             ('Primaquin_7.5_mg_tablet', 'stocktake_balance', 'primaquine_7_5mg', 'primaquine', 'current_convention_unit', 'current_convention_unit', 1::numeric, 'valid', 'current_convention_unit', NULL::text),
             ('PMQTape10Tablets', 'stocktake_balance', 'primaquine_7_5mg', 'primaquine', 'current_convention_unit', 'current_convention_unit', 1::numeric, 'valid', 'current_convention_unit', NULL::text),
-            ('PMQ', 'stocktake_balance', 'primaquine_7_5mg', 'primaquine', 'current_convention_unit', 'current_convention_unit', 1::numeric, 'valid_with_warning', 'provisional_smallest_uom_stocktake', 'amdd_stocktake_unit_confirmation')
+            ('PMQ', 'stocktake_balance', 'primaquine_7_5mg', 'primaquine', 'current_convention_unit', 'current_convention_unit', 1::numeric, 'valid', 'current_convention_unit', NULL::text)
     ) AS v(
         source_category_value,
         source_quantity_context,

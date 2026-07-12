@@ -34,13 +34,14 @@ DataRun source submissions.
 | HFs With Stockout | Distinct HFs with at least one product currently at zero or below in the selected view. |
 | HFs Near Stockout | Distinct HFs with at least one product low relative to boundary apparent consumption. |
 | Boundary Investigation Rows | HF/product/month stock-position rows where current stock exceeds modeled boundary or another boundary gap needs review. |
-| Reference/Product Review Rows | HF/product/month rows needing holder/product/UOM review before interpretation. |
+| Reference/Product Review Rows | HF/product/month rows needing holder/product reference review or true product/UOM bridge review before interpretation. |
 | Stock Position Rows | One row per HF/product/month in the Task39 dashboard presentation layer. |
 | Open Issue Class Rows | Issue-class rows attached to stock-position rows. One stock-position row can carry more than one issue class. |
 | Boundary Available Quantity | AMDD campaign boundary available quantity plus routine top-up receipts in the routine window. |
 | Boundary Apparent Consumption | Reporting interpretation: boundary available quantity minus current routine stocktake quantity. |
 | Current Above Boundary Quantity | Amount by which current routine stock exceeds the modeled boundary available quantity. |
-| Product/UOM Review Rows | Rows carrying product or unit-of-measure review context. |
+| True Product/UOM Review Rows | Rows carrying a real product or unit-of-measure bridge review need. Current AMDD stocktake RDT/PMQ unit rules are accepted and should not appear here. |
+| AMDD Source Component Review Rows | Rows carrying AMDD source-component review context, such as missing movement component or repeated/competing source evidence. |
 | Affected Holders | Distinct stock holder org units represented by selected issue rows. |
 | Affected Products | Distinct products represented by selected issue rows. |
 | Trace Rows | Source-trace rows available for drilldown from the projection. |
@@ -54,7 +55,7 @@ is a reporting interpretation for the period after a campaign boundary.
 | --- | --- |
 | `needs_stock_follow_up` | Stockout or near-stockout rows. These drive operational follow-up. |
 | `needs_boundary_investigation` | Current stock above modeled boundary or routine negative gap remains. |
-| `needs_reference_product_review` | Missing holder/product match or product/UOM review. |
+| `needs_reference_product_review` | Missing holder/product match or true product/UOM bridge review. |
 | `stock_position_visible` | Boundary-modeled stock position without first-look concern. |
 | `not_assessed` | Boundary model cannot assess the row. |
 
@@ -81,7 +82,9 @@ is a reporting interpretation for the period after a campaign boundary.
 | `current_snapshot_exceeds_boundary_available` | Current routine stocktake is above modeled boundary available stock. Investigate unmodeled inflow, unit mapping, or source correction. |
 | `no_amdd_target_holder_match` | Routine holder/product row has no matching AMDD target-holder boundary evidence. |
 | `amdd_holder_match_product_missing` | Holder matched AMDD boundary evidence, but product/base-unit did not match. |
-| `product_or_uom_review_needed` | Product or UOM mapping warning is carried forward and should be reviewed by the product/inventory lane. |
+| `product_or_uom_review_needed` | A real product or UOM bridge review is needed. This should not include accepted AMDD stocktake RDT/PMQ smallest-unit rules. |
+| `amdd_source_component_review_needed` | AMDD source-component evidence needs review, but this is separate from product/UOM mapping. |
+| `stocktake_unit_gate_context` | Visible context if a future accepted source context has an unsettled stocktake unit gate. It should be absent for the current accepted AMDD HF-boundary stocktake rows. |
 | `routine_topup_after_campaign` | Routine receipt was observed after the campaign boundary and is included as top-up context. |
 | `damaged_expired_side_evidence_present` | Damaged/expired legacy-stock evidence exists and is carried as side context. |
 
@@ -91,7 +94,7 @@ is a reporting interpretation for the period after a campaign boundary.
 | --- | --- |
 | `critical` | Stockout candidate. Start here for operational follow-up. |
 | `warning` | Near-stockout, remaining routine negative gap, or current stock above modeled boundary. |
-| `review` | Reference, holder/product match, product, or UOM review. |
+| `review` | Reference, holder/product match, true product/UOM review, or AMDD source-component review. |
 | `info` | Context retained for explanation. |
 | `open_analytics_issue` | Actionable analytics row for monitoring, reference review, product review, or investigation. |
 | `context_visible` | Non-action context retained so dashboard values remain explainable. |
@@ -103,7 +106,9 @@ is a reporting interpretation for the period after a campaign boundary.
 | `contact_hf_or_mu_for_stock_risk` | Monitoring staff should contact or review the HF/MU stock situation. |
 | `investigate_boundary_gap_or_unmodeled_inflow` | Review boundary quantities, routine top-up, unmodeled inflow, or source correction. |
 | `review_holder_product_reference_match` | Review AMDD/routine holder and product matching. |
-| `review_product_or_uom_mapping` | Review product bridge or UOM convention, especially RDT/PMQ-related rows. |
+| `review_product_or_uom_mapping` | Review product bridge or UOM convention when a true bridge gap remains. |
+| `review_amdd_source_components` | Review AMDD source components such as missing movement component or repeated/competing source evidence. |
+| `stocktake_unit_gate_context` | Non-action context for a future stocktake-unit gate, if one is deliberately introduced. |
 | `routine_topup_context` | Routine top-up receipt context. |
 | `legacy_stock_cleanup_context` | Damaged/expired side evidence, usually legacy-stock cleanup context. |
 | `analytics_review` | Fallback analytics review lane. |
@@ -126,7 +131,7 @@ analytics as any other DataRun template:
 
 ```text
 observed corrective-action detail
--> product/UOM mapping
+-> product/UOM mapping, where needed
 -> corrective-action overlay
 -> settled reporting view
 ```

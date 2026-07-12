@@ -57,8 +57,8 @@ Task39 first-look row summary from the check:
 | `needs_stock_follow_up` | `near_stockout` | 2,236 | 458 | 9 |
 | `needs_boundary_investigation` | `current_above_boundary` | 5,435 | 739 | 9 |
 | `needs_reference_product_review` | `no_amdd_holder_match` | 2,527 | 196 | 8 |
-| `needs_reference_product_review` | `reference_or_product_review` | 1,258 | 364 | 8 |
-| `stock_position_visible` | `stock_available_boundary_modeled` | 5,055 | 623 | 7 |
+| `needs_reference_product_review` | `reference_or_product_review` | 273 | 100 | 6 |
+| `stock_position_visible` | `stock_available_boundary_modeled` | 6,040 | 679 | 8 |
 
 This is the dashboard’s primary interpretation surface. Issue-class rows remain
 available below it for drilldown.
@@ -70,11 +70,16 @@ The checked issue counts are:
 | meaning | rows |
 | --- | ---: |
 | stock-position rows | 19,308 |
-| stock-position rows with open issue context | 14,253 |
-| open issue-class rows | 21,735 |
+| stock-position rows with open issue context | 13,455 |
+| open issue-class rows | 19,354 |
 | critical issue-class rows | 2,797 |
 | warning issue-class rows | 8,042 |
-| review issue-class rows | 10,896 |
+| review issue-class rows | 8,515 |
+
+The former AMDD stocktake RDT/PMQ unit gate is closed in the product bridge.
+The dashboard no longer treats accepted stocktake RDT/PMQ rows as product/UOM
+review rows. Source-component review remains visible as its own drilldown
+class.
 
 The dashboard must not use open issue-class rows as the primary headline
 without explaining the row grain.
@@ -102,7 +107,7 @@ Existing drilldown datasets retained:
 | role | Superset ID | table | rows |
 | --- | ---: | --- | ---: |
 | Task37 projection | `171` | `supply_amdd_routine_boundary_reporting_projection` | 19,308 |
-| Task37 issue queue | `172` | `supply_amdd_routine_boundary_issue_queue` | 22,843 |
+| Task37 issue queue | `172` | `supply_amdd_routine_boundary_issue_queue` | 20,462 |
 | Task37 source trace | `173` | `supply_amdd_routine_boundary_source_trace` | 65,549 |
 
 Live attached charts after Task39:

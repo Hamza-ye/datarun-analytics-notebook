@@ -164,7 +164,13 @@ Required issue classes include:
 - `current_snapshot_exceeds_boundary_available`;
 - `no_amdd_target_holder_match`;
 - `amdd_holder_match_product_missing`;
-- `product_or_uom_review_needed`;
+- `product_or_uom_review_needed`, limited to real holder/product/base-unit
+  matching review, not every AMDD source warning;
+- `amdd_source_component_review_needed`, for missing/repeated/competing AMDD
+  source component evidence that is not itself a product/UOM decision;
+- `stocktake_unit_gate_context`, for conservative stocktake unit gate context
+  that remains visible but is not treated as an open product/UOM failure in
+  this HF-boundary reporting layer;
 - `routine_topup_after_campaign`;
 - `damaged_expired_side_evidence_present`.
 

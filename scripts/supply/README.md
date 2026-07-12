@@ -98,8 +98,8 @@ Current standing:
   candidate where practical. Rebuild/check reruns preserved current row counts
   and review classes: 17,542 observed detail rows, 2,840 submission-status
   rows, 17,631 inventory handoff rows, 43 product issue rows, 89 no-detail
-  submissions, 1,627 stocktake unit-warning rows, and 11 target-holder
-  reference issue detail rows.
+  submissions, 0 stocktake unit-warning rows after product bridge closure, and
+  11 target-holder reference issue detail rows.
 - Task34 AMDD stocktake snapshot selection is built and checked in
   [59_build_supply_amdd_stocktake_snapshot_selection.sql](/home/hamza/datarun_analytics/scripts/supply/59_build_supply_amdd_stocktake_snapshot_selection.sql)
   and
@@ -183,15 +183,18 @@ meaning to the campaign authority projection.
 
 Routine and AMDD campaign category values share product meaning. The supply
 product/unit bridge is built in this folder and consumed by both routine and
-AMDD campaign quantity projections. It also carries provisional AMDD stocktake
-rows with an explicit `amdd_stocktake_unit_confirmation` gate so stocktake
-work can move without hiding the remaining inventory-unit decision.
+AMDD campaign quantity projections. The current AMDD HF-boundary stocktake
+rules are accepted at base multiplier `1` for RDT, PMQ, and ACT-family
+stocktake balances. Receipt/movement pack rules remain separate; future
+evidence of pack/kit stocktake must add a new scoped bridge rule instead of
+reopening the current HF-boundary rule.
 
 Supply product/unit bridge:
 
 - [SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md](/home/hamza/datarun_analytics/scripts/supply/contracts/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md)
 - [36_build_supply_product_unit_bridge.sql](/home/hamza/datarun_analytics/scripts/supply/36_build_supply_product_unit_bridge.sql)
 - [37_check_supply_product_unit_bridge.sql](/home/hamza/datarun_analytics/scripts/supply/37_check_supply_product_unit_bridge.sql)
+- [provenance/task40_amdd_stocktake_uom_gate_closure_2026-07-12.md](/home/hamza/datarun_analytics/scripts/supply/provenance/task40_amdd_stocktake_uom_gate_closure_2026-07-12.md)
 
 Routine stock product quantity projection:
 
@@ -276,13 +279,11 @@ The current AMDD observed/detail status pair is built by 53/54. It creates:
 - `supply_work.supply_amdd_campaign_observed_submission_status`: 2,840 active
   submissions, including 89 no-detail submissions carried at submission grain.
 
-The check passes with no structural errors. It intentionally surfaces four
-review classes: 11 target-holder reference issue detail rows, 89 no-detail
-submissions, 43 accepted direct-HF product issue rows, and 1,627 remaining
-stocktake warning-gate rows under `amdd_stocktake_unit_confirmation`
-(`MRDT25`, `DRDT10`, and generic `PMQ` under `stocktake_balance`). These rows
-should stay visible in downstream AMDD surfaces unless a later contract
-deliberately moves heavy row-review detail into a separate QA/audit surface.
+The check passes with no structural errors. It intentionally surfaces three
+review/status classes: 11 target-holder reference issue detail rows, 89
+no-detail submissions, and 43 accepted direct-HF product issue rows. The former
+AMDD stocktake RDT/PMQ unit gate is closed in the product bridge and no longer
+appears as a stocktake warning gate.
 
 AMDD inventory/accountability handoff contract:
 
@@ -362,10 +363,11 @@ AMDD/routine boundary reporting projection and investigation queue:
 
 Task37 is built and checked with no errors. It produced `19,308` BI-ready
 reporting projection rows, `65,549` source-trace rows for drilldown, and
-`22,843` issue/action queue rows. Headline open issue classes include `2,797`
+`20,462` issue/action queue rows. Headline open issue classes include `2,797`
 stockout candidates, `2,236` near-stockout candidates, `371` routine negative
 boundary gaps remaining, `4,113` no-AMDD-target-holder matches, `432`
-holder-match/product-missing rows, and `6,351` product/UOM review rows.
+holder-match/product-missing rows, `3,970` AMDD source-component review rows,
+and no active product/UOM review rows from the former stocktake unit gate.
 
 AMDD boundary dashboard presentation layer:
 

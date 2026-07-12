@@ -68,7 +68,7 @@ this contract. They are evidence, not permanent thresholds.
 | target-holder reference issue detail rows | 11 |
 | active submissions without detail rows | 89 |
 | accepted direct-HF product issue detail rows | 43 |
-| AMDD stocktake warning-gate rows | 1,627 |
+| active AMDD stocktake warning-gate rows | 0 |
 
 Accepted detail payload by current source lane:
 
@@ -171,8 +171,8 @@ and base_unit_quantity is not null
 ```
 
 `valid_with_warning` rows are eligible for the candidate handoff under this
-contract. The warning must remain visible and must not be rewritten as clean
-`valid`.
+contract if an upstream product/unit bridge deliberately emits them. The
+warning must remain visible and must not be rewritten in this layer.
 
 A later contract revision may make a specific warning gate blocking only with
 explicit evidence and justification. If that happens, update the owning layer
@@ -183,7 +183,7 @@ Current eligible-with-warning gate:
 
 | gate | current handling |
 | --- | --- |
-| `amdd_stocktake_unit_confirmation` | Eligible for candidate stocktake snapshots as multiplier `1`, with warning visible. Current remaining categories are `MRDT25`, `DRDT10`, and generic `PMQ` under `stocktake_balance`. |
+| none active | AMDD stocktake `MRDT25`, `DRDT10`, and generic `PMQ` under `stocktake_balance` are accepted in the product bridge as multiplier `1`, not warning-gated. |
 
 Current non-ready product issue:
 
@@ -316,7 +316,8 @@ The check script for the first build must prove:
 7. stocktake rows carry snapshot quantity and no movement sign;
 8. store/team movement rows preserve source and destination sides;
 9. direct-HF alias product issue rows remain visible and not effect-ready;
-10. `amdd_stocktake_unit_confirmation` rows remain visible as warning-gated;
+10. active product/unit warning-gate rows remain visible if the product bridge
+    emits any;
 11. reference issue rows remain visible and not effect-ready;
 12. no-detail submissions are not converted into zero detail quantities;
 13. the build has no dependency on routine, parked AMDD 50/51, parked middle
@@ -366,8 +367,8 @@ Stop before accepting build SQL if any of these appear:
   accountability movement edge when reference and product status are ready.
 - No-detail submissions are status-only unless a later source contract says
   otherwise.
-- AMDD stocktake warning-gated rows are eligible for candidate snapshots with
-  the warning visible. Current remaining gated categories are `MRDT25`,
-  `DRDT10`, and generic `PMQ` under `stocktake_balance`.
+- AMDD stocktake RDT/PMQ rows are currently product-ready with multiplier `1`
+  in the product bridge. Future warning-gated rows, if deliberately introduced
+  by the bridge, remain eligible with warning visibility.
 - Direct-HF movement aliases are carried visibly but not stock-effect-ready
   until the alias/unit gate is accepted.

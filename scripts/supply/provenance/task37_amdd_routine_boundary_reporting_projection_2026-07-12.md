@@ -52,7 +52,7 @@ Build result:
 | --- | ---: |
 | `supply_amdd_routine_boundary_reporting_projection` | 19,308 |
 | `supply_amdd_routine_boundary_source_trace` | 65,549 |
-| `supply_amdd_routine_boundary_issue_queue` | 22,843 |
+| `supply_amdd_routine_boundary_issue_queue` | 20,462 |
 
 Check result: no errors.
 
@@ -60,7 +60,7 @@ Review findings retained by the check:
 
 | review class | rows |
 | --- | ---: |
-| projection rows with actionable issue entries | 14,253 |
+| projection rows with actionable issue entries | 13,455 |
 | projection rows with context-only entries | 1,093 |
 | source trace rows available for drilldown | 65,549 |
 
@@ -75,9 +75,13 @@ Issue queue headline:
 | `current_snapshot_exceeds_boundary_available` | 5,435 |
 | `no_amdd_target_holder_match` | 4,113 |
 | `amdd_holder_match_product_missing` | 432 |
-| `product_or_uom_review_needed` | 6,351 |
+| `amdd_source_component_review_needed` | 3,970 |
 | `routine_topup_after_campaign` | 50 |
 | `damaged_expired_side_evidence_present` | 175 |
+
+The former AMDD stocktake RDT/PMQ unit gate is closed in the product bridge.
+No active `product_or_uom_review_needed` or `stocktake_unit_gate_context` rows
+remain in the checked Task37 issue queue after this replay.
 
 Source trace headline:
 

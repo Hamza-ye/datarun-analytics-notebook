@@ -369,6 +369,8 @@ SELECT
     boundary_model_status,
     routine_negative_boundary_status,
     amdd_match_status,
+    stocktake_unit_gate_context_flag,
+    source_component_review_needed_flag,
     product_or_uom_review_needed_flag,
     issue_class_row_count,
     open_issue_class_count,

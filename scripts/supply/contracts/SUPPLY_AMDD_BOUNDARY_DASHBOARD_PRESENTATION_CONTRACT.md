@@ -109,6 +109,7 @@ The stock-position surface must carry:
 - stockout-since month/date for current stockout runs;
 - counts of issue classes by workflow/severity;
 - open issue class arrays for drilldown;
+- source-component and stocktake-unit gate flags as drilldown context;
 - optional target-route MU context and a visible MU context status;
 - dashboard-first-look bucket, priority rank, first-look label, and drill lane.
 
@@ -121,7 +122,7 @@ bucket:
 | --- | --- |
 | `needs_stock_follow_up` | Stockout or near-stockout candidate. |
 | `needs_boundary_investigation` | Current stock exceeds modeled boundary or routine negative gap remains. |
-| `needs_reference_product_review` | Missing AMDD holder/product match or product/UOM review. |
+| `needs_reference_product_review` | Missing AMDD holder/product match or real product/UOM review. Source-component warnings and stocktake-unit gate context do not define this first-look bucket by themselves. |
 | `stock_position_visible` | Boundary-modeled stock position without first-look concern. |
 | `not_assessed` | Boundary model cannot assess the row. |
 

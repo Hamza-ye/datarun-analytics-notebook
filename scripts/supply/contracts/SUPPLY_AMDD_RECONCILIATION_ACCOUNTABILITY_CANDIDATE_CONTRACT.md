@@ -276,11 +276,11 @@ Direct-HF movement aliases `MRDT`, `DRDT`, `PMQ`, and `DRDT25` remain product
 issue rows and must not enter stock-effect calculations until the product/unit
 gate is accepted.
 
-Remaining stocktake warning-gated rows under
-`amdd_stocktake_unit_confirmation` are calculation-eligible through the
-selected snapshot surface with warning status retained. If inventory staff
-later contradicts the current multiplier-`1` assumption, patch the product
-bridge gate and rerun downstream surfaces.
+The former AMDD stocktake RDT/PMQ unit gate is closed in the product bridge.
+Current selected stocktake RDT and PMQ balances are calculation-eligible at
+multiplier `1`. If future evidence proves a different pack/kit stocktake source
+context, patch the owning product bridge/source-context rule and rerun
+downstream surfaces.
 
 No-detail submissions are status-only. They must not become zero quantities,
 missing-visit proof, or row exclusions.

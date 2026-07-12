@@ -59,6 +59,35 @@ calculated AS (
 classified AS (
     SELECT
         c.*,
+        EXISTS (
+            SELECT 1
+            FROM unnest(
+                COALESCE(c.amdd_component_warning_reasons, ARRAY[]::text[])
+                || COALESCE(
+                    c.amdd_selected_stocktake_warning_reasons,
+                    ARRAY[]::text[]
+                )
+            ) AS reason
+            WHERE reason IN (
+                'ready_with_warning_product_gate',
+                'amdd_stocktake_unit_confirmation'
+            )
+        ) AS stocktake_unit_gate_context_flag,
+        EXISTS (
+            SELECT 1
+            FROM unnest(
+                COALESCE(c.amdd_component_warning_reasons, ARRAY[]::text[])
+                || COALESCE(
+                    c.amdd_selected_stocktake_warning_reasons,
+                    ARRAY[]::text[]
+                )
+            ) AS reason
+            WHERE reason NOT IN (
+                'ready_with_warning_product_gate',
+                'amdd_stocktake_unit_confirmation',
+                'selected_snapshot_with_warning'
+            )
+        ) AS source_component_review_needed_flag,
         COALESCE((
             c.current_snapshot_base_unit_quantity > 0
             AND c.boundary_adjusted_apparent_consumption_base_unit_quantity > 0
@@ -115,12 +144,20 @@ classified AS (
                 THEN 'not_near_stockout_by_boundary_model'
             ELSE 'stock_risk_not_assessed'
         END AS stock_risk_status,
-        (
-            c.amdd_match_status = 'holder_match_product_missing'
-            OR cardinality(COALESCE(c.amdd_component_warning_reasons,
-                ARRAY[]::text[])) > 0
-            OR cardinality(COALESCE(c.amdd_selected_stocktake_warning_reasons,
-                ARRAY[]::text[])) > 0
+        EXISTS (
+            SELECT 1
+            FROM unnest(
+                COALESCE(c.amdd_component_warning_reasons, ARRAY[]::text[])
+                || COALESCE(
+                    c.amdd_selected_stocktake_warning_reasons,
+                    ARRAY[]::text[]
+                )
+            ) AS reason
+            WHERE reason IN (
+                'unmapped_source_category',
+                'unexpected_source_quantity_context',
+                'unusable_quantity'
+            )
         ) AS product_or_uom_review_needed_flag
     FROM calculated c
 ),
@@ -165,6 +202,14 @@ issue_classified AS (
                     THEN 'product_or_uom_review_needed'
             END,
             CASE
+                WHEN c.source_component_review_needed_flag
+                    THEN 'amdd_source_component_review_needed'
+            END,
+            CASE
+                WHEN c.stocktake_unit_gate_context_flag
+                    THEN 'stocktake_unit_gate_context'
+            END,
+            CASE
                 WHEN c.routine_topup_after_campaign_flag
                     THEN 'routine_topup_after_campaign'
             END,
@@ -198,6 +243,14 @@ issue_classified AS (
             CASE
                 WHEN c.product_or_uom_review_needed_flag
                     THEN 'review_product_or_uom_mapping'
+            END,
+            CASE
+                WHEN c.source_component_review_needed_flag
+                    THEN 'review_amdd_source_components'
+            END,
+            CASE
+                WHEN c.stocktake_unit_gate_context_flag
+                    THEN 'stocktake_unit_gate_context'
             END,
             CASE
                 WHEN c.routine_topup_after_campaign_flag
@@ -294,6 +347,8 @@ SELECT
     boundary_model_status,
     routine_negative_boundary_status,
     stock_risk_status,
+    stocktake_unit_gate_context_flag,
+    source_component_review_needed_flag,
     product_or_uom_review_needed_flag,
     reporting_issue_classes,
     recommended_investigation_lanes,
@@ -589,7 +644,8 @@ SELECT
         WHEN i.issue_class IN (
             'no_amdd_target_holder_match',
             'amdd_holder_match_product_missing',
-            'product_or_uom_review_needed'
+            'product_or_uom_review_needed',
+            'amdd_source_component_review_needed'
         )
             THEN 'review'
         ELSE 'info'
@@ -612,6 +668,10 @@ SELECT
             THEN 'review_holder_product_reference_match'
         WHEN i.issue_class = 'product_or_uom_review_needed'
             THEN 'review_product_or_uom_mapping'
+        WHEN i.issue_class = 'amdd_source_component_review_needed'
+            THEN 'review_amdd_source_components'
+        WHEN i.issue_class = 'stocktake_unit_gate_context'
+            THEN 'stocktake_unit_gate_context'
         WHEN i.issue_class = 'routine_topup_after_campaign'
             THEN 'routine_topup_context'
         WHEN i.issue_class = 'damaged_expired_side_evidence_present'
@@ -621,6 +681,7 @@ SELECT
     CASE
         WHEN i.issue_class IN (
             'routine_negative_covered_by_boundary_model',
+            'stocktake_unit_gate_context',
             'routine_topup_after_campaign',
             'damaged_expired_side_evidence_present'
         )

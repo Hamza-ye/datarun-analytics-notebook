@@ -83,7 +83,7 @@ them.
 | --- | --- |
 | `reviewed_category_unit_rule` | reviewed category/source quantity context rule. |
 | `current_convention_unit` | current submitted/base convention is valid for projection. |
-| `provisional_smallest_uom_stocktake` | AMDD stocktake category is provisionally interpreted as smallest UOM pending inventory confirmation. |
+| `provisional_smallest_uom_stocktake` | Retired for the current AMDD boundary path. Use only if a future accepted source context truly has unsettled stocktake unit meaning. |
 
 ## Contract Rows
 
@@ -91,11 +91,11 @@ them.
 | --- | --- | --- | --- | --- | --- | ---: | --- | --- | --- |
 | `MRDT25` | `movement_quantity` | `mrdt` | `mRDT` | `pack_25_cassettes` | `cassette` | 25 | `valid` | `reviewed_category_unit_rule` |  |
 | `mrdt_cassette` | `stocktake_balance` | `mrdt` | `mRDT` | `cassette` | `cassette` | 1 | `valid` | `reviewed_category_unit_rule` |  |
-| `MRDT25` | `stocktake_balance` | `mrdt` | `mRDT` | `cassette` | `cassette` | 1 | `valid_with_warning` | `provisional_smallest_uom_stocktake` | `amdd_stocktake_unit_confirmation` |
+| `MRDT25` | `stocktake_balance` | `mrdt` | `mRDT` | `cassette` | `cassette` | 1 | `valid` | `reviewed_category_unit_rule` |  |
 | `MRDT` | `stocktake_balance` | `mrdt` | `mRDT` | `cassette` | `cassette` | 1 | `valid` | `reviewed_category_unit_rule` |  |
 | `DRDT10` | `movement_quantity` | `drdt` | `dRDT` | `pack_10_cassettes` | `cassette` | 10 | `valid` | `reviewed_category_unit_rule` |  |
 | `drdt_cassette` | `stocktake_balance` | `drdt` | `dRDT` | `cassette` | `cassette` | 1 | `valid` | `reviewed_category_unit_rule` |  |
-| `DRDT10` | `stocktake_balance` | `drdt` | `dRDT` | `cassette` | `cassette` | 1 | `valid_with_warning` | `provisional_smallest_uom_stocktake` | `amdd_stocktake_unit_confirmation` |
+| `DRDT10` | `stocktake_balance` | `drdt` | `dRDT` | `cassette` | `cassette` | 1 | `valid` | `reviewed_category_unit_rule` |  |
 | `DRDT` | `stocktake_balance` | `drdt` | `dRDT` | `cassette` | `cassette` | 1 | `valid` | `reviewed_category_unit_rule` |  |
 | `ARTINJ` | `movement_quantity` | `artesunate_injection` | `artesunate_injection` | `ampoule` | `ampoule` | 1 | `valid` | `reviewed_category_unit_rule` |  |
 | `Artesunate_60_mg_ampoule` | `stocktake_balance` | `artesunate_injection` | `artesunate_injection` | `ampoule` | `ampoule` | 1 | `valid` | `reviewed_category_unit_rule` |  |
@@ -118,7 +118,7 @@ them.
 | `PMQTape10Tablets` | `movement_quantity` | `primaquine_7_5mg` | `primaquine` | `current_convention_unit` | `current_convention_unit` | 1 | `valid` | `current_convention_unit` |  |
 | `Primaquin_7.5_mg_tablet` | `stocktake_balance` | `primaquine_7_5mg` | `primaquine` | `current_convention_unit` | `current_convention_unit` | 1 | `valid` | `current_convention_unit` |  |
 | `PMQTape10Tablets` | `stocktake_balance` | `primaquine_7_5mg` | `primaquine` | `current_convention_unit` | `current_convention_unit` | 1 | `valid` | `current_convention_unit` |  |
-| `PMQ` | `stocktake_balance` | `primaquine_7_5mg` | `primaquine` | `current_convention_unit` | `current_convention_unit` | 1 | `valid_with_warning` | `provisional_smallest_uom_stocktake` | `amdd_stocktake_unit_confirmation` |
+| `PMQ` | `stocktake_balance` | `primaquine_7_5mg` | `primaquine` | `current_convention_unit` | `current_convention_unit` | 1 | `valid` | `current_convention_unit` |  |
 
 ## Unit Rule
 
@@ -134,14 +134,21 @@ metadata has no `wh_uom` field. Therefore this contract uses reviewed source
 category plus source quantity context as the unit authority.
 
 AMDD `wh_stocktake_901` uses movement-style category values in the stocktake
-balance field. The reviewed stocktake labels and current convention support
-multiplier `1` for plain `MRDT`, plain `DRDT`, and the explicit PMQ tape
-categories. Pack-coded `MRDT25`/`DRDT10` and generic `PMQ` stay
-`valid_with_warning` under `amdd_stocktake_unit_confirmation` until inventory
-confirms their stocktake unit meaning. This avoids applying receipt pack
-multipliers to stock balances without review. If store-point stocktake is later
-confirmed to use kit/pack counts, only the warning-gated AMDD stocktake rows
-should be changed.
+balance field. For the current AMDD boundary path, the reviewed stocktake
+labels and current convention support multiplier `1` for `MRDT`, `MRDT25`,
+`DRDT`, `DRDT10`, explicit PMQ tape categories, and generic `PMQ` stocktake
+balance rows. This means RDT stocktake quantities are interpreted as cassettes,
+and PMQ/ACT-family stocktake quantities use the current convention unit.
+
+Receipt/movement rows still keep their reviewed movement unit rules:
+`MRDT25` movement quantity is a 25-cassette pack, and `DRDT10` movement
+quantity is a 10-cassette pack. Do not apply those receipt pack multipliers to
+stocktake balances.
+
+If a future store-point stocktake source is evidenced to record kit/pack
+counts, model that as a new accepted holder-role/source quantity context or a
+new reviewed bridge rule. Do not keep the current HF-boundary stocktake bridge
+ambiguous without evidence of an actual data error.
 
 If explicit UOM values appear later, they must be profiled at this boundary
 before they change the valid unit rule.
@@ -187,6 +194,7 @@ The following are outside this contract:
 
 ## Questions For Hamza
 
-None blocking for the current bridge rows. The direct-HF AMDD movement alias
+None blocking for the current bridge rows. The current AMDD stocktake unit gate
+is closed for active HF-boundary analytics. The direct-HF AMDD movement alias
 decision remains outside this contract until `amdd_hf_movement_alias_unit_confirmation`
 is closed or deliberately carried.

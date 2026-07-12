@@ -69,7 +69,7 @@ Task34 profile results from the current handoff:
 | store-point competing holder/product groups | 76 |
 | source-date vs platform ordering disagreement groups | 13 |
 | no-detail stocktake submissions | 22 |
-| warning-ready stocktake detail rows | 1,627 |
+| warning-ready stocktake detail rows | 0 |
 | accepted planned activity window | `2026-01-09..2026-01-15` |
 | stocktake detail rows outside planned activity window | 217 |
 | `wh_stocktake_hf_901` eligible for AMDD activity | no |
@@ -78,6 +78,12 @@ Task34 profile results from the current handoff:
 The normal data pattern supports using the source business date as the primary
 stocktake ordering signal. The ordering disagreements are review-visible
 exceptions; they do not define the algorithm.
+
+The former AMDD stocktake RDT/PMQ unit gate is closed in the product bridge.
+Current `wh_stocktake_901` RDT and PMQ balances are accepted at multiplier `1`
+for this snapshot-selection layer. If a future source context records pack/kit
+stocktake counts, it must be represented by a new product bridge rule or source
+quantity context before this selection contract consumes it.
 
 The AMDD activity planned window is accepted from upstream
 `activity.start_date/end_date`: `2026-01-09..2026-01-15`. This window is

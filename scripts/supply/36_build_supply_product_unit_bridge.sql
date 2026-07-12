@@ -1,11 +1,13 @@
 -- Build the supply product/unit bridge for profiled supply categories.
 --
 -- Current scope: all routine and AMDD movement categories profiled in
--- task21_supply_product_unit_conventions_2026-07-03.md, plus provisional
--- AMDD stocktake category rows profiled in the AMDD source-authority pass.
+-- task21_supply_product_unit_conventions_2026-07-03.md, plus AMDD stocktake
+-- category rows profiled in the AMDD source-authority pass.
 --
--- valid_with_warning rows let downstream work move forward without pretending
--- every product/unit decision is settled.
+-- Product/unit decisions are accepted where the current source evidence and
+-- conventions support a single base-unit interpretation. Future source
+-- convention changes should add a new reviewed bridge row or context instead
+-- of leaving unsupported warning gates in active analytics.
 --
 -- This table does not define observed event extraction, authority scope,
 -- inventory consumption, completeness, campaign closeout, or BI metrics.
@@ -105,9 +107,9 @@ VALUES
         'cassette',
         'cassette',
         1,
-        'valid_with_warning',
-        'provisional_smallest_uom_stocktake',
-        'amdd_stocktake_unit_confirmation',
+        'valid',
+        'reviewed_category_unit_rule',
+        NULL,
         'scripts/supply/contracts/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md',
         'scripts/upstream/AMDD_CAMPAIGN_SOURCE_AUTHORITY_WORKSHEET.md'
     ),
@@ -165,9 +167,9 @@ VALUES
         'cassette',
         'cassette',
         1,
-        'valid_with_warning',
-        'provisional_smallest_uom_stocktake',
-        'amdd_stocktake_unit_confirmation',
+        'valid',
+        'reviewed_category_unit_rule',
+        NULL,
         'scripts/supply/contracts/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md',
         'scripts/upstream/AMDD_CAMPAIGN_SOURCE_AUTHORITY_WORKSHEET.md'
     ),
@@ -510,9 +512,9 @@ VALUES
         'current_convention_unit',
         'current_convention_unit',
         1,
-        'valid_with_warning',
-        'provisional_smallest_uom_stocktake',
-        'amdd_stocktake_unit_confirmation',
+        'valid',
+        'current_convention_unit',
+        NULL,
         'scripts/supply/contracts/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md',
         'scripts/upstream/AMDD_CAMPAIGN_SOURCE_AUTHORITY_WORKSHEET.md'
     );
