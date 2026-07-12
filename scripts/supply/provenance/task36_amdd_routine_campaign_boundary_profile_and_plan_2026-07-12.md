@@ -2,8 +2,8 @@
 
 Date: 2026-07-12
 
-Status: profiled and planned. No Task36 contract or persistent interface table
-is accepted yet.
+Status: profiled and planned. A Task36 contract draft exists, but no persistent
+interface table is accepted yet.
 
 ## Purpose
 
@@ -200,6 +200,8 @@ Draft the next contract as:
 SUPPLY_AMDD_ROUTINE_CAMPAIGN_BOUNDARY_INTERFACE_CONTRACT.md
 ```
 
+Status: drafted at
+[../contracts/SUPPLY_AMDD_ROUTINE_CAMPAIGN_BOUNDARY_INTERFACE_CONTRACT.md](/home/hamza/datarun_analytics/scripts/supply/contracts/SUPPLY_AMDD_ROUTINE_CAMPAIGN_BOUNDARY_INTERFACE_CONTRACT.md).
 Do not call it a negative adjustment contract.
 
 Accepted candidate inputs should be:
@@ -240,7 +242,8 @@ Required carried quantities:
 - AMDD target receipt quantity;
 - AMDD selected on-arrival/current consumable stocktake quantity;
 - AMDD target visit available quantity;
-- AMDD damaged/expired side evidence quantity;
+- AMDD damaged/expired side evidence quantity, carried for possible future
+  campaign-boundary or legacy-stock cleanup/reconciliation;
 - routine and AMDD status/warning columns.
 
 Candidate classifications:
@@ -270,15 +273,13 @@ Stop before build SQL if Task36 would need to:
 
 ## Next Work
 
-1. Draft the Task36 contract from this profile.
-2. Pause for review before build SQL.
+1. Review and accept or revise the Task36 contract draft.
+2. Pause before build SQL until the contract is accepted.
 3. If accepted, build a lean interface candidate only at the grain above.
 4. Check grain uniqueness, input dependency isolation, row conservation for
    eligible matched classes, warning visibility, and non-mutation of routine
    inference.
 
-Open review point before build: whether the contract should name
-`target_visit_available_quantity` as the candidate
-`amdd_campaign_boundary_available_quantity`. That name is useful because it
-matches the field reality, but it must remain a candidate boundary quantity,
-not routine stock truth.
+The contract uses `amdd_campaign_boundary_available_quantity` as the candidate
+name for Task35 `target_visit_available_quantity`. It remains a boundary
+quantity, not routine stock truth.

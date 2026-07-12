@@ -338,12 +338,14 @@ and created `9,927` aggregate rows.
 AMDD/routine campaign-boundary interface profile:
 
 - [63_profile_supply_amdd_routine_negative_interface.sql](/home/hamza/datarun_analytics/scripts/supply/63_profile_supply_amdd_routine_negative_interface.sql)
+- [SUPPLY_AMDD_ROUTINE_CAMPAIGN_BOUNDARY_INTERFACE_CONTRACT.md](/home/hamza/datarun_analytics/scripts/supply/contracts/SUPPLY_AMDD_ROUTINE_CAMPAIGN_BOUNDARY_INTERFACE_CONTRACT.md)
 - [provenance/task36_amdd_routine_campaign_boundary_profile_and_plan_2026-07-12.md](/home/hamza/datarun_analytics/scripts/supply/provenance/task36_amdd_routine_campaign_boundary_profile_and_plan_2026-07-12.md)
 
 Task36 is now framed as a campaign-boundary interface, not a negative-only
 repair. Routine negatives remain an important review class, but the interface
 must also carry zero and positive routine windows where AMDD supplies the
-trusted campaign boundary context.
+trusted campaign boundary context. The Task36 contract is drafted and must be
+reviewed before build/check SQL starts.
 
 Next path:
 
