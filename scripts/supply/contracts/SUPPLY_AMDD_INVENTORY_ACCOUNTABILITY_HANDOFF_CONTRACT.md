@@ -236,7 +236,7 @@ routine receipt windows, closed-consecutive period inference, or routine
 consumption formulas.
 
 Any selected stocktake snapshot policy for AMDD must be declared after this
-handoff, before reconciliation or balance comparison depends on selected
+handoff, before reconciliation/accountability context depends on selected
 snapshots.
 
 ## Required Output Shape

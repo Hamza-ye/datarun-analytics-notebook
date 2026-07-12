@@ -148,7 +148,7 @@ lane-safe direct-HF alias/unit decision is accepted.
 
 As of 2026-07-12, the upstream/reference pause is closed, the AMDD stocktake
 snapshot selection contract is accepted, and selected AMDD stocktake build/check
-has passed. The next pause is before reconciliation or balance comparison.
+has passed. The next pause is before reconciliation/accountability context.
 
 The current sequence is:
 
@@ -160,7 +160,7 @@ accepted generic activity/template semantic reference
 -> pause before reconciliation
 ```
 
-Reason: selected stocktake, reconciliation, and balance comparison must not
+Reason: selected stocktake and reconciliation/accountability context must not
 depend on hardcoded activity/template code branches. The accepted reference
 strategy says activity/template scope and source authority belong upstream.
 Codes and names are labels; UIDs and accepted role/status rows are selectors.
@@ -420,16 +420,18 @@ Persistent output:
 supply_work.supply_amdd_reconciliation_accountability_candidate
 ```
 
-The candidate reconciliation surface compares accepted AMDD stock effects and
-snapshots without turning warnings, missing chain lanes, or routine inventory
-context into hidden assumptions. It aggregates to comparison grain and does not
-persist another detail-grain copy of
+The candidate reconciliation surface carries accepted AMDD stock effects,
+visit-context quantities, and snapshots without turning warnings, missing chain
+lanes, or routine inventory context into hidden assumptions. It aggregates to
+lane/holder/product grain and does not persist another detail-grain copy of
 `supply_amdd_inventory_accountability_handoff`.
 
-Candidate comparison inputs are the accepted Task35 contract components:
+Candidate inputs are the accepted Task35 contract components:
 
 - target-holder receipts;
-- damaged/expired removals;
+- target-holder stocktake as on-arrival/current consumable visit context;
+- damaged/expired removals as visible side evidence, excluded from current
+  consumable visit-stock arithmetic;
 - accepted store/team issue/return effects;
 - accepted stocktake snapshots;
 - product/readiness/status context.
@@ -440,7 +442,7 @@ source-authority question is opened.
 
 Accepted lanes:
 
-- `target_holder_balance_comparison`;
+- `target_holder_visit_stock_context`;
 - `distribution_team_accountability_comparison`;
 - `store_point_component_status`.
 
@@ -449,7 +451,7 @@ at `stocktake_holder_role + stocktake_holder_uid + product_key +
 base_unit_key`. Task35 should calculate with the selected snapshot and retain
 the non-selected submissions as visible source evidence.
 
-Task35 produced `9,927` aggregate comparison rows and passed with no error
+Task35 produced `9,927` aggregate rows and passed with no error
 findings. Review-only classes remain visible: `4,366` warning-bearing
 candidate rows, `43` product issue rows outside calculation, `11` reference
 issue rows outside calculation, and `89` no-detail status-only rows outside
@@ -511,7 +513,7 @@ Pause and commit after each coherent pass:
 | After Task 32 profile | Read-only profile SQL and profile note/README update. | Confirm whether profile findings change contract decisions or only create issue rows. |
 | After Task 33 build/check | Build/check SQL, README, disposition audit, DB comments if added. | Confirm whether inventory handoff is accepted for reconciliation. |
 | After Task 34 selected stocktake | Stocktake policy/profile/build docs and disposition audit. | Accept selected snapshots as Task35 input before balance/reconciliation work. |
-| After Task 35 contract acceptance | Contract doc and README/work-plan links. | Build Task35 SQL only at comparison grain; do not create another detail-row copy. |
+| After Task 35 contract acceptance | Contract doc and README/work-plan links. | Build Task35 SQL only at lane/holder/product grain; do not create another detail-row copy. |
 | After Task 35 reconciliation candidate | Reconciliation SQL/check/docs. | Decide whether to open AMDD/routine interface. |
 | After Task 37 cleanup | Disposition and provenance cleanup. | Confirm no active supply surface remains ambiguous. |
 

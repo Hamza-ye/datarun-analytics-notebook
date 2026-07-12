@@ -110,7 +110,7 @@ The check proves:
 ## Next Pause
 
 Task34 is the next work item. It must decide the AMDD stocktake snapshot policy
-before reconciliation or balance comparison depends on selected snapshots.
+before reconciliation/accountability context depends on selected snapshots.
 
 Do not start AMDD/routine reconciliation from this handoff until AMDD
 stocktake selection and AMDD reconciliation policy are declared.

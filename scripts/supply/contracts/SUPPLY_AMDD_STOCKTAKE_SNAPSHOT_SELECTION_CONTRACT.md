@@ -210,7 +210,7 @@ They must not be treated as zero, deleted, or hidden.
 
 This contract does not accept:
 
-- AMDD reconciliation or closeout balance comparison;
+- AMDD reconciliation/accountability aggregation or final closeout;
 - routine negative-inventory adjustment;
 - routine monthly stocktake selection;
 - apparent or inferred consumption;

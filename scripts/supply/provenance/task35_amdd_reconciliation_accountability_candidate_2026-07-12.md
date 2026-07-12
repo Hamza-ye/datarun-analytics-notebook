@@ -34,7 +34,7 @@ supply_work.supply_amdd_stocktake_snapshot_selection
 The selected stocktake source companion remains source evidence behind Task34;
 Task35 does not use non-selected snapshots as calculation snapshots.
 
-The output is aggregate comparison grain:
+The output is aggregate lane/holder/product grain:
 
 ```text
 activity_uid
@@ -49,6 +49,23 @@ It is not a detail-row copy of the handoff, final closeout truth, routine
 adjustment, AMDD/routine interface, BI, completeness, product bridge work, or
 parked middle-chain movement semantics.
 
+## Target Visit Interpretation
+
+Target-holder `wh_stocktake_901` is interpreted as on-arrival/current
+consumable stock context for the campaign visit, not as closing stock after
+`hf_receipt_902`.
+
+The source evidence supports that interpretation: `6,635` of `7,110` selected
+target-holder stocktake holder/product groups had a same holder/product/team
+and same date receipt. `416` had no target receipt at the same holder/product,
+`56` had the same holder/product/team with a different date, and `3` had only
+same holder/product receipt evidence.
+
+`hf_return_904` remains visible as damaged/expired side evidence, but is not
+subtracted from current consumable visit stock in this lane. The current domain
+interpretation is that those rows mostly describe corrupted or expired balances
+from older campaign stock, outside the stocktake population.
+
 ## Output Standing
 
 The build created `9,927` rows.
@@ -58,21 +75,21 @@ The build created `9,927` rows.
 | `distribution_team_accountability_comparison` | `comparison_ready` | 479 | 65 | 9 |
 | `distribution_team_accountability_comparison` | `missing_movement_component` | 199 | 40 | 9 |
 | `store_point_component_status` | `component_only` | 173 | 22 | 9 |
-| `target_holder_balance_comparison` | `comparison_ready` | 5,082 | 1,052 | 9 |
-| `target_holder_balance_comparison` | `comparison_ready_with_warning` | 1,612 | 1,001 | 9 |
-| `target_holder_balance_comparison` | `missing_movement_component` | 416 | 233 | 9 |
-| `target_holder_balance_comparison` | `missing_selected_snapshot` | 1,966 | 572 | 9 |
+| `target_holder_visit_stock_context` | `context_ready` | 5,082 | 1,052 | 9 |
+| `target_holder_visit_stock_context` | `context_ready_with_warning` | 1,612 | 1,001 | 9 |
+| `target_holder_visit_stock_context` | `missing_movement_component` | 416 | 233 | 9 |
+| `target_holder_visit_stock_context` | `missing_selected_snapshot` | 1,966 | 572 | 9 |
 
-Comparison quantity summaries from the check:
+Quantity summaries from the check:
 
 | lane | quantity summary |
 | --- | ---: |
-| target-holder balance difference sum | 1,219,123 |
+| target-holder visit available quantity sum | 1,316,831 |
 | distribution-team accountability difference sum | -642,319 |
 | store net team outflow quantity sum | 733,274 |
 
-These are arithmetic candidate comparisons only. They are not final loss,
-patient consumption, closeout certification, or routine adjustment.
+These are arithmetic/context candidate quantities only. They are not final
+loss, patient consumption, closeout certification, or routine adjustment.
 
 ## Component Conservation
 
@@ -90,10 +107,10 @@ The check proved all accepted components are conserved:
 | `target_receipt_to_target` | 8,886 | 8,886 | 1,509,797 | 1,509,797 |
 | `target_selected_snapshot` | 7,110 | 7,110 | 51,907 | 51,907 |
 
-Some rows intentionally appear in more than one comparison lane. For example,
-target receipts are used both as target-holder stock effects and as
-responsible-team delivered quantities. That is an accepted comparison reuse,
-not a duplicated output grain.
+Some rows intentionally appear in more than one lane. For example, target
+receipts are used both as target-holder visit stock context and as
+responsible-team delivered quantities. That is accepted lane reuse, not a
+duplicated output grain.
 
 ## Visible Review Classes
 
@@ -112,7 +129,7 @@ Review-only findings remained visible:
 
 The check proves:
 
-- Task35 key and comparison grain are unique;
+- Task35 key and lane/holder/product grain are unique;
 - rows match the distinct aggregate lane/holder/product/base-unit groups from
   accepted inputs;
 - component row counts and quantities conserve accepted source components;

@@ -7,7 +7,7 @@
 -- Separation of concerns:
 -- - consumes only the accepted AMDD inventory/accountability handoff and
 --   selected stocktake snapshot surfaces;
--- - aggregates component quantities to comparison grain;
+-- - aggregates component quantities to lane/holder/product grain;
 -- - keeps warning and source evidence visible through lean status columns,
 --   counts, and source key arrays.
 --
@@ -255,7 +255,7 @@ store_snapshot AS (
 grain_source AS (
     SELECT
         activity_uid,
-        'target_holder_balance_comparison'::text AS reconciliation_lane,
+        'target_holder_visit_stock_context'::text AS reconciliation_lane,
         'campaign_target_holder'::text AS accountability_holder_role,
         holder_type AS accountability_holder_type,
         holder_uid AS accountability_holder_uid,
@@ -266,7 +266,7 @@ grain_source AS (
     UNION ALL
     SELECT
         activity_uid,
-        'target_holder_balance_comparison',
+        'target_holder_visit_stock_context',
         'campaign_target_holder',
         holder_type,
         holder_uid,
@@ -277,7 +277,7 @@ grain_source AS (
     UNION ALL
     SELECT
         activity_uid,
-        'target_holder_balance_comparison',
+        'target_holder_visit_stock_context',
         'campaign_target_holder',
         holder_type,
         holder_uid,
@@ -383,16 +383,12 @@ assembled AS (
         g.base_unit_key,
         tr.quantity AS target_receipt_quantity,
         der.quantity AS damaged_expired_removed_quantity,
-        ts.quantity AS selected_target_snapshot_quantity,
-        CASE
-            WHEN tr.row_count > 0
-                THEN tr.quantity - COALESCE(der.quantity, 0)
-        END AS target_net_effect_quantity,
+        ts.quantity AS selected_target_on_arrival_snapshot_quantity,
         CASE
             WHEN tr.row_count > 0
              AND ts.snapshot_key IS NOT NULL
-                THEN tr.quantity - COALESCE(der.quantity, 0) - ts.quantity
-        END AS target_balance_difference_quantity,
+                THEN tr.quantity + ts.quantity
+        END AS target_visit_available_quantity,
         ti.quantity AS issued_to_team_quantity,
         tret.quantity AS returned_from_team_quantity,
         trbt.quantity AS target_receipt_submitted_by_team_quantity,
@@ -467,19 +463,19 @@ assembled AS (
        AND tr.holder_uid = g.accountability_holder_uid
        AND tr.product_key = g.product_key
        AND tr.base_unit_key = g.base_unit_key
-       AND g.reconciliation_lane = 'target_holder_balance_comparison'
+       AND g.reconciliation_lane = 'target_holder_visit_stock_context'
     LEFT JOIN damaged_expired_removal der
         ON der.activity_uid = g.activity_uid
        AND der.holder_uid = g.accountability_holder_uid
        AND der.product_key = g.product_key
        AND der.base_unit_key = g.base_unit_key
-       AND g.reconciliation_lane = 'target_holder_balance_comparison'
+       AND g.reconciliation_lane = 'target_holder_visit_stock_context'
     LEFT JOIN target_snapshot ts
         ON ts.activity_uid = g.activity_uid
        AND ts.holder_uid = g.accountability_holder_uid
        AND ts.product_key = g.product_key
        AND ts.base_unit_key = g.base_unit_key
-       AND g.reconciliation_lane = 'target_holder_balance_comparison'
+       AND g.reconciliation_lane = 'target_holder_visit_stock_context'
     LEFT JOIN team_issue ti
         ON ti.activity_uid = g.activity_uid
        AND ti.holder_uid = g.accountability_holder_uid
@@ -527,22 +523,22 @@ statused AS (
         CASE
             WHEN a.reconciliation_lane = 'store_point_component_status'
                 THEN 'component_only'
-            WHEN a.reconciliation_lane = 'target_holder_balance_comparison'
+            WHEN a.reconciliation_lane = 'target_holder_visit_stock_context'
              AND a.target_receipt_row_count > 0
              AND a.selected_stocktake_snapshot_key IS NOT NULL
              AND (
                     a.component_warning_row_count > 0
                  OR a.selected_stocktake_snapshot_status = 'selected_with_warning'
                  )
-                THEN 'comparison_ready_with_warning'
-            WHEN a.reconciliation_lane = 'target_holder_balance_comparison'
+                THEN 'context_ready_with_warning'
+            WHEN a.reconciliation_lane = 'target_holder_visit_stock_context'
              AND a.target_receipt_row_count > 0
              AND a.selected_stocktake_snapshot_key IS NOT NULL
-                THEN 'comparison_ready'
-            WHEN a.reconciliation_lane = 'target_holder_balance_comparison'
+                THEN 'context_ready'
+            WHEN a.reconciliation_lane = 'target_holder_visit_stock_context'
              AND a.selected_stocktake_snapshot_key IS NULL
                 THEN 'missing_selected_snapshot'
-            WHEN a.reconciliation_lane = 'target_holder_balance_comparison'
+            WHEN a.reconciliation_lane = 'target_holder_visit_stock_context'
                 THEN 'missing_movement_component'
             WHEN a.reconciliation_lane =
                     'distribution_team_accountability_comparison'
@@ -582,9 +578,8 @@ SELECT
     base_unit_key,
     target_receipt_quantity,
     damaged_expired_removed_quantity,
-    selected_target_snapshot_quantity,
-    target_net_effect_quantity,
-    target_balance_difference_quantity,
+    selected_target_on_arrival_snapshot_quantity,
+    target_visit_available_quantity,
     issued_to_team_quantity,
     returned_from_team_quantity,
     target_receipt_submitted_by_team_quantity,
@@ -687,4 +682,4 @@ CREATE INDEX supply_amdd_reconciliation_accountability_holder_idx
     );
 
 COMMENT ON TABLE supply_work.supply_amdd_reconciliation_accountability_candidate IS
-    'AMDD reconciliation/accountability candidate at lane + holder + product + base-unit comparison grain. Not detail-grain copy, final closeout, routine adjustment, BI, completeness, or AMDD/routine interface.';
+    'AMDD reconciliation/accountability candidate at lane + holder + product + base-unit aggregate grain. Not detail-grain copy, final closeout, routine adjustment, BI, completeness, or AMDD/routine interface.';

@@ -11,8 +11,8 @@ Policy draft is in
 
 ## Purpose
 
-Task34 must decide the AMDD stocktake snapshot policy before reconciliation or
-balance comparison uses selected stocktake rows.
+Task34 must decide the AMDD stocktake snapshot policy before
+reconciliation/accountability context uses selected stocktake rows.
 
 The policy must be evidence-first. Do not route this as a free user preference
 before profiling the data, and do not copy the routine monthly selection rule

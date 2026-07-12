@@ -10,8 +10,8 @@ SELECT
     count(*) AS candidate_rows,
     count(DISTINCT accountability_holder_uid) AS holders,
     count(DISTINCT product_key) AS products,
-    sum(target_balance_difference_quantity)
-        AS target_balance_difference_quantity,
+    sum(target_visit_available_quantity)
+        AS target_visit_available_quantity,
     sum(team_accountability_difference_quantity)
         AS team_accountability_difference_quantity,
     sum(store_net_team_outflow_quantity)
@@ -124,23 +124,23 @@ output_components AS (
         COALESCE(sum(target_receipt_row_count), 0)::bigint AS output_rows,
         COALESCE(sum(target_receipt_quantity), 0)::numeric AS output_quantity
     FROM supply_work.supply_amdd_reconciliation_accountability_candidate
-    WHERE reconciliation_lane = 'target_holder_balance_comparison'
+    WHERE reconciliation_lane = 'target_holder_visit_stock_context'
     UNION ALL
     SELECT
         'damaged_expired_removal',
         COALESCE(sum(damaged_expired_removal_row_count), 0)::bigint,
         COALESCE(sum(damaged_expired_removed_quantity), 0)
     FROM supply_work.supply_amdd_reconciliation_accountability_candidate
-    WHERE reconciliation_lane = 'target_holder_balance_comparison'
+    WHERE reconciliation_lane = 'target_holder_visit_stock_context'
     UNION ALL
     SELECT
         'target_selected_snapshot',
         (count(*) FILTER (
             WHERE selected_stocktake_snapshot_key IS NOT NULL
         ))::bigint,
-        COALESCE(sum(selected_target_snapshot_quantity), 0)
+        COALESCE(sum(selected_target_on_arrival_snapshot_quantity), 0)
     FROM supply_work.supply_amdd_reconciliation_accountability_candidate
-    WHERE reconciliation_lane = 'target_holder_balance_comparison'
+    WHERE reconciliation_lane = 'target_holder_visit_stock_context'
     UNION ALL
     SELECT
         'issued_to_team',
@@ -248,7 +248,7 @@ SELECT
     'error',
     'duplicate_candidate_key_or_grain',
     rows - LEAST(distinct_keys, distinct_grain),
-    'Task35 output key and comparison grain must be unique.'
+    'Task35 output key and lane/holder/product grain must be unique.'
 FROM grain
 WHERE rows <> distinct_keys
    OR rows <> distinct_grain;
@@ -257,11 +257,13 @@ WITH invalid_values AS (
     SELECT count(*) AS rows
     FROM supply_work.supply_amdd_reconciliation_accountability_candidate
     WHERE reconciliation_lane NOT IN (
-        'target_holder_balance_comparison',
+        'target_holder_visit_stock_context',
         'distribution_team_accountability_comparison',
         'store_point_component_status'
     )
        OR component_status NOT IN (
+        'context_ready',
+        'context_ready_with_warning',
         'comparison_ready',
         'comparison_ready_with_warning',
         'component_only',
@@ -291,7 +293,7 @@ WITH ready_handoff AS (
 expected_grain_source AS (
     SELECT
         activity_uid,
-        'target_holder_balance_comparison'::text AS reconciliation_lane,
+        'target_holder_visit_stock_context'::text AS reconciliation_lane,
         'campaign_target_holder'::text AS accountability_holder_role,
         effect_holder_uid AS accountability_holder_uid,
         product_key,
@@ -303,7 +305,7 @@ expected_grain_source AS (
     UNION ALL
     SELECT
         activity_uid,
-        'target_holder_balance_comparison',
+        'target_holder_visit_stock_context',
         'campaign_target_holder',
         effect_holder_uid,
         product_key,
@@ -316,7 +318,7 @@ expected_grain_source AS (
     UNION ALL
     SELECT
         activity_uid,
-        'target_holder_balance_comparison',
+        'target_holder_visit_stock_context',
         'campaign_target_holder',
         stocktake_holder_uid,
         product_key,
@@ -531,23 +533,23 @@ output_components AS (
         COALESCE(sum(target_receipt_row_count), 0)::bigint AS output_rows,
         COALESCE(sum(target_receipt_quantity), 0)::numeric AS output_quantity
     FROM supply_work.supply_amdd_reconciliation_accountability_candidate
-    WHERE reconciliation_lane = 'target_holder_balance_comparison'
+    WHERE reconciliation_lane = 'target_holder_visit_stock_context'
     UNION ALL
     SELECT
         'damaged_expired_removal',
         COALESCE(sum(damaged_expired_removal_row_count), 0)::bigint,
         COALESCE(sum(damaged_expired_removed_quantity), 0)
     FROM supply_work.supply_amdd_reconciliation_accountability_candidate
-    WHERE reconciliation_lane = 'target_holder_balance_comparison'
+    WHERE reconciliation_lane = 'target_holder_visit_stock_context'
     UNION ALL
     SELECT
         'target_selected_snapshot',
         (count(*) FILTER (
             WHERE selected_stocktake_snapshot_key IS NOT NULL
         ))::bigint,
-        COALESCE(sum(selected_target_snapshot_quantity), 0)
+        COALESCE(sum(selected_target_on_arrival_snapshot_quantity), 0)
     FROM supply_work.supply_amdd_reconciliation_accountability_candidate
-    WHERE reconciliation_lane = 'target_holder_balance_comparison'
+    WHERE reconciliation_lane = 'target_holder_visit_stock_context'
     UNION ALL
     SELECT
         'issued_to_team',
@@ -613,19 +615,11 @@ WITH formula_mismatch AS (
     SELECT count(*) AS rows
     FROM supply_work.supply_amdd_reconciliation_accountability_candidate
     WHERE (
-        reconciliation_lane = 'target_holder_balance_comparison'
-        AND target_receipt_row_count > 0
-        AND target_net_effect_quantity IS DISTINCT FROM
-            target_receipt_quantity - COALESCE(damaged_expired_removed_quantity, 0)
-    )
-       OR (
-        reconciliation_lane = 'target_holder_balance_comparison'
+        reconciliation_lane = 'target_holder_visit_stock_context'
         AND target_receipt_row_count > 0
         AND selected_stocktake_snapshot_key IS NOT NULL
-        AND target_balance_difference_quantity IS DISTINCT FROM
-            target_receipt_quantity
-            - COALESCE(damaged_expired_removed_quantity, 0)
-            - selected_target_snapshot_quantity
+        AND target_visit_available_quantity IS DISTINCT FROM
+            target_receipt_quantity + selected_target_on_arrival_snapshot_quantity
     )
        OR (
         reconciliation_lane = 'distribution_team_accountability_comparison'

@@ -329,11 +329,11 @@ AMDD reconciliation/accountability candidate contract:
 - [provenance/task35_amdd_reconciliation_accountability_candidate_2026-07-12.md](/home/hamza/datarun_analytics/scripts/supply/provenance/task35_amdd_reconciliation_accountability_candidate_2026-07-12.md)
 
 The Task35 contract is accepted. It defines three candidate lanes:
-target-holder balance comparison, distribution-team accountability
+target-holder visit stock context, distribution-team accountability
 comparison, and store-point component status. It explicitly forbids another
 detail-grain copy of the handoff and keeps the AMDD/routine negative interface
 as Task36/future work. The Task35 build/check passed with no errors and created
-`9,927` aggregate comparison rows.
+`9,927` aggregate rows.
 
 Next path:
 

@@ -77,8 +77,8 @@ current active surfaces.
 
 Task35 must not persist another detail-grain copy of the handoff with a few
 extra columns. If the proposed build cannot aggregate to the required
-comparison grain, stop and revise the contract instead of creating another
-near-duplicate table.
+lane/holder/product grain, stop and revise the contract instead of creating
+another near-duplicate table.
 
 ## Output Standing
 
@@ -106,7 +106,7 @@ base_unit_key
 
 | lane | purpose |
 | --- | --- |
-| `target_holder_balance_comparison` | Compare AMDD target-holder receipts, damaged/expired removals, and the selected target-holder stocktake snapshot. |
+| `target_holder_visit_stock_context` | Carry AMDD target-holder receipts, damaged/expired side evidence, and selected on-arrival target-holder stocktake context. |
 | `distribution_team_accountability_comparison` | Compare stock issued to a selected distribution team, stock returned by that team, and target-holder receipt quantities submitted by that team. |
 | `store_point_component_status` | Carry store-point issue, return, and selected store-point snapshot components without pretending final store closeout is solved. |
 
@@ -114,7 +114,7 @@ The output row count must be driven by distinct lane/holder/product/base-unit
 groups, not by event/detail/submission rows. Detail lineage may be carried as
 counts and key arrays only.
 
-## Target-Holder Balance Comparison
+## Target-Holder Visit Stock Context
 
 This lane is keyed by:
 
@@ -130,22 +130,27 @@ Accepted components:
 | component | source |
 | --- | --- |
 | `target_receipt_quantity` | Sum ready `target_holder_receipt_movement` rows by `effect_holder_uid`. |
-| `damaged_expired_removed_quantity` | Absolute value of ready `target_holder_damaged_expired_removal` rows by `effect_holder_uid`. |
-| `selected_target_snapshot_quantity` | Selected snapshot where `stocktake_holder_role = 'target_holder'`. |
+| `damaged_expired_removed_quantity` | Absolute value of ready `target_holder_damaged_expired_removal` rows by `effect_holder_uid`; side evidence, excluded from current consumable arithmetic. |
+| `selected_target_on_arrival_snapshot_quantity` | Selected on-arrival/current consumable stock context where `stocktake_holder_role = 'target_holder'`. |
 
 Accepted arithmetic:
 
 ```text
-target_net_effect_quantity =
-  target_receipt_quantity - damaged_expired_removed_quantity
-
-target_balance_difference_quantity =
-  target_net_effect_quantity - selected_target_snapshot_quantity
+target_visit_available_quantity =
+  selected_target_on_arrival_snapshot_quantity + target_receipt_quantity
 ```
 
-`target_balance_difference_quantity` is an arithmetic comparison only. It is
-not source-reported patient consumption, final loss, final closeout, or proof
-that no opening/routine stock existed at the holder.
+`target_visit_available_quantity` is a visit-context arithmetic helper only.
+It treats the selected target-holder stocktake as stock observed on arrival
+during the campaign visit, then adds the current campaign receipt quantity.
+It is not source-reported patient consumption, final loss, final closeout, or
+proof that no opening/routine stock existed at the holder.
+
+`hf_return_904` damaged/expired removals are carried beside this lane because
+they are target-holder evidence, but they are not subtracted from current
+consumable visit stock. The current domain interpretation is that these rows
+usually describe corrupted/expired balances from older campaign stock that are
+not part of the current consumable stocktake population.
 
 If a component is absent, preserve the row when any accepted component exists
 and set component-status flags. Missing movement or missing snapshot must not
@@ -318,9 +323,11 @@ statuses:
 
 | status | meaning |
 | --- | --- |
+| `context_ready` | Required context components for the lane are present and calculation-ready. |
+| `context_ready_with_warning` | Required context components are present, but warnings or competing selected snapshots are visible. |
 | `comparison_ready` | Required components for the lane are present and calculation-ready. |
 | `comparison_ready_with_warning` | Required components are present, but warnings or competing selected snapshots are visible. |
-| `component_only` | Components are useful, but the lane is not a final balance comparison under this contract. |
+| `component_only` | Components are useful, but the lane is not final closeout under this contract. |
 | `missing_selected_snapshot` | Movement components exist but no selected snapshot exists for the holder/product. |
 | `missing_movement_component` | Selected snapshot exists but one or more movement components are absent. |
 | `issue_only` | Only issue/status rows exist for this holder/product. |
@@ -376,7 +383,7 @@ The Task35 check must prove:
 11. store-point rows are labeled `component_only` unless a later accepted
     contract adds opening/inbound/transfer components;
 12. no AMDD/routine interface or routine adjustment is performed.
-13. the output is aggregated to the required comparison grain and is not a
+13. the output is aggregated to the required lane/holder/product grain and is not a
     detail-grain copy of `supply_amdd_inventory_accountability_handoff`.
 
 Checks should assert contract invariants, not exact historical row counts.
@@ -387,8 +394,8 @@ Stop and ask for review before build SQL if Task35 would need to:
 
 - use non-selected stocktake submissions as calculation snapshots;
 - treat repeated target-holder stocktakes as separate visits or episodes;
-- classify `target_balance_difference_quantity` as patient consumption or
-  final loss;
+- classify `target_visit_available_quantity` as patient consumption, final
+  loss, or closing balance;
 - calculate final store-point closeout without opening/inbound/transfer
   components;
 - include Direct-HF alias product issue rows in stock-effect calculations;
