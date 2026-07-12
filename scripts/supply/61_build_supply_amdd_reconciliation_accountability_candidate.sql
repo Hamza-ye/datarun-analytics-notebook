@@ -12,7 +12,7 @@
 --   counts, and source key arrays.
 --
 -- This is not a detail-row copy, final closeout truth, routine adjustment,
--- routine negative-inventory interface, BI, completeness, product bridge work,
+-- routine campaign-boundary interface, BI, completeness, product bridge work,
 -- or parked middle-chain movement semantics.
 
 CREATE SCHEMA IF NOT EXISTS supply_work;

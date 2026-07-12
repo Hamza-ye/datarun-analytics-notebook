@@ -103,8 +103,8 @@ The check proves:
 
 ## Next Pause
 
-Task35 is the next work item. Stop before building reconciliation or balance
-comparison SQL until the AMDD reconciliation/accountability candidate semantics
+Task35 is the next work item. Stop before building reconciliation/accountability
+aggregate SQL until the AMDD reconciliation/accountability candidate semantics
 are reviewed and accepted.
 
 The Task35 input candidates are now:

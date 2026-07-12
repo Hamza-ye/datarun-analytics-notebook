@@ -31,7 +31,7 @@ The work must keep these concerns separate:
 - product/base-unit meaning;
 - inventory/accountability signs and stock effects;
 - QA/audit visibility;
-- later routine negative-inventory interface.
+- later AMDD/routine campaign-boundary interface.
 
 ## Definition Of Done
 
@@ -457,15 +457,15 @@ candidate rows, `43` product issue rows outside calculation, `11` reference
 issue rows outside calculation, and `89` no-detail status-only rows outside
 calculation.
 
-### Task 36: AMDD/Routine Interface
+### Task 36: AMDD/Routine Campaign-Boundary Interface
 
 Future only. Start this after AMDD inventory/accountability is accepted.
 
 Purpose:
 
 ```text
-Compare accepted AMDD holder/product/period evidence with routine negative
-inferred/apparent consumption rows.
+Compare accepted AMDD campaign target-holder boundary evidence with routine
+holder/product/month inference windows.
 ```
 
 Rules:
@@ -475,14 +475,16 @@ Rules:
 - do not use AMDD rows to patch routine unless the shared holder/product/period
   grain and status policy are accepted.
 
-Current planning note: routine negatives remain in sight as the Task36
-interface after Task35 is built and accepted. The likely meeting grain is
+Current planning note: Task36 is now profiled as a campaign-boundary interface,
+not a negative-only repair. Routine negatives remain an important review class,
+but the interface must also carry zero and positive routine windows where AMDD
+supplies the trusted campaign boundary context. The likely meeting grain is
 routine `target_hf_code` / `stock_org_unit_uid`, `product_key + base_unit_key`,
-and routine `business_month` or an accepted campaign-overlap period, joined to
-accepted AMDD target-holder evidence. AMDD selected stocktakes may explain or
-classify routine negative rows at that later interface, but Task35 must not use
-AMDD stocktakes as routine beginning balances or overwrite routine inferred
-values.
+and routine `previous_business_month -> business_month`, joined to accepted
+AMDD target-holder visit evidence. AMDD target visit available may become a
+candidate campaign-boundary quantity only after a Task36 contract accepts that
+name and status. Task35 must not use AMDD stocktakes as routine beginning
+balances or overwrite routine inferred values.
 
 ### Task 37: Supply Artifact Disposition Cleanup
 
@@ -530,7 +532,7 @@ work-plan section rather than left only as chat history.
 | `disbursement_invoice_903`, `inbound_receipt_902`, `stock_transfer_905`. | After accepted target-holder/store-point/selectable-team relationships are sufficient for first/middle chain modeling. |
 | Synthetic or unmanaged store-point cases. | When profile shows rows needing that status or when store-point accountability needs final acceptance. |
 | Heavy row-level audit workflow. | After core handoff exists and issue review exceeds lean status columns. |
-| AMDD/routine negative-inventory interface. | After AMDD inventory/accountability handoff and reconciliation are accepted. |
+| AMDD/routine campaign-boundary interface. | After AMDD inventory/accountability handoff and reconciliation are accepted. |
 
 ## Do Not Reopen Without New Evidence
 

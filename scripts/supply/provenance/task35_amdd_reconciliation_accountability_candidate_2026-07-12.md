@@ -143,14 +143,14 @@ The check proves:
 
 ## Next Pause
 
-Task36 is the next possible work item: AMDD/routine negative-inventory
+Task36 is the next possible work item: AMDD/routine campaign-boundary
 interface.
 
 Do not start Task36 until this Task35 candidate is accepted as the AMDD
 side of the interface. The likely meeting grain remains routine
 `target_hf_code` / `stock_org_unit_uid`, `product_key + base_unit_key`, and
-routine `business_month` or an accepted campaign-overlap period, joined to
-accepted AMDD target-holder evidence.
+routine `previous_business_month -> business_month`, joined to accepted AMDD
+target-holder visit evidence.
 
 Task36 must not overwrite routine inferred values, hide routine negative QA
-flags, or imply every routine negative is campaign-related.
+flags, or imply every routine row is campaign-explained.

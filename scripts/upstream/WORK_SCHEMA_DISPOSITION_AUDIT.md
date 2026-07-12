@@ -141,7 +141,7 @@ Current supply reconciliation notes:
   `supply_amdd_reconciliation_accountability_candidate` is the checked
   lane/holder/product aggregate candidate under it. It aggregates accepted
   AMDD components and selected snapshots; it does not perform routine
-  adjustment or the future AMDD/routine negative-inventory interface.
+  adjustment or the future AMDD/routine campaign-boundary interface.
 
 ## ICCM Work
 

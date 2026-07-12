@@ -115,8 +115,8 @@ Current standing:
   [62_check_supply_amdd_reconciliation_accountability_candidate.sql](/home/hamza/datarun_analytics/scripts/supply/62_check_supply_amdd_reconciliation_accountability_candidate.sql).
   The checked output is
   `supply_work.supply_amdd_reconciliation_accountability_candidate`.
-  The next AMDD pause is before Task36 AMDD/routine negative-inventory
-  interface.
+  The next AMDD pause is before the Task36 AMDD/routine campaign-boundary
+  interface contract.
 - Layer and naming rules are recorded in
   [../upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md](/home/hamza/datarun_analytics/scripts/upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md).
 
@@ -315,8 +315,8 @@ out-of-window, and no-detail rows visible. The selected snapshot build passed
 with no error findings and created one selected snapshot per holder role,
 holder, product, and base unit. The companion source table retains selected
 and non-selected submission-level evidence. The next AMDD step is to pause for
-the reconciliation/accountability candidate contract before building balance
-comparison logic.
+the reconciliation/accountability candidate contract before building Task35
+aggregate logic.
 The profile uses current `public`/handoff evidence as authority. Pivot facts
 are compatibility/provenance context only because they are manually synced and
 may be stale or absent.
@@ -331,9 +331,19 @@ AMDD reconciliation/accountability candidate contract:
 The Task35 contract is accepted. It defines three candidate lanes:
 target-holder visit stock context, distribution-team accountability
 comparison, and store-point component status. It explicitly forbids another
-detail-grain copy of the handoff and keeps the AMDD/routine negative interface
-as Task36/future work. The Task35 build/check passed with no errors and created
-`9,927` aggregate rows.
+detail-grain copy of the handoff and keeps the AMDD/routine campaign-boundary
+interface as Task36/future work. The Task35 build/check passed with no errors
+and created `9,927` aggregate rows.
+
+AMDD/routine campaign-boundary interface profile:
+
+- [63_profile_supply_amdd_routine_negative_interface.sql](/home/hamza/datarun_analytics/scripts/supply/63_profile_supply_amdd_routine_negative_interface.sql)
+- [provenance/task36_amdd_routine_campaign_boundary_profile_and_plan_2026-07-12.md](/home/hamza/datarun_analytics/scripts/supply/provenance/task36_amdd_routine_campaign_boundary_profile_and_plan_2026-07-12.md)
+
+Task36 is now framed as a campaign-boundary interface, not a negative-only
+repair. Routine negatives remain an important review class, but the interface
+must also carry zero and positive routine windows where AMDD supplies the
+trusted campaign boundary context.
 
 Next path:
 
@@ -350,8 +360,8 @@ quantity projection through the same product bridge.
    status semantics from the checked routine inference surface first.
 3. AMDD campaign inventory/accountability has a checked Task33 handoff, a
    checked Task34 selected-stocktake surface, and a checked Task35
-   reconciliation/accountability candidate. Next: pause before Task36
-   AMDD/routine negative-inventory interface.
+   reconciliation/accountability candidate. Next: pause before the Task36
+   AMDD/routine campaign-boundary interface contract.
    Direct-HF alias gate rows for `MRDT`, `DRDT`, `PMQ`, and `DRDT25` remain
    visible product issue rows, and reference/no-detail rows remain carried with
    status instead of being dropped. The active sequencing/onboarding surface is
