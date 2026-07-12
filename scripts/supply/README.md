@@ -19,6 +19,11 @@ The retired assignment roster scripts under
 [archive/2026-07-02_assignment_roster_retired/](/home/hamza/datarun_analytics/scripts/supply/archive/2026-07-02_assignment_roster_retired)
 are removal-bound; assignment scope now comes from `ref_core.relationship`.
 
+The new durable stock-domain requirements and modeling program is governed from
+[stock_domain/README.md](/home/hamza/datarun_analytics/scripts/supply/stock_domain/README.md).
+Its Sequence 0 documents baseline the current routine, AMDD, boundary, and BI
+standing without changing accepted contracts or authorizing implementation.
+
 The current authority is upstream:
 
 - [../upstream/PLATFORM_CANONICAL_SOURCE_CONTRACT.md](/home/hamza/datarun_analytics/scripts/upstream/PLATFORM_CANONICAL_SOURCE_CONTRACT.md)

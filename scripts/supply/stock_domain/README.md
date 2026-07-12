@@ -1,0 +1,87 @@
+# Stock Domain Modeling Program
+
+Date started: 2026-07-12
+
+Status: Sequence 0 control framework accepted on 2026-07-12. Sequence 1
+read-only routine assessment is authorized; no implementation is authorized.
+
+## Purpose
+
+This directory controls the requirements and modeling program for a durable
+BI-facing supply/stock operations layer. The program must preserve routine and
+campaign source provenance, make stock-domain meaning explicit, and prevent a
+dashboard requirement from silently becoming lower-layer business truth.
+
+The governing sequence is:
+
+```text
+source evidence
+-> reference and identity
+-> domain facts
+-> derived stock state
+-> operational semantics
+-> consumer views
+-> BI presentation
+```
+
+The work is stage-gated. A technically successful build is not, by itself,
+acceptance of a business interpretation.
+
+## Authority And Relationship To Existing Work
+
+These documents govern the new stock-domain review. They do not replace or
+silently amend existing source, reference, supply, or dashboard contracts.
+
+Use existing authority in this order:
+
+1. [Platform canonical source contract](../../upstream/PLATFORM_CANONICAL_SOURCE_CONTRACT.md)
+2. [Reference list layering contract](../../upstream/REFERENCE_LIST_LAYERING_CONTRACT.md)
+3. Accepted domain contracts under [../contracts/](../contracts/)
+4. Dated provenance and profile evidence under [../provenance/](../provenance/)
+5. This program's accepted decisions and models
+6. Consumer-specific semantic and presentation contracts
+
+If this program discovers a conflict with an accepted contract, record the
+conflict and decide it explicitly before patching that contract.
+
+## Sequence 0 Documents
+
+- [Modeling charter](charter/STOCK_DOMAIN_MODELING_CHARTER.md)
+- [Scope and consumers](charter/STOCK_DOMAIN_SCOPE_AND_CONSUMERS.md)
+- [Current-state baseline](discovery/STOCK_DOMAIN_BASELINE_2026_07.md)
+- [Routine assessment brief](discovery/ROUTINE_DOMAIN_ASSESSMENT_BRIEF.md)
+- [Domain glossary](glossary/STOCK_DOMAIN_GLOSSARY.md)
+- [Assertion register](glossary/STOCK_ASSERTION_REGISTER.md)
+- [Decision-gate register](decisions/STOCK_DOMAIN_DECISION_GATE_REGISTER.md)
+- [Sequence 0 acceptance decision](decisions/ADR-000-SEQUENCE-0-CONTROL-FRAMEWORK.md)
+- [Agent working protocol](runbooks/AGENT_WORKING_PROTOCOL.md)
+- [Sequence 0 provenance](provenance/sequence0_stock_domain_control_framework_2026-07-12.md)
+
+Sequence 0 was accepted as a usable control framework on 2026-07-12. This does
+not accept the unresolved business definitions inside it.
+
+## Program Sequence
+
+| sequence | purpose | entry condition | exit gate | current status |
+| ---: | --- | --- | --- | --- |
+| 0 | Establish scope, vocabulary, evidence baseline, decisions, and working controls. | Handoff and repository evidence available. | Control framework reviewed; unresolved meanings remain visibly gated. | `accepted_2026_07_12` |
+| 1 | Reassess routine supply authority, holder meaning, snapshot policy, time, population, and consumer semantics. | Sequence 0 reviewed. | Routine is accepted as a bounded fact handoff, or its gaps are explicitly classified. | `in_progress_rtn_001` |
+| 2 | Reassess AMDD observations, movements, accountability lanes, boundaries, and missing middle-chain facts. | Sequence 1 findings recorded; independent AMDD evidence remains available. | AMDD observed facts and analytical interpretations are explicitly separated. | `not_started` |
+| 3 | Specify the shared stock-domain conceptual model. | Routine and AMDD assessments available. | Every value is classified as observed, referenced, derived, policy-calculated, or user-decided. | `not_started` |
+| 4 | Specify population and time semantics. | Conceptual fact families identified. | Expected population and selected-period/latest/as-of meanings are accepted. | `not_started` |
+| 5 | Specify logical facts and data contracts. | Conceptual, population, and time decisions accepted. | A reviewer can challenge grain, lineage, and rules without reading SQL. | `not_started` |
+| 6 | Prove a representative thin vertical slice. | Required contracts accepted for a bounded slice. | Source-to-consumer trace and exceptional cases pass review. | `not_started` |
+| 7 | Implement and validate durable lower layers. | Thin slice accepted. | Contract invariants and replay checks pass. | `not_started` |
+| 8 | Add issue, correction, and reconciliation semantics. | Stable stock-position/issue keys exist. | Lifecycle and non-destructive corrective overlays are accepted. | `not_started` |
+| 9 | Build consumer-specific semantic products. | Shared facts and operational semantics accepted. | Each consumer surface has an accepted purpose, grain, and aggregation contract. | `not_started` |
+| 10 | Build or revise BI surfaces. | Semantic inputs accepted and aggregation-safe. | User review, traceability, defaults, and reconciliations pass. | `not_started` |
+| 11 | Operationalize ownership and maintenance. | Production surfaces accepted. | Refresh, monitoring, versioning, deprecation, and runbooks are owned. | `not_started` |
+
+## Current Stop Point
+
+Do not start Sequence 1 implementation. The active bounded activity is a
+read-only, two-pass routine-domain assessment. It must
+first reconstruct the routine domain independently from source/reference
+evidence and user goals, then compare that result with current contracts and
+objects. SQL, database objects, existing contracts, and Superset remain
+unchanged until a later gate authorizes a specific change.
