@@ -367,6 +367,19 @@ stockout candidates, `2,236` near-stockout candidates, `371` routine negative
 boundary gaps remaining, `4,113` no-AMDD-target-holder matches, `432`
 holder-match/product-missing rows, and `6,351` product/UOM review rows.
 
+Supply Superset dashboard layer:
+
+- [dashboards/apply_supply_amdd_boundary_superset_dashboard.py](/home/hamza/datarun_analytics/scripts/supply/dashboards/apply_supply_amdd_boundary_superset_dashboard.py)
+- [dashboards/validate_supply_amdd_boundary_superset_dashboard.py](/home/hamza/datarun_analytics/scripts/supply/dashboards/validate_supply_amdd_boundary_superset_dashboard.py)
+- [dashboards/SUPPLY_AMDD_BOUNDARY_DASHBOARD_GLOSSARY_EN.md](/home/hamza/datarun_analytics/scripts/supply/dashboards/SUPPLY_AMDD_BOUNDARY_DASHBOARD_GLOSSARY_EN.md)
+- [provenance/task38_supply_amdd_boundary_superset_dashboard_2026-07-12.md](/home/hamza/datarun_analytics/scripts/supply/provenance/task38_supply_amdd_boundary_superset_dashboard_2026-07-12.md)
+
+Task38 created the live Superset dashboard
+`AMDD/Routine Boundary Investigation` at
+`https://analytics.nmcpye.org/superset/dashboard/190/`. It uses only the
+checked Task37 projection, issue queue, and source trace tables. Post-install
+validation should be rerun when the Superset k8s SSH path is stable.
+
 Next path:
 
 Completed in `fbbbd66`: lower routine layers now keep observed source values
