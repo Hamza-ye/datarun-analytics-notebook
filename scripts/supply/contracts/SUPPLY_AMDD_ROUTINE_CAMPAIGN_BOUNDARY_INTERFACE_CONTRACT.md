@@ -2,8 +2,8 @@
 
 Date: 2026-07-12
 
-Status: draft for review. Build SQL must not start until this contract is
-accepted.
+Status: accepted for build on 2026-07-12. User review not done; later review
+may patch this narrow interface contract and rerun downstream surfaces.
 
 ## Purpose
 
@@ -374,7 +374,8 @@ Checks should assert contract invariants, not exact historical row counts.
 
 ## Stop Points
 
-Stop and ask for review before build SQL if Task36 would need to:
+Stop and ask for review before extending or consuming this layer if Task36
+would need to:
 
 - mutate `supply_routine_inventory_period_inference`;
 - cap, hide, or relabel negative routine inference values as nonnegative;
@@ -390,13 +391,11 @@ Stop and ask for review before build SQL if Task36 would need to:
 - build BI/completeness outputs from this interface before a downstream
   consumer contract exists.
 
-## Next Step
+## Implementation Surface
 
-After this contract is accepted, draft:
+The SQL implementation of this contract is:
 
 ```text
 scripts/supply/64_build_supply_amdd_routine_campaign_boundary_interface.sql
 scripts/supply/65_check_supply_amdd_routine_campaign_boundary_interface.sql
 ```
-
-Do not build those scripts while this contract remains draft.

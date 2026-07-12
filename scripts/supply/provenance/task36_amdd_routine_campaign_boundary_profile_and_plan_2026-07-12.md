@@ -2,8 +2,9 @@
 
 Date: 2026-07-12
 
-Status: profiled and planned. A Task36 contract draft exists, but no persistent
-interface table is accepted yet.
+Status: profiled, accepted for build with user review not done, built, and
+checked. Persistent interface table:
+`supply_work.supply_amdd_routine_campaign_boundary_interface`.
 
 ## Purpose
 
@@ -57,6 +58,39 @@ Despite the historical filename, the script now profiles the broader
 campaign-boundary interface, not only negative rows.
 
 Executed against `datarun_meta` on `192.168.1.210`.
+
+## Build And Check Result
+
+Implementation scripts:
+
+```text
+scripts/supply/64_build_supply_amdd_routine_campaign_boundary_interface.sql
+scripts/supply/65_check_supply_amdd_routine_campaign_boundary_interface.sql
+```
+
+Executed against `datarun_meta` on `192.168.1.210`.
+
+Build result:
+
+- `19,308` interface rows;
+- grain: `activity_uid + stock_org_unit_uid + target_hf_code + product_key +
+  base_unit_key + previous_business_month + business_month`;
+- routine inferred/apparent quantities copied unchanged;
+- AMDD target-holder visit context copied from Task35 for holder/product/base
+  matches only;
+- damaged/expired rows carried as side evidence and not subtracted from AMDD
+  campaign-boundary available quantity.
+
+Check result: no errors.
+
+Review findings retained by the check:
+
+| review class | rows |
+| --- | ---: |
+| routine negative inferred/apparent rows | 1,488 |
+| no AMDD target-holder match | 4,113 |
+| AMDD holder match but product/base-unit missing | 432 |
+| damaged/expired side-evidence rows | 175 |
 
 ## Current Input Standing
 
@@ -192,7 +226,12 @@ After-campaign windows:
 | `on_arrival_snapshot_covers_negative_magnitude` | 7 | 145 |
 | `amdd_quantity_below_negative_magnitude` | 311 | 47,436 |
 
-## Proposed Task36 Contract Direction
+Implementation note: the checked Task36 table names the
+`visit_available_covers_negative_magnitude` band
+`campaign_boundary_available_covers_negative_magnitude` to match the accepted
+contract name `amdd_campaign_boundary_available_quantity`.
+
+## Accepted Task36 Contract Direction
 
 Draft the next contract as:
 
@@ -200,7 +239,7 @@ Draft the next contract as:
 SUPPLY_AMDD_ROUTINE_CAMPAIGN_BOUNDARY_INTERFACE_CONTRACT.md
 ```
 
-Status: drafted at
+Status: accepted for build with user review not done at
 [../contracts/SUPPLY_AMDD_ROUTINE_CAMPAIGN_BOUNDARY_INTERFACE_CONTRACT.md](/home/hamza/datarun_analytics/scripts/supply/contracts/SUPPLY_AMDD_ROUTINE_CAMPAIGN_BOUNDARY_INTERFACE_CONTRACT.md).
 Do not call it a negative adjustment contract.
 
@@ -259,7 +298,7 @@ Candidate classifications:
 
 ## Stop Points
 
-Stop before build SQL if Task36 would need to:
+Stop before extending or consuming this layer if Task36 would need to:
 
 - mutate or overwrite routine inferred/apparent consumption;
 - hide routine negative QA rows;
@@ -273,12 +312,13 @@ Stop before build SQL if Task36 would need to:
 
 ## Next Work
 
-1. Review and accept or revise the Task36 contract draft.
-2. Pause before build SQL until the contract is accepted.
-3. If accepted, build a lean interface candidate only at the grain above.
-4. Check grain uniqueness, input dependency isolation, row conservation for
-   eligible matched classes, warning visibility, and non-mutation of routine
-   inference.
+1. User review of the accepted-for-build contract and output is still pending.
+2. Use the checked Task36 table as a candidate analytics interface, not as
+   official routine opening/reset truth.
+3. Pause before building BI-facing consumers that collapse review/status
+   columns or before any layer mutates routine inference values.
+4. If review changes the interpretation, patch this narrow Task36 layer and
+   rerun downstream surfaces.
 
 The contract uses `amdd_campaign_boundary_available_quantity` as the candidate
 name for Task35 `target_visit_available_quantity`. It remains a boundary

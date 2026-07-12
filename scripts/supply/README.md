@@ -335,17 +335,23 @@ detail-grain copy of the handoff and keeps the AMDD/routine campaign-boundary
 interface as Task36/future work. The Task35 build/check passed with no errors
 and created `9,927` aggregate rows.
 
-AMDD/routine campaign-boundary interface profile:
+AMDD/routine campaign-boundary interface:
 
 - [63_profile_supply_amdd_routine_negative_interface.sql](/home/hamza/datarun_analytics/scripts/supply/63_profile_supply_amdd_routine_negative_interface.sql)
 - [SUPPLY_AMDD_ROUTINE_CAMPAIGN_BOUNDARY_INTERFACE_CONTRACT.md](/home/hamza/datarun_analytics/scripts/supply/contracts/SUPPLY_AMDD_ROUTINE_CAMPAIGN_BOUNDARY_INTERFACE_CONTRACT.md)
+- [64_build_supply_amdd_routine_campaign_boundary_interface.sql](/home/hamza/datarun_analytics/scripts/supply/64_build_supply_amdd_routine_campaign_boundary_interface.sql)
+- [65_check_supply_amdd_routine_campaign_boundary_interface.sql](/home/hamza/datarun_analytics/scripts/supply/65_check_supply_amdd_routine_campaign_boundary_interface.sql)
 - [provenance/task36_amdd_routine_campaign_boundary_profile_and_plan_2026-07-12.md](/home/hamza/datarun_analytics/scripts/supply/provenance/task36_amdd_routine_campaign_boundary_profile_and_plan_2026-07-12.md)
 
 Task36 is now framed as a campaign-boundary interface, not a negative-only
 repair. Routine negatives remain an important review class, but the interface
 must also carry zero and positive routine windows where AMDD supplies the
-trusted campaign boundary context. The Task36 contract is drafted and must be
-reviewed before build/check SQL starts.
+trusted campaign boundary context. The Task36 contract is accepted for build
+with user review not done. The build/check passed with no errors and created
+`19,308` interface rows. Review findings remain visible: `1,488` routine
+negative inferred rows, `4,113` no-AMDD-target-holder-match rows, `432`
+holder-match/product-missing rows, and `175` rows carrying damaged/expired
+side evidence.
 
 Next path:
 
@@ -361,9 +367,11 @@ quantity projection through the same product bridge.
 2. If BI-facing routine outputs are needed, define their accepted input and
    status semantics from the checked routine inference surface first.
 3. AMDD campaign inventory/accountability has a checked Task33 handoff, a
-   checked Task34 selected-stocktake surface, and a checked Task35
-   reconciliation/accountability candidate. Next: pause before the Task36
-   AMDD/routine campaign-boundary interface contract.
+   checked Task34 selected-stocktake surface, a checked Task35
+   reconciliation/accountability candidate, and a checked Task36
+   AMDD/routine campaign-boundary interface. Pause before treating Task36 as
+   official routine opening/reset truth or before building BI-facing consumers
+   that collapse its review/status columns.
    Direct-HF alias gate rows for `MRDT`, `DRDT`, `PMQ`, and `DRDT25` remain
    visible product issue rows, and reference/no-detail rows remain carried with
    status instead of being dropped. The active sequencing/onboarding surface is
