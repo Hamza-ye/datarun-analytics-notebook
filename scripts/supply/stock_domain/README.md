@@ -55,6 +55,7 @@ conflict and decide it explicitly before patching that contract.
 - [Decision-gate register](decisions/STOCK_DOMAIN_DECISION_GATE_REGISTER.md)
 - [Sequence 0 acceptance decision](decisions/ADR-000-SEQUENCE-0-CONTROL-FRAMEWORK.md)
 - [Routine semantic-role decision](decisions/ADR-001-ROUTINE-ACTIVITY-TEMPLATE-SEMANTIC-ROLES.md)
+- [Routine holder/source decision](decisions/ADR-002-ROUTINE-HOLDER-SOURCE-AND-STOCKTAKE-PERIOD.md)
 - [Agent working protocol](runbooks/AGENT_WORKING_PROTOCOL.md)
 - [Local mirror workflow](runbooks/LOCAL_MIRROR_WORKFLOW.md)
 - [Sequence 0 provenance](provenance/sequence0_stock_domain_control_framework_2026-07-12.md)
@@ -67,7 +68,7 @@ not accept the unresolved business definitions inside it.
 | sequence | purpose | entry condition | exit gate | current status |
 | ---: | --- | --- | --- | --- |
 | 0 | Establish scope, vocabulary, evidence baseline, decisions, and working controls. | Handoff and repository evidence available. | Control framework reviewed; unresolved meanings remain visibly gated. | `accepted_2026_07_12` |
-| 1 | Reassess routine supply authority, holder meaning, snapshot policy, time, population, and consumer semantics. | Sequence 0 reviewed. | Routine is accepted as a bounded fact handoff, or its gaps are explicitly classified. | `rtn_001_closed_rtn_002_invoice_parked_holder_active` |
+| 1 | Reassess routine supply authority, holder meaning, snapshot policy, time, population, and consumer semantics. | Sequence 0 reviewed. | Routine is accepted as a bounded fact handoff, or its gaps are explicitly classified. | `rtn_001_rtn_002_closed_rtn_003_active` |
 | 2 | Reassess AMDD observations, movements, accountability lanes, boundaries, and missing middle-chain facts. | Sequence 1 findings recorded; independent AMDD evidence remains available. | AMDD observed facts and analytical interpretations are explicitly separated. | `not_started` |
 | 3 | Specify the shared stock-domain conceptual model. | Routine and AMDD assessments available. | Every value is classified as observed, referenced, derived, policy-calculated, or user-decided. | `not_started` |
 | 4 | Specify population and time semantics. | Conceptual fact families identified. | Expected population and selected-period/latest/as-of meanings are accepted. | `not_started` |
@@ -81,8 +82,8 @@ not accept the unresolved business definitions inside it.
 
 ## Current Stop Point
 
-Do not start Sequence 1 implementation. RTN-001 is closed and the active
-bounded activity is the read-only RTN-002 holder/source assessment. It must
+Do not start Sequence 1 implementation. RTN-001 and RTN-002 are closed and the
+active bounded activity is the read-only RTN-003 product/UOM assessment. It must
 first reconstruct the routine domain independently from source/reference
 evidence and user goals, then compare that result with current contracts and
 objects. SQL, database objects, existing contracts, and Superset remain
@@ -92,7 +93,8 @@ Active assessment:
 
 - [RTN-001 routine activity/template authority](provenance/rtn001_routine_activity_template_authority_assessment_2026-07-12.md)
 - [RTN-002 invoice temporal/identity evidence](provenance/rtn002_invoice_temporal_identity_assessment_2026-07-13.md)
+- [RTN-002 routine holder/source evidence](provenance/rtn002_routine_holder_source_assessment_2026-07-13.md)
 
-The unresolved invoice direction does not block RTN-002. Invoice rows remain
-source evidence with no authorized routine stock effect; the active next step
-is holder/source assessment for the accepted routine receipt/stocktake lane.
+The unresolved invoice direction remains parked with no routine stock effect.
+Competing stocktake correction meaning is routed to RTN-004. Neither blocks the
+active RTN-003 product applicability/UOM assessment.
