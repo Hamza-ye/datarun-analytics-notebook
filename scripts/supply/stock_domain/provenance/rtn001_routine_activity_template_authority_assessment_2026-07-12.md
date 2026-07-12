@@ -1,10 +1,11 @@
 # RTN-001: Routine Activity And Template Authority Assessment
 
 Date: 2026-07-12
+Last updated: 2026-07-13
 
-Status: independent evidence and current-state comparison complete;
-surrounding-template business-role decision pending. No implementation
-authorized or performed.
+Status: independent evidence and current-state comparison complete. Routine
+activity/template semantic roles accepted on 2026-07-13 in ADR-001; RTN-001 is
+closed. No implementation authorized or performed.
 
 ## Objective
 
@@ -158,6 +159,28 @@ shares the same assignment and business date with an `hf_receipt_902`
 submission. This rules out simple same-assignment/same-day duplication, but it
 does not prove a movement side or independent accountable effect.
 
+All 23 invoice submissions use assignments that resolve to receipt-scope HF
+targets across 20 HFs. Their submitting teams resolve to one source-MU context.
+This strengthens the evidence that assignment target and MU team context are
+material, but it does not settle which side is the main warehouse or whether
+the invoice duplicates another movement at a different recording time.
+
+## Inventory-Staff Clarification And Decision
+
+On 2026-07-13, inventory staff clarified through the program owner:
+
+- the latest `health_facility_supply_301` removed “quantity dispensed during
+  the visit”; it is not a supply/disbursement form and is a retrospective
+  monthly aggregation/supervision report; and
+- `disbursement_invoice_903` records quantity disbursed in association with
+  main warehouses.
+
+This closes the activity/template role question. The accepted interpretation
+is recorded in
+[ADR-001](../decisions/ADR-001-ROUTINE-ACTIVITY-TEMPLATE-SEMANTIC-ROLES.md).
+The invoice movement direction is deliberately routed to RTN-002 because the
+staff wording and platform assignment context do not yet identify both sides.
+
 ## Pass B: Comparison With Current Routine Work
 
 The current observed-detail build hard-codes only:
@@ -217,43 +240,28 @@ dependency replay rule, and visible readiness/as-of contract are missing.
 | Current `malariaunits_hfs/hf_return_904` is not configured; its one source submission is historical. | `F0` no change required | Do not add it to current routine scope merely because a source row exists. |
 | Routine work has no declared generic activity/template semantic-role rows. | `F3` missing companion surface | Later accepted routine semantic declarations are needed; current operational scope and observed rows must not invent their roles. |
 | Archived/current documentation calls `health_facility_supply_301` old/low-priority although it is currently configured and used through July 2026. | `F1` documentation/status correction | Patch only after its current business role is decided so the replacement wording is accurate. |
-| `health_facility_supply_301` contains substantial current routine supply evidence but its quantity semantics and relationship to stocktake/receipt are not accepted. | `F5` unresolved business-policy/domain decision | Keep visible and unconsumed until the business role, grain, time, and overlap semantics are accepted. It may later require an `F3` companion fact family. |
-| `disbursement_invoice_903` is currently configured and used but has no accepted routine source/destination or stock-effect role. | `F5` unresolved business-policy/domain decision | Keep visible and unconsumed until movement sides, accountable meaning, UOM, and relationship to receipt are accepted. |
+| `health_facility_supply_301` is a current retrospective monthly supervision/aggregation form, not a direct supply transaction. | `F3` missing companion surface if later needed | Keep visible as source-reported aggregate evidence, but exclude it from receipt, stocktake, ledger, and apparent-consumption effects. A later companion summary requires its own grain/time contract. |
+| `disbursement_invoice_903` records main-warehouse-associated disbursed quantity. | `F3` missing movement companion plus RTN-002 direction gate | Preserve it as a movement candidate. Do not apply a sign, holder effect, or UOM rule until its accountable sides and relation to `hf_receipt_902` are accepted. |
 | The current observed-detail name/boundary can be read as all routine stock movement although it is a narrow receipt/stocktake slice. | `F1` documentation/naming risk | Do not rename during assessment. Later contracts should state the bounded pair or replace it deliberately. |
 | Periodically growing source and differently timed materializations have no declared consumer freshness/as-of/readiness contract. | `F3` missing companion operational contract/surface | Define replay dependency, watermark, freshness status, and consumer SLA before certifying current/latest stock. Source growth itself is expected. |
 | Current active-scope counts differ from earlier dated profile counts. | `F0` no change required | Treat counts as dated evidence, not permanent thresholds. Reconcile only documents that incorrectly claim an undated current count. |
 | Two nondeleted current-template stocktake roots reference assignments now deleted. | `F0` at RTN-001; route to RTN-005/007 | Historical observation remains source evidence while current target scope excludes deleted assignments. Effectivity semantics remain a later decision. |
 
-## Open Business Question
-
-Repository and source evidence do not answer:
-
-> Under `malariaunits_hfs`, what real-world workflows do
-> `health_facility_supply_301` and `disbursement_invoice_903` represent today?
-> Are their quantities intended as official routine stock observations or
-> movements, or as supervision/administrative context?
-
-The answer must separately describe the two templates. It should also state
-whether either form can describe the same real-world receipt/period already
-recorded in `hf_receipt_902` or `wh_stocktake_hf_901`.
-
-## Safe Default While Pending
+## Accepted Safe Treatment
 
 - Keep the current two-pair routine calculations unchanged.
 - Retain surrounding source evidence and current operational eligibility.
 - Do not call `health_facility_supply_301` old or inactive.
-- Do not consume its quantities or invoice quantities in stock calculations.
-- Do not add routine semantic-role declarations until the current role decision
-  is reviewed.
+- Treat `health_facility_supply_301` as a retrospective monthly summary with no
+  direct stock effect.
+- Retain `disbursement_invoice_903` as a movement candidate without applying
+  movement sides or stock effects.
 - Do not replay or modify the current routine pipeline during this assessment.
 
 ## Next Step
 
-After the business-role answer:
-
-1. close RTN-001 with an accepted routine activity/template semantic-role map;
-2. classify whether the two surrounding templates need no stock-domain use,
-   companion facts, or later movement/observation work;
-3. retain the historical/current eligibility distinction; and
-4. move to RTN-002 holder/source meaning without implementing the semantic map
-   yet unless a separate contract/build task is authorized.
+1. Begin RTN-002 holder/source meaning with the invoice direction question
+   recorded in ADR-001.
+2. Retain the historical/current eligibility distinction.
+3. Do not implement the semantic map until a separate contract/build task is
+   authorized.

@@ -226,4 +226,41 @@ SELECT
         AS distinct_invoice_assignment_dates
 FROM invoice i;
 
+\echo 'RTN001R-07 invoice assignment target and source-MU context coverage'
+WITH invoice_root AS (
+    SELECT DISTINCT
+        e.submission_uid,
+        e.assignment_uid,
+        e.team_uid,
+        e.org_unit_uid
+    FROM public.events e
+    JOIN public.data_submission ds
+        ON ds.uid = e.submission_uid
+       AND ds.activity_uid = e.activity_uid
+       AND ds.template_uid = e.template_uid
+    WHERE e.activity_uid = 'OKP7MWeEEZe'
+      AND e.template_uid = 'TL8aYAW2SkP'
+      AND e.parent_event_id IS NULL
+      AND e.deleted_at IS NULL
+      AND NOT COALESCE(ds.deleted, false)
+      AND ds.deleted_at IS NULL
+)
+SELECT
+    count(*) AS invoice_submissions,
+    count(*) FILTER (WHERE tl.target_list_key IS NOT NULL)
+        AS receipt_hf_target_matches,
+    count(DISTINCT tl.target_entity_key) AS target_hfs,
+    count(*) FILTER (WHERE rel.relationship_key IS NOT NULL)
+        AS source_mu_context_matches,
+    count(DISTINCT rel.right_entity_key) AS source_mu_contexts
+FROM invoice_root r
+LEFT JOIN ref_core.target_list tl
+    ON tl.source_authority_key = 'supply_routine_receipt_scope'
+   AND tl.assignment_uid = r.assignment_uid
+LEFT JOIN ref_core.relationship rel
+    ON rel.relationship_type = 'team_position_source_mu_context'
+   AND rel.source_authority = 'supply_routine_receipt_source_mu_context'
+   AND rel.activity_uid = 'OKP7MWeEEZe'
+   AND rel.team_uid = r.team_uid;
+
 ROLLBACK;
