@@ -4,7 +4,7 @@ Date: 2026-07-13
 
 Status: accepted from source/reference evidence, program-owner operational
 context, and inventory-staff clarification. Movement direction for the routine
-disbursement invoice remains gated under RTN-002.
+disbursement invoice remains unresolved and parked under RTN-002.
 
 ## Context
 
@@ -71,6 +71,11 @@ direction, consumption truth, or derived stock arithmetic.
 > warehouse to the assignment-target HF, or stock issued from an upstream party
 > to the main warehouse? If another interpretation applies, identify both
 > accountable sides and the meaning of the assignment target.
+
+Subsequent RTN-002 profiling found no source authority for either direction.
+The invoice is therefore parked as preserved source evidence with no current
+routine stock effect, allowing receipt/stocktake holder assessment to continue.
+See the [RTN-002 invoice assessment](../provenance/rtn002_invoice_temporal_identity_assessment_2026-07-13.md).
 
 ## Evidence
 

@@ -260,8 +260,10 @@ dependency replay rule, and visible readiness/as-of contract are missing.
 
 ## Next Step
 
-1. Begin RTN-002 holder/source meaning with the invoice direction question
-   recorded in ADR-001.
-2. Retain the historical/current eligibility distinction.
-3. Do not implement the semantic map until a separate contract/build task is
+1. Continue RTN-002 holder/source meaning for the accepted routine
+   receipt/stocktake lane.
+2. Use the [RTN-002 invoice assessment](rtn002_invoice_temporal_identity_assessment_2026-07-13.md)
+   to keep unresolved invoice direction non-blocking and non-stock-effecting.
+3. Retain the historical/current eligibility distinction.
+4. Do not implement the semantic map until a separate contract/build task is
    authorized.
