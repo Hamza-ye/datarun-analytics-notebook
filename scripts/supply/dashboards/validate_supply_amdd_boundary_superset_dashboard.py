@@ -7,28 +7,33 @@ DASHBOARD_TITLE = "AMDD/Routine Boundary Investigation"
 DASHBOARD_SLUG = "amdd-routine-boundary-investigation"
 
 EXPECTED_DATASETS = {
+    "position": "supply_amdd_boundary_stock_position_dashboard",
+    "mu": "supply_amdd_boundary_mu_stock_summary_dashboard",
     "projection": "supply_amdd_routine_boundary_reporting_projection",
     "issue": "supply_amdd_routine_boundary_issue_queue",
     "trace": "supply_amdd_routine_boundary_source_trace",
 }
 
 EXPECTED_CHARTS = {
-    "AMDD Boundary - Open Analytics Issues",
-    "AMDD Boundary - Stockout Candidates",
-    "AMDD Boundary - Near Stockout Candidates",
-    "AMDD Boundary - Routine Negative Gaps",
-    "AMDD Boundary - Issue Class Summary",
-    "AMDD Boundary - Monthly Risk And Review",
-    "AMDD Boundary - HF Product Investigation Queue",
+    "AMDD Boundary - Stock Positions Modeled",
+    "AMDD Boundary - Current Stock Quantity",
+    "AMDD Boundary - HFs With Stockout",
+    "AMDD Boundary - HFs Near Stockout",
+    "AMDD Boundary - First Look Summary",
+    "AMDD Boundary - MU Stock Risk Summary",
+    "AMDD Boundary - Monthly Stock Risk Trend",
+    "AMDD Boundary - HF Product Stock Queue",
+    "AMDD Boundary - Stock Change Drilldown",
+    "AMDD Boundary - Issue Class Drilldown",
     "AMDD Boundary - Source Trace Coverage",
 }
 
 
 def table_count(dataset):
     sql = text(f'SELECT COUNT(*) FROM "{dataset.schema}"."{dataset.table_name}"')
-    engine = dataset.database.get_sqla_engine()
-    with engine.connect() as connection:
-        return connection.execute(sql).scalar()
+    with dataset.database.get_sqla_engine() as engine:
+        with engine.connect() as connection:
+            return connection.execute(sql).scalar()
 
 
 app = create_app()

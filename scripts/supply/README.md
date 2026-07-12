@@ -367,6 +367,18 @@ stockout candidates, `2,236` near-stockout candidates, `371` routine negative
 boundary gaps remaining, `4,113` no-AMDD-target-holder matches, `432`
 holder-match/product-missing rows, and `6,351` product/UOM review rows.
 
+AMDD boundary dashboard presentation layer:
+
+- [contracts/SUPPLY_AMDD_BOUNDARY_DASHBOARD_PRESENTATION_CONTRACT.md](/home/hamza/datarun_analytics/scripts/supply/contracts/SUPPLY_AMDD_BOUNDARY_DASHBOARD_PRESENTATION_CONTRACT.md)
+- [68_build_supply_amdd_boundary_dashboard_presentation.sql](/home/hamza/datarun_analytics/scripts/supply/68_build_supply_amdd_boundary_dashboard_presentation.sql)
+- [69_check_supply_amdd_boundary_dashboard_presentation.sql](/home/hamza/datarun_analytics/scripts/supply/69_check_supply_amdd_boundary_dashboard_presentation.sql)
+- [provenance/task39_supply_amdd_boundary_dashboard_presentation_2026-07-12.md](/home/hamza/datarun_analytics/scripts/supply/provenance/task39_supply_amdd_boundary_dashboard_presentation_2026-07-12.md)
+
+Task39 is built and checked with no errors. It produced `19,308`
+stock-position dashboard rows and `457` MU/product/month summary rows. This is
+now the primary Superset dashboard grain. Task37 issue-class rows remain
+drilldown context and must not be used as the first-look operational headline.
+
 Supply Superset dashboard layer:
 
 - [dashboards/apply_supply_amdd_boundary_superset_dashboard.py](/home/hamza/datarun_analytics/scripts/supply/dashboards/apply_supply_amdd_boundary_superset_dashboard.py)

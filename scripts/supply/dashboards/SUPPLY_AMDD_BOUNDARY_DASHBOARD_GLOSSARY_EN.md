@@ -11,25 +11,32 @@ DataRun source submissions.
 
 ## How To Read The Dashboard
 
-- Start with the four KPI cards to see open analytics issues, stockout
-  candidates, near-stockout candidates, and routine negative gaps.
-- Use `Issue Class Summary` to decide which investigation lane owns the work.
-- Use `HF Product Investigation Queue` to drill to one holder/product/month.
-- Use `Source Trace Coverage` to confirm which routine and AMDD source rows
-  explain the reporting value.
-- Treat issue rows as work to investigate, not as proof that source data is
-  wrong.
-- Treat context rows as visible evidence that helps explain the boundary, not
-  as an action queue.
+- Start with the four KPI cards: stock positions modeled, current stock
+  quantity, HFs with stockout, and HFs near stockout.
+- Use `First Look Summary` to understand the main stock-position buckets
+  before drilling into issue classes.
+- Use `MU Stock Risk Summary` to see where stockout and near-stockout rows
+  concentrate by MU route group.
+- Use `HF Product Stock Queue` to drill to one HF/product/month stock position.
+- Use `Stock Change Drilldown` after filtering to an HF, MU, product, or month
+  to see current stock and boundary quantities over time.
+- Use `Issue Class Drilldown` and `Source Trace Coverage` to explain a row and
+  trace values back to accepted Task37 handoff sources.
+- Treat issue-class rows as drilldown context, not as the primary count of
+  operational problems.
 
 ## Main Metrics
 
 | dashboard name | meaning |
 | --- | --- |
-| Open Analytics Issues | Issue queue rows with `issue_workflow_status = open_analytics_issue`. |
-| Stockout Candidates | Holder/product/month rows where current routine stocktake is zero or below under the boundary model. |
-| Near-stockout Candidates | Holder/product/month rows where current stock is positive but less than or equal to the boundary-adjusted apparent consumption for the period. |
-| Routine Negative Gaps | Routine negative inferred rows where the campaign boundary still leaves an unexplained gap. |
+| Stock Positions Modeled | Count of HF/product/month stock-position rows available in the dashboard presentation layer. |
+| Current Stock Quantity | Sum of current selected routine stocktake quantity in the selected view. |
+| HFs With Stockout | Distinct HFs with at least one product currently at zero or below in the selected view. |
+| HFs Near Stockout | Distinct HFs with at least one product low relative to boundary apparent consumption. |
+| Boundary Investigation Rows | HF/product/month stock-position rows where current stock exceeds modeled boundary or another boundary gap needs review. |
+| Reference/Product Review Rows | HF/product/month rows needing holder/product/UOM review before interpretation. |
+| Stock Position Rows | One row per HF/product/month in the Task39 dashboard presentation layer. |
+| Open Issue Class Rows | Issue-class rows attached to stock-position rows. One stock-position row can carry more than one issue class. |
 | Boundary Available Quantity | AMDD campaign boundary available quantity plus routine top-up receipts in the routine window. |
 | Boundary Apparent Consumption | Reporting interpretation: boundary available quantity minus current routine stocktake quantity. |
 | Current Above Boundary Quantity | Amount by which current routine stock exceeds the modeled boundary available quantity. |
@@ -40,6 +47,28 @@ DataRun source submissions.
 
 `Boundary Apparent Consumption` is not source-reported patient consumption. It
 is a reporting interpretation for the period after a campaign boundary.
+
+## First-Look Buckets
+
+| label shown | meaning |
+| --- | --- |
+| `needs_stock_follow_up` | Stockout or near-stockout rows. These drive operational follow-up. |
+| `needs_boundary_investigation` | Current stock above modeled boundary or routine negative gap remains. |
+| `needs_reference_product_review` | Missing holder/product match or product/UOM review. |
+| `stock_position_visible` | Boundary-modeled stock position without first-look concern. |
+| `not_assessed` | Boundary model cannot assess the row. |
+
+## Stock Position Terms
+
+| dashboard name | meaning |
+| --- | --- |
+| Current Stocktake | Current selected routine stocktake quantity. |
+| Previous Stocktake | Previous selected routine stocktake quantity. |
+| Stock Change | Current stocktake minus previous stocktake. |
+| Stockout Since Month | First business month in the current consecutive stockout run. |
+| Stockout Since Date | First selected routine stocktake date in the current consecutive stockout run. |
+| Stockout Months | Count of consecutive monthly stock-position rows in the current stockout run. |
+| MU | MU route/group context from `ref_core.relationship`; `Unmapped MU route group` means no accepted route/group context was available. |
 
 ## Issue Classes
 

@@ -7,10 +7,126 @@ from superset.app import create_app
 DATABASE_ID = 1
 DASHBOARD_TITLE = "AMDD/Routine Boundary Investigation"
 DASHBOARD_SLUG = "amdd-routine-boundary-investigation"
-ISSUE_CHART_KEYS = {"open", "stockout", "near", "gap", "issue_summary", "queue"}
+ISSUE_CHART_KEYS = {"issue_summary"}
 
 
 DATASETS = {
+    "position": {
+        "schema": "supply_work",
+        "table_name": "supply_amdd_boundary_stock_position_dashboard",
+        "main_dttm_col": "business_month",
+        "description": (
+            "Task39 AMDD/routine boundary dashboard presentation surface. "
+            "One stock-position row per holder/product/month with first-look "
+            "buckets, stockout-since context, issue counts, and MU route "
+            "context."
+        ),
+        "metrics": [
+            ("stock_position_rows", "COUNT(*)", "Stock-position rows."),
+            (
+                "stockout_holders",
+                "COUNT(DISTINCT CASE WHEN stock_position_status = 'stockout' THEN stock_org_unit_uid END)",
+                "Distinct holders with at least one stockout row.",
+            ),
+            (
+                "stockout_hf_product_rows",
+                "SUM(CASE WHEN stock_position_status = 'stockout' THEN 1 ELSE 0 END)",
+                "HF/product rows classified as stockout.",
+            ),
+            (
+                "near_stockout_holders",
+                "COUNT(DISTINCT CASE WHEN stock_position_status = 'near_stockout' THEN stock_org_unit_uid END)",
+                "Distinct holders with at least one near-stockout row.",
+            ),
+            (
+                "near_stockout_hf_product_rows",
+                "SUM(CASE WHEN stock_position_status = 'near_stockout' THEN 1 ELSE 0 END)",
+                "HF/product rows classified as near-stockout.",
+            ),
+            (
+                "boundary_investigation_rows",
+                "SUM(CASE WHEN dashboard_first_look_bucket = 'needs_boundary_investigation' THEN 1 ELSE 0 END)",
+                "Rows needing boundary investigation.",
+            ),
+            (
+                "reference_product_review_rows",
+                "SUM(CASE WHEN dashboard_first_look_bucket = 'needs_reference_product_review' THEN 1 ELSE 0 END)",
+                "Rows needing reference/product review.",
+            ),
+            (
+                "rows_with_open_issue_context",
+                "SUM(CASE WHEN open_issue_class_count > 0 THEN 1 ELSE 0 END)",
+                "Stock-position rows carrying at least one open issue class.",
+            ),
+            (
+                "open_issue_class_rows",
+                "SUM(open_issue_class_count)",
+                "Open issue-class rows carried as drilldown context.",
+            ),
+            (
+                "current_stock_quantity",
+                "SUM(current_snapshot_base_unit_quantity)",
+                "Current routine stocktake quantity.",
+            ),
+            (
+                "boundary_available_quantity",
+                "SUM(boundary_available_base_unit_quantity)",
+                "Boundary available quantity.",
+            ),
+            (
+                "boundary_apparent_consumption_quantity",
+                "SUM(boundary_adjusted_apparent_consumption_base_unit_quantity)",
+                "Boundary apparent consumption quantity.",
+            ),
+            (
+                "current_above_boundary_quantity",
+                "SUM(unexplained_current_above_boundary_quantity)",
+                "Current stock above modeled boundary quantity.",
+            ),
+        ],
+    },
+    "mu": {
+        "schema": "supply_work",
+        "table_name": "supply_amdd_boundary_mu_stock_summary_dashboard",
+        "main_dttm_col": "business_month",
+        "description": (
+            "Task39 AMDD/routine boundary dashboard summary by MU route group, "
+            "product, base unit, and business month."
+        ),
+        "metrics": [
+            ("mu_summary_rows", "COUNT(*)", "MU/product/month summary rows."),
+            (
+                "mu_stock_holders",
+                "SUM(stock_holders)",
+                "Holder/product rows represented by the MU summary.",
+            ),
+            (
+                "mu_stockout_holders",
+                "SUM(stockout_holders)",
+                "Stockout holders represented by the MU summary.",
+            ),
+            (
+                "mu_near_stockout_holders",
+                "SUM(near_stockout_holders)",
+                "Near-stockout holders represented by the MU summary.",
+            ),
+            (
+                "mu_boundary_investigation_rows",
+                "SUM(boundary_investigation_rows)",
+                "Boundary investigation rows represented by the MU summary.",
+            ),
+            (
+                "mu_reference_product_review_rows",
+                "SUM(reference_product_review_rows)",
+                "Reference/product review rows represented by the MU summary.",
+            ),
+            (
+                "mu_current_stock_quantity",
+                "SUM(current_stock_quantity)",
+                "Current stock quantity represented by the MU summary.",
+            ),
+        ],
+    },
     "projection": {
         "schema": "supply_work",
         "table_name": "supply_amdd_routine_boundary_reporting_projection",
@@ -157,6 +273,8 @@ DATASETS = {
 }
 
 COLUMN_DESCRIPTIONS = {
+    "stock_position_dashboard_key": "Stable key for the Task39 stock-position dashboard row.",
+    "mu_stock_summary_dashboard_key": "Stable key for the Task39 MU stock summary row.",
     "reporting_projection_key": "Stable analytical key for the Task37 reporting projection row.",
     "issue_scope_key": "Stable analytical key for one issue class on one reporting projection row.",
     "boundary_source_trace_key": "Stable key for one source trace row.",
@@ -170,6 +288,12 @@ COLUMN_DESCRIPTIONS = {
     "stock_org_unit_uid": "Org-unit UID used as the stock holder in the routine surface.",
     "stock_org_unit_code": "Org-unit code used as the stock holder in the routine surface.",
     "stock_org_unit_name": "Org-unit name used as the stock holder in the routine surface.",
+    "target_route_mu_relationship_key": "Reference-layer relationship key for target HF to MU route/group context.",
+    "target_route_mu_org_unit_uid": "MU org-unit UID from accepted route/group context.",
+    "target_route_mu_org_unit_code": "MU org-unit code from accepted route/group context.",
+    "target_route_mu_org_unit_name": "MU org-unit name from accepted route/group context.",
+    "target_route_mu_context_status": "Status of optional target-HF to MU route/group context.",
+    "dashboard_mu_name": "MU label used in the dashboard, with an explicit unmapped label when MU context is missing.",
     "product_key": "Mapped product key used by both routine and AMDD surfaces.",
     "product_family": "Product family grouping from the product/unit bridge.",
     "base_unit_key": "Base unit used for quantity comparison.",
@@ -180,8 +304,14 @@ COLUMN_DESCRIPTIONS = {
     "boundary_adjusted_apparent_consumption_base_unit_quantity": "Reporting interpretation: boundary available quantity minus current routine stocktake quantity.",
     "unexplained_current_above_boundary_quantity": "Amount by which current stock exceeds boundary available quantity.",
     "routine_receipt_window_base_unit_quantity": "Routine receipt quantity observed inside the routine period window.",
+    "days_since_current_stocktake": "Days between dashboard build date and the current selected routine stocktake date.",
+    "stockout_since_business_month": "First business month in the current consecutive stockout run.",
+    "stockout_since_date": "First selected routine stocktake date in the current consecutive stockout run.",
+    "stockout_months_in_current_run": "Number of consecutive monthly stock-position rows in the current stockout run.",
     "current_snapshot_base_unit_quantity": "Current selected routine stocktake quantity.",
     "previous_snapshot_base_unit_quantity": "Previous selected routine stocktake quantity.",
+    "stock_change_from_previous_base_unit_quantity": "Current stocktake quantity minus previous stocktake quantity.",
+    "stock_change_direction": "Direction of stock change since the previous selected stocktake.",
     "routine_inferred_consumption_base_unit_quantity": "Routine-only inferred/apparent consumption value copied unchanged from the routine surface.",
     "amdd_campaign_boundary_available_quantity": "AMDD campaign-boundary available quantity from the accepted AMDD boundary interface.",
     "amdd_target_receipt_quantity": "AMDD target-holder receipt quantity.",
@@ -191,6 +321,38 @@ COLUMN_DESCRIPTIONS = {
     "boundary_model_status": "Deterministic boundary reporting model status.",
     "routine_negative_boundary_status": "How the boundary model relates to routine negative inferred values.",
     "stock_risk_status": "Stockout or near-stockout risk class from the boundary reporting model.",
+    "stock_position_status": "Dashboard stock-position status at holder/product/month grain.",
+    "dashboard_first_look_bucket": "Primary first-look dashboard bucket for the stock-position row.",
+    "dashboard_priority_rank": "Numeric first-look priority rank used for dashboard ordering.",
+    "dashboard_first_look_label": "Human-readable first-look label for the stock-position row.",
+    "dashboard_drill_lane": "Suggested drill lane for the stock-position row.",
+    "issue_class_row_count": "Number of Task37 issue-class rows attached to this stock-position row.",
+    "open_issue_class_count": "Number of open issue-class rows attached to this stock-position row.",
+    "critical_issue_class_count": "Number of critical issue-class rows attached to this stock-position row.",
+    "warning_issue_class_count": "Number of warning issue-class rows attached to this stock-position row.",
+    "review_issue_class_count": "Number of review issue-class rows attached to this stock-position row.",
+    "context_issue_class_count": "Number of context-only issue-class rows attached to this stock-position row.",
+    "open_issue_classes": "Array of open issue classes attached to this stock-position row.",
+    "high_priority_issue_classes": "Array of critical/warning issue classes attached to this stock-position row.",
+    "open_investigation_lanes": "Array of open investigation lanes attached to this stock-position row.",
+    "stock_position_rows": "Count of stock-position rows represented by a summary row.",
+    "stock_holders": "Count of holder/product rows represented by a summary row.",
+    "stockout_hf_product_rows": "Count of HF/product rows classified as stockout.",
+    "stockout_holders": "Count of holders with stockout rows in the summary.",
+    "near_stockout_hf_product_rows": "Count of HF/product rows classified as near-stockout.",
+    "near_stockout_holders": "Count of holders with near-stockout rows in the summary.",
+    "boundary_investigation_rows": "Count of rows needing boundary investigation.",
+    "reference_product_review_rows": "Count of rows needing reference/product review.",
+    "current_stock_quantity": "Current stock quantity represented by the summary.",
+    "boundary_available_quantity": "Boundary available quantity represented by the summary.",
+    "boundary_apparent_consumption_quantity": "Boundary apparent consumption quantity represented by the summary.",
+    "current_above_boundary_quantity": "Current stock above boundary quantity represented by the summary.",
+    "earliest_stockout_since_business_month": "Earliest stockout-since month represented by the MU summary row.",
+    "earliest_stockout_since_date": "Earliest stockout-since date represented by the MU summary row.",
+    "open_issue_class_rows": "Open issue-class rows represented by the summary.",
+    "critical_issue_class_rows": "Critical issue-class rows represented by the summary.",
+    "warning_issue_class_rows": "Warning issue-class rows represented by the summary.",
+    "review_issue_class_rows": "Review issue-class rows represented by the summary.",
     "reporting_issue_classes": "Array of issue/context classes exposed to BI and investigation workflows.",
     "recommended_investigation_lanes": "Array of suggested review lanes for monitoring staff.",
     "issue_class": "One issue or context class for an issue-queue row.",
@@ -212,6 +374,8 @@ COLUMN_DESCRIPTIONS = {
 }
 
 COLUMN_LABELS = {
+    "stock_position_dashboard_key": "Stock Position Key",
+    "mu_stock_summary_dashboard_key": "MU Summary Key",
     "reporting_projection_key": "Projection Key",
     "issue_scope_key": "Issue Key",
     "boundary_source_trace_key": "Trace Key",
@@ -224,6 +388,12 @@ COLUMN_LABELS = {
     "stock_org_unit_uid": "Stock Holder UID",
     "stock_org_unit_code": "Stock Holder Code",
     "stock_org_unit_name": "Stock Holder",
+    "target_route_mu_relationship_key": "MU Relationship Key",
+    "target_route_mu_org_unit_uid": "MU UID",
+    "target_route_mu_org_unit_code": "MU Code",
+    "target_route_mu_org_unit_name": "MU",
+    "target_route_mu_context_status": "MU Context Status",
+    "dashboard_mu_name": "MU",
     "product_key": "Product",
     "product_family": "Product Family",
     "base_unit_key": "Base Unit",
@@ -234,8 +404,14 @@ COLUMN_LABELS = {
     "boundary_adjusted_apparent_consumption_base_unit_quantity": "Boundary Apparent Consumption",
     "unexplained_current_above_boundary_quantity": "Current Above Boundary",
     "routine_receipt_window_base_unit_quantity": "Routine Top-up",
+    "days_since_current_stocktake": "Days Since Stocktake",
+    "stockout_since_business_month": "Stockout Since Month",
+    "stockout_since_date": "Stockout Since Date",
+    "stockout_months_in_current_run": "Stockout Months",
     "current_snapshot_base_unit_quantity": "Current Stocktake",
     "previous_snapshot_base_unit_quantity": "Previous Stocktake",
+    "stock_change_from_previous_base_unit_quantity": "Stock Change",
+    "stock_change_direction": "Stock Change Direction",
     "routine_inferred_consumption_base_unit_quantity": "Routine Inferred",
     "amdd_campaign_boundary_available_quantity": "AMDD Boundary Available",
     "amdd_target_receipt_quantity": "AMDD Receipt",
@@ -245,6 +421,38 @@ COLUMN_LABELS = {
     "boundary_model_status": "Boundary Status",
     "routine_negative_boundary_status": "Routine Negative Status",
     "stock_risk_status": "Stock Risk",
+    "stock_position_status": "Stock Position",
+    "dashboard_first_look_bucket": "First-look Bucket",
+    "dashboard_priority_rank": "Priority Rank",
+    "dashboard_first_look_label": "First-look Label",
+    "dashboard_drill_lane": "Drill Lane",
+    "issue_class_row_count": "Issue Class Rows",
+    "open_issue_class_count": "Open Issue Classes",
+    "critical_issue_class_count": "Critical Issue Classes",
+    "warning_issue_class_count": "Warning Issue Classes",
+    "review_issue_class_count": "Review Issue Classes",
+    "context_issue_class_count": "Context Issue Classes",
+    "open_issue_classes": "Open Issue Classes",
+    "high_priority_issue_classes": "High-priority Issue Classes",
+    "open_investigation_lanes": "Open Investigation Lanes",
+    "stock_position_rows": "Stock Position Rows",
+    "stock_holders": "Stock Holders",
+    "stockout_hf_product_rows": "Stockout HF/Product Rows",
+    "stockout_holders": "Stockout Holders",
+    "near_stockout_hf_product_rows": "Near-stockout HF/Product Rows",
+    "near_stockout_holders": "Near-stockout Holders",
+    "boundary_investigation_rows": "Boundary Investigation Rows",
+    "reference_product_review_rows": "Reference/Product Review Rows",
+    "current_stock_quantity": "Current Stock",
+    "boundary_available_quantity": "Boundary Available",
+    "boundary_apparent_consumption_quantity": "Boundary Apparent Consumption",
+    "current_above_boundary_quantity": "Current Above Boundary",
+    "earliest_stockout_since_business_month": "Earliest Stockout Month",
+    "earliest_stockout_since_date": "Earliest Stockout Date",
+    "open_issue_class_rows": "Open Issue Class Rows",
+    "critical_issue_class_rows": "Critical Issue Class Rows",
+    "warning_issue_class_rows": "Warning Issue Class Rows",
+    "review_issue_class_rows": "Review Issue Class Rows",
     "reporting_issue_classes": "Issue Classes",
     "recommended_investigation_lanes": "Investigation Lanes",
     "issue_class": "Issue Class",
@@ -266,6 +474,26 @@ COLUMN_LABELS = {
 }
 
 METRIC_LABELS = {
+    "stock_position_rows": "Stock Position Rows",
+    "stockout_holders": "HFs With Stockout",
+    "stockout_hf_product_rows": "Stockout HF/Product Rows",
+    "near_stockout_holders": "HFs Near Stockout",
+    "near_stockout_hf_product_rows": "Near-stockout HF/Product Rows",
+    "boundary_investigation_rows": "Boundary Investigation Rows",
+    "reference_product_review_rows": "Reference/Product Review Rows",
+    "rows_with_open_issue_context": "Rows With Open Context",
+    "open_issue_class_rows": "Open Issue Class Rows",
+    "current_stock_quantity": "Current Stock",
+    "boundary_available_quantity": "Boundary Available Quantity",
+    "boundary_apparent_consumption_quantity": "Boundary Apparent Consumption",
+    "current_above_boundary_quantity": "Current Above Boundary Quantity",
+    "mu_summary_rows": "MU Summary Rows",
+    "mu_stock_holders": "MU Stock Holders",
+    "mu_stockout_holders": "MU Stockout Holders",
+    "mu_near_stockout_holders": "MU Near-stockout Holders",
+    "mu_boundary_investigation_rows": "MU Boundary Investigation Rows",
+    "mu_reference_product_review_rows": "MU Reference/Product Review Rows",
+    "mu_current_stock_quantity": "MU Current Stock",
     "projection_rows": "Projection Rows",
     "stockout_rows": "Stockout Rows",
     "near_stockout_rows": "Near-stockout Rows",
@@ -273,7 +501,6 @@ METRIC_LABELS = {
     "routine_negative_covered_rows": "Routine Negative Covered Rows",
     "current_exceeds_boundary_rows": "Current Exceeds Boundary Rows",
     "product_or_uom_review_rows": "Product/UOM Review Rows",
-    "boundary_available_quantity": "Boundary Available Quantity",
     "boundary_adjusted_apparent_consumption_quantity": "Boundary Apparent Consumption",
     "unexplained_current_above_boundary_quantity": "Current Above Boundary Quantity",
     "issue_rows": "Issue Rows",
@@ -394,6 +621,22 @@ def trend_params(dataset, metrics):
     return params
 
 
+def line_params(dataset, metrics):
+    params = base_params(dataset, "echarts_timeseries_line")
+    params.update(
+        {
+            "granularity_sqla": dataset.main_dttm_col,
+            "metrics": metrics,
+            "row_limit": 10000,
+            "show_legend": True,
+            "time_grain_sqla": "P1M",
+            "x_axis": dataset.main_dttm_col,
+            "y_axis_format": "SMART_NUMBER",
+        }
+    )
+    return params
+
+
 def chart_component(chart_id, row_id, column_id, width, height, slices):
     chart = slices[chart_id]
     return {
@@ -485,12 +728,19 @@ def dashboard_layout(chart_ids, slices):
         "GRID_ID": {
             "children": [
                 "ROW-kpis",
-                "HEADER-action",
-                "ROW-action",
+                "HEADER-firstlook",
+                "ROW-firstlook",
+                "HEADER-mu",
+                "ROW-mu",
                 "HEADER-trend",
                 "ROW-trend",
                 "HEADER-queue",
                 "ROW-queue",
+                "HEADER-stockchange",
+                "ROW-stockchange",
+                "DIVIDER-issue",
+                "HEADER-issue",
+                "ROW-issue",
                 "DIVIDER-trace",
                 "HEADER-trace",
                 "ROW-trace",
@@ -504,39 +754,71 @@ def dashboard_layout(chart_ids, slices):
         layout,
         "ROW-kpis",
         [
-            {"chart_id": chart_ids["open"], "width": 3, "height": 22},
-            {"chart_id": chart_ids["stockout"], "width": 3, "height": 22},
-            {"chart_id": chart_ids["near"], "width": 3, "height": 22},
-            {"chart_id": chart_ids["gap"], "width": 3, "height": 22},
+            {"chart_id": chart_ids["stock_positions"], "width": 3, "height": 22},
+            {"chart_id": chart_ids["current_stock"], "width": 3, "height": 22},
+            {"chart_id": chart_ids["stockout_hfs"], "width": 3, "height": 22},
+            {"chart_id": chart_ids["near_hfs"], "width": 3, "height": 22},
         ],
         slices,
     )
-    layout["HEADER-action"] = header_component(
-        "HEADER-action", "Issue Classes And Investigation Lanes"
+    layout["HEADER-firstlook"] = header_component(
+        "HEADER-firstlook", "First-look Stock Position"
     )
     add_chart_row(
         layout,
-        "ROW-action",
+        "ROW-firstlook",
         [
-            {"chart_id": chart_ids["issue_summary"], "width": 12, "height": 48},
+            {"chart_id": chart_ids["firstlook"], "width": 12, "height": 42},
         ],
         slices,
     )
-    layout["HEADER-trend"] = header_component("HEADER-trend", "Boundary Status By Month")
+    layout["HEADER-mu"] = header_component("HEADER-mu", "MU Stock Risk")
+    add_chart_row(
+        layout,
+        "ROW-mu",
+        [
+            {"chart_id": chart_ids["mu_summary"], "width": 12, "height": 54},
+        ],
+        slices,
+    )
+    layout["HEADER-trend"] = header_component("HEADER-trend", "Stock Risk By Month")
     add_chart_row(
         layout,
         "ROW-trend",
         [
-            {"chart_id": chart_ids["trend"], "width": 12, "height": 44},
+            {"chart_id": chart_ids["risk_trend"], "width": 12, "height": 44},
         ],
         slices,
     )
-    layout["HEADER-queue"] = header_component("HEADER-queue", "HF/Product Investigation Queue")
+    layout["HEADER-queue"] = header_component("HEADER-queue", "HF/Product Stock Queue")
     add_chart_row(
         layout,
         "ROW-queue",
         [
             {"chart_id": chart_ids["queue"], "width": 12, "height": 74},
+        ],
+        slices,
+    )
+    layout["HEADER-stockchange"] = header_component(
+        "HEADER-stockchange", "Stock Change Drilldown"
+    )
+    add_chart_row(
+        layout,
+        "ROW-stockchange",
+        [
+            {"chart_id": chart_ids["stock_change"], "width": 12, "height": 44},
+        ],
+        slices,
+    )
+    layout["DIVIDER-issue"] = divider_component("DIVIDER-issue")
+    layout["HEADER-issue"] = header_component(
+        "HEADER-issue", "Issue Class Drilldown"
+    )
+    add_chart_row(
+        layout,
+        "ROW-issue",
+        [
+            {"chart_id": chart_ids["issue_summary"], "width": 12, "height": 46},
         ],
         slices,
     )
@@ -612,6 +894,8 @@ def dashboard_metadata(chart_ids, datasets):
                 "NATIVE_FILTER-business-month",
                 "Business Month",
                 [
+                    (datasets["position"].id, "business_month"),
+                    (datasets["mu"].id, "business_month"),
                     (datasets["projection"].id, "business_month"),
                     (datasets["issue"].id, "business_month"),
                     (datasets["trace"].id, "business_month"),
@@ -622,11 +906,42 @@ def dashboard_metadata(chart_ids, datasets):
                 "NATIVE_FILTER-product",
                 "Product",
                 [
+                    (datasets["position"].id, "product_key"),
+                    (datasets["mu"].id, "product_key"),
                     (datasets["projection"].id, "product_key"),
                     (datasets["issue"].id, "product_key"),
                     (datasets["trace"].id, "product_key"),
                 ],
                 all_ids,
+            ),
+            native_filter(
+                "NATIVE_FILTER-mu",
+                "MU",
+                [
+                    (datasets["position"].id, "dashboard_mu_name"),
+                    (datasets["mu"].id, "dashboard_mu_name"),
+                ],
+                all_ids,
+            ),
+            native_filter(
+                "NATIVE_FILTER-stock-position",
+                "Stock Position",
+                [(datasets["position"].id, "stock_position_status")],
+                [
+                    chart_id
+                    for key, chart_id in chart_ids.items()
+                    if key
+                    in {
+                        "stockout_hfs",
+                        "near_hfs",
+                        "firstlook",
+                        "risk_trend",
+                        "queue",
+                        "stock_change",
+                        "stock_positions",
+                        "current_stock",
+                    }
+                ],
             ),
             native_filter(
                 "NATIVE_FILTER-severity",
@@ -726,7 +1041,10 @@ def upsert_dataset(db, spec, admin_id):
             or column.column_name.replace("_", " ").capitalize(),
         )
         if hasattr(column, "verbose_name"):
-            column.verbose_name = COLUMN_LABELS.get(column.column_name)
+            column.verbose_name = COLUMN_LABELS.get(
+                column.column_name,
+                column.column_name.replace("_", " ").title(),
+            )
 
     existing = {m.metric_name: m for m in dataset.metrics}
     keep_names = set()
@@ -812,8 +1130,9 @@ def upsert_dashboard(db, chart_ids, slices, datasets, admin_id):
     dashboard.slug = DASHBOARD_SLUG
     dashboard.published = True
     dashboard.description = (
-        "AMDD/routine boundary investigative dashboard over Task37 reporting "
-        "projection, source trace, and issue queue."
+        "AMDD/routine boundary investigative dashboard over Task39 stock "
+        "position presentation surfaces with Task37 issue and source-trace "
+        "drilldown."
     )
     dashboard.css = SUPPLY_CSS
     dashboard.position_json = json.dumps(dashboard_layout(chart_ids, slices))
@@ -835,36 +1154,85 @@ with app.app_context():
     }
 
     issue = datasets["issue"]
-    projection = datasets["projection"]
+    position = datasets["position"]
+    mu = datasets["mu"]
     trace = datasets["trace"]
 
     chart_specs = {
-        "open": (
-            "AMDD Boundary - Open Analytics Issues",
-            issue,
+        "stock_positions": (
+            "AMDD Boundary - Stock Positions Modeled",
+            position,
             "big_number_total",
-            big_number_params(issue, "open_analytics_issues"),
+            big_number_params(position, "stock_position_rows"),
         ),
-        "stockout": (
-            "AMDD Boundary - Stockout Candidates",
-            issue,
+        "current_stock": (
+            "AMDD Boundary - Current Stock Quantity",
+            position,
             "big_number_total",
-            big_number_params(issue, "stockout_candidate_issues"),
+            big_number_params(position, "current_stock_quantity"),
         ),
-        "near": (
-            "AMDD Boundary - Near Stockout Candidates",
-            issue,
+        "stockout_hfs": (
+            "AMDD Boundary - HFs With Stockout",
+            position,
             "big_number_total",
-            big_number_params(issue, "near_stockout_candidate_issues"),
+            big_number_params(position, "stockout_holders"),
         ),
-        "gap": (
-            "AMDD Boundary - Routine Negative Gaps",
-            issue,
+        "near_hfs": (
+            "AMDD Boundary - HFs Near Stockout",
+            position,
             "big_number_total",
-            big_number_params(issue, "routine_negative_gap_issues"),
+            big_number_params(position, "near_stockout_holders"),
+        ),
+        "firstlook": (
+            "AMDD Boundary - First Look Summary",
+            position,
+            "table",
+            table_params(
+                position,
+                [
+                    "dashboard_first_look_bucket",
+                    "dashboard_first_look_label",
+                    "dashboard_drill_lane",
+                ],
+                [
+                    "stock_position_rows",
+                    "stockout_holders",
+                    "near_stockout_holders",
+                    "boundary_investigation_rows",
+                    "reference_product_review_rows",
+                    "current_stock_quantity",
+                    "open_issue_class_rows",
+                ],
+                row_limit=100,
+                order_metric="stock_position_rows",
+            ),
+        ),
+        "mu_summary": (
+            "AMDD Boundary - MU Stock Risk Summary",
+            mu,
+            "table",
+            table_params(
+                mu,
+                [
+                    "business_month",
+                    "dashboard_mu_name",
+                    "target_route_mu_context_status",
+                    "product_key",
+                ],
+                [
+                    "mu_stock_holders",
+                    "mu_stockout_holders",
+                    "mu_near_stockout_holders",
+                    "mu_boundary_investigation_rows",
+                    "mu_reference_product_review_rows",
+                    "mu_current_stock_quantity",
+                ],
+                row_limit=500,
+                order_metric="mu_stockout_holders",
+            ),
         ),
         "issue_summary": (
-            "AMDD Boundary - Issue Class Summary",
+            "AMDD Boundary - Issue Class Drilldown",
             issue,
             "table",
             table_params(
@@ -886,39 +1254,40 @@ with app.app_context():
                 order_metric="issue_rows",
             ),
         ),
-        "trend": (
-            "AMDD Boundary - Monthly Risk And Review",
-            projection,
+        "risk_trend": (
+            "AMDD Boundary - Monthly Stock Risk Trend",
+            position,
             "echarts_timeseries_bar",
             trend_params(
-                projection,
+                position,
                 [
-                    "stockout_rows",
-                    "near_stockout_rows",
-                    "routine_negative_gap_rows",
-                    "current_exceeds_boundary_rows",
-                    "product_or_uom_review_rows",
+                    "stockout_hf_product_rows",
+                    "near_stockout_hf_product_rows",
+                    "boundary_investigation_rows",
+                    "reference_product_review_rows",
                 ],
             ),
         ),
         "queue": (
-            "AMDD Boundary - HF Product Investigation Queue",
-            issue,
+            "AMDD Boundary - HF Product Stock Queue",
+            position,
             "table",
             table_params(
-                issue,
+                position,
                 [
                     "business_month",
+                    "dashboard_mu_name",
                     "stock_org_unit_name",
                     "target_hf_code",
                     "product_key",
-                    "issue_severity",
-                    "issue_class",
-                    "suggested_investigation_lane",
-                    "issue_workflow_status",
+                    "stock_position_status",
+                    "stockout_since_business_month",
+                    "current_selected_business_date",
+                    "dashboard_first_look_label",
+                    "dashboard_drill_lane",
                 ],
                 [
-                    "issue_rows",
+                    "stock_position_rows",
                     simple_metric(
                         "current_snapshot_base_unit_quantity", "Current stock"
                     ),
@@ -934,9 +1303,27 @@ with app.app_context():
                         "routine_inferred_consumption_base_unit_quantity",
                         "Routine inferred",
                     ),
+                    simple_metric(
+                        "open_issue_class_count",
+                        "Open issue classes",
+                    ),
                 ],
                 row_limit=500,
-                order_metric="issue_rows",
+                order_metric="stock_position_rows",
+            ),
+        ),
+        "stock_change": (
+            "AMDD Boundary - Stock Change Drilldown",
+            position,
+            "echarts_timeseries_line",
+            line_params(
+                position,
+                [
+                    "current_stock_quantity",
+                    "boundary_available_quantity",
+                    "boundary_apparent_consumption_quantity",
+                    "current_above_boundary_quantity",
+                ],
             ),
         ),
         "trace": (
