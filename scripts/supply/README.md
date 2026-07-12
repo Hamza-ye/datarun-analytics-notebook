@@ -360,10 +360,12 @@ AMDD/routine boundary reporting projection and investigation queue:
 - [67_check_supply_amdd_routine_boundary_reporting_projection.sql](/home/hamza/datarun_analytics/scripts/supply/67_check_supply_amdd_routine_boundary_reporting_projection.sql)
 - [provenance/task37_amdd_routine_boundary_reporting_projection_2026-07-12.md](/home/hamza/datarun_analytics/scripts/supply/provenance/task37_amdd_routine_boundary_reporting_projection_2026-07-12.md)
 
-Task37 is prepared but not yet materialized. It will produce the BI-ready
-reporting projection, source trace drilldown, and issue/action queue. SSH to
-`192.168.1.210` timed out before the build/check could run; rerun `66/67` when
-the connection returns.
+Task37 is built and checked with no errors. It produced `19,308` BI-ready
+reporting projection rows, `65,549` source-trace rows for drilldown, and
+`22,843` issue/action queue rows. Headline open issue classes include `2,797`
+stockout candidates, `2,236` near-stockout candidates, `371` routine negative
+boundary gaps remaining, `4,113` no-AMDD-target-holder matches, `432`
+holder-match/product-missing rows, and `6,351` product/UOM review rows.
 
 Next path:
 
@@ -381,11 +383,10 @@ quantity projection through the same product bridge.
 3. AMDD campaign inventory/accountability has a checked Task33 handoff, a
    checked Task34 selected-stocktake surface, a checked Task35
    reconciliation/accountability candidate, and a checked Task36
-   AMDD/routine campaign-boundary interface. Task37 reporting projection,
-   source trace, and issue queue scripts are prepared but still need DB
-   execution/check. Pause before treating Task36/Task37 as official routine
-   opening/reset truth or before building BI-facing consumers that collapse
-   review/status columns.
+   AMDD/routine campaign-boundary interface, and checked Task37 reporting
+   projection/source-trace/issue-queue surfaces. Pause before treating
+   Task36/Task37 as official routine opening/reset truth or before building
+   consumers that collapse review/status columns.
    Direct-HF alias gate rows for `MRDT`, `DRDT`, `PMQ`, and `DRDT25` remain
    visible product issue rows, and reference/no-detail rows remain carried with
    status instead of being dropped. The active sequencing/onboarding surface is
