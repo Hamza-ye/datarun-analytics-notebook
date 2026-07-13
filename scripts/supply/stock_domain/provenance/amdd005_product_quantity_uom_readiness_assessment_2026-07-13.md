@@ -1,10 +1,12 @@
 # AMDD-005 Product, Quantity, And UOM Readiness Assessment
 
-Date: 2026-07-13
+Date: 2026-07-14
 
-Status: source-read-only assessment complete; bounded treatments and one
-stocktake-unit question await program-owner review. No persistent database or
-consumer object was changed.
+Status: accepted through
+[ADR-012](../decisions/ADR-012-AMDD-PRODUCT-QUANTITY-AND-UOM-READINESS.md)
+after source-read-only, version-aware local-mirror profiling and direct
+program-owner unit confirmation. No persistent database or consumer object was
+changed.
 
 ## Owned Question
 
@@ -13,54 +15,62 @@ units, and product/UOM readiness states are supported for each accepted AMDD
 source/holder context?
 
 Inputs are the accepted AMDD-003 source lanes, AMDD-004 eligibility-bundle
-holder contexts, canonical source metadata and observations, the accepted
-routine product/UOM boundary, and the current product/unit bridge as comparison
-evidence. The output is a source-preserving readiness classification at exact
-AMDD repeat-detail grain.
+holder contexts, canonical observations, exact submitted template versions,
+the routine product/UOM boundary, and the current product/unit bridge as
+comparison evidence. The output is a source-preserving readiness
+classification at exact AMDD repeat-detail grain.
 
 ## Evidence Method
 
 The
 [reproducible profile](../discovery/sql/18_profile_amdd_005_product_quantity_uom_readiness.sql)
-ran against the local mirror at `2026-07-13 20:37:41+00` in a repeatable-read
-transaction. It created session-local tables and ended with `ROLLBACK`.
+last replayed against the local mirror at `2026-07-13 21:52:01+00`
+(`2026-07-14 00:52:01+03`) in a repeatable-read transaction. It created only
+session-local tables and ended with `ROLLBACK`.
 
-The profile reconstructs this path:
+The profile follows:
 
 ```text
 accepted activity/template lane
 -> exact assignment form + assigned-Team permission
--> AMDD-004 eligibility-bundle holder context
--> active source submission
+-> accepted AMDD holder context
+-> active source submission + exact stamped template version
 -> active repeat-detail event
 -> canonical product + quantity + recorded UOM values
--> current bridge comparison
--> accepted routine structural comparison
+-> submitted-version shape and current option-membership reconstruction
+-> current bridge and accepted routine comparison
 ```
 
-The six technical stop checks passed:
-
-- template UID/code agreement;
-- unique active submission UID;
-- unique repeat-detail event UID;
-- exact detail-event conservation;
-- product/quantity repeat-parent agreement; and
-- bridge-present status always carries a bridge product key.
+All seven technical stop checks returned zero, including detail-event
+conservation and resolution of a declared product and quantity field for every
+observed submission version.
 
 ## Source Shape And Natural Grain
 
-The eight AMDD source templates expose 21 relevant canonical fields:
+The canonical metadata retains an all-version inventory of 21 relevant fields:
+eight product fields, eight quantity fields, and five historical UOM fields.
+That inventory is not the form shape of every submission. The corrected profile
+reads `data_template_version.fields` for each submission's stamped version.
 
-- eight product-category fields;
-- eight numeric quantity fields; and
-- five recorded-UOM fields.
+This distinction is material for `wh_stocktake_901`:
 
-All product and quantity fields share the same repeat parent within their
-template. `inbound_receipt_902`, `stock_transfer_905`, and
-`wh_team_returns_904` have no UOM field. The other five templates have a UOM
-field, although a populated value is uncommon outside invoice evidence.
+- active evidence comprises 1,217 submissions, from `2026-01-09 13:18:50` to
+  `2026-02-12 13:15:28`;
+- version 11 contributed three submissions and version 12 contributed 1,214;
+- versions 11 and 12 both declare product and quantity but no UOM field; and
+- 101 details in 20 early target-HF version-12 submissions nevertheless retain
+  an old UOM value. They occurred from January 10 through January 13 and are
+  classified `recorded_uom_not_in_declared_version_shape`, not as ordinary
+  version-12 UOM evidence.
 
-The source population contains:
+The same check contains 20 invoice details from four version-9 submissions
+whose recorded UOM is absent from the declared version-9 shape. A separate
+current-state option-membership warning covers 123 movement details: 43
+direct-HF aliases and 80 older invoice category values. Because option values
+are mutable, this warning describes current reconstructability; it does not by
+itself prove that an historical submission was operationally invalid.
+
+The observed population is:
 
 | measure | result |
 | --- | ---: |
@@ -71,8 +81,7 @@ The source population contains:
 | submissions with no repeat detail | 94 |
 | details missing product | 0 |
 | details missing or nonnumeric quantity | 0 |
-| movement zero-quantity details | 1,090 |
-| stocktake zero-quantity details | 4,494 |
+| zero-quantity details | 5,584 |
 | negative-quantity details | 0 |
 
 The natural observed grain is:
@@ -82,185 +91,133 @@ activity UID
 + template UID/version
 + submission UID
 + repeat-detail event UID
-+ canonical product field/value
++ canonical product field/raw value
 + canonical quantity field/raw numeric value
-+ canonical UOM field/value when recorded
++ canonical UOM field/raw value when recorded
 ```
 
-Zero is a recorded quantity. A no-detail submission remains submission-level
-source evidence and produces no product-quantity fact.
+Zero is an observed quantity. A no-detail submission remains submission-level
+evidence and produces no product-quantity fact.
 
 ## Product Identity Evidence
 
-The current bridge covers 17,615 of 17,714 details. Its covered rows resolve to
-nine product identities:
+The current bridge resolves 17,615 details to nine identities also present in
+routine evidence: mRDT, dRDT, artesunate 60 mg injection, ACT20, ACT40, ACT60,
+ACT80, primaquine 15 mg, and primaquine 7.5 mg. Raw category codes remain
+source provenance.
 
-- mRDT;
-- dRDT;
-- artesunate 60 mg injection;
-- ACT20, ACT40, ACT60, and ACT80; and
-- primaquine 15 mg and primaquine 7.5 mg.
+`ARTSUPP` is a distinct artesunate-suppository product, not an injection alias.
+Its only AMDD detail is preserved, but its recorded `ARTINJAmpoule` UOM makes
+that specific product/UOM pair inconsistent and not effect-ready.
 
-The identity comparison is independently coherent with the accepted routine
-handoff. At current bridge product + quantity-context + base-unit grain, all
-nine identities occur in both AMDD and routine movement evidence, and all nine
-occur in both AMDD and routine stocktake evidence. Raw stocktake option codes
-differ between the two templates, but the product identities converge through
-the same reviewed bridge rows.
+The supported identity convergence is sufficient for later shared product
+references and observation/movement fact families. It does not merge AMDD and
+routine facts or accept the current bridge's physical-unit choices.
 
-This supports a shared later product dimension and shared observation/movement
-fact families while retaining domain, activity, template, raw category, and
-quantity-context provenance.
+## Accepted Unit Rule
 
-## Current Bridge Coverage
+Unit meaning follows the source value encoded and shown to the user; holder
+context does not override that value.
 
-| quantity context | bridge state | details | submissions | distinct raw categories |
-| --- | --- | ---: | ---: | ---: |
-| movement | row present; recorded UOM also present | 100 | 36 | 5 |
-| movement | row present; source template has no UOM field | 213 | 33 | 9 |
-| movement | row present; UOM field absent or unpopulated on the detail | 9,725 | 1,523 | 9 |
-| movement | bridge gap | 99 | 52 | 5 |
-| stocktake | row present; recorded UOM also present | 101 | 20 | 8 |
-| stocktake | row present; UOM field unpopulated on the detail | 7,476 | 1,175 | 9 |
+When a submitted version declares and records a UOM, the product + recorded-UOM
+pair is the unit-bearing source pair and must be internally compatible.
+Otherwise, an accepted explicit category code/label supplies the unit:
 
-The 99 movement bridge-gap details are fully explained by these raw source
-categories:
-
-| lane | category | details | readiness |
-| --- | --- | ---: | --- |
-| direct-HF receipt | `MRDT` | 20 | existing direct-HF alias unit gate |
-| direct-HF receipt | `DRDT` | 3 | existing direct-HF alias unit gate |
-| direct-HF receipt | `PMQ` | 19 | existing direct-HF alias unit gate |
-| direct-HF damaged/expired removal | `DRDT25` | 1 | existing direct-HF alias unit gate |
-| invoice | `MRDT` | 30 | exact recorded invoice UOM available |
-| invoice | `DRDT` | 6 | exact recorded invoice UOM available |
-| invoice | `PMQ` | 19 | exact recorded invoice UOM available |
-| invoice | `ARTSUPP` | 1 | distinct unmapped product/UOM pair |
-
-The direct-HF subtotal is 43 details, exactly matching the existing
-`AMDD-002-direct-hf-movement-alias-uom` gate. The invoice subtotal is 56
-details. Invoice rows carry recorded UOM and therefore require a product +
-recorded-UOM rule rather than a category-only fallback.
-
-## Recorded UOM Evidence
-
-Only 257 details carry a recorded UOM value:
-
-- all 156 invoice details; and
-- 101 target-holder stocktake details.
-
-The invoice evidence contains two internally inconsistent pairs, both in
-submission `J0kBh7ChKWF`, assignment `aMDXOm0e4n1`:
-
-| detail event | product | recorded UOM | raw quantity |
+| source value | submitted unit | comparison base | multiplier |
 | --- | --- | --- | ---: |
-| `01KE7FZ5CQ0X547CCXA29DP4X3` | `ACT60` | `ACT80Tape` | 3 |
-| `01KE7FZ5CQ2AYASRR1GHFX1C7N` | `MRDT` | `DRDTKit25Test` | 2 |
+| `MRDT` | individual mRDT cassette/test | mRDT cassette/test | 1 |
+| `DRDT` | individual dRDT cassette/test | dRDT cassette/test | 1 |
+| `MRDT25` | pack of 25 mRDT cassettes/tests | mRDT cassette/test | 25 |
+| `DRDT10` | pack of 10 dRDT cassettes/tests | dRDT cassette/test | 10 |
+| `ACT20`, `ACT40`, `ACT60`, `ACT80` | matching strip/full treatment course | same ACT band strip/course | 1 |
+| `ARTINJ` | artesunate injection ampoule | ampoule | 1 |
+| `ARTSUPP` | artesunate suppository | suppository | 1 |
 
-The other recorded invoice combinations align by their source option codes,
-including ACT treatment bands, artesunate ampoules, RDT kit sizes, and the two
-primaquine strip strengths. The two rows above require source review and remain
-raw evidence.
+This rule applies in target-HF, store, and other accepted source contexts. It
+does not turn a stale field, an incompatible product/UOM pair, or an unknown
+alias into accepted effect evidence.
 
-## Unit Readiness By Source Family
+Primaquine 15 mg and 7.5 mg identities remain available with raw quantities,
+but their cross-context physical comparison unit remains unresolved. The one
+`DRDT25` return alias is not silently converted to the current `DRDT10`
+category and remains a review case.
 
-### Category-implied movement units
+## Version And Pair Exceptions
 
-The plan-style movement categories align structurally with the accepted routine
-rules:
+The 257 recorded-UOM details consist of 156 invoice details and 101 stale-shape
+stocktake details. Three invoice product/UOM combinations are internally
+inconsistent:
 
-| source category | supported product/unit candidate |
-| --- | --- |
-| `MRDT25` | mRDT pack of 25 tests; cassette/test comparison base |
-| `DRDT10` | dRDT pack of 10 tests; cassette/test comparison base |
-| `ACT20`, `ACT40`, `ACT60`, `ACT80` | matching strip/blister/full-treatment unit; multiplier 1 |
-| `ARTINJ` | 60 mg ampoule/vial; multiplier 1 |
+| product | recorded UOM | details | disposition |
+| --- | --- | ---: | --- |
+| `ACT60` | `ACT80Tape` | 1 | preserve and review |
+| `MRDT` | `DRDTKit25Test` | 1 | preserve and review |
+| `ARTSUPP` | `ARTINJAmpoule` | 1 | preserve and review |
 
-These codes occur in target receipt/removal, store-team receipt/return, and the
-two currently parked middle-chain templates. Product/UOM readiness is
-independent of the later movement-side interpretation.
+The first two occur in submission `J0kBh7ChKWF`; the suppository/injection
+pair occurs in a separate invoice. All three remain traceable source evidence
+and are excluded from accepted unit conversion.
 
-The two primaquine category codes identify distinct strengths, but the accepted
-routine decision does not yet establish their physical comparison unit. Their
-identity and raw quantity are ready; unit-dependent cross-context arithmetic is
-not.
+For a declared invoice UOM, compatible RDT pack codes carry their recorded pack
+size even though the product category is generic. For example,
+`MRDT/MRDTKit25Test` is a 25-test pack when the pair is shape-valid and
+compatible. Generic `MRDT` or `DRDT` without a declared recorded UOM remains an
+individual cassette/test under the accepted rule.
 
-### Stocktake units
+## Current Bridge Disposition
 
-The current bridge treats all AMDD `wh_stocktake_901` RDT categories as
-individual cassette/test balances with multiplier 1, including `MRDT25` and
-`DRDT10`. It treats ACT and primaquine as `current_convention_unit` with
-multiplier 1. This rule came from
-[Task40](../../provenance/task40_amdd_stocktake_uom_gate_closure_2026-07-12.md),
-whose own status says user review was not done; source observations cannot
-prove the physical counting convention because 7,476 of 7,577 stocktake
-details have no recorded UOM value.
+The current bridge is comparison evidence, not the accepted AMDD handoff.
+Most importantly, it currently assigns multiplier 1 to 1,611 pack-coded
+stocktake details that the accepted rule assigns ×25 or ×10:
 
-The product identities and raw stocktake quantities are supported. Acceptance
-of physical stocktake units requires the program-owner/domain confirmation
-stated below.
+| category | target-HF details | store details | total |
+| --- | ---: | ---: | ---: |
+| `MRDT25` | 1,035 | 33 | 1,068 |
+| `DRDT10` | 513 | 30 | 543 |
 
-### Current bridge disposition
+It also retains placeholder ACT unit names, marks primaquine unit effects
+`valid`, lacks product+recorded-UOM invoice rules, and lacks direct-HF generic
+alias rules. These are bounded later contract/bridge corrections; AMDD-005
+does not mutate the bridge or authorize downstream replay.
 
-The current bridge is useful evidence and its nine product identities survive
-the independent comparison. Its physical-unit state is not yet the complete
-AMDD-005 handoff:
+The earlier 43-row direct-HF alias gate is narrowed by the accepted rule:
 
-- ACT still uses the placeholder `current_convention_unit` instead of the
-  accepted named strip/blister/course unit;
-- primaquine rows are marked `valid` although the accepted routine boundary
-  excludes unit-dependent primaquine arithmetic;
-- the 43 direct-HF alias rows have no bridge rule;
-- the 56 explicit-UOM invoice rows have no product+UOM rule; and
-- the stocktake smallest-unit convention lacks program-owner review.
-
-This is a later narrow contract/bridge correction after AMDD-005 acceptance,
-not a replacement product model created by this assessment.
+- 20 `MRDT` and three `DRDT` receipt details now have accepted unit meaning ×1,
+  while retaining their source-option warning;
+- 19 `PMQ` receipt details remain unit-unresolved; and
+- one `DRDT25` return detail remains an unaccepted stale alias.
 
 ## Classification
 
 | finding | classification | disposition |
 | --- | --- | --- |
-| Exact 17,714-row observed detail grain and source trace | `F0` surviving fact structure | Carry into the AMDD handoff. |
-| Nine core product identities converge with routine | `F0` surviving product identity | Accept as the shared identity candidates. |
-| Named non-primaquine movement units align with accepted routine meanings | `F0` supported cross-domain rule | Accept after program-owner review. |
-| Primaquine physical comparison unit | `F5` unresolved business meaning | Preserve identity/raw quantity; keep unit-dependent effect unavailable. |
-| Forty-three direct-HF alias details | `F5` existing lane-specific unit gate | Preserve as unresolved under `AMDD-002`. |
-| Fifty-six invoice bridge gaps with recorded UOM | `F3` missing product+recorded-UOM bridge rule | Preserve exact pairs for later contract work. |
-| Two inconsistent invoice product/UOM pairs | `F1` source-data review issue | Preserve exact trace; exclude from an accepted pair rule. |
-| Task40 stocktake multiplier-1 convention | `F5` unreviewed business meaning | Confirm holder-wide physical counting convention. |
-| Placeholder ACT and valid primaquine bridge statuses | `F2` narrow later bridge correction | Reconcile after the bounded meanings are accepted. |
+| Exact 17,714-row detail grain and trace | `F0` surviving fact structure | Carry into the AMDD handoff. |
+| Nine bridge identities converge with routine | `F0` surviving identity | Accept as shared identity candidates with raw codes retained. |
+| Source-labelled non-primaquine units | `F0` accepted bounded rule | Use the accepted precedence and multipliers above in later contracts. |
+| Primaquine comparison unit | `F5` unresolved business meaning | Preserve identity/raw quantity; keep unit-dependent effects unavailable. |
+| 121 stale-version-shape details | `F1` source-shape review | Preserve exact trace; do not use stale UOM as ordinary version evidence. |
+| Three incompatible invoice pairs | `F1` source-data review | Exclude from accepted conversion. |
+| Current AMDD stocktake RDT multipliers | `F2` narrow bridge defect | Correct and reconcile only at the authorized contract/build stage. |
+| Missing invoice pair and direct-alias rules | `F3` missing companion rules | Specify after this semantic gate, preserving warnings and exclusions. |
 
-## Proposed Bounded Treatments
+## Accepted Bounded Treatments
 
-1. Accept repeat-detail source grain, raw product/category, raw numeric quantity,
-   recorded zero, recorded UOM when present, and full trace as the AMDD product
-   evidence handoff.
-2. Accept the nine core product identities as structurally compatible with the
-   routine handoff while preserving raw domain-specific category codes.
-3. Accept the named non-primaquine category-implied movement units shown above;
-   keep the two primaquine identities raw/unit-unresolved.
-4. Keep the 43 direct-HF alias details under the existing AMDD-002 unit gate;
-   use no category fallback for them.
-5. Treat invoice product + recorded-UOM as the unit-bearing source pair, retain
-   `ARTSUPP` as a distinct unmapped product, and route the two inconsistent
-   pairs to source review.
-6. Treat the current bridge as comparison evidence pending a later bounded
-   correction; stocktake physical-unit readiness follows the answer below.
-
-## Open Decision Required For Closure
-
-For AMDD `wh_stocktake_901`, in both target-only and store-only holder contexts,
-does entered quantity mean the smallest physical counting unit—individual
-mRDT/dRDT cassette or test even when the category code is `MRDT25`/`DRDT10`,
-ACT strip/course, and artesunate ampoule—with multiplier 1?
-
-Primaquine can remain excluded from unit-dependent arithmetic while its
-separate question is unanswered. If the answer above is not uniform across
-target and store holders, identify the holder-specific convention.
+1. Preserve repeat-detail grain, raw category, raw numeric quantity, recorded
+   zero, recorded UOM, exact submitted-version shape, and full trace.
+2. Accept the supported product identities as structurally compatible with the
+   routine handoff while preserving source-specific category codes.
+3. Accept the source-labelled non-primaquine unit rule and precedence above;
+   keep primaquine identity/raw quantity but exclude its unit-dependent effect.
+4. Narrow the direct-HF alias gate to PMQ and `DRDT25`; retain the resolved
+   generic RDT rows' option-membership warning.
+5. Treat a shape-valid product + recorded-UOM pair as unit-bearing, keep
+   artesunate suppository distinct, and exclude the three incompatible pairs.
+6. Treat the current bridge as investigative comparison evidence and carry its
+   bounded defects to later contract/implementation reconciliation.
 
 ## Next Repository Step
 
-After program-owner review, record the accepted treatments in an AMDD-005 ADR
-and close or narrow the stocktake-unit status. AMDD-006 then owns observation
-grain, competing submissions, stocktake selection, and correction treatment.
+AMDD-005 is closed through ADR-012. AMDD-006 owns observation grain,
+competing submissions, stocktake selection, and correction treatment. It may
+consume these accepted identities and readiness statuses but must not reopen
+the unit rule merely because a current bridge row differs.

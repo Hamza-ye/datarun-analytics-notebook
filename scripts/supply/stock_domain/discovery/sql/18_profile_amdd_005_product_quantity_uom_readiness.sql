@@ -209,6 +209,42 @@ WHERE ce.safe_name IN (
 CREATE INDEX amdd005_field_role_idx
     ON amdd005_field_role (template_uid, canonical_element_id);
 
+-- Canonical elements retain fields seen in older template versions.  Keep that
+-- historical source inventory, but resolve the form shape declared by the
+-- exact version stamped on each submission independently.
+CREATE TEMP TABLE amdd005_version_field AS
+SELECT
+    ts.template_uid,
+    ts.expected_template_code AS template_code,
+    v.uid AS template_version_uid,
+    v.version_number AS template_version_no,
+    field.value ->> 'id' AS source_field_id,
+    field.value ->> 'code' AS safe_name,
+    field.value ->> 'path' AS source_path,
+    field.value -> 'label' AS display_label,
+    field.value ->> 'type' AS data_type,
+    field.value ->> 'parent' AS parent_repeat,
+    field.value ->> 'optionSet' AS option_set_uid,
+    CASE
+        WHEN field.value ->> 'code' IN (
+            'wh_category', 'wh_category_hf'
+        ) THEN 'product'
+        WHEN field.value ->> 'code' = 'wh_quantity' THEN 'quantity'
+        WHEN field.value ->> 'code' = 'wh_uom' THEN 'uom'
+    END AS field_role
+FROM amdd005_template_scope ts
+JOIN public.data_template_version v
+    ON v.template_uid = ts.template_uid
+CROSS JOIN LATERAL jsonb_array_elements(
+    COALESCE(NULLIF(v.fields, '')::jsonb, '[]'::jsonb)
+) AS field(value)
+WHERE field.value ->> 'code' IN (
+    'wh_category', 'wh_category_hf', 'wh_quantity', 'wh_uom'
+);
+
+CREATE INDEX amdd005_version_field_idx
+    ON amdd005_version_field (template_version_uid, field_role);
+
 CREATE TEMP TABLE amdd005_active_submission AS
 SELECT
     'datarun_public'::text AS source_system,
@@ -220,6 +256,18 @@ SELECT
     ts.source_quantity_context,
     ds.template_version_uid,
     ds.template_version_no,
+    EXISTS (
+        SELECT 1
+        FROM amdd005_version_field vf
+        WHERE vf.template_version_uid = ds.template_version_uid
+          AND vf.field_role = 'uom'
+    ) AS version_has_uom_field,
+    (
+        SELECT max(vf.option_set_uid)
+        FROM amdd005_version_field vf
+        WHERE vf.template_version_uid = ds.template_version_uid
+          AND vf.field_role = 'product'
+    ) AS version_product_option_set_uid,
     ds.uid AS submission_uid,
     ds.assignment_uid,
     ds.team_uid AS submitting_team_uid,
@@ -381,7 +429,9 @@ WITH pivoted AS (
         de.source_system, de.activity_uid, de.activity_code,
         de.template_uid, de.template_code, de.source_role,
         de.source_quantity_context, de.template_version_uid,
-        de.template_version_no, de.submission_uid, de.assignment_uid,
+        de.template_version_no, de.version_has_uom_field,
+        de.version_product_option_set_uid,
+        de.submission_uid, de.assignment_uid,
         de.submitting_team_uid, de.submitted_org_unit_uid,
         de.submission_status, de.submission_created_date,
         de.submission_last_modified_date, de.current_holder_context,
@@ -406,13 +456,7 @@ WITH pivoted AS (
                 THEN p.quantity_value_number
             WHEN p.quantity_value_text ~ '^-?[0-9]+(\.[0-9]+)?$'
                 THEN p.quantity_value_text::numeric
-        END AS quantity_raw,
-        EXISTS (
-            SELECT 1
-            FROM amdd005_field_role fr
-            WHERE fr.template_uid = p.template_uid
-              AND fr.field_role = 'uom'
-        ) AS template_has_uom_field
+        END AS quantity_raw
     FROM pivoted p
 )
 SELECT
@@ -434,10 +478,31 @@ SELECT
         ELSE 'raw_quantity_present'
     END AS raw_quantity_status,
     CASE
-        WHEN NOT p.template_has_uom_field THEN 'template_has_no_uom_field'
+        WHEN p.source_uom_value IS NOT NULL
+         AND NOT p.version_has_uom_field
+            THEN 'recorded_uom_not_in_declared_version_shape'
+        WHEN NOT p.version_has_uom_field
+            THEN 'declared_version_has_no_uom_field'
         WHEN p.source_uom_value IS NULL THEN 'no_recorded_uom_value'
         ELSE 'recorded_uom_value_present'
     END AS source_uom_status,
+    CASE
+        WHEN p.version_product_option_set_uid IS NULL
+            THEN 'declared_version_product_option_set_missing'
+        WHEN EXISTS (
+            SELECT 1
+            FROM public.option_set os
+            JOIN public.option_value ov
+                ON ov.option_set_id = os.id
+            WHERE os.uid = p.version_product_option_set_uid
+              AND (
+                    ov.uid = p.product_ref_uid
+                 OR ov.code = p.source_category_value
+                  )
+              AND ov.deleted_at IS NULL
+        ) THEN 'product_in_current_declared_option_set'
+        ELSE 'product_not_in_current_declared_option_set'
+    END AS product_option_membership_status,
     CASE
         WHEN p.source_category_value IS NULL
             THEN 'source_detail_incomplete'
@@ -447,13 +512,29 @@ SELECT
           OR COALESCE(p.quantity_source_value_count, 0) > 1
           OR COALESCE(p.uom_source_value_count, 0) > 1
             THEN 'multiple_source_values_review'
+        WHEN p.source_uom_value IS NOT NULL
+         AND NOT p.version_has_uom_field
+            THEN 'source_version_shape_review'
+        WHEN p.version_product_option_set_uid IS NOT NULL
+         AND NOT EXISTS (
+            SELECT 1
+            FROM public.option_set os
+            JOIN public.option_value ov
+                ON ov.option_set_id = os.id
+            WHERE os.uid = p.version_product_option_set_uid
+              AND (
+                    ov.uid = p.product_ref_uid
+                 OR ov.code = p.source_category_value
+                  )
+              AND ov.deleted_at IS NULL
+        ) THEN 'source_option_membership_review'
         WHEN b.source_category_value IS NULL
             THEN 'current_bridge_gap'
         WHEN p.source_uom_value IS NOT NULL
             THEN 'bridge_present_recorded_uom_requires_comparison'
-        WHEN p.template_has_uom_field
+        WHEN p.version_has_uom_field
             THEN 'bridge_present_without_recorded_uom'
-        ELSE 'bridge_present_template_without_uom_field'
+        ELSE 'bridge_present_declared_version_without_uom_field'
     END AS product_uom_readiness_status
 FROM parsed p
 LEFT JOIN supply_work.supply_product_unit_bridge b
@@ -524,7 +605,7 @@ JOIN amdd005_template_scope ts
     ON ts.activity_uid = ds.activity_uid
    AND ts.template_uid = ds.template_uid;
 
-\echo 'AMDD005-01 exact product, quantity, and UOM source fields'
+\echo 'AMDD005-01 canonical all-version product/quantity/UOM field inventory'
 SELECT
     ts.expected_template_code AS template_code,
     ts.template_uid,
@@ -555,6 +636,30 @@ GROUP BY
     fr.canonical_path, fr.display_label, fr.data_type,
     fr.semantic_type, fr.parent_repeat_id, os.uid, os.code
 ORDER BY template_code, fr.field_role;
+
+\echo 'AMDD005-01A exact version-declared source fields'
+SELECT
+    vf.template_code,
+    vf.template_uid,
+    vf.template_version_no,
+    vf.template_version_uid,
+    vf.field_role,
+    vf.source_field_id,
+    vf.safe_name,
+    vf.source_path,
+    vf.display_label,
+    vf.data_type,
+    vf.parent_repeat,
+    vf.option_set_uid
+FROM amdd005_version_field vf
+WHERE EXISTS (
+    SELECT 1
+    FROM amdd005_active_submission s
+    WHERE s.template_version_uid = vf.template_version_uid
+)
+ORDER BY
+    vf.template_code, vf.template_version_no, vf.field_role,
+    vf.source_field_id;
 
 \echo 'AMDD005-01B source option values for product and UOM fields'
 SELECT
@@ -633,6 +738,7 @@ SELECT
     product_bridge_status,
     raw_quantity_status,
     source_uom_status,
+    product_option_membership_status,
     product_uom_readiness_status,
     current_bridge_product_key,
     current_bridge_submitted_unit_key,
@@ -652,6 +758,7 @@ GROUP BY
     source_category_value, product_option_name,
     source_uom_value, uom_option_name, product_bridge_status,
     raw_quantity_status, source_uom_status,
+    product_option_membership_status,
     product_uom_readiness_status, current_bridge_product_key,
     current_bridge_submitted_unit_key, current_bridge_base_unit_key,
     current_bridge_base_unit_multiplier
@@ -729,17 +836,19 @@ SELECT
     source_uom_value,
     product_bridge_status,
     source_uom_status,
+    product_option_membership_status,
     product_uom_readiness_status,
     count(*) AS detail_rows,
     count(DISTINCT submission_uid) AS submissions
 FROM amdd005_observed_detail
 WHERE product_uom_readiness_status <> 'bridge_present_without_recorded_uom'
   AND product_uom_readiness_status <>
-      'bridge_present_template_without_uom_field'
+      'bridge_present_declared_version_without_uom_field'
 GROUP BY
     template_code, source_quantity_context, current_holder_context,
     source_category_value, source_uom_value, product_bridge_status,
-    source_uom_status, product_uom_readiness_status
+    source_uom_status, product_option_membership_status,
+    product_uom_readiness_status
 ORDER BY template_code, current_holder_context, source_category_value;
 
 \echo 'AMDD005-09 AMDD versus accepted routine source-category compatibility'
@@ -857,6 +966,8 @@ FROM amdd005_observed_detail
 WHERE product_uom_readiness_status IN (
     'source_detail_incomplete',
     'multiple_source_values_review',
+    'source_version_shape_review',
+    'source_option_membership_review',
     'current_bridge_gap'
 )
 ORDER BY template_code, submission_uid, event_id
@@ -883,6 +994,25 @@ WITH checks AS (
         GROUP BY submission_uid
         HAVING count(*) > 1
     ) duplicate_submission
+
+    UNION ALL
+
+    SELECT
+        'submission_version_without_declared_product_or_quantity',
+        count(*)
+    FROM amdd005_active_submission s
+    WHERE NOT EXISTS (
+        SELECT 1
+        FROM amdd005_version_field vf
+        WHERE vf.template_version_uid = s.template_version_uid
+          AND vf.field_role = 'product'
+    )
+       OR NOT EXISTS (
+        SELECT 1
+        FROM amdd005_version_field vf
+        WHERE vf.template_version_uid = s.template_version_uid
+          AND vf.field_role = 'quantity'
+    )
 
     UNION ALL
 
@@ -957,6 +1087,23 @@ BEGIN
             GROUP BY event_id
             HAVING count(*) > 1
         ) duplicate_detail
+
+        UNION ALL
+
+        SELECT count(*)
+        FROM amdd005_active_submission s
+        WHERE NOT EXISTS (
+            SELECT 1
+            FROM amdd005_version_field vf
+            WHERE vf.template_version_uid = s.template_version_uid
+              AND vf.field_role = 'product'
+        )
+           OR NOT EXISTS (
+            SELECT 1
+            FROM amdd005_version_field vf
+            WHERE vf.template_version_uid = s.template_version_uid
+              AND vf.field_role = 'quantity'
+        )
 
         UNION ALL
 
