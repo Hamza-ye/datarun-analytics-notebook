@@ -625,6 +625,148 @@ FROM classified
 GROUP BY topology_alignment_status
 ORDER BY topology_alignment_status;
 
+\echo '1g.1) Explicit store Teams also assigned explicit target/distribution work'
+WITH explicit_store AS (
+    SELECT DISTINCT
+        b.assigned_team_id,
+        b.assigned_team_uid,
+        b.assigned_team_code,
+        b.assigned_team_name,
+        NULLIF(ass.properties_map, '')::jsonb ->> 'wh_org_unit_uid'
+            AS store_uid
+    FROM amdd004a_amdd_assignment_bundle b
+    JOIN public.assignment ass
+        ON ass.id = b.assignment_id
+    WHERE b.current_bundle_context = 'store_only_bundle'
+      AND NULLIF(ass.properties_map, '')::jsonb ->> 'party_type' = 'wh'
+      AND NULLIF(ass.properties_map, '')::jsonb ->> 'team_type' =
+          'wh_management'
+), explicit_target AS (
+    SELECT
+        b.assignment_uid,
+        b.assigned_team_id,
+        NULLIF(ass.properties_map, '')::jsonb ->> 'party_type'
+            AS party_type,
+        NULLIF(ass.properties_map, '')::jsonb ->> 'team_type'
+            AS team_type
+    FROM amdd004a_amdd_assignment_bundle b
+    JOIN public.assignment ass
+        ON ass.id = b.assignment_id
+    WHERE b.current_bundle_context = 'target_only_bundle'
+      AND NULLIF(ass.properties_map, '')::jsonb ->> 'party_type'
+          IN ('hf', 'chv')
+      AND NULLIF(ass.properties_map, '')::jsonb ->> 'team_type'
+          IN ('hf_distribution', 'distribution_target')
+)
+SELECT
+    es.assigned_team_uid,
+    es.assigned_team_code,
+    es.assigned_team_name,
+    es.store_uid,
+    string_agg(
+        DISTINCT et.party_type || '/' || et.team_type,
+        ', ' ORDER BY et.party_type || '/' || et.team_type
+    ) AS explicit_target_roles,
+    count(DISTINCT et.assignment_uid) AS explicit_target_assignments
+FROM explicit_store es
+JOIN explicit_target et
+    ON et.assigned_team_id = es.assigned_team_id
+GROUP BY
+    es.assigned_team_uid,
+    es.assigned_team_code,
+    es.assigned_team_name,
+    es.store_uid
+ORDER BY es.assigned_team_code;
+
+\echo '1g.2) Explicit store-Team self-selectability and observed use'
+WITH explicit_store AS (
+    SELECT
+        b.assignment_uid AS store_assignment_uid,
+        b.assigned_team_id,
+        b.assigned_team_uid,
+        b.assigned_team_code,
+        b.assigned_team_name,
+        NULLIF(ass.properties_map, '')::jsonb ->> 'wh_org_unit_uid'
+            AS store_uid
+    FROM amdd004a_amdd_assignment_bundle b
+    JOIN public.assignment ass
+        ON ass.id = b.assignment_id
+    WHERE b.current_bundle_context = 'store_only_bundle'
+      AND NULLIF(ass.properties_map, '')::jsonb ->> 'party_type' = 'wh'
+      AND NULLIF(ass.properties_map, '')::jsonb ->> 'team_type' =
+          'wh_management'
+), self_selectable_store AS (
+    SELECT es.*
+    FROM explicit_store es
+    JOIN public.team_managed_teams tmt
+        ON tmt.team_id = es.assigned_team_id
+       AND tmt.managed_team_id = es.assigned_team_id
+)
+SELECT
+    ss.assigned_team_uid,
+    ss.assigned_team_code,
+    ss.assigned_team_name,
+    ss.store_assignment_uid,
+    ss.store_uid,
+    (
+        SELECT count(*)
+        FROM public.team_managed_teams all_tmt
+        WHERE all_tmt.team_id = ss.assigned_team_id
+    ) AS selectable_team_edges,
+    (
+        SELECT count(*)
+        FROM public.team_managed_teams all_self
+        WHERE all_self.team_id = all_self.managed_team_id
+    ) AS platform_self_edges,
+    (
+        SELECT count(*)
+        FROM amdd004a_amdd_assignment_bundle target_b
+        JOIN public.assignment target_ass
+            ON target_ass.id = target_b.assignment_id
+        WHERE target_b.current_bundle_context = 'target_only_bundle'
+          AND target_b.assigned_team_id = ss.assigned_team_id
+          AND NULLIF(target_ass.properties_map, '')::jsonb ->> 'party_type' =
+              'hf'
+          AND NULLIF(target_ass.properties_map, '')::jsonb ->> 'team_type' =
+              'hf_distribution'
+    ) AS explicit_hf_distribution_assignments,
+    (
+        SELECT count(*)
+        FROM public.data_submission ds
+        WHERE ds.activity_uid = 'JD0PHjVL1r5'
+          AND ds.team_uid = ss.assigned_team_uid
+          AND ds.template_uid IN ('KyX2QVNHAy5', 'PBPpagrcHRm')
+          AND NOT COALESCE(ds.deleted, false)
+          AND ds.deleted_at IS NULL
+    ) AS active_store_team_movement_submissions,
+    (
+        SELECT count(*)
+        FROM public.data_submission ds
+        WHERE ds.activity_uid = 'JD0PHjVL1r5'
+          AND ds.team_uid = ss.assigned_team_uid
+          AND ds.template_uid IN ('KyX2QVNHAy5', 'PBPpagrcHRm')
+          AND NOT COALESCE(ds.deleted, false)
+          AND ds.deleted_at IS NULL
+          AND EXISTS (
+              SELECT 1
+              FROM public.tall_canonical tc
+              JOIN public.canonical_element ce
+                  ON ce.id = tc.canonical_element_id
+                 AND ce.semantic_type = 'Team'
+              JOIN public.events e
+                  ON e.event_id = tc.instance_key
+                 AND e.submission_uid = tc.submission_uid
+                 AND e.deleted_at IS NULL
+              WHERE tc.submission_uid = ds.uid
+                AND tc.activity_uid = ds.activity_uid
+                AND tc.template_uid = ds.template_uid
+                AND tc.value_ref_type = 'Team'
+                AND tc.value_ref_uid = ds.team_uid
+          )
+    ) AS observed_self_selected_submissions
+FROM self_selectable_store ss
+ORDER BY ss.assigned_team_code;
+
 \echo '1h) Assignment-level versus Team-level product-plan property authority'
 WITH product_key(product_key) AS (
     VALUES

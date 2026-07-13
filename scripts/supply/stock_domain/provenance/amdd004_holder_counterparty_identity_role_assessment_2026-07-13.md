@@ -138,6 +138,8 @@ exact assignment grain the eligible-template patterns are:
 The configuration contains two different identity/occupancy patterns:
 
 - 11 platform Team UIDs are used by assignments in both target and store lanes;
+- 10 of the 29 explicit `wh_management` Teams also hold 38 explicit
+  `hf / hf_distribution` target assignments;
 - 26 users are members of teams used across both lanes;
 - 16 of those users occupy distinct target-context and store-context Team UIDs
   (15 use only distinct pairs, while 1 also occupies a cross-lane Team UID);
@@ -151,6 +153,22 @@ team-global business-role declaration. DataRun teams are operational
 personas/positions whose configured capabilities are assignment/activity
 scoped. Shared Team UID or user occupancy never merges assignments, org units,
 or contexts.
+
+One explicit store Team has a native self-selectability edge:
+
+| store Team | declared store | selectable Team edges | explicit HF-distribution assignments | active `wh_team_*` submissions | observed self-selections |
+| --- | --- | ---: | ---: | ---: | ---: |
+| `2301 / ViYihOB78qE` (`فرع البرنامج صنعاء`) | `sXngQLzRhvX` | 1 | 2 | 0 | 0 |
+
+This is the only `team_managed_teams` self-edge in the current mirror. The
+Team's only selectable Team is itself, and the same Team UID occupies both the
+explicit store context and two explicit HF-distribution contexts. The
+relationship is valid configuration evidence independently of observed use.
+Zero submissions neither invalidate nor downgrade it. A later movement
+contract must preserve source and destination **contexts** even when their
+Team UIDs are equal; equal Team identity alone neither proves a physical
+movement to self nor authorizes dropping, netting, or rejecting a future
+observation.
 
 An observed-use overlay shows four cross-lane Team UIDs submitted in both
 lanes, three only in target work, one only in store work, and three in neither.
@@ -413,6 +431,7 @@ deterministic cross-campaign replay that lacks a declared topology basis.
 | Exact assignment context set defines stocktake holder context | `F2` narrow semantic defect correction | Reclassify four submissions only through a versioned later rebuild. |
 | Five org units occur in both explicit target/store contexts | `F0` supported domain fact | Preserve both declared contexts; do not infer one multi-role persona. |
 | Eleven Team UIDs are configured cross-lane; four have observed work in both lanes | `F0` assignment-scoped operational context | Preserve configuration and observed use separately; infer neither error nor a team-global business role. |
+| Ten explicit store Teams also hold 38 explicit HF-distribution assignments; Team `2301` is the sole platform self-selectability edge | `F0` context-overlap and selectability evidence | Preserve source/destination assignment roles when Team UID is equal; absence of submissions does not weaken the configured relationship. |
 | Sixteen users occupy distinct target/store Team UID pairs; eleven occupy cross-lane Team UIDs | `F0` identity-membership evidence | Keep user membership and assignment-scoped team contexts separate; do not infer business persona intent. |
 | Native normalized topology reconstructs 1,290 of 1,326 explicit target assignments; 36 retain manifest store reference without manager/native edge | `F3` companion relationship gap | Preserve source/status; do not erase target plans or make JSON the permanent contract. |
 | Campaign + declared-store + store-Team grain has 29 one-Team contexts | `F0` supported relationship cardinality | Preserve the evidenced cardinality without generalizing it into a zero/one/multiple rule. |
@@ -434,9 +453,10 @@ tables and a terminal `ROLLBACK`; no persistent object was changed.
 
 The
 [context/cardinality/shared-template profile](../discovery/sql/17_profile_amdd_004_context_cardinality_shared_template_compatibility.sql)
-ran at `2026-07-13 18:54:11+00`. Its eight stop-condition checks passed. It
+ran at `2026-07-13 19:17:07+00`. Its eight stop-condition checks passed. It
 profiles assignment ceiling separately from declared store context,
-manifest/native topology parity, the systematic target/store sharing of
+manifest/native topology parity, explicit store/distribution Team overlap,
+self-selectability, the systematic target/store sharing of
 `wh_stocktake_901`, and later routine/AMDD observation and movement
 compatibility without accepting a shared physical fact.
 
@@ -453,7 +473,9 @@ Accept these six bounded AMDD-004 treatments:
    campaign-specific evidence, not a durable JSON contract or observed stock.
 3. Keep team capabilities assignment/activity scoped. Preserve same-Team-UID
    cross-lane configuration and separate-Team-UID user occupancy without
-   inferring an upstream mistake, a team-global role, or exclusivity.
+   inferring an upstream mistake, a team-global role, or exclusivity. Preserve
+   distinct source/destination assignment contexts when the same Team UID
+   occupies both roles.
 4. Model store/issuing stock context as declared store UID plus store Team under
    its campaign context, with assignment as provenance/access—not as the store
    identity itself. Treat the explicit `wh_management` Team as accountable for
@@ -466,8 +488,9 @@ Accept these six bounded AMDD-004 treatments:
 5. Treat `team_managed_teams` as selectable/sync-access relationship evidence
    and a normalized topology path when it agrees with an explicit store
    context. Preserve 36 manifest-only target/store links with gap status.
-   Selected Team remains an observed counterparty; none of these facts alone
-   establishes movement direction or observed custody.
+   Preserve Team `2301`'s configured self-edge regardless of submission
+   presence. Selected Team remains an observed counterparty; none of these
+   facts alone establishes movement direction or observed custody.
 6. Classify the exact shared `wh_stocktake_901` holder context from the exact
    assignment's companion-template and explicit party/store context. It is the
    only systematic target/store-shared AMDD template. Keep target-only,
