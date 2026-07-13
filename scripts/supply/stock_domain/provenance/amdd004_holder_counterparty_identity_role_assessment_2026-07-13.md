@@ -8,9 +8,9 @@ existing contract, or consumer object was changed.
 
 ## Question
 
-Which platform org unit or team is the target holder, store point, store-point
-team, assigned distribution-team candidate, selected counterparty, and
-stocktake holder for each accepted AMDD source context?
+Which assignment ceiling, target org unit, declared store org unit,
+operational Team, selected counterparty, and stocktake holder applies to each
+accepted AMDD source context?
 
 This pass classifies identity roles and relationship evidence. It does not
 accept custody, ownership, movement sign, product applicability, stocktake
@@ -24,8 +24,9 @@ order:
 ```text
 exact activity + template role
 -> exact assignment forms + assigned-team ADD_SUBMISSIONS permission
--> exact assignment target org unit and assigned team
--> candidate store property + managed/selectable-team relationship
+-> exact assignment target/ceiling org unit and assigned Team
+-> January assignment party/store/plan manifest when present
+-> native store-Team/managed-target-Team relationship and status
 -> org-unit group/type as subtype only
 ---------------- planned/configured context boundary ----------------
 -> submitted org unit + submitting team as observed lineage
@@ -43,64 +44,96 @@ evidence.
 
 | identity | durable key | supported role evidence | not implied |
 | --- | --- | --- | --- |
-| target-holder org unit | activity UID + assignment UID + `org_unit.uid` | assignment target with exact target-work template eligibility | observed participation, HF/CHV subtype, denominator membership, custody before/after the event |
-| store-point org unit | activity UID + `org_unit.uid` + source relationship | assignment target with exact store-work eligibility or declared AMDD candidate-store reference, with separate relationship status | submission, malaria-unit type, permanent warehouse status, ownership, or a required responsible team |
-| distribution-team context | activity UID + assignment UID + assigned `team.uid` | assigned team on target-holder work including `hf_receipt_902` eligibility | a team-global business role, proof of physical issue/delivery, custody |
-| store-work-team context | activity UID + assignment UID + assigned `team.uid` | assigned team on store work including `wh_team_*` eligibility; optional relative to store-point identity | a team-global business role, distinct user, permanent store keeper |
+| assignment ceiling/target | activity UID + assignment UID + assignment `org_unit.uid` | operational target/access context for the assignment | physical store identity in every template context |
+| target-holder org unit | activity UID + assignment UID + assignment `org_unit.uid` | target-only eligible-template bundle plus January campaign party manifest `hf` or `chv` | observed participation, denominator membership, custody before/after the event |
+| store/issuing stock context | activity UID + declared store `org_unit.uid` + assigned store `team.uid` | store-only eligible-template bundle plus January manifest `party_type=wh`, `team_type=wh_management`, planned balances, native distribution reach, and program-owner role confirmation | assignment ceiling, permanent warehouse master, observed stock/custody, or a platform-global role |
+| distribution-team context | activity UID + assignment UID + assigned `team.uid` | target-only work package and assigned Team; January manifest/native manager edge qualify upstream store relationship | a team-global business role, proof of physical issue/delivery, custody |
+| store-work-team context | activity UID + declared store UID + assigned `team.uid` + source assignment | campaign Team accountable for its assigned planned stock context and intended issuing work to managed distribution Teams | distinct user, permanent store keeper, actual quantity custody without evidence, ownership outside the campaign, or general cardinality policy |
 | selected counterparty team | selected Team UID | observed Team value on `wh_team_*` plus managed-access corroboration | direction or sign by itself |
-| stocktake holder context | exact stocktake assignment UID + target org-unit UID + assignment context set | target-work, store-work, cross-lane, historical, or unresolved configuration on that assignment | precedence from org-unit group or the Team UID's use elsewhere |
+| stocktake holder context | activity + exact stocktake assignment + explicit target/store party context + holder UID | target-only, store-only, cross-lane, historical, or unresolved configuration | precedence from template alone, Team fallback, org-unit group, or observation presence |
+| planned product quantity | campaign/activity + explicit assignment party context + product property key | January assignment manifest product values | stock observation, movement, accepted UOM, or permanent contract |
 
 Org-unit group, org-unit level, code/name, and team-user occupancy are
 classification/enrichment. They never replace the UID or establish the role by
 themselves.
 
+## Upstream Semantic Reconstruction
+
+The platform structures must not be collapsed into one generic "assignment
+holder":
+
+```text
+campaign activity
+-> work/access assignment
+   -> assignment target or administrative ceiling org unit
+   -> exact eligible-template bundle
+   -> assigned operational Team
+   -> January campaign party/plan manifest (when present)
+
+store Team
+-> native team_managed_teams selectability/reach
+-> target distribution Team
+-> target work assignments
+```
+
+For this January campaign, `assignment.properties_map` was manually populated
+as an ad hoc denormalized campaign manifest. It is not a durable DataRun
+contract. It is still valid evidence of the campaign's intended party type,
+declared store UID, manager link, target plan ID, and per-product planned
+quantity. Future topology/plan interfaces must express those semantics through
+normalized, versioned relationships and facts rather than make the JSON shape
+permanent.
+
+Team properties are a different grain. They agree with all 232 product cells
+on the 29 explicit store contexts, but only 824 of 10,608 target product cells;
+9,784 target cells differ. Team product values therefore cannot replace
+assignment-level target-plan quantities. In the property-less cross-lane
+assignment, Team properties are enrichment only and cannot create a second
+plan or choose stocktake-holder precedence.
+
 ## Current Planned Role Picture
 
-The configuration-only profile found 1,327 current target-work assignments and
-1,327 distinct target org units. Every one carries `hf_receipt_902` eligibility
-through both `assignment.forms` and assigned-team `ADD_SUBMISSIONS` permission:
+Form eligibility alone produces 1,327 target-signature assignment candidates
+and 30 store-signature assignment candidates. The full manifest/context pass
+classifies them as:
 
-| org-unit subtype | assignments / org units |
-| --- | ---: |
-| AMDD HF group | 1,221 |
-| AMDD CHV group | 104 |
-| malaria-unit group | 1 |
-| other platform org unit | 1 |
+| exact bundle and January manifest | assignments | org units | Teams | treatment |
+| --- | ---: | ---: | ---: | --- |
+| target-only + `hf / hf_distribution` | 1,212 | 1,212 | 89 | explicit HF target-plan context |
+| target-only + `chv / distribution_target` | 114 | 114 | 34 | explicit CHV target-plan context |
+| store-only + `wh / wh_management` | 29 | 29 | 29 | explicit store/issuing stock context |
+| target-and-store + no assignment manifest | 1 | 1 | 1 | cross-lane work/access context; no accepted holder precedence or plan |
 
-The exact target-work eligibility establishes the target-holder and assigned
-distribution-team contexts. The group classifies subtype. The malaria-unit and
-other-platform rows remain review-visible regardless of whether either has an
-observation. Identity classification alone does not make a quantity
-stock-effect-ready.
+All explicit target contexts carry `hf_receipt_902` and `wh_stocktake_901`;
+1,212 also carry `hf_return_904`, including three with the parked invoice.
+All 29 explicit store contexts carry `wh_stocktake_901` and both `wh_team_*`
+templates.
 
-Store/team assignments define 30 current assignment rows across 29 store-point
-org units and 29 store-point teams. Store-point subtypes include admin/high
-level, AMDD/generic HF, malaria-unit, and other platform org units. Org-unit
-type does not override the exact store assignment role.
+At explicit declared org-unit role grain:
 
-At org-unit identity grain:
+- 1,321 org units are target-only;
+- 24 are store-only; and
+- 5 are both target and store in separate declared contexts.
 
-- 1,321 org units have target-holder role only;
-- 23 have store-point role only; and
-- 6 carry both role candidates.
-
-Both assignment contexts are configured and must not be flattened. This is an
-org-unit context fact, not a conclusion that one operational persona performs
-both roles.
+The single property-less cross-lane assignment is excluded from those explicit
+party counts and remains source-visible. Identity classification alone does
+not make any quantity stock-effect-ready.
 
 ## Team And Counterparty Picture
 
-There are 90 Team UIDs used by current target-work assignments and 29 used by
-current store-work assignments. Configuration—not observation—establishes
-these contexts. At exact assignment grain the eligible-template patterns are:
+There are 89 Team UIDs used by the 1,326 explicit target-only contexts and 29
+used by the 29 explicit store-only contexts. One of those store Teams also
+appears on the property-less cross-lane assignment. Configuration and the
+January party manifest—not observation—establish these bounded contexts. At
+exact assignment grain the eligible-template patterns are:
 
 | configured context | assignments | meaning in this pass |
 | --- | ---: | --- |
-| `hf_receipt_902` + `hf_return_904` + `wh_stocktake_901` | 1,209 | target-holder/distribution-team context |
+| `hf_receipt_902` + `hf_return_904` + `wh_stocktake_901` | 1,209 | explicit target-holder/distribution-team context |
 | `hf_receipt_902` + `wh_stocktake_901` | 114 | target-holder/distribution-team context |
 | preceding target templates plus `disbursement_invoice_903` | 3 | target context; invoice remains parked |
-| `wh_stocktake_901` + both `wh_team_*` templates | 29 | store-point/store-work-team context |
-| target and store families plus parked transfer | 1 | cross-lane configuration context |
+| `wh_stocktake_901` + both `wh_team_*` templates | 29 | explicit store/issuing-stock + store-work-Team context |
+| target and store families plus parked transfer | 1 | property-less cross-lane work/access context |
 
 The configuration contains two different identity/occupancy patterns:
 
@@ -124,21 +157,22 @@ lanes, three only in target work, one only in store work, and three in neither.
 That overlay measures use and lineage only. It has no role-classification
 effect.
 
-Managed-team evidence contains 83 selectable-team edges covering 25 store-work
-teams, 25 store points, and 80 selected-side teams. Every selected-side team
-has current target-work assignments.
+Managed-team evidence contains 83 selectable-team edges covering 25 explicit
+store Teams/store points and 80 target-side Teams. Against the 1,326 explicit
+target contexts:
 
-Of the 90 current target-work teams:
+- the manifest manager and native edge agree for 1,288 assignments / 79 Teams;
+- a unique native edge supplies the relationship for another 2 assignments /
+  1 Team where the manifest manager is blank; and
+- 36 assignments / 9 Teams retain a declared store UID but have neither a
+  manifest manager nor matching native edge.
 
-- 80, covering 1,290 target-holder org units, are selectable from a current
-  store-work team; and
-- 10, covering 37 target-holder org units, are not selectable through the
-  current managed-team relation.
-
-At candidate-store/target-Team pair grain, 80 pairs have a selectability edge
-and 10 do not. Lack of a managed/selectable edge does not erase target-work
-assignment identity. It is an access relationship status, not custody,
-ownership, or distribution responsibility by itself.
+The native normalized path therefore reconstructs 1,290 target assignments
+and the ad hoc manifest preserves the remaining 36 store references. Missing
+native reach does not erase the target plan; it is an explicit relationship
+gap. Managed access supports selectability/distribution reach, while the
+campaign manifest supplies intended topology evidence for this campaign. The
+future contract must distinguish these source/status roles.
 
 All 115 observed `wh_team_*` Team values resolve cleanly:
 
@@ -151,50 +185,134 @@ No observed selected Team is unresolved, lacks the corresponding selectable
 edge, or selects the submitting store team itself. This validates observed
 lineage only; it does not create planned topology.
 
-## Candidate Store Relationship
+## Store Context And Administrative Ceiling
 
-All 1,327 current target-work assignments carry a candidate store UID from the
-assignment or assigned-team property. They reference 29 store-point org units.
-In today's configuration all 29 also have store-work assignment context, but
-that coincidence is not a cardinality rule:
+The 29 explicit store assignments contain 29 declared store UIDs and 29 store
+Teams. In every explicit store context, the manifest store UID equals the
+assignment org unit. Current AMDD therefore demonstrates exactly one store
+Team per explicit declared store context; it demonstrates neither zero nor
+multiple Teams at that grain.
 
-- 1,290 assignments / 80 teams / 25 store org units have both a current store
-  assignment and a store-team selectable-target-team link;
-- 36 assignments / 9 teams / 9 store org units have a current store assignment
-  but no selectability link; and
-- 1 team-property-only row resolves to a current store assignment but has no
-  selectability link.
+The work contexts under assignment ceiling `eeRl0TyVvXg` demonstrate why the
+ceiling and physical store identity remain separate:
 
-One store-point org unit has two store-work assignments and two assigned Team
-UIDs. The model must therefore allow a store point to have zero, one, or
-multiple responsible-team contexts. A resolved candidate store reference with
-no current store-work assignment must remain
-`referenced_store_without_store_work_assignment`, not be rejected or silently
-given a team.
+| work context | assignment ceiling | declared store | Team | native reach |
+| --- | --- | --- | --- | ---: |
+| explicit store `E8pIK8higsq` | `eeRl0TyVvXg` | `eeRl0TyVvXg` | `1704` | 82 targets referencing `eeRl0TyVvXg` |
+| cross-lane `yMJ0t7LqUiE` | `eeRl0TyVvXg` | no assignment manifest; Team points to `yEUPyEz7vf4` | `1705` | 53 targets referencing `yEUPyEz7vf4` |
+| explicit store `cH3RUZaerG9` | `yEUPyEz7vf4` | `yEUPyEz7vf4` | `1705` | same Team/context represented explicitly |
 
-No assignment/team store UID conflicts and no unresolved store UIDs were
-found. The property can therefore supply candidate store context with explicit
-relationship status. It establishes candidate AMDD store context, not custody,
-ownership, a required responsible team, or movement direction.
+This corroborates the program owner's description of two distinct
+stock/issuing contexts under one operational ceiling while preserving their
+separate store identities and campaign-accountable Teams. That responsibility
+is an intended role over assigned/planned stock; actual custody, issued
+quantity, and closing balance still require accepted observation/movement
+facts. `yMJ0t7LqUiE` has no assignment manifest, and its Team-level quantities
+duplicate the explicit
+`cH3RUZaerG9` store context. It must not create a second `1705/yEUPyEz7vf4`
+store or plan.
+
+All 29 declared store UIDs resolve, and every one has an explicit store
+context. Zero/multiple general cardinality remains unproven. If future
+normalized input exposes a missing or multiple relationship, preserve its
+explicit status rather than reject it or fabricate a Team.
 
 ## Stocktake Holder Role Set
 
-AMDD uses the same `wh_stocktake_901` template for target-holder and store-point
-stocktakes. There is no separate AMDD HF stocktake template. Stocktake holder
-context must therefore be classified from the eligible template-family context
-of the exact assignment, never from `wh_stocktake_901` alone, org-unit type, or
-submission presence:
+AMDD uses the same exact `QBVcGxiko2q / wh_stocktake_901` template for
+target-holder and store-point stocktakes. There is no separate AMDD HF
+stocktake template. It is the only current AMDD template eligible in both
+target-only and store-only bundles; the other target/store forms merely
+co-occur on one cross-lane assignment. Stocktake holder context must therefore
+be classified from the eligible companion-template family and explicit
+assignment party/store context. It can never come from `wh_stocktake_901`
+alone, template version, Team-level fallback, org-unit type, or submission
+presence:
 
 | exact assignment context set | current eligible assignments | observed submissions | treatment |
 | --- | ---: | ---: | --- |
 | target-holder assignment context | 1,326 | 1,173 | target-holder stock observation candidate |
 | store-point assignment context | 29 | 44 | store-point stock observation candidate |
-| target and store configuration context | 1 | 0 | preserve as cross-lane configuration requiring review; select no business role or precedence |
+| target and store configuration context without assignment manifest | 1 | 0 | preserve as cross-lane work/access configuration; select no holder role, plan, or precedence |
 | historical target context | 12 configured/non-current | 0 | historical configuration only |
 | unresolved observed context | 0 | 0 | none currently blocking |
 
 Org-unit group and a Team UID's use on other assignments are not valid precedence
 rules for the exact stocktake assignment.
+
+## Shared Templates And Routine Compatibility
+
+### Shared across AMDD holder contexts
+
+`wh_stocktake_901` is the only current template eligible in both target-only
+and store-only bundles:
+
+| template | target-only assignments | store-only assignments | cross-lane assignments | bounded source role |
+| --- | ---: | ---: | ---: | --- |
+| `wh_stocktake_901` | 1,326 | 29 | 1 | mixed-holder stock observation candidate |
+| `hf_receipt_902` | 1,326 | 0 | 1 | target-side receipt/movement candidate |
+| `hf_return_904` | 1,212 | 0 | 1 | target-side return/removal candidate |
+| `wh_team_receipt_902` | 0 | 29 | 1 | store/team movement candidate |
+| `wh_team_returns_904` | 0 | 29 | 1 | store/team return candidate |
+| `disbursement_invoice_903` | 3 | 0 | 0 | parked movement candidate |
+| `stock_transfer_905` | 0 | 0 | 1 | parked cross-lane middle-chain candidate |
+| `inbound_receipt_902` | 0 | 0 | 0 | one separate middle-chain-only assignment |
+
+The other target/store forms co-occur only on the single property-less
+cross-lane assignment. That does not make them generally shared templates or
+select a business role for that assignment.
+
+### Exact template UID reused across activities
+
+Platform template reuse is a different kind of sharing:
+
+- `z0xxGWenaov / hf_receipt_902` is the exact current form in AMDD
+  (`1,327` eligible assignments; `1,414` active submissions) and routine
+  `malariaunits_hfs` (`2,478`; `76`). Its 15 canonical fields and repeating
+  detail shape are identical, but activity/assignment party context still
+  distinguishes campaign delivery from routine exceptional top-up.
+- `TL8aYAW2SkP / disbursement_invoice_903` is exactly reused by AMDD and
+  routine and has the same 15 safe field names as `hf_receipt_902`. Both
+  assessments nevertheless park stock effect. This proves that equal form
+  shape cannot establish equal domain meaning.
+- `QBVcGxiko2q / wh_stocktake_901` is current in AMDD, survives as 56 retired
+  `hf_msr` submissions, and is current in the separate
+  `warehouse_movement` activity. Current routine uses the distinct
+  `eKCIxhng48k / wh_stocktake_hf_901` template.
+
+Activity/campaign, assignment, template, submission, and detail identity must
+therefore remain in source provenance even when a template UID is identical.
+
+### Same source grain versus same domain fact
+
+Every profiled quantity template places product and quantity under the same
+single repeat parent. This supports a common raw source-detail grain:
+
+```text
+activity + template + submission UID + repeat/detail event
+```
+
+That is structural compatibility, not permission to merge meanings:
+
+| comparison | later shared candidate | treatment before shared modeling |
+| --- | --- | --- |
+| AMDD versus routine `hf_receipt_902` | stock movement supertype | High structural viability; preserve campaign/routine provenance and different source/destination party roles. Await AMDD party/direction/time and AMDD-005 product/UOM readiness. |
+| AMDD `wh_stocktake_901` versus routine `wh_stocktake_hf_901` | stock observation supertype | Viable with explicit holder role and time meaning. Routine is HF month-end; AMDD is campaign target/store observation. Product option sets and time policy differ. |
+| AMDD `wh_team_*` and `hf_return_904` versus routine receipt | generic stock movement family only | Similar repeating quantity shape, but different lanes/parties. Await sides, sign, time, unit, and correction semantics. |
+| AMDD/routine `disbursement_invoice_903` | preserved raw candidate only | Do not grant stock effect because its schema resembles receipt. |
+| AMDD `inbound_receipt_902` and `stock_transfer_905` | parked middle-chain candidate | Preserve; parties, direction, coverage, and unit readiness remain unsupported. |
+
+Later shared logical modeling may therefore union accepted observations or
+movements **by contract**. It must not directly join AMDD to routine rows merely
+because templates or fields match. The cross-domain relationship is an
+accepted holder/product/time boundary under `POS-002`, not equality of source
+submissions.
+
+The January assignment product properties are a third candidate family:
+campaign planned quantity/stock decision at the grain of campaign + explicit
+party context + product. They are not submission-template facts, observed
+stock, or a routine counterpart. They remain separate plan evidence for later
+shared decision/plan modeling.
 
 ## Current Implementation Divergence
 
@@ -267,13 +385,17 @@ The assessment does not claim a January campaign-start or campaign-close
 topology. Raw observations remain historical evidence, but they cannot create
 missing historical planned scope.
 
-A version-aware campaign-topology interface is an `F3` missing companion
-interface, tracked by `REF-002-campaign-topology-basis-and-version`, for later
-contract and implementation stages. Future logical
-contracts must be able to carry a topology basis/version, effective interval,
-capture time, source authority, and relationship/quality status. The adapter
-may later consume DataRun revisions if they exist or a bounded captured
-campaign manifest if they do not.
+A version-aware campaign-topology and plan interface is an `F3` missing
+companion interface, tracked by
+`REF-002-campaign-topology-basis-and-version`, for later contract and
+implementation stages. Future logical contracts must carry a topology/plan
+basis and version, effective interval, capture time, party-context identity,
+assignment ceiling, target/store org units, operational and manager Teams,
+native-edge status, planned product quantity/unit status, source authority,
+and relationship/quality status. The adapter may later consume normalized
+DataRun relations/revisions if they exist or a bounded captured campaign
+manifest if they do not. It must not enshrine the January JSON keys as the
+permanent interface.
 
 This requirement belongs to Sequences 5 through 7. It does not require a
 snapshot table now, does not attempt to reconstruct unavailable January
@@ -287,14 +409,16 @@ deterministic cross-campaign replay that lacks a declared topology basis.
 | --- | --- | --- |
 | Separate org-unit, assignment, team, selected Team, property, group, and user identities | `F0` surviving principle | Retain as technology-neutral identity discipline. |
 | Planned assignment context comes from exact forms plus team permission; observations do not define it | `F0` non-negotiable authority rule | Preserve configuration and observation as separate layers. |
-| Exact target/store template assignment defines context; OU group defines subtype | `F2` correction to current role authority | Accept at domain level; defer physical migration to contract/thin-slice stage. |
+| Exact eligible-template bundle plus explicit campaign party/store context defines the current target/store reconstruction; OU group is descriptive only | `F0` supported source-authority rule | Accept at domain level; defer physical migration to contract/thin-slice stage. |
 | Exact assignment context set defines stocktake holder context | `F2` narrow semantic defect correction | Reclassify four submissions only through a versioned later rebuild. |
-| Six org units occur in both assignment contexts | `F0` supported domain fact | Preserve both org-unit contexts; do not infer one multi-role persona. |
+| Five org units occur in both explicit target/store contexts | `F0` supported domain fact | Preserve both declared contexts; do not infer one multi-role persona. |
 | Eleven Team UIDs are configured cross-lane; four have observed work in both lanes | `F0` assignment-scoped operational context | Preserve configuration and observed use separately; infer neither error nor a team-global business role. |
 | Sixteen users occupy distinct target/store Team UID pairs; eleven occupy cross-lane Team UIDs | `F0` identity-membership evidence | Keep user membership and assignment-scoped team contexts separate; do not infer business persona intent. |
-| Ten target-context teams lack current store-team selectability | `F3` explicit companion relationship status | Do not reject target assignments; retain access relationship status. |
-| Store-point identity and store-work-team assignment are not one-to-one | `F0` relationship cardinality principle | Allow zero, one, or multiple store-work-team contexts. |
-| Candidate store property with assignment/selectability status | `F0` bounded relationship evidence | Preserve as store context, not custody or required team assignment. |
+| Native normalized topology reconstructs 1,290 of 1,326 explicit target assignments; 36 retain manifest store reference without manager/native edge | `F3` companion relationship gap | Preserve source/status; do not erase target plans or make JSON the permanent contract. |
+| Campaign + declared-store + store-Team grain has 29 one-Team contexts | `F0` supported relationship cardinality | Preserve the evidenced cardinality without generalizing it into a zero/one/multiple rule. |
+| Assignment ceiling, declared store UID, and store Team are distinct | `F0` supported upstream semantic model | Preserve all three; do not use assignment target as universal physical store identity. |
+| January assignment properties encode ad hoc party/topology/plan evidence | `F3` missing normalized companion interface | Preserve as campaign-manifest provenance; normalize identities, edges, and planned quantity in Sequences 5–7. |
+| Assignment-level target plan differs from Team product values in 9,784 of 10,608 cells | `F0` source-grain evidence | Never substitute Team product values for assignment target-plan quantities. |
 | Non-HF/CHV target-work assignment subtypes | `F3` review status, not algorithm blocker | Preserve configured/observed role and subtype; decide stock effect later. |
 | Exact historical January assignment topology is unavailable | `F4` missing source fact | Label current reconstruction; do not fabricate campaign-start/close topology. |
 | Version-aware campaign topology input/output | `F3` missing companion interface | Require in Sequences 5–7 before certified historical accountability or deterministic cross-campaign replay; do not build now. |
@@ -308,34 +432,51 @@ ran successfully against local mirror `datarun_meta` at
 All seven stop-condition checks passed. The script used session-local temporary
 tables and a terminal `ROLLBACK`; no persistent object was changed.
 
+The
+[context/cardinality/shared-template profile](../discovery/sql/17_profile_amdd_004_context_cardinality_shared_template_compatibility.sql)
+ran at `2026-07-13 18:54:11+00`. Its eight stop-condition checks passed. It
+profiles assignment ceiling separately from declared store context,
+manifest/native topology parity, the systematic target/store sharing of
+`wh_stocktake_901`, and later routine/AMDD observation and movement
+compatibility without accepting a shared physical fact.
+
 ## Recommendation And Decision Needed
 
 Accept these six bounded AMDD-004 treatments:
 
-1. Keep org-unit, assignment, team, selected Team, user, and relationship
-   identities separate at their natural UIDs/grains. Planned topology comes
-   from activity, exact assignment/template eligibility, team permission,
-   properties, and declared relationships; submissions are observations only.
-2. Treat exact target-work eligibility, including `hf_receipt_902`, as the
-   target-holder assignment and assigned distribution-team context. Treat exact
-   `wh_team_*` eligibility as store-point/store-work-team context. Org-unit
-   group/type is subtype/review evidence, never a role veto or override.
+1. Keep assignment ceiling, target-holder org unit, declared store org unit,
+   assigned Team, selected Team, user, and relationship identities separate at
+   their natural grains. Submissions remain observations only.
+2. For this campaign reconstruction, use exact eligible-template bundle plus
+   the January assignment party manifest to identify 1,326 explicit target
+   contexts and 29 explicit store/issuing contexts. Treat the manifest as
+   campaign-specific evidence, not a durable JSON contract or observed stock.
 3. Keep team capabilities assignment/activity scoped. Preserve same-Team-UID
    cross-lane configuration and separate-Team-UID user occupancy without
    inferring an upstream mistake, a team-global role, or exclusivity.
-4. Keep store-point identity independent of responsible-team assignment.
-   Preserve `wh_org_unit_uid` as a statused AMDD candidate-store reference;
-   allow zero, one, or multiple store-work-team contexts. A missing store-work
-   assignment or managed edge does not invalidate the referenced store context.
+4. Model store/issuing stock context as declared store UID plus store Team under
+   its campaign context, with assignment as provenance/access—not as the store
+   identity itself. Treat the explicit `wh_management` Team as accountable for
+   its assigned/planned campaign stock and intended issuing work, without
+   treating plan as observed custody or accepting movement quantities/signs
+   here. Current evidence has 29 one-Team contexts; accept no general
+   zero/one/many rule. Preserve the property-less cross-lane assignment as one
+   unresolved access context and never duplicate the explicit
+   `1705 / yEUPyEz7vf4` store plan from Team fallback.
 5. Treat `team_managed_teams` as selectable/sync-access relationship evidence
-   and selected Team as an observed counterparty. Neither establishes custody,
-   ownership, movement direction, or planned topology from observation.
-6. Classify shared `wh_stocktake_901` holder context from the exact assignment
-   template-family context. Keep target-only, store-only, cross-lane,
-   historical, and unresolved states separate; accept the four-row
-   target-to-store correction for a later reconciled rebuild. Label this pass
+   and a normalized topology path when it agrees with an explicit store
+   context. Preserve 36 manifest-only target/store links with gap status.
+   Selected Team remains an observed counterparty; none of these facts alone
+   establishes movement direction or observed custody.
+6. Classify the exact shared `wh_stocktake_901` holder context from the exact
+   assignment's companion-template and explicit party/store context. It is the
+   only systematic target/store-shared AMDD template. Keep target-only,
+   store-only, property-less cross-lane, historical, and unresolved states
+   separate; require a later reconciled rebuild to classify the four currently
+   target-labeled submissions as store-context candidates. Label this pass
    `current_configuration_reconstruction` and carry the `F3` version-aware
-   topology-interface requirement into Sequences 5–7 without building it now.
+   normalized topology/plan interface into Sequences 5–7 without building it
+   now or freezing the ad hoc JSON representation.
 
 If accepted, AMDD-004 closes. The next pass is AMDD product identity, raw
 quantity, UOM, and readiness. No inventory-staff answer is required before the

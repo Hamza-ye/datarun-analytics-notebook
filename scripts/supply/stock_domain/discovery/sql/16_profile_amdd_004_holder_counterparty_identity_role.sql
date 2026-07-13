@@ -7,10 +7,10 @@
 -- - assignment target org unit;
 -- - submitted org unit;
 -- - target-work assigned team;
--- - store-point org unit and assigned store-point team;
+-- - store-work assignment target/ceiling and assigned Team;
 -- - selected Team counterparty;
 -- - managed-team selectability/access;
--- - candidate store UID from AMDD workaround properties; and
+-- - declared store UID from the January campaign properties; and
 -- - org-unit group/type classification.
 --
 -- Assignment/template/form-permission configuration establishes planned
@@ -18,6 +18,12 @@
 -- erases, or invalidates an identity, assignment, eligibility, or relationship.
 -- Observed sections below measure coverage, lineage, and current-object impact
 -- only.
+--
+-- Scope boundary: fields named store_org_unit in this script are
+-- assignment-target/ceiling fields. They are not universally the physical
+-- store identity. Profile 17 independently establishes the campaign + declared
+-- store UID + store Team grain and classifies the property-less cross-lane
+-- assignment.
 --
 -- It accepts no custody, ownership, movement sign, stocktake precedence,
 -- product applicability, denominator, or accountability arithmetic.
@@ -416,7 +422,7 @@ FROM amdd004_current_target_assignment
 GROUP BY target_holder_context_class
 ORDER BY target_holder_context_class;
 
-\echo '2) Current store-point org-unit and store-team role candidates by subtype'
+\echo '2) Current store-work assignment-ceiling and Team candidates by subtype'
 SELECT
     store_org_unit_context_class,
     count(*) AS assignment_rows,
@@ -446,7 +452,7 @@ GROUP BY
     current_eligible_templates
 ORDER BY assignments DESC, current_eligible_templates;
 
-\echo '2b) Referenced store points versus optional store-work assignment/team context'
+\echo '2b) Referenced candidate stores versus store-work assignment-ceiling/Team context'
 WITH referenced_store AS (
     SELECT
         candidate_store_org_unit_uid AS store_org_unit_uid,
@@ -493,7 +499,7 @@ FROM store_universe
 GROUP BY store_context_status
 ORDER BY store_context_status;
 
-\echo '2c) Store-point team cardinality is independent of store-point identity'
+\echo '2c) Assignment-ceiling Team cardinality; not physical store cardinality'
 SELECT
     store_org_unit_uid,
     count(DISTINCT assignment_uid) AS store_assignments,

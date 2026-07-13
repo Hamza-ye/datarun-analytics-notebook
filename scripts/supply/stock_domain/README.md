@@ -77,7 +77,7 @@ not accept the unresolved business definitions inside it.
 | ---: | --- | --- | --- | --- |
 | 0 | Establish scope, vocabulary, evidence baseline, decisions, and working controls. | Handoff and repository evidence available. | Control framework reviewed; unresolved meanings remain visibly gated. | `accepted_2026_07_12` |
 | 1 | Reassess routine supply authority, holder meaning, snapshot policy, time, population, and consumer semantics. | Sequence 0 reviewed. | Routine is accepted as a bounded fact handoff, or its gaps are explicitly classified. | `accepted_2026_07_13` |
-| 2 | Reassess AMDD observations, movements, accountability lanes, boundaries, and missing middle-chain facts. | Sequence 1 findings recorded; independent AMDD evidence remains available. | AMDD observed facts, current-configuration topology, historical-topology limitations, and analytical interpretations are explicitly separated. | `amdd_003_closed_amdd_004_revised_evidence_awaiting_decision` |
+| 2 | Reassess AMDD observations, movements, accountability lanes, boundaries, and missing middle-chain facts. | Sequence 1 findings recorded; independent AMDD evidence remains available. | AMDD observed facts, current-configuration topology, historical-topology limitations, and analytical interpretations are explicitly separated. | `amdd_003_closed_amdd_004_evidence_complete_awaiting_decision` |
 | 3 | Specify the shared stock-domain conceptual model. | Routine and AMDD assessments available. | Every value is classified as observed, referenced, derived, policy-calculated, or user-decided. | `not_started` |
 | 4 | Specify population and time semantics. | Conceptual fact families identified. | Expected population, selected-period/latest/as-of meanings, and reference-topology basis/effectivity are accepted. | `not_started` |
 | 5 | Specify logical facts and data contracts. | Conceptual, population, and time decisions accepted. | A reviewer can challenge grain, lineage, topology basis/version, and rules without reading SQL. | `not_started` |
@@ -93,11 +93,12 @@ not accept the unresolved business definitions inside it.
 Sequence 1 is closed through ADR-009. Its technology-neutral routine handoff
 is accepted as bounded later modeling input, while current physical objects
 remain investigative. AMDD-003 is accepted through ADR-010. AMDD-004
-independent identity/context evidence has been revised for configuration-first
-topology, optional store teams, selectability, and topology-time limitations;
-its six bounded treatments await the program owner's decision. Persistent SQL,
-database objects, existing contracts, and Superset remain unchanged until a
-later gate authorizes a specific change.
+independent identity/context evidence now covers configuration-first topology,
+evidence-qualified store/team cardinality, selectability, shared stocktake
+context, campaign-manifest/native topology parity, routine compatibility, and
+topology-time limitations. Its six bounded treatments await the program
+owner's decision. Persistent SQL, database objects, existing contracts, and
+Superset remain unchanged until a later gate authorizes a specific change.
 
 Active assessment:
 
@@ -127,6 +128,7 @@ Active assessment:
 - [ADR-010 accepted AMDD source authority/lane map](decisions/ADR-010-AMDD-SOURCE-AUTHORITY-AND-LANE-MAP.md)
 - [AMDD-004 holder/counterparty identity profile](discovery/sql/16_profile_amdd_004_holder_counterparty_identity_role.sql)
 - [AMDD-004 holder/counterparty identity assessment](provenance/amdd004_holder_counterparty_identity_role_assessment_2026-07-13.md)
+- [AMDD-004 context/cardinality/shared-template profile](discovery/sql/17_profile_amdd_004_context_cardinality_shared_template_compatibility.sql)
 
 The unresolved invoice direction remains parked with no routine stock effect.
 Primaquine identity/raw evidence remains available but its unit-dependent effect
