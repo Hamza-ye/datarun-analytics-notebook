@@ -2,9 +2,10 @@
 
 Date: 2026-07-13
 
-Status: read-only evidence completed. Product identities are supported; RTN-003
-remains open for ACT/primaquine unit confirmation. HF-product applicability has
-no current accepted authority and is routed to RTN-007.
+Status: read-only evidence completed. Product identities and confirmed
+RDT/artesunate/ACT units are accepted in ADR-003. RTN-003 closes with
+primaquine explicitly non-unit-effect-ready pending confirmation. HF-product
+applicability has no current accepted authority and is routed to RTN-007.
 
 ## Scope
 
@@ -165,6 +166,10 @@ Safe default:
 
 ## Questions Requiring Business Confirmation
 
+Inventory staff answered the ACT and artesunate questions on 2026-07-13. The
+primaquine question remains open but is handled by explicit exclusion rather
+than a guessed conversion.
+
 ### ACT receipt unit
 
 For each of `ACT20`, `ACT40`, `ACT60`, and `ACT80` in routine
@@ -175,6 +180,10 @@ For each of `ACT20`, `ACT40`, `ACT60`, and `ACT80` in routine
 - one box/carton; or
 - another named unit.
 
+**Answered:** one strip/blister/full treatment course, matching the stocktake
+strip unit. Accept multiplier `1` with a real named unit instead of
+`current_convention_unit`.
+
 ### Primaquine receipt and stocktake units
 
 For `PMQ15MGTape10Tablets` and `PMQTape10Tablets` in routine receipt, does
@@ -184,11 +193,16 @@ quantity `1` mean one strip containing 10 tablets? For stocktake
 If both answers are yes, accept tablet as base unit with receipt multiplier
 `10` and stocktake multiplier `1`.
 
+**Pending:** do not choose either multiplier. Preserve product identity/raw
+quantity and exclude primaquine from unit-dependent cross-context arithmetic.
+
 ### Artesunate confirmation
 
 Does routine receipt `ARTINJ` quantity `1` mean one 60 mg ampoule/vial? Current
 evidence supports this rule, so confirmation is useful but not presently
 contradicted.
+
+**Answered:** yes. Accept ampoule/vial with multiplier `1`.
 
 ### HF-product applicability
 
@@ -196,23 +210,24 @@ Is every assigned routine HF expected to report all nine products, or does the
 expected list vary by facility type/service? If it varies, identify the
 operational authority that defines the applicable product set.
 
-## Accepted Safe Treatment While Open
+## Accepted Safe Treatment
 
 - Preserve all nine product identities.
 - Preserve raw source category and quantity.
 - Retain current RDT and artesunate named-unit rules as bounded reviewed rules.
-- Do not certify ACT/primaquine cross-context arithmetic as physically
-  unit-complete.
-- Do not patch the bridge until business confirmation resolves the physical
-  units and multiplier.
+- Accept ACT receipt/stocktake comparison in one strip/blister/full-treatment
+  unit with multiplier `1`.
+- Accept artesunate receipt/stocktake comparison in ampoules/vials with
+  multiplier `1`.
+- Do not certify primaquine cross-context arithmetic as physically
+  unit-complete; keep it non-unit-effect-ready until confirmed.
+- Do not patch the bridge or replay downstream objects during this assessment.
 - Do not derive HF-product applicability from observations or the template's
   global option list.
 - Do not replay downstream objects during this assessment.
 
 ## Next Step
 
-Obtain ACT/primaquine unit confirmation from the supply product/inventory owner.
-Then either accept the current multiplier rules with real unit names or classify
-and plan a narrow bridge/downstream correction. Product applicability can remain
-explicitly unavailable and move to RTN-007 without blocking product identity and
-UOM closure.
+Proceed to RTN-004. When the primaquine answer arrives, update ADR-003 and plan
+the narrow bridge/downstream correction from the confirmed unit rule. Product
+applicability remains explicitly unavailable under RTN-007.
