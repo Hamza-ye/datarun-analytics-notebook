@@ -50,6 +50,12 @@ replica diagnostics, label them as sync metadata and never domain evidence.
 The manually refreshed `pivot` schema may be stale and must not override current
 `public` evidence.
 
+Within `public`, `events` and `tall_canonical` are transformation products of
+`data_submission`. Event creation/update timestamps can reflect transformation
+replay or backfill. Treat `data_submission.created_date` and
+`data_submission.last_modified_date` as the server-recorded submission times;
+do not substitute transformed event time for them.
+
 ## Container Operations
 
 ```bash

@@ -298,7 +298,6 @@ WITH observed AS (
         e.assignment_uid,
         e.team_uid,
         e.org_unit_uid,
-        e.created_at,
         ds.created_date AS submission_created_date,
         ds.last_modified_date AS submission_last_modified_date
     FROM public.events e
@@ -330,8 +329,6 @@ SELECT
     count(DISTINCT assignment_uid) AS observed_assignments,
     count(DISTINCT team_uid) AS observed_teams,
     count(DISTINCT org_unit_uid) AS observed_org_units,
-    min(created_at) AS min_event_created_at,
-    max(created_at) AS max_event_created_at,
     min(submission_created_date) AS min_submission_created_date,
     max(submission_created_date) AS max_submission_created_date,
     max(submission_last_modified_date) AS max_submission_last_modified_date

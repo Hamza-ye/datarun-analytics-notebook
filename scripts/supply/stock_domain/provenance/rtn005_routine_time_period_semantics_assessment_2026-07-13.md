@@ -24,6 +24,18 @@ It does not set a reporting SLA/grace period, expected population, receipt
 coverage, correction workflow, or consumer definition of current stock. Those
 remain under RTN-006, RTN-007, COR-002, OPS-001, and POS-001.
 
+Every receipt finding in this assessment is restricted to the routine activity
+and template pair:
+
+```text
+OKP7MWeEEZe / malariaunits_hfs
+z0xxGWenaov / hf_receipt_902
+```
+
+The same `hf_receipt_902` template UID/code is reused by the
+`JD0PHjVL1r5 / amdd202601` campaign. Those 1,414 AMDD submissions have separate
+campaign semantics and are not part of the 76 routine receipts profiled here.
+
 ## Replica Topology And Evidence Boundary
 
 The program owner clarified the current topology on 2026-07-13:
@@ -42,6 +54,13 @@ submission, movement, correction, effective-time, or business-time evidence.
 RTN-005 conclusions therefore do not use `_airbyte_*` values. The `pivot`
 schema is also not used; it can lag the automatically synchronized `public`
 schema.
+
+The program owner also confirmed that `public.events` and
+`public.tall_canonical` are transformed representations of
+`public.data_submission`. Their event creation/update timestamps can reflect a
+recent transformation replay or backfill. `data_submission.created_date` and
+`data_submission.last_modified_date` are the server-recorded submission
+creation and modification times.
 
 The assessment uses current `public` source rows mirrored into the local
 database, operational platform columns such as `created_date`, versioned form
@@ -126,11 +145,11 @@ RTN-006.
 
 ## Platform Timestamp Findings
 
-Operational platform timestamps in `data_submission` and `events` are stored as
-`timestamp without time zone`. The local database session runs in UTC, but the
-stored values do not identify their own originating timezone. Exact local-day
-cutoffs cannot be certified until the platform timestamp convention is
-confirmed.
+Operational server timestamps in `data_submission` and transformation
+timestamps in `events` are stored as `timestamp without time zone`. The local
+database session runs in UTC, but the stored values do not identify their own
+originating timezone. Exact local-day cutoffs cannot be certified until the
+server timestamp convention is confirmed.
 
 The current 76 receipt and 6,467 stocktake submissions have populated business
 date, created, modified, entry-start, entry-finish, and root-event-created
@@ -139,10 +158,10 @@ business event:
 
 - 65 stocktakes have `created_date` before `finished_entry_time`;
 - 12 stocktakes have root-event creation before entry start;
-- root-event creation is after submission modification for all 76 receipts and
-  6,428 stocktakes; and
-- 186 stocktakes and three receipts have root-event creation more than one day
-  after submission creation, with maxima above ten days.
+- transformed root-event creation is after submission modification for all 76
+  receipts and 6,428 stocktakes; and
+- 186 stocktakes and three receipts have transformed root-event creation more
+  than one day after submission creation, with maxima above ten days.
 
 Therefore:
 
@@ -151,11 +170,26 @@ Therefore:
   effective time or correction authority under ADR-004;
 - entry start/finish describe platform interaction timing but do not establish
   the business observation time; and
-- root-event creation is downstream/platform processing evidence, not a
-  stocktake, movement, or authoritative submission time.
+- root-event creation/update is transformation replay/backfill metadata, not a
+  stocktake, movement, authoritative submission, or operational event time.
 
 This independently supports ADR-004's removal of root-event and modified time
 from correction precedence.
+
+The current legacy selector still contains transformed root-event creation as
+a secondary tie-breaker after `data_submission.last_modified_date`. A
+sensitivity check over its 28,364 materialized candidate groups found:
+
+- zero groups where transformed event time changes the selected UID compared
+  with using submission-created time as the secondary key;
+- zero groups with a top modified-time tie that transformed event time could
+  break; and
+- 12 groups where the legacy modified-time ordering differs from ADR-004's
+  submission-created ordering.
+
+Therefore replay/backfill time has no measured selection impact in the current
+materialized slice. It remains semantically unsuitable and must not survive in
+the later ADR-004 implementation.
 
 ## Stocktake Timing Relative To Claimed Month End
 
@@ -274,7 +308,7 @@ source context. It must not claim “what DataRun showed at historical cutoff X.
 | receipt `business_date` | submitted recorded movement-effective date | independently verified delivery time |
 | `submission_created_at` | platform submission-created timestamp | stock movement/count time |
 | `submission_modified_at` | current-state platform modification timestamp | accepted correction/effective time |
-| root-event timestamps | platform processing lineage | business or correction precedence |
+| root-event timestamps | transformation replay/backfill metadata | business, submission, or correction precedence |
 | `materialized_at` | analytics build time | source completeness or data finality |
 
 ### Separate statuses
@@ -319,8 +353,9 @@ lateness SLA or finalization cutoff is certified.
 
 The program owner should accept or modify these bounded meanings:
 
-1. Treat receipt `DateOnly` as the submitted recorded movement-effective date,
-   without claiming independent physical delivery confirmation.
+1. For `malariaunits_hfs / hf_receipt_902` only, treat receipt `DateOnly` as the
+   submitted recorded movement-effective date without claiming independent
+   physical delivery confirmation or importing AMDD campaign semantics.
 2. Replace future-model `open/closed` meaning with separate calendar,
    submission-timing, analytical-eligibility, and not-yet-defined finality
    statuses.

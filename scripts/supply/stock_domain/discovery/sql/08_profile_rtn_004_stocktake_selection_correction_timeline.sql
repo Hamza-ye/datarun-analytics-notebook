@@ -80,19 +80,6 @@ WITH current_submission AS (
     WHERE tc.activity_uid = 'c1bnCUk9Ywi'
       AND tc.template_uid = 'eKCIxhng48k'
     GROUP BY tc.submission_uid
-), root_event AS (
-    SELECT
-        e.submission_uid,
-        count(*) FILTER (WHERE e.deleted_at IS NULL) AS active_root_events,
-        min(e.created_at) FILTER (WHERE e.deleted_at IS NULL)
-            AS root_event_created_at,
-        max(e.updated_at) FILTER (WHERE e.deleted_at IS NULL)
-            AS root_event_updated_at
-    FROM public.events e
-    WHERE e.activity_uid = 'c1bnCUk9Ywi'
-      AND e.template_uid = 'eKCIxhng48k'
-      AND e.parent_event_id IS NULL
-    GROUP BY e.submission_uid
 )
 SELECT
     ds.uid AS submission_uid,
@@ -113,9 +100,6 @@ SELECT
     date_trunc('month', ds.created_date)::date AS submission_created_month,
     date_trunc('month', ds.last_modified_date)::date
         AS submission_modified_month,
-    re.active_root_events,
-    re.root_event_created_at,
-    re.root_event_updated_at,
     CASE
         WHEN dv.business_date IS NULL THEN 'missing_business_month'
         WHEN date_trunc('month', dv.business_date)::date
@@ -134,8 +118,7 @@ SELECT
     ds.last_modified_by IS DISTINCT FROM ds.created_by
         AS modifier_differs_from_creator_flag
 FROM current_submission ds
-LEFT JOIN date_value dv ON dv.submission_uid = ds.uid
-LEFT JOIN root_event re ON re.submission_uid = ds.uid;
+LEFT JOIN date_value dv ON dv.submission_uid = ds.uid;
 
 CREATE TEMP TABLE rtn004_detail ON COMMIT DROP AS
 WITH detail_value AS (

@@ -73,14 +73,13 @@ GROUP BY
     COALESCE(e.row_role, a.row_role)
 ORDER BY movement_type, row_role;
 
-\echo 'RTN001P-03 source-only event timing if the materialization is stale'
+\echo 'RTN001P-03 source-only transformed event membership and submission timing'
 WITH expected AS (
     SELECT
         e.event_id,
         e.activity_uid,
         e.template_uid,
         e.submission_uid,
-        e.created_at,
         ds.created_date AS submission_created_date,
         ds.last_modified_date AS submission_last_modified_date
     FROM public.events e
@@ -107,8 +106,6 @@ SELECT
     template_uid,
     count(*) AS source_only_events,
     count(DISTINCT submission_uid) AS source_only_submissions,
-    min(created_at) AS min_event_created_at,
-    max(created_at) AS max_event_created_at,
     min(submission_created_date) AS min_submission_created,
     max(submission_created_date) AS max_submission_created,
     max(submission_last_modified_date) AS max_submission_modified

@@ -211,14 +211,15 @@ Current local-mirror standing:
 In the current replica snapshot profiled on 2026-07-12:
 
 - receipt source parity with observed detail remains exact;
-- 379 newer `wh_stocktake_hf_901` submissions / 2,606 events are present after
-  the observed-detail build;
+- 379 `wh_stocktake_hf_901` submissions / 2,606 current transformed event rows
+  are absent from the observed-detail build;
 - the July 4 authority projection contains 322 stocktake detail events absent
   from the July 3 product projection; and
 - no reverse product-only event keys exist.
 
-Daily source growth is expected. This evidence does not by itself prove that a
-refresh schedule failed. It proves that consumers cannot infer one coherent
+Operational submission growth and transformation replay/backfill are both
+possible causes. This evidence does not by itself prove that a refresh schedule
+failed. It proves that consumers cannot infer one coherent
 dataset state/as-of cutoff from current object names or counts. A refresh SLA,
 dependency replay rule, and visible readiness/as-of contract are missing.
 

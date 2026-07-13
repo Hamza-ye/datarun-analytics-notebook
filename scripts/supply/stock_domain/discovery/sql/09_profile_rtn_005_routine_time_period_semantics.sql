@@ -255,7 +255,7 @@ WITH category_value AS (
 SELECT *
 FROM ranked;
 
-\echo 'RTN005-04 submission timestamp completeness and ordering evidence'
+\echo 'RTN005-04 server submission time completeness and transformed-event contrast'
 SELECT
     routine_role,
     count(*) AS submissions,
@@ -620,7 +620,7 @@ JOIN uid_shape u
 GROUP BY s.routine_role
 ORDER BY s.routine_role;
 
-\echo 'RTN005-13 root-event timestamp lag is platform processing evidence'
+\echo 'RTN005-13 transformed root-event timestamp lag is replay/backfill evidence'
 SELECT
     routine_role,
     CASE
@@ -654,5 +654,91 @@ GROUP BY
         ELSE 'root_over_1_day_after_created'
     END
 ORDER BY routine_role, min(root_event_created_at - created_date);
+
+\echo 'RTN005-14 transformed event time sensitivity in the legacy selector'
+WITH legacy_candidate AS (
+    SELECT
+        q.target_hf_code,
+        q.product_key,
+        q.business_month,
+        q.submission_uid,
+        min(ds.created_date) AS submission_created_date,
+        min(ds.last_modified_date) AS submission_last_modified_date,
+        min(e.created_at) FILTER (WHERE e.deleted_at IS NULL)
+            AS transformed_root_event_created_at
+    FROM supply_work.supply_routine_stock_product_quantity_projection q
+    JOIN public.data_submission ds
+        ON ds.uid = q.submission_uid
+       AND ds.activity_uid = 'c1bnCUk9Ywi'
+       AND ds.template_uid = 'eKCIxhng48k'
+    LEFT JOIN public.events e
+        ON e.submission_uid = q.submission_uid
+       AND e.activity_uid = 'c1bnCUk9Ywi'
+       AND e.template_uid = 'eKCIxhng48k'
+       AND e.parent_event_id IS NULL
+    WHERE q.movement_type = 'stocktake'
+      AND q.authority_status IN ('valid', 'valid_with_warning')
+      AND q.product_quantity_eligible_flag
+    GROUP BY
+        q.target_hf_code,
+        q.product_key,
+        q.business_month,
+        q.submission_uid
+), ranked AS (
+    SELECT
+        c.*,
+        count(*) OVER (
+            PARTITION BY
+                target_hf_code,
+                product_key,
+                business_month,
+                submission_last_modified_date
+        ) AS same_modified_candidate_count,
+        row_number() OVER (
+            PARTITION BY target_hf_code, product_key, business_month
+            ORDER BY
+                submission_last_modified_date DESC,
+                transformed_root_event_created_at DESC,
+                submission_uid DESC
+        ) AS legacy_rank,
+        row_number() OVER (
+            PARTITION BY target_hf_code, product_key, business_month
+            ORDER BY
+                submission_last_modified_date DESC,
+                submission_created_date DESC,
+                submission_uid DESC
+        ) AS server_modified_rank,
+        row_number() OVER (
+            PARTITION BY target_hf_code, product_key, business_month
+            ORDER BY submission_created_date DESC, submission_uid DESC
+        ) AS adr004_created_rank
+    FROM legacy_candidate c
+), selected AS (
+    SELECT
+        target_hf_code,
+        product_key,
+        business_month,
+        max(submission_uid) FILTER (WHERE legacy_rank = 1) AS legacy_uid,
+        max(submission_uid) FILTER (WHERE server_modified_rank = 1)
+            AS server_modified_uid,
+        max(submission_uid) FILTER (WHERE adr004_created_rank = 1)
+            AS adr004_uid,
+        max(same_modified_candidate_count) FILTER (WHERE legacy_rank = 1)
+            AS selected_top_modified_tie
+    FROM ranked
+    GROUP BY target_hf_code, product_key, business_month
+)
+SELECT
+    count(*) AS materialized_candidate_groups,
+    count(*) FILTER (
+        WHERE legacy_uid IS DISTINCT FROM server_modified_uid
+    ) AS transformed_event_tiebreak_disagreements,
+    count(*) FILTER (
+        WHERE legacy_uid IS DISTINCT FROM adr004_uid
+    ) AS legacy_vs_adr004_created_disagreements,
+    count(*) FILTER (
+        WHERE selected_top_modified_tie > 1
+    ) AS groups_where_transformed_event_can_break_top_modified_tie
+FROM selected;
 
 ROLLBACK;
