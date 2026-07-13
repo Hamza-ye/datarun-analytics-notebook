@@ -944,4 +944,216 @@ SELECT
     ) AS exact_date_vs_current_month_count_disagreements
 FROM rtn006_window w;
 
+\echo 'RTN006-12 can the one January AMDD campaign explain stock increases without routine receipts?'
+WITH amdd_target_receipt AS (
+    SELECT
+        effect_holder_uid,
+        product_key,
+        CASE
+            WHEN left(source_business_date_text, 10)
+                ~ '^\d{4}-\d{2}-\d{2}$'
+                THEN left(source_business_date_text, 10)::date
+        END AS movement_effective_date,
+        sum(movement_base_unit_quantity) AS movement_base_unit_quantity
+    FROM supply_work.supply_amdd_inventory_accountability_handoff
+    WHERE inventory_row_type = 'target_holder_receipt_movement'
+      AND inventory_effect_ready_flag
+      AND movement_base_unit_quantity IS NOT NULL
+      AND product_key NOT IN ('primaquine_15mg', 'primaquine_7_5mg')
+    GROUP BY
+        effect_holder_uid,
+        product_key,
+        CASE
+            WHEN left(source_business_date_text, 10)
+                ~ '^\d{4}-\d{2}-\d{2}$'
+                THEN left(source_business_date_text, 10)::date
+        END
+)
+SELECT
+    count(*) AS ready_amdd_holder_product_dates,
+    count(DISTINCT effect_holder_uid) AS target_holders,
+    count(DISTINCT product_key) AS products,
+    min(movement_effective_date) AS first_movement_date,
+    max(movement_effective_date) AS last_movement_date,
+    sum(movement_base_unit_quantity) AS movement_base_unit_quantity
+FROM amdd_target_receipt;
+
+WITH holder_map AS (
+    SELECT
+        target_entity_key AS target_hf_key,
+        min(target_org_unit_uid) AS target_org_unit_uid,
+        count(DISTINCT target_org_unit_uid) AS target_org_unit_uids
+    FROM ref_core.target_list
+    WHERE source_authority_key = 'supply_hf_stocktake_reporting_scope'
+    GROUP BY target_entity_key
+), amdd_target_receipt AS (
+    SELECT
+        effect_holder_uid,
+        product_key,
+        CASE
+            WHEN left(source_business_date_text, 10)
+                ~ '^\d{4}-\d{2}-\d{2}$'
+                THEN left(source_business_date_text, 10)::date
+        END AS movement_effective_date,
+        sum(movement_base_unit_quantity) AS movement_base_unit_quantity
+    FROM supply_work.supply_amdd_inventory_accountability_handoff
+    WHERE inventory_row_type = 'target_holder_receipt_movement'
+      AND inventory_effect_ready_flag
+      AND movement_base_unit_quantity IS NOT NULL
+      AND product_key NOT IN ('primaquine_15mg', 'primaquine_7_5mg')
+    GROUP BY
+        effect_holder_uid,
+        product_key,
+        CASE
+            WHEN left(source_business_date_text, 10)
+                ~ '^\d{4}-\d{2}-\d{2}$'
+                THEN left(source_business_date_text, 10)::date
+        END
+), increase_window AS (
+    SELECT
+        w.*,
+        hm.target_org_unit_uid,
+        hm.target_org_unit_uids,
+        w.current_quantity - w.previous_quantity AS stock_increase_quantity,
+        (w.previous_business_month + interval '1 month - 1 day')::date
+            AS previous_month_end,
+        (w.business_month + interval '1 month - 1 day')::date
+            AS current_month_end
+    FROM rtn006_window w
+    LEFT JOIN holder_map hm USING (target_hf_key)
+    WHERE w.current_quantity > w.previous_quantity
+      AND w.receipt_submissions = 0
+), correlated AS (
+    SELECT
+        w.*,
+        COALESCE((
+            SELECT sum(a.movement_base_unit_quantity)
+            FROM amdd_target_receipt a
+            WHERE a.effect_holder_uid = w.target_org_unit_uid
+              AND a.product_key = w.product_key
+              AND a.movement_effective_date > w.previous_month_end
+              AND a.movement_effective_date <= w.current_month_end
+        ), 0) AS campaign_receipt_inside_interval_quantity,
+        EXISTS (
+            SELECT 1
+            FROM amdd_target_receipt a
+            WHERE a.effect_holder_uid = w.target_org_unit_uid
+              AND a.product_key = w.product_key
+        ) AS any_campaign_receipt_same_holder_product
+    FROM increase_window w
+), classified AS (
+    SELECT
+        c.*,
+        CASE
+            WHEN target_org_unit_uid IS NULL
+                THEN 'routine_holder_not_bridgeable_to_campaign_org_unit'
+            WHEN target_org_unit_uids > 1
+                THEN 'routine_holder_has_multiple_campaign_org_units'
+            WHEN campaign_receipt_inside_interval_quantity
+                    >= stock_increase_quantity
+             AND campaign_receipt_inside_interval_quantity > 0
+                THEN 'campaign_receipt_inside_interval_sufficient'
+            WHEN campaign_receipt_inside_interval_quantity > 0
+                THEN 'campaign_receipt_inside_interval_partial'
+            WHEN any_campaign_receipt_same_holder_product
+                THEN 'campaign_receipt_exists_but_outside_interval'
+            ELSE 'no_ready_campaign_receipt_same_holder_product'
+        END AS campaign_explanation_status
+    FROM correlated c
+)
+SELECT
+    business_month,
+    campaign_explanation_status,
+    count(*) AS stock_increase_windows,
+    count(DISTINCT target_hf_key) AS target_hfs,
+    count(DISTINCT product_key) AS products,
+    sum(stock_increase_quantity) AS stock_increase_quantity,
+    sum(campaign_receipt_inside_interval_quantity)
+        AS campaign_receipt_inside_interval_quantity
+FROM classified
+GROUP BY business_month, campaign_explanation_status
+ORDER BY business_month, campaign_explanation_status;
+
+WITH holder_map AS (
+    SELECT
+        target_entity_key AS target_hf_key,
+        min(target_org_unit_uid) AS target_org_unit_uid
+    FROM ref_core.target_list
+    WHERE source_authority_key = 'supply_hf_stocktake_reporting_scope'
+    GROUP BY target_entity_key
+), amdd_target_receipt AS (
+    SELECT
+        effect_holder_uid,
+        product_key,
+        CASE
+            WHEN left(source_business_date_text, 10)
+                ~ '^\d{4}-\d{2}-\d{2}$'
+                THEN left(source_business_date_text, 10)::date
+        END AS movement_effective_date,
+        sum(movement_base_unit_quantity) AS movement_base_unit_quantity
+    FROM supply_work.supply_amdd_inventory_accountability_handoff
+    WHERE inventory_row_type = 'target_holder_receipt_movement'
+      AND inventory_effect_ready_flag
+      AND movement_base_unit_quantity IS NOT NULL
+      AND product_key NOT IN ('primaquine_15mg', 'primaquine_7_5mg')
+    GROUP BY
+        effect_holder_uid,
+        product_key,
+        CASE
+            WHEN left(source_business_date_text, 10)
+                ~ '^\d{4}-\d{2}-\d{2}$'
+                THEN left(source_business_date_text, 10)::date
+        END
+), increase_window AS (
+    SELECT
+        w.*,
+        hm.target_org_unit_uid,
+        w.current_quantity - w.previous_quantity AS stock_increase_quantity,
+        (w.previous_business_month + interval '1 month - 1 day')::date
+            AS previous_month_end,
+        (w.business_month + interval '1 month - 1 day')::date
+            AS current_month_end
+    FROM rtn006_window w
+    LEFT JOIN holder_map hm USING (target_hf_key)
+    WHERE w.current_quantity > w.previous_quantity
+      AND w.receipt_submissions = 0
+), correlated AS (
+    SELECT
+        w.*,
+        COALESCE((
+            SELECT sum(a.movement_base_unit_quantity)
+            FROM amdd_target_receipt a
+            WHERE a.effect_holder_uid = w.target_org_unit_uid
+              AND a.product_key = w.product_key
+              AND a.movement_effective_date > w.previous_month_end
+              AND a.movement_effective_date <= w.current_month_end
+        ), 0) AS campaign_inside_quantity,
+        EXISTS (
+            SELECT 1
+            FROM amdd_target_receipt a
+            WHERE a.effect_holder_uid = w.target_org_unit_uid
+              AND a.product_key = w.product_key
+        ) AS any_campaign_match
+    FROM increase_window w
+)
+SELECT
+    count(*) AS stock_increase_windows_without_routine_receipt,
+    count(*) FILTER (WHERE campaign_inside_quantity > 0)
+        AS with_campaign_receipt_inside_interval,
+    count(*) FILTER (
+        WHERE campaign_inside_quantity >= stock_increase_quantity
+          AND campaign_inside_quantity > 0
+    ) AS campaign_quantity_sufficient_for_increase,
+    count(*) FILTER (
+        WHERE campaign_inside_quantity > 0
+          AND campaign_inside_quantity < stock_increase_quantity
+    ) AS campaign_quantity_partial_for_increase,
+    count(*) FILTER (
+        WHERE campaign_inside_quantity = 0 AND any_campaign_match
+    ) AS campaign_match_only_outside_interval,
+    count(*) FILTER (
+        WHERE campaign_inside_quantity = 0 AND NOT any_campaign_match
+    ) AS no_ready_campaign_holder_product_match
+FROM correlated;
+
 ROLLBACK;

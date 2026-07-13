@@ -201,10 +201,12 @@ stocktakes with different quantities.
 | negative routine-recorded apparent consumption | 653 |
 
 The 651 stock increases without routine receipt do not prove 651 missing routine
-forms. They are consistent with the confirmed operating model: campaign supply,
-correction/recount, adjustment, or another unmodeled inflow may exist. They are
-investigation evidence and demonstrate that routine receipt absence cannot be
-used as complete movement evidence.
+forms. A focused campaign correlation below shows that the January campaign
+cannot directly explain them as in-window movements. Correction/recount,
+adjustment, an unmodeled later inflow, or an earlier balance that failed to
+reflect campaign stock may exist. They are investigation evidence and
+demonstrate that routine receipt absence cannot be used as complete movement
+evidence.
 
 Only 44 of 169 unit-eligible receipt submission/product groups currently enter
 a defensible consecutive window:
@@ -218,6 +220,47 @@ a defensible consecutive window:
 
 Unmatched receipts remain valid movement evidence. They are not deleted merely
 because current stocktake evidence cannot consume them in monthly arithmetic.
+
+## Can The January Campaign Explain The 651 Stock Increases?
+
+Not directly under the accepted time semantics.
+
+Ready AMDD target-holder receipt evidence contains 7,326 holder/product/date
+groups for 1,305 target holders and seven unit-ready products. Although the
+planned campaign window was 2026-01-09 through 2026-01-15, recorded
+movement-effective dates extend through 2026-01-19.
+
+Every one of the 651 routine stock-increase windows is a February through June
+2026 interval:
+
+| current routine month | stock-increase windows without routine receipt |
+| --- | ---: |
+| February | 133 |
+| March | 115 |
+| April | 196 |
+| May | 143 |
+| June | 64 |
+
+No January AMDD target receipt falls inside any of those monthly intervals:
+
+| campaign correlation | windows |
+| --- | ---: |
+| campaign receipt for same holder/product exists, but only outside the interval | 538 |
+| no ready AMDD receipt for the same holder/product | 113 |
+| AMDD receipt inside the routine observation interval | 0 |
+
+The 538 prior campaign matches establish campaign context, not a direct
+movement explanation. Under the accepted closing-balance convention, January
+campaign stock should already be reflected in the January month-end balance.
+It can appear to explain a later increase only if the earlier observation did
+not reflect stock already delivered—for example because of count timing,
+selection/entry error, correction/recount, or delayed recognition. That is an
+observation/reconciliation hypothesis and must not be silently converted into
+a February–June campaign movement.
+
+The 113 unmatched windows require another explanation entirely. This evidence
+reinforces the later shared-domain and negative/gap investigations; it does not
+authorize importing January AMDD quantities into routine receipt windows.
 
 ## Current-Standing Risks
 
@@ -254,10 +297,12 @@ Classification:
    absence `no_recorded_routine_topup`; do not create a completeness rate.
 2. **Effective-date allocation.** Allocate using
    `(previous month-end, current month-end]` and report entry latency separately.
-3. **Additive trace-preserving movement treatment.** Aggregate product lines to
-   a recorded submission/product line-total, sum distinct active submission
-   UIDs in a window, preserve all line/UID trace, warn on repeated lines and
-   collision-like payloads, and never infer deduplication or correction.
+3. **Trace-preserving movement treatment.** Preserve every receipt UID as a
+   separate recorded movement candidate. Sum non-colliding movements inside the
+   effective-date interval. Repeated product lines and same-holder/date/payload
+   collision-like candidates remain review-required: preserve all evidence but
+   do not automatically include them in finalized arithmetic or infer either
+   duplication or correction.
 4. **Separate receipt statuses.** Distinguish at least:
    `no_recorded_routine_topup`, `recorded_positive_topup`,
    `recorded_zero_effect_only`, `recorded_topup_review_required`, and
