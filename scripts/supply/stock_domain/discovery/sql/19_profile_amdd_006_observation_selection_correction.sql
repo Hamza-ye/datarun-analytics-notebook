@@ -876,7 +876,105 @@ SELECT
     ) AS selected_pack_category_rows_using_current_bridge
 FROM supply_work.supply_amdd_stocktake_snapshot_selection;
 
-\echo 'AMDD006-09 technical stop checks; every issue_count must be zero'
+\echo 'AMDD006-09 transformed-event fallback impact in current selector'
+WITH ranked AS (
+    SELECT
+        s.*,
+        row_number() OVER (
+            PARTITION BY
+                stocktake_holder_role, stocktake_holder_uid,
+                product_key, base_unit_key
+            ORDER BY
+                source_business_date DESC NULLS LAST,
+                submission_last_modified_date DESC NULLS LAST,
+                last_detail_event_created_at DESC NULLS LAST,
+                submission_uid DESC
+        ) AS source_with_event_rank,
+        row_number() OVER (
+            PARTITION BY
+                stocktake_holder_role, stocktake_holder_uid,
+                product_key, base_unit_key
+            ORDER BY
+                source_business_date DESC NULLS LAST,
+                submission_last_modified_date DESC NULLS LAST,
+                submission_uid DESC
+        ) AS source_without_event_rank,
+        row_number() OVER (
+            PARTITION BY
+                stocktake_holder_role, stocktake_holder_uid,
+                product_key, base_unit_key
+            ORDER BY
+                submission_last_modified_date DESC NULLS LAST,
+                last_detail_event_created_at DESC NULLS LAST,
+                submission_uid DESC
+        ) AS modified_with_event_rank,
+        row_number() OVER (
+            PARTITION BY
+                stocktake_holder_role, stocktake_holder_uid,
+                product_key, base_unit_key
+            ORDER BY
+                submission_last_modified_date DESC NULLS LAST,
+                submission_uid DESC
+        ) AS modified_without_event_rank,
+        row_number() OVER (
+            PARTITION BY
+                stocktake_holder_role, stocktake_holder_uid,
+                product_key, base_unit_key
+            ORDER BY
+                submission_created_date DESC NULLS LAST,
+                last_detail_event_created_at DESC NULLS LAST,
+                submission_uid DESC
+        ) AS created_with_event_rank,
+        row_number() OVER (
+            PARTITION BY
+                stocktake_holder_role, stocktake_holder_uid,
+                product_key, base_unit_key
+            ORDER BY
+                submission_created_date DESC NULLS LAST,
+                submission_uid DESC
+        ) AS created_without_event_rank
+    FROM supply_work.supply_amdd_stocktake_snapshot_selection_source s
+), selected AS (
+    SELECT
+        stocktake_holder_role, stocktake_holder_uid,
+        product_key, base_unit_key,
+        max(submission_uid) FILTER (
+            WHERE source_with_event_rank = 1
+        ) AS source_with_event_uid,
+        max(submission_uid) FILTER (
+            WHERE source_without_event_rank = 1
+        ) AS source_without_event_uid,
+        max(submission_uid) FILTER (
+            WHERE modified_with_event_rank = 1
+        ) AS modified_with_event_uid,
+        max(submission_uid) FILTER (
+            WHERE modified_without_event_rank = 1
+        ) AS modified_without_event_uid,
+        max(submission_uid) FILTER (
+            WHERE created_with_event_rank = 1
+        ) AS created_with_event_uid,
+        max(submission_uid) FILTER (
+            WHERE created_without_event_rank = 1
+        ) AS created_without_event_uid
+    FROM ranked
+    GROUP BY
+        stocktake_holder_role, stocktake_holder_uid,
+        product_key, base_unit_key
+)
+SELECT
+    count(*) AS current_groups,
+    count(*) FILTER (
+        WHERE source_with_event_uid IS DISTINCT FROM source_without_event_uid
+    ) AS source_date_selections_changed_by_event_time,
+    count(*) FILTER (
+        WHERE modified_with_event_uid IS DISTINCT FROM modified_without_event_uid
+    ) AS modified_selections_changed_by_event_time,
+    count(*) FILTER (
+        WHERE created_with_event_uid IS DISTINCT FROM created_without_event_uid
+    ) AS created_selections_changed_by_event_time
+FROM selected;
+
+\echo 'AMDD006-10 technical stop checks; every issue_count must be zero'
 WITH checks AS (
     SELECT
         'duplicate_active_submission_uid' AS check_name,

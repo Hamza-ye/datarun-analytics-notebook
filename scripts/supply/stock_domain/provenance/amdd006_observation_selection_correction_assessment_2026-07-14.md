@@ -2,9 +2,10 @@
 
 Date: 2026-07-14
 
-Status: source-read-only assessment complete; bounded observation/selection
-treatments and one source-date meaning require program-owner review. No
-persistent database, contract, or consumer object was changed.
+Status: accepted through ADR-013 after source-read-only assessment, direct
+confirmation of the stocktake effective-date convention, and program-owner
+review of the six bounded treatments. No persistent database, contract, or
+consumer object was changed.
 
 ## Owned Question
 
@@ -41,8 +42,9 @@ repeat details:
 | store point | 44 | 0 | 249 |
 
 Every submission has exactly one parseable `DateOnly` value. The version-11/12
-field label is `تاريخ الحركة` / `DateOnly`; it is a submitted recorded business
-date, not a transformed event timestamp. Observed dates range from
+field label is `تاريخ الحركة` / `DateOnly`. The program owner confirmed that it
+is the effective date on which the reported stock quantity was counted or
+observed, not a routine month or transformed event timestamp. Observed dates range from
 `2025-12-31` through `2026-01-18` for target holders and from `2026-01-01`
 through `2026-02-01` for store contexts.
 
@@ -191,9 +193,10 @@ Additional divergence is bounded and explicit:
   and ten differing candidates above;
 - its published unique grain omits campaign and the assignment-scoped store
   Team context;
-- all 7,242 selected rows carry transformed event time as an ordering field,
-  although current created/modified evidence means removing it changes no
-  observed created-vs-modified choice;
+- all 7,242 selected rows carry transformed event time and the current SQL
+  includes it as a fallback ordering expression, although removing it changes
+  zero source-date, modified-time, or created-time selections in the current
+  data;
 - 1,532 selected pack-category rows use the pre-ADR-012 ×1 bridge result; and
 - the current build timestamp is `2026-07-12 03:19:51+00`, before ADR-011/012
   reconciliation.
@@ -214,33 +217,35 @@ inputs for the later rebuild.
 | Missing immutable correction history | `F4` missing source capability | No supersession/correction authority is available. |
 | Current physical selector divergence | `F2`/`F3` later contract/build correction | Rebuild only after accepted contracts and thin-slice proof. |
 
-## Proposed Bounded Treatments
+## Accepted Bounded Treatments
 
 1. Accept the source-detail and submission-candidate grains above, including
    campaign and accepted holder context; keep no-detail submissions status-only.
 2. For repeated rows inside one submission, use one identical value with a
    duplicate warning; classify differing values as review-required and expose
    no candidate quantity.
-3. Preserve every competing submission. Treat different recorded dates as
-   distinct observations; allow a latest-reported projection by greatest
-   recorded observation date without calling earlier rows corrections.
+3. Preserve every competing submission. Treat different effective stock-count
+   dates as distinct observations; allow a latest-reported projection by
+   greatest eligible effective observation date without calling earlier rows
+   corrections or treating the projection as campaign-final truth.
 4. For same-date/same-quantity candidates, allow a deterministic display
    representative while retaining all trace. For same-date/different-quantity
    candidates, expose unresolved competition and no authoritative selection.
 5. Treat submission created/modified times as platform timing only. Use them or
    UID only for deterministic representation, never correction authority;
-   exclude transformed event/tall timestamps from business ordering.
+   exclude transformed event/tall timestamps from grouping, business ordering,
+   tie-breaking, and correction meaning.
 6. Treat the current selected surfaces as investigative and carry the bounded
    grain, aggregation, holder, time, and unit divergences to later contract and
    thin-slice work.
 
-## Decision Required For Closure
+## Accepted Decision And Next Repository Step
 
-Confirm whether AMDD `wh_stocktake_901.DateOnly`, labelled `تاريخ الحركة`, is
-the recorded effective date of the stock count/visit represented by that
-submission. If yes, the greatest value may drive a clearly named
-`latest-reported observation` projection under treatment 3; it still does not
-prove correction, campaign-final truth, or the formal cleanup/opening boundary.
+On 2026-07-14, the program owner confirmed the effective stock-count/
+observation-date convention and accepted all six treatments. AMDD-006 is
+closed through
+[ADR-013](../decisions/ADR-013-AMDD-STOCK-OBSERVATION-SELECTION-AND-CORRECTION.md).
 
-After that answer, review the six treatments as the AMDD-006 acceptance
-package. AMDD-007 then owns movement sides, effective time, and source coverage.
+AMDD-007 now owns movement sides, movement-effective time, and source coverage.
+It may consume the accepted observation grain and time roles but must not turn
+a latest-reported observation into the campaign cleanup/opening boundary.
