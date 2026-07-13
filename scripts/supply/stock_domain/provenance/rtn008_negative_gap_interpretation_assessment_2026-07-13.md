@@ -2,9 +2,11 @@
 
 Date: 2026-07-13
 
-Status: read-only evidence completed; recommended semantics await program-owner
-acceptance. No persistent database object, existing contract, source record, or
-Superset asset was changed.
+Status: read-only evidence completed. The program owner accepted all five
+recommended treatments on 2026-07-13; see
+[ADR-008](../decisions/ADR-008-ROUTINE-NEGATIVE-RESIDUAL-AND-GAP-TREATMENT.md).
+No persistent database object, existing contract, source record, or Superset
+asset was changed.
 
 ## Questions
 
@@ -271,9 +273,9 @@ not retained. Future immutable revision history or retained analytical
 snapshots can support those capabilities prospectively, but cannot recreate
 already-lost historical content.
 
-## Decision Requested
+## Accepted Decision
 
-Accept or revise these five treatments:
+The program owner accepted these five treatments on 2026-07-13:
 
 1. Name a negative signed residual `unexplained stock increase under bounded
    routine evidence`, never negative actual consumption.
@@ -287,5 +289,5 @@ Accept or revise these five treatments:
 5. Allow only a clearly labeled, investigation-only multi-period endpoint
    comparison; never allocate it across missing months.
 
-No further factual question blocks this decision. Acceptance would close
-RTN-008; it would authorize later contract design, not current implementation.
+ADR-008 closes RTN-008. Acceptance authorizes later contract design, not current
+implementation. RTN-009 routine handoff and divergence consolidation is next.
