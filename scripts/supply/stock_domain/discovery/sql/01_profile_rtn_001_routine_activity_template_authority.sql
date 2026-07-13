@@ -11,28 +11,12 @@
 
 BEGIN TRANSACTION READ ONLY;
 
-\echo 'RTN001-01 mirror identity and source freshness'
+\echo 'RTN001-01 mirror identity and assessment time'
 SELECT
     current_database() AS database_name,
     current_user AS database_user,
     version() AS database_version,
     now() AS profiled_at;
-
-SELECT 'activity' AS source_table, max(_airbyte_extracted_at) AS latest_extract
-FROM public.activity
-UNION ALL
-SELECT 'assignment', max(_airbyte_extracted_at) FROM public.assignment
-UNION ALL
-SELECT 'team', max(_airbyte_extracted_at) FROM public.team
-UNION ALL
-SELECT 'data_template', max(_airbyte_extracted_at) FROM public.data_template
-UNION ALL
-SELECT 'data_submission', max(_airbyte_extracted_at) FROM public.data_submission
-UNION ALL
-SELECT 'events', max(_airbyte_extracted_at) FROM public.events
-UNION ALL
-SELECT 'tall_canonical', max(_airbyte_extracted_at) FROM public.tall_canonical
-ORDER BY source_table;
 
 \echo 'RTN001-02 stock-like template catalog independent of current routine objects'
 SELECT

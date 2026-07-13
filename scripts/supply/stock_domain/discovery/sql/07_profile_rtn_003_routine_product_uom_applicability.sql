@@ -9,7 +9,7 @@
 
 BEGIN TRANSACTION READ ONLY;
 
-\echo 'RTN003-01 source and current materialization watermarks'
+\echo 'RTN003-01 current platform range and materialization times'
 WITH parameters AS (
     SELECT *
     FROM (VALUES
@@ -20,19 +20,26 @@ WITH parameters AS (
 SELECT
     date '2026-07-13' AS assessment_date,
     (
-        SELECT max(ds._airbyte_extracted_at)
+        SELECT count(*)
         FROM public.data_submission ds
         JOIN parameters p
             ON p.activity_uid = ds.activity_uid
            AND p.template_uid = ds.template_uid
-    ) AS submission_source_watermark,
+    ) AS current_submission_rows,
     (
-        SELECT max(tc._airbyte_extracted_at)
-        FROM public.tall_canonical tc
+        SELECT max(ds.created_date)
+        FROM public.data_submission ds
         JOIN parameters p
-            ON p.activity_uid = tc.activity_uid
-           AND p.template_uid = tc.template_uid
-    ) AS canonical_source_watermark,
+            ON p.activity_uid = ds.activity_uid
+           AND p.template_uid = ds.template_uid
+    ) AS latest_platform_created_at,
+    (
+        SELECT max(ds.last_modified_date)
+        FROM public.data_submission ds
+        JOIN parameters p
+            ON p.activity_uid = ds.activity_uid
+           AND p.template_uid = ds.template_uid
+    ) AS latest_platform_modified_at,
     (
         SELECT max(loaded_at)
         FROM supply_work.supply_product_unit_bridge
@@ -405,7 +412,7 @@ WITH fresh_source AS (
         END AS domain_role,
         count(*) AS fresh_detail_rows,
         count(DISTINCT ds.uid) AS fresh_submissions,
-        max(tc._airbyte_extracted_at) AS fresh_canonical_watermark
+        max(ds.created_date) AS latest_platform_created_at
     FROM public.data_submission ds
     JOIN public.events e
         ON e.submission_uid = ds.uid
@@ -460,7 +467,7 @@ SELECT
         AS fresh_minus_projection_rows,
     p.projection_eligible_rows,
     p.projection_placeholder_unit_rows,
-    f.fresh_canonical_watermark,
+    f.latest_platform_created_at,
     p.projection_built_at
 FROM fresh_source f
 LEFT JOIN projection p ON p.domain_role = f.domain_role

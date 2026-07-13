@@ -11,16 +11,11 @@
 
 BEGIN;
 
-\echo 'RTN004-01 source watermarks and current snapshot materialization'
+\echo 'RTN004-01 current platform range and snapshot materialization'
 SELECT
     date '2026-07-13' AS assessment_date,
-    max(ds._airbyte_extracted_at) AS submission_source_watermark,
-    (
-        SELECT max(tc._airbyte_extracted_at)
-        FROM public.tall_canonical tc
-        WHERE tc.activity_uid = 'c1bnCUk9Ywi'
-          AND tc.template_uid = 'eKCIxhng48k'
-    ) AS canonical_source_watermark,
+    max(ds.created_date) AS latest_platform_created_at,
+    max(ds.last_modified_date) AS latest_platform_modified_at,
     (
         SELECT max(snapshot_selection_build_timestamp)
         FROM supply_work.supply_routine_stocktake_snapshot_selection
@@ -62,12 +57,12 @@ FROM uid_shape;
 
 CREATE TEMP TABLE rtn004_submission ON COMMIT DROP AS
 WITH current_submission AS (
-    SELECT DISTINCT ON (ds.uid)
-        ds.*
+    -- RTN004-02 proves one physical row per UID in this assessment snapshot.
+    -- Do not use replica-added extraction metadata as domain chronology.
+    SELECT ds.*
     FROM public.data_submission ds
     WHERE ds.activity_uid = 'c1bnCUk9Ywi'
       AND ds.template_uid = 'eKCIxhng48k'
-    ORDER BY ds.uid, ds._airbyte_extracted_at DESC, ds.id DESC
 ), date_value AS (
     SELECT
         tc.submission_uid,
@@ -528,11 +523,11 @@ SELECT
         FROM supply_work.supply_routine_stocktake_snapshot_selection
     ) AS current_materialization_built_at,
     (
-        SELECT max(_airbyte_extracted_at)
-        FROM public.tall_canonical
+        SELECT max(created_date)
+        FROM public.data_submission
         WHERE activity_uid = 'c1bnCUk9Ywi'
           AND template_uid = 'eKCIxhng48k'
-    ) AS fresh_source_watermark;
+    ) AS latest_platform_created_at;
 
 \echo 'RTN004-10 duplicate-row current-sum inflation evidence'
 SELECT

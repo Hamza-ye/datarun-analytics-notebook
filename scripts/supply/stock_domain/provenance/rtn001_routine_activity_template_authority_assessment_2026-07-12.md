@@ -44,21 +44,11 @@ PostgreSQL: 18.4
 profile time: 2026-07-12 18:16-18:18 UTC
 ```
 
-Latest source extraction timestamps at profile time:
-
-| source | latest extraction |
-| --- | --- |
-| `public.activity` | 2026-07-11 17:26:20 UTC |
-| `public.assignment` | 2026-07-12 03:01:10 UTC |
-| `public.team` | 2026-07-12 10:18:11 UTC |
-| `public.data_template` | 2026-07-02 20:20:53 UTC |
-| `public.data_submission` | 2026-07-12 01:14:45 UTC |
-| `public.events` | 2026-07-12 01:23:23 UTC |
-| `public.tall_canonical` | 2026-07-12 01:23:23 UTC |
-
 The mirror is synchronized periodically from an operational database. Row
 growth between analytics builds is expected. Counts in this note are therefore
-evidence at the stated watermarks, not permanent thresholds.
+dated current-replica evidence, not permanent thresholds. Airbyte-added fields
+are replication metadata and were not used to decide routine authority; see
+the [RTN-001 to RTN-004 dependency audit](rtn001_to_rtn004_airbyte_dependency_audit_2026-07-13.md).
 
 ## Profile SQL
 
@@ -205,7 +195,7 @@ The older source-authority registry has routine receipt and stocktake target
 list declarations. It does not provide a complete routine activity/template
 semantic-role map and still labels its declarations `candidate`.
 
-## Materialization Watermarks
+## Materialization Build Standing
 
 Current local-mirror standing:
 
@@ -218,7 +208,7 @@ Current local-mirror standing:
 | routine movement handoff | 2026-07-03 20:15 | 28,546 |
 | routine period inference | 2026-07-03 20:23 | 19,308 |
 
-At the 2026-07-12 source watermark:
+In the current replica snapshot profiled on 2026-07-12:
 
 - receipt source parity with observed detail remains exact;
 - 379 newer `wh_stocktake_hf_901` submissions / 2,606 events are present after
@@ -229,7 +219,7 @@ At the 2026-07-12 source watermark:
 
 Daily source growth is expected. This evidence does not by itself prove that a
 refresh schedule failed. It proves that consumers cannot infer one coherent
-source/as-of watermark from current object names or counts. A refresh SLA,
+dataset state/as-of cutoff from current object names or counts. A refresh SLA,
 dependency replay rule, and visible readiness/as-of contract are missing.
 
 ## Findings And Classifications
@@ -243,7 +233,7 @@ dependency replay rule, and visible readiness/as-of contract are missing.
 | `health_facility_supply_301` is a current retrospective monthly supervision/aggregation form, not a direct supply transaction. | `F3` missing companion surface if later needed | Keep visible as source-reported aggregate evidence, but exclude it from receipt, stocktake, ledger, and apparent-consumption effects. A later companion summary requires its own grain/time contract. |
 | `disbursement_invoice_903` records main-warehouse-associated disbursed quantity. | `F3` missing movement companion plus RTN-002 direction gate | Preserve it as a movement candidate. Do not apply a sign, holder effect, or UOM rule until its accountable sides and relation to `hf_receipt_902` are accepted. |
 | The current observed-detail name/boundary can be read as all routine stock movement although it is a narrow receipt/stocktake slice. | `F1` documentation/naming risk | Do not rename during assessment. Later contracts should state the bounded pair or replace it deliberately. |
-| Periodically growing source and differently timed materializations have no declared consumer freshness/as-of/readiness contract. | `F3` missing companion operational contract/surface | Define replay dependency, watermark, freshness status, and consumer SLA before certifying current/latest stock. Source growth itself is expected. |
+| Periodically growing source and differently timed materializations have no declared consumer freshness/as-of/readiness contract. | `F3` missing companion operational contract/surface | Define replay dependency, dataset-state timestamp, freshness status, and consumer SLA before certifying current/latest stock. Source growth itself is expected. |
 | Current active-scope counts differ from earlier dated profile counts. | `F0` no change required | Treat counts as dated evidence, not permanent thresholds. Reconcile only documents that incorrectly claim an undated current count. |
 | Two nondeleted current-template stocktake roots reference assignments now deleted. | `F0` at RTN-001; route to RTN-005/007 | Historical observation remains source evidence while current target scope excludes deleted assignments. Effectivity semantics remain a later decision. |
 

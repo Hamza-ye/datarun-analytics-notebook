@@ -55,8 +55,6 @@ database: datarun_meta
 container: datarun_meta_mirror_pg18
 execution date: 2026-07-13
 transaction: session TEMP tables / rollback; no persistent source change
-submission source watermark: 2026-07-12 01:14:45.150+00
-canonical source watermark: 2026-07-12 01:23:23.070+00
 current selection built at: 2026-07-03 20:04:38.774790+00
 ```
 
@@ -65,7 +63,10 @@ PostgreSQL does not allow the required temporary CTAS operations in a
 for `pg_temp` tables declared `ON COMMIT DROP`, ends with `ROLLBACK`, and makes
 no persistent database change.
 
-Counts are dated evidence. The source mirror grows periodically.
+Counts are dated current-replica evidence. The source mirror grows
+periodically. Airbyte-added fields did not affect the source-row choice or any
+accepted RTN-004 decision; see the
+[RTN-001 to RTN-004 dependency audit](rtn001_to_rtn004_airbyte_dependency_audit_2026-07-13.md).
 
 ## Source Correction Capability
 
@@ -256,7 +257,8 @@ same submitter, HF, product, month, or time proximity.
 
 Fresh profiling produced 30,414 candidate groups versus 28,364 in the current
 materialization, a difference of 2,050. That is expected growth/readiness
-evidence at different watermarks, not by itself a selector defect.
+evidence from a current source snapshot versus an older materialization, not by
+itself a selector defect.
 
 ## Accepted Decision
 

@@ -9,7 +9,7 @@
 
 BEGIN TRANSACTION READ ONLY;
 
-\echo 'RTN002I-01 source watermark and assessment parameters'
+\echo 'RTN002I-01 current platform range and assessment parameters'
 WITH parameters AS (
     SELECT
         date '2026-07-13' AS assessment_date,
@@ -19,17 +19,18 @@ WITH parameters AS (
 )
 SELECT
     p.*,
-    (
-        SELECT max(ds._airbyte_extracted_at)
-        FROM public.data_submission ds
-        WHERE ds.template_uid = 'TL8aYAW2SkP'
-    ) AS submission_source_watermark,
-    (
-        SELECT max(tc._airbyte_extracted_at)
-        FROM public.tall_canonical tc
-        WHERE tc.template_uid = 'TL8aYAW2SkP'
-    ) AS canonical_source_watermark
-FROM parameters p;
+    count(ds.uid) AS current_submission_rows,
+    min(ds.created_date) AS first_platform_created_at,
+    max(ds.created_date) AS latest_platform_created_at,
+    max(ds.last_modified_date) AS latest_platform_modified_at
+FROM parameters p
+LEFT JOIN public.data_submission ds
+    ON ds.template_uid = 'TL8aYAW2SkP'
+GROUP BY
+    p.assessment_date,
+    p.campaign_start_date,
+    p.campaign_end_date,
+    p.recent_review_start_date;
 
 \echo 'RTN002I-02 invoice submissions by activity and creation-time relation to AMDD window'
 WITH parameters AS (

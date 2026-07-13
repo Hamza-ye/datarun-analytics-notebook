@@ -9,7 +9,7 @@
 
 BEGIN TRANSACTION READ ONLY;
 
-\echo 'RTN002HS-01 source watermarks and bounded template parameters'
+\echo 'RTN002HS-01 current platform range and bounded template parameters'
 WITH parameters AS (
     SELECT *
     FROM (VALUES
@@ -20,26 +20,26 @@ WITH parameters AS (
 SELECT
     date '2026-07-13' AS assessment_date,
     (
-        SELECT max(ds._airbyte_extracted_at)
+        SELECT count(*)
         FROM public.data_submission ds
         JOIN parameters p
             ON p.activity_uid = ds.activity_uid
            AND p.template_uid = ds.template_uid
-    ) AS submission_source_watermark,
+    ) AS current_submission_rows,
     (
-        SELECT max(e._airbyte_extracted_at)
-        FROM public.events e
+        SELECT max(ds.created_date)
+        FROM public.data_submission ds
         JOIN parameters p
-            ON p.activity_uid = e.activity_uid
-           AND p.template_uid = e.template_uid
-    ) AS event_source_watermark,
+            ON p.activity_uid = ds.activity_uid
+           AND p.template_uid = ds.template_uid
+    ) AS latest_platform_created_at,
     (
-        SELECT max(tc._airbyte_extracted_at)
-        FROM public.tall_canonical tc
+        SELECT max(ds.last_modified_date)
+        FROM public.data_submission ds
         JOIN parameters p
-            ON p.activity_uid = tc.activity_uid
-           AND p.template_uid = tc.template_uid
-    ) AS canonical_source_watermark;
+            ON p.activity_uid = ds.activity_uid
+           AND p.template_uid = ds.template_uid
+    ) AS latest_platform_modified_at;
 
 \echo 'RTN002HS-02 source field population by routine role'
 WITH parameters AS (

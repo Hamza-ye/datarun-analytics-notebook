@@ -47,13 +47,12 @@ database: datarun_meta
 container: datarun_meta_mirror_pg18
 execution date: 2026-07-13
 transaction: BEGIN TRANSACTION READ ONLY / ROLLBACK
-submission source watermark: 2026-07-12 01:14:45.150+00
-event source watermark: 2026-07-12 01:23:23.070+00
-canonical source watermark: 2026-07-12 01:23:23.070+00
 ```
 
 The mirror grows through periodic operational synchronization. These counts are
-dated evidence, not permanent thresholds.
+dated current-replica evidence, not permanent thresholds. Airbyte-added fields
+were not used in holder/source/period conclusions; see the
+[RTN-001 to RTN-004 dependency audit](rtn001_to_rtn004_airbyte_dependency_audit_2026-07-13.md).
 
 ## Receipt Findings
 

@@ -36,13 +36,14 @@ database: datarun_meta
 container: datarun_meta_mirror_pg18
 execution date: 2026-07-13
 transaction: read only / rollback
-submission source watermark: 2026-07-12 01:14:45.150+00
-canonical source watermark: 2026-07-12 01:23:23.070+00
 bridge loaded at: 2026-07-12 03:17:04.833355+00
 routine product projection built at: 2026-07-03 16:57:36.895012+00
 ```
 
 Counts are dated evidence. The operational mirror continues to grow.
+Airbyte-added fields were not used in product, unit, or applicability
+conclusions; see the
+[RTN-001 to RTN-004 dependency audit](rtn001_to_rtn004_airbyte_dependency_audit_2026-07-13.md).
 
 ## Product Identity Findings
 
@@ -129,8 +130,8 @@ unit is `current_convention_unit`:
 | receipt | 182 | 61 |
 | stocktake | 36,498 | 29,020 |
 
-The projection is also 2,549 stocktake detail rows behind fresh source at the
-recorded watermarks. This is expected-source-growth/readiness evidence under
+The projection is also 2,549 stocktake detail rows behind the current replica
+snapshot. This is expected-source-growth/readiness evidence under
 OPS-001, not proof of a product mapping defect. The fresh RTN-003 profile still
 shows all new categories joining the same bridge rules.
 
