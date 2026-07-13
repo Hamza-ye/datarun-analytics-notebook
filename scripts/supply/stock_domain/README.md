@@ -57,6 +57,7 @@ conflict and decide it explicitly before patching that contract.
 - [Routine semantic-role decision](decisions/ADR-001-ROUTINE-ACTIVITY-TEMPLATE-SEMANTIC-ROLES.md)
 - [Routine holder/source decision](decisions/ADR-002-ROUTINE-HOLDER-SOURCE-AND-STOCKTAKE-PERIOD.md)
 - [Routine product/unit decision](decisions/ADR-003-ROUTINE-PRODUCT-UNITS-AND-PRIMAQUINE-EXCLUSION.md)
+- [Routine stocktake selection/correction decision](decisions/ADR-004-ROUTINE-STOCKTAKE-SELECTION-AND-CORRECTION-POLICY.md)
 - [Agent working protocol](runbooks/AGENT_WORKING_PROTOCOL.md)
 - [Local mirror workflow](runbooks/LOCAL_MIRROR_WORKFLOW.md)
 - [Sequence 0 provenance](provenance/sequence0_stock_domain_control_framework_2026-07-12.md)
@@ -69,7 +70,7 @@ not accept the unresolved business definitions inside it.
 | sequence | purpose | entry condition | exit gate | current status |
 | ---: | --- | --- | --- | --- |
 | 0 | Establish scope, vocabulary, evidence baseline, decisions, and working controls. | Handoff and repository evidence available. | Control framework reviewed; unresolved meanings remain visibly gated. | `accepted_2026_07_12` |
-| 1 | Reassess routine supply authority, holder meaning, snapshot policy, time, population, and consumer semantics. | Sequence 0 reviewed. | Routine is accepted as a bounded fact handoff, or its gaps are explicitly classified. | `rtn_001_to_rtn_003_closed_rtn_004_awaiting_policy_confirmation` |
+| 1 | Reassess routine supply authority, holder meaning, snapshot policy, time, population, and consumer semantics. | Sequence 0 reviewed. | Routine is accepted as a bounded fact handoff, or its gaps are explicitly classified. | `rtn_001_to_rtn_004_closed_rtn_005_active` |
 | 2 | Reassess AMDD observations, movements, accountability lanes, boundaries, and missing middle-chain facts. | Sequence 1 findings recorded; independent AMDD evidence remains available. | AMDD observed facts and analytical interpretations are explicitly separated. | `not_started` |
 | 3 | Specify the shared stock-domain conceptual model. | Routine and AMDD assessments available. | Every value is classified as observed, referenced, derived, policy-calculated, or user-decided. | `not_started` |
 | 4 | Specify population and time semantics. | Conceptual fact families identified. | Expected population and selected-period/latest/as-of meanings are accepted. | `not_started` |
@@ -83,10 +84,10 @@ not accept the unresolved business definitions inside it.
 
 ## Current Stop Point
 
-Do not start Sequence 1 implementation. RTN-001 through RTN-003 are closed.
-RTN-004 read-only evidence is complete and its severity-based snapshot policy
-awaits program-owner confirmation. SQL, database objects, existing contracts,
-and Superset remain unchanged until a later gate authorizes a specific change.
+Do not start Sequence 1 implementation. RTN-001 through RTN-004 are closed and
+RTN-005 time/period semantics is the active read-only assessment. SQL, database
+objects, existing contracts, and Superset remain unchanged until a later gate
+authorizes a specific change.
 
 Active assessment:
 
@@ -99,4 +100,4 @@ Active assessment:
 The unresolved invoice direction remains parked with no routine stock effect.
 Primaquine identity/raw evidence remains available but its unit-dependent effect
 is parked pending confirmation. HF-product applicability is unavailable and
-routed to RTN-007. None blocks the RTN-004 policy confirmation.
+routed to RTN-007. None blocks the active RTN-005 assessment.

@@ -2,9 +2,9 @@
 
 Date: 2026-07-13
 
-Status: read-only evidence completed. A severity-based, nonblocking snapshot
-policy is proposed for program-owner confirmation. No SQL, database object,
-existing contract, or Superset asset was changed.
+Status: read-only evidence completed. The program owner accepted the proposed
+severity-based, nonblocking snapshot policy on 2026-07-13; recorded in ADR-004.
+No SQL, database object, existing contract, or Superset asset was changed.
 
 ## Scope
 
@@ -258,10 +258,9 @@ Fresh profiling produced 30,414 candidate groups versus 28,364 in the current
 materialization, a difference of 2,050. That is expected growth/readiness
 evidence at different watermarks, not by itself a selector defect.
 
-## Decisions Required To Close RTN-004
+## Accepted Decision
 
-The evidence supports a recommendation but cannot accept these business
-policies:
+The program owner accepted these recommended business policies on 2026-07-13:
 
 1. **Identical repeated rows:** accept one identical quantity with a warning,
    rather than summing or blocking the group.
@@ -272,12 +271,13 @@ policies:
    as a visibly provisional monitoring candidate and exclude it from finalized
    arithmetic until review.
 
-Recommended answer: accept all three. This is the least blocking policy that
-does not convert technical ordering into correction truth.
+The accepted complete decision also includes the same-quantity, timing, future
+month, unlinked replacement, status, and trace treatments in the proposed
+policy table above. See
+[ADR-004](../decisions/ADR-004-ROUTINE-STOCKTAKE-SELECTION-AND-CORRECTION-POLICY.md).
 
 ## Next Step
 
-After program-owner confirmation, record RTN-004 in an ADR and close the gate.
-Then begin the read-only RTN-005 time/period assessment. Implementation remains
-a later bounded task; acceptance of this policy does not authorize a database
-change.
+RTN-004 is closed. Begin the read-only RTN-005 time/period assessment.
+Implementation remains a later bounded task; acceptance of this policy does
+not authorize a database change.
