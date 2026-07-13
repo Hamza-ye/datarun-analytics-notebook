@@ -2,9 +2,9 @@
 
 Date: 2026-07-13
 
-Status: read-only consolidation completed; proposed Sequence 1 exit awaits
-program-owner acceptance. No source record, persistent database object,
-existing contract, or Superset asset was changed.
+Status: read-only consolidation completed and both Sequence 1 exit conclusions
+accepted by the program owner on 2026-07-13 through ADR-009. No source record,
+persistent database object, existing contract, or Superset asset was changed.
 
 ## Purpose
 
@@ -272,9 +272,9 @@ current/latest/as-of meaning, campaign opening/reset, correction history,
 stockout, replenishment, and operational cases remain explicitly open. None is
 required to understand or accept the bounded routine fact handoff.
 
-## Recommendation And Decision Needed
+## Accepted Decision
 
-Accept these two RTN-009 conclusions:
+The program owner accepted these two RTN-009 conclusions on 2026-07-13:
 
 1. Accept [ROUTINE_DOMAIN_FACT_HANDOFF.md](../models/ROUTINE_DOMAIN_FACT_HANDOFF.md)
    as the technology-neutral, bounded routine input to later stock-domain
@@ -283,6 +283,7 @@ Accept these two RTN-009 conclusions:
    principles; leave current objects investigative; and defer correction,
    replacement, migration, and deprecation to later contract/thin-slice work.
 
-If accepted, RTN-009 and Sequence 1 close. The next program step is Sequence 2:
+RTN-009 and Sequence 1 are closed. The next program step is Sequence 2:
 independent AMDD-domain reassessment. No routine SQL/database/Superset mutation
-is authorized by that acceptance.
+is authorized by that acceptance. See
+[ADR-009](../decisions/ADR-009-ROUTINE-DOMAIN-HANDOFF-AND-SEQUENCE-1-EXIT.md).

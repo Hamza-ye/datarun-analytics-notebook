@@ -2,8 +2,8 @@
 
 Date started: 2026-07-12
 
-Status: Sequence 0 control framework accepted on 2026-07-12. Sequence 1
-read-only routine assessment is authorized; no implementation is authorized.
+Status: Sequences 0 and 1 accepted. Sequence 2 independent read-only AMDD
+assessment started on 2026-07-13; no implementation is authorized.
 
 ## Purpose
 
@@ -62,6 +62,7 @@ conflict and decide it explicitly before patching that contract.
 - [Routine receipt decision](decisions/ADR-006-ROUTINE-RECEIPT-COVERAGE-ALLOCATION-AND-STATUS.md)
 - [Routine HF/month population decision](decisions/ADR-007-ROUTINE-HF-MONTH-POPULATION-AND-REPORTING-STATES.md)
 - [Routine negative/gap decision](decisions/ADR-008-ROUTINE-NEGATIVE-RESIDUAL-AND-GAP-TREATMENT.md)
+- [Routine handoff and Sequence 1 exit decision](decisions/ADR-009-ROUTINE-DOMAIN-HANDOFF-AND-SEQUENCE-1-EXIT.md)
 - [Agent working protocol](runbooks/AGENT_WORKING_PROTOCOL.md)
 - [Local mirror workflow](runbooks/LOCAL_MIRROR_WORKFLOW.md)
 - [Sequence 0 provenance](provenance/sequence0_stock_domain_control_framework_2026-07-12.md)
@@ -74,8 +75,8 @@ not accept the unresolved business definitions inside it.
 | sequence | purpose | entry condition | exit gate | current status |
 | ---: | --- | --- | --- | --- |
 | 0 | Establish scope, vocabulary, evidence baseline, decisions, and working controls. | Handoff and repository evidence available. | Control framework reviewed; unresolved meanings remain visibly gated. | `accepted_2026_07_12` |
-| 1 | Reassess routine supply authority, holder meaning, snapshot policy, time, population, and consumer semantics. | Sequence 0 reviewed. | Routine is accepted as a bounded fact handoff, or its gaps are explicitly classified. | `rtn_001_to_rtn_008_closed_rtn_009_evidence_awaiting_sequence_1_exit` |
-| 2 | Reassess AMDD observations, movements, accountability lanes, boundaries, and missing middle-chain facts. | Sequence 1 findings recorded; independent AMDD evidence remains available. | AMDD observed facts and analytical interpretations are explicitly separated. | `not_started` |
+| 1 | Reassess routine supply authority, holder meaning, snapshot policy, time, population, and consumer semantics. | Sequence 0 reviewed. | Routine is accepted as a bounded fact handoff, or its gaps are explicitly classified. | `accepted_2026_07_13` |
+| 2 | Reassess AMDD observations, movements, accountability lanes, boundaries, and missing middle-chain facts. | Sequence 1 findings recorded; independent AMDD evidence remains available. | AMDD observed facts and analytical interpretations are explicitly separated. | `amdd_003_source_authority_lane_map_active_read_only` |
 | 3 | Specify the shared stock-domain conceptual model. | Routine and AMDD assessments available. | Every value is classified as observed, referenced, derived, policy-calculated, or user-decided. | `not_started` |
 | 4 | Specify population and time semantics. | Conceptual fact families identified. | Expected population and selected-period/latest/as-of meanings are accepted. | `not_started` |
 | 5 | Specify logical facts and data contracts. | Conceptual, population, and time decisions accepted. | A reviewer can challenge grain, lineage, and rules without reading SQL. | `not_started` |
@@ -88,12 +89,12 @@ not accept the unresolved business definitions inside it.
 
 ## Current Stop Point
 
-Do not start Sequence 1 implementation. RTN-001 through RTN-008 are closed.
-ADR-008 accepts all five negative/gap treatments. RTN-009 read-only
-consolidation evidence is complete; the technology-neutral routine handoff and
-divergence dispositions await the program owner's Sequence 1 exit decision.
-Persistent SQL, database objects, existing contracts, and Superset remain
-unchanged until a later gate authorizes a specific change.
+Sequence 1 is closed through ADR-009. Its technology-neutral routine handoff
+is accepted as bounded later modeling input, while current physical objects
+remain investigative. Sequence 2 starts with the independent, read-only
+`AMDD-003-source-authority-and-lane-map` gate. Persistent SQL, database objects,
+existing contracts, and Superset remain unchanged until a later gate authorizes
+a specific change.
 
 Active assessment:
 
@@ -113,9 +114,10 @@ Active assessment:
 - [RTN-008 negative/gap evidence](provenance/rtn008_negative_gap_interpretation_assessment_2026-07-13.md)
 - [RTN-008 reproducible profile](discovery/sql/13_profile_rtn_008_negative_gap_interpretation.sql)
 - [ADR-008 accepted negative/gap treatment](decisions/ADR-008-ROUTINE-NEGATIVE-RESIDUAL-AND-GAP-TREATMENT.md)
-- [Proposed technology-neutral routine handoff](models/ROUTINE_DOMAIN_FACT_HANDOFF.md)
+- [Accepted technology-neutral routine handoff](models/ROUTINE_DOMAIN_FACT_HANDOFF.md)
 - [RTN-009 handoff/divergence assessment](provenance/rtn009_routine_handoff_divergence_assessment_2026-07-13.md)
 - [RTN-009 current-implementation profile](discovery/sql/14_profile_rtn_009_current_implementation_divergence.sql)
+- [ADR-009 routine handoff and Sequence 1 exit](decisions/ADR-009-ROUTINE-DOMAIN-HANDOFF-AND-SEQUENCE-1-EXIT.md)
 
 The unresolved invoice direction remains parked with no routine stock effect.
 Primaquine identity/raw evidence remains available but its unit-dependent effect
@@ -123,4 +125,5 @@ is parked pending confirmation. HF-product applicability remains unavailable
 and is tracked explicitly by `REF-001`; due/late/finality is tracked by
 `POL-003`. RTN-008 consumed only accepted as-of coverage meanings, not the
 parked completeness `_mvp`. RTN-009 adopts no current physical object as the
-target model and keeps all RTN-007 exclusions visible.
+target model and keeps all RTN-007 exclusions visible. The active AMDD pass
+must likewise treat existing AMDD work as evidence rather than inherited truth.

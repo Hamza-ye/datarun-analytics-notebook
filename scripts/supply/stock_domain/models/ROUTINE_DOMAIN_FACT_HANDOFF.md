@@ -2,10 +2,9 @@
 
 Date: 2026-07-13
 
-Status: proposed Sequence 1 exit handoff assembled from accepted ADR-001 through
-ADR-008. It is technology-neutral and awaits RTN-009 program-owner review. It
-does not authorize physical SQL, supersede source evidence, or certify current
-materializations.
+Status: accepted as the Sequence 1 exit handoff by ADR-009 on 2026-07-13. It is
+technology-neutral and does not authorize physical SQL, supersede source
+evidence, or certify current materializations.
 
 ## Purpose
 
@@ -386,8 +385,8 @@ must remain available through trace or companion surfaces.
 
 ## Entry Into Later Sequences
 
-If accepted through RTN-009, this document is the bounded routine-domain input
-to:
+Accepted through RTN-009 and ADR-009, this document is the bounded
+routine-domain input to:
 
 - Sequence 2 independent AMDD reassessment;
 - Sequence 3 shared observation/movement/adjustment/decision fact modeling;
