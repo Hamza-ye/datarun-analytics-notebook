@@ -3,10 +3,9 @@
 Date started: 2026-07-12
 
 Status: Sequences 0 and 1 accepted. Sequence 2 independent AMDD assessment is
-active; AMDD-003 through AMDD-007 are accepted through ADR-010 to ADR-014.
-AMDD-008 accountability-component/comparability evidence is profiled and its
-bounded treatments await owner review. The
-Sequence 2 exit is locked to AMDD-008, AMDD-009 boundary/middle-chain, and
+active; AMDD-003 through AMDD-008 are accepted through ADR-010 to ADR-015.
+AMDD-009 campaign-boundary/missing-middle-chain assessment is active. The
+Sequence 2 exit is locked to AMDD-009 boundary/middle-chain and
 AMDD-010 handoff/divergence only; Sequence 3 follows immediately.
 
 ## Purpose
@@ -72,6 +71,7 @@ conflict and decide it explicitly before patching that contract.
 - [AMDD product/quantity/UOM decision](decisions/ADR-012-AMDD-PRODUCT-QUANTITY-AND-UOM-READINESS.md)
 - [AMDD stock-observation/selection/correction decision](decisions/ADR-013-AMDD-STOCK-OBSERVATION-SELECTION-AND-CORRECTION.md)
 - [AMDD movement-side/effective-time/coverage decision](decisions/ADR-014-AMDD-MOVEMENT-SIDES-EFFECTIVE-TIME-AND-COVERAGE.md)
+- [AMDD accountability-component/comparability decision](decisions/ADR-015-AMDD-ACCOUNTABILITY-COMPONENTS-AND-COMPARABILITY.md)
 - [Agent working protocol](runbooks/AGENT_WORKING_PROTOCOL.md)
 - [Local mirror workflow](runbooks/LOCAL_MIRROR_WORKFLOW.md)
 - [Sequence 0 provenance](provenance/sequence0_stock_domain_control_framework_2026-07-12.md)
@@ -85,7 +85,7 @@ not accept the unresolved business definitions inside it.
 | ---: | --- | --- | --- | --- |
 | 0 | Establish scope, vocabulary, evidence baseline, decisions, and working controls. | Handoff and repository evidence available. | Control framework reviewed; unresolved meanings remain visibly gated. | `accepted_2026_07_12` |
 | 1 | Reassess routine supply authority, holder meaning, snapshot policy, time, population, and consumer semantics. | Sequence 0 reviewed. | Routine is accepted as a bounded fact handoff, or its gaps are explicitly classified. | `accepted_2026_07_13` |
-| 2 | Reassess AMDD observations, movements, accountability lanes, boundaries, and missing middle-chain facts. | Sequence 1 findings recorded; independent AMDD evidence remains available. | AMDD observed facts, current-configuration topology, historical-topology limitations, and analytical interpretations are explicitly separated. | `amdd_008_decision_pending` |
+| 2 | Reassess AMDD observations, movements, accountability lanes, boundaries, and missing middle-chain facts. | Sequence 1 findings recorded; independent AMDD evidence remains available. | AMDD observed facts, current-configuration topology, historical-topology limitations, and analytical interpretations are explicitly separated. | `amdd_009_active` |
 | 3 | Specify the shared stock-domain conceptual model. | Routine and AMDD assessments available. | Every value is classified as observed, referenced, derived, policy-calculated, or user-decided. | `not_started` |
 | 4 | Specify population and time semantics. | Conceptual fact families identified. | Expected population, selected-period/latest/as-of meanings, and reference-topology basis/effectivity are accepted. | `not_started` |
 | 5 | Specify logical facts and data contracts. | Conceptual, population, and time decisions accepted. | A reviewer can challenge grain, lineage, topology basis/version, and rules without reading SQL. | `not_started` |
@@ -114,9 +114,9 @@ event time from selection semantics. AMDD-007 is closed through ADR-014: four
 normal party-context movement lanes are accepted, `DateOnly` is movement-
 effective time, invoice voucher date has no accepted business role, and the
 middle chain is preserved without stock effect or double counting. AMDD-008
-independently profiles accountability components and comparability for the
-four normal lanes and awaits bounded owner review. No additional Sequence 2
-discovery gate is permitted; AMDD-009 and
+is accepted through ADR-015 with conditional Team/store calculations and
+explicit nonnumeric subset/review states. No additional Sequence 2 discovery
+gate is permitted; AMDD-009 and
 AMDD-010 are the boundary and exit responsibilities already defined by the
 assessment brief.
 Persistent SQL, database objects, existing contracts, and Superset remain
@@ -163,6 +163,7 @@ Active assessment:
 - [ADR-014 accepted AMDD movement-side/time/coverage semantics](decisions/ADR-014-AMDD-MOVEMENT-SIDES-EFFECTIVE-TIME-AND-COVERAGE.md)
 - [AMDD-008 accountability/comparability profile](discovery/sql/21_profile_amdd_008_accountability_components_comparability.sql)
 - [AMDD-008 accountability/comparability assessment](provenance/amdd008_accountability_components_comparability_assessment_2026-07-14.md)
+- [ADR-015 accepted AMDD accountability components/comparability](decisions/ADR-015-AMDD-ACCOUNTABILITY-COMPONENTS-AND-COMPARABILITY.md)
 
 The unresolved invoice direction remains parked with no routine stock effect.
 Routine primaquine uses receipt strip ×10 to tablet and stocktake tablet ×1;
@@ -174,7 +175,7 @@ target model and keeps all RTN-007 exclusions visible. ADR-012 keeps current
 AMDD product/UOM objects investigative where they diverge. ADR-013 likewise
 keeps the current stocktake selector investigative. ADR-014 does not use
 transformed timestamps or `properties_map`, does not grant middle-chain stock
-effect, and passes only accepted movement semantics into AMDD-008. Physical
+effect, and ADR-015 accepts only supported component calculations. Physical
 work remains scheduled for the contract, thin-slice, and implementation
 sequences rather than being authorized by a domain-assessment decision. The
 physical contract must explicitly choose reuse, narrow correction, companion

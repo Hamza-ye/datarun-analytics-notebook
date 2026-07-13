@@ -2,8 +2,9 @@
 
 Date: 2026-07-14
 
-Status: bounded read-only profile complete; six treatments await program-owner
-review. No persistent database, existing contract, or consumer object changed.
+Status: bounded read-only profile complete; all six treatments accepted by the
+program owner under the availability clarification in ADR-015. No persistent
+database, existing contract, or consumer object changed.
 
 ## Owned Question
 
@@ -216,8 +217,11 @@ blank-slate replacement or authorize a patch.
    observation-selection, naming, and arithmetic corrections into the later
    contract/thin-slice disposition; do not patch or replace it in this gate.
 
-## Decision Needed
+## Accepted Decision
 
-The program/AMDD operations owner should accept or revise these six treatments.
-Acceptance closes AMDD-008 and immediately starts the already-locked AMDD-009
-campaign-boundary/missing-middle-chain pass. No new Sequence 2 gate follows.
+The program owner accepted all six treatments on 2026-07-14 after confirming
+that `usable` is a present row-level validity predicate. The later contract and
+implementation will definitely expose the conditional calculations and their
+availability states. Cells whose source components remain absent or
+review-required remain nonnumeric unless later accepted evidence changes their
+status. AMDD-008 is closed by ADR-015; AMDD-009 starts immediately.
