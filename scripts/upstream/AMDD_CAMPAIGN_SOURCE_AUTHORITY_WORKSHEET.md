@@ -201,13 +201,19 @@ Observed active submissions:
 | `wh_stocktake_901` | 1,217 | 1,151 | 97 | 1,148 | 1,217 |
 | `hf_return_904` | 94 | 88 | 17 | 88 | 94 |
 | `wh_team_receipt_902` | 84 | 21 | 21 | 21 | 84 |
-| `disbursement_invoice_903` | 50 | 38 | 30 | 38 | 0 |
+| `disbursement_invoice_903` | 50 | 38 | 30 | 38 | 50 |
 | `wh_team_returns_904` | 31 | 13 | 13 | 13 | 31 |
 | `inbound_receipt_902` | 1 | 1 | 1 | 1 | 1 |
 | `stock_transfer_905` | 1 | 1 | 1 | 1 | 1 |
 
-The `disbursement_invoice_903` mismatch is a reference-context signal. Do not
-classify it as a first/middle chain point until its source question is profiled.
+Correction recorded 2026-07-13: all 50 `disbursement_invoice_903` submissions
+match their current assignment target org unit. The earlier `0` conflated
+target alignment with current assignment/template eligibility. None of the 38
+observed assignments currently carries the invoice template, while the three
+currently eligible invoice assignments are a different current configuration
+population. This remains a historical-configuration/source-role signal; do not
+classify it as a stock-effecting chain point until its parties and direction
+are assessed.
 
 Follow-up profile findings on 2026-07-09:
 

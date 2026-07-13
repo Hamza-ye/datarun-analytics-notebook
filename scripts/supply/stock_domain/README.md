@@ -76,7 +76,7 @@ not accept the unresolved business definitions inside it.
 | ---: | --- | --- | --- | --- |
 | 0 | Establish scope, vocabulary, evidence baseline, decisions, and working controls. | Handoff and repository evidence available. | Control framework reviewed; unresolved meanings remain visibly gated. | `accepted_2026_07_12` |
 | 1 | Reassess routine supply authority, holder meaning, snapshot policy, time, population, and consumer semantics. | Sequence 0 reviewed. | Routine is accepted as a bounded fact handoff, or its gaps are explicitly classified. | `accepted_2026_07_13` |
-| 2 | Reassess AMDD observations, movements, accountability lanes, boundaries, and missing middle-chain facts. | Sequence 1 findings recorded; independent AMDD evidence remains available. | AMDD observed facts and analytical interpretations are explicitly separated. | `amdd_003_source_authority_lane_map_active_read_only` |
+| 2 | Reassess AMDD observations, movements, accountability lanes, boundaries, and missing middle-chain facts. | Sequence 1 findings recorded; independent AMDD evidence remains available. | AMDD observed facts and analytical interpretations are explicitly separated. | `amdd_003_evidence_complete_awaiting_decision` |
 | 3 | Specify the shared stock-domain conceptual model. | Routine and AMDD assessments available. | Every value is classified as observed, referenced, derived, policy-calculated, or user-decided. | `not_started` |
 | 4 | Specify population and time semantics. | Conceptual fact families identified. | Expected population and selected-period/latest/as-of meanings are accepted. | `not_started` |
 | 5 | Specify logical facts and data contracts. | Conceptual, population, and time decisions accepted. | A reviewer can challenge grain, lineage, and rules without reading SQL. | `not_started` |
@@ -91,10 +91,11 @@ not accept the unresolved business definitions inside it.
 
 Sequence 1 is closed through ADR-009. Its technology-neutral routine handoff
 is accepted as bounded later modeling input, while current physical objects
-remain investigative. Sequence 2 starts with the independent, read-only
-`AMDD-003-source-authority-and-lane-map` gate. Persistent SQL, database objects,
-existing contracts, and Superset remain unchanged until a later gate authorizes
-a specific change.
+remain investigative. Sequence 2's independent, read-only
+`AMDD-003-source-authority-and-lane-map` evidence is complete and its five
+bounded treatments await the program owner's decision. Persistent SQL,
+database objects, existing contracts, and Superset remain unchanged until a
+later gate authorizes a specific change.
 
 Active assessment:
 

@@ -1,9 +1,11 @@
 -- AMDD-003: independently profile activity/template source authority and the
 -- mechanical evidence needed for a candidate lane map.
 --
--- This pass is read-only. It starts from public platform metadata and observed
--- submissions, then compares the mechanical result with current declared
--- ref_core roles as evidence. It does not accept movement signs, custody,
+-- This pass is source-read-only. It starts from public platform metadata and
+-- observed submissions, then compares the mechanical result with current
+-- declared ref_core roles as evidence. It creates session-local temporary
+-- tables inside a transaction that is always rolled back; it creates, changes,
+-- or drops no persistent object. It does not accept movement signs, custody,
 -- product/UOM rules, stocktake selection, accountability, or boundary meaning.
 --
 -- Time discipline:
@@ -16,7 +18,10 @@
 \pset null 'NULL'
 \pset pager off
 
-BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY;
+-- PostgreSQL does not permit CREATE TEMP TABLE AS in a formally READ ONLY
+-- transaction. REPEATABLE READ plus the terminal ROLLBACK provides a stable
+-- profile while all writes remain session-local temporary work.
+BEGIN TRANSACTION ISOLATION LEVEL REPEATABLE READ;
 
 CREATE TEMP TABLE amdd003_activity_scope AS
 SELECT DISTINCT
@@ -82,7 +87,7 @@ CREATE UNIQUE INDEX amdd003_mechanical_template_scope_idx
 
 CREATE TEMP TABLE amdd003_assignment_template AS
 WITH assignment_form AS (
-    SELECT
+    SELECT DISTINCT
         act.activity_uid,
         act.activity_code,
         f.template_uid,
@@ -322,14 +327,26 @@ SELECT
     count(DISTINCT ds.team_uid) AS submitting_teams,
     count(DISTINCT ds.org_unit_uid) AS observed_org_units,
     count(*) FILTER (WHERE ass.uid IS NULL) AS unresolved_assignment_rows,
+    count(*) FILTER (WHERE at.assignment_uid IS NOT NULL)
+        AS assignment_currently_carries_template_rows,
+    count(*) FILTER (WHERE at.mechanically_eligible_flag)
+        AS currently_mechanically_eligible_submission_rows,
     count(*) FILTER (
         WHERE ass.uid IS NOT NULL
           AND ou.uid = ds.org_unit_uid
-    ) AS assignment_target_matches_observed_org_unit,
+    ) AS current_assignment_target_matches_observed_org_unit,
     count(*) FILTER (
         WHERE ass.uid IS NOT NULL
           AND ou.uid IS DISTINCT FROM ds.org_unit_uid
-    ) AS assignment_target_differs_from_observed_org_unit,
+    ) AS current_assignment_target_differs_from_observed_org_unit,
+    count(*) FILTER (
+        WHERE at.mechanically_eligible_flag
+          AND at.assignment_target_org_unit_uid = ds.org_unit_uid
+    ) AS eligible_assignment_target_matches_observed_org_unit,
+    count(*) FILTER (
+        WHERE ass.uid IS NOT NULL
+          AND at.assignment_uid IS NULL
+    ) AS current_assignment_no_longer_carries_template_rows,
     min(ds.created_date) AS min_submission_created_date,
     max(ds.created_date) AS max_submission_created_date,
     max(ds.last_modified_date) AS max_submission_last_modified_date
@@ -342,6 +359,9 @@ LEFT JOIN public.assignment ass
     ON ass.uid = ds.assignment_uid
 LEFT JOIN public.org_unit ou
     ON ou.id = ass.org_unit_id
+LEFT JOIN amdd003_assignment_template at
+    ON at.assignment_uid = ds.assignment_uid
+   AND at.template_uid = ds.template_uid
 WHERE COALESCE(ds.deleted, false) = false
   AND ds.deleted_at IS NULL
 GROUP BY
