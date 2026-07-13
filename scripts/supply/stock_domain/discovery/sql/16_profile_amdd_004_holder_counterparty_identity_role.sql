@@ -9,9 +9,15 @@
 -- - target-work assigned team;
 -- - store-point org unit and assigned store-point team;
 -- - selected Team counterparty;
--- - managed-team access corroboration;
+-- - managed-team selectability/access;
 -- - candidate store UID from AMDD workaround properties; and
 -- - org-unit group/type classification.
+--
+-- Assignment/template/form-permission configuration establishes planned
+-- operational context. Submission presence or absence never establishes,
+-- erases, or invalidates an identity, assignment, eligibility, or relationship.
+-- Observed sections below measure coverage, lineage, and current-object impact
+-- only.
 --
 -- It accepts no custody, ownership, movement sign, stocktake precedence,
 -- product applicability, denominator, or accountability arithmetic.
@@ -421,6 +427,82 @@ FROM amdd004_current_store_assignment
 GROUP BY store_org_unit_context_class
 ORDER BY store_org_unit_context_class;
 
+\echo '2a) Exact current assignment/template eligibility patterns; no observation input'
+SELECT
+    current_target_work AS target_assignment_context,
+    current_store_team_work AS store_assignment_context,
+    current_stocktake AS stocktake_assignment_context,
+    current_eligible_templates,
+    count(*) AS assignments,
+    count(DISTINCT assignment_target_org_unit_uid) AS org_units,
+    count(DISTINCT assigned_team_uid) AS teams
+FROM amdd004_assignment_role
+WHERE current_target_work
+   OR current_store_team_work
+GROUP BY
+    current_target_work,
+    current_store_team_work,
+    current_stocktake,
+    current_eligible_templates
+ORDER BY assignments DESC, current_eligible_templates;
+
+\echo '2b) Referenced store points versus optional store-work assignment/team context'
+WITH referenced_store AS (
+    SELECT
+        candidate_store_org_unit_uid AS store_org_unit_uid,
+        count(DISTINCT assignment_uid) AS target_assignments,
+        count(DISTINCT target_work_team_id) AS target_context_teams
+    FROM amdd004_current_target_assignment
+    WHERE candidate_store_org_unit_uid IS NOT NULL
+    GROUP BY candidate_store_org_unit_uid
+),
+store_assignment AS (
+    SELECT
+        store_org_unit_uid,
+        count(DISTINCT assignment_uid) AS store_assignments,
+        count(DISTINCT store_team_id) AS store_context_teams
+    FROM amdd004_current_store_assignment
+    GROUP BY store_org_unit_uid
+),
+store_universe AS (
+    SELECT
+        COALESCE(rs.store_org_unit_uid, sa.store_org_unit_uid)
+            AS store_org_unit_uid,
+        COALESCE(rs.target_assignments, 0) AS target_assignments,
+        COALESCE(rs.target_context_teams, 0) AS target_context_teams,
+        COALESCE(sa.store_assignments, 0) AS store_assignments,
+        COALESCE(sa.store_context_teams, 0) AS store_context_teams
+    FROM referenced_store rs
+    FULL JOIN store_assignment sa
+        ON sa.store_org_unit_uid = rs.store_org_unit_uid
+)
+SELECT
+    CASE
+        WHEN target_assignments > 0 AND store_assignments > 0
+            THEN 'referenced_store_with_store_work_assignment'
+        WHEN target_assignments > 0
+            THEN 'referenced_store_without_store_work_assignment'
+        ELSE 'store_work_assignment_without_target_reference'
+    END AS store_context_status,
+    count(*) AS store_org_units,
+    sum(target_assignments) AS target_assignments,
+    sum(target_context_teams) AS target_context_teams,
+    sum(store_assignments) AS store_assignments,
+    sum(store_context_teams) AS store_context_teams
+FROM store_universe
+GROUP BY store_context_status
+ORDER BY store_context_status;
+
+\echo '2c) Store-point team cardinality is independent of store-point identity'
+SELECT
+    store_org_unit_uid,
+    count(DISTINCT assignment_uid) AS store_assignments,
+    count(DISTINCT store_team_id) AS store_context_teams
+FROM amdd004_current_store_assignment
+GROUP BY store_org_unit_uid
+HAVING count(DISTINCT store_team_id) <> 1
+ORDER BY store_org_unit_uid;
+
 \echo '3) Org units carrying current target-holder and/or store-point roles'
 WITH org_role AS (
     SELECT
@@ -470,7 +552,7 @@ LEFT JOIN observed o
 GROUP BY s.stocktake_role_set, s.org_unit_context_class
 ORDER BY s.stocktake_role_set, s.org_unit_context_class;
 
-\echo '5) Platform Team UID use across assignment contexts; not business-role authority'
+\echo '5) Platform Team UID configuration across assignment contexts; no observation input'
 WITH team_context AS (
     SELECT
         assigned_team_id,
@@ -481,36 +563,22 @@ WITH team_context AS (
         bool_or(current_middle_chain) AS used_by_middle_chain_assignment
     FROM amdd004_assignment_role
     GROUP BY assigned_team_id, assigned_team_uid
-),
-observed_context AS (
-    SELECT
-        s.submitting_team_uid,
-        bool_or(s.identity_lane = 'target_work') AS observed_target_work,
-        bool_or(s.identity_lane = 'store_team_work') AS observed_store_work
-    FROM amdd004_active_submission s
-    GROUP BY s.submitting_team_uid
 )
 SELECT
     tc.used_by_target_work_assignment,
     tc.used_by_store_work_assignment,
     tc.used_by_stocktake_assignment,
     tc.used_by_middle_chain_assignment,
-    COALESCE(oc.observed_target_work, false) AS observed_target_work,
-    COALESCE(oc.observed_store_work, false) AS observed_store_work,
     count(*) AS teams
 FROM team_context tc
-LEFT JOIN observed_context oc
-    ON oc.submitting_team_uid = tc.assigned_team_uid
 GROUP BY
     tc.used_by_target_work_assignment,
     tc.used_by_store_work_assignment,
     tc.used_by_stocktake_assignment,
-    tc.used_by_middle_chain_assignment,
-    COALESCE(oc.observed_target_work, false),
-    COALESCE(oc.observed_store_work, false)
+    tc.used_by_middle_chain_assignment
 ORDER BY teams DESC;
 
-\echo '5a) Cross-lane Team UID detail remains configuration/review evidence'
+\echo '5a) Cross-lane Team UID configuration detail; no observation input'
 WITH team_context AS (
     SELECT
         assigned_team_id,
@@ -531,37 +599,52 @@ WITH team_context AS (
         assigned_team_uid,
         assigned_team_code,
         assigned_team_name
-),
-observed_context AS (
-    SELECT
-        s.submitting_team_uid,
-        count(*) FILTER (
-            WHERE s.identity_lane = 'target_work'
-        ) AS observed_target_work_submissions,
-        count(*) FILTER (
-            WHERE s.identity_lane = 'store_team_work'
-        ) AS observed_store_work_submissions
-    FROM amdd004_active_submission s
-    GROUP BY s.submitting_team_uid
 )
 SELECT
     tc.assigned_team_uid,
     tc.assigned_team_code,
     tc.assigned_team_name,
     tc.target_work_assignments,
-    tc.store_work_assignments,
-    COALESCE(oc.observed_target_work_submissions, 0)
-        AS observed_target_work_submissions,
-    COALESCE(oc.observed_store_work_submissions, 0)
-        AS observed_store_work_submissions
+    tc.store_work_assignments
 FROM team_context tc
-LEFT JOIN observed_context oc
-    ON oc.submitting_team_uid = tc.assigned_team_uid
 WHERE tc.used_by_target_work_assignment
   AND tc.used_by_store_work_assignment
 ORDER BY tc.assigned_team_code, tc.assigned_team_uid;
 
-\echo '6) Store-team managed-team access and target-work corroboration'
+\echo '5b) Observed Team UID use overlays configuration but never defines it'
+WITH team_context AS (
+    SELECT
+        assigned_team_uid,
+        bool_or(current_target_work) AS used_by_target_work_assignment,
+        bool_or(current_store_team_work) AS used_by_store_work_assignment
+    FROM amdd004_assignment_role
+    GROUP BY assigned_team_uid
+),
+observed_context AS (
+    SELECT
+        s.submitting_team_uid,
+        bool_or(s.identity_lane = 'target_work') AS observed_target_work,
+        bool_or(s.identity_lane = 'store_team_work') AS observed_store_work
+    FROM amdd004_active_submission s
+    GROUP BY s.submitting_team_uid
+)
+SELECT
+    tc.used_by_target_work_assignment,
+    tc.used_by_store_work_assignment,
+    COALESCE(oc.observed_target_work, false) AS observed_target_work,
+    COALESCE(oc.observed_store_work, false) AS observed_store_work,
+    count(*) AS teams
+FROM team_context tc
+LEFT JOIN observed_context oc
+    ON oc.submitting_team_uid = tc.assigned_team_uid
+GROUP BY
+    tc.used_by_target_work_assignment,
+    tc.used_by_store_work_assignment,
+    COALESCE(oc.observed_target_work, false),
+    COALESCE(oc.observed_store_work, false)
+ORDER BY teams DESC;
+
+\echo '6) Store-team selectable-team access versus configured target context'
 WITH store_team AS (
     SELECT DISTINCT
         store_team_id,
@@ -598,17 +681,17 @@ SELECT
         WHEN target_holder_org_units > 0
             THEN 'managed_team_with_current_target_work'
         ELSE 'managed_team_without_current_target_work'
-    END AS managed_team_identity_status,
+    END AS selectable_team_context_status,
     count(*) AS managed_edges,
     count(DISTINCT store_team_uid) AS store_teams,
     count(DISTINCT store_org_unit_uid) AS store_points,
     count(DISTINCT managed_team_uid) AS managed_teams,
     sum(COALESCE(target_holder_org_units, 0)) AS linked_target_holder_org_units
 FROM managed
-GROUP BY managed_team_identity_status
-ORDER BY managed_team_identity_status;
+GROUP BY selectable_team_context_status
+ORDER BY selectable_team_context_status;
 
-\echo '6a) Current target-work team reachability from store-point teams'
+\echo '6a) Current target-context Team UID selectability from store-work teams'
 WITH target_team AS (
     SELECT
         target_work_team_id,
@@ -629,16 +712,47 @@ SELECT
             JOIN public.team_managed_teams tmt
                 ON tmt.team_id = st.store_team_id
             WHERE tmt.managed_team_id = tt.target_work_team_id
-        ) THEN 'reachable_from_current_store_team'
-        ELSE 'not_reachable_from_current_store_team'
-    END AS reachability_status,
+        ) THEN 'selectable_from_current_store_work_team'
+        ELSE 'not_selectable_from_current_store_work_team'
+    END AS selectability_status,
     count(*) AS target_work_teams,
     sum(target_holder_org_units) AS target_holder_org_units
 FROM target_team tt
-GROUP BY reachability_status
-ORDER BY reachability_status;
+GROUP BY selectability_status
+ORDER BY selectability_status;
 
-\echo '7) Observed selected Team counterparties and identity corroboration'
+\echo '6b) Store-reference/target-Team pairs versus selectable-team edges'
+WITH reference_pair AS (
+    SELECT DISTINCT
+        candidate_store_org_unit_uid AS store_org_unit_uid,
+        target_work_team_id AS target_context_team_id,
+        target_work_team_uid AS target_context_team_uid
+    FROM amdd004_current_target_assignment
+    WHERE candidate_store_org_unit_uid IS NOT NULL
+),
+classified AS (
+    SELECT
+        rp.*,
+        EXISTS (
+            SELECT 1
+            FROM amdd004_current_store_assignment sa
+            JOIN public.team_managed_teams tmt
+                ON tmt.team_id = sa.store_team_id
+               AND tmt.managed_team_id = rp.target_context_team_id
+            WHERE sa.store_org_unit_uid = rp.store_org_unit_uid
+        ) AS has_selectable_team_edge
+    FROM reference_pair rp
+)
+SELECT
+    has_selectable_team_edge,
+    count(*) AS store_target_team_pairs,
+    count(DISTINCT store_org_unit_uid) AS store_org_units,
+    count(DISTINCT target_context_team_uid) AS target_context_teams
+FROM classified
+GROUP BY has_selectable_team_edge
+ORDER BY has_selectable_team_edge DESC;
+
+\echo '7) Observed selected Team counterparties; observation is not topology authority'
 WITH target_team AS (
     SELECT
         target_work_team_id,
@@ -700,7 +814,7 @@ classified AS (
                 ON tmt.team_id = sa.store_team_id
                AND tmt.managed_team_id = ts.target_work_team_id
             WHERE sa.store_org_unit_uid = ts.candidate_store_org_unit_uid
-        ) AS store_team_manages_target_work_team
+        ) AS store_team_can_select_target_context_team
     FROM target_source ts
     LEFT JOIN amdd004_org_unit_context store_ou
         ON store_ou.org_unit_uid = ts.candidate_store_org_unit_uid
@@ -711,11 +825,11 @@ SELECT
         WHEN candidate_store_org_unit_uid IS NULL THEN 'no_store_property'
         WHEN NOT store_uid_resolves THEN 'unresolved_store_uid'
         WHEN store_has_current_store_assignment
-         AND store_team_manages_target_work_team
-            THEN 'store_assignment_and_manager_link'
+         AND store_team_can_select_target_context_team
+            THEN 'store_assignment_and_selectability_link'
         WHEN store_has_current_store_assignment
-            THEN 'store_assignment_without_manager_link'
-        ELSE 'resolved_synthetic_or_unmanaged_store_context'
+            THEN 'store_assignment_without_selectability_link'
+        ELSE 'referenced_store_without_store_work_assignment'
     END AS store_relationship_status,
     count(*) AS target_assignment_rows,
     count(DISTINCT target_holder_org_unit_uid) AS target_holder_org_units,
@@ -727,7 +841,7 @@ FROM classified
 GROUP BY candidate_store_uid_source_status, store_relationship_status
 ORDER BY candidate_store_uid_source_status, store_relationship_status;
 
-\echo '9) Active direct target-work observations and current configuration alignment'
+\echo '9) Observed direct target-work lineage against independently configured context'
 SELECT
     s.template_code,
     CASE
@@ -842,6 +956,12 @@ WITH checks AS (
     WHERE s.identity_lane = 'target_work'
       AND ar.assignment_target_org_unit_uid IS DISTINCT FROM
           s.submitted_org_unit_uid
+    UNION ALL
+    SELECT 'active_submission_team_differs_from_assignment_team', count(*)
+    FROM amdd004_active_submission s
+    JOIN amdd004_assignment_role ar
+        ON ar.assignment_uid = s.assignment_uid
+    WHERE s.submitting_team_uid IS DISTINCT FROM ar.assigned_team_uid
     UNION ALL
     SELECT 'observed_stocktake_unresolved_role_set', count(*)
     FROM amdd004_active_submission s

@@ -77,12 +77,12 @@ not accept the unresolved business definitions inside it.
 | ---: | --- | --- | --- | --- |
 | 0 | Establish scope, vocabulary, evidence baseline, decisions, and working controls. | Handoff and repository evidence available. | Control framework reviewed; unresolved meanings remain visibly gated. | `accepted_2026_07_12` |
 | 1 | Reassess routine supply authority, holder meaning, snapshot policy, time, population, and consumer semantics. | Sequence 0 reviewed. | Routine is accepted as a bounded fact handoff, or its gaps are explicitly classified. | `accepted_2026_07_13` |
-| 2 | Reassess AMDD observations, movements, accountability lanes, boundaries, and missing middle-chain facts. | Sequence 1 findings recorded; independent AMDD evidence remains available. | AMDD observed facts and analytical interpretations are explicitly separated. | `amdd_003_closed_amdd_004_evidence_awaiting_decision` |
+| 2 | Reassess AMDD observations, movements, accountability lanes, boundaries, and missing middle-chain facts. | Sequence 1 findings recorded; independent AMDD evidence remains available. | AMDD observed facts, current-configuration topology, historical-topology limitations, and analytical interpretations are explicitly separated. | `amdd_003_closed_amdd_004_revised_evidence_awaiting_decision` |
 | 3 | Specify the shared stock-domain conceptual model. | Routine and AMDD assessments available. | Every value is classified as observed, referenced, derived, policy-calculated, or user-decided. | `not_started` |
-| 4 | Specify population and time semantics. | Conceptual fact families identified. | Expected population and selected-period/latest/as-of meanings are accepted. | `not_started` |
-| 5 | Specify logical facts and data contracts. | Conceptual, population, and time decisions accepted. | A reviewer can challenge grain, lineage, and rules without reading SQL. | `not_started` |
-| 6 | Prove a representative thin vertical slice. | Required contracts accepted for a bounded slice. | Source-to-consumer trace and exceptional cases pass review. | `not_started` |
-| 7 | Implement and validate durable lower layers. | Thin slice accepted. | Contract invariants and replay checks pass. | `not_started` |
+| 4 | Specify population and time semantics. | Conceptual fact families identified. | Expected population, selected-period/latest/as-of meanings, and reference-topology basis/effectivity are accepted. | `not_started` |
+| 5 | Specify logical facts and data contracts. | Conceptual, population, and time decisions accepted. | A reviewer can challenge grain, lineage, topology basis/version, and rules without reading SQL. | `not_started` |
+| 6 | Prove a representative thin vertical slice. | Required contracts accepted for a bounded slice. | Source-to-consumer trace, exceptional cases, and a topology/configuration-change case pass review. | `not_started` |
+| 7 | Implement and validate durable lower layers. | Thin slice accepted. | Contract invariants and deterministic topology/fact replay checks pass. | `not_started` |
 | 8 | Add issue, correction, and reconciliation semantics. | Stable stock-position/issue keys exist. | Lifecycle and non-destructive corrective overlays are accepted. | `not_started` |
 | 9 | Build consumer-specific semantic products. | Shared facts and operational semantics accepted. | Each consumer surface has an accepted purpose, grain, and aggregation contract. | `not_started` |
 | 10 | Build or revise BI surfaces. | Semantic inputs accepted and aggregation-safe. | User review, traceability, defaults, and reconciliations pass. | `not_started` |
@@ -93,10 +93,11 @@ not accept the unresolved business definitions inside it.
 Sequence 1 is closed through ADR-009. Its technology-neutral routine handoff
 is accepted as bounded later modeling input, while current physical objects
 remain investigative. AMDD-003 is accepted through ADR-010. AMDD-004
-independent identity-role evidence is complete and its six bounded treatments
-await the program owner's decision. Persistent SQL, database objects, existing
-contracts, and Superset remain unchanged until a later gate authorizes a
-specific change.
+independent identity/context evidence has been revised for configuration-first
+topology, optional store teams, selectability, and topology-time limitations;
+its six bounded treatments await the program owner's decision. Persistent SQL,
+database objects, existing contracts, and Superset remain unchanged until a
+later gate authorizes a specific change.
 
 Active assessment:
 
