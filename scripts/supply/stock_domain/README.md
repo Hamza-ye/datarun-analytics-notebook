@@ -118,6 +118,8 @@ Active assessment:
 - [RTN-009 handoff/divergence assessment](provenance/rtn009_routine_handoff_divergence_assessment_2026-07-13.md)
 - [RTN-009 current-implementation profile](discovery/sql/14_profile_rtn_009_current_implementation_divergence.sql)
 - [ADR-009 routine handoff and Sequence 1 exit](decisions/ADR-009-ROUTINE-DOMAIN-HANDOFF-AND-SEQUENCE-1-EXIT.md)
+- [Sequence 2 AMDD assessment brief](discovery/AMDD_DOMAIN_ASSESSMENT_BRIEF.md)
+- [AMDD-003 source-authority/lane-map profile](discovery/sql/15_profile_amdd_003_source_authority_lane_map.sql)
 
 The unresolved invoice direction remains parked with no routine stock effect.
 Primaquine identity/raw evidence remains available but its unit-dependent effect
