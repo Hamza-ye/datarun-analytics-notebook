@@ -53,6 +53,25 @@ Proceed in these bounded gates:
    middle-chain facts; and
 8. technology-neutral AMDD handoff plus divergence review.
 
+## Sequence 2 Exit Lock
+
+As of 2026-07-14, items 1 through 5 above are closed through ADR-010 to
+ADR-014. Only these three existing responsibilities remain:
+
+1. `AMDD-008`: accountability components and comparability;
+2. `AMDD-009`: campaign boundary and missing middle-chain treatment; and
+3. `AMDD-010`: technology-neutral AMDD handoff and current-work divergence
+   consolidation.
+
+No additional Sequence 2 discovery gate may be introduced. An adjacent
+finding must be classified under an existing later gate, retained as an
+explicit missing/unresolved status, or included in one of these three owned
+responsibilities. It blocks exit only when the AMDD handoff cannot represent
+the fact or limitation honestly without a business decision.
+
+AMDD-010 closes Sequence 2. The next work is Sequence 3 shared conceptual
+modeling, not another AMDD reassessment pass.
+
 For every candidate fact, declare whether it is observed, referenced, derived,
 policy-calculated, user-decided, or unsupported.
 

@@ -4,8 +4,9 @@ Date started: 2026-07-12
 
 Status: Sequences 0 and 1 accepted. Sequence 2 independent AMDD assessment is
 active; AMDD-003 through AMDD-007 are accepted through ADR-010 to ADR-014.
-AMDD-008 accountability-component/comparability assessment is next. No
-implementation is authorized yet.
+AMDD-008 accountability-component/comparability assessment is active. The
+Sequence 2 exit is locked to AMDD-008, AMDD-009 boundary/middle-chain, and
+AMDD-010 handoff/divergence only; Sequence 3 follows immediately.
 
 ## Purpose
 
@@ -113,7 +114,9 @@ normal party-context movement lanes are accepted, `DateOnly` is movement-
 effective time, invoice voucher date has no accepted business role, and the
 middle chain is preserved without stock effect or double counting. AMDD-008
 now owns accountability components and comparability for the four normal
-lanes.
+lanes. No additional Sequence 2 discovery gate is permitted; AMDD-009 and
+AMDD-010 are the boundary and exit responsibilities already defined by the
+assessment brief.
 Persistent SQL, database objects, existing contracts, and Superset remain
 unchanged until a later gate authorizes a specific change.
 
