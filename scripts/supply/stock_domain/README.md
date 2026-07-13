@@ -84,11 +84,11 @@ not accept the unresolved business definitions inside it.
 
 ## Current Stop Point
 
-Do not start Sequence 1 implementation. RTN-001 through RTN-006 are closed.
-ADR-006 accepts the bounded routine receipt/top-up policy. RTN-007 expected
-population/completeness evidence is complete and awaits bounded program-owner
-answers. SQL, database objects, existing contracts, and Superset remain
-unchanged until a later gate authorizes a specific change.
+Do not start Sequence 1 implementation. RTN-001 through RTN-007 are closed.
+ADR-007 accepts the bounded HF/month population and reporting-state policy.
+RTN-008 negative/gap interpretation is the active read-only assessment. SQL,
+database objects, existing contracts, and Superset remain unchanged until a
+later gate authorizes a specific change.
 
 Active assessment:
 
@@ -104,10 +104,11 @@ Active assessment:
 - [RTN-006 routine receipt coverage/allocation evidence](provenance/rtn006_routine_receipt_coverage_allocation_assessment_2026-07-13.md)
 - [ADR-006 accepted routine receipt coverage/allocation semantics](decisions/ADR-006-ROUTINE-RECEIPT-COVERAGE-ALLOCATION-AND-STATUS.md)
 - [RTN-007 expected-population/completeness evidence](provenance/rtn007_expected_population_completeness_assessment_2026-07-13.md)
+- [ADR-007 accepted HF/month population and reporting states](decisions/ADR-007-ROUTINE-HF-MONTH-POPULATION-AND-REPORTING-STATES.md)
 
 The unresolved invoice direction remains parked with no routine stock effect.
 Primaquine identity/raw evidence remains available but its unit-dependent effect
 is parked pending confirmation. HF-product applicability is unavailable and
-routed to RTN-007. RTN-007 read-only evidence is complete and awaits program
-answers on monthly HF obligation and historical effectivity; due policy and
-HF/product applicability may remain parked.
+routed to RTN-007. RTN-007 is closed with due/late/finality and HF/product
+applicability exclusions. RTN-008 must consume only the accepted as-of coverage
+meanings, not the parked completeness `_mvp`.

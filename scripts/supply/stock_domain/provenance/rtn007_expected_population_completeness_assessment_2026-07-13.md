@@ -2,10 +2,12 @@
 
 Date: 2026-07-13
 
-Status: read-only evidence completed. A bounded HF/month population and
-reporting-state model is proposed, but material business questions remain open.
-No SQL, persistent database object, existing contract, or Superset asset was
-changed.
+Status: read-only evidence completed. The program owner accepted the bounded
+HF/month obligation, declared January-2026 roster baseline, and reporting-state
+model on 2026-07-13; see
+[ADR-007](../decisions/ADR-007-ROUTINE-HF-MONTH-POPULATION-AND-REPORTING-STATES.md).
+Due policy and HF/product applicability remain excluded. No SQL, persistent
+database object, existing contract, or Superset asset was changed.
 
 ## Questions
 
@@ -247,9 +249,9 @@ Conclusion:
 | HF/product completeness inferred from observed rows/global options | `F4` missing authority | Do not generate product denominator. |
 | Parked materialization stale relative to source | `F2` operational freshness issue | Do not use current counts as certified current reporting. |
 
-## Proposed Decisions
+## Accepted RTN-007 Decisions
 
-These recommendations are safe regardless of the still-open business answers:
+The program owner accepted these structural decisions on 2026-07-13:
 
 1. Use `HF + business_month` as the reporting-obligation grain; retain
    assignment/team keys as scope and submission lineage.
@@ -268,8 +270,9 @@ These recommendations are safe regardless of the still-open business answers:
 7. Keep the current `_mvp` object parked and uncertified; any later replacement
    must be as-of-watermarked and implement ADR-004/ADR-005.
 
-Recommended answer: accept these seven structural safety decisions after the
-three business-authority questions below are answered or explicitly parked.
+ADR-007 records all seven with the confirmed HF/month obligation and declared
+January-2026 current-roster baseline. Due policy and product applicability are
+explicitly parked.
 
 ## Questions For The Program Owner
 
@@ -301,7 +304,6 @@ Program-owner answers received 2026-07-13:
 
 ## Next Step
 
-Record the program-owner answers. Then either accept a bounded current/as-of
-HF-month reporting model or leave historical/due/product completeness parked.
-RTN-008 negative-and-gap interpretation must not consume an uncertified
-completeness percentage.
+RTN-007 is closed by ADR-007. Begin RTN-008 negative-and-gap interpretation.
+RTN-008 must not consume the parked `_mvp`, call `no_submission_as_of` missing,
+or infer HF/product applicability.
