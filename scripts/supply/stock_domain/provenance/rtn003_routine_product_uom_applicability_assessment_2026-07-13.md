@@ -2,9 +2,8 @@
 
 Date: 2026-07-13
 
-Status: read-only evidence completed. Product identities and confirmed
-RDT/artesunate/ACT units are accepted in ADR-003. RTN-003 closes with
-primaquine explicitly non-unit-effect-ready pending confirmation. HF-product
+Status: read-only evidence completed. All nine routine product identities and
+their receipt/stocktake comparison units are accepted in ADR-003. HF-product
 applicability has no current accepted authority and is routed to RTN-007.
 
 ## Scope
@@ -99,16 +98,15 @@ unit. That value is a placeholder, not a physical unit. It prevents a reviewer
 from determining whether receipt and stocktake quantities are dimensionally
 comparable.
 
-Primaquine has a direct label mismatch that requires confirmation. If receipt
-quantity `1` means one strip of 10 tablets while stocktake quantity `1` means
-one tablet, the movement multiplier must be `10` and the base unit must be
-`tablet`. If receipt users enter tablet counts despite the strip label, the
-multiplier remains `1`. Source data alone cannot choose between these meanings.
+Inventory staff confirmed that routine receipt quantity `1` means one strip of
+10 tablets and routine stocktake quantity `1` means one tablet. Primaquine
+therefore uses tablet base unit, receipt multiplier `10`, and stocktake
+multiplier `1`.
 
 Unit classification:
 
 - RDT and artesunate: `F0` under the current bounded convention;
-- ACT and primaquine: `F5` unresolved business meaning; and
+- ACT and primaquine: `F0` under the confirmed routine conventions; and
 - any proven incorrect multiplier after confirmation: reclassify narrowly to
   `F2` and assess downstream impact before changing the bridge.
 
@@ -167,9 +165,8 @@ Safe default:
 
 ## Questions Requiring Business Confirmation
 
-Inventory staff answered the ACT and artesunate questions on 2026-07-13. The
-primaquine question remains open but is handled by explicit exclusion rather
-than a guessed conversion.
+Inventory staff answered the ACT and artesunate questions on 2026-07-13 and
+the routine primaquine question on 2026-07-14.
 
 ### ACT receipt unit
 
@@ -194,8 +191,8 @@ quantity `1` mean one strip containing 10 tablets? For stocktake
 If both answers are yes, accept tablet as base unit with receipt multiplier
 `10` and stocktake multiplier `1`.
 
-**Pending:** do not choose either multiplier. Preserve product identity/raw
-quantity and exclude primaquine from unit-dependent cross-context arithmetic.
+**Answered:** yes to both. Accept tablet base unit, receipt multiplier `10`,
+and stocktake multiplier `1`.
 
 ### Artesunate confirmation
 
@@ -220,8 +217,8 @@ operational authority that defines the applicable product set.
   unit with multiplier `1`.
 - Accept artesunate receipt/stocktake comparison in ampoules/vials with
   multiplier `1`.
-- Do not certify primaquine cross-context arithmetic as physically
-  unit-complete; keep it non-unit-effect-ready until confirmed.
+- Accept primaquine receipt/stocktake comparison in individual tablets, with
+  routine receipt strip counts multiplied by `10` and stocktake counts by `1`.
 - Do not patch the bridge or replay downstream objects during this assessment.
 - Do not derive HF-product applicability from observations or the template's
   global option list.
@@ -229,6 +226,6 @@ operational authority that defines the applicable product set.
 
 ## Next Step
 
-Proceed to RTN-004. When the primaquine answer arrives, update ADR-003 and plan
-the narrow bridge/downstream correction from the confirmed unit rule. Product
-applicability remains explicitly unavailable under RTN-007.
+Proceed to RTN-004. A later authorized build must apply and reconcile the
+accepted physical-unit bridge corrections. Product applicability remains
+explicitly unavailable under RTN-007.

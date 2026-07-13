@@ -106,8 +106,8 @@ requires a separately accepted upstream and analytical contract.
    assess downstream impact, replay invariants, and reconcile before/after
    results.
 5. RTN-005 time/period semantics becomes the next active read-only assessment.
-6. Primaquine raw stocktake evidence remains in scope; ADR-003 excludes only
-   unit-dependent cross-context effects.
+6. Primaquine stocktake evidence remains in scope under ADR-003's accepted
+   tablet ×1 routine rule.
 
 ## Evidence
 

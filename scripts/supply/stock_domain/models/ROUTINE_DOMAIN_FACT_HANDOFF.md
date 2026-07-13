@@ -29,7 +29,7 @@ This handoff is governed by:
 
 1. [ADR-001 routine semantic roles](../decisions/ADR-001-ROUTINE-ACTIVITY-TEMPLATE-SEMANTIC-ROLES.md)
 2. [ADR-002 holders, source, and period](../decisions/ADR-002-ROUTINE-HOLDER-SOURCE-AND-STOCKTAKE-PERIOD.md)
-3. [ADR-003 product/UOM boundary](../decisions/ADR-003-ROUTINE-PRODUCT-UNITS-AND-PRIMAQUINE-EXCLUSION.md)
+3. [ADR-003 product/UOM boundary](../decisions/ADR-003-ROUTINE-PRODUCT-UNITS-AND-APPLICABILITY-BOUNDARY.md)
 4. [ADR-004 stocktake selection/correction policy](../decisions/ADR-004-ROUTINE-STOCKTAKE-SELECTION-AND-CORRECTION-POLICY.md)
 5. [ADR-005 time/eligibility semantics](../decisions/ADR-005-ROUTINE-TIME-PERIOD-AND-ELIGIBILITY-SEMANTICS.md)
 6. [ADR-006 routine receipt semantics](../decisions/ADR-006-ROUTINE-RECEIPT-COVERAGE-ALLOCATION-AND-STATUS.md)
@@ -59,7 +59,6 @@ in AMDD does not transfer routine meaning.
 | `malariaunits_hfs / disbursement_invoice_903` | Preserve as questionable/historical main-warehouse-associated movement evidence. Direction, parties, UOM, and current operational validity remain unsupported; give it no routine stock effect. |
 | `malariaunits_hfs / health_facility_supply_301` | Preserve as retrospective monthly supervision/aggregation evidence. It is not a receipt, stocktake, or movement. |
 | retired routine templates | Preserve historical source evidence; do not include in current expected scope or current stock effects. |
-| primaquine receipt and stocktake rows | Preserve raw values and product identity; exclude cross-context unit-dependent stock effects until the receipt unit is confirmed. |
 
 ## Parties, Holders, And Lineage
 
@@ -82,7 +81,7 @@ receive an authoritative holder effect until identity is resolved.
 | dRDT | receipt pack ×10 to cassette/test; stocktake ×1 |
 | artesunate 60 mg injection | ampoule/vial ×1 in both contexts |
 | ACT20/40/60/80 | strip/blister/full-treatment-course ×1 in both contexts |
-| primaquine 15 mg and 7.5 mg | identity/raw quantity only; no accepted receipt-to-stocktake comparison unit |
+| primaquine 15 mg and 7.5 mg | receipt strip ×10 to tablet; stocktake tablet ×1 |
 
 Product applicability is not inferred from observed rows. `REF-001` owns the
 later effective-dated HF/product authority.

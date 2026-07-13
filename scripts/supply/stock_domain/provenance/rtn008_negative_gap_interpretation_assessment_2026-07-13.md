@@ -28,7 +28,7 @@ Execution:
 host: isolated local mirror
 container: datarun_meta_mirror_pg18
 database: datarun_meta
-execution date: 2026-07-13
+latest bounded replay date: 2026-07-14
 transaction: session TEMP tables / rollback
 persistent changes: none
 routine receipt submissions: 76
@@ -45,7 +45,7 @@ Counts are dated evidence and will change as the operational source is synced.
 
 The reconstruction applies:
 
-- ADR-003 accepted unit-ready products and primaquine exclusion;
+- ADR-003 accepted physical comparison units for all nine routine products;
 - ADR-004 identical-repeat, differing-repeat, and competing-UID treatment;
 - ADR-005 elapsed-period and timing eligibility;
 - ADR-006 exceptional routine-top-up allocation and review-required receipt
@@ -71,15 +71,15 @@ Fresh accepted-input reconstruction produces:
 
 | evidence | count |
 | --- | ---: |
-| accepted stable HF/product/month observations | 22,108 |
-| month groups excluded for competing different quantities | 339 |
-| month groups with no time-and-quantity-eligible candidate | 2,057 |
-| accepted consecutive observation windows | 14,552 |
-| positive signed residual | 5,553 |
-| zero signed residual | 8,345 |
-| negative signed residual | 654 |
+| accepted stable HF/product/month observations | 26,379 |
+| month groups excluded for competing different quantities | 396 |
+| month groups with no time-and-quantity-eligible candidate | 2,488 |
+| accepted consecutive observation windows | 17,184 |
+| positive signed residual | 6,257 |
+| zero signed residual | 10,140 |
+| negative signed residual | 787 |
 
-RTN-006 reported 653 negative residuals before the final ADR-006 collision-safe
+RTN-006 reports 786 negative residuals before the final ADR-006 collision-safe
 treatment was applied. The strict count is one higher because one repeated-line
 ACT40 receipt candidate is now correctly preserved as review-required but
 excluded from finalized arithmetic. Removing its unsupported `+10` effect
@@ -107,17 +107,17 @@ receipt form. Possible causes remain hypotheses: stock already delivered at the
 campaign boundary but absent from the earlier closing, another unmodeled inflow,
 recount, adjustment, correction, wrong-month entry, or other source error.
 
-### Evidence context of the 654 negative windows
+### Evidence context of the 787 negative windows
 
 | context | windows |
 | --- | ---: |
-| no eligible positive routine top-up | 652 |
+| no eligible positive routine top-up | 785 |
 | eligible positive routine top-up exists but is insufficient | 2 |
 | includes an excluded review-required repeated-line receipt | 1 |
-| previous accepted balance is zero | 109 |
-| previous accepted balance is positive | 545 |
-| endpoint has a final-day timing warning | 89 |
-| endpoint has multiple same-value candidate UIDs | 91 |
+| previous accepted balance is zero | 139 |
+| previous accepted balance is positive | 648 |
+| endpoint has a final-day timing warning | 106 |
+| endpoint has multiple same-value candidate UIDs | 106 |
 
 Warnings overlap and do not establish cause. The endpoints remain accepted
 observations under ADR-004/ADR-005; their warning status must remain visible.
@@ -133,20 +133,25 @@ Negative windows by product are:
 | ACT80 | 105 |
 | dRDT | 12 |
 | artesunate injection | 5 |
+| primaquine 15 mg | 127 |
+| primaquine 7.5 mg | 6 |
 
 Magnitude must be interpreted only within product/unit. Cross-product quantity
-sums are meaningless. The largest individual unexplained increase is 2,000
-mRDT cassettes; the largest artesunate example is 900 ampoules. Magnitude alone
+sums are meaningless. The largest individual unexplained increase is 4,850
+primaquine 15 mg tablets; the largest mRDT example is 2,000 cassettes and the
+largest artesunate example is 900 ampoules. Magnitude alone
 cannot distinguish a valid inflow from a correction or entry error and cannot
 create a universal severity policy.
 
 ### Campaign context remains non-causal
 
-Of the 654 negative windows:
+Of the 787 negative windows:
 
 - 539 have a ready January AMDD receipt for the same holder/product only before
   the monthly interval; and
-- 115 have no ready AMDD receipt for the same holder/product.
+- 248 have no independently unit-ready AMDD receipt for the same
+  holder/product, including routine primaquine rows whose AMDD unit remains
+  unresolved.
 
 Zero have a ready AMDD receipt inside the February-June interval. The 539 prior
 matches support the confirmed cleanup/beginning-basis operational context. They
@@ -188,29 +193,29 @@ correction/reconciliation linkage.
 ## Nonconsecutive Observation Gaps
 
 Within the declared January-June 2026 baseline, adjacent accepted observations
-produce 941 nonconsecutive intervals:
+produce 1,168 nonconsecutive intervals:
 
 | intervening calendar months | intervals |
 | ---: | ---: |
-| 1 | 856 |
-| 2 | 51 |
-| 3 | 23 |
-| 4 | 11 |
+| 1 | 1,057 |
+| 2 | 68 |
+| 3 | 30 |
+| 4 | 13 |
 
-These intervals contain 1,071 intervening HF/product/month evidence gaps across
-241 HFs and seven unit-ready products. Fifty additional nonconsecutive
+These intervals contain 1,335 intervening HF/product/month evidence gaps across
+the nine routine products. Fifty-nine additional nonconsecutive
 intervals begin before the declared January-2026 baseline and remain preserved
 source history, not current baseline gap evidence.
 
-The 1,071 intervening gap months classify as:
+The 1,335 intervening gap months classify as:
 
 | gap evidence status | HF/product/months | meaning boundary |
 | --- | ---: | --- |
-| `no_hf_submission_as_of` | 319 | No HF stocktake submission is recorded for the month as of the profile; not yet missing/late. |
-| `hf_submission_received_product_not_observed` | 156 | An HF submission exists but this product is not observed; not missing or inapplicable. |
-| `product_evidence_timing_ineligible_only` | 440 | Product evidence exists, but only in an ADR-005-ineligible timing state. |
-| `product_evidence_competing_different_quantities` | 98 | Time-eligible candidates disagree and ADR-004 excludes a finalized observation. |
-| `product_evidence_within_submission_ambiguous` | 58 | A submission contains different repeated quantities and has no defensible observation. |
+| `no_hf_submission_as_of` | 383 | No HF stocktake submission is recorded for the month as of the profile; not yet missing/late. |
+| `hf_submission_received_product_not_observed` | 241 | An HF submission exists but this product is not observed; not missing or inapplicable. |
+| `product_evidence_timing_ineligible_only` | 518 | Product evidence exists, but only in an ADR-005-ineligible timing state. |
+| `product_evidence_competing_different_quantities` | 116 | Time-eligible candidates disagree and ADR-004 excludes a finalized observation. |
+| `product_evidence_within_submission_ambiguous` | 77 | A submission contains different repeated quantities and has no defensible observation. |
 
 This decomposition demonstrates that `missing month` would be an unsafe single
 label. Most gaps contain some submission or product evidence; the reason it
@@ -232,8 +237,8 @@ cannot supply a finalized monthly observation is materially different.
    ambiguous/competing states separate. Later due and applicability policies
    may enrich them without rewriting the evidence classification.
 
-Only four of the 941 multi-period intervals contain an eligible recorded routine
-top-up. Their endpoint comparisons are 63 negative, 434 zero, and 444 positive.
+Only six of the 1,168 multi-period intervals contain an eligible recorded routine
+top-up. Their endpoint comparisons are 85 negative, 562 zero, and 521 positive.
 Those signs describe the whole multi-period interval only; none can be allocated
 to an intervening month from current evidence.
 

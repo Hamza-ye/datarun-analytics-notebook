@@ -16,14 +16,15 @@ campaign planning normally supplies estimated HF need until the next campaign;
 routine receipts are rare urgent top-ups.
 
 Fresh evidence contains 76 routine receipt submissions for 73 currently
-resolved HFs. Only 44 of 14,552 defensible consecutive HF/product windows have
-a routine receipt row; 42 have positive effect and two have zero effect. There
-are 651 stock increases without routine receipt evidence.
+resolved HFs. After applying the confirmed routine primaquine conversion, 47
+of 17,184 defensible consecutive HF/product windows have a routine receipt
+row; 44 have positive effect and three have zero effect. There are 784 stock
+increases without routine receipt evidence.
 
-The one January AMDD campaign does not directly explain those 651 increases as
+The one January AMDD campaign does not directly explain those 784 increases as
 in-window movements. Every increase interval is February through June; 538 have
 an earlier January campaign receipt for the same holder/product outside the
-interval, and 113 have no ready campaign match. An earlier balance that failed
+interval, and 246 have no independently unit-ready campaign match. An earlier balance that failed
 to reflect campaign stock is a review hypothesis, not a later campaign
 movement.
 
@@ -110,13 +111,13 @@ windows merely because the same holder/product participated in the campaign.
 ## Current-Implementation Consequence
 
 Current July 3 routine materializations predate ADR-003 through ADR-006. Their
-receipt-window status, primaquine effects, stocktake selection/time treatment,
+receipt-window status, primaquine unit conversion, stocktake selection/time treatment,
 and apparent-consumption results remain investigative. This ADR authorizes no
 database rebuild or consumer change.
 
 Any later implementation task must:
 
-- apply ADR-003 unit exclusions and ADR-004/ADR-005 observation eligibility;
+- apply ADR-003 unit conversions and ADR-004/ADR-005 observation eligibility;
 - preserve line/UID trace and explicit reason statuses;
 - reconcile positive, zero, review-required, unresolved, and absent counts;
 - test multiple top-ups and collisions synthetically; and
@@ -127,11 +128,11 @@ Any later implementation task must:
 
 1. RTN-006 closes and RTN-007 expected-population/completeness becomes active.
 2. Routine receipt receives no periodic reporting denominator.
-3. The 651 unexplained increases remain investigation evidence for RTN-008 and
+3. The 784 unexplained increases remain investigation evidence for RTN-008 and
    later cross-domain reconciliation; they are not labeled missing routine
    receipt forms or later campaign movements.
-4. The unresolved historical target-HF reference and primaquine unit remain
-   bounded exceptions and do not block policy closure.
+4. The unresolved historical target-HF reference remains a bounded exception
+   and does not block policy closure.
 5. AMDD/routine shared opening, boundary, and position authority remains a
    later gate rather than being solved inside Sequence 1 routine assessment.
 
@@ -139,7 +140,7 @@ Any later implementation task must:
 
 - [RTN-006 assessment](../provenance/rtn006_routine_receipt_coverage_allocation_assessment_2026-07-13.md)
 - [RTN-006 reproducible profile](../discovery/sql/11_profile_rtn_006_receipt_coverage_allocation.sql)
-- [ADR-003 product/unit boundary](ADR-003-ROUTINE-PRODUCT-UNITS-AND-PRIMAQUINE-EXCLUSION.md)
+- [ADR-003 product/unit boundary](ADR-003-ROUTINE-PRODUCT-UNITS-AND-APPLICABILITY-BOUNDARY.md)
 - [ADR-004 selection/correction boundary](ADR-004-ROUTINE-STOCKTAKE-SELECTION-AND-CORRECTION-POLICY.md)
 - [ADR-005 time/period boundary](ADR-005-ROUTINE-TIME-PERIOD-AND-ELIGIBILITY-SEMANTICS.md)
 - Program-owner acceptance received 2026-07-13

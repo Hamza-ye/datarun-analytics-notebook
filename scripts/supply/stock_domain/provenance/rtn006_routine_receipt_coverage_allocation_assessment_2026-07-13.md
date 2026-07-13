@@ -59,7 +59,7 @@ remote latest stocktake created: 2026-07-11 23:07:33.42187
 full result capture: matching isolated local mirror
 container: datarun_meta_mirror_pg18
 database: datarun_meta
-execution date: 2026-07-13
+latest bounded replay date: 2026-07-14
 transaction: session TEMP tables / rollback
 persistent changes: none
 chronology: data_submission server times and submitted movement date only
@@ -124,11 +124,9 @@ later business period.
 Fresh receipt detail covers the nine known product identities. The accepted
 ADR-003 boundary applies:
 
-- mRDT, dRDT, ACT, and artesunate can participate under their accepted unit
-  rules;
-- primaquine raw evidence/product identity remains visible, but its 12
-  submission/product rows have no cross-context stock effect pending unit
-  confirmation; and
+- all nine routine products can participate under their accepted physical-unit
+  rules, including primaquine receipt strip ×10 to tablet and stocktake tablet
+  ×1; and
 - two artesunate receipt rows record quantity zero and therefore have zero
   inbound effect, even though a receipt row exists.
 
@@ -177,7 +175,7 @@ and movement_effective_date <= current month-end
 ```
 
 For consecutive months this is equivalent to `movement_month = current
-business_month`. Across 14,552 fresh ADR-004/ADR-005-compatible consecutive
+business_month`. Across 17,184 fresh ADR-003-through-ADR-005-compatible consecutive
 windows, the exact-date and month-bucket counts disagree in zero windows.
 
 The exact-date contract is preferred because it remains intelligible when later
@@ -186,22 +184,22 @@ cutoff. Creation time must not allocate the movement.
 
 ## Receipt Coverage Inside Defensible Routine Windows
 
-The fresh comparison excludes primaquine cross-context effects, ambiguous
-stocktakes, pre-final-day stocktakes, nonelapsed periods, and competing monthly
-stocktakes with different quantities.
+The fresh comparison applies the accepted primaquine conversion and excludes
+ambiguous stocktakes, pre-final-day stocktakes, nonelapsed periods, and
+competing monthly stocktakes with different quantities.
 
 | result | count |
 | --- | ---: |
-| defensible consecutive HF/product windows | 14,552 |
-| no recorded routine receipt row | 14,508 |
-| at least one recorded routine receipt row | 44 |
-| positive recorded routine receipt | 42 |
-| zero-effect receipt only | 2 |
+| defensible consecutive HF/product windows | 17,184 |
+| no recorded routine receipt row | 17,137 |
+| at least one recorded routine receipt row | 47 |
+| positive recorded routine receipt | 44 |
+| zero-effect receipt only | 3 |
 | multiple receipt submissions in one window | 0 |
-| stock increase with no recorded routine receipt | 651 |
-| negative routine-recorded apparent consumption | 653 |
+| stock increase with no recorded routine receipt | 784 |
+| negative routine-recorded apparent consumption | 786 |
 
-The 651 stock increases without routine receipt do not prove 651 missing routine
+The 784 stock increases without routine receipt do not prove 784 missing routine
 forms. A focused campaign correlation below shows that the January campaign
 cannot directly explain them as in-window movements. Correction/recount,
 adjustment, an unmodeled later inflow, or an earlier balance that failed to
@@ -209,20 +207,20 @@ reflect campaign stock may exist. They are investigation evidence and
 demonstrate that routine receipt absence cannot be used as complete movement
 evidence.
 
-Only 44 of 169 unit-eligible receipt submission/product groups currently enter
+Only 47 of 181 unit-eligible receipt submission/product groups currently enter
 a defensible consecutive window:
 
 | allocation status | receipt product groups | submissions | quantity |
 | --- | ---: | ---: | ---: |
-| matched eligible consecutive window | 44 | 15 | 4,144 |
-| current monthly observation exists but eligible previous consecutive observation does not | 45 | 39 | 16,160 |
-| eligible current-month observation absent | 78 | 48 | 8,637 |
+| matched eligible consecutive window | 47 | 16 | 4,214 |
+| current monthly observation exists but eligible previous consecutive observation does not | 47 | 40 | 16,210 |
+| eligible current-month observation absent | 85 | 52 | 8,797 |
 | target HF unresolved | 2 | 1 | 260 |
 
 Unmatched receipts remain valid movement evidence. They are not deleted merely
 because current stocktake evidence cannot consume them in monthly arithmetic.
 
-## Can The January Campaign Explain The 651 Stock Increases?
+## Can The January Campaign Explain The 784 Stock Increases?
 
 Not directly under the accepted time semantics.
 
@@ -231,23 +229,23 @@ groups for 1,305 target holders and seven unit-ready products. Although the
 planned campaign window was 2026-01-09 through 2026-01-15, recorded
 movement-effective dates extend through 2026-01-19.
 
-Every one of the 651 routine stock-increase windows is a February through June
+Every one of the 784 routine stock-increase windows is a February through June
 2026 interval:
 
 | current routine month | stock-increase windows without routine receipt |
 | --- | ---: |
-| February | 133 |
-| March | 115 |
-| April | 196 |
-| May | 143 |
-| June | 64 |
+| February | 175 |
+| March | 144 |
+| April | 223 |
+| May | 166 |
+| June | 76 |
 
 No January AMDD target receipt falls inside any of those monthly intervals:
 
 | campaign correlation | windows |
 | --- | ---: |
 | campaign receipt for same holder/product exists, but only outside the interval | 538 |
-| no ready AMDD receipt for the same holder/product | 113 |
+| no independently unit-ready AMDD receipt for the same holder/product | 246 |
 | AMDD receipt inside the routine observation interval | 0 |
 
 The 538 prior campaign matches establish campaign context, not a direct
@@ -259,7 +257,8 @@ selection/entry error, correction/recount, or delayed recognition. That is an
 observation/reconciliation hypothesis and must not be silently converted into
 a February–June campaign movement.
 
-The 113 unmatched windows require another explanation entirely. This evidence
+The 246 unmatched windows include routine primaquine, whose AMDD units remain
+independently unresolved, as well as other unmatched products. This evidence
 reinforces the later shared-domain and negative/gap investigations; it does not
 authorize importing January AMDD quantities into routine receipt windows.
 
@@ -273,7 +272,8 @@ Material semantic risks are:
 
 1. `has_receipt_rows` conflates positive inbound effect with zero-quantity
    evidence.
-2. Current unit-dependent primaquine effects are not accepted.
+2. Current routine primaquine receipt effects use multiplier `1` rather than
+   the accepted strip-to-tablet multiplier `10`.
 3. Existing stocktake selection/time rules do not implement ADR-004/ADR-005.
 4. “No receipt rows” can be misread as no inbound supply, contrary to the
    confirmed exception-lane operating model.
@@ -321,7 +321,6 @@ without blocking Sequence 1.
 
 ## Questions That Can Wait
 
-- The primaquine submitted unit remains parked under ADR-003.
 - The one unresolved historical target-HF reference should be repaired by a
   bounded reference task before stock effect, but it does not block policy.
 - True correction/supersession representation remains COR-002.

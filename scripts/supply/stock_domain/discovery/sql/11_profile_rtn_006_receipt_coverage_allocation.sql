@@ -224,14 +224,21 @@ SELECT
     d.*,
     b.product_key,
     b.product_family,
-    b.submitted_unit_key,
-    b.base_unit_key,
-    b.base_unit_multiplier,
+    CASE WHEN b.product_key IN ('primaquine_15mg', 'primaquine_7_5mg')
+        THEN 'strip_10_tablets' ELSE b.submitted_unit_key END
+        AS submitted_unit_key,
+    CASE WHEN b.product_key IN ('primaquine_15mg', 'primaquine_7_5mg')
+        THEN 'tablet' ELSE b.base_unit_key END AS base_unit_key,
+    CASE WHEN b.product_key IN ('primaquine_15mg', 'primaquine_7_5mg')
+        THEN 10::numeric ELSE b.base_unit_multiplier END
+        AS base_unit_multiplier,
     b.rule_status AS bridge_rule_status,
-    d.quantity_raw * b.base_unit_multiplier AS base_unit_quantity,
-    CASE
+    d.quantity_raw * CASE
         WHEN b.product_key IN ('primaquine_15mg', 'primaquine_7_5mg')
-            THEN 'excluded_primaquine_unit_pending'
+            THEN 10::numeric
+        ELSE b.base_unit_multiplier
+    END AS base_unit_quantity,
+    CASE
         WHEN b.source_category_value IS NULL THEN 'unmapped_product'
         WHEN b.rule_status NOT IN ('valid', 'valid_with_warning')
             THEN 'bridge_not_eligible'
@@ -295,7 +302,7 @@ SELECT
     ) AS zero_warning_products,
     count(*) FILTER (
         WHERE p.submission_product_status LIKE '%primaquine%'
-    ) AS primaquine_excluded_products,
+    ) AS primaquine_products,
     string_agg(
         COALESCE(p.product_key, 'UNMAPPED') || ':' ||
         COALESCE(p.submission_product_raw_quantity::text, 'NULL'),
@@ -630,14 +637,19 @@ WITH stocktake_date AS (
     SELECT
         d.*,
         b.product_key,
-        b.base_unit_key,
-        d.quantity_raw * b.base_unit_multiplier AS base_unit_quantity
+        CASE WHEN b.product_key IN ('primaquine_15mg', 'primaquine_7_5mg')
+            THEN 'tablet' ELSE b.base_unit_key END AS base_unit_key,
+        d.quantity_raw * CASE
+            WHEN b.product_key IN ('primaquine_15mg', 'primaquine_7_5mg')
+                THEN 1::numeric
+            ELSE b.base_unit_multiplier
+        END AS base_unit_quantity
     FROM detail d
     LEFT JOIN supply_work.supply_product_unit_bridge b
       ON b.source_system = 'datarun_public'
      AND b.source_category_value = d.source_category
      AND b.source_quantity_context = 'stocktake_balance'
-    WHERE b.product_key NOT IN ('primaquine_15mg', 'primaquine_7_5mg')
+    WHERE b.product_key IS NOT NULL
 ), candidate AS (
     SELECT
         target_hf_key,
@@ -840,7 +852,6 @@ WITH eligible_receipt AS (
         'eligible_positive_movement',
         'eligible_with_zero_warning'
     )
-      AND product_key NOT IN ('primaquine_15mg', 'primaquine_7_5mg')
 ), matched AS (
     SELECT
         r.*,
@@ -892,7 +903,6 @@ WITH eligible_receipt AS (
         'eligible_positive_movement',
         'eligible_with_zero_warning'
     )
-      AND product_key NOT IN ('primaquine_15mg', 'primaquine_7_5mg')
 ), classified AS (
     SELECT
         r.*,

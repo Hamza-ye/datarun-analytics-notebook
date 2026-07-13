@@ -12,7 +12,7 @@ campaign opening/reset gate.
 ADR-003 through ADR-007 define unit-ready products, monthly observation
 selection, time eligibility, exceptional routine top-ups, and the HF/month
 population boundary. Applying those decisions to fresh source evidence yields
-14,552 consecutive accepted-observation windows and 654 negative signed
+17,184 consecutive accepted-observation windows and 787 negative signed
 residuals.
 
 The strict count is one higher than the RTN-006 diagnostic because ADR-006
@@ -20,8 +20,8 @@ excludes one repeated-line receipt candidate from finalized arithmetic. Its
 recorded `+10` remains preserved as review-required evidence rather than
 silently affecting the result.
 
-Within the declared January-June 2026 baseline, 941 pairs of adjacent accepted
-observations are not calendar-consecutive. They contain 1,071 intervening
+Within the declared January-June 2026 baseline, 1,168 pairs of adjacent accepted
+observations are not calendar-consecutive. They contain 1,335 intervening
 HF/product/month gap states. Current evidence can distinguish no HF submission
 as of, product not observed, timing-ineligible evidence, competing different
 quantities, and within-submission ambiguity. It cannot turn these states into
@@ -111,8 +111,8 @@ be allocated across intervening months.
 
 ### Campaign context boundary
 
-Among the 654 negative windows, 539 have earlier January AMDD receipt context
-for the same holder/product, 115 have no ready match, and zero have a ready
+Among the 787 negative windows, 539 have earlier January AMDD receipt context
+for the same holder/product, 248 have no independently unit-ready match, and zero have a ready
 AMDD receipt inside the routine monthly interval. Prior campaign context does
 not attribute a later movement or establish the official opening/reset
 equation. `POS-002` remains open.

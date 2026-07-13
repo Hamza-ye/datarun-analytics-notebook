@@ -17,7 +17,7 @@ handoff and compared them with the current implementation.
 
 That comparison found useful surviving principles as well as material
 divergences. Current stored objects are stale relative to growing source data
-and contain selection, primaquine, placeholder-unit, completeness, and legacy
+and contain selection, placeholder-unit/multiplier, completeness, and legacy
 inference choices that the accepted routine decisions do not support. They
 remain valuable as dated investigative evidence, but are not the target model.
 
@@ -33,7 +33,7 @@ The program owner accepted both RTN-009 recommendations on 2026-07-13.
    - reuse surviving source-boundary, provenance, layer-separation, formula,
      gap-exclusion, and trace principles;
    - keep current physical objects investigative rather than authoritative;
-     and
+   and
    - defer correction, replacement, migration, and deprecation to accepted
      contract and thin-slice stages.
 3. Close RTN-009 and Sequence 1.
@@ -45,6 +45,8 @@ The program owner accepted both RTN-009 recommendations on 2026-07-13.
 
 - Routine facts may enter later conceptual and logical modeling only through
   the accepted handoff and its explicit qualifications.
+- Routine primaquine enters that handoff in tablet base unit with receipt
+  strip ×10 and stocktake ×1; this does not establish AMDD units.
 - No current routine or mixed AMDD/routine object is certified by this ADR.
 - Parked product-applicability, due/finality, opening/reset, as-of,
   correction, stockout, replenishment, and operational-case gates remain

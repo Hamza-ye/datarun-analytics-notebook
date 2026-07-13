@@ -20,8 +20,9 @@ values retained in 20 early version-12 stocktakes are therefore stale-shape
 source evidence, not current-form unit authority.
 
 The program owner confirmed that unit meaning follows the explicit source code
-and user-facing label, without a target-HF/store override. Primaquine remains a
-separate unresolved unit question.
+and user-facing label, without a target-HF/store override. The later inventory
+answer established primaquine only for the routine receipt/stocktake context;
+AMDD primaquine remains a separate unresolved unit question.
 
 ## Decision
 
@@ -69,5 +70,5 @@ separate unresolved unit question.
 
 - [AMDD-005 assessment](../provenance/amdd005_product_quantity_uom_readiness_assessment_2026-07-13.md)
 - [AMDD-005 version-aware profile](../discovery/sql/18_profile_amdd_005_product_quantity_uom_readiness.sql)
-- [Routine product/UOM decision](ADR-003-ROUTINE-PRODUCT-UNITS-AND-PRIMAQUINE-EXCLUSION.md)
+- [Routine product/UOM decision](ADR-003-ROUTINE-PRODUCT-UNITS-AND-APPLICABILITY-BOUNDARY.md)
 - Program-owner unit confirmation received 2026-07-14

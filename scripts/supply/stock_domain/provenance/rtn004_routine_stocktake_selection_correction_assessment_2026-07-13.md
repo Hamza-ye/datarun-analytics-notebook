@@ -251,9 +251,9 @@ same submitter, HF, product, month, or time proximity.
 - Do not mutate it during RTN-004 assessment.
 - After the proposed policy is accepted, specify a narrow contract/build/check
   change and replay downstream impact before publication.
-- Continue preserving primaquine raw stocktake observations; ADR-003's
-  primaquine exclusion applies to unit-dependent cross-context effects, not to
-  source retention or this snapshot-quality assessment.
+- Continue preserving primaquine raw stocktake observations; ADR-003 accepts
+  tablet ×1 for this routine stocktake context, without changing source
+  retention or this snapshot-quality assessment.
 
 Fresh profiling produced 30,414 candidate groups versus 28,364 in the current
 materialization, a difference of 2,050. That is expected growth/readiness

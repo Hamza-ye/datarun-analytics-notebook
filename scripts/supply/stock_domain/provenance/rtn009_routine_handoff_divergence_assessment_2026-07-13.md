@@ -68,8 +68,8 @@ The accepted independent picture is:
    physical-count timestamp.
 4. Routine receipt is a nonperiodic exceptional top-up movement, not a complete
    inbound stream or reporting obligation.
-5. Product effects use accepted physical units; primaquine cross-context
-   effects remain excluded.
+5. Product effects use accepted physical units, including routine primaquine
+   receipt strip ×10 to tablet and stocktake tablet ×1.
 6. Source candidates, monitoring presentation, and finalized analytical
    eligibility are separate.
 7. Time, participation, analytical eligibility, due state, and finality are
@@ -111,10 +111,10 @@ still stale and cannot be certified under the new meanings without replay.
 
 ### Unit and product effect
 
-- 6,311 current product-projection rows are primaquine and all 6,311 are marked
-  effect-eligible, contrary to ADR-003.
-- 2,983 legacy inference rows are primaquine unit-dependent comparisons and
-  therefore uncertified.
+- 6,311 current product-projection rows are primaquine under the placeholder
+  base unit; receipt rows retain multiplier `1` instead of accepted ×10.
+- 2,983 legacy inference rows consume that incompatible primaquine comparison
+  and are therefore uncertified.
 - 22,770 ACT product rows use the placeholder base unit
   `current_convention_unit`; numeric multiplier 1 is accepted, but the unit
   name is not durable domain meaning.
@@ -140,11 +140,11 @@ also incompatible with ADR-004.
 
 The legacy inference contains 19,308 rows, including 1,488 negative rows and
 2,983 primaquine rows. Strict ADR-003 through ADR-008 reconstruction instead
-produces 14,552 defensible consecutive windows and 654 negative residuals at
+produces 17,184 defensible consecutive windows and 787 negative residuals at
 the current source watermark.
 
 The count difference combines source freshness with changed eligibility,
-duplicate/competition treatment, primaquine exclusion, receipt review status,
+duplicate/competition treatment, corrected primaquine conversion, receipt review status,
 and timing rules. It must not be interpreted as a narrow refresh delta.
 
 ### Receipt state
@@ -196,7 +196,7 @@ in the disposition.
 | Receipt holder direction | MU warehouse to target HF, issuer-entered on HF's behalf. | Current handoff sign/destination and source-MU context are directionally aligned. | `F0` | Preserve with clearer issuer-entered wording and unresolved-holder status. |
 | Logical HF identity/grain | Use stable target-HF identity; assignment/code are lineage/attributes. | Current keys/grains rely primarily on `target_hf_code`. | `F2` | Later logical contract must use stable HF key and retain code/name; reconcile key migration. |
 | ACT unit naming | Strip/blister/course ×1. | `current_convention_unit` placeholder on 22,770 rows. | `F1` | Correct the semantic unit name without numeric conversion change. |
-| Primaquine effect | Preserve identity/raw evidence; exclude unit-dependent effect. | All 6,311 product rows are eligible; 2,983 inference rows consume them. | `F2` | Exclude in later contract/build and reconcile every downstream affected row. |
+| Primaquine effect | Tablet base unit; receipt strip ×10 and stocktake ×1. | All 6,311 product rows use the placeholder unit; receipt multiplier is `1`, and 2,983 inference rows consume the incompatible comparison. | `F2` | Correct the unit/multiplier in later contract/build and reconcile every downstream affected row. |
 | Repeated stocktake product rows | Identical: one value with warning; different: exclude/review. | Current selector sums repeats; 1,615 selected rows carry repeat flag. | `F2` | Replace aggregation logic; retain every detail event and explicit reason. |
 | Multiple stocktake UIDs | Same value may be stable with warning; different values excluded from finalized use. | Current selector chooses one latest-modified UID across 3,609 competing groups. | `F2` | Replace finalized selection; keep deterministic latest-created only for provisional display. |
 | Correction precedence | No correction truth without immutable revision or explicit replacement link. | Latest modified time is used as selection precedence; old contract describes current platform state. | `F1` | Supersede the authority wording; do not call current selection corrected/reconciled. |
@@ -236,7 +236,7 @@ in the disposition.
 `SUPPLY_ROUTINE_INVENTORY_LEDGER_HANDOFF_CONTRACT.md` remains historical
 accepted evidence for the July 3 implementation. It is not the Sequence 1 exit
 handoff because its duplicate aggregation, latest-modified selection,
-primaquine eligibility, open/closed treatment, and negative interpretation are
+primaquine unit conversion, open/closed treatment, and negative interpretation are
 partly superseded by ADR-003 through ADR-008.
 
 Recommended disposition:
@@ -267,7 +267,7 @@ The routine reassessment now satisfies the accepted exit standard:
 - the routine result can enter shared modeling without inheriting current
   physical structure.
 
-Primaquine UOM, due/finality, HF/product applicability, refresh readiness,
+Due/finality, HF/product applicability, refresh readiness,
 current/latest/as-of meaning, campaign opening/reset, correction history,
 stockout, replenishment, and operational cases remain explicitly open. None is
 required to understand or accept the bounded routine fact handoff.

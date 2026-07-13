@@ -171,8 +171,13 @@ WITH detail AS (
     SELECT
         d.*,
         b.product_key,
-        b.base_unit_key,
-        d.quantity_raw * b.base_unit_multiplier AS base_unit_quantity
+        CASE WHEN b.product_key IN ('primaquine_15mg', 'primaquine_7_5mg')
+            THEN 'tablet' ELSE b.base_unit_key END AS base_unit_key,
+        d.quantity_raw * CASE
+            WHEN b.product_key IN ('primaquine_15mg', 'primaquine_7_5mg')
+                THEN 1::numeric
+            ELSE b.base_unit_multiplier
+        END AS base_unit_quantity
     FROM detail d
     LEFT JOIN supply_work.supply_product_unit_bridge b
       ON b.source_system = 'datarun_public'
@@ -199,8 +204,6 @@ SELECT
             THEN min(base_unit_quantity)
     END AS defensible_quantity,
     CASE
-        WHEN product_key IN ('primaquine_15mg', 'primaquine_7_5mg')
-            THEN 'primaquine_unit_excluded'
         WHEN target_hf_key IS NULL THEN 'unresolved_target_hf'
         WHEN product_key IS NULL THEN 'unmapped_product'
         WHEN business_month IS NULL THEN 'missing_selected_month'
@@ -260,7 +263,6 @@ WITH grouped AS (
     FROM rtn008_stocktake_candidate
     WHERE target_hf_key IS NOT NULL
       AND product_key IS NOT NULL
-      AND product_key NOT IN ('primaquine_15mg', 'primaquine_7_5mg')
       AND business_month IS NOT NULL
     GROUP BY target_hf_key, product_key, business_month
 )
@@ -347,8 +349,13 @@ WITH receipt_date AS (
     SELECT
         d.*,
         b.product_key,
-        b.base_unit_key,
-        d.quantity_raw * b.base_unit_multiplier AS base_unit_quantity
+        CASE WHEN b.product_key IN ('primaquine_15mg', 'primaquine_7_5mg')
+            THEN 'tablet' ELSE b.base_unit_key END AS base_unit_key,
+        d.quantity_raw * CASE
+            WHEN b.product_key IN ('primaquine_15mg', 'primaquine_7_5mg')
+                THEN 10::numeric
+            ELSE b.base_unit_multiplier
+        END AS base_unit_quantity
     FROM detail d
     LEFT JOIN supply_work.supply_product_unit_bridge b
       ON b.source_system = 'datarun_public'
@@ -398,8 +405,6 @@ SELECT
         WHEN p.target_hf_key IS NULL THEN 'unresolved_target_hf'
         WHEN p.movement_effective_date IS NULL THEN 'missing_movement_date'
         WHEN p.product_key IS NULL THEN 'unmapped_product'
-        WHEN p.product_key IN ('primaquine_15mg', 'primaquine_7_5mg')
-            THEN 'primaquine_unit_excluded'
         WHEN p.product_detail_rows > 1 THEN 'repeated_lines_review_required'
         WHEN COALESCE(c.collision_submissions, 1) > 1
             THEN 'collision_review_required'
