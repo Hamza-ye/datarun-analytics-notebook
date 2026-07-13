@@ -1,0 +1,291 @@
+# RTN-006 Routine Receipt Coverage And Allocation Assessment
+
+Date: 2026-07-13
+
+Status: read-only evidence completed. Routine receipt is confirmed as an
+exception/urgent-top-up lane rather than a periodic or complete supply stream.
+Bounded allocation and repeated-movement treatments await program-owner
+confirmation. No SQL, persistent database object, contract, or Superset asset
+was changed.
+
+## Questions
+
+1. Is routine `hf_receipt_902` expected to be a complete or periodic record of
+   HF inbound supply?
+2. How should recorded routine receipts be allocated between monthly closing
+   stock observations?
+3. How should repeated product lines, multiple top-ups, zero quantities, and
+   similar submission UIDs be represented without inventing correction or
+   completeness?
+4. What can routine-only apparent-consumption arithmetic claim before the AMDD
+   and routine domains meet in the shared stock model?
+
+## Operational Answer
+
+The program owner clarified on 2026-07-13:
+
+- routine receipts are not periodic and have no routine completeness
+  expectation;
+- most between-campaign supply is planned and delivered through AMDD to cover
+  estimated HF need until the next campaign; and
+- routine receipts are rare, exceptional urgent deliveries, usually to HFs
+  near the accountable MU.
+
+This closes the completeness question safely. The routine lane must model
+recorded exceptional top-ups. It must not create a periodic receipt denominator
+or classify receipt absence as missing reporting, zero total inbound supply, or
+proof that no delivery occurred.
+
+AMDD supply remains separate campaign-provenance evidence during Sequence 1.
+It is not copied into routine receipt facts. Later shared-domain work must
+decide how accepted campaign boundaries and routine top-ups contribute to a
+cross-domain position.
+
+## Reproducible Profile
+
+- [RTN-006 receipt coverage/allocation profile](../discovery/sql/11_profile_rtn_006_receipt_coverage_allocation.sql)
+
+Execution standing:
+
+```text
+remote connection: restored and checked
+remote database: datarun_meta
+remote routine receipts: 76
+remote routine stocktakes: 6,467
+remote latest receipt created: 2026-06-30 08:03:38.436324
+remote latest stocktake created: 2026-07-11 23:07:33.42187
+
+full result capture: matching isolated local mirror
+container: datarun_meta_mirror_pg18
+database: datarun_meta
+execution date: 2026-07-13
+transaction: session TEMP tables / rollback
+persistent changes: none
+chronology: data_submission server times and submitted movement date only
+excluded chronology: Airbyte and transformed-event timestamps
+```
+
+Remote and local source standing matched for both exact activity/template
+scopes and their latest creation watermarks. The full profile was captured
+locally after the remote output channel detached during an expensive temporary
+stocktake reconstruction; the remote temporary transaction later ended.
+
+## Exact Scope And Current Source Standing
+
+Routine receipt remains the exact pair:
+
+```text
+OKP7MWeEEZe / malariaunits_hfs
+z0xxGWenaov / hf_receipt_902
+```
+
+Current active evidence contains:
+
+| evidence | count |
+| --- | ---: |
+| receipt submissions | 76 |
+| receipt detail rows | 182 |
+| submission/product groups | 181 |
+| assignments with any receipt | 74 |
+| target HFs with any currently resolved receipt | 73 |
+| submitting teams / source-MU contexts | 3 / 3 |
+| current configured receipt assignments / target HFs | 2,478 / 1,070 |
+| deleted receipt submissions | 0 |
+| missing movement date | 0 |
+| missing current target-HF reference | 1 submission |
+
+Configured HFs are scope, not a periodic receipt denominator. The 73/1,070
+participation ratio must not be presented as receipt reporting completeness.
+
+The unresolved-target submission is `rblY4gxIgmy`, effective 2026-04-24 for
+source org-unit code `1817077`. Its source evidence remains preserved, but its
+260 accepted-unit quantity across two product groups cannot receive an HF stock
+effect until reference identity is restored or accepted.
+
+## Timing And Operational Shape
+
+Receipts span January through June 2026. April contains 55 of 76 submissions;
+all other months contain one to seven. No submission was entered before its
+movement-effective date. Entry delay ranges from zero to 64 days.
+
+Fifty-nine submissions have entry duration at or below 60 seconds, but the
+records use three accountable teams, 73 HFs, plausible product quantities, and
+no test/training/demo/dummy name signal. This is consistent with concentrated
+MU operational/backlog entry. It is not evidence of a training population and
+does not prove physical delivery time.
+
+Per ADR-005, allocation uses submitted movement-effective date. Server creation
+time supplies latency and provenance only; it does not move a receipt into a
+later business period.
+
+## Product And Quantity Standing
+
+Fresh receipt detail covers the nine known product identities. The accepted
+ADR-003 boundary applies:
+
+- mRDT, dRDT, ACT, and artesunate can participate under their accepted unit
+  rules;
+- primaquine raw evidence/product identity remains visible, but its 12
+  submission/product rows have no cross-context stock effect pending unit
+  confirmation; and
+- two artesunate receipt rows record quantity zero and therefore have zero
+  inbound effect, even though a receipt row exists.
+
+No negative receipt quantity exists. Positive quantities are operationally
+plausible and small, consistent with exceptional top-ups.
+
+## Repeated Lines And Multiple Top-Ups
+
+Of 181 submission/product groups:
+
+- 180 contain one product line;
+- one ACT40 group contains two lines, both quantity 5, for a recorded line-total
+  of 10; and
+- no group contains repeated different quantities.
+
+The source supplies no batch/lot subgrain and no marker proving either duplicate
+entry or intended line splitting. Because movement quantities are additive,
+the safest non-destructive representation is to preserve both event lines,
+expose recorded line-total 10 with a repeated-line warning, and avoid calling
+either line a correction or duplicate.
+
+Current evidence contains no HF/month with multiple receipt submission UIDs and
+no exact same-HF/date/payload collision. This means real multiple-top-up and
+collision behavior is not empirically exercised. The future model must still
+support it:
+
+- each distinct active submission UID is a separate recorded movement unless
+  explicit correction/supersession evidence says otherwise;
+- sum distinct recorded movements inside the accepted interval;
+- preserve every UID and detail event ID; and
+- warn on same-holder/date/payload collisions without automatically deduplicating
+  or merging them.
+
+A later build requires synthetic tests for two top-ups, same-day equal top-ups,
+late entry, repeated product lines, zero quantity, and explicit future
+correction/supersession.
+
+## Period Allocation Evidence
+
+For two accepted consecutive monthly closing observations, allocate a receipt
+when:
+
+```text
+movement_effective_date > previous month-end
+and movement_effective_date <= current month-end
+```
+
+For consecutive months this is equivalent to `movement_month = current
+business_month`. Across 14,552 fresh ADR-004/ADR-005-compatible consecutive
+windows, the exact-date and month-bucket counts disagree in zero windows.
+
+The exact-date contract is preferred because it remains intelligible when later
+models consider nonconsecutive observations, campaign boundaries, or an as-of
+cutoff. Creation time must not allocate the movement.
+
+## Receipt Coverage Inside Defensible Routine Windows
+
+The fresh comparison excludes primaquine cross-context effects, ambiguous
+stocktakes, pre-final-day stocktakes, nonelapsed periods, and competing monthly
+stocktakes with different quantities.
+
+| result | count |
+| --- | ---: |
+| defensible consecutive HF/product windows | 14,552 |
+| no recorded routine receipt row | 14,508 |
+| at least one recorded routine receipt row | 44 |
+| positive recorded routine receipt | 42 |
+| zero-effect receipt only | 2 |
+| multiple receipt submissions in one window | 0 |
+| stock increase with no recorded routine receipt | 651 |
+| negative routine-recorded apparent consumption | 653 |
+
+The 651 stock increases without routine receipt do not prove 651 missing routine
+forms. They are consistent with the confirmed operating model: campaign supply,
+correction/recount, adjustment, or another unmodeled inflow may exist. They are
+investigation evidence and demonstrate that routine receipt absence cannot be
+used as complete movement evidence.
+
+Only 44 of 169 unit-eligible receipt submission/product groups currently enter
+a defensible consecutive window:
+
+| allocation status | receipt product groups | submissions | quantity |
+| --- | ---: | ---: | ---: |
+| matched eligible consecutive window | 44 | 15 | 4,144 |
+| current monthly observation exists but eligible previous consecutive observation does not | 45 | 39 | 16,160 |
+| eligible current-month observation absent | 78 | 48 | 8,637 |
+| target HF unresolved | 2 | 1 | 260 |
+
+Unmatched receipts remain valid movement evidence. They are not deleted merely
+because current stocktake evidence cannot consume them in monthly arithmetic.
+
+## Current-Standing Risks
+
+The July 3 materializations contain 182 receipt handoff rows and label 53 old
+inference windows `has_receipt_rows`. That standing predates ADR-003 through
+ADR-005 and must remain investigative.
+
+Material semantic risks are:
+
+1. `has_receipt_rows` conflates positive inbound effect with zero-quantity
+   evidence.
+2. Current unit-dependent primaquine effects are not accepted.
+3. Existing stocktake selection/time rules do not implement ADR-004/ADR-005.
+4. “No receipt rows” can be misread as no inbound supply, contrary to the
+   confirmed exception-lane operating model.
+5. A routine-only residual cannot represent campaign-provisioned stock as a
+   complete movement chain.
+
+Classification:
+
+- ambiguous receipt-window naming/status: `F1` semantic/documentation error;
+- positive/zero/review/unresolved status and trace: `F3` missing companion
+  surface;
+- unresolved target reference: bounded reference exception;
+- no periodic routine receipt completeness: accepted domain boundary, not a
+  missing routine fact; and
+- cross-domain campaign-to-routine position: later shared-domain decision, not
+  an RTN-006 implementation task.
+
+## Recommended Choices To Close RTN-006
+
+1. **Exception-lane coverage.** Accept routine receipt as recorded exceptional
+   urgent top-up evidence, not a periodic/complete inbound-supply stream. Label
+   absence `no_recorded_routine_topup`; do not create a completeness rate.
+2. **Effective-date allocation.** Allocate using
+   `(previous month-end, current month-end]` and report entry latency separately.
+3. **Additive trace-preserving movement treatment.** Aggregate product lines to
+   a recorded submission/product line-total, sum distinct active submission
+   UIDs in a window, preserve all line/UID trace, warn on repeated lines and
+   collision-like payloads, and never infer deduplication or correction.
+4. **Separate receipt statuses.** Distinguish at least:
+   `no_recorded_routine_topup`, `recorded_positive_topup`,
+   `recorded_zero_effect_only`, `recorded_topup_review_required`, and
+   `recorded_topup_unresolved_holder_or_unit`.
+5. **Bound the derived claim.** Routine-only arithmetic is
+   `routine-recorded-topup-adjusted apparent consumption`, not actual
+   consumption or a complete between-campaign stock ledger. Preserve negative
+   residuals as investigation evidence. Integrate accepted campaign supply only
+   in the later shared-domain phase.
+
+Recommended answer: accept all five. They preserve real exceptional movements,
+avoid a false completeness program, and keep the later AMDD/routine integration
+gate visible without blocking Sequence 1.
+
+## Questions That Can Wait
+
+- The primaquine submitted unit remains parked under ADR-003.
+- The one unresolved historical target-HF reference should be repaired by a
+  bounded reference task before stock effect, but it does not block policy.
+- True correction/supersession representation remains COR-002.
+- Cross-domain campaign opening/reset/coverage authority remains POS-002 and
+  Sequence 3 work.
+- A business reporting SLA is unnecessary for the nonperiodic routine receipt
+  lane; submission latency should remain descriptive unless operations later
+  defines an exception-response SLA.
+
+## Next Step
+
+After program-owner confirmation, record ADR-006 and close RTN-006. Then begin
+RTN-007 expected-population/completeness assessment without importing a receipt
+completeness denominator into it.
