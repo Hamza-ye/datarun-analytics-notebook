@@ -2,11 +2,12 @@
 
 Date: 2026-07-13
 
-Status: read-only evidence completed. Routine receipt is confirmed as an
-exception/urgent-top-up lane rather than a periodic or complete supply stream.
-Bounded allocation and repeated-movement treatments await program-owner
-confirmation. No SQL, persistent database object, contract, or Superset asset
-was changed.
+Status: read-only evidence completed. The program owner accepted the revised
+bounded receipt coverage, allocation, collision-safe movement, status, and
+derived-claim treatments on 2026-07-13; see
+[ADR-006](../decisions/ADR-006-ROUTINE-RECEIPT-COVERAGE-ALLOCATION-AND-STATUS.md).
+No SQL, persistent database object, existing contract, or Superset asset was
+changed.
 
 ## Questions
 
@@ -290,7 +291,7 @@ Classification:
 - cross-domain campaign-to-routine position: later shared-domain decision, not
   an RTN-006 implementation task.
 
-## Recommended Choices To Close RTN-006
+## Accepted RTN-006 Decisions
 
 1. **Exception-lane coverage.** Accept routine receipt as recorded exceptional
    urgent top-up evidence, not a periodic/complete inbound-supply stream. Label
@@ -313,9 +314,10 @@ Classification:
    residuals as investigation evidence. Integrate accepted campaign supply only
    in the later shared-domain phase.
 
-Recommended answer: accept all five. They preserve real exceptional movements,
-avoid a false completeness program, and keep the later AMDD/routine integration
-gate visible without blocking Sequence 1.
+The program owner accepted all five revised choices on 2026-07-13. ADR-006
+records them. They preserve real exceptional movements, avoid a false
+completeness program, and keep the later AMDD/routine integration gate visible
+without blocking Sequence 1.
 
 ## Questions That Can Wait
 
@@ -331,6 +333,5 @@ gate visible without blocking Sequence 1.
 
 ## Next Step
 
-After program-owner confirmation, record ADR-006 and close RTN-006. Then begin
-RTN-007 expected-population/completeness assessment without importing a receipt
-completeness denominator into it.
+RTN-006 is closed by ADR-006. Begin RTN-007 expected-population/completeness
+assessment without importing a receipt completeness denominator into it.

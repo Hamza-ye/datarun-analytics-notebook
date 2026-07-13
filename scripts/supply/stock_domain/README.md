@@ -84,11 +84,11 @@ not accept the unresolved business definitions inside it.
 
 ## Current Stop Point
 
-Do not start Sequence 1 implementation. RTN-001 through RTN-005 are closed.
-ADR-005 accepts the bounded routine time/period policy. RTN-006 receipt
-coverage/allocation evidence is complete and awaits bounded policy confirmation.
-SQL, database objects, existing contracts, and Superset remain unchanged until
-a later gate authorizes a specific change.
+Do not start Sequence 1 implementation. RTN-001 through RTN-006 are closed.
+ADR-006 accepts the bounded routine receipt/top-up policy. RTN-007 expected
+population/completeness is the active read-only assessment. SQL, database
+objects, existing contracts, and Superset remain unchanged until a later gate
+authorizes a specific change.
 
 Active assessment:
 
@@ -102,9 +102,10 @@ Active assessment:
 - [RTN-005 timing-issue quantity/campaign-leakage evidence](provenance/rtn005_timing_issue_quantity_quality_assessment_2026-07-13.md)
 - [ADR-005 accepted routine time/period semantics](decisions/ADR-005-ROUTINE-TIME-PERIOD-AND-ELIGIBILITY-SEMANTICS.md)
 - [RTN-006 routine receipt coverage/allocation evidence](provenance/rtn006_routine_receipt_coverage_allocation_assessment_2026-07-13.md)
+- [ADR-006 accepted routine receipt coverage/allocation semantics](decisions/ADR-006-ROUTINE-RECEIPT-COVERAGE-ALLOCATION-AND-STATUS.md)
 
 The unresolved invoice direction remains parked with no routine stock effect.
 Primaquine identity/raw evidence remains available but its unit-dependent effect
 is parked pending confirmation. HF-product applicability is unavailable and
-routed to RTN-007. RTN-006 read-only evidence is complete and its bounded
-receipt/top-up policy awaits program-owner confirmation.
+routed to RTN-007. RTN-007 is now active and must not import a routine receipt
+completeness denominator.
