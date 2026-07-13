@@ -74,7 +74,7 @@ not accept the unresolved business definitions inside it.
 | sequence | purpose | entry condition | exit gate | current status |
 | ---: | --- | --- | --- | --- |
 | 0 | Establish scope, vocabulary, evidence baseline, decisions, and working controls. | Handoff and repository evidence available. | Control framework reviewed; unresolved meanings remain visibly gated. | `accepted_2026_07_12` |
-| 1 | Reassess routine supply authority, holder meaning, snapshot policy, time, population, and consumer semantics. | Sequence 0 reviewed. | Routine is accepted as a bounded fact handoff, or its gaps are explicitly classified. | `rtn_001_to_rtn_008_closed_rtn_009_consolidation_active` |
+| 1 | Reassess routine supply authority, holder meaning, snapshot policy, time, population, and consumer semantics. | Sequence 0 reviewed. | Routine is accepted as a bounded fact handoff, or its gaps are explicitly classified. | `rtn_001_to_rtn_008_closed_rtn_009_evidence_awaiting_sequence_1_exit` |
 | 2 | Reassess AMDD observations, movements, accountability lanes, boundaries, and missing middle-chain facts. | Sequence 1 findings recorded; independent AMDD evidence remains available. | AMDD observed facts and analytical interpretations are explicitly separated. | `not_started` |
 | 3 | Specify the shared stock-domain conceptual model. | Routine and AMDD assessments available. | Every value is classified as observed, referenced, derived, policy-calculated, or user-decided. | `not_started` |
 | 4 | Specify population and time semantics. | Conceptual fact families identified. | Expected population and selected-period/latest/as-of meanings are accepted. | `not_started` |
@@ -89,11 +89,11 @@ not accept the unresolved business definitions inside it.
 ## Current Stop Point
 
 Do not start Sequence 1 implementation. RTN-001 through RTN-008 are closed.
-ADR-008 accepts all five negative/gap treatments. RTN-009 is the active
-read-only consolidation gate for the technology-neutral routine handoff,
-supported-claims boundary, and divergence matrix. Persistent SQL, database
-objects, existing contracts, and Superset remain unchanged until a later gate
-authorizes a specific change.
+ADR-008 accepts all five negative/gap treatments. RTN-009 read-only
+consolidation evidence is complete; the technology-neutral routine handoff and
+divergence dispositions await the program owner's Sequence 1 exit decision.
+Persistent SQL, database objects, existing contracts, and Superset remain
+unchanged until a later gate authorizes a specific change.
 
 Active assessment:
 
@@ -113,12 +113,14 @@ Active assessment:
 - [RTN-008 negative/gap evidence](provenance/rtn008_negative_gap_interpretation_assessment_2026-07-13.md)
 - [RTN-008 reproducible profile](discovery/sql/13_profile_rtn_008_negative_gap_interpretation.sql)
 - [ADR-008 accepted negative/gap treatment](decisions/ADR-008-ROUTINE-NEGATIVE-RESIDUAL-AND-GAP-TREATMENT.md)
+- [Proposed technology-neutral routine handoff](models/ROUTINE_DOMAIN_FACT_HANDOFF.md)
+- [RTN-009 handoff/divergence assessment](provenance/rtn009_routine_handoff_divergence_assessment_2026-07-13.md)
+- [RTN-009 current-implementation profile](discovery/sql/14_profile_rtn_009_current_implementation_divergence.sql)
 
 The unresolved invoice direction remains parked with no routine stock effect.
 Primaquine identity/raw evidence remains available but its unit-dependent effect
-is parked pending confirmation. HF-product applicability is unavailable and
-routed to RTN-007. RTN-007 is closed with due/late/finality and HF/product
-applicability exclusions. RTN-008 consumed only the accepted as-of coverage
-meanings, not the parked completeness `_mvp`. Due/finality and HF/product
-applicability now have explicit later gates `POL-003` and `REF-001` so the
-RTN-007 exclusions cannot be silently forgotten.
+is parked pending confirmation. HF-product applicability remains unavailable
+and is tracked explicitly by `REF-001`; due/late/finality is tracked by
+`POL-003`. RTN-008 consumed only accepted as-of coverage meanings, not the
+parked completeness `_mvp`. RTN-009 adopts no current physical object as the
+target model and keeps all RTN-007 exclusions visible.
