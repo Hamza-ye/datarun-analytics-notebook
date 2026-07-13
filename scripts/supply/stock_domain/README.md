@@ -84,10 +84,11 @@ not accept the unresolved business definitions inside it.
 
 ## Current Stop Point
 
-Do not start Sequence 1 implementation. RTN-001 through RTN-004 are closed.
-RTN-005 read-only time/period evidence is complete and its bounded policy
-awaits program-owner confirmation. SQL, database objects, existing contracts,
-and Superset remain unchanged until a later gate authorizes a specific change.
+Do not start Sequence 1 implementation. RTN-001 through RTN-005 are closed.
+ADR-005 accepts the bounded routine time/period policy. RTN-006 receipt
+coverage/allocation is the active read-only assessment. SQL, database objects,
+existing contracts, and Superset remain unchanged until a later gate authorizes
+a specific change.
 
 Active assessment:
 
@@ -99,8 +100,9 @@ Active assessment:
 - [RTN-001 through RTN-004 Airbyte dependency audit](provenance/rtn001_to_rtn004_airbyte_dependency_audit_2026-07-13.md)
 - [RTN-005 routine time/period evidence](provenance/rtn005_routine_time_period_semantics_assessment_2026-07-13.md)
 - [RTN-005 timing-issue quantity/campaign-leakage evidence](provenance/rtn005_timing_issue_quantity_quality_assessment_2026-07-13.md)
+- [ADR-005 accepted routine time/period semantics](decisions/ADR-005-ROUTINE-TIME-PERIOD-AND-ELIGIBILITY-SEMANTICS.md)
 
 The unresolved invoice direction remains parked with no routine stock effect.
 Primaquine identity/raw evidence remains available but its unit-dependent effect
 is parked pending confirmation. HF-product applicability is unavailable and
-routed to RTN-007. None blocks the RTN-005 policy confirmation.
+routed to RTN-007. None blocks RTN-006 read-only evidence work.

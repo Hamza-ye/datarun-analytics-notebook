@@ -2,9 +2,10 @@
 
 Date: 2026-07-13
 
-Status: read-only evidence completed. A bounded routine time vocabulary and
-period-eligibility policy are proposed for program-owner confirmation. No SQL,
-database object, existing contract, or Superset asset was changed.
+Status: read-only evidence completed. The program owner accepted the bounded
+routine time vocabulary and period-eligibility policy on 2026-07-13; see
+[ADR-005](../decisions/ADR-005-ROUTINE-TIME-PERIOD-AND-ELIGIBILITY-SEMANTICS.md).
+No SQL, database object, existing contract, or Superset asset was changed.
 
 Pre-acceptance campaign-leakage and quantity-quality review is complete in the
 [RTN-005 timing-quality assessment](rtn005_timing_issue_quantity_quality_assessment_2026-07-13.md).
@@ -353,9 +354,9 @@ No numeric reporting grace period is proposed. Evidence shows substantial
 business deadline. OPS-001/RTN-007 require an operational decision before a
 lateness SLA or finalization cutoff is certified.
 
-## Decisions Required To Close RTN-005
+## Accepted RTN-005 Decisions
 
-The program owner should accept or modify these bounded meanings:
+The program owner accepted these bounded meanings on 2026-07-13:
 
 1. For `malariaunits_hfs / hf_receipt_902` only, treat receipt `DateOnly` as the
    submitted recorded movement-effective date without claiming independent
@@ -367,7 +368,7 @@ The program owner should accept or modify these bounded meanings:
 4. Accept that true historical as-of reconstruction is unsupported until
    immutable source revisions or retained analytical snapshots exist.
 
-Recommended answer: accept all four. They unblock the remaining routine review
+All four are recorded in ADR-005. They unblock the remaining routine review
 without inventing a reporting deadline or freezing late evidence.
 
 ## Questions That Can Wait
@@ -382,6 +383,5 @@ without inventing a reporting deadline or freezing late evidence.
 
 ## Next Step
 
-After program-owner confirmation, record the accepted policy in ADR-005 and
-close RTN-005. Then begin read-only RTN-006 receipt coverage/allocation.
-Implementation remains a later bounded task.
+RTN-005 is closed by ADR-005. Begin read-only RTN-006 receipt
+coverage/allocation. Implementation remains a later bounded task.
