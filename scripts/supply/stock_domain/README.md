@@ -120,6 +120,7 @@ Active assessment:
 - [ADR-009 routine handoff and Sequence 1 exit](decisions/ADR-009-ROUTINE-DOMAIN-HANDOFF-AND-SEQUENCE-1-EXIT.md)
 - [Sequence 2 AMDD assessment brief](discovery/AMDD_DOMAIN_ASSESSMENT_BRIEF.md)
 - [AMDD-003 source-authority/lane-map profile](discovery/sql/15_profile_amdd_003_source_authority_lane_map.sql)
+- [AMDD-003 source-authority/lane-map assessment](provenance/amdd003_source_authority_lane_map_assessment_2026-07-13.md)
 
 The unresolved invoice direction remains parked with no routine stock effect.
 Primaquine identity/raw evidence remains available but its unit-dependent effect
