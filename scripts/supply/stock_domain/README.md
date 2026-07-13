@@ -69,7 +69,7 @@ not accept the unresolved business definitions inside it.
 | sequence | purpose | entry condition | exit gate | current status |
 | ---: | --- | --- | --- | --- |
 | 0 | Establish scope, vocabulary, evidence baseline, decisions, and working controls. | Handoff and repository evidence available. | Control framework reviewed; unresolved meanings remain visibly gated. | `accepted_2026_07_12` |
-| 1 | Reassess routine supply authority, holder meaning, snapshot policy, time, population, and consumer semantics. | Sequence 0 reviewed. | Routine is accepted as a bounded fact handoff, or its gaps are explicitly classified. | `rtn_001_to_rtn_003_closed_rtn_004_active` |
+| 1 | Reassess routine supply authority, holder meaning, snapshot policy, time, population, and consumer semantics. | Sequence 0 reviewed. | Routine is accepted as a bounded fact handoff, or its gaps are explicitly classified. | `rtn_001_to_rtn_003_closed_rtn_004_awaiting_policy_confirmation` |
 | 2 | Reassess AMDD observations, movements, accountability lanes, boundaries, and missing middle-chain facts. | Sequence 1 findings recorded; independent AMDD evidence remains available. | AMDD observed facts and analytical interpretations are explicitly separated. | `not_started` |
 | 3 | Specify the shared stock-domain conceptual model. | Routine and AMDD assessments available. | Every value is classified as observed, referenced, derived, policy-calculated, or user-decided. | `not_started` |
 | 4 | Specify population and time semantics. | Conceptual fact families identified. | Expected population and selected-period/latest/as-of meanings are accepted. | `not_started` |
@@ -83,12 +83,10 @@ not accept the unresolved business definitions inside it.
 
 ## Current Stop Point
 
-Do not start Sequence 1 implementation. RTN-001 through RTN-003 are closed and
-the active bounded activity is the read-only RTN-004 snapshot/correction
-assessment. It must first reconstruct the routine domain independently from
-source/reference evidence and user goals, then compare that result with current
-contracts and objects. SQL, database objects, existing contracts, and Superset remain
-unchanged until a later gate authorizes a specific change.
+Do not start Sequence 1 implementation. RTN-001 through RTN-003 are closed.
+RTN-004 read-only evidence is complete and its severity-based snapshot policy
+awaits program-owner confirmation. SQL, database objects, existing contracts,
+and Superset remain unchanged until a later gate authorizes a specific change.
 
 Active assessment:
 
@@ -96,8 +94,9 @@ Active assessment:
 - [RTN-002 invoice temporal/identity evidence](provenance/rtn002_invoice_temporal_identity_assessment_2026-07-13.md)
 - [RTN-002 routine holder/source evidence](provenance/rtn002_routine_holder_source_assessment_2026-07-13.md)
 - [RTN-003 routine product/UOM/applicability evidence](provenance/rtn003_routine_product_uom_applicability_assessment_2026-07-13.md)
+- [RTN-004 stocktake selection/correction evidence](provenance/rtn004_routine_stocktake_selection_correction_assessment_2026-07-13.md)
 
 The unresolved invoice direction remains parked with no routine stock effect.
 Primaquine identity/raw evidence remains available but its unit-dependent effect
 is parked pending confirmation. HF-product applicability is unavailable and
-routed to RTN-007. None blocks the active RTN-004 assessment.
+routed to RTN-007. None blocks the RTN-004 policy confirmation.
