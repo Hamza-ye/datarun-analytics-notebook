@@ -6,6 +6,10 @@ Status: read-only evidence completed. A bounded routine time vocabulary and
 period-eligibility policy are proposed for program-owner confirmation. No SQL,
 database object, existing contract, or Superset asset was changed.
 
+Pre-acceptance campaign-leakage and quantity-quality review is complete in the
+[RTN-005 timing-quality assessment](rtn005_timing_issue_quantity_quality_assessment_2026-07-13.md).
+It found no campaign leakage and no cohort-level testing/training pattern.
+
 ## Scope
 
 This assessment distinguishes:

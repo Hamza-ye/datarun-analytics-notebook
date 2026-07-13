@@ -98,6 +98,7 @@ Active assessment:
 - [RTN-004 stocktake selection/correction evidence](provenance/rtn004_routine_stocktake_selection_correction_assessment_2026-07-13.md)
 - [RTN-001 through RTN-004 Airbyte dependency audit](provenance/rtn001_to_rtn004_airbyte_dependency_audit_2026-07-13.md)
 - [RTN-005 routine time/period evidence](provenance/rtn005_routine_time_period_semantics_assessment_2026-07-13.md)
+- [RTN-005 timing-issue quantity/campaign-leakage evidence](provenance/rtn005_timing_issue_quantity_quality_assessment_2026-07-13.md)
 
 The unresolved invoice direction remains parked with no routine stock effect.
 Primaquine identity/raw evidence remains available but its unit-dependent effect
