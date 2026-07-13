@@ -115,6 +115,28 @@ these exists:
 3. an explicit program declaration that names the roster and effective period
    to apply retrospectively.
 
+The program owner subsequently supplied option 3: today's 1,512-HF active
+roster is the declared expected roster from January 2026. This is a program
+policy baseline, not reconstructed assignment history.
+
+### Deleted assignment routes
+
+A focused follow-up found three deleted assignment routes:
+
+- two target org units have active replacement assignments and therefore remain
+  in current HF scope;
+- one target org unit has no replacement and is no longer a current target;
+- that no-replacement route retains two active historical submissions for
+  December 2025 and January 2026; and
+- the deleted rows have `deleted = true` but no `deleted_at`, so an exact
+  removal-effective month cannot be reconstructed.
+
+Deletion removes the route/HF from current and prospective target scope when no
+active replacement exists. It does not delete or invalidate prior submissions.
+Because removal effectivity is unavailable, the no-replacement HF remains
+historical observed-outside-current-scope evidence rather than receiving a
+fabricated expected-through-removal interval.
+
 ## Submission Received Is Not The Same As Usable Observation
 
 All 6,467 active submissions are preserved participation evidence. ADR-005 time
@@ -259,6 +281,14 @@ three business-authority questions below are answered or explicitly parked.
 2. Was that obligation intended to apply to the same current HF roster from
    January 2026, or should historical expectation remain unknown until an
    effective-dated roster/program declaration is available?
+
+Program-owner answers received 2026-07-13:
+
+- yes, one obligation per eligible target HF/business month; the HF team is the
+  routine submitter, while assignment/team/user remain access and lineage; and
+- yes, use today's 1,512-HF active roster as the declared expected baseline from
+  January 2026. Deleted assignments are no longer current target routes; prior
+  source evidence remains preserved.
 
 ### May be parked safely
 

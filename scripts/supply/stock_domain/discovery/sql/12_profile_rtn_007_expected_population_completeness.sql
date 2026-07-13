@@ -563,4 +563,101 @@ SELECT
     false AS source_has_assignment_membership_history,
     false AS source_has_reporting_due_date_or_grace_policy;
 
+\echo 'RTN007-11 deleted assignment routes, replacement scope, and historical evidence'
+WITH activity_scope AS (
+    SELECT id AS activity_id
+    FROM public.activity
+    WHERE uid = 'c1bnCUk9Ywi'
+), deleted_assignment AS (
+    SELECT
+        a.uid AS assignment_uid,
+        ou.uid AS target_org_unit_uid,
+        ou.code AS target_org_unit_code,
+        a.created_date AS assignment_created_date,
+        a.deleted_at,
+        COALESCE(NULLIF(a.forms, '')::jsonb, '[]'::jsonb)
+            ? 'eKCIxhng48k' AS assignment_lists_stocktake_template
+    FROM public.assignment a
+    JOIN activity_scope s ON s.activity_id = a.activity_id
+    LEFT JOIN public.org_unit ou ON ou.id = a.org_unit_id
+    WHERE COALESCE(a.deleted, false)
+       OR a.deleted_at IS NOT NULL
+), observed AS (
+    SELECT
+        s.assignment_uid,
+        count(*) AS active_submissions,
+        count(*) FILTER (
+            WHERE da.deleted_at IS NOT NULL
+              AND s.created_date >= da.deleted_at
+        ) AS submissions_created_on_or_after_deletion,
+        min(s.business_month) AS first_selected_business_month,
+        max(s.business_month) AS last_selected_business_month,
+        min(s.created_date) AS first_submission_created_at,
+        max(s.created_date) AS last_submission_created_at
+    FROM rtn007_submission s
+    JOIN deleted_assignment da ON da.assignment_uid = s.assignment_uid
+    GROUP BY s.assignment_uid
+)
+SELECT
+    count(*) AS deleted_assignment_routes,
+    count(*) FILTER (WHERE assignment_lists_stocktake_template)
+        AS deleted_routes_listing_stocktake_template,
+    count(DISTINCT da.target_org_unit_uid) AS deleted_target_org_units,
+    count(DISTINCT da.target_org_unit_uid) FILTER (
+        WHERE cs.target_org_unit_uid IS NOT NULL
+    ) AS deleted_org_units_with_current_replacement_scope,
+    count(DISTINCT da.target_org_unit_uid) FILTER (
+        WHERE cs.target_org_unit_uid IS NULL
+    ) AS deleted_org_units_without_current_replacement_scope,
+    count(*) FILTER (WHERE o.active_submissions > 0)
+        AS deleted_routes_with_active_historical_submissions,
+    COALESCE(sum(o.active_submissions), 0)
+        AS active_submissions_on_deleted_routes,
+    COALESCE(sum(o.submissions_created_on_or_after_deletion), 0)
+        AS submissions_created_on_or_after_deletion,
+    min(da.deleted_at) AS first_deleted_at,
+    max(da.deleted_at) AS latest_deleted_at
+FROM deleted_assignment da
+LEFT JOIN (
+    SELECT DISTINCT target_org_unit_uid
+    FROM rtn007_current_scope
+) cs ON cs.target_org_unit_uid = da.target_org_unit_uid
+LEFT JOIN observed o ON o.assignment_uid = da.assignment_uid;
+
+WITH deleted_assignment AS (
+    SELECT
+        a.uid AS assignment_uid,
+        ou.uid AS target_org_unit_uid,
+        ou.code AS target_org_unit_code,
+        a.deleted_at
+    FROM public.assignment a
+    JOIN public.activity act ON act.id = a.activity_id
+    LEFT JOIN public.org_unit ou ON ou.id = a.org_unit_id
+    WHERE act.uid = 'c1bnCUk9Ywi'
+      AND (COALESCE(a.deleted, false) OR a.deleted_at IS NOT NULL)
+)
+SELECT
+    da.assignment_uid,
+    da.target_org_unit_code,
+    da.deleted_at,
+    cs.target_org_unit_uid IS NOT NULL AS current_replacement_scope_exists,
+    count(s.submission_uid) AS active_historical_submissions,
+    min(s.business_month) AS first_selected_business_month,
+    max(s.business_month) AS last_selected_business_month,
+    min(s.created_date) AS first_submission_created_at,
+    max(s.created_date) AS last_submission_created_at
+FROM deleted_assignment da
+LEFT JOIN (
+    SELECT DISTINCT target_org_unit_uid
+    FROM rtn007_current_scope
+) cs ON cs.target_org_unit_uid = da.target_org_unit_uid
+LEFT JOIN rtn007_submission s ON s.assignment_uid = da.assignment_uid
+GROUP BY
+    da.assignment_uid,
+    da.target_org_unit_code,
+    da.deleted_at,
+    cs.target_org_unit_uid
+HAVING count(s.submission_uid) > 0
+ORDER BY da.deleted_at, da.assignment_uid;
+
 ROLLBACK;
