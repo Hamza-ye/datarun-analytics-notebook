@@ -42,7 +42,7 @@ implementation, verification, and consumer acceptance.
 
 ```text
 1. orient to authority and current repository state
-2. declare task boundary and non-goals
+2. declare the task-owned question, inputs, outputs, and exit condition
 3. inspect existing evidence before proposing changes
 4. profile only the bounded question
 5. separate fact from inference and unknowns
@@ -92,7 +92,7 @@ The agent must:
    assessment brief, and relevant current contracts/provenance with their
    evidence roles understood;
 2. inspect `git status` and preserve unrelated user changes;
-3. state the task objective, authorized mutations, non-goals, and exit gate;
+3. state the task objective, authorized mutations, owned outputs, and exit gate;
 4. identify the authority order for the evidence being used;
 5. identify whether database or Superset evidence must be refreshed;
 6. state which existing outputs are evidence rather than authority; and
@@ -125,7 +125,7 @@ Status: investigation | decision_pending | accepted_for_build | built_checked |
 ## Objective
 ## Why This Task Exists
 ## Authorized Changes
-## Explicit Non-Goals
+## Owned Boundary
 ## Authority And Inputs
 ## Evidence/Profile Method
 ## Findings
@@ -141,6 +141,22 @@ Status: investigation | decision_pending | accepted_for_build | built_checked |
 
 Status wording must not collapse technical and business review states. For
 example, use `built_checked; consumer review not done` when both are true.
+
+## Single-Owner Boundary Rule
+
+Each task owns one bounded question and records only the evidence, findings,
+decisions, and outputs needed to close that question. Describe that boundary
+positively through its accepted inputs, produced outputs, and exit condition.
+
+When another gate is a direct dependency, cite its gate or accepted contract by
+identifier and consume only its declared output. Do not reproduce its narrative,
+restate its unresolved alternatives, or add precautionary commentary about
+unowned future work. A rule is explained in its owning document; downstream
+tasks cite it.
+
+Evidence that belongs to another grain or gate remains separately named and
+status-bearing. Its presence in a source row does not make it an input to the
+current task's classification.
 
 ## Evidence Discipline
 

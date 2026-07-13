@@ -12,9 +12,7 @@
 -- - a store-work assignment identifies an assignment/team work context, not
 --   a business claim that the team owns or has custody of the store;
 -- - common fields or even an exactly reused template do not by themselves
---   establish equal party, time, movement, or stock-effect semantics; and
--- - product mapping, UOM readiness, movement sign, and shared fact acceptance
---   remain in their owning later gates.
+--   establish equal party, time, movement, or stock-effect semantics.
 
 \pset null 'NULL'
 \pset pager off
@@ -472,7 +470,7 @@ ORDER BY
     sa.org_unit_uid,
     sa.assignment_uid;
 
-\echo '1e) Campaign-specific assignment manifest roles versus configured bundles'
+\echo '1e) Campaign-specific manifest labels corroborate configured bundles'
 WITH manifest AS (
     SELECT
         b.*,
@@ -514,8 +512,8 @@ GROUP BY
     COALESCE(team_type, '<missing>')
 ORDER BY current_bundle_context, assignments DESC;
 
-\echo '1f) Explicit store-manifest context versus assignment ceiling'
-WITH explicit_store AS (
+\echo '1f) Store-only assignment context versus campaign declared-store evidence'
+WITH store_context AS (
     SELECT
         b.assignment_uid,
         b.org_unit_uid AS assignment_ceiling_org_unit_uid,
@@ -526,23 +524,20 @@ WITH explicit_store AS (
     FROM amdd004a_amdd_assignment_bundle b
     JOIN public.assignment ass
         ON ass.id = b.assignment_id
-    WHERE b.current_store_signature
-      AND NULLIF(ass.properties_map, '')::jsonb ->> 'party_type' = 'wh'
-      AND NULLIF(ass.properties_map, '')::jsonb ->> 'team_type' =
-          'wh_management'
+    WHERE b.current_bundle_context = 'store_only_bundle'
 )
 SELECT
     CASE
         WHEN manifest_store_org_unit_uid = assignment_ceiling_org_unit_uid
-            THEN 'manifest_store_matches_assignment_ceiling'
-        ELSE 'manifest_store_differs_from_assignment_ceiling'
+            THEN 'declared_store_matches_store_assignment_target'
+        ELSE 'declared_store_differs_from_store_assignment_target'
     END AS relationship_status,
     count(*) AS assignments,
     count(DISTINCT manifest_store_org_unit_uid) AS store_org_units,
     count(DISTINCT assigned_team_uid) AS store_teams,
     count(DISTINCT (manifest_store_org_unit_uid, assigned_team_uid))
-        AS explicit_store_team_contexts
-FROM explicit_store
+        AS store_team_contexts
+FROM store_context
 GROUP BY relationship_status
 ORDER BY relationship_status;
 
@@ -561,8 +556,6 @@ WITH target_manifest AS (
     JOIN public.assignment ass
         ON ass.id = b.assignment_id
     WHERE b.current_bundle_context = 'target_only_bundle'
-      AND NULLIF(ass.properties_map, '')::jsonb ->> 'party_type'
-          IN ('hf', 'chv')
 ), store_manifest AS (
     SELECT
         b.assignment_uid AS store_assignment_uid,
@@ -574,7 +567,6 @@ WITH target_manifest AS (
     JOIN public.assignment ass
         ON ass.id = b.assignment_id
     WHERE b.current_bundle_context = 'store_only_bundle'
-      AND NULLIF(ass.properties_map, '')::jsonb ->> 'party_type' = 'wh'
 ), native_candidate AS (
     SELECT
         tm.assignment_uid,
@@ -625,38 +617,23 @@ FROM classified
 GROUP BY topology_alignment_status
 ORDER BY topology_alignment_status;
 
-\echo '1g.1) Explicit store Teams also assigned explicit target/distribution work'
-WITH explicit_store AS (
+\echo '1g.1) Store-only Teams also assigned target-only work'
+WITH store_context AS (
     SELECT DISTINCT
         b.assigned_team_id,
         b.assigned_team_uid,
         b.assigned_team_code,
         b.assigned_team_name,
-        NULLIF(ass.properties_map, '')::jsonb ->> 'wh_org_unit_uid'
-            AS store_uid
+        b.org_unit_uid AS store_uid
     FROM amdd004a_amdd_assignment_bundle b
-    JOIN public.assignment ass
-        ON ass.id = b.assignment_id
     WHERE b.current_bundle_context = 'store_only_bundle'
-      AND NULLIF(ass.properties_map, '')::jsonb ->> 'party_type' = 'wh'
-      AND NULLIF(ass.properties_map, '')::jsonb ->> 'team_type' =
-          'wh_management'
-), explicit_target AS (
+), target_context AS (
     SELECT
         b.assignment_uid,
         b.assigned_team_id,
-        NULLIF(ass.properties_map, '')::jsonb ->> 'party_type'
-            AS party_type,
-        NULLIF(ass.properties_map, '')::jsonb ->> 'team_type'
-            AS team_type
+        b.current_eligible_templates
     FROM amdd004a_amdd_assignment_bundle b
-    JOIN public.assignment ass
-        ON ass.id = b.assignment_id
     WHERE b.current_bundle_context = 'target_only_bundle'
-      AND NULLIF(ass.properties_map, '')::jsonb ->> 'party_type'
-          IN ('hf', 'chv')
-      AND NULLIF(ass.properties_map, '')::jsonb ->> 'team_type'
-          IN ('hf_distribution', 'distribution_target')
 )
 SELECT
     es.assigned_team_uid,
@@ -664,12 +641,12 @@ SELECT
     es.assigned_team_name,
     es.store_uid,
     string_agg(
-        DISTINCT et.party_type || '/' || et.team_type,
-        ', ' ORDER BY et.party_type || '/' || et.team_type
-    ) AS explicit_target_roles,
-    count(DISTINCT et.assignment_uid) AS explicit_target_assignments
-FROM explicit_store es
-JOIN explicit_target et
+        DISTINCT et.current_eligible_templates,
+        ' | ' ORDER BY et.current_eligible_templates
+    ) AS target_bundle_patterns,
+    count(DISTINCT et.assignment_uid) AS target_assignments
+FROM store_context es
+JOIN target_context et
     ON et.assigned_team_id = es.assigned_team_id
 GROUP BY
     es.assigned_team_uid,
@@ -678,26 +655,20 @@ GROUP BY
     es.store_uid
 ORDER BY es.assigned_team_code;
 
-\echo '1g.2) Explicit store-Team self-selectability and observed use'
-WITH explicit_store AS (
+\echo '1g.2) Store-only Team self-selectability and observed use'
+WITH store_context AS (
     SELECT
         b.assignment_uid AS store_assignment_uid,
         b.assigned_team_id,
         b.assigned_team_uid,
         b.assigned_team_code,
         b.assigned_team_name,
-        NULLIF(ass.properties_map, '')::jsonb ->> 'wh_org_unit_uid'
-            AS store_uid
+        b.org_unit_uid AS store_uid
     FROM amdd004a_amdd_assignment_bundle b
-    JOIN public.assignment ass
-        ON ass.id = b.assignment_id
     WHERE b.current_bundle_context = 'store_only_bundle'
-      AND NULLIF(ass.properties_map, '')::jsonb ->> 'party_type' = 'wh'
-      AND NULLIF(ass.properties_map, '')::jsonb ->> 'team_type' =
-          'wh_management'
 ), self_selectable_store AS (
     SELECT es.*
-    FROM explicit_store es
+    FROM store_context es
     JOIN public.team_managed_teams tmt
         ON tmt.team_id = es.assigned_team_id
        AND tmt.managed_team_id = es.assigned_team_id
@@ -721,15 +692,9 @@ SELECT
     (
         SELECT count(*)
         FROM amdd004a_amdd_assignment_bundle target_b
-        JOIN public.assignment target_ass
-            ON target_ass.id = target_b.assignment_id
         WHERE target_b.current_bundle_context = 'target_only_bundle'
           AND target_b.assigned_team_id = ss.assigned_team_id
-          AND NULLIF(target_ass.properties_map, '')::jsonb ->> 'party_type' =
-              'hf'
-          AND NULLIF(target_ass.properties_map, '')::jsonb ->> 'team_type' =
-              'hf_distribution'
-    ) AS explicit_hf_distribution_assignments,
+    ) AS target_only_assignments,
     (
         SELECT count(*)
         FROM public.data_submission ds
@@ -1192,20 +1157,16 @@ WITH referenced_store AS (
     UNION ALL
 
     SELECT
-        'explicit_store_manifest_context_duplicate',
+        'store_only_assignment_target_team_context_duplicate',
         count(*)
     FROM (
         SELECT
-            NULLIF(ass.properties_map, '')::jsonb ->> 'wh_org_unit_uid'
-                AS store_uid,
+            b.org_unit_uid AS store_uid,
             b.assigned_team_id
         FROM amdd004a_amdd_assignment_bundle b
-        JOIN public.assignment ass
-            ON ass.id = b.assignment_id
-        WHERE b.current_store_signature
-          AND NULLIF(ass.properties_map, '')::jsonb ->> 'party_type' = 'wh'
+        WHERE b.current_bundle_context = 'store_only_bundle'
         GROUP BY
-            NULLIF(ass.properties_map, '')::jsonb ->> 'wh_org_unit_uid',
+            b.org_unit_uid,
             b.assigned_team_id
         HAVING count(*) > 1
     ) duplicate_store_context
@@ -1213,14 +1174,26 @@ WITH referenced_store AS (
     UNION ALL
 
     SELECT
-        'cross_lane_assignment_has_explicit_party_manifest',
-        count(*)
+        'target_only_bundle_count_not_1326',
+        abs(count(*) - 1326)
     FROM amdd004a_amdd_assignment_bundle b
-    JOIN public.assignment ass
-        ON ass.id = b.assignment_id
+    WHERE b.current_bundle_context = 'target_only_bundle'
+
+    UNION ALL
+
+    SELECT
+        'store_only_bundle_count_not_29',
+        abs(count(*) - 29)
+    FROM amdd004a_amdd_assignment_bundle b
+    WHERE b.current_bundle_context = 'store_only_bundle'
+
+    UNION ALL
+
+    SELECT
+        'cross_lane_bundle_count_not_1',
+        abs(count(*) - 1)
+    FROM amdd004a_amdd_assignment_bundle b
     WHERE b.current_bundle_context = 'target_and_store_bundle'
-      AND NULLIF(ass.properties_map, '')::jsonb ->> 'party_type'
-          IS NOT NULL
 )
 SELECT
     check_name,

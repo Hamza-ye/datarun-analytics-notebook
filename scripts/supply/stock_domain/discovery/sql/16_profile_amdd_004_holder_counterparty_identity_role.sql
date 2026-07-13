@@ -20,14 +20,10 @@
 -- only.
 --
 -- Scope boundary: fields named store_org_unit in this script are
--- assignment-target/ceiling fields. They are not universally the physical
--- store identity. Profile 17 independently establishes the campaign + declared
--- store UID + store Team grain and classifies the property-less cross-lane
+-- assignment-target/ceiling fields. Profile 17 establishes the store-only
+-- assignment target + assigned Team context and classifies the cross-lane
 -- assignment.
 --
--- It accepts no custody, ownership, movement sign, stocktake precedence,
--- product applicability, denominator, or accountability arithmetic.
-
 \pset null 'NULL'
 \pset pager off
 
