@@ -2,11 +2,10 @@
 
 Date started: 2026-07-12
 
-Status: Sequences 0 and 1 accepted. Sequence 2 independent read-only AMDD
-assessment is active; AMDD-003 through AMDD-006 are accepted through ADR-010,
-ADR-011, ADR-012, and ADR-013. AMDD-007 movement-side/effective-time/source-
-coverage evidence is profiled and awaits bounded owner decisions. No
-implementation is authorized.
+Status: Sequences 0 and 1 accepted. Sequence 2 independent AMDD assessment is
+active; AMDD-003 through AMDD-007 are accepted through ADR-010 to ADR-014.
+AMDD-008 accountability-component/comparability assessment is next. No
+implementation is authorized yet.
 
 ## Purpose
 
@@ -70,6 +69,7 @@ conflict and decide it explicitly before patching that contract.
 - [AMDD holder/counterparty identity decision](decisions/ADR-011-AMDD-HOLDER-COUNTERPARTY-IDENTITY-AND-ROLE.md)
 - [AMDD product/quantity/UOM decision](decisions/ADR-012-AMDD-PRODUCT-QUANTITY-AND-UOM-READINESS.md)
 - [AMDD stock-observation/selection/correction decision](decisions/ADR-013-AMDD-STOCK-OBSERVATION-SELECTION-AND-CORRECTION.md)
+- [AMDD movement-side/effective-time/coverage decision](decisions/ADR-014-AMDD-MOVEMENT-SIDES-EFFECTIVE-TIME-AND-COVERAGE.md)
 - [Agent working protocol](runbooks/AGENT_WORKING_PROTOCOL.md)
 - [Local mirror workflow](runbooks/LOCAL_MIRROR_WORKFLOW.md)
 - [Sequence 0 provenance](provenance/sequence0_stock_domain_control_framework_2026-07-12.md)
@@ -83,7 +83,7 @@ not accept the unresolved business definitions inside it.
 | ---: | --- | --- | --- | --- |
 | 0 | Establish scope, vocabulary, evidence baseline, decisions, and working controls. | Handoff and repository evidence available. | Control framework reviewed; unresolved meanings remain visibly gated. | `accepted_2026_07_12` |
 | 1 | Reassess routine supply authority, holder meaning, snapshot policy, time, population, and consumer semantics. | Sequence 0 reviewed. | Routine is accepted as a bounded fact handoff, or its gaps are explicitly classified. | `accepted_2026_07_13` |
-| 2 | Reassess AMDD observations, movements, accountability lanes, boundaries, and missing middle-chain facts. | Sequence 1 findings recorded; independent AMDD evidence remains available. | AMDD observed facts, current-configuration topology, historical-topology limitations, and analytical interpretations are explicitly separated. | `amdd_007_decision_pending` |
+| 2 | Reassess AMDD observations, movements, accountability lanes, boundaries, and missing middle-chain facts. | Sequence 1 findings recorded; independent AMDD evidence remains available. | AMDD observed facts, current-configuration topology, historical-topology limitations, and analytical interpretations are explicitly separated. | `amdd_008_ready_for_read_only_profile` |
 | 3 | Specify the shared stock-domain conceptual model. | Routine and AMDD assessments available. | Every value is classified as observed, referenced, derived, policy-calculated, or user-decided. | `not_started` |
 | 4 | Specify population and time semantics. | Conceptual fact families identified. | Expected population, selected-period/latest/as-of meanings, and reference-topology basis/effectivity are accepted. | `not_started` |
 | 5 | Specify logical facts and data contracts. | Conceptual, population, and time decisions accepted. | A reviewer can challenge grain, lineage, topology basis/version, and rules without reading SQL. | `not_started` |
@@ -108,10 +108,12 @@ stale-shape and incompatible-pair statuses, and a bounded later bridge defect.
 AMDD-006 is closed through ADR-013. It accepts the campaign-scoped effective
 stock-count date, observation/candidate grains, repeated-row and competition
 treatments, a bounded latest-reported projection, and exclusion of transformed
-event time from selection semantics. AMDD-007 independently supports four
-normal party-context movement lanes and contains the unresolved middle chain
-without stock effect; its effective-time and bounded treatment package awaits
-owner review.
+event time from selection semantics. AMDD-007 is closed through ADR-014: four
+normal party-context movement lanes are accepted, `DateOnly` is movement-
+effective time, invoice voucher date has no accepted business role, and the
+middle chain is preserved without stock effect or double counting. AMDD-008
+now owns accountability components and comparability for the four normal
+lanes.
 Persistent SQL, database objects, existing contracts, and Superset remain
 unchanged until a later gate authorizes a specific change.
 
@@ -153,6 +155,7 @@ Active assessment:
 - [ADR-013 accepted AMDD stock-observation/selection/correction semantics](decisions/ADR-013-AMDD-STOCK-OBSERVATION-SELECTION-AND-CORRECTION.md)
 - [AMDD-007 movement-side/time/coverage profile](discovery/sql/20_profile_amdd_007_movement_sides_time_coverage.sql)
 - [AMDD-007 movement-side/time/coverage assessment](provenance/amdd007_movement_sides_time_coverage_assessment_2026-07-14.md)
+- [ADR-014 accepted AMDD movement-side/time/coverage semantics](decisions/ADR-014-AMDD-MOVEMENT-SIDES-EFFECTIVE-TIME-AND-COVERAGE.md)
 
 The unresolved invoice direction remains parked with no routine stock effect.
 Primaquine identity/raw evidence remains available but its unit-dependent effect
@@ -162,6 +165,11 @@ and is tracked explicitly by `REF-001`; due/late/finality is tracked by
 parked completeness `_mvp`. RTN-009 adopts no current physical object as the
 target model and keeps all RTN-007 exclusions visible. ADR-012 keeps current
 AMDD product/UOM objects investigative where they diverge. ADR-013 likewise
-keeps the current stocktake selector investigative. AMDD-007 does not use
+keeps the current stocktake selector investigative. ADR-014 does not use
 transformed timestamps or `properties_map`, does not grant middle-chain stock
-effect, and authorizes no physical repair.
+effect, and passes only accepted movement semantics into AMDD-008. Physical
+work remains scheduled for the contract, thin-slice, and implementation
+sequences rather than being authorized by a domain-assessment decision. The
+physical contract must explicitly choose reuse, narrow correction, companion
+surface, or deliberate replacement for current checked work; no blank-slate
+rebuild is assumed.

@@ -2,8 +2,9 @@
 
 Date: 2026-07-14
 
-Status: read-only profile complete; bounded treatments await program-owner
-review. No persistent database, contract, or consumer object was changed.
+Status: accepted through ADR-014 after read-only profiling and program-owner
+confirmation of movement-time semantics and the six bounded treatments. No
+persistent database, contract, or consumer object was changed.
 
 ## Owned Question
 
@@ -88,8 +89,8 @@ that the return or configured relationship is invalid.
 ## Movement-Effective Time
 
 Every used form version labels `DateOnly` in Arabic as `تاريخ الحركة`. The
-bounded proposal is to treat it as the effective date of the movement reported
-by that submission. It is not a monthly reporting period and not platform,
+program owner confirmed it as the effective date on which the reported stock
+movement occurred. It is not a monthly reporting period and not platform,
 sync, transformation, or ingestion time.
 
 | template | effective-date range | before Jan 9 | Jan 9–15 | after Jan 15 |
@@ -105,8 +106,10 @@ sync, transformation, or ingestion time.
 Before/after-window rows remain observed movements with an explicit timing
 status. Campaign-window membership does not by itself accept, reject, or
 reassign them. Submission created/modified time measures platform timing only.
-For the invoice, `wh_voucherdate / تاريخ المستند` is a separate document date;
-it neither replaces `DateOnly` nor orders other movements.
+For the invoice, `wh_voucherdate / تاريخ المستند` was not operational at the
+time and has no accepted meaning. Its raw value remains source trace only: it
+is not a document date, effective date, ordering field, matching field, or
+campaign-window input.
 
 ## Exact Detail And Repeated-Line Treatment
 
@@ -177,22 +180,23 @@ patch.
 
 | finding | classification | disposition |
 | --- | --- | --- |
-| Four normal source/destination mappings | `F0` supported fact structure | Carry into the AMDD handoff after owner confirmation. |
-| `DateOnly` movement role | `F5` operational meaning pending confirmation | Use only after owner confirmation. |
+| Four normal source/destination mappings | `F0` supported fact structure | Carry into the AMDD handoff. |
+| `DateOnly` movement role | `F0` user-confirmed operational meaning | Use as movement-effective date. |
 | Eligibility versus participation | `F0` source/reference distinction | Keep separate; create no completeness claim. |
-| No-detail, zero, and repeated lines | `F1` explicit source statuses | Preserve without invented movement or aggregation. |
+| No-detail, zero, and repeated lines | `F3` explicit companion-status need | Preserve without invented movement or aggregation. |
 | Invoice direction/overlap | `F5` unresolved middle-chain meaning | Preserve with no stock effect. |
 | Exact inbound/transfer pair without source link | `F4` missing source relationship | Preserve once and prevent double counting; no certified direction. |
-| Current handoff divergence | `F2`/`F3` later contract/build correction | Rebuild only after contract and thin-slice acceptance. |
+| Current handoff divergence | `F2`/`F3` later contract/build disposition | Decide reuse, narrow correction, companion surface, or replacement only through accepted contract and thin-slice work. |
 
-## Recommended Bounded Treatments
+## Accepted Bounded Treatments
 
 1. Accept the exact source-detail grain and the four normal source/destination
    context mappings above. Party contexts, not bare Team or org-unit UIDs,
    determine the two sides.
 2. Treat submitted `DateOnly / تاريخ الحركة` as movement-effective date for
-   these AMDD movement forms. Treat invoice voucher date and platform times as
-   separate document/platform evidence only.
+   these AMDD movement forms. Preserve invoice voucher date as uninterpreted
+   raw source trace with no business role; platform times remain platform
+   evidence only.
 3. Preserve every detail, explicit zero, and no-detail submission status. Do
    not sum or deduplicate repeated product lines without an additive subgrain
    into a certified quantity.
@@ -208,9 +212,13 @@ patch.
    technology-neutral semantics into the later AMDD handoff, contract, and
    thin-slice stages.
 
-## Decision Needed
+## Accepted Decision And Next Repository Step
 
-The program/AMDD operations owner should confirm the `DateOnly` movement-time
-meaning and accept or revise the six bounded treatments. AMDD-007 then closes
-through one coherent ADR and proceeds to the scheduled accountability-
-components pass. No middle-chain direction decision is required to continue.
+On 2026-07-14, the program owner confirmed the movement-effective `DateOnly`
+meaning, confirmed that invoice voucher date had no operational meaning, and
+accepted all six bounded treatments. AMDD-007 is closed through
+[ADR-014](../decisions/ADR-014-AMDD-MOVEMENT-SIDES-EFFECTIVE-TIME-AND-COVERAGE.md).
+
+AMDD-008 now owns the supported accountability components and comparability of
+the four normal lanes. The parked middle chain remains input to the later
+campaign-boundary/missing-middle-chain pass and does not block AMDD-008.
