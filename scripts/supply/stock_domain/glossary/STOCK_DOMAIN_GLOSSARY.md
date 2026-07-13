@@ -77,8 +77,13 @@ be accepted in later sequences.
 | term | controlled candidate definition | class | decision state | limitation |
 | --- | --- | --- | --- | --- |
 | Business period | The source-declared or contract-derived period to which a fact belongs. | observed/referenced | `accepted_bounded` in routine `business_month` | Not necessarily the physical count date or submission date. |
+| Recorded movement date | The business-effective movement date submitted in an accepted movement source. | observed submitted value | `proposed_bounded` for routine receipt | Not independent proof of physical delivery, receipt acknowledgment, or platform submission time. |
 | Observation time | The time at which stock was physically observed, when explicitly supported. | observed | `unresolved` for much routine evidence | Must not be invented from a normalized business date. |
-| Submission time | Platform time when a submission was created or last modified. | observed platform metadata | `accepted_bounded` | Used for lineage/selection; not automatically business effective time. |
+| Submission-created time | Platform metadata recording creation of the submission record. | observed platform metadata | `documented_current` | Not movement, count, correction-effective, or physical observation time. Exact local timezone remains unconfirmed. |
+| Submission-modified time | Platform metadata recording the current record's last modification. | observed platform metadata | `documented_current` | Does not prove correction, acceptance, supersession, or recover prior content. |
+| Materialization time | The time at which an analytical dataset was built. | derived technical metadata | `documented_current` | Does not establish source completeness, business finality, or a true historical as-of state. |
+| Calendar period state | Whether a business period is future, in progress, or elapsed relative to a declared evaluation date. | derived | `proposed` | Elapsed does not mean complete, reviewed, immutable, or final. |
+| Data finality status | Whether evidence for a declared period is accepted as provisional, reviewable, or frozen under an explicit reporting/correction/refresh policy. | policy-calculated / user-decided | `unresolved` | Must not be inferred only because the calendar month elapsed. |
 | Effective time | The business time from which a relationship, correction, policy, or decision applies. | referenced/user-decided | `proposed_shared` | Must be explicit for corrections and as-of projections. |
 | Selected reporting month | The one business month intentionally chosen for a period-relative consumer view. | user-decided filter | `proposed` | An unfiltered sum across months is not current stock. |
 | Latest reported position | The latest eligible reported observation per holder/product as of a declared cutoff. | derived | `unresolved` | Can compare holders with differently aged reports; age/status must remain visible. |

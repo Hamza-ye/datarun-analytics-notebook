@@ -25,13 +25,30 @@ authentication: local trust / no password
 JDBC: jdbc:postgresql://127.0.0.1:5456/datarun_meta
 ```
 
-The program owner states that this container is an isolated exact mirror of the
+The program owner states that this container is an isolated mirror of the
 remote `datarun_meta` database at the current handoff standing point.
 
-The mirror receives periodic synchronization from an operational database.
-Source/reference/submission rows are therefore expected to increase as normal
-daily operations continue. The database is not a frozen test fixture, and a
-profile result is valid only at its recorded source-extract watermark.
+The current topology is:
+
+```text
+operational DataRun database
+-> periodic Airbyte synchronization
+-> remote datarun_meta public schema (automatic)
+-> remote datarun_meta pivot schema (manual and sometimes stale)
+-> isolated local datarun_meta mirror
+```
+
+Superset reads the remote `datarun_meta` database. Source/reference/submission
+rows in `public` are expected to increase as normal operations and periodic
+synchronization continue. The local database is not the operational database
+and is not a frozen test fixture.
+
+Airbyte-added columns are technical replication metadata that do not exist in
+the operational database. They must not be used as submission, movement,
+correction, observation, or business-effective time. If recorded for technical
+replica diagnostics, label them as sync metadata and never domain evidence.
+The manually refreshed `pivot` schema may be stale and must not override current
+`public` evidence.
 
 ## Container Operations
 
@@ -59,8 +76,10 @@ docker exec -i datarun_meta_mirror_pg18 \
    labeled `applied_remote` or `production_replayed`.
 5. Every local mutation must be reproducible from committed, reviewed SQL. Do
    not use one-off manual DDL/DML as the durable implementation path.
-6. Record the mirror database identity, PostgreSQL version, source extraction
-   freshness, run time, script commit, and result counts in provenance.
+6. Record the mirror database identity, PostgreSQL version, run time, script
+   commit, result counts, and the current platform-created/modified range in
+   provenance. Replica sync metadata may be recorded separately but is not
+   domain chronology.
 7. Keep source-data changes out of the analytics modeling workflow unless a
    separately authorized source-correction task requires them.
 8. Destructive/local cleanup SQL follows the same accepted contract and review
@@ -85,9 +104,10 @@ confirm remote identity and freshness
 -> commit the deployment/replay standing if documentation changed
 ```
 
-Do not assume exact row-count equality when either local or remote source
-extraction advanced after the comparison snapshot. Distinguish expected source
-growth from contract/check failures and record both watermarks.
+Do not assume exact row-count equality when either local or remote replica state
+advanced after the comparison snapshot. Distinguish expected source growth
+from contract/check failures. Record platform-created/modified ranges and
+materialization times; keep any sync diagnostics explicitly non-domain.
 
 Superset changes remain separate from database deployment. Before any Superset
 work, follow the repository MCP enablement/playbook documents required by
