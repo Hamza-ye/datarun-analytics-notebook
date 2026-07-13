@@ -2,9 +2,9 @@
 
 Date: 2026-07-13
 
-Status: independent Pass A and fresh local-mirror profile completed; evidence
-awaits the program owner's AMDD-003 decision. No implementation or persistent
-database change is authorized.
+Status: independent Pass A and fresh local-mirror profile completed; all five
+treatments accepted by the program owner through ADR-010 on 2026-07-13. No
+implementation or persistent database change is authorized.
 
 ## Question
 
@@ -214,9 +214,10 @@ and a terminal `ROLLBACK`. It created, changed, or dropped no persistent
 database object. `_airbyte_*` fields and transformed event/tall timestamps were
 not consumed as evidence.
 
-## Recommendation And Decision Needed
+## Accepted Decision
 
-Accept these five bounded AMDD-003 treatments:
+The program owner accepted these five bounded AMDD-003 treatments on
+2026-07-13:
 
 1. Use exact AMDD project/activity/template UIDs as source scope. Treat
    `amdd202601` as the January campaign instance; preserve older activities as
@@ -237,7 +238,9 @@ Accept these five bounded AMDD-003 treatments:
    configuration changes, carrying explicit alignment status rather than
    inferring invalidity, deletion, planned-current scope, or correction.
 
-If accepted, AMDD-003 closes and the next pass is holder/counterparty identity
+AMDD-003 is closed and the next pass is holder/counterparty identity
 and role classification. Product/UOM, stocktake selection, movement direction,
 time, accountability completeness, and campaign-boundary meaning remain in
 their named later Sequence 2 passes rather than becoming blockers here.
+
+See [ADR-010](../decisions/ADR-010-AMDD-SOURCE-AUTHORITY-AND-LANE-MAP.md).

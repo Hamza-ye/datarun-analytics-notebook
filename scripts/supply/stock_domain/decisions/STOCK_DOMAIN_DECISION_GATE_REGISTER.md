@@ -56,7 +56,8 @@ and dashboards are evidence under review, not the target specification.
 
 | gate | priority | status | question | safe default | trigger / close condition | owner | evidence |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `AMDD-003-source-authority-and-lane-map` | `P0` | `evidence_complete_awaiting_decision_2026_07_13` | Which current and historical AMDD activities, templates, versions, assignments, permissions, and declared roles independently establish target-holder, distribution-team, store-point, movement, receipt, issue, return, and stocktake evidence lanes? | Preserve exact provenance and current/historical distinctions; adopt no prior sign, grain, selection, accountability, or boundary conclusion until independently supported. | **Evidence complete:** independent reconstruction and fresh rollback-only profile confirm activity/template scope, planned/observed separation, relationship roles, configuration drift, and the bounded lane map. **Close:** accept or revise the five recommended treatments. | AMDD domain + source/reference owner | [AMDD assessment brief](../discovery/AMDD_DOMAIN_ASSESSMENT_BRIEF.md), [AMDD-003 assessment](../provenance/amdd003_source_authority_lane_map_assessment_2026-07-13.md), [AMDD-003 profile](../discovery/sql/15_profile_amdd_003_source_authority_lane_map.sql) |
+| `AMDD-003-source-authority-and-lane-map` | `P0` | `closed_2026_07_13` | Which current and historical AMDD activities, templates, versions, assignments, permissions, and declared roles independently establish target-holder, distribution-team, store-point, movement, receipt, issue, return, and stocktake evidence lanes? | Apply ADR-010 in later modeling; preserve exact provenance and current/historical alignment status. | **Closed:** program owner accepted all five bounded source-authority and lane-map treatments on 2026-07-13. | AMDD domain + source/reference owner | [ADR-010](ADR-010-AMDD-SOURCE-AUTHORITY-AND-LANE-MAP.md), [AMDD-003 assessment](../provenance/amdd003_source_authority_lane_map_assessment_2026-07-13.md), [AMDD-003 profile](../discovery/sql/15_profile_amdd_003_source_authority_lane_map.sql) |
+| `AMDD-004-holder-counterparty-identity-and-role` | `P0` | `active_read_only_2026_07_13` | Which org unit or team is the target holder, store point, store-point team, assigned distribution team, selected counterparty, and stocktake holder for each accepted AMDD source context? | Keep every platform identity and relationship separate; classify roles only from accepted activity/template plus planned context and explicit corroboration. Do not infer custody, ownership, movement direction, stocktake precedence, or denominator membership. | **Triggered:** AMDD-003 closed through ADR-010. **Close:** identity grains, role-classification rules, overlaps, unresolved classes, and source trace are evidenced and accepted. | AMDD domain + reference owner | Evidence to be added. |
 
 ## Shared Position And Policy Gates
 
@@ -93,6 +94,5 @@ alias/UOM gate.
 ## Next Gate
 
 `SDM-000-sequence-0-control-framework` and RTN-001 through RTN-009 are closed.
-Sequence 1 exited through ADR-009. The active next gate is
-`AMDD-003-source-authority-and-lane-map`, the first independent read-only
-Sequence 2 pass.
+Sequence 1 exited through ADR-009, and AMDD-003 closed through ADR-010. The
+active next gate is `AMDD-004-holder-counterparty-identity-and-role`.

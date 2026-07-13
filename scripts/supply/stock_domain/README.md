@@ -63,6 +63,7 @@ conflict and decide it explicitly before patching that contract.
 - [Routine HF/month population decision](decisions/ADR-007-ROUTINE-HF-MONTH-POPULATION-AND-REPORTING-STATES.md)
 - [Routine negative/gap decision](decisions/ADR-008-ROUTINE-NEGATIVE-RESIDUAL-AND-GAP-TREATMENT.md)
 - [Routine handoff and Sequence 1 exit decision](decisions/ADR-009-ROUTINE-DOMAIN-HANDOFF-AND-SEQUENCE-1-EXIT.md)
+- [AMDD source-authority/lane-map decision](decisions/ADR-010-AMDD-SOURCE-AUTHORITY-AND-LANE-MAP.md)
 - [Agent working protocol](runbooks/AGENT_WORKING_PROTOCOL.md)
 - [Local mirror workflow](runbooks/LOCAL_MIRROR_WORKFLOW.md)
 - [Sequence 0 provenance](provenance/sequence0_stock_domain_control_framework_2026-07-12.md)
@@ -76,7 +77,7 @@ not accept the unresolved business definitions inside it.
 | ---: | --- | --- | --- | --- |
 | 0 | Establish scope, vocabulary, evidence baseline, decisions, and working controls. | Handoff and repository evidence available. | Control framework reviewed; unresolved meanings remain visibly gated. | `accepted_2026_07_12` |
 | 1 | Reassess routine supply authority, holder meaning, snapshot policy, time, population, and consumer semantics. | Sequence 0 reviewed. | Routine is accepted as a bounded fact handoff, or its gaps are explicitly classified. | `accepted_2026_07_13` |
-| 2 | Reassess AMDD observations, movements, accountability lanes, boundaries, and missing middle-chain facts. | Sequence 1 findings recorded; independent AMDD evidence remains available. | AMDD observed facts and analytical interpretations are explicitly separated. | `amdd_003_evidence_complete_awaiting_decision` |
+| 2 | Reassess AMDD observations, movements, accountability lanes, boundaries, and missing middle-chain facts. | Sequence 1 findings recorded; independent AMDD evidence remains available. | AMDD observed facts and analytical interpretations are explicitly separated. | `amdd_003_closed_amdd_004_identity_role_active_read_only` |
 | 3 | Specify the shared stock-domain conceptual model. | Routine and AMDD assessments available. | Every value is classified as observed, referenced, derived, policy-calculated, or user-decided. | `not_started` |
 | 4 | Specify population and time semantics. | Conceptual fact families identified. | Expected population and selected-period/latest/as-of meanings are accepted. | `not_started` |
 | 5 | Specify logical facts and data contracts. | Conceptual, population, and time decisions accepted. | A reviewer can challenge grain, lineage, and rules without reading SQL. | `not_started` |
@@ -91,11 +92,11 @@ not accept the unresolved business definitions inside it.
 
 Sequence 1 is closed through ADR-009. Its technology-neutral routine handoff
 is accepted as bounded later modeling input, while current physical objects
-remain investigative. Sequence 2's independent, read-only
-`AMDD-003-source-authority-and-lane-map` evidence is complete and its five
-bounded treatments await the program owner's decision. Persistent SQL,
-database objects, existing contracts, and Superset remain unchanged until a
-later gate authorizes a specific change.
+remain investigative. AMDD-003 is accepted through ADR-010. Sequence 2 now
+continues with the independent, read-only
+`AMDD-004-holder-counterparty-identity-and-role` gate. Persistent SQL, database
+objects, existing contracts, and Superset remain unchanged until a later gate
+authorizes a specific change.
 
 Active assessment:
 
@@ -122,6 +123,7 @@ Active assessment:
 - [Sequence 2 AMDD assessment brief](discovery/AMDD_DOMAIN_ASSESSMENT_BRIEF.md)
 - [AMDD-003 source-authority/lane-map profile](discovery/sql/15_profile_amdd_003_source_authority_lane_map.sql)
 - [AMDD-003 source-authority/lane-map assessment](provenance/amdd003_source_authority_lane_map_assessment_2026-07-13.md)
+- [ADR-010 accepted AMDD source authority/lane map](decisions/ADR-010-AMDD-SOURCE-AUTHORITY-AND-LANE-MAP.md)
 
 The unresolved invoice direction remains parked with no routine stock effect.
 Primaquine identity/raw evidence remains available but its unit-dependent effect
