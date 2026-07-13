@@ -2,9 +2,9 @@
 
 Date: 2026-07-13
 
-Status: independent read-only evidence complete; recommended identity-role
-treatments await the program owner's decision. No persistent database,
-existing contract, or consumer object was changed.
+Status: reviewed and accepted by the program owner on 2026-07-13 through
+[ADR-011](../decisions/ADR-011-AMDD-HOLDER-COUNTERPARTY-IDENTITY-AND-ROLE.md).
+No persistent database, existing contract, or consumer object was changed.
 
 ## Question
 
@@ -460,9 +460,9 @@ self-selectability, the systematic target/store sharing of
 `wh_stocktake_901`, and later routine/AMDD observation and movement
 compatibility without accepting a shared physical fact.
 
-## Recommendation And Decision Needed
+## Accepted Treatments
 
-Accept these six bounded AMDD-004 treatments:
+The program owner accepted these six bounded AMDD-004 treatments:
 
 1. Keep assignment ceiling, target-holder org unit, declared store org unit,
    assigned Team, selected Team, user, and relationship identities separate at
@@ -501,8 +501,9 @@ Accept these six bounded AMDD-004 treatments:
    normalized topology/plan interface into Sequences 5–7 without building it
    now or freezing the ad hoc JSON representation.
 
-If accepted, AMDD-004 closes. The next pass is AMDD product identity, raw
-quantity, UOM, and readiness. No inventory-staff answer is required before the
-AMDD-004 decision. Exact historical January topology remains unavailable and
-is not fabricated; movement direction and stocktake-selection policy remain in
-their later owning passes.
+AMDD-004 is closed through
+[ADR-011](../decisions/ADR-011-AMDD-HOLDER-COUNTERPARTY-IDENTITY-AND-ROLE.md).
+The next pass is AMDD-005 product identity, raw quantity, UOM, and readiness.
+Exact historical January topology remains unavailable and is not fabricated;
+movement direction and stocktake-selection policy remain in their later owning
+passes.

@@ -3,7 +3,8 @@
 Date started: 2026-07-12
 
 Status: Sequences 0 and 1 accepted. Sequence 2 independent read-only AMDD
-assessment started on 2026-07-13; no implementation is authorized.
+assessment is active; AMDD-003 and AMDD-004 are accepted through ADR-010 and
+ADR-011. AMDD-005 is next. No implementation is authorized.
 
 ## Purpose
 
@@ -64,6 +65,7 @@ conflict and decide it explicitly before patching that contract.
 - [Routine negative/gap decision](decisions/ADR-008-ROUTINE-NEGATIVE-RESIDUAL-AND-GAP-TREATMENT.md)
 - [Routine handoff and Sequence 1 exit decision](decisions/ADR-009-ROUTINE-DOMAIN-HANDOFF-AND-SEQUENCE-1-EXIT.md)
 - [AMDD source-authority/lane-map decision](decisions/ADR-010-AMDD-SOURCE-AUTHORITY-AND-LANE-MAP.md)
+- [AMDD holder/counterparty identity decision](decisions/ADR-011-AMDD-HOLDER-COUNTERPARTY-IDENTITY-AND-ROLE.md)
 - [Agent working protocol](runbooks/AGENT_WORKING_PROTOCOL.md)
 - [Local mirror workflow](runbooks/LOCAL_MIRROR_WORKFLOW.md)
 - [Sequence 0 provenance](provenance/sequence0_stock_domain_control_framework_2026-07-12.md)
@@ -77,7 +79,7 @@ not accept the unresolved business definitions inside it.
 | ---: | --- | --- | --- | --- |
 | 0 | Establish scope, vocabulary, evidence baseline, decisions, and working controls. | Handoff and repository evidence available. | Control framework reviewed; unresolved meanings remain visibly gated. | `accepted_2026_07_12` |
 | 1 | Reassess routine supply authority, holder meaning, snapshot policy, time, population, and consumer semantics. | Sequence 0 reviewed. | Routine is accepted as a bounded fact handoff, or its gaps are explicitly classified. | `accepted_2026_07_13` |
-| 2 | Reassess AMDD observations, movements, accountability lanes, boundaries, and missing middle-chain facts. | Sequence 1 findings recorded; independent AMDD evidence remains available. | AMDD observed facts, current-configuration topology, historical-topology limitations, and analytical interpretations are explicitly separated. | `amdd_003_closed_amdd_004_evidence_complete_awaiting_decision` |
+| 2 | Reassess AMDD observations, movements, accountability lanes, boundaries, and missing middle-chain facts. | Sequence 1 findings recorded; independent AMDD evidence remains available. | AMDD observed facts, current-configuration topology, historical-topology limitations, and analytical interpretations are explicitly separated. | `amdd_003_amdd_004_closed_amdd_005_next` |
 | 3 | Specify the shared stock-domain conceptual model. | Routine and AMDD assessments available. | Every value is classified as observed, referenced, derived, policy-calculated, or user-decided. | `not_started` |
 | 4 | Specify population and time semantics. | Conceptual fact families identified. | Expected population, selected-period/latest/as-of meanings, and reference-topology basis/effectivity are accepted. | `not_started` |
 | 5 | Specify logical facts and data contracts. | Conceptual, population, and time decisions accepted. | A reviewer can challenge grain, lineage, topology basis/version, and rules without reading SQL. | `not_started` |
@@ -93,12 +95,13 @@ not accept the unresolved business definitions inside it.
 Sequence 1 is closed through ADR-009. Its technology-neutral routine handoff
 is accepted as bounded later modeling input, while current physical objects
 remain investigative. AMDD-003 is accepted through ADR-010. AMDD-004
-independent identity/context evidence now covers configuration-first topology,
-evidence-qualified store/team cardinality, selectability, shared stocktake
-context, campaign-manifest/native topology parity, routine compatibility, and
-topology-time limitations. Its six bounded treatments await the program
-owner's decision. Persistent SQL, database objects, existing contracts, and
-Superset remain unchanged until a later gate authorizes a specific change.
+identity/context treatments are accepted through ADR-011, covering
+configuration-first topology, evidence-qualified store/team cardinality,
+selectability, shared stocktake context, campaign-manifest/native topology
+parity, routine compatibility, and topology-time limitations. The active next
+gate is AMDD-005 product identity, raw quantity, UOM, and readiness. Persistent
+SQL, database objects, existing contracts, and Superset remain unchanged until
+a later gate authorizes a specific change.
 
 Active assessment:
 
@@ -129,6 +132,7 @@ Active assessment:
 - [AMDD-004 holder/counterparty identity profile](discovery/sql/16_profile_amdd_004_holder_counterparty_identity_role.sql)
 - [AMDD-004 holder/counterparty identity assessment](provenance/amdd004_holder_counterparty_identity_role_assessment_2026-07-13.md)
 - [AMDD-004 context/cardinality/shared-template profile](discovery/sql/17_profile_amdd_004_context_cardinality_shared_template_compatibility.sql)
+- [ADR-011 accepted AMDD holder/counterparty identity roles](decisions/ADR-011-AMDD-HOLDER-COUNTERPARTY-IDENTITY-AND-ROLE.md)
 
 The unresolved invoice direction remains parked with no routine stock effect.
 Primaquine identity/raw evidence remains available but its unit-dependent effect
@@ -136,5 +140,5 @@ is parked pending confirmation. HF-product applicability remains unavailable
 and is tracked explicitly by `REF-001`; due/late/finality is tracked by
 `POL-003`. RTN-008 consumed only accepted as-of coverage meanings, not the
 parked completeness `_mvp`. RTN-009 adopts no current physical object as the
-target model and keeps all RTN-007 exclusions visible. The active AMDD pass
-must likewise treat existing AMDD work as evidence rather than inherited truth.
+target model and keeps all RTN-007 exclusions visible. AMDD-005 must likewise
+treat existing AMDD product/UOM work as evidence rather than inherited truth.
