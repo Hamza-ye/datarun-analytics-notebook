@@ -15,7 +15,7 @@ There is no standing evidence-only or superseded category. If new ICCM work
 still needs a `removal_bound` object, stop and fix the candidate path instead
 of carrying the old surface forward.
 
-The upstream contracts in [../upstream/](/home/hamza/datarun_analytics/scripts/upstream)
+The upstream contracts in [upstream/](../../upstream/)
 are the current authority for future ICCM and cross-domain work. Future durable
 ICCM surfaces should follow the metadata + `public.tall_canonical` +
 `public.events` platform source contract unless a documented exception is

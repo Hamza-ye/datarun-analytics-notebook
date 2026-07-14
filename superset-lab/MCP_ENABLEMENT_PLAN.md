@@ -137,10 +137,10 @@ curl -sS -N \
 
 ## First Dashboard Workflow
 
-Start with
-`scripts/iccm/dashboards/00_chv_reporting_operations_contract.md`, then build
-`scripts/iccm/dashboards/02_reporting_completeness_chv_followup.md` first,
-because it validates reporting coverage before leadership charts depend on it.
+Start with the
+[ICCM BI dashboard implementation brief](../activities/iccm/dashboards/ICCM_BI_DASHBOARD_IMPLEMENTATION_BRIEF_2026-07-06.md),
+then build its **ICCM Reporting Visibility** dashboard first, because it
+validates reporting coverage before leadership charts depend on it.
 
 Suggested MCP order:
 

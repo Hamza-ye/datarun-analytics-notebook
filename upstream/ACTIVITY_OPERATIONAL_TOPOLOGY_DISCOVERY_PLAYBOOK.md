@@ -369,7 +369,7 @@ continue into domain modeling because the network appears understandable.
 Default filename:
 
 ```text
-scripts/upstream/<activity_code>_ACTIVITY_OPERATIONAL_TOPOLOGY_PROFILE_<YYYY-MM-DD>.md
+upstream/<activity_code>_ACTIVITY_OPERATIONAL_TOPOLOGY_PROFILE_<YYYY-MM-DD>.md
 ```
 
 The document must be a coherent current position, not a chronological log or a

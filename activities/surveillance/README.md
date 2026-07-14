@@ -1,11 +1,13 @@
 # Surveillance Contracts
 
 This folder is the durable working surface for malaria surveillance analytics.
-It keeps executable refresh/check SQL at the root, focused durable contracts in
-`contracts/`, and dated build notes or investigations in `provenance/`.
+It keeps executable refresh/check SQL in `scripts/`, focused durable contracts
+in `contracts/`, and dated build notes or investigations in `provenance/`.
 
-Historical files under `scripts/bootstrap/` are parity context only. Do not use
-old bootstrap materialized views as active inputs for new surveillance work.
+Historical files under
+[provenance/repository-bootstrap/](../../provenance/repository-bootstrap/) are
+parity context only. Do not use old bootstrap materialized views as active
+inputs for new surveillance work.
 
 ## Start Here
 
@@ -64,24 +66,29 @@ Provisional BI candidates in this schema must be explicitly marked as not
 decision-facing until accepted. Tables that explain how the surface was rebuilt,
 normalized, patched, allocated, or checked belong in `surveillance_audit`.
 
-## Root Files
+## Activity Files
 
-Keep executable refresh/check scripts at this root:
+Keep executable refresh/check entry-point scripts at this root:
 
-- numbered SQL scripts
 - `refresh_surveillance_surfaces.sh`
 - `refresh_surveillance_canonical.sh` compatibility wrapper for older usage
+
+Keep numbered SQL scripts in:
+
+```text
+activities/surveillance/scripts/
+```
 
 Keep durable contracts in:
 
 ```text
-scripts/surveillance/contracts/
+activities/surveillance/contracts/
 ```
 
 Keep dated build notes, investigations, closure notes, and review registers in:
 
 ```text
-scripts/surveillance/provenance/
+activities/surveillance/provenance/
 ```
 
 ## Refresh Entry Points
@@ -100,7 +107,7 @@ psql -d datarun_meta -v ON_ERROR_STOP=1 -f activities/surveillance/scripts/03_ch
 
 The surface refresh wrapper is the normal entry point. The old
 `refresh_surveillance_canonical.sh` name remains as a compatibility wrapper
-only. The numbered SQL scripts remain at the root as explicit rebuild/check
+only. The numbered SQL scripts remain in `scripts/` as explicit rebuild/check
 components.
 
 Do not rerun `01_adopt_population_raw.sql` as a normal refresh. It is a
