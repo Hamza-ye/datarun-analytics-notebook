@@ -5,7 +5,7 @@ from superset.app import create_app
 
 
 DATABASE_ID = 1
-DASHBOARD_TITLE = "HF Stock Use & Position Evidence"
+DASHBOARD_TITLE = "HF Stock, Use & Reporting Coverage"
 DASHBOARD_SLUG = "hf-stock-use-position-evidence"
 OLD_DASHBOARD_TITLE = "HF Inventory — Positions & Monthly Change"
 OLD_DASHBOARD_SLUG = "hf-inventory-positions-monthly-change"
@@ -132,6 +132,58 @@ DATASETS = {
             ),
         ],
     },
+    "coverage": {
+        "schema": "supply_work",
+        "table_name": "supply_hf_reporting_coverage_semantic",
+        "main_dttm_col": "business_month",
+        "description": (
+            "Accepted routine reporting denominator over the declared 1,512-HF "
+            "roster, completed months, exact universal mRDT/ACT items, and the "
+            "primaquine family. Selective-product and due/late claims are excluded."
+        ),
+        "metrics": [
+            (
+                "expected_reporting_rows",
+                "COUNT(*)",
+                "Expected HF/month/reporting-item obligations in the selected scope.",
+            ),
+            (
+                "expected_hfs",
+                "COUNT(DISTINCT hf_uid)",
+                "Distinct HFs expected to report in the selected month.",
+            ),
+            (
+                "hfs_with_submission",
+                "COUNT(DISTINCT CASE WHEN submission_received_flag THEN hf_uid END)",
+                "Distinct expected HFs with a stocktake submission as of the data refresh.",
+            ),
+            (
+                "hfs_with_usable_reporting_item",
+                "COUNT(DISTINCT CASE WHEN usable_reporting_item_flag THEN hf_uid END)",
+                "Distinct expected HFs with a usable report or reporting item.",
+            ),
+            (
+                "usable_reporting_rows",
+                "SUM(CASE WHEN usable_reporting_item_flag THEN 1 ELSE 0 END)",
+                "Expected obligations with usable evidence.",
+            ),
+            (
+                "reporting_coverage_percent",
+                "100.0 * SUM(CASE WHEN usable_reporting_item_flag THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0)",
+                "Usable expected obligations as a percentage of selected expected obligations.",
+            ),
+            (
+                "submission_coverage_percent",
+                "100.0 * SUM(CASE WHEN submission_received_flag THEN 1 ELSE 0 END) / NULLIF(COUNT(*), 0)",
+                "Expected obligations whose HF submitted as a percentage of selected expected obligations.",
+            ),
+            (
+                "reporting_followup_rows",
+                "SUM(CASE WHEN NOT usable_reporting_item_flag THEN 1 ELSE 0 END)",
+                "Expected obligations with no usable report/item as of the data refresh.",
+            ),
+        ],
+    },
 }
 
 
@@ -165,6 +217,21 @@ COLUMN_DESCRIPTIONS = {
     "source_standing_key": "Deterministic source/reference standing consumed by the build.",
     "lower_layer_build_timestamp": "Lower-layer projection build timestamp.",
     "semantic_build_timestamp": "Semantic-product build timestamp.",
+    "coverage_grain": "HF-month, exact universal HF-product, or universal product-family reporting grain.",
+    "reporting_item_key": "Accepted monthly report, exact product, or product-family obligation key.",
+    "reporting_item_label": "Plain reporting item shown to management.",
+    "reporting_item_label_ar": "Arabic reporting-item label.",
+    "applicability_status": "Accepted bounded reason why the reporting item enters the denominator.",
+    "expected_reporting_item_flag": "True for every denominator row.",
+    "submission_received_flag": "A stocktake submission arrived for the HF/month as of the data refresh.",
+    "reporting_item_received_flag": "The expected report or recognized product line appeared.",
+    "usable_reporting_item_flag": "Accepted rules produced a usable report or item.",
+    "reporting_state_label": "Plain reporting result without a due, late, or finality claim.",
+    "reporting_state_label_ar": "Arabic plain reporting result.",
+    "management_reporting_state": "Three-state management result: usable, received-needs-review, or no submission as of refresh.",
+    "management_reporting_state_label": "Plain three-state management reporting result.",
+    "management_reporting_state_label_ar": "Arabic three-state management reporting result.",
+    "data_as_of_timestamp": "Routine adapter timestamp bounding the reporting-coverage result.",
 }
 
 
@@ -198,6 +265,21 @@ COLUMN_LABELS = {
     "source_standing_key": "Source Standing Key",
     "lower_layer_build_timestamp": "Lower-layer Build Time",
     "semantic_build_timestamp": "Semantic Build Time",
+    "coverage_grain": "Coverage Grain",
+    "reporting_item_key": "Reporting Item",
+    "reporting_item_label": "Reporting Item",
+    "reporting_item_label_ar": "التقرير / الصنف",
+    "applicability_status": "Applicability Scope",
+    "expected_reporting_item_flag": "Expected",
+    "submission_received_flag": "HF Submitted",
+    "reporting_item_received_flag": "Item Reported",
+    "usable_reporting_item_flag": "Usable",
+    "reporting_state_label": "Reporting Result",
+    "reporting_state_label_ar": "نتيجة التقرير",
+    "management_reporting_state": "Management Reporting Result",
+    "management_reporting_state_label": "Management Reporting Result",
+    "management_reporting_state_label_ar": "حالة التقرير للإدارة",
+    "data_as_of_timestamp": "Data Included Through",
 }
 
 
@@ -221,6 +303,14 @@ METRIC_LABELS = {
     "recorded_routine_topup_quantity": "Recorded Routine Top-up",
     "basis_position_quantity": "Prior Position",
     "reported_closing_quantity": "Month-end Stock",
+    "expected_reporting_rows": "Expected Reporting Items",
+    "expected_hfs": "Expected HFs",
+    "hfs_with_submission": "HFs Reporting",
+    "hfs_with_usable_reporting_item": "HFs With Usable Report",
+    "usable_reporting_rows": "Usable Reporting Items",
+    "reporting_coverage_percent": "Usable Reporting Coverage (%)",
+    "submission_coverage_percent": "Submission Coverage (%)",
+    "reporting_followup_rows": "Items Requiring Follow-up",
 }
 
 
@@ -243,6 +333,7 @@ TEMPORAL_COLUMNS = {
     "org_unit_reference_last_modified_date",
     "lower_layer_build_timestamp",
     "semantic_build_timestamp",
+    "data_as_of_timestamp",
 }
 
 
@@ -261,6 +352,10 @@ OLD_DRAFT_CHART_TITLES = {
     "HF Inventory - Monthly Interval Evidence Trend",
     "HF Inventory - Monthly Change Product Summary",
     "HF Inventory - Monthly Change HF Product Detail",
+    "HF Stock - HFs Represented",
+    "HF Stock - HFs With Routine Evidence",
+    "HF Stock - HFs Contributing To Apparent Use",
+    "HF Stock - Monthly Evidence Result",
 }
 
 
@@ -325,7 +420,11 @@ def simple_metric(column_name, label, aggregate="SUM"):
 def base_params(dataset, viz_type, fixed_filters=None):
     comparator = (
         "2026-01-01 :"
-        if dataset.table_name == "supply_hf_inventory_monthly_change_semantic"
+        if dataset.table_name
+        in {
+            "supply_hf_inventory_monthly_change_semantic",
+            "supply_hf_reporting_coverage_semantic",
+        }
         else "No filter"
     )
     filters = [temporal_filter(dataset.main_dttm_col, comparator)]
@@ -337,14 +436,24 @@ def base_params(dataset, viz_type, fixed_filters=None):
     }
 
 
-def big_number_params(dataset, metric_name):
-    params = base_params(dataset, "big_number_total")
+def big_number_params(
+    dataset,
+    metric_name,
+    fixed_filters=None,
+    time_range=None,
+    number_format="SMART_NUMBER",
+):
+    params = base_params(dataset, "big_number_total", fixed_filters=fixed_filters)
+    if time_range is not None:
+        params["adhoc_filters"][0] = temporal_filter(
+            dataset.main_dttm_col, time_range
+        )
     params.update(
         {
             "metric": metric_name,
             "header_font_size": 0.34,
             "subheader_font_size": 0.12,
-            "y_axis_format": "SMART_NUMBER",
+            "y_axis_format": number_format,
         }
     )
     return params
@@ -356,6 +465,7 @@ def time_series_params(
     groupby=None,
     kind="line",
     fixed_filters=None,
+    y_axis_format="SMART_NUMBER",
 ):
     viz_type = (
         "echarts_timeseries_line"
@@ -374,7 +484,7 @@ def time_series_params(
             "stack": "Stack" if kind == "bar" and groupby else None,
             "time_grain_sqla": "P1M",
             "x_axis": dataset.main_dttm_col,
-            "y_axis_format": "SMART_NUMBER",
+            "y_axis_format": y_axis_format,
         }
     )
     return params
@@ -408,8 +518,19 @@ def categorical_bar_params(
     return params
 
 
-def table_params(dataset, groupby, metrics, row_limit=500):
-    params = base_params(dataset, "table")
+def table_params(
+    dataset,
+    groupby,
+    metrics,
+    row_limit=500,
+    fixed_filters=None,
+    time_range=None,
+):
+    params = base_params(dataset, "table", fixed_filters=fixed_filters)
+    if time_range is not None:
+        params["adhoc_filters"][0] = temporal_filter(
+            dataset.main_dttm_col, time_range
+        )
     params.update(
         {
             "all_columns": groupby,
@@ -503,40 +624,25 @@ def add_chart_row(layout, row_id, row_specs, slices):
 
 
 INTRO_MARKDOWN = """
-## What management can answer here
-
-**How much stock apparently left HF balances each month?** Product panels use
-`prior supported stock + recorded routine top-ups − month-end stock`. They are
-separated by comparable unit and retain exact HF, date, and source trace for
-later comparison with malaria tests and positive cases.
-
-**How strong is the evidence?** The dashboard shows contributing HFs, missing
-prior positions/month gaps, and closings above supported availability beside
-the stock-use signal. **Where should we look?** Click a month, product, or
-geography to cross-filter the HF drill rows. A zero quantity is shown as zero;
-it is not silently promoted into a stockout policy.
+<div dir="rtl" style="text-align: right;">
+<h2>ماذا تجيب عنه هذه اللوحة؟</h2>
+<p><strong>كم مرفقاً كان متوقعاً منه التقرير، وكم مرفقاً أرسل تقريراً صالحاً؟</strong>
+تبدأ البطاقات بهذه الإجابة لآخر شهر مكتمل في البيانات.</p>
+<p><strong>ما كمية المخزون التي خرجت ظاهرياً من أرصدة المرافق؟</strong>
+تعرض الرسوم الاستهلاك الظاهري لكل صنف بوحدته، ومعه اتجاه تغطية التقارير للأصناف
+العامة. اضغط على الشهر أو الصنف أو المحافظة للوصول إلى المرافق التي صنعت النتيجة.</p>
+</div>
 """.strip()
 
 
 ARABIC_GLOSSARY_MARKDOWN = """
 <div dir="rtl" style="text-align: right;">
-<h2>دليل المصطلحات المختصر</h2>
-<p><strong>الاستهلاك الظاهري للمخزون:</strong> الرصيد السابق + الإمدادات
-الروتينية الإضافية المسجلة − رصيد نهاية الشهر. يصف النقص الظاهر في المخزون،
-ولا يعني بالضرورة أن كامل الكمية صُرفت للمرضى.</p>
-<p><strong>المرافق المساهمة في الاحتساب:</strong> المرافق التي يتوفر لها رصيد
-سابق ورصيد نهاية شهر صالحان. يجب قراءة عددها بجانب كمية الاستهلاك، لأن زيادة
-عدد المرافق قد ترفع الإجمالي.</p>
-<p><strong>الرصيد السابق غير متاح أو توجد فجوة شهرية:</strong> لا يمكن احتساب
-الاستهلاك بأمان؛ ولا تحول اللوحة الكمية المفقودة إلى صفر.</p>
-<p><strong>زيادة غير مفسرة في الرصيد:</strong> رصيد نهاية الشهر أكبر من الرصيد
-السابق والإمدادات الروتينية المسجلة. تعرض الزيادة للمراجعة ولا تسميها
-«استهلاكاً سالباً».</p>
-<p><strong>أحدث رصيد مسجل بصفر:</strong> حقيقة مسجلة للمرفق والصنف، لكنها لا
-تصبح تلقائياً حالة نفاد مخزون قبل اعتماد سياسة النفاد.</p>
-<p>مقارنات يناير تبدأ من تاريخ زيارة الحملة (حالياً 10–17 يناير) إلى 31 يناير،
-أي 14–21 يوماً. أما المقارنات الروتينية المتتالية فتكون عادة من نهاية شهر إلى
-نهاية الشهر التالي.</p>
+<p><strong>تغطية التقارير:</strong> نسبة التقارير أو الأصناف المتوقعة التي وصل
+عنها رصيد صالح للاحتساب حتى تاريخ تحديث البيانات. لا تعني الالتزام بالموعد.</p>
+<p><strong>الاستهلاك الظاهري:</strong> الرصيد السابق + الإمداد الروتيني الإضافي
+المسجل − رصيد نهاية الشهر. هو تغير في المخزون، وليس صرفاً مؤكداً للمرضى.</p>
+<p><strong>يحتاج متابعة:</strong> لم يصل التقرير، أو لم يذكر الصنف، أو وصل سجل
+لا يمكن استخدامه قبل المراجعة. تظهر التفاصيل في قائمة متابعة واحدة أسفل اللوحة.</p>
 </div>
 """.strip()
 
@@ -549,10 +655,13 @@ def dashboard_layout(chart_ids, slices):
         "HEADER-use",
         "ROW-use-1",
         "ROW-use-2",
-        "HEADER-confidence",
-        "ROW-confidence",
+        "HEADER-coverage",
+        "ROW-coverage",
         "HEADER-position",
+        "ROW-position-kpis",
         "ROW-position",
+        "HEADER-followup",
+        "ROW-coverage-detail",
         "HEADER-drill",
         "ROW-monthly-detail",
         "ROW-latest-detail",
@@ -575,7 +684,7 @@ def dashboard_layout(chart_ids, slices):
         "MARKDOWN-intro": {
             "children": [],
             "id": "MARKDOWN-intro",
-            "meta": {"code": INTRO_MARKDOWN, "height": 24, "width": 12},
+            "meta": {"code": INTRO_MARKDOWN, "height": 18, "width": 12},
             "parents": ["ROOT_ID", "GRID_ID", "ROW-intro"],
             "type": "MARKDOWN",
         },
@@ -585,7 +694,7 @@ def dashboard_layout(chart_ids, slices):
             "id": "MARKDOWN-arabic-glossary",
             "meta": {
                 "code": ARABIC_GLOSSARY_MARKDOWN,
-                "height": 38,
+                "height": 18,
                 "width": 12,
             },
             "parents": ["ROOT_ID", "GRID_ID", "ROW-arabic-glossary"],
@@ -599,10 +708,10 @@ def dashboard_layout(chart_ids, slices):
         layout,
         "ROW-kpis",
         [
-            {"chart_id": chart_ids["hfs"], "width": 3, "height": 22},
-            {"chart_id": chart_ids["routine_hfs"], "width": 3, "height": 22},
-            {"chart_id": chart_ids["campaign_positions"], "width": 3, "height": 22},
-            {"chart_id": chart_ids["zero_positions"], "width": 3, "height": 22},
+            {"chart_id": chart_ids["expected_hfs"], "width": 3, "height": 22},
+            {"chart_id": chart_ids["reporting_hfs"], "width": 3, "height": 22},
+            {"chart_id": chart_ids["usable_reporting_hfs"], "width": 3, "height": 22},
+            {"chart_id": chart_ids["reporting_coverage"], "width": 3, "height": 22},
         ],
         slices,
     )
@@ -627,20 +736,29 @@ def dashboard_layout(chart_ids, slices):
         ],
         slices,
     )
-    layout["HEADER-confidence"] = header_component(
-        "HEADER-confidence", "Evidence behind the stock-use signal"
+    layout["HEADER-coverage"] = header_component(
+        "HEADER-coverage", "Reporting coverage beside the stock-use signal"
     )
     add_chart_row(
         layout,
-        "ROW-confidence",
+        "ROW-coverage",
         [
-            {"chart_id": chart_ids["contributing_hfs"], "width": 5, "height": 44},
-            {"chart_id": chart_ids["comparison_results"], "width": 7, "height": 44},
+            {"chart_id": chart_ids["monthly_reporting_status"], "width": 5, "height": 44},
+            {"chart_id": chart_ids["product_reporting_coverage"], "width": 7, "height": 44},
         ],
         slices,
     )
     layout["HEADER-position"] = header_component(
         "HEADER-position", "Latest supported HF stock positions"
+    )
+    add_chart_row(
+        layout,
+        "ROW-position-kpis",
+        [
+            {"chart_id": chart_ids["campaign_positions"], "width": 6, "height": 22},
+            {"chart_id": chart_ids["zero_positions"], "width": 6, "height": 22},
+        ],
+        slices,
     )
     add_chart_row(
         layout,
@@ -651,8 +769,17 @@ def dashboard_layout(chart_ids, slices):
         ],
         slices,
     )
+    layout["HEADER-followup"] = header_component(
+        "HEADER-followup", "Reporting follow-up for the latest completed month"
+    )
+    add_chart_row(
+        layout,
+        "ROW-coverage-detail",
+        [{"chart_id": chart_ids["coverage_detail"], "width": 12, "height": 62}],
+        slices,
+    )
     layout["HEADER-drill"] = header_component(
-        "HEADER-drill", "Drill from the visual signal to HF evidence"
+        "HEADER-drill", "Stock details only when a result needs explanation"
     )
     add_chart_row(
         layout,
@@ -700,16 +827,28 @@ def native_filter(filter_id, name, targets, chart_ids):
 def dashboard_metadata(chart_ids, datasets):
     all_ids = list(chart_ids.values())
     latest_keys = {
-        "hfs",
-        "routine_hfs",
         "campaign_positions",
         "zero_positions",
         "position_source",
         "zero_by_governorate",
         "latest_detail",
     }
+    coverage_keys = {
+        "expected_hfs",
+        "reporting_hfs",
+        "usable_reporting_hfs",
+        "reporting_coverage",
+        "monthly_reporting_status",
+        "product_reporting_coverage",
+        "coverage_detail",
+    }
     latest_ids = [chart_ids[key] for key in latest_keys]
-    monthly_ids = [chart_id for key, chart_id in chart_ids.items() if key not in latest_keys]
+    coverage_ids = [chart_ids[key] for key in coverage_keys]
+    monthly_ids = [
+        chart_id
+        for key, chart_id in chart_ids.items()
+        if key not in latest_keys | coverage_keys
+    ]
     return {
         "filter_scopes": {},
         "expanded_slices": {},
@@ -727,6 +866,7 @@ def dashboard_metadata(chart_ids, datasets):
                 [
                     (datasets["latest"].id, "governorate_org_unit_name"),
                     (datasets["monthly"].id, "governorate_org_unit_name"),
+                    (datasets["coverage"].id, "governorate_org_unit_name"),
                 ],
                 all_ids,
             ),
@@ -736,6 +876,7 @@ def dashboard_metadata(chart_ids, datasets):
                 [
                     (datasets["latest"].id, "district_org_unit_name"),
                     (datasets["monthly"].id, "district_org_unit_name"),
+                    (datasets["coverage"].id, "district_org_unit_name"),
                 ],
                 all_ids,
             ),
@@ -746,7 +887,7 @@ def dashboard_metadata(chart_ids, datasets):
                     (datasets["latest"].id, "product_key"),
                     (datasets["monthly"].id, "product_key"),
                 ],
-                all_ids,
+                latest_ids + monthly_ids,
             ),
             native_filter(
                 "NATIVE_FILTER-hf",
@@ -754,14 +895,24 @@ def dashboard_metadata(chart_ids, datasets):
                 [
                     (datasets["latest"].id, "target_hf_name"),
                     (datasets["monthly"].id, "target_hf_name"),
+                    (datasets["coverage"].id, "target_hf_name"),
                 ],
                 all_ids,
             ),
             native_filter(
                 "NATIVE_FILTER-month",
                 "Business Month",
-                [(datasets["monthly"].id, "business_month")],
-                monthly_ids,
+                [
+                    (datasets["monthly"].id, "business_month"),
+                    (datasets["coverage"].id, "business_month"),
+                ],
+                monthly_ids + coverage_ids,
+            ),
+            native_filter(
+                "NATIVE_FILTER-reporting-item",
+                "Reporting Item",
+                [(datasets["coverage"].id, "reporting_item_label")],
+                coverage_ids,
             ),
             native_filter(
                 "NATIVE_FILTER-source",
@@ -774,6 +925,12 @@ def dashboard_metadata(chart_ids, datasets):
                 "Monthly Comparison Result",
                 [(datasets["monthly"].id, "monthly_comparison_result")],
                 monthly_ids,
+            ),
+            native_filter(
+                "NATIVE_FILTER-reporting-result",
+                "Reporting Result",
+                [(datasets["coverage"].id, "reporting_state_label")],
+                coverage_ids,
             ),
         ],
         "global_chart_configuration": {
@@ -952,10 +1109,10 @@ def upsert_dashboard(db, chart_ids, slices, datasets, admin_id):
     dashboard.slug = DASHBOARD_SLUG
     dashboard.published = False
     dashboard.description = (
-        "Unpublished management review draft showing product-specific apparent "
-        "HF stock use, its evidence limits, latest supported stock positions, "
-        "geographic cross-filtering, and HF trace. Built only from the accepted "
-        "HF inventory semantic products."
+        "Unpublished management review draft showing expected-versus-reported "
+        "HF coverage, universal-product reporting coverage, product-specific "
+        "apparent stock use, latest supported stock positions, and direct HF "
+        "follow-up. Built only from accepted HF inventory semantic products."
     )
     dashboard.css = SUPPLY_CSS
     dashboard.position_json = json.dumps(dashboard_layout(chart_ids, slices))
@@ -989,21 +1146,57 @@ with app.app_context():
     }
     latest = datasets["latest"]
     monthly = datasets["monthly"]
+    coverage = datasets["coverage"]
 
     chart_specs = {
-        "hfs": (
-            "HF Stock - HFs Represented",
-            latest,
+        "expected_hfs": (
+            "HF Stock - Expected HFs | المرافق المتوقعة",
+            coverage,
             "big_number_total",
-            big_number_params(latest, "hfs_represented"),
-            "Distinct HFs represented by at least one supported product position.",
+            big_number_params(
+                coverage,
+                "expected_hfs",
+                fixed_filters=["coverage_grain = 'hf_month'"],
+                time_range="Last month",
+            ),
+            "Expected HFs in the accepted roster for the latest completed month.",
         ),
-        "routine_hfs": (
-            "HF Stock - HFs With Routine Evidence",
-            latest,
+        "reporting_hfs": (
+            "HF Stock - HFs Reporting | المرافق التي أرسلت",
+            coverage,
             "big_number_total",
-            big_number_params(latest, "hfs_with_routine_evidence"),
-            "Distinct HFs with at least one accepted routine month-end stocktake.",
+            big_number_params(
+                coverage,
+                "hfs_with_submission",
+                fixed_filters=["coverage_grain = 'hf_month'"],
+                time_range="Last month",
+            ),
+            "Expected HFs with a submission as of the displayed data refresh.",
+        ),
+        "usable_reporting_hfs": (
+            "HF Stock - Usable HF Reports | تقارير صالحة",
+            coverage,
+            "big_number_total",
+            big_number_params(
+                coverage,
+                "hfs_with_usable_reporting_item",
+                fixed_filters=["coverage_grain = 'hf_month'"],
+                time_range="Last month",
+            ),
+            "Expected HFs with a usable monthly stocktake for the latest completed month.",
+        ),
+        "reporting_coverage": (
+            "HF Stock - Usable Reporting Coverage % | نسبة التغطية",
+            coverage,
+            "big_number_total",
+            big_number_params(
+                coverage,
+                "reporting_coverage_percent",
+                fixed_filters=["coverage_grain = 'hf_month'"],
+                time_range="Last month",
+                number_format=",.1f",
+            ),
+            "Usable monthly HF reports as a percentage of 1,512 expected HFs.",
         ),
         "campaign_positions": (
             "HF Stock - Positions Still From Campaign Opening",
@@ -1067,24 +1260,31 @@ with app.app_context():
             ),
             "Monthly bounded apparent stock use for artesunate injection ampoules.",
         ),
-        "contributing_hfs": (
-            "HF Stock - HFs Contributing To Apparent Use",
-            monthly,
-            "echarts_timeseries_line",
-            time_series_params(monthly, "hfs_contributing_to_apparent_use"),
-            "Distinct HFs with a supported prior basis for apparent stock use in each business month.",
-        ),
-        "comparison_results": (
-            "HF Stock - Monthly Evidence Result",
-            monthly,
+        "monthly_reporting_status": (
+            "HF Stock - Monthly Reporting Status | حالة التقارير",
+            coverage,
             "echarts_timeseries_bar",
             time_series_params(
-                monthly,
-                "monthly_comparison_rows",
-                groupby=["monthly_comparison_result"],
+                coverage,
+                "expected_reporting_rows",
+                groupby=["management_reporting_state_label_ar"],
                 kind="bar",
+                fixed_filters=["coverage_grain = 'hf_month'"],
             ),
-            "Mutually exclusive evidence results by month: bounded change, prior-position gap, or closing above supported availability.",
+            "All 1,512 expected HFs by plain reporting result for each completed month.",
+        ),
+        "product_reporting_coverage": (
+            "HF Stock - Universal Product Reporting Coverage % | تغطية الأصناف",
+            coverage,
+            "echarts_timeseries_line",
+            time_series_params(
+                coverage,
+                "reporting_coverage_percent",
+                groupby=["reporting_item_label_ar"],
+                fixed_filters=["coverage_grain <> 'hf_month'"],
+                y_axis_format=",.1f",
+            ),
+            "Usable reporting coverage for universal mRDT/ACT products and the primaquine family; selective-product denominators are excluded.",
         ),
         "position_source": (
             "HF Stock - Latest Position Source By Product",
@@ -1109,6 +1309,32 @@ with app.app_context():
                 fixed_filters=["latest_supported_zero_quantity_flag"],
             ),
             "Latest supported zero-quantity HF/product positions by current-reference governorate.",
+        ),
+        "coverage_detail": (
+            "HF Stock - Reporting Follow-up HF Detail | قائمة المتابعة",
+            coverage,
+            "table",
+            table_params(
+                coverage,
+                [
+                    "business_month",
+                    "data_as_of_timestamp",
+                    "governorate_org_unit_name",
+                    "district_org_unit_name",
+                    "target_hf_name",
+                    "target_hf_code",
+                    "reporting_item_label_ar",
+                    "reporting_state_label_ar",
+                    "submission_count",
+                    "source_product_line_count",
+                    "reporting_coverage_key",
+                ],
+                ["expected_reporting_rows"],
+                row_limit=1000,
+                fixed_filters=["NOT usable_reporting_item_flag"],
+                time_range="Last month",
+            ),
+            "Latest completed-month HFs and universal reporting items requiring follow-up, with the data refresh timestamp and semantic trace key.",
         ),
         "monthly_detail": (
             "HF Stock - Apparent Use HF Detail",

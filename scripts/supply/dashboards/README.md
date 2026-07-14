@@ -6,12 +6,12 @@ This folder contains Superset automation and user-facing notes for supply BI
 assets. These scripts use Superset app-context Python in the deployment; they
 do not use MCP-generated dashboard layouts.
 
-## HF Stock Use & Position Evidence
+## HF Stock, Use & Reporting Coverage
 
 Unpublished management review draft:
 
 ```text
-HF Stock Use & Position Evidence
+HF Stock, Use & Reporting Coverage
 https://analytics.nmcpye.org/superset/dashboard/191/
 ```
 
@@ -20,11 +20,14 @@ The dashboard consumes only:
 ```text
 supply_work.supply_hf_inventory_latest_position_semantic
 supply_work.supply_hf_inventory_monthly_change_semantic
+supply_work.supply_hf_reporting_coverage_semantic
 ```
 
-It leads with unit-safe RDT, ACT, primaquine, and artesunate apparent-stock-use
-trends; shows contributing HFs and evidence limits; cross-filters by geography,
-product, HF, and month; and drills to exact HF position/change trace keys.
+It leads with exact expected, submitted, usable, and follow-up HF reporting
+counts; places universal-product coverage beside unit-safe RDT, ACT,
+primaquine, and artesunate apparent-stock-use trends; and drills to exact HF
+reporting, position, and change trace keys. Selective-product denominators are
+not inferred.
 
 Repository assets:
 
