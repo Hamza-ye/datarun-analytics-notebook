@@ -6,88 +6,94 @@ Status: `unpublished_management_draft_technically_validated`
 
 ## Outcome
 
-Sequence 10 produced a new management-facing Superset surface:
+Sequence 10 provides one management-facing Superset surface:
 
 ```text
-HF Stock Use & Position Evidence
+HF Stock, Use & Reporting Coverage
 dashboard 191
 https://analytics.nmcpye.org/superset/dashboard/191/
 ```
 
-It consumes only the accepted Sequence 9 latest-position and monthly-change
-semantic products. Dashboard 190 and Task36/Task37/Task39 objects are not
-inputs and remain unchanged investigative evidence.
+It consumes only the three accepted Sequence 9 semantic products. Dashboard
+190 and Task36/Task37/Task39 objects are not inputs and remain unchanged.
 
 ## Questions And Presentation
 
-The dashboard answers:
+The landing flow answers:
 
+- how many of the accepted 1,512 HFs were expected, submitted, produced a
+  usable report, or require follow-up for the latest completed month;
+- how the three plain reporting states change across completed months;
+- what share of expected HFs has usable mRDT, ACT20/40/60/80, or primaquine-
+  family evidence;
 - how much product-specific stock apparently left HF balances by month;
-- how many HFs and usable prior positions support that signal;
-- where a previous position is missing or closing exceeds supported
-  availability;
 - whether latest positions come from routine closings or the campaign opening;
   and
-- which geography, HF, product, month, quantities, dates, status, and trace key
+- which HF, reporting item, product, dates, quantities, status, and trace key
   explain a selected result.
 
-Four line charts keep quantities in separate comparable-unit families: RDT
-cassettes, ACT treatment courses, primaquine tablets with strength retained,
-and artesunate injection ampoules. Two evidence visuals, two latest-position
-visuals, four headline counts, and two final HF drill tables complete the
-surface. Click-driven and native filters connect the visuals to drill rows. A
-concise Arabic glossary is embedded in the dashboard, with the full controlled
-Arabic guide in `HF_STOCK_DASHBOARD_GLOSSARY_AR.md`.
+The product-coverage denominator excludes dRDT, artesunate injection, and
+primaquine strength-specific obligations. Their observed stock results remain
+available. Four apparent-use charts keep RDT cassettes, ACT treatment courses,
+primaquine tablets, and artesunate injection ampoules separate.
 
-## Validated Standing
+The latest-month follow-up list carries the data refresh timestamp and precise
+technical reason. Detailed stock tables sit below the management visuals and
+are used only when a result needs explanation. A concise Arabic explanation is
+embedded in the dashboard; the full controlled Arabic guide is
+`HF_STOCK_DASHBOARD_GLOSSARY_AR.md`.
 
-| measure | value |
+## Validated Reporting Standing
+
+The coverage product contains exactly 63,504 rows: 1,512 HFs × six completed
+months × seven accepted reporting items. For June 2026 at the July 3 source
+watermark:
+
+| management result | HFs |
 | --- | ---: |
-| latest-position rows | 9,892 |
-| HFs represented | 1,501 |
-| HFs with routine evidence | 1,245 |
-| positions still from campaign opening | 1,757 |
-| latest positions reporting zero | 2,293 |
-| January–June HF/product/month rows | 25,326 |
-| quantity-supported rows | 20,124 |
-| prior-position gap rows | 5,202 |
-| closing-above-supported-availability rows | 1,273 |
+| expected | 1,512 |
+| submission received | 440 |
+| usable report | 329 |
+| report received; needs review | 111 |
+| no report received as of refresh | 1,072 |
 
-All represented HF rows carry current governorate and district context. The
-supported January campaign openings range from `2026-01-10` through
-`2026-01-17`; the January close is `2026-01-31`, producing 1,982 supported
-campaign-to-close comparisons spanning 14–21 days.
+Usable HF-month coverage is 21.8%. June universal-product usable coverage is
+16.8% for primaquine family, 17.9% for mRDT, and 18.4%–18.7% across the four
+ACT products. These are as-of participation/usability results, not late or
+finality claims.
 
 ## Technical Validation
 
 The repository validator proved:
 
-- dashboard 191 is unpublished, has the expected slug, English and Arabic
-  management explainers, and exactly fourteen expected charts;
-- the two dataset populations reconcile to their accepted lower-layer grains;
-- dataset columns have labels/descriptions and metric sets are exact;
-- every apparent-use line chart is hard-scoped to one comparable-unit family
-  and retains product as a series;
-- all non-table visual charts emit cross-filters;
-- seven native filters have no hidden default scope;
-- the only chart datasource IDs are the two new semantic datasets;
-- current governorate/district management geography is complete; and
-- the repository-owned chart set is exact and has no unattached alternatives.
+- dashboard 191 is unpublished, has the expected slug and exactly 17 intended
+  charts;
+- datasets 176, 177, and 178 reconcile to 9,892 latest-position, 25,407
+  monthly-change, and 63,504 reporting-coverage rows;
+- coverage has exactly 1,512 HFs, six completed months, seven accepted items,
+  complete management geography, and zero selective-product denominator rows;
+- the four headline charts use the latest-month HF grain and exact metrics;
+- the reporting trend uses exactly three management states and the product
+  trend retains the accepted reporting item;
+- every apparent-use chart is scoped to one comparable-unit family and retains
+  product as a series;
+- the follow-up table carries refresh, action, and trace fields;
+- all non-table visuals emit cross-filters, nine native filters target only
+  compatible datasets, and rejected draft charts are absent.
 
-Superset MCP direct SQL independently verified the management counts, product-
-month stock-use values, January effective-date window, and source watermarks.
-App-context chart automation does not persist `query_context`; therefore MCP
-saved-chart replay may ignore form-data filters. The validator checks saved
-form-data unit/date scopes and direct SQL checks the intended results.
+Superset MCP independently confirmed dashboard title, 17-chart attachment,
+three datasets, unpublished state, and cross-filter configuration. Read-only
+SQL through Superset independently returned 1,512 expected, 440 submitted, and
+329 usable HFs, together with the three reporting states and product coverage
+values above.
 
 ## Source Standing And Gate
 
-The dashboard represents source standing
-`a391fee40a87ad574dadd71d953f7577`. The routine adapter ends at
-`2026-07-03 19:07:40.210323`; the AMDD adapter ends at
-`2026-02-12 13:31:35.117932`.
+The semantic products share business fingerprints between the local mirror and
+`postgresql.lab`. The coverage source watermark is
+`2026-07-03 16:57:36.895012+00`.
 
-The only remaining Sequence 10 gate is user review of terminology, visual
-flow, filters, and representative HF rows. Approval permits publication and
-entry to Sequence 11 refresh/ownership operationalization; it does not reopen
-the accepted stock model.
+The remaining Sequence 10 gate is user review of visual flow, terminology,
+filters, and representative HF rows. Approval permits publication and entry to
+Sequence 11 refresh/ownership operationalization; it does not reopen the
+accepted stock model.

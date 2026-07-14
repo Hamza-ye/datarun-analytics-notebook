@@ -139,7 +139,7 @@ nonblocking and does not reopen the HF model. The bounded latest-position and
 monthly-change semantic products are implemented and validated on both
 environments, closing Sequence 9 for the HF inventory delivery. Sequence 10 BI
 presentation is implemented as the technically validated, unpublished
-`HF Stock Use & Position Evidence` dashboard. The next gate is user review of
-terminology, visual flow, filters, and representative HF rows. Approval permits
-publication and entry to Sequence 11 refresh/ownership operationalization; it
-does not reopen the stock model.
+`HF Stock, Use & Reporting Coverage` dashboard. The next gate is user review
+of terminology, visual flow, filters, and representative HF rows. Approval
+permits publication and entry to Sequence 11 refresh/ownership
+operationalization; it does not reopen the stock model.

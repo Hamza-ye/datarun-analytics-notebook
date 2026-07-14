@@ -207,10 +207,13 @@ The bounded Sequence 9 latest-position, monthly-change, and reporting-coverage s
 are now implemented and validated in both environments without consuming
 Task36/Task37 reporting or adding optional Sequence 8 workflow policy.
 Sequence 10 now exposes those products through the unpublished dashboard
-`HF Stock Use & Position Evidence` (dashboard 191). Its product/unit-specific
-apparent-use charts, evidence views, geographic cross-filters, and HF drills
-pass technical validation. User presentation review is the current stop point;
-no additional source assessment or modeling gate precedes it.
+`HF Stock, Use & Reporting Coverage` (dashboard 191). It leads with exact
+expected, submitted, usable, and follow-up HF reporting counts, places bounded
+universal-product coverage beside product/unit-specific apparent-use charts,
+and drills to the responsible HF evidence. All three datasets, compatible
+cross-filters, denominator exclusions, and trace fields pass technical
+validation. User presentation review is the current stop point; no additional
+source assessment or modeling gate precedes it.
 
 Accepted evidence and handoffs:
 
