@@ -7,6 +7,14 @@
 - Do not treat a file as authority only because it is current or under
   `activities/`. Keep activity-specific routing inside its activity folder, not in this file.
 
+## Documentation Maintenance
+
+- Give each fact one authoritative home: contracts for durable rules, dated provenance/checkpoints for evidence or status, and code/SQL comments for non-obvious local rationale.
+- Keep READMEs as concise orientation and routing indexes; do not use them as chronological logs or duplicate contracts and results.
+- Link to the authority with brief local context instead of copying it; update only the authority and necessary indexes in the same change.
+- Prefer present-state documents. Replace, archive, or delete stale text instead of stacking addenda, standing sections, or parallel plans.
+- Document only what is needed to operate, validate, or understand a boundary; comments explain why, grain, and constraints, not readable code or SQL.
+
 ## DataRun Authority
 
 `upstream/` defines the shared DataRun source and reference boundary. Follow the authority order in `upstream/README.md`, beginning with:
