@@ -233,33 +233,34 @@ def management_summary(dataset, key):
                 FROM supply_work.supply_hf_reporting_coverage_semantic
             )
             SELECT
-                count(DISTINCT hf_uid) AS expected_hfs,
-                count(DISTINCT business_month) AS completed_months,
-                count(DISTINCT reporting_item_key) AS accepted_reporting_items,
-                min(business_month) AS first_business_month,
-                max(business_month) AS latest_completed_month,
-                max(data_as_of_timestamp) AS data_as_of_timestamp,
+                count(DISTINCT c.hf_uid) AS expected_hfs,
+                count(DISTINCT c.business_month) AS completed_months,
+                count(DISTINCT c.reporting_item_key)
+                    AS accepted_reporting_items,
+                min(c.business_month) AS first_business_month,
+                max(c.business_month) AS latest_completed_month,
+                max(c.data_as_of_timestamp) AS data_as_of_timestamp,
                 count(*) FILTER (
-                    WHERE business_month = lm.business_month
-                      AND coverage_grain = 'hf_month'
+                    WHERE c.business_month = lm.business_month
+                      AND c.coverage_grain = 'hf_month'
                 ) AS latest_expected_hfs,
                 count(*) FILTER (
-                    WHERE business_month = lm.business_month
-                      AND coverage_grain = 'hf_month'
-                      AND submission_received_flag
+                    WHERE c.business_month = lm.business_month
+                      AND c.coverage_grain = 'hf_month'
+                      AND c.submission_received_flag
                 ) AS latest_hfs_reporting,
                 count(*) FILTER (
-                    WHERE business_month = lm.business_month
-                      AND coverage_grain = 'hf_month'
-                      AND usable_reporting_item_flag
+                    WHERE c.business_month = lm.business_month
+                      AND c.coverage_grain = 'hf_month'
+                      AND c.usable_reporting_item_flag
                 ) AS latest_usable_hf_reports,
                 count(*) FILTER (
-                    WHERE business_month = lm.business_month
-                      AND coverage_grain = 'hf_month'
-                      AND NOT usable_reporting_item_flag
+                    WHERE c.business_month = lm.business_month
+                      AND c.coverage_grain = 'hf_month'
+                      AND NOT c.usable_reporting_item_flag
                 ) AS latest_hfs_requiring_followup,
                 count(*) FILTER (
-                    WHERE reporting_item_key IN (
+                    WHERE c.reporting_item_key IN (
                         'drdt',
                         'artesunate_injection',
                         'primaquine_15mg',
@@ -267,10 +268,10 @@ def management_summary(dataset, key):
                     )
                 ) AS selective_denominator_rows,
                 count(*) FILTER (
-                    WHERE district_org_unit_uid IS NULL
-                       OR governorate_org_unit_uid IS NULL
+                    WHERE c.district_org_unit_uid IS NULL
+                       OR c.governorate_org_unit_uid IS NULL
                 ) AS rows_without_management_geography
-            FROM supply_work.supply_hf_reporting_coverage_semantic
+            FROM supply_work.supply_hf_reporting_coverage_semantic c
             CROSS JOIN latest_month lm
             GROUP BY lm.business_month
         """
