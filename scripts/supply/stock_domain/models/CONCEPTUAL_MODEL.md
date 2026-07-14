@@ -14,6 +14,23 @@ coverage, and trace.
 
 This is an alignment of accepted work, not a new source reconstruction.
 
+## What This Step Actually Changes
+
+Sequence 3 makes one conceptual separation across the work that already
+exists:
+
+| existing routine/AMDD content | shared conceptual treatment |
+| --- | --- |
+| routine and AMDD stocktakes | stock-observation facts with their existing source-specific grains |
+| routine receipt and four accepted AMDD movement lanes | stock-movement facts with their existing source-specific parties and times |
+| routine selected snapshots and residuals | derived projections over routine facts |
+| AMDD selected stocktakes, Task35 visit/accountability quantities, and Task36 boundary context | derived projections over AMDD facts |
+| adjustment, correction, and replenishment decision records | unavailable until an actual accepted source/workflow exists |
+
+This does not replace Task35/Task36, rederive dashboard metrics, or choose a
+new physical table. It prevents a calculated Task35/Task36 quantity from being
+stored or described later as if DataRun directly observed it.
+
 ## Conceptual Layers
 
 ```text
@@ -228,23 +245,32 @@ Later logical contracts may use separate physical facts or bounded adapters.
 They must conform to these conceptual families and preserve source-specific
 provenance.
 
-## Proposed POS-003 Decisions
+## Single POS-003 Acceptance Question
 
-1. Accept stock observation and stock movement as shared conceptual observed-
-   fact families with source-specific specializations and grains.
-2. Accept adjustment, correction, and stock decision as distinct conceptual
-   fact families, while creating no current facts or physical requirement for
-   them until accepted sources exist.
-3. Accept selected observations, campaign visit basis, routine residuals,
-   accountability comparisons, stock positions, reporting states, and issues
-   as derived projections—not observed facts.
-4. Require typed party context, product/unit context, exact business-time role,
-   source scope/trace, rule version, watermark, and availability status as
-   conceptual dimensions where applicable.
-5. Preserve routine and AMDD provenance and specialization even when they map
-   to the same shared fact family.
-6. Keep incomplete-ledger, official opening/reset, current/latest/as-of,
-   applicability, correction, stockout, replenishment, and operational-case
-   questions at their already scheduled later gates.
+Accept one shared conceptual boundary:
 
-Acceptance closes Sequence 3 and starts Sequence 4 population/time modeling.
+> DataRun stocktakes and accepted movement lanes remain the recorded facts.
+> Existing selections, campaign boundaries, residuals, accountability
+> comparisons, positions, reporting states, and issue classifications remain
+> traceable derived projections. Routine and AMDD keep their own provenance.
+> Adjustment, correction, and decision facts are introduced only when a real
+> accepted source or workflow exists.
+
+This one acceptance closes Sequence 3. It accepts no new dashboard metric,
+physical schema, stockout policy, replenishment formula, or official routine
+reset.
+
+## Exact Ownership Of Remaining Work
+
+| item | definition/decision sequence | contract/build sequence |
+| --- | --- | --- |
+| selected-period, latest-reported, and as-of stock | Sequence 4 population/time model | Sequence 5 contract; Sequence 6 thin slice; Sequence 7 implementation |
+| AMDD boundary as official routine opening/reset | Sequence 4 effective-time/coverage decision | Sequence 5 contract; Sequence 6 proof; Sequence 7 implementation |
+| routine HF/product applicability | Sequence 4 population authority | Sequence 5 contract; Sequence 6 proof; Sequence 7 implementation |
+| correction linkage and precedence | Sequence 5 source/fact contract | Sequence 7 ingestion support where available; Sequence 8 correction/reconciliation overlay and lifecycle |
+| stockout and near-stockout policy | Sequence 8 operational policy | Sequence 9 consumer semantic view; Sequence 10 BI |
+| replenishment need and recommended delivery | Sequence 8 policy/decision semantics | Sequence 9 planning view; Sequence 10 BI |
+
+If a required upstream fact does not exist, the owning sequence must state that
+the historical claim is unavailable and specify the future source interface;
+it may not postpone the item again under an unnamed later gate.
