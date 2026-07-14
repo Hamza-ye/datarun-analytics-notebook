@@ -17,8 +17,9 @@ Use documents in this order:
 2. [REFERENCE_LIST_LAYERING_CONTRACT.md](/home/hamza/datarun_analytics/scripts/upstream/REFERENCE_LIST_LAYERING_CONTRACT.md)
 3. [LAYER_SURFACE_RECONCILIATION_2026-07-03.md](/home/hamza/datarun_analytics/scripts/upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md)
 4. [REF_CORE_MINIMAL_SPINE.md](/home/hamza/datarun_analytics/scripts/upstream/REF_CORE_MINIMAL_SPINE.md)
-5. Domain worksheets and comparison notes in this folder
-6. Dated checkpoints in [../../checkpoints/](/home/hamza/datarun_analytics/checkpoints)
+5. [ACTIVITY_OPERATIONAL_TOPOLOGY_DISCOVERY_PLAYBOOK.md](/home/hamza/datarun_analytics/scripts/upstream/ACTIVITY_OPERATIONAL_TOPOLOGY_DISCOVERY_PLAYBOOK.md) when onboarding or reassessing an activity
+6. Domain worksheets and comparison notes in this folder
+7. Dated checkpoints in [../../checkpoints/](/home/hamza/datarun_analytics/checkpoints)
 
 When a checkpoint conflicts with a contract, the contract wins unless the
 contract is deliberately patched.
@@ -59,6 +60,10 @@ contract is deliberately patched.
   distribution is the first declared supply work family using these generic
   surfaces. AMDD inventory, stocktake, product/unit, and accountability
   semantics remain downstream supply contracts.
+
+2026-07-14:
+
+- [ACTIVITY_OPERATIONAL_TOPOLOGY_DISCOVERY_PLAYBOOK.md](/home/hamza/datarun_analytics/scripts/upstream/ACTIVITY_OPERATIONAL_TOPOLOGY_DISCOVERY_PLAYBOOK.md): reusable read-only activity onboarding procedure covering planned eligibility, assignment/team/target topology, occupancy, managed-team selectability, template/reference-field structure, observed participation, candidate semantics, and next-layer ownership.
 
 SQL checks and builds:
 
