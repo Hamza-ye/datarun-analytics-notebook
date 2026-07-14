@@ -2,12 +2,14 @@
 
 Date started: 2026-07-12
 
-Status: Sequences 0 through 6 are accepted. Routine and AMDD technology-neutral
+Status: Sequences 0 through 6 are accepted, and Sequence 7 is implemented and
+validated on the isolated local mirror. Routine and AMDD technology-neutral
 handoffs are complete through ADR-009 and ADR-017, the shared conceptual model
 is accepted through `POS-003`, and the bounded HF time model closes
 `POS-001`. The small HF inventory logical contract closes Sequence 5, its
-representative thin slice closes Sequence 6, and Sequence 7 is active for the
-durable lower-layer build.
+representative thin slice closes Sequence 6. The bounded durable lower-layer
+build passes all checks and idempotent replay locally; remote deployment is the
+next controlled checkpoint.
 
 ## Purpose
 
@@ -125,6 +127,9 @@ conflict and decide it explicitly before patching that contract.
 - [Accepted HF inventory time model](models/TIME_AND_POPULATION_MODEL.md)
 - [Accepted HF inventory logical contract](contracts/HF_INVENTORY_LOGICAL_CONTRACT.md)
 - [Accepted HF inventory thin slice](provenance/sequence6_hf_inventory_thin_slice_2026-07-14.md)
+- [Validated HF inventory lower layers](provenance/sequence7_hf_inventory_lower_layers_2026-07-14.md)
+- [Durable HF inventory build](../70_build_supply_hf_inventory_lower_layers.sql)
+- [Durable HF inventory checks](../71_check_supply_hf_inventory_lower_layers.sql)
 - [Agent working protocol](runbooks/AGENT_WORKING_PROTOCOL.md)
 - [Local mirror workflow](runbooks/LOCAL_MIRROR_WORKFLOW.md)
 - [Sequence 0 provenance](provenance/sequence0_stock_domain_control_framework_2026-07-12.md)
@@ -143,7 +148,7 @@ not accept the unresolved business definitions inside it.
 | 4 | Specify population and time semantics. | Conceptual fact families identified. | For the active HF slice, campaign opening, routine period, selected-month, latest-reported, and evidence-watermark meanings are accepted. | `accepted_2026_07_14` |
 | 5 | Specify logical facts and data contracts. | Conceptual and bounded HF time decisions accepted. | For the active HF slice, a reviewer can challenge grain, lineage, time, units, selection, derivation, status, and trace without reading SQL. | `accepted_2026_07_14` |
 | 6 | Prove a representative thin vertical slice. | Required contracts accepted for a bounded slice. | Source-to-output trace and representative normal, missing, competing, excluded-unit, campaign-opening, and negative-residual HF cases pass review. | `accepted_2026_07_14` |
-| 7 | Implement and validate durable lower layers. | Thin slice accepted. | Active-delivery invariants and deterministic fact/projection replay checks pass. | `active_2026_07_14` |
+| 7 | Implement and validate durable lower layers. | Thin slice accepted. | Active-delivery invariants and deterministic fact/projection replay checks pass. | `validated_local_2026_07_14_remote_pending` |
 | 8 | Add issue, correction, and reconciliation semantics. | Stable stock-position/issue keys exist. | Lifecycle and non-destructive corrective overlays are accepted. | `not_started` |
 | 9 | Build consumer-specific semantic products. | Shared facts and operational semantics accepted. | Each consumer surface has an accepted purpose, grain, and aggregation contract. | `not_started` |
 | 10 | Build or revise BI surfaces. | Semantic inputs accepted and aggregation-safe. | User review, traceability, defaults, and reconciliations pass. | `not_started` |
@@ -179,9 +184,11 @@ latest-reported, campaign-opening interval, and watermark meanings without
 claiming historical as-of reconstruction or an HF/product denominator.
 The accepted small HF inventory logical contract closes Sequence 5 without
 choosing a universal stock table or reopening source assessment. The accepted
-source-to-output thin slice closes Sequence 6 with all invariants passing and
-authorizes Sequence 7's bounded durable lower-layer build. Existing contracts,
-consumer tables, and Superset remain unchanged.
+source-to-output thin slice closes Sequence 6. Sequence 7's durable bounded HF
+inventory tables pass independent checks and unchanged-source replay on the
+isolated local mirror. Remote replay remains a controlled deployment
+checkpoint because both configured SSH routes were unavailable. Existing
+contracts, consumer tables, and Superset remain unchanged.
 
 Accepted evidence and handoffs:
 

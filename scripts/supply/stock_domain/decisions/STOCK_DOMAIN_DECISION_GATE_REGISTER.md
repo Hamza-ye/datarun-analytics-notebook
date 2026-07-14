@@ -131,6 +131,7 @@ and explicit program-owner decision recorded at `POS-003`. The accepted HF
 time model closes bounded Sequence 4 and `POS-001`. The accepted HF inventory
 logical contract closes Sequence 5. The accepted representative HF thin slice
 closes Sequence 6 with source trace and invariants passing. Sequence 7 is
-active for the bounded durable HF inventory build; no additional assessment
-gate precedes it unless implementation exposes an unsupported meaning required
-by an active output.
+implemented and validated on the isolated local mirror with deterministic
+replay. The next checkpoint is remote identity/freshness confirmation, build,
+and checks; it is not another domain-assessment gate. Optional Sequence 8
+workflow policy remains nonblocking and does not reopen the HF model.
