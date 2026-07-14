@@ -135,4 +135,7 @@ implemented and validated on the isolated local mirror and `postgresql.lab`,
 with identical deterministic business fingerprints at the recorded adapter
 standing. Adapter refresh/readiness remains explicitly owned by `OPS-001`; it
 does not reopen the domain model. Optional Sequence 8 workflow policy remains
-nonblocking and does not reopen the HF model.
+nonblocking and does not reopen the HF model. The bounded latest-position and
+monthly-change semantic products are implemented and validated on both
+environments, closing Sequence 9 for the HF inventory delivery. Sequence 10 BI
+presentation is the next delivery responsibility.

@@ -19,10 +19,12 @@ The retired assignment roster scripts under
 [archive/2026-07-02_assignment_roster_retired/](/home/hamza/datarun_analytics/scripts/supply/archive/2026-07-02_assignment_roster_retired)
 are removal-bound; assignment scope now comes from `ref_core.relationship`.
 
-The new durable stock-domain requirements and modeling program is governed from
+The durable stock-domain requirements, accepted HF inventory model, and current
+consumer path are governed from
 [stock_domain/README.md](/home/hamza/datarun_analytics/scripts/supply/stock_domain/README.md).
-Its Sequence 0 documents baseline the current routine, AMDD, boundary, and BI
-standing without changing accepted contracts or authorizing implementation.
+Sequences 0 through 7 and the bounded Sequence 9 semantic products are now
+implemented and validated. Older Task36/Task37/dashboard work remains
+investigative and does not define the current HF inventory model.
 
 The current authority is upstream:
 
@@ -54,6 +56,11 @@ Supply conformance to the observed-work boundary:
 
 Current standing:
 
+- The current HF inventory path is scripts 70 through 73. It materializes
+  accepted routine observations, exceptional routine top-ups, separate AMDD
+  visit components, campaign-derived routine opening, positions, bounded
+  intervals, latest-position semantics, and monthly-change semantics. It is
+  validated locally and on `postgresql.lab` at explicit adapter watermarks.
 - Routine assignment-scope enrichment is not carried by
   `supply_routine_stock_movement_observed_detail`; it is now read by
   `supply_routine_stock_movement_authority_projection`.
@@ -88,8 +95,9 @@ Current standing:
   `activity.start_date/end_date` is accepted as the planned AMDD activity
   window `2026-01-09..2026-01-15` for timing/status only. It is not a row
   exclusion rule and does not select stocktake snapshots.
-  `wh_stocktake_hf_901` is routine HF monthly stocktake, not AMDD-eligible in
-  the current activity.
+  `wh_stocktake_hf_901` is shared: it supplies routine HF monthly closing
+  observations in routine context and target-HF visit stock observations in
+  the accepted AMDD context. Context and party role determine meaning.
 - The upstream generic activity/template semantic reference candidate is now
   landed in `ref_core.activity_template_scope`,
   `ref_core.activity_semantic_role`, and
@@ -120,8 +128,9 @@ Current standing:
   [62_check_supply_amdd_reconciliation_accountability_candidate.sql](/home/hamza/datarun_analytics/scripts/supply/62_check_supply_amdd_reconciliation_accountability_candidate.sql).
   The checked output is
   `supply_work.supply_amdd_reconciliation_accountability_candidate`.
-  The next AMDD pause is before the Task36 AMDD/routine campaign-boundary
-  interface contract.
+  Task35 remains retained evidence for the accepted campaign-visit component
+  shape; the current stock-domain path no longer pauses on or consumes the
+  later Task36/Task37 reporting structure.
 - Layer and naming rules are recorded in
   [../upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md](/home/hamza/datarun_analytics/scripts/upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md).
 
@@ -135,6 +144,13 @@ still needs a `removal_bound` object, stop and fix the candidate path instead
 of carrying the old surface forward.
 
 ## Active Scripts
+
+Current bounded HF inventory path:
+
+- [70_build_supply_hf_inventory_lower_layers.sql](/home/hamza/datarun_analytics/scripts/supply/70_build_supply_hf_inventory_lower_layers.sql)
+- [71_check_supply_hf_inventory_lower_layers.sql](/home/hamza/datarun_analytics/scripts/supply/71_check_supply_hf_inventory_lower_layers.sql)
+- [72_build_supply_hf_inventory_semantic_products.sql](/home/hamza/datarun_analytics/scripts/supply/72_build_supply_hf_inventory_semantic_products.sql)
+- [73_check_supply_hf_inventory_semantic_products.sql](/home/hamza/datarun_analytics/scripts/supply/73_check_supply_hf_inventory_semantic_products.sql)
 
 Observed work:
 
@@ -489,6 +505,15 @@ Removal-bound legacy cleanup gate:
 
 Candidate:
 
+- `supply_work.supply_hf_inventory_build_metadata`
+- `supply_work.supply_hf_inventory_routine_observation`
+- `supply_work.supply_hf_inventory_routine_topup`
+- `supply_work.supply_hf_inventory_amdd_component`
+- `supply_work.supply_hf_inventory_campaign_opening`
+- `supply_work.supply_hf_inventory_position`
+- `supply_work.supply_hf_inventory_interval`
+- `supply_work.supply_hf_inventory_latest_position_semantic`
+- `supply_work.supply_hf_inventory_monthly_change_semantic`
 - `supply_work.supply_routine_stock_movement_observed_detail`
 - `supply_work.supply_routine_authority_exception`
 - `supply_work.supply_routine_authority_exception_active`
