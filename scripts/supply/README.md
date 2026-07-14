@@ -398,24 +398,43 @@ AMDD boundary dashboard presentation layer:
 - [provenance/task39_supply_amdd_boundary_dashboard_presentation_2026-07-12.md](/home/hamza/datarun_analytics/scripts/supply/provenance/task39_supply_amdd_boundary_dashboard_presentation_2026-07-12.md)
 
 Task39 is built and checked with no errors. It produced `19,308`
-stock-position dashboard rows and `457` MU/product/month summary rows. This is
-now the primary Superset dashboard grain. Task37 issue-class rows remain
-drilldown context and must not be used as the first-look operational headline.
+stock-position dashboard rows and `457` MU/product/month summary rows. These
+remain investigative Task39 outputs and are not the active stock-domain BI
+grain. New HF inventory consumers must use scripts 70 through 73 and their
+accepted stock-domain contracts.
 
-Supply Superset dashboard layer:
+Current stock-domain Superset layer:
+
+- [dashboards/apply_supply_hf_inventory_superset_dashboard.py](/home/hamza/datarun_analytics/scripts/supply/dashboards/apply_supply_hf_inventory_superset_dashboard.py)
+- [dashboards/validate_supply_hf_inventory_superset_dashboard.py](/home/hamza/datarun_analytics/scripts/supply/dashboards/validate_supply_hf_inventory_superset_dashboard.py)
+- [dashboards/HF_INVENTORY_DASHBOARD_GUIDE.md](/home/hamza/datarun_analytics/scripts/supply/dashboards/HF_INVENTORY_DASHBOARD_GUIDE.md)
+- [dashboards/HF_STOCK_MANAGEMENT_REVIEW_BRIEF.md](/home/hamza/datarun_analytics/scripts/supply/dashboards/HF_STOCK_MANAGEMENT_REVIEW_BRIEF.md)
+- [stock_domain/provenance/sequence10_hf_stock_management_dashboard_2026-07-14.md](/home/hamza/datarun_analytics/scripts/supply/stock_domain/provenance/sequence10_hf_stock_management_dashboard_2026-07-14.md)
+
+The unpublished `HF Stock Use & Position Evidence` draft is dashboard 191 at
+`https://analytics.nmcpye.org/superset/dashboard/191/`. It consumes only the
+two script-72 semantic products, leads with product/unit-specific apparent
+stock use, and cross-filters visual signals to HF evidence. Publication is
+pending user review.
+
+Investigative AMDD boundary Superset layer:
 
 - [dashboards/apply_supply_amdd_boundary_superset_dashboard.py](/home/hamza/datarun_analytics/scripts/supply/dashboards/apply_supply_amdd_boundary_superset_dashboard.py)
 - [dashboards/validate_supply_amdd_boundary_superset_dashboard.py](/home/hamza/datarun_analytics/scripts/supply/dashboards/validate_supply_amdd_boundary_superset_dashboard.py)
 - [dashboards/SUPPLY_AMDD_BOUNDARY_DASHBOARD_GLOSSARY_EN.md](/home/hamza/datarun_analytics/scripts/supply/dashboards/SUPPLY_AMDD_BOUNDARY_DASHBOARD_GLOSSARY_EN.md)
 - [provenance/task38_supply_amdd_boundary_superset_dashboard_2026-07-12.md](/home/hamza/datarun_analytics/scripts/supply/provenance/task38_supply_amdd_boundary_superset_dashboard_2026-07-12.md)
 
-Task38 created the live Superset dashboard
+Task38 created the investigative Superset dashboard
 `AMDD/Routine Boundary Investigation` at
 `https://analytics.nmcpye.org/superset/dashboard/190/`. It uses only the
 checked Task37 projection, issue queue, and source trace tables. Post-install
 validation should be rerun when the Superset k8s SSH path is stable.
 
 Next path:
+
+The active path is user review of dashboard 191, followed by Sequence 11
+refresh/ownership operationalization. Dashboard 190 and Task36/Task37/Task39
+must not be used to revise or validate the active HF stock-domain model.
 
 Completed in `fbbbd66`: lower routine layers now keep observed source values
 and authority context separate from product/base-unit meaning.

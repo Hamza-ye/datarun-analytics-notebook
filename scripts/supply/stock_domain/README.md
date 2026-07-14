@@ -3,13 +3,15 @@
 Date started: 2026-07-12
 
 Status: Sequences 0 through 7 and the bounded Sequence 9 HF consumer layer are
-complete on the isolated local mirror and `postgresql.lab`. Routine and AMDD
+complete on the isolated local mirror and `postgresql.lab`; Sequence 10 has a
+technically validated unpublished management dashboard awaiting user review.
+Routine and AMDD
 technology-neutral handoffs are complete through ADR-009 and ADR-017, the
 shared conceptual model is accepted through `POS-003`, and the bounded HF time
 model closes `POS-001`. The lower layers and two consumer semantic products
 pass all checks and reproduce identical business outputs across both
-environments at their explicit retained-adapter watermarks. Optional Sequence 8
-correction/case workflow remains deferred and nonblocking.
+environments at their explicit retained-adapter watermarks. Optional Sequence
+8 correction/case workflow remains deferred and nonblocking.
 
 ## Purpose
 
@@ -35,7 +37,7 @@ acceptance of a business interpretation.
 
 ## Active Delivery Boundary
 
-The active objective through Sequences 4–7 is a small, analysable HF inventory
+The active objective through Sequences 4–10 is a small, analysable HF inventory
 model. It must deliver:
 
 - HF/product stock observations;
@@ -130,6 +132,10 @@ conflict and decide it explicitly before patching that contract.
 - [Accepted HF inventory thin slice](provenance/sequence6_hf_inventory_thin_slice_2026-07-14.md)
 - [Deployed and validated HF inventory lower layers](provenance/sequence7_hf_inventory_lower_layers_2026-07-14.md)
 - [Deployed and validated HF inventory semantic products](provenance/sequence9_hf_inventory_semantic_products_2026-07-14.md)
+- [HF stock management dashboard contract](contracts/HF_INVENTORY_DASHBOARD_PRESENTATION_CONTRACT.md)
+- [Validated unpublished HF stock management dashboard](provenance/sequence10_hf_stock_management_dashboard_2026-07-14.md)
+- [HF stock dashboard guide](../dashboards/HF_INVENTORY_DASHBOARD_GUIDE.md)
+- [HF stock management review brief](../dashboards/HF_STOCK_MANAGEMENT_REVIEW_BRIEF.md)
 - [Durable HF inventory build](../70_build_supply_hf_inventory_lower_layers.sql)
 - [Durable HF inventory checks](../71_check_supply_hf_inventory_lower_layers.sql)
 - [HF inventory semantic build](../72_build_supply_hf_inventory_semantic_products.sql)
@@ -155,7 +161,7 @@ not accept the unresolved business definitions inside it.
 | 7 | Implement and validate durable lower layers. | Thin slice accepted. | Active-delivery invariants and deterministic fact/projection replay checks pass. | `implemented_validated_remote_2026_07_14` |
 | 8 | Add issue, correction, and reconciliation semantics. | Stable stock-position/issue keys exist. | Lifecycle and non-destructive corrective overlays are accepted. | `deferred_nonblocking_hf_inventory_v1` |
 | 9 | Build consumer-specific semantic products. | Shared facts and required status semantics accepted. | Each consumer surface has an accepted purpose, grain, and aggregation contract. | `implemented_validated_remote_2026_07_14` |
-| 10 | Build or revise BI surfaces. | Semantic inputs accepted and aggregation-safe. | User review, traceability, defaults, and reconciliations pass. | `not_started` |
+| 10 | Build or revise BI surfaces. | Semantic inputs accepted and aggregation-safe. | User review, traceability, defaults, and reconciliations pass. | `unpublished_draft_validated_review_required_2026_07_14` |
 | 11 | Operationalize ownership and maintenance. | Production surfaces accepted. | Refresh, monitoring, versioning, deprecation, and runbooks are owned. | `not_started` |
 
 ## Current Stop Point
@@ -198,6 +204,11 @@ remain unchanged.
 The bounded Sequence 9 latest-position and monthly-change semantic products
 are now implemented and validated in both environments without consuming
 Task36/Task37 reporting or adding optional Sequence 8 workflow policy.
+Sequence 10 now exposes those products through the unpublished dashboard
+`HF Stock Use & Position Evidence` (dashboard 191). Its product/unit-specific
+apparent-use charts, evidence views, geographic cross-filters, and HF drills
+pass technical validation. User presentation review is the current stop point;
+no additional source assessment or modeling gate precedes it.
 
 Accepted evidence and handoffs:
 
