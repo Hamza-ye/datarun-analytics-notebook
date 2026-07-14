@@ -1,20 +1,45 @@
-# Agent Workspace Notes
+# Repository Agent Guide
+
+## Working Rules
+
+- Start with `README.md`. Inspect `git status` and preserve unrelated changes.
+- Keep changes scoped, review the diff, and stage explicit paths.
+- Do not treat a file as authority only because it is current or under
+  `activities/`. Keep activity-specific routing inside its activity folder, not in this file.
+
+## DataRun Authority
+
+`upstream/` defines the shared DataRun source and reference boundary. Follow the authority order in `upstream/README.md`, beginning with:
+
+- `upstream/PLATFORM_CANONICAL_SOURCE_CONTRACT.md`
+- `upstream/REFERENCE_LIST_LAYERING_CONTRACT.md`
+
+Contracts override checkpoints, provenance, and archived material unless a contract is deliberately patched. Treat those historical areas as evidence, not active authority.
+
+## Database Environments
+
+```text
+operational DataRun database
+-> periodic automatic Airbyte sync
+-> postgresql.lab / 192.168.1.210 / datarun_meta (<-- upstream datarun analytics, downstream SQLs run env, and superset datasource)
+   - public: automatic and advancing
+   - pivot: manual and potentially stale
+-> local Docker mirror: datarun_meta_mirror_pg18
+   - 127.0.0.1:5456 / datarun_meta / postgres
+```
+
+Superset reads the remote `datarun_meta`. The local mirror is a disposable analytical lab, not a freshness-controlled replica or deployment target. Its purpose is current-enough schemas and table semantics, representative activity data for assessment/build/replay, and fallback access when SSH is unavailable.
+
+The user decides when to refresh it. Agents must not investigate freshness or refresh it unless explicitly requested. A requested refresh is only: fresh remote archive -> drop/recreate local database -> restore -> schema/extension smoke check. Do not add a local rollback dump or deep freshness comparison.
+
+Default database investigation to read-only. Any authorized analytics mutation must be reproducible from repository SQL and validated separately against the intended environment.
 
 ## Superset MCP
 
-This workspace has a local Apache Superset MCP connection configured in
-`.mcp.json`:
-
-```text
-http://127.0.0.1:5008/mcp
-```
-
-Before Superset dashboard, chart, SQL Lab, or dataset work, read:
+Before dashboard, chart, SQL Lab, or dataset work, read:
 
 - `superset-lab/START_HERE.md`
 - `superset-lab/MCP_ENABLEMENT_STATUS.md`
 - `superset-lab/USER_MCP_PLAYBOOK.md`
 
-Use the local MCP flow for agents running from this repo.
-
-Current MCP auth is dev mode as Superset `admin`.
+Use the repository MCP configuration in `.mcp.json`; the local endpoint is `http://127.0.0.1:5008/mcp`. Keep deployment state and other volatile Superset details in `superset-lab/`, not in this file.
