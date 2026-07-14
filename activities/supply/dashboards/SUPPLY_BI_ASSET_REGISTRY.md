@@ -1,6 +1,6 @@
 # Supply BI Asset Registry
 
-Date updated: 2026-07-14
+Date updated: 2026-07-15
 
 ## Malaria Service and HF Stock Alignment
 
@@ -63,3 +63,30 @@ Status: unpublished, technically validated, pending user review.
 
 Dashboard 191 consumes exactly datasets 176, 177, and 178. Dashboard 190 and
 Task36/Task37/Task39 reporting surfaces are not inputs.
+
+## AMDD/Routine Boundary Investigation
+
+Status: live, validated, investigative.
+
+| asset | ID | title or source |
+| --- | ---: | --- |
+| dashboard | 190 | `AMDD/Routine Boundary Investigation` |
+| dataset | 171 | `supply_work.supply_amdd_routine_boundary_reporting_projection` |
+| dataset | 172 | `supply_work.supply_amdd_routine_boundary_issue_queue` |
+| dataset | 173 | `supply_work.supply_amdd_routine_boundary_source_trace` |
+| dataset | 174 | `supply_work.supply_amdd_boundary_stock_position_dashboard` |
+| dataset | 175 | `supply_work.supply_amdd_boundary_mu_stock_summary_dashboard` |
+| chart | 549 | `AMDD Boundary - Stock Positions Modeled` |
+| chart | 550 | `AMDD Boundary - Current Stock Quantity` |
+| chart | 539 | `AMDD Boundary - HFs With Stockout` |
+| chart | 540 | `AMDD Boundary - HFs Near Stockout` |
+| chart | 543 | `AMDD Boundary - First Look Summary` |
+| chart | 544 | `AMDD Boundary - MU Stock Risk Summary` |
+| chart | 545 | `AMDD Boundary - Issue Class Drilldown` |
+| chart | 546 | `AMDD Boundary - Monthly Stock Risk Trend` |
+| chart | 547 | `AMDD Boundary - HF Product Stock Queue` |
+| chart | 548 | `AMDD Boundary - Stock Change Drilldown` |
+| chart | 538 | `AMDD Boundary - Source Trace Coverage` |
+
+Dashboard 190 is a separate investigative surface. It is not an input to the
+HF inventory or malaria service-alignment dashboards.

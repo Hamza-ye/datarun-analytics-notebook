@@ -228,8 +228,20 @@ every intentional exclusion or changed derivation.
 
 ## Required Invariants
 
-The build must prove the active delivery invariants in the program README plus:
+The build must prove:
 
+- accepted observations and movements conserve their contributing source rows
+  and quantities;
+- routine and AMDD provenance never collapse;
+- unit-dependent arithmetic consumes only unit-ready evidence;
+- official routine opening stock equals its traceable, visit-aligned AMDD
+  stocktake and receipt components;
+- damage remains a separate fact and is not subtracted twice;
+- missing, competing, excluded, or review-required evidence never becomes zero
+  or hidden accepted truth;
+- selection and projection are deterministic under named rule versions;
+- every published quantity drills to its contributing source records;
+- rebuilds are idempotent and expose source, reference, and build watermarks;
 - uniqueness at every accepted grain and rule version;
 - no observation is assigned a movement sign;
 - no source event disappears when candidates are grouped or selected;

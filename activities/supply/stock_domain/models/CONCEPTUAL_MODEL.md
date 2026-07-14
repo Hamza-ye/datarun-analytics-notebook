@@ -271,11 +271,11 @@ quantity as a derived projection over separately recorded stocktake and
 receipt facts, not as reset/supersession.
 
 The first delivery through Sequences 4–7 is the bounded HF inventory slice in
-the [program README](../README.md#active-delivery-boundary). Other conceptual
-families remain available for later work but are not prerequisites for that
-slice. No new routine or AMDD assessment is permitted before its thin slice
-unless implementation exposes a concrete unsupported assumption in an active
-output.
+the [HF inventory logical contract](../contracts/HF_INVENTORY_LOGICAL_CONTRACT.md).
+Other conceptual families remain available for later work but are not
+prerequisites for that slice. No new routine or AMDD assessment is permitted
+before its thin slice unless implementation exposes a concrete unsupported
+assumption in an active output.
 
 ## Ownership Of Remaining Work
 
