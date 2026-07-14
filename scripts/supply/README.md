@@ -408,6 +408,7 @@ Current stock-domain Superset layer:
 - [dashboards/apply_supply_hf_inventory_superset_dashboard.py](/home/hamza/datarun_analytics/scripts/supply/dashboards/apply_supply_hf_inventory_superset_dashboard.py)
 - [dashboards/validate_supply_hf_inventory_superset_dashboard.py](/home/hamza/datarun_analytics/scripts/supply/dashboards/validate_supply_hf_inventory_superset_dashboard.py)
 - [dashboards/HF_INVENTORY_DASHBOARD_GUIDE.md](/home/hamza/datarun_analytics/scripts/supply/dashboards/HF_INVENTORY_DASHBOARD_GUIDE.md)
+- [dashboards/HF_STOCK_DASHBOARD_GLOSSARY_AR.md](/home/hamza/datarun_analytics/scripts/supply/dashboards/HF_STOCK_DASHBOARD_GLOSSARY_AR.md)
 - [dashboards/HF_STOCK_MANAGEMENT_REVIEW_BRIEF.md](/home/hamza/datarun_analytics/scripts/supply/dashboards/HF_STOCK_MANAGEMENT_REVIEW_BRIEF.md)
 - [stock_domain/provenance/sequence10_hf_stock_management_dashboard_2026-07-14.md](/home/hamza/datarun_analytics/scripts/supply/stock_domain/provenance/sequence10_hf_stock_management_dashboard_2026-07-14.md)
 

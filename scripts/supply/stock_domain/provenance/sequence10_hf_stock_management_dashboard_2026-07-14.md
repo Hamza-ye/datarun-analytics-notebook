@@ -35,7 +35,9 @@ Four line charts keep quantities in separate comparable-unit families: RDT
 cassettes, ACT treatment courses, primaquine tablets with strength retained,
 and artesunate injection ampoules. Two evidence visuals, two latest-position
 visuals, four headline counts, and two final HF drill tables complete the
-surface. Click-driven and native filters connect the visuals to drill rows.
+surface. Click-driven and native filters connect the visuals to drill rows. A
+concise Arabic glossary is embedded in the dashboard, with the full controlled
+Arabic guide in `HF_STOCK_DASHBOARD_GLOSSARY_AR.md`.
 
 ## Validated Standing
 
@@ -60,8 +62,8 @@ campaign-to-close comparisons spanning 14–21 days.
 
 The repository validator proved:
 
-- dashboard 191 is unpublished, has the expected slug, one concise management
-  explainer, and exactly fourteen expected charts;
+- dashboard 191 is unpublished, has the expected slug, English and Arabic
+  management explainers, and exactly fourteen expected charts;
 - the two dataset populations reconcile to their accepted lower-layer grains;
 - dataset columns have labels/descriptions and metric sets are exact;
 - every apparent-use line chart is hard-scoped to one comparable-unit family

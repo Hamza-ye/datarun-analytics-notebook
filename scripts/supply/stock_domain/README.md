@@ -135,6 +135,7 @@ conflict and decide it explicitly before patching that contract.
 - [HF stock management dashboard contract](contracts/HF_INVENTORY_DASHBOARD_PRESENTATION_CONTRACT.md)
 - [Validated unpublished HF stock management dashboard](provenance/sequence10_hf_stock_management_dashboard_2026-07-14.md)
 - [HF stock dashboard guide](../dashboards/HF_INVENTORY_DASHBOARD_GUIDE.md)
+- [Arabic HF stock dashboard glossary and user guide](../dashboards/HF_STOCK_DASHBOARD_GLOSSARY_AR.md)
 - [HF stock management review brief](../dashboards/HF_STOCK_MANAGEMENT_REVIEW_BRIEF.md)
 - [Durable HF inventory build](../70_build_supply_hf_inventory_lower_layers.sql)
 - [Durable HF inventory checks](../71_check_supply_hf_inventory_lower_layers.sql)

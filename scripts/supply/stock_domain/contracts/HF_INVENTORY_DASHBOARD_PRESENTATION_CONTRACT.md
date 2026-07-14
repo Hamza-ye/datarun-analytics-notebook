@@ -79,6 +79,11 @@ supported availability is an unexplained stock increase, not negative
 consumption. A zero position is displayed as zero and is not relabelled as a
 policy-defined stockout.
 
+The dashboard carries a concise Arabic glossary in its landing flow. The full
+Arabic user guide is
+`scripts/supply/dashboards/HF_STOCK_DASHBOARD_GLOSSARY_AR.md` and is the
+controlled explanation of dashboard terms, examples, units, and limitations.
+
 ## Why Superset Rather Than An Emailed Workbook
 
 The dashboard must provide behavior a static export cannot preserve:

@@ -31,6 +31,7 @@ Repository assets:
 - `apply_supply_hf_inventory_superset_dashboard.py`
 - `validate_supply_hf_inventory_superset_dashboard.py`
 - `HF_INVENTORY_DASHBOARD_GUIDE.md`
+- `HF_STOCK_DASHBOARD_GLOSSARY_AR.md`
 - `HF_STOCK_MANAGEMENT_REVIEW_BRIEF.md`
 - `SUPPLY_BI_ASSET_REGISTRY.md`
 - `../stock_domain/contracts/HF_INVENTORY_DASHBOARD_PRESENTATION_CONTRACT.md`

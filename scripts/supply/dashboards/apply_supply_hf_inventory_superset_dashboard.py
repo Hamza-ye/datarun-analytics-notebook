@@ -518,9 +518,33 @@ it is not silently promoted into a stockout policy.
 """.strip()
 
 
+ARABIC_GLOSSARY_MARKDOWN = """
+<div dir="rtl" style="text-align: right;">
+<h2>دليل المصطلحات المختصر</h2>
+<p><strong>الاستهلاك الظاهري للمخزون:</strong> الرصيد السابق + الإمدادات
+الروتينية الإضافية المسجلة − رصيد نهاية الشهر. يصف النقص الظاهر في المخزون،
+ولا يعني بالضرورة أن كامل الكمية صُرفت للمرضى.</p>
+<p><strong>المرافق المساهمة في الاحتساب:</strong> المرافق التي يتوفر لها رصيد
+سابق ورصيد نهاية شهر صالحان. يجب قراءة عددها بجانب كمية الاستهلاك، لأن زيادة
+عدد المرافق قد ترفع الإجمالي.</p>
+<p><strong>الرصيد السابق غير متاح أو توجد فجوة شهرية:</strong> لا يمكن احتساب
+الاستهلاك بأمان؛ ولا تحول اللوحة الكمية المفقودة إلى صفر.</p>
+<p><strong>زيادة غير مفسرة في الرصيد:</strong> رصيد نهاية الشهر أكبر من الرصيد
+السابق والإمدادات الروتينية المسجلة. تعرض الزيادة للمراجعة ولا تسميها
+«استهلاكاً سالباً».</p>
+<p><strong>أحدث رصيد مسجل بصفر:</strong> حقيقة مسجلة للمرفق والصنف، لكنها لا
+تصبح تلقائياً حالة نفاد مخزون قبل اعتماد سياسة النفاد.</p>
+<p>مقارنات يناير تبدأ من تاريخ زيارة الحملة (حالياً 10–17 يناير) إلى 31 يناير،
+أي 14–21 يوماً. أما المقارنات الروتينية المتتالية فتكون عادة من نهاية شهر إلى
+نهاية الشهر التالي.</p>
+</div>
+""".strip()
+
+
 def dashboard_layout(chart_ids, slices):
     children = [
         "ROW-intro",
+        "ROW-arabic-glossary",
         "ROW-kpis",
         "HEADER-use",
         "ROW-use-1",
@@ -556,6 +580,20 @@ def dashboard_layout(chart_ids, slices):
             "type": "MARKDOWN",
         },
         "ROW-intro": row_component("ROW-intro", ["MARKDOWN-intro"]),
+        "MARKDOWN-arabic-glossary": {
+            "children": [],
+            "id": "MARKDOWN-arabic-glossary",
+            "meta": {
+                "code": ARABIC_GLOSSARY_MARKDOWN,
+                "height": 38,
+                "width": 12,
+            },
+            "parents": ["ROOT_ID", "GRID_ID", "ROW-arabic-glossary"],
+            "type": "MARKDOWN",
+        },
+        "ROW-arabic-glossary": row_component(
+            "ROW-arabic-glossary", ["MARKDOWN-arabic-glossary"]
+        ),
     }
     add_chart_row(
         layout,

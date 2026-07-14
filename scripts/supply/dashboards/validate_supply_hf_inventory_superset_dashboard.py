@@ -326,9 +326,13 @@ with app.app_context():
         for item in position.values()
         if isinstance(item, dict) and item.get("type") == "MARKDOWN"
     ]
-    if len(markdown) != 1:
-        raise SystemExit("dashboard must contain one concise management explainer")
-    markdown_text = markdown[0].get("meta", {}).get("code", "").lower()
+    if len(markdown) != 2:
+        raise SystemExit(
+            "dashboard must contain the management explainer and Arabic glossary"
+        )
+    markdown_text = "\n".join(
+        item.get("meta", {}).get("code", "") for item in markdown
+    ).lower()
     for required_term in (
         "apparent",
         "malaria tests",
@@ -337,6 +341,16 @@ with app.app_context():
     ):
         if required_term not in markdown_text:
             raise SystemExit(f"management explainer missing: {required_term}")
+    for required_arabic_term in (
+        "الاستهلاك الظاهري",
+        "الرصيد السابق",
+        "زيادة غير مفسرة",
+        "نفاد مخزون",
+    ):
+        if required_arabic_term not in markdown_text:
+            raise SystemExit(
+                f"Arabic management glossary missing: {required_arabic_term}"
+            )
 
     metadata = json.loads(dashboard.json_metadata or "{}")
     if not metadata.get("cross_filters_enabled"):
