@@ -28,10 +28,16 @@ Only the implemented lower-layer contracts may be consumed:
 supply_work.supply_hf_inventory_position
 supply_work.supply_hf_inventory_interval
 supply_work.supply_hf_inventory_build_metadata
+ref_core.platform_org_unit
 ```
 
 No older Task36/Task37 reporting projection, dashboard presentation table,
 raw submission table, or ad hoc campaign manifest is an input.
+
+`ref_core.platform_org_unit` contributes only current governorate/district
+labels and keys for management filtering. It does not change HF identity,
+quantity, selection, time, or historical topology. The carried reference
+watermark makes that current-reference standing explicit.
 
 ## Latest Position Product
 
@@ -64,6 +70,12 @@ supported position. A newer review-required evidence row never overwrites or
 masquerades as the older supported position. Method, effective date, age,
 evidence status, reason codes, source position key, source context, and AMDD
 activity context remain explicit.
+
+For management consumption, current governorate/district reference fields,
+plain-language source and age labels, and an exact
+`latest_supported_zero_quantity_flag` are added as direct presentation
+derivations. Zero quantity remains a reported/supported quantity of zero; this
+contract does not relabel it as a policy-defined stockout.
 
 ## Monthly Change Product
 
@@ -101,6 +113,11 @@ quantity names are direct aliases of accepted lower-layer values:
 The product may not relabel the residual as actual consumption. Review or gap
 rows remain visible with no calculated quantity where the lower layer has none.
 
+The product also exposes plain-language comparison-basis and comparison-result
+labels plus exact zero-closing and recorded-top-up-present flags. These labels
+partition or describe existing lower-layer states; they do not introduce an
+attention threshold or operational policy.
+
 ## Aggregation Safety
 
 - Never sum position quantities across effective dates, position methods, or
@@ -135,6 +152,9 @@ The Sequence 9 implementation must prove:
 - latest evidence is the greatest effective-date position row;
 - unsupported latest rows contain no supported quantity;
 - interval labels correspond exactly to basis method and availability;
+- management source/age/comparison labels and boolean flags are direct,
+  exhaustive derivations of accepted fields;
+- current governorate/district enrichment does not multiply either grain;
 - all carried keys resolve to lower-layer rows;
 - source-standing metadata equals the lower build; and
 - unchanged lower standing reproduces deterministic business fingerprints.

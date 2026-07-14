@@ -26,8 +26,12 @@ The implementation adds only two consumer-specific products:
 
 The latest-position product keeps latest evidence, latest supported position,
 and latest accepted routine report separate. The monthly-change product copies
-the accepted interval arithmetic under explicit bounded names. Neither product
-adds a stockout, completeness, correction, replenishment, or actual-consumption
+the accepted interval arithmetic under explicit bounded names. Both products
+carry current governorate/district reference keys and labels for management
+filtering. Plain-language source/age/comparison labels and zero/top-up flags
+are direct derivations of already accepted fields. They do not alter identity,
+quantity, selection, time, or historical topology. Neither product adds a
+stockout, completeness, correction, replenishment, or actual-consumption
 claim.
 
 ## Validated Standing
@@ -47,18 +51,19 @@ Observed output standing:
 - 20,124 quantity-available intervals; and
 - 5,283 explicit basis-unavailable/gap rows with no calculated residual.
 
-All 12 checks report zero issues. They prove declared-grain uniqueness,
+All 15 checks report zero issues. They prove declared-grain uniqueness,
 population equality, exact latest selectors, exact lower-value/status copying,
-non-null flags, interval labeling, unavailable-value null behavior, and source
-standing equality.
+non-null flags, comparison and presentation labeling, current-reference
+geography status, unavailable-value null behavior, and source standing
+equality.
 
 Business fingerprints exclude only lower and semantic build timestamps and
 match across the local mirror and `postgresql.lab`:
 
 | semantic product | fingerprint |
 | --- | --- |
-| latest position | `ef465510c510844134906d4f4a66d82b` |
-| monthly change | `fc2a95b3a75204b952056d91cd1d6bcd` |
+| latest position | `15807ebb0ee6b6133c27ef7b1a3884cb` |
+| monthly change | `a89270b360cac022a86fa9aaf07342c9` |
 
 ## Freshness And Sequence Boundary
 

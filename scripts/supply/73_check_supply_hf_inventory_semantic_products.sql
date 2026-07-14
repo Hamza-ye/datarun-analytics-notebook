@@ -168,6 +168,28 @@ WHERE latest_supported_available_flag IS NULL
 
 INSERT INTO hf_inventory_semantic_findings
 SELECT
+    'latest_management_labels',
+    count(*),
+    'Latest source, age, and zero labels must be direct position derivations.'
+FROM supply_work.supply_hf_inventory_latest_position_semantic
+WHERE latest_supported_source_label IS DISTINCT FROM CASE latest_supported_method
+        WHEN 'routine_month_closing' THEN 'Routine monthly closing'
+        WHEN 'campaign_opening' THEN 'January campaign opening'
+        ELSE 'No supported position'
+    END
+   OR latest_supported_age_band IS DISTINCT FROM CASE
+        WHEN NOT latest_supported_available_flag THEN 'No supported position'
+        WHEN latest_supported_month_age = 0 THEN 'Current build month'
+        WHEN latest_supported_month_age = 1 THEN 'One month old'
+        WHEN latest_supported_month_age BETWEEN 2 AND 3
+            THEN 'Two to three months old'
+        ELSE 'Four or more months old'
+    END
+   OR latest_supported_zero_quantity_flag IS DISTINCT FROM
+        coalesce(latest_supported_quantity = 0, false);
+
+INSERT INTO hf_inventory_semantic_findings
+SELECT
     'monthly_population_equality',
     abs(
         (SELECT count(*)
@@ -228,6 +250,52 @@ WHERE NOT quantity_available_flag
       OR bounded_apparent_consumption_quantity IS NOT NULL
       OR unexplained_stock_increase_quantity IS NOT NULL
   );
+
+INSERT INTO hf_inventory_semantic_findings
+SELECT
+    'monthly_management_labels',
+    count(*),
+    'Monthly comparison labels and flags must be direct interval derivations.'
+FROM supply_work.supply_hf_inventory_monthly_change_semantic
+WHERE monthly_comparison_result IS DISTINCT FROM CASE
+        WHEN NOT quantity_available_flag
+            THEN 'Prior position unavailable or month gap'
+        WHEN unexplained_stock_increase_quantity > 0
+            THEN 'Closing exceeds basis plus recorded top-ups'
+        ELSE 'Bounded stock change available'
+    END
+   OR reported_closing_zero_quantity_flag IS DISTINCT FROM
+        coalesce(reported_closing_quantity = 0, false)
+   OR recorded_routine_topup_present_flag IS DISTINCT FROM
+        coalesce(included_routine_topup_count > 0, false);
+
+INSERT INTO hf_inventory_semantic_findings
+SELECT
+    'current_geography_status',
+    count(*),
+    'Current geography status must match carried district/governorate keys.'
+FROM (
+    SELECT
+        district_org_unit_uid,
+        governorate_org_unit_uid,
+        current_org_hierarchy_status
+    FROM supply_work.supply_hf_inventory_latest_position_semantic
+    UNION ALL
+    SELECT
+        district_org_unit_uid,
+        governorate_org_unit_uid,
+        current_org_hierarchy_status
+    FROM supply_work.supply_hf_inventory_monthly_change_semantic
+) s
+WHERE current_org_hierarchy_status IS DISTINCT FROM CASE
+    WHEN district_org_unit_uid IS NOT NULL
+     AND governorate_org_unit_uid IS NOT NULL
+        THEN 'current_reference_mapped'
+    WHEN district_org_unit_uid IS NOT NULL
+      OR governorate_org_unit_uid IS NOT NULL
+        THEN 'current_reference_partial'
+    ELSE 'current_reference_missing'
+END;
 
 INSERT INTO hf_inventory_semantic_findings
 SELECT
