@@ -284,9 +284,9 @@ inventory delivery.
 
 | item | definition/decision sequence | contract/build sequence |
 | --- | --- | --- |
-| selected-month and latest-reported HF stock | Active Sequence 4 time model | Sequence 5 contract; Sequence 6 thin slice; Sequence 7 implementation |
+| selected-month and latest-reported HF stock | Accepted Sequence 4 HF time model | Sequence 5 contract; Sequence 6 thin slice; Sequence 7 implementation |
 | true historical as-of reconstruction | Deferred and nonblocking for the HF inventory slice | Requires retained revision/snapshot evidence before a later contract can support it |
-| campaign-derived routine opening alignment to routine months and latest-reported time | Active Sequence 4 time model | Sequence 5 contract; Sequence 6 proof; Sequence 7 implementation |
+| campaign-derived routine opening alignment to routine months and latest-reported time | Accepted Sequence 4 HF time model | Sequence 5 contract; Sequence 6 proof; Sequence 7 implementation |
 | routine HF/product applicability denominator | Deferred and nonblocking for observed/product-specific HF inventory | Required only before HF/product completeness is claimed |
 | correction linkage and precedence | Deferred and nonblocking; source/fact contract required only when the correction workflow starts | Later ingestion support where available; Sequence 8 correction/reconciliation overlay and lifecycle |
 | stockout and near-stockout policy | Sequence 8 operational policy | Sequence 9 consumer semantic view; Sequence 10 BI |

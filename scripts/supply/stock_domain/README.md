@@ -2,10 +2,10 @@
 
 Date started: 2026-07-12
 
-Status: Sequences 0 through 3 are accepted. Routine and AMDD technology-neutral
-handoffs are complete through ADR-009 and ADR-017, and the shared conceptual
-model is accepted through `POS-003`. Sequence 4 is active for the bounded
-HF-inventory delivery described below.
+Status: Sequences 0 through 4 are accepted. Routine and AMDD technology-neutral
+handoffs are complete through ADR-009 and ADR-017, the shared conceptual model
+is accepted through `POS-003`, and the bounded HF time model closes
+`POS-001`. Sequence 5 is active for the small HF inventory logical contract.
 
 ## Purpose
 
@@ -120,6 +120,7 @@ conflict and decide it explicitly before patching that contract.
 - [AMDD campaign-visit boundary/middle-chain decision](decisions/ADR-016-AMDD-CAMPAIGN-VISIT-BOUNDARY-AND-MIDDLE-CHAIN.md)
 - [AMDD handoff and Sequence 2 exit decision](decisions/ADR-017-AMDD-DOMAIN-HANDOFF-AND-SEQUENCE-2-EXIT.md)
 - [Accepted shared conceptual model](models/CONCEPTUAL_MODEL.md)
+- [Accepted HF inventory time model](models/TIME_AND_POPULATION_MODEL.md)
 - [Agent working protocol](runbooks/AGENT_WORKING_PROTOCOL.md)
 - [Local mirror workflow](runbooks/LOCAL_MIRROR_WORKFLOW.md)
 - [Sequence 0 provenance](provenance/sequence0_stock_domain_control_framework_2026-07-12.md)
@@ -135,8 +136,8 @@ not accept the unresolved business definitions inside it.
 | 1 | Reassess routine supply authority, holder meaning, snapshot policy, time, population, and consumer semantics. | Sequence 0 reviewed. | Routine is accepted as a bounded fact handoff, or its gaps are explicitly classified. | `accepted_2026_07_13` |
 | 2 | Reassess AMDD observations, movements, accountability lanes, boundaries, and missing middle-chain facts. | Sequence 1 findings recorded; independent AMDD evidence remains available. | AMDD observed facts, current-configuration topology, historical-topology limitations, and analytical interpretations are explicitly separated. | `accepted_2026_07_14` |
 | 3 | Specify the shared stock-domain conceptual model. | Routine and AMDD assessments available. | Every value is classified as observed, referenced, derived, policy-calculated, or user-decided. | `accepted_2026_07_14` |
-| 4 | Specify population and time semantics. | Conceptual fact families identified. | For the active HF slice, campaign opening, routine period, selected-month, latest-reported, and evidence-watermark meanings are accepted. | `active_2026_07_14` |
-| 5 | Specify logical facts and data contracts. | Conceptual, population, and time decisions accepted. | For the active HF slice, a reviewer can challenge grain, lineage, time, units, selection, derivation, status, and trace without reading SQL. | `not_started` |
+| 4 | Specify population and time semantics. | Conceptual fact families identified. | For the active HF slice, campaign opening, routine period, selected-month, latest-reported, and evidence-watermark meanings are accepted. | `accepted_2026_07_14` |
+| 5 | Specify logical facts and data contracts. | Conceptual and bounded HF time decisions accepted. | For the active HF slice, a reviewer can challenge grain, lineage, time, units, selection, derivation, status, and trace without reading SQL. | `active_2026_07_14` |
 | 6 | Prove a representative thin vertical slice. | Required contracts accepted for a bounded slice. | Source-to-output trace and representative normal, missing, competing, excluded-unit, campaign-opening, and negative-residual HF cases pass review. | `not_started` |
 | 7 | Implement and validate durable lower layers. | Thin slice accepted. | Active-delivery invariants and deterministic fact/projection replay checks pass. | `not_started` |
 | 8 | Add issue, correction, and reconciliation semantics. | Stable stock-position/issue keys exist. | Lifecycle and non-destructive corrective overlays are accepted. | `not_started` |
@@ -169,10 +170,13 @@ separate, and closes middle-chain treatment without a replacement model.
 ADR-017 accepts the AMDD handoff and current-work disposition matrix and closes
 Sequence 2. The program owner accepted the shared facts-versus-projections
 boundary in `POS-003`, closing Sequence 3 without choosing a physical schema.
-Sequence 4 is active only for the HF-inventory time meanings in the active
-delivery boundary. Persistent SQL, database objects, existing contracts, and
-Superset remain unchanged until the later contract and thin-slice stages
-authorize bounded implementation.
+The accepted HF time model closes `POS-001` for selected-month,
+latest-reported, campaign-opening interval, and watermark meanings without
+claiming historical as-of reconstruction or an HF/product denominator.
+Sequence 5 is active only for the small HF inventory logical contract.
+Persistent SQL, database objects, existing contracts, and Superset remain
+unchanged until the contract and thin-slice stages authorize bounded
+implementation.
 
 Accepted evidence and handoffs:
 
@@ -221,6 +225,7 @@ Accepted evidence and handoffs:
 - [Accepted technology-neutral AMDD handoff](models/AMDD_DOMAIN_FACT_HANDOFF.md)
 - [ADR-017 AMDD handoff and Sequence 2 exit](decisions/ADR-017-AMDD-DOMAIN-HANDOFF-AND-SEQUENCE-2-EXIT.md)
 - [Accepted Sequence 3 shared conceptual model](models/CONCEPTUAL_MODEL.md)
+- [Accepted Sequence 4 HF inventory time model](models/TIME_AND_POPULATION_MODEL.md)
 
 The unresolved invoice direction remains parked with no routine stock effect.
 Routine primaquine uses receipt strip ×10 to tablet and stocktake tablet ×1;

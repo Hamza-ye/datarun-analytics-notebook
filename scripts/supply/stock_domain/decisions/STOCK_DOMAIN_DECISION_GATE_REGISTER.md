@@ -33,13 +33,13 @@ observations, recorded HF receipts, campaign-derived routine opening stock,
 selected-month/latest projections, bounded monthly change, evidence status,
 and source trace.
 
-`POS-001` is active only for the selected-month/latest time meanings required
-by those outputs. Every other still-open gate below is nonblocking for this HF
-delivery under its safe default. `REF-001` therefore cannot create an
-HF/product completeness denominator, and `AMDD-002` unresolved rows remain
-visible but excluded from unit-dependent arithmetic. Deferred does not mean
-forgotten; documented does not mean blocking; open does not mean required for
-the current deliverable.
+`POS-001` is closed for the selected-month/latest time meanings required by
+those outputs. Broader historical as-of reconstruction remains nonblocking.
+Every still-open gate below is nonblocking for this HF delivery under its safe
+default. `REF-001` therefore cannot create an HF/product completeness
+denominator, and `AMDD-002` unresolved rows remain visible but excluded from
+unit-dependent arithmetic. Deferred does not mean forgotten; documented does
+not mean blocking; open does not mean required for the current deliverable.
 
 ## Control Gate
 
@@ -96,7 +96,7 @@ not require the missing interface.
 
 | gate | priority | status | question | safe default | trigger / close condition | owner | evidence |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `POS-001-current-stock-meanings` | `P1` | `active_sequence_4_hf_inventory` | Which separate products are required for selected-period stock, latest-reported stock, and as-of position, and what age/reporting status accompanies each? | Expose selected-month and latest-reported as separately named projections with age/watermark; do not publish one unqualified current-stock value. | **Trigger:** active only for the selected-month/latest meanings required by the HF slice. Broader as-of reconstruction and consumer defaults remain nonblocking. **Close:** the bounded HF time model is accepted. | Management + routine monitoring owner | [Conceptual model](../models/CONCEPTUAL_MODEL.md), [Dashboard contract](../../contracts/SUPPLY_AMDD_BOUNDARY_DASHBOARD_PRESENTATION_CONTRACT.md) |
+| `POS-001-current-stock-meanings` | `P1` | `closed_2026_07_14_for_hf_inventory` | Which separate products are required for selected-period stock, latest-reported stock, and as-of position, and what age/reporting status accompanies each? | Apply the accepted HF time model; do not publish one unqualified current-stock value. | **Closed for active delivery:** selected-month routine closing, latest-reported routine closing, campaign opening, and latest supported HF position are separately named with effective dates, age, status, trace, and watermarks. True historical as-of reconstruction and broader consumer defaults remain nonblocking. | Management + routine monitoring owner | [HF time model](../models/TIME_AND_POPULATION_MODEL.md), [Conceptual model](../models/CONCEPTUAL_MODEL.md) |
 | `POS-002-campaign-opening-reset-authority` | `P1` | `closed_2026_07_14` | Does an AMDD target-visit boundary establish official routine opening stock, and does that use imply reset/supersession? | Apply ADR-016. | **Closed:** the usable, visit-aligned campaign quantity is the official routine opening-stock projection after delivery, retaining AMDD context and component trace. This use does not by itself establish a reset/correction that supersedes another position. Active Sequence 4 owns routine-month/latest-reported alignment; true historical as-of reconstruction is nonblocking. | Routine + AMDD management owner | [ADR-016](ADR-016-AMDD-CAMPAIGN-VISIT-BOUNDARY-AND-MIDDLE-CHAIN.md), [assertion SA-127](../glossary/STOCK_ASSERTION_REGISTER.md) |
 | `POS-003-shared-fact-families` | `P1` | `closed_2026_07_14` | May recorded stocktakes/movements remain the shared facts while current selections, boundaries, residuals, accountability values, positions, reporting states, and issues remain derived projections with routine/AMDD provenance? | Apply the accepted conceptual model. | **Closed:** the program owner accepted the facts-versus-projections boundary and bounded HF-first delivery direction on 2026-07-14. No physical schema or future policy was accepted. | Stock-domain owner | [Conceptual model](../models/CONCEPTUAL_MODEL.md), [program active delivery boundary](../README.md#active-delivery-boundary), [routine handoff](../models/ROUTINE_DOMAIN_FACT_HANDOFF.md), [AMDD handoff](../models/AMDD_DOMAIN_FACT_HANDOFF.md) |
 | `POL-001-stockout-near-stockout` | `P1` | `open_nonblocking_hf_inventory` | What qualifies as stockout and near stockout for each consumer, using which position, horizon, demand basis, and policy version? | Treat Task39 classifications as investigative candidates only. | **Trigger:** before certifying stockout or management risk metrics; not required for the active HF inventory facts/projections. **Close:** policy contract and test cases are accepted. | Supply policy + monitoring owner | [Dashboard contract](../../contracts/SUPPLY_AMDD_BOUNDARY_DASHBOARD_PRESENTATION_CONTRACT.md) |
@@ -127,5 +127,6 @@ is a later authorized contract/build task, not a reason to reopen AMDD-005.
 `SDM-000-sequence-0-control-framework`, RTN-001 through RTN-009, and
 `POS-003-shared-fact-families` are closed. Sequences 1 and 2 exited through
 ADR-009 and ADR-017; Sequence 3 exited through the accepted conceptual model
-and explicit program-owner decision recorded at `POS-003`. Sequence 4 is
-active only for the bounded HF-inventory time meanings under `POS-001`.
+and explicit program-owner decision recorded at `POS-003`. The accepted HF
+time model closes bounded Sequence 4 and `POS-001`. Sequence 5 is active only
+for the small HF inventory logical contract.
