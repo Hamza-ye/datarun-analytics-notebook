@@ -14,6 +14,8 @@
 - Link to the authority with brief local context instead of copying it; update only the authority and necessary indexes in the same change.
 - Prefer present-state documents. Replace, archive, or delete stale text instead of stacking addenda, standing sections, or parallel plans.
 - Document only what is needed to operate, validate, or understand a boundary; comments explain why, grain, and constraints, not readable code or SQL.
+- Do not promote a one-off mistake or lesson into a standing `do`, `do not`, or `forbidden` rule. A durable rule requires a recurring or material need and explicit review of its scope, rationale, and consequences; if accepted, record it once in the repository guide or owning activity authority and link
+  to it elsewhere.
 
 ## DataRun Authority
 
