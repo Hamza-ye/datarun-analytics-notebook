@@ -166,12 +166,32 @@ WITH detail AS (
         bool_or(close_day_warning) AS close_day_warning,
         min(submission_created_date) AS submission_created_date,
         max(submission_last_modified_date) AS submission_last_modified_date,
-        array_agg(event_id::text ORDER BY event_id) AS event_ids,
-        array_agg(DISTINCT activity_uid::text) AS activity_uids,
-        array_agg(DISTINCT template_uid::text) AS template_uids,
-        array_agg(DISTINCT template_code::text) AS template_codes,
-        array_agg(DISTINCT assignment_uid::text) AS assignment_uids,
-        array_agg(DISTINCT team_uid::text) AS team_uids
+        array_agg(event_id::text ORDER BY event_id::text COLLATE "C") AS event_ids,
+        array_agg(
+            DISTINCT (activity_uid::text COLLATE "C")
+            ORDER BY (activity_uid::text COLLATE "C")
+        )
+            AS activity_uids,
+        array_agg(
+            DISTINCT (template_uid::text COLLATE "C")
+            ORDER BY (template_uid::text COLLATE "C")
+        )
+            AS template_uids,
+        array_agg(
+            DISTINCT (template_code::text COLLATE "C")
+            ORDER BY (template_code::text COLLATE "C")
+        )
+            AS template_codes,
+        array_agg(
+            DISTINCT (assignment_uid::text COLLATE "C")
+            ORDER BY (assignment_uid::text COLLATE "C")
+        )
+            AS assignment_uids,
+        array_agg(
+            DISTINCT (team_uid::text COLLATE "C")
+            ORDER BY (team_uid::text COLLATE "C")
+        )
+            AS team_uids
     FROM detail
     GROUP BY
         target_hf_code,
@@ -213,25 +233,33 @@ WITH detail AS (
         min(submission_created_date) AS first_submission_created_date,
         max(submission_created_date) AS last_submission_created_date,
         max(submission_last_modified_date) AS max_submission_last_modified_date,
-        array_agg(submission_uid::text ORDER BY submission_uid)
+        array_agg(
+            submission_uid::text ORDER BY submission_uid::text COLLATE "C"
+        )
             AS source_submission_uids,
         string_to_array(string_agg(
-            array_to_string(event_ids, ','), ',' ORDER BY submission_uid
+            array_to_string(event_ids, ','), ','
+            ORDER BY submission_uid::text COLLATE "C"
         ), ',') AS source_event_ids,
         string_to_array(string_agg(
-            array_to_string(activity_uids, ','), ',' ORDER BY submission_uid
+            array_to_string(activity_uids, ','), ','
+            ORDER BY submission_uid::text COLLATE "C"
         ), ',') AS source_activity_uids,
         string_to_array(string_agg(
-            array_to_string(template_uids, ','), ',' ORDER BY submission_uid
+            array_to_string(template_uids, ','), ','
+            ORDER BY submission_uid::text COLLATE "C"
         ), ',') AS source_template_uids,
         string_to_array(string_agg(
-            array_to_string(template_codes, ','), ',' ORDER BY submission_uid
+            array_to_string(template_codes, ','), ','
+            ORDER BY submission_uid::text COLLATE "C"
         ), ',') AS source_template_codes,
         string_to_array(string_agg(
-            array_to_string(assignment_uids, ','), ',' ORDER BY submission_uid
+            array_to_string(assignment_uids, ','), ','
+            ORDER BY submission_uid::text COLLATE "C"
         ), ',') AS source_assignment_uids,
         string_to_array(string_agg(
-            array_to_string(team_uids, ','), ',' ORDER BY submission_uid
+            array_to_string(team_uids, ','), ','
+            ORDER BY submission_uid::text COLLATE "C"
         ), ',') AS source_team_uids
     FROM submission_candidate
     GROUP BY
@@ -399,12 +427,34 @@ WITH detail AS (
         sum(comparison_quantity) AS recorded_line_total,
         min(submission_created_date) AS submission_created_date,
         max(submission_last_modified_date) AS submission_last_modified_date,
-        array_agg(event_id::text ORDER BY event_id) AS source_event_ids,
-        array_agg(DISTINCT activity_uid::text) AS source_activity_uids,
-        array_agg(DISTINCT template_uid::text) AS source_template_uids,
-        array_agg(DISTINCT template_code::text) AS source_template_codes,
-        array_agg(DISTINCT assignment_uid::text) AS source_assignment_uids,
-        array_agg(DISTINCT team_uid::text) AS source_team_uids
+        array_agg(
+            event_id::text ORDER BY event_id::text COLLATE "C"
+        ) AS source_event_ids,
+        array_agg(
+            DISTINCT (activity_uid::text COLLATE "C")
+            ORDER BY (activity_uid::text COLLATE "C")
+        )
+            AS source_activity_uids,
+        array_agg(
+            DISTINCT (template_uid::text COLLATE "C")
+            ORDER BY (template_uid::text COLLATE "C")
+        )
+            AS source_template_uids,
+        array_agg(
+            DISTINCT (template_code::text COLLATE "C")
+            ORDER BY (template_code::text COLLATE "C")
+        )
+            AS source_template_codes,
+        array_agg(
+            DISTINCT (assignment_uid::text COLLATE "C")
+            ORDER BY (assignment_uid::text COLLATE "C")
+        )
+            AS source_assignment_uids,
+        array_agg(
+            DISTINCT (team_uid::text COLLATE "C")
+            ORDER BY (team_uid::text COLLATE "C")
+        )
+            AS source_team_uids
     FROM detail
     GROUP BY
         target_hf_code,
@@ -585,11 +635,24 @@ WITH raw AS (
         bool_or(uom_quality_status = 'ok') AS stale_shape_uom_flag,
         min(submission_created_date) AS submission_created_date,
         max(submission_last_modified_date) AS submission_last_modified_date,
-        array_agg(event_id::text ORDER BY event_id) AS source_event_ids,
-        array_agg(DISTINCT submitting_team_uid::text)
+        array_agg(
+            event_id::text ORDER BY event_id::text COLLATE "C"
+        ) AS source_event_ids,
+        array_agg(
+            DISTINCT (submitting_team_uid::text COLLATE "C")
+            ORDER BY (submitting_team_uid::text COLLATE "C")
+        )
             AS submitting_team_uids,
-        array_agg(DISTINCT source_surface::text) AS source_surfaces,
-        array_agg(DISTINCT source_row_key::text) AS source_row_keys
+        array_agg(
+            DISTINCT (source_surface::text COLLATE "C")
+            ORDER BY (source_surface::text COLLATE "C")
+        )
+            AS source_surfaces,
+        array_agg(
+            DISTINCT (source_row_key::text COLLATE "C")
+            ORDER BY (source_row_key::text COLLATE "C")
+        )
+            AS source_row_keys
     FROM raw
     GROUP BY
         activity_uid,
@@ -626,20 +689,25 @@ WITH raw AS (
             WHERE unit_ready AND distinct_quantity_count = 1
         ) AS stable_quantity,
         bool_or(stale_shape_uom_flag) AS stale_shape_uom_flag,
-        array_agg(submission_uid::text ORDER BY submission_uid)
+        array_agg(
+            submission_uid::text ORDER BY submission_uid::text COLLATE "C"
+        )
             AS source_submission_uids,
         string_to_array(string_agg(
-            array_to_string(source_event_ids, ','), ',' ORDER BY submission_uid
+            array_to_string(source_event_ids, ','), ','
+            ORDER BY submission_uid::text COLLATE "C"
         ), ',') AS source_event_ids,
         string_to_array(string_agg(
             array_to_string(submitting_team_uids, ','), ','
-            ORDER BY submission_uid
+            ORDER BY submission_uid::text COLLATE "C"
         ), ',') AS submitting_team_uids,
         string_to_array(string_agg(
-            array_to_string(source_surfaces, ','), ',' ORDER BY submission_uid
+            array_to_string(source_surfaces, ','), ','
+            ORDER BY submission_uid::text COLLATE "C"
         ), ',') AS source_surfaces,
         string_to_array(string_agg(
-            array_to_string(source_row_keys, ','), ',' ORDER BY submission_uid
+            array_to_string(source_row_keys, ','), ','
+            ORDER BY submission_uid::text COLLATE "C"
         ), ',') AS source_row_keys,
         max(submission_last_modified_date) AS max_submission_last_modified_date
     FROM submission_component
@@ -692,20 +760,25 @@ WITH raw AS (
         sum(recorded_line_total) FILTER (
             WHERE line_count = 1 AND unit_ready
         ) AS stable_quantity,
-        array_agg(submission_uid::text ORDER BY submission_uid)
+        array_agg(
+            submission_uid::text ORDER BY submission_uid::text COLLATE "C"
+        )
             AS source_submission_uids,
         string_to_array(string_agg(
-            array_to_string(source_event_ids, ','), ',' ORDER BY submission_uid
+            array_to_string(source_event_ids, ','), ','
+            ORDER BY submission_uid::text COLLATE "C"
         ), ',') AS source_event_ids,
         string_to_array(string_agg(
             array_to_string(submitting_team_uids, ','), ','
-            ORDER BY submission_uid
+            ORDER BY submission_uid::text COLLATE "C"
         ), ',') AS submitting_team_uids,
         string_to_array(string_agg(
-            array_to_string(source_surfaces, ','), ',' ORDER BY submission_uid
+            array_to_string(source_surfaces, ','), ','
+            ORDER BY submission_uid::text COLLATE "C"
         ), ',') AS source_surfaces,
         string_to_array(string_agg(
-            array_to_string(source_row_keys, ','), ',' ORDER BY submission_uid
+            array_to_string(source_row_keys, ','), ','
+            ORDER BY submission_uid::text COLLATE "C"
         ), ',') AS source_row_keys,
         max(submission_last_modified_date) AS max_submission_last_modified_date
     FROM submission_component
@@ -1268,12 +1341,18 @@ WITH base_interval AS (
                 WHERE basis.position_method = 'campaign_opening'
                   AND t.effective_date = basis.effective_date
             ) AS opening_date_topup_count,
-            array_agg(t.topup_key ORDER BY t.effective_date, t.topup_key)
+            array_agg(
+                t.topup_key
+                ORDER BY t.effective_date, t.topup_key COLLATE "C"
+            )
                 FILTER (
                     WHERE t.quantity_available_flag
                       AND t.effective_date > basis.effective_date
                 ) AS included_topup_keys,
-            array_agg(t.topup_key ORDER BY t.effective_date, t.topup_key)
+            array_agg(
+                t.topup_key
+                ORDER BY t.effective_date, t.topup_key COLLATE "C"
+            )
                 FILTER (
                     WHERE NOT t.quantity_available_flag
                       AND t.effective_date > basis.effective_date

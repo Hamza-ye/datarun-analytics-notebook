@@ -2,10 +2,9 @@
 
 Date: 2026-07-14
 
-Status: `validated_on_local_mirror`. The durable repository build and checker
-are committed and the full build is materialized on the isolated local mirror.
-Remote `datarun_meta` replay is a separate pending deployment checkpoint; no
-remote object was changed in this pass.
+Status: `applied_and_validated_on_postgresql_lab`. The durable repository build
+is materialized and independently checked on both the isolated local mirror and
+remote `datarun_meta` at the same retained-adapter standing.
 
 ## Implementation
 
@@ -30,20 +29,20 @@ and materializes only the bounded HF inventory chain:
 
 The build uses stable rule-versioned keys, indexes each accepted grain and
 lookup path, preserves submission/event arrays at the source fact/component
-boundary, links every derived value through contributing keys, and records one
-source-standing key plus source/reference/build watermarks.
+boundary in locale-independent deterministic order, links every derived value
+through contributing keys, and records one source-standing key plus
+source/reference/build watermarks.
 
 No existing Task36/Task37 table, contract, dashboard table, source row, or
 Superset object was changed or certified.
 
-## Local Validation Standing
+## Validation Standing
 
-Environment:
+Environments:
 
 ```text
-container: datarun_meta_mirror_pg18
-database: datarun_meta
-PostgreSQL: 18.4
+local:  datarun_meta_mirror_pg18 / datarun_meta / PostgreSQL 18.4
+remote: postgresql.lab / datarun_meta / PostgreSQL 18.4
 ```
 
 Source standing key:
@@ -76,46 +75,39 @@ All checker findings have zero issues. The checks cover:
 - absence of Airbyte/transformed-event timestamp columns; and
 - synthetic multiple-top-up addition with collision exclusion.
 
-## Idempotent Replay
+## Deterministic Replay
 
-The build was run twice at unchanged input standing. The second run reproduced
-the same row counts and the same business fingerprints after excluding only the
-build timestamp:
+The local and remote builds reproduced the same row counts and the same
+business fingerprints after excluding only the build timestamp:
 
 | surface | fingerprint |
 | --- | --- |
 | metadata | `758dce267c5c6f2b5b4ebf30f9fd8a80` |
-| routine observation | `8c40834add4ada6b6d98645c981f5850` |
+| routine observation | `877f1a078b376252f33c29f3151244f9` |
 | routine top-up | `e3722b061d9a3a2e82557613bb5502c3` |
-| AMDD component | `84517a4238d577716d046694023185e7` |
+| AMDD component | `3ac1a4e74e409b1b26253ffbf35ad1ec` |
 | campaign opening | `be16d9ee61ad0b3a54e13e56a66dc473` |
 | position | `7fa8ee7591d50e0e7cacfd9a04d3b5a6` |
 | interval | `cf8437ff854852c692ba685e93fcf216` |
 
-## Remote Deployment Standing
+## Deployment Freshness Boundary
 
-The required controlled checkpoint was attempted read-only. The configured
-`postgresql.lab` host name did not resolve, and the known `192.168.1.210` SSH
-endpoint timed out. No remote SQL ran.
+Remote `public.data_submission` continues to grow independently of the
+retained observed/reference adapters consumed here. At validation time it had
+40,919 rows and maximum server creation/modification time
+`2026-07-13 22:12:37.392202`, while the routine adapter standing ends on
+`2026-07-03 19:07:40.210323` and the AMDD adapter standing ends on
+`2026-02-12 13:31:35.117932`.
 
-When connectivity is available, the deployment remains bounded:
-
-1. confirm remote database identity and the four required adapter tables;
-2. record their source and adapter standing;
-3. apply script 70;
-4. run script 71 and require zero issues;
-5. compare source-standing keys, counts, and fingerprints while allowing
-   explicitly measured source growth; and
-6. update this coherent standing from `validated_on_local_mirror` to
-   `applied_remote`.
-
-Refreshing the retained upstream adapters, if needed, must follow their
-existing dependency order and be recorded separately. It is not silently
-performed by the HF inventory build.
+The deployed outputs are therefore valid and reproducible at their displayed
+adapter watermarks; they are not certified current to the latest synced
+`public` submission. Refreshing retained upstream adapters must follow their
+existing dependency order and is not silently performed by this build.
 
 ## Sequence 7 Exit
 
-The active HF inventory model is implemented and validated at the local mirror
-checkpoint. No domain question remains open for its current outputs. Remote
-deployment/freshness, later consumer semantic views, optional correction/case
-workflow, policy metrics, and BI remain separate named responsibilities.
+The active HF inventory lower-layer model is implemented and validated on the
+local mirror and `postgresql.lab`. No domain question remains open for its
+current outputs. Adapter-refresh operations, later consumer semantic views,
+optional correction/case workflow, policy metrics, and BI remain separate
+named responsibilities.

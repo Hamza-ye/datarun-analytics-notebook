@@ -131,7 +131,8 @@ and explicit program-owner decision recorded at `POS-003`. The accepted HF
 time model closes bounded Sequence 4 and `POS-001`. The accepted HF inventory
 logical contract closes Sequence 5. The accepted representative HF thin slice
 closes Sequence 6 with source trace and invariants passing. Sequence 7 is
-implemented and validated on the isolated local mirror with deterministic
-replay. The next checkpoint is remote identity/freshness confirmation, build,
-and checks; it is not another domain-assessment gate. Optional Sequence 8
-workflow policy remains nonblocking and does not reopen the HF model.
+implemented and validated on the isolated local mirror and `postgresql.lab`,
+with identical deterministic business fingerprints at the recorded adapter
+standing. Adapter refresh/readiness remains explicitly owned by `OPS-001`; it
+does not reopen the domain model. Optional Sequence 8 workflow policy remains
+nonblocking and does not reopen the HF model.
