@@ -44,9 +44,9 @@ LSM project
 ```
 
 There are 9,035 active assignments and 55 deleted assignments. Active
-assignment UIDs and `(team, target, forms)` grains are unique, and every active
-target resolves from `assignment.org_unit_id` to `org_unit.id` and then to an
-org-unit UID.
+assignment UIDs and `(team, target, forms)` grains are unique, and every active target resolves from `assignment.org_unit_id` to `org_unit.id` and then to an org-unit UID.
+
+An assignment deletion can remove a target org unit from one field team before it is assigned to another. The deleted rows establish that removed scope exists; they do not establish the effective reassignment timeline. Treat active assignments as current planned scope, while preserving the assignment, team, and target org-unit lineage recorded on submissions.
 
 ## Activity/Template Eligibility
 
@@ -91,15 +91,12 @@ Five supervisors are assigned to Hajjah and five to Al Hudaydah at level 2.
 The 54 entomology locations are all also field-team targets and are all within
 the field-team scope managed by the same supervisor.
 
-One visible exception must not be silently repaired: supervisor `1705` is
-assigned to Hajjah but manages field team `170501026`, whose 136 level-5 target
-locations resolve under Amran. The remaining 8,835 field assignments resolve
-under their supervisor's assigned governorate.
+Administrative geography and operational responsibility are separate. A
+supervisor or field team may validly cover locations across district or
+governorate boundaries, including border villages. Supervisor `1705` managing field team `170501026`, whose 136 target locations resolve under Amran, is one such operational assignment rather than an administrative error.
 
-This exception does not block source-faithful extraction. It requires owner
-confirmation before a governorate denominator, responsibility rule, or
-administrative performance rollup treats supervisor assignment as the
-governorate authority for every managed location.
+Preserve target governorate and district from the target org-unit hierarchy, and preserve supervisor and field team from the operational relationships.
+Later management reporting may group by any of those four axes; one must not be substituted for another.
 
 ## Template Structure Relevant To Extraction
 
@@ -166,7 +163,7 @@ template code, or name selection.
 | supervisor form records team-day summaries | owner-stated purpose plus Team/repeat metadata; `candidate_domain_interpretation` | do not infer facts from field reports |
 | movement form records larvicide journal values | owner-stated purpose plus Team/product/unit/movement metadata; `candidate_domain_interpretation` | extract raw measures before inventory semantics |
 | indoor/outdoor forms cover pre/post entomology | `requires_owner_confirmation` because pre/post is not encoded in current metadata | preserve form, date, type, and detail; defer pre/post classification |
-| supervisor governorate determines every managed target's governorate | `requires_owner_confirmation` due to the 136 Amran targets under supervisor `1705` | do not force governorate rollup |
+| target administrative geography and operational supervisor/team responsibility may differ | `owner_confirmed`; cross-district and cross-governorate coverage is valid | preserve target governorate/district separately from supervisor/team |
 | current 43 rows are training/test | owner-confirmed, but `unresolved_source_gap` for a durable machine rule | require explicit production exclusion/cutover rule |
 
 ## Step 0 Outcome And Next Boundary
