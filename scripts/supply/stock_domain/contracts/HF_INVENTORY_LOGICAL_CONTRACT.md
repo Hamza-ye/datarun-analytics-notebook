@@ -253,6 +253,7 @@ covering:
 - a review-required receipt; and
 - an excluded unit-unresolved AMDD component.
 
-Synthetic evidence may be used only for a collision or correction shape not
-present in the mirror; it must be labelled synthetic and kept out of source
-counts. No other domain assessment gate precedes this slice.
+Synthetic evidence may be used only for a multiple-top-up, collision, or
+correction shape not present in the mirror; it must be labelled synthetic and
+kept out of source counts. No other domain assessment gate precedes this
+slice.

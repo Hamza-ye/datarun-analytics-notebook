@@ -129,6 +129,8 @@ is a later authorized contract/build task, not a reason to reopen AMDD-005.
 ADR-009 and ADR-017; Sequence 3 exited through the accepted conceptual model
 and explicit program-owner decision recorded at `POS-003`. The accepted HF
 time model closes bounded Sequence 4 and `POS-001`. The accepted HF inventory
-logical contract closes Sequence 5. Sequence 6 is active for the single
-representative thin slice named by that contract; no additional assessment
-gate precedes it unless a required active-output meaning is unsupported.
+logical contract closes Sequence 5. The accepted representative HF thin slice
+closes Sequence 6 with source trace and invariants passing. Sequence 7 is
+active for the bounded durable HF inventory build; no additional assessment
+gate precedes it unless implementation exposes an unsupported meaning required
+by an active output.
