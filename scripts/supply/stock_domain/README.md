@@ -2,9 +2,10 @@
 
 Date started: 2026-07-12
 
-Status: Sequences 0, 1, and 2 are accepted. Routine and AMDD technology-neutral
-handoffs are complete through ADR-009 and ADR-017. Sequence 3 shared conceptual
-modeling is active.
+Status: Sequences 0 through 3 are accepted. Routine and AMDD technology-neutral
+handoffs are complete through ADR-009 and ADR-017, and the shared conceptual
+model is accepted through `POS-003`. Sequence 4 is active for the bounded
+HF-inventory delivery described below.
 
 ## Purpose
 
@@ -27,6 +28,52 @@ source evidence
 
 The work is stage-gated. A technically successful build is not, by itself,
 acceptance of a business interpretation.
+
+## Active Delivery Boundary
+
+The active objective through Sequences 4–7 is a small, analysable HF inventory
+model. It must deliver:
+
+- HF/product stock observations;
+- recorded HF receipt/top-up movements;
+- campaign-derived official routine opening stock with AMDD context;
+- selected-month and latest-reported HF stock projections;
+- bounded monthly stock-change/apparent-consumption projections;
+- evidence/quality status; and
+- complete source trace.
+
+The model retains stocktake, receipt, and damage as separate facts. The
+campaign opening and monthly values are derived projections over those facts;
+they are not a complete ledger or newly observed combined facts.
+
+Only a concrete missing fact or unresolved meaning required to produce one of
+these outputs may stop the active work. Historical campaign topology,
+store-point closeout, operational correction workflow, replenishment,
+near-stockout policy, reporting due/finality, immutable historical as-of
+reconstruction, campaign-room certification, and HF/product applicability
+denominators are explicitly nonblocking for this delivery. They remain in the
+decision register for their named later triggers.
+
+No additional routine or AMDD assessment gate may be inserted before the HF
+thin slice unless implementation exposes a specific unsupported assumption in
+the active outputs.
+
+## Active Delivery Invariants
+
+The Sequence 5 contract and Sequences 6–7 checks must prove that:
+
+1. accepted observations and movements conserve their contributing source
+   rows and quantities;
+2. routine and AMDD provenance never collapse;
+3. unit-dependent arithmetic consumes only unit-ready evidence;
+4. official routine opening stock equals its traceable, visit-aligned AMDD
+   stocktake and receipt components;
+5. damage remains a separate fact and is not subtracted twice;
+6. missing, competing, excluded, or review-required evidence never becomes
+   zero or hidden accepted truth;
+7. selection and projection are deterministic under named rule versions;
+8. every published quantity drills to its contributing source records; and
+9. rebuilds are idempotent and expose source/reference/build watermarks.
 
 ## Authority And Relationship To Existing Work
 
@@ -72,7 +119,7 @@ conflict and decide it explicitly before patching that contract.
 - [AMDD accountability-component/comparability decision](decisions/ADR-015-AMDD-ACCOUNTABILITY-COMPONENTS-AND-COMPARABILITY.md)
 - [AMDD campaign-visit boundary/middle-chain decision](decisions/ADR-016-AMDD-CAMPAIGN-VISIT-BOUNDARY-AND-MIDDLE-CHAIN.md)
 - [AMDD handoff and Sequence 2 exit decision](decisions/ADR-017-AMDD-DOMAIN-HANDOFF-AND-SEQUENCE-2-EXIT.md)
-- [Proposed shared conceptual model](models/CONCEPTUAL_MODEL.md)
+- [Accepted shared conceptual model](models/CONCEPTUAL_MODEL.md)
 - [Agent working protocol](runbooks/AGENT_WORKING_PROTOCOL.md)
 - [Local mirror workflow](runbooks/LOCAL_MIRROR_WORKFLOW.md)
 - [Sequence 0 provenance](provenance/sequence0_stock_domain_control_framework_2026-07-12.md)
@@ -87,11 +134,11 @@ not accept the unresolved business definitions inside it.
 | 0 | Establish scope, vocabulary, evidence baseline, decisions, and working controls. | Handoff and repository evidence available. | Control framework reviewed; unresolved meanings remain visibly gated. | `accepted_2026_07_12` |
 | 1 | Reassess routine supply authority, holder meaning, snapshot policy, time, population, and consumer semantics. | Sequence 0 reviewed. | Routine is accepted as a bounded fact handoff, or its gaps are explicitly classified. | `accepted_2026_07_13` |
 | 2 | Reassess AMDD observations, movements, accountability lanes, boundaries, and missing middle-chain facts. | Sequence 1 findings recorded; independent AMDD evidence remains available. | AMDD observed facts, current-configuration topology, historical-topology limitations, and analytical interpretations are explicitly separated. | `accepted_2026_07_14` |
-| 3 | Specify the shared stock-domain conceptual model. | Routine and AMDD assessments available. | Every value is classified as observed, referenced, derived, policy-calculated, or user-decided. | `active_2026_07_14` |
-| 4 | Specify population and time semantics. | Conceptual fact families identified. | Expected population, selected-period/latest/as-of meanings, and reference-topology basis/effectivity are accepted. | `not_started` |
-| 5 | Specify logical facts and data contracts. | Conceptual, population, and time decisions accepted. | A reviewer can challenge grain, lineage, topology basis/version, and rules without reading SQL. | `not_started` |
-| 6 | Prove a representative thin vertical slice. | Required contracts accepted for a bounded slice. | Source-to-consumer trace, exceptional cases, and a topology/configuration-change case pass review. | `not_started` |
-| 7 | Implement and validate durable lower layers. | Thin slice accepted. | Contract invariants and deterministic topology/fact replay checks pass. | `not_started` |
+| 3 | Specify the shared stock-domain conceptual model. | Routine and AMDD assessments available. | Every value is classified as observed, referenced, derived, policy-calculated, or user-decided. | `accepted_2026_07_14` |
+| 4 | Specify population and time semantics. | Conceptual fact families identified. | For the active HF slice, campaign opening, routine period, selected-month, latest-reported, and evidence-watermark meanings are accepted. | `active_2026_07_14` |
+| 5 | Specify logical facts and data contracts. | Conceptual, population, and time decisions accepted. | For the active HF slice, a reviewer can challenge grain, lineage, time, units, selection, derivation, status, and trace without reading SQL. | `not_started` |
+| 6 | Prove a representative thin vertical slice. | Required contracts accepted for a bounded slice. | Source-to-output trace and representative normal, missing, competing, excluded-unit, campaign-opening, and negative-residual HF cases pass review. | `not_started` |
+| 7 | Implement and validate durable lower layers. | Thin slice accepted. | Active-delivery invariants and deterministic fact/projection replay checks pass. | `not_started` |
 | 8 | Add issue, correction, and reconciliation semantics. | Stable stock-position/issue keys exist. | Lifecycle and non-destructive corrective overlays are accepted. | `not_started` |
 | 9 | Build consumer-specific semantic products. | Shared facts and operational semantics accepted. | Each consumer surface has an accepted purpose, grain, and aggregation contract. | `not_started` |
 | 10 | Build or revise BI surfaces. | Semantic inputs accepted and aggregation-safe. | User review, traceability, defaults, and reconciliations pass. | `not_started` |
@@ -119,12 +166,13 @@ is accepted through ADR-015 with conditional Team/store calculations and
 explicit nonnumeric subset/review states. ADR-016 retains Task35's remaining-
 consumable stocktake plus campaign-receipt visit boundary, keeps damage
 separate, and closes middle-chain treatment without a replacement model.
-ADR-017 accepts the AMDD handoff and current-work disposition matrix, closes
-Sequence 2, and starts Sequence 3 shared conceptual modeling. The proposed
-shared conceptual model is ready for `POS-003` review; it introduces no new
-source assessment or physical-table design.
-Persistent SQL, database objects, existing contracts, and Superset remain
-unchanged until a later gate authorizes a specific change.
+ADR-017 accepts the AMDD handoff and current-work disposition matrix and closes
+Sequence 2. The program owner accepted the shared facts-versus-projections
+boundary in `POS-003`, closing Sequence 3 without choosing a physical schema.
+Sequence 4 is active only for the HF-inventory time meanings in the active
+delivery boundary. Persistent SQL, database objects, existing contracts, and
+Superset remain unchanged until the later contract and thin-slice stages
+authorize bounded implementation.
 
 Accepted evidence and handoffs:
 
@@ -172,7 +220,7 @@ Accepted evidence and handoffs:
 - [ADR-016 accepted AMDD visit boundary/middle-chain disposition](decisions/ADR-016-AMDD-CAMPAIGN-VISIT-BOUNDARY-AND-MIDDLE-CHAIN.md)
 - [Accepted technology-neutral AMDD handoff](models/AMDD_DOMAIN_FACT_HANDOFF.md)
 - [ADR-017 AMDD handoff and Sequence 2 exit](decisions/ADR-017-AMDD-DOMAIN-HANDOFF-AND-SEQUENCE-2-EXIT.md)
-- [Proposed Sequence 3 shared conceptual model](models/CONCEPTUAL_MODEL.md)
+- [Accepted Sequence 3 shared conceptual model](models/CONCEPTUAL_MODEL.md)
 
 The unresolved invoice direction remains parked with no routine stock effect.
 Routine primaquine uses receipt strip ×10 to tablet and stocktake tablet ×1;
@@ -186,10 +234,10 @@ keeps the current stocktake selector investigative. ADR-014 does not use
 transformed timestamps or `properties_map`, does not grant middle-chain stock
 effect, ADR-015 accepts only supported component calculations, and ADR-016
 retains the existing visit-boundary concept with narrow corrections. ADR-017
-consolidates current work as the starting point and moves the program to the
-shared conceptual model. Physical
-work remains scheduled for the contract, thin-slice, and implementation
-sequences rather than being authorized by a domain-assessment decision. The
-physical contract must explicitly choose reuse, narrow correction, companion
-surface, or deliberate replacement for current checked work; no blank-slate
-rebuild is assumed.
+consolidates current work as the starting point. `POS-003` accepts the shared
+conceptual model, and the active path is now the bounded HF-inventory time
+model, contract, thin slice, and implementation. Other registered gates do not
+become prerequisites merely because they remain open. The physical contract
+must explicitly choose reuse, narrow correction, companion surface, or
+deliberate replacement for current checked work; no blank-slate rebuild is
+assumed.

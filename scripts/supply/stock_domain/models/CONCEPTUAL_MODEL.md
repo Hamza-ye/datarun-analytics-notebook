@@ -2,9 +2,10 @@
 
 Date: 2026-07-14
 
-Status: proposed Sequence 3 model for `POS-003` acceptance. It aligns the
-accepted routine and AMDD handoffs without choosing physical tables or
-promoting analytical projections into observed facts.
+Status: accepted Sequence 3 model through the explicit program-owner
+`POS-003` decision on 2026-07-14. It aligns the accepted routine and AMDD
+handoffs without choosing physical tables or promoting analytical projections
+into observed facts.
 
 ## Purpose
 
@@ -195,8 +196,10 @@ and method. Supported methods must be named, such as selected-period
 observation, latest-reported observation, campaign visit basis, or a future
 as-of projection.
 
-There is no unqualified shared `current stock`. Sequence 4 owns population and
-time semantics for selected-period, latest-reported, and as-of positions.
+There is no unqualified shared `current stock`. The active Sequence 4 slice
+owns selected-month and latest-reported meanings with age and evidence
+watermarks. True historical as-of reconstruction remains deferred and may be
+unavailable where the source retained no revision history.
 
 ### Reporting and evidence state
 
@@ -249,9 +252,9 @@ Later logical contracts may use separate physical facts or bounded adapters.
 They must conform to these conceptual families and preserve source-specific
 provenance.
 
-## Single POS-003 Acceptance Question
+## Accepted POS-003 Boundary
 
-Accept one shared conceptual boundary:
+The program owner accepted this shared conceptual boundary:
 
 > DataRun stocktakes and accepted movement lanes remain the recorded facts.
 > Existing selections, campaign boundaries, residuals, accountability
@@ -260,21 +263,32 @@ Accept one shared conceptual boundary:
 > Adjustment, correction, and decision facts are introduced only when a real
 > accepted source or workflow exists.
 
-This one acceptance closes Sequence 3. It accepts no new dashboard metric,
+This acceptance closes Sequence 3. It accepts no new dashboard metric,
 physical schema, stockout policy, or replenishment formula. The campaign
 boundary's official routine opening-stock role is already accepted from the
 program owner's operational decision; this conceptual model classifies the
 quantity as a derived projection over separately recorded stocktake and
 receipt facts, not as reset/supersession.
 
-## Exact Ownership Of Remaining Work
+The first delivery through Sequences 4–7 is the bounded HF inventory slice in
+the [program README](../README.md#active-delivery-boundary). Other conceptual
+families remain available for later work but are not prerequisites for that
+slice. No new routine or AMDD assessment is permitted before its thin slice
+unless implementation exposes a concrete unsupported assumption in an active
+output.
+
+## Ownership Of Remaining Work
+
+This table assigns later work; it is not a prerequisite list for the active HF
+inventory delivery.
 
 | item | definition/decision sequence | contract/build sequence |
 | --- | --- | --- |
-| selected-period, latest-reported, and as-of stock | Sequence 4 population/time model | Sequence 5 contract; Sequence 6 thin slice; Sequence 7 implementation |
-| campaign-derived routine opening alignment to routine periods and as-of time | Sequence 4 time/population model | Sequence 5 contract; Sequence 6 proof; Sequence 7 implementation |
-| routine HF/product applicability | Sequence 4 population authority | Sequence 5 contract; Sequence 6 proof; Sequence 7 implementation |
-| correction linkage and precedence | Sequence 5 source/fact contract | Sequence 7 ingestion support where available; Sequence 8 correction/reconciliation overlay and lifecycle |
+| selected-month and latest-reported HF stock | Active Sequence 4 time model | Sequence 5 contract; Sequence 6 thin slice; Sequence 7 implementation |
+| true historical as-of reconstruction | Deferred and nonblocking for the HF inventory slice | Requires retained revision/snapshot evidence before a later contract can support it |
+| campaign-derived routine opening alignment to routine months and latest-reported time | Active Sequence 4 time model | Sequence 5 contract; Sequence 6 proof; Sequence 7 implementation |
+| routine HF/product applicability denominator | Deferred and nonblocking for observed/product-specific HF inventory | Required only before HF/product completeness is claimed |
+| correction linkage and precedence | Deferred and nonblocking; source/fact contract required only when the correction workflow starts | Later ingestion support where available; Sequence 8 correction/reconciliation overlay and lifecycle |
 | stockout and near-stockout policy | Sequence 8 operational policy | Sequence 9 consumer semantic view; Sequence 10 BI |
 | replenishment need and recommended delivery | Sequence 8 policy/decision semantics | Sequence 9 planning view; Sequence 10 BI |
 
