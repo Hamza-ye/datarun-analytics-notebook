@@ -1,0 +1,603 @@
+-- HISTORICAL/RETIRED BOOTSTRAP SQL.
+--
+-- Do not run this as an active malaria surveillance refresh. Current rebuilds
+-- live under scripts/surveillance/ and include separate unresolved district
+-- QA, imported post-year parity, and BI-safe naming/status handling.
+--
+-- Merge baseline: external.malaria_data_pre_2023 + external.malaria_data_post_2023
+-- Goal:
+-- - one wide row per period + facility
+-- - post_2023 style schema for BI
+-- - explicit period_type to resolve pre-table split (M/W)
+-- - strict post->HF matching: only source hf_code -> hf_code_eidews
+-- - no fallback mapping for unresolved rows
+-- - unresolved rows are assigned deterministic synthetic facility keys in bridge
+-- - final merge uses district_code_nmcp for post rows where mappable
+--
+-- Period semantics used here:
+-- - pre 2011-2016: month in `month`, weekly fields are blank => period_type='M'
+-- - pre 2017+: week values present => period_type='W'
+-- - post: week values, period_type='W'
+--
+-- NOTE:
+-- - this retired bootstrap copy contains stale comments and older QA behavior;
+-- - pre is restricted to 2011-2022 to mirror the historical MV grain;
+-- - use activities/surveillance/scripts/07_build_malaria_period_source.sql for the active
+--   imported post-year behavior.
+
+BEGIN;
+
+DROP MATERIALIZED VIEW IF EXISTS analytics.mv_malaria_post_pre_2023_post_synthetic_facility_surface;
+DROP MATERIALIZED VIEW IF EXISTS analytics.mv_malaria_post_pre_2023_post_unmatched_district_summary;
+DROP MATERIALIZED VIEW IF EXISTS analytics.mv_malaria_post_pre_2023_post_unmatched_rows;
+DROP MATERIALIZED VIEW IF EXISTS analytics.mv_malaria_post_pre_2023_wide;
+DROP MATERIALIZED VIEW IF EXISTS analytics.mv_malaria_post_pre_2023_post_facility_bridge;
+
+CREATE MATERIALIZED VIEW analytics.mv_malaria_post_pre_2023_post_facility_bridge AS
+WITH post_facility_base AS (
+  SELECT
+    p.disease_id,
+    p.year::int AS year,
+    p.week,
+    p.dis_code::text AS dis_code,
+    p.dis_name::text AS dis_name,
+    p.gov_code::text AS gov_code,
+    p.gov_name::text AS gov_name_post,
+    p.hf_code::text AS source_hf_code,
+    p.hf_name::text AS source_hf_name,
+    p.hf_type::text AS source_hf_type,
+    p.hf_owner::text AS source_hf_owner,
+    dm_post.district_code_nmcp::text AS post_district_code_nmcp,
+    dm_post.district_name_en::text AS post_district_name_nmcp,
+    dm_post.gov_name_en::text AS post_gov_name_nmcp,
+    hf.hf_code::text AS hf_code_dim,
+    hf.hf_code_eidews::text AS hf_code_eidews_dim,
+    hf.hf_code_mapped::text AS hf_code_mapped_dim,
+    hf.hf_name AS hf_name_dim,
+    hf.hf_type AS hf_type_dim,
+    hf.hf_owner AS hf_owner_dim,
+    hf.district_code::text AS district_code_dim,
+    hf.district_en::text AS district_name_dim,
+    hf.gov_en::text AS gov_name_dim,
+    concat(
+      'UNRESOLVED_',
+      coalesce(regexp_replace(NULLIF(trim(p.dis_code::text), ''), '[^A-Za-z0-9]+', '_', 'g'), 'NA'),
+      '_',
+      coalesce(regexp_replace(NULLIF(trim(p.hf_code::text), ''), '[^A-Za-z0-9]+', '_', 'g'), 'HF'),
+      '_',
+      coalesce(regexp_replace(NULLIF(trim(p.hf_name::text), ''), '[^A-Za-z0-9]+', '_', 'g'), 'HF_NAME')
+    ) AS synthetic_hf_code
+  FROM external.malaria_data_post_2023 p
+  LEFT JOIN dims.district_codes_mapping dm_post
+    ON dm_post.district_code_heram_who_::text = trim(p.dis_code::text)
+  LEFT JOIN dims.dim_health_facilities hf
+    ON hf.hf_code_eidews::text = p.hf_code::text
+)
+SELECT
+  disease_id,
+  year,
+  week::int AS week,
+  source_hf_code,
+  dis_code,
+  dis_name,
+  gov_code,
+  gov_name_post,
+  CASE WHEN hf_code_eidews_dim IS NOT NULL THEN hf_code_eidews_dim ELSE synthetic_hf_code END AS hf_code_eidews,
+  CASE WHEN hf_code_eidews_dim IS NOT NULL THEN hf_code_dim ELSE synthetic_hf_code END AS hf_code,
+  CASE
+    WHEN hf_code_eidews_dim IS NOT NULL THEN COALESCE(hf_code_mapped_dim, hf_code_dim)
+    ELSE synthetic_hf_code
+  END AS hf_code_mapped,
+  CASE WHEN hf_code_eidews_dim IS NOT NULL THEN COALESCE(hf_name_dim, source_hf_name) ELSE source_hf_name END AS hf_name,
+  CASE WHEN hf_code_eidews_dim IS NOT NULL THEN COALESCE(hf_type_dim, source_hf_type) ELSE source_hf_type END AS hf_type,
+  CASE WHEN hf_code_eidews_dim IS NOT NULL THEN COALESCE(hf_owner_dim, source_hf_owner) ELSE source_hf_owner END AS hf_owner,
+  CASE
+    WHEN post_district_code_nmcp IS NOT NULL THEN post_district_code_nmcp
+    ELSE concat('UNRESOLVED_DH_', coalesce(regexp_replace(NULLIF(trim(dis_code), ''), '[^A-Za-z0-9]+', '_', 'g'), 'NA'))
+  END AS district_code,
+  CASE
+    WHEN post_district_code_nmcp IS NOT NULL THEN post_gov_name_nmcp
+    ELSE gov_name_post
+  END AS gov_name,
+  CASE
+    WHEN post_district_code_nmcp IS NOT NULL THEN post_district_name_nmcp
+    ELSE dis_name
+  END AS district_name,
+  (hf_code_eidews_dim IS NULL) AS is_synthetic
+FROM post_facility_base;
+
+CREATE UNIQUE INDEX mv_malaria_post_pre_2023_post_facility_bridge_uniq
+  ON analytics.mv_malaria_post_pre_2023_post_facility_bridge (disease_id);
+
+CREATE MATERIALIZED VIEW analytics.mv_malaria_post_pre_2023_wide AS
+WITH
+pre_raw AS (
+  SELECT
+    n.year::int AS year,
+    CASE WHEN n.year <= 2016 THEN 'M' ELSE 'W' END AS period_type,
+    CASE
+      WHEN n.year <= 2016 THEN n.month
+      WHEN NULLIF(trim(n.week), '') ~ '^[0-9]+$' THEN NULLIF(trim(n.week), '')::int
+      ELSE NULL
+    END AS week,
+    CASE
+      WHEN n.year <= 2016 THEN make_date(n.year, n.month, 1)
+      WHEN NULLIF(trim(n.week), '') ~ '^[0-9]+$' THEN to_date((n.year::text || '-' || lpad(NULLIF(trim(n.week), ''), 2, '0')), 'IYYY-IW')
+      ELSE NULL::date
+    END AS period_start_date,
+    dm.nmcp_unit_en AS nmcp_unit_name,
+    dm.district_code_nmcp AS district_code,
+    dm.gov_name_en AS gov_name,
+    dm.district_name_en AS district_name,
+    hf.hf_code::text AS hf_code,
+    hf.hf_name,
+    hf.hf_type,
+    hf.hf_owner,
+    hf.hf_code_eidews,
+    hf.hf_code_mapped,
+    dc.data_class_id,
+    n.rdt_positive,
+    n.mic_positive,
+    n.probable_cases,
+    n.inpatienttotal,
+    n.deaths,
+    n.rdt_examined,
+    n.rdt_pf,
+    n.rdt_pv,
+    n.rdt_other,
+    n.mic_examined,
+    n.mic_pf,
+    n.mic_pv,
+    n.mic_mix,
+    n.mic_pother
+  FROM external.malaria_data_pre_2023 n
+  JOIN dims.district_codes_mapping dm
+    ON dm.district_code_nmcp::text = n.district_id_nmcp::text
+  JOIN dims.dim_health_facilities hf
+    ON hf.hf_code::text = n.hf_code_link::text
+  JOIN external.m_data_classes dc
+    ON dc.data_class_category::text = n.class_name_short::text
+  WHERE n.year BETWEEN 2011 AND 2022
+),
+pre_wide AS (
+  SELECT
+    year,
+    period_type,
+    week,
+    period_start_date,
+    nmcp_unit_name,
+    district_code,
+    gov_name,
+    district_name,
+    hf_code,
+    hf_name,
+    hf_type,
+    hf_owner,
+    hf_code_eidews,
+    hf_code_mapped,
+    SUM(rdt_positive) FILTER (WHERE data_class_id = ANY (ARRAY[1, 3, 4, 6]))::bigint AS pos_rdt,
+    SUM(mic_positive) FILTER (WHERE data_class_id = ANY (ARRAY[1, 3, 4, 6]))::bigint AS pos_mic,
+    SUM(probable_cases) FILTER (WHERE data_class_id = ANY (ARRAY[1, 3, 4, 6]))::bigint AS probable_cases,
+    SUM(inpatienttotal) FILTER (WHERE data_class_id = ANY (ARRAY[1, 3, 4, 6]))::bigint AS total_addmision,
+    SUM(deaths) FILTER (WHERE data_class_id = ANY (ARRAY[1, 3, 4, 6]))::bigint AS total_death_of_addmision,
+    NULL::numeric AS total_caes,
+    SUM(rdt_examined) FILTER (WHERE data_class_id = 3)::bigint AS mls5_rpt_tt,
+    SUM(rdt_positive) FILTER (WHERE data_class_id = 3)::bigint AS mls5_rpt_pos,
+    SUM(rdt_pf) FILTER (WHERE data_class_id = 3)::bigint AS mls5_para_pf,
+    SUM(rdt_pv) FILTER (WHERE data_class_id = 3)::bigint AS mls5_para_pv,
+    SUM(rdt_other) FILTER (WHERE data_class_id = 3)::bigint AS mls5_para_othr,
+    SUM(mic_examined) FILTER (WHERE data_class_id = 3)::bigint AS mls5_mic_tt,
+    SUM(mic_positive) FILTER (WHERE data_class_id = 3)::bigint AS mls5_mic_pos,
+    SUM(mic_pf) FILTER (WHERE data_class_id = 3)::bigint AS mls5_pf,
+    SUM(mic_pv) FILTER (WHERE data_class_id = 3)::bigint AS mls5_pv,
+    SUM(mic_pother) FILTER (WHERE data_class_id = 3)::bigint AS mls5_po,
+    SUM(mic_mix) FILTER (WHERE data_class_id = 3)::bigint AS mls5_pm,
+    SUM(probable_cases) FILTER (WHERE data_class_id = 3)::bigint AS mls5_pc,
+    SUM(inpatienttotal) FILTER (WHERE data_class_id = 3)::bigint AS mls5_ta,
+    SUM(deaths) FILTER (WHERE data_class_id = 3)::bigint AS mls5_da,
+    SUM(rdt_examined) FILTER (WHERE data_class_id = 6)::bigint AS mgt5_rpt_tt,
+    SUM(rdt_positive) FILTER (WHERE data_class_id = 6)::bigint AS mgt5_rpt_pos,
+    SUM(rdt_pf) FILTER (WHERE data_class_id = 6)::bigint AS mgt5_para_pf,
+    SUM(rdt_pv) FILTER (WHERE data_class_id = 6)::bigint AS mgt5_para_pv,
+    SUM(rdt_other) FILTER (WHERE data_class_id = 6)::bigint AS mgt5_para_othr,
+    SUM(mic_examined) FILTER (WHERE data_class_id = 6)::bigint AS mgt5_mic_tt,
+    SUM(mic_positive) FILTER (WHERE data_class_id = 6)::bigint AS mgt5_mic_pos,
+    SUM(mic_pf) FILTER (WHERE data_class_id = 6)::bigint AS mgt5_pf,
+    SUM(mic_pv) FILTER (WHERE data_class_id = 6)::bigint AS mgt5_pv,
+    SUM(mic_pother) FILTER (WHERE data_class_id = 6)::bigint AS mgt5_po,
+    SUM(mic_mix) FILTER (WHERE data_class_id = 6)::bigint AS mgt5_pm,
+    SUM(probable_cases) FILTER (WHERE data_class_id = 6)::bigint AS mgt5_pc,
+    SUM(inpatienttotal) FILTER (WHERE data_class_id = 6)::bigint AS mgt5_ta,
+    SUM(deaths) FILTER (WHERE data_class_id = 6)::bigint AS mgt5_da,
+    SUM(rdt_examined) FILTER (WHERE data_class_id = 1)::bigint AS fls5_rpt_tt,
+    SUM(rdt_positive) FILTER (WHERE data_class_id = 1)::bigint AS fls5_rpt_pos,
+    SUM(rdt_pf) FILTER (WHERE data_class_id = 1)::bigint AS fls5_para_pf,
+    SUM(rdt_pv) FILTER (WHERE data_class_id = 1)::bigint AS fls5_para_pv,
+    SUM(rdt_other) FILTER (WHERE data_class_id = 1)::bigint AS fls5_para_othr,
+    SUM(mic_examined) FILTER (WHERE data_class_id = 1)::bigint AS fls5_mic_tt,
+    SUM(mic_positive) FILTER (WHERE data_class_id = 1)::bigint AS fls5_mic_pos,
+    SUM(mic_pf) FILTER (WHERE data_class_id = 1)::bigint AS fls5_pf,
+    SUM(mic_pv) FILTER (WHERE data_class_id = 1)::bigint AS fls5_pv,
+    SUM(mic_pother) FILTER (WHERE data_class_id = 1)::bigint AS fls5_po,
+    SUM(mic_mix) FILTER (WHERE data_class_id = 1)::bigint AS fls5_pm,
+    SUM(probable_cases) FILTER (WHERE data_class_id = 1)::bigint AS fls5_pc,
+    SUM(inpatienttotal) FILTER (WHERE data_class_id = 1)::bigint AS fls5_ta,
+    SUM(deaths) FILTER (WHERE data_class_id = 1)::bigint AS fls5_da,
+    SUM(rdt_examined) FILTER (WHERE data_class_id = 4)::bigint AS fgt5_rpt_tt,
+    SUM(rdt_positive) FILTER (WHERE data_class_id = 4)::bigint AS fgt5_rpt_pos,
+    SUM(rdt_pf) FILTER (WHERE data_class_id = 4)::bigint AS fgt5_para_pf,
+    SUM(rdt_pv) FILTER (WHERE data_class_id = 4)::bigint AS fgt5_para_pv,
+    SUM(rdt_other) FILTER (WHERE data_class_id = 4)::bigint AS fgt5_para_othr,
+    SUM(mic_examined) FILTER (WHERE data_class_id = 4)::bigint AS fgt5_mic_tt,
+    SUM(mic_positive) FILTER (WHERE data_class_id = 4)::bigint AS fgt5_mic_pos,
+    SUM(mic_pf) FILTER (WHERE data_class_id = 4)::bigint AS fgt5_pf,
+    SUM(mic_pv) FILTER (WHERE data_class_id = 4)::bigint AS fgt5_pv,
+    SUM(mic_pother) FILTER (WHERE data_class_id = 4)::bigint AS fgt5_po,
+    SUM(mic_mix) FILTER (WHERE data_class_id = 4)::bigint AS fgt5_pm,
+    SUM(probable_cases) FILTER (WHERE data_class_id = 4)::bigint AS fgt5_pc,
+    SUM(inpatienttotal) FILTER (WHERE data_class_id = 4)::bigint AS fgt5_ta,
+    SUM(deaths) FILTER (WHERE data_class_id = 4)::bigint AS fgt5_da,
+    SUM(rdt_examined) FILTER (WHERE data_class_id = 7)::bigint AS tf_rpt_tt,
+    SUM(rdt_positive) FILTER (WHERE data_class_id = 7)::bigint AS tf_rpt_pos,
+    SUM(rdt_pf) FILTER (WHERE data_class_id = 7)::bigint AS tf_para_pf,
+    SUM(rdt_pv) FILTER (WHERE data_class_id = 7)::bigint AS tf_para_pv,
+    SUM(rdt_other) FILTER (WHERE data_class_id = 7)::bigint AS tf_para_othr,
+    SUM(mic_examined) FILTER (WHERE data_class_id = 7)::bigint AS tf_mic_tt,
+    SUM(mic_positive) FILTER (WHERE data_class_id = 7)::bigint AS tf_mic_pos,
+    SUM(mic_pf) FILTER (WHERE data_class_id = 7)::bigint AS tf_pf,
+    SUM(mic_pv) FILTER (WHERE data_class_id = 7)::bigint AS tf_pv,
+    SUM(mic_pother) FILTER (WHERE data_class_id = 7)::bigint AS tf_po,
+    SUM(mic_mix) FILTER (WHERE data_class_id = 7)::bigint AS tf_pm,
+    SUM(probable_cases) FILTER (WHERE data_class_id = 7)::bigint AS tf_pc,
+    SUM(inpatienttotal) FILTER (WHERE data_class_id = 7)::bigint AS tf_ta,
+    SUM(deaths) FILTER (WHERE data_class_id = 7)::bigint AS tf_da,
+    SUM(rdt_examined) FILTER (WHERE data_class_id = 8)::bigint AS pf_rpt_tt,
+    SUM(rdt_positive) FILTER (WHERE data_class_id = 8)::bigint AS pf_rpt_pos,
+    SUM(rdt_pf) FILTER (WHERE data_class_id = 8)::bigint AS pf_para_pf,
+    SUM(rdt_pv) FILTER (WHERE data_class_id = 8)::bigint AS pf_para_pv,
+    SUM(rdt_other) FILTER (WHERE data_class_id = 8)::bigint AS pf_para_othr,
+    SUM(mic_examined) FILTER (WHERE data_class_id = 8)::bigint AS pf_mic_tt,
+    SUM(mic_positive) FILTER (WHERE data_class_id = 8)::bigint AS pf_mic_pos,
+    SUM(mic_pf) FILTER (WHERE data_class_id = 8)::bigint AS pf_pf,
+    SUM(mic_pv) FILTER (WHERE data_class_id = 8)::bigint AS pf_pv,
+    SUM(mic_pother) FILTER (WHERE data_class_id = 8)::bigint AS pf_po,
+    SUM(mic_mix) FILTER (WHERE data_class_id = 8)::bigint AS pf_pm,
+    SUM(probable_cases) FILTER (WHERE data_class_id = 8)::bigint AS pf_pc,
+    SUM(inpatienttotal) FILTER (WHERE data_class_id = 8)::bigint AS pf_ta,
+    SUM(deaths) FILTER (WHERE data_class_id = 8)::bigint AS pf_da
+  FROM pre_raw
+  GROUP BY
+    year,
+    period_type,
+    week,
+    period_start_date,
+    nmcp_unit_name,
+    district_code,
+    gov_name,
+    district_name,
+    hf_code,
+    hf_name,
+    hf_type,
+    hf_owner,
+    hf_code_eidews,
+    hf_code_mapped
+),
+post_norm AS (
+  SELECT
+    p.year::int AS year,
+    'W'::text AS period_type,
+    p.week::int AS week,
+    p.period_start_date::date AS period_start_date,
+    NULL::text AS nmcp_unit_name,
+    b.district_code,
+    b.gov_name,
+    b.district_name,
+    b.hf_code,
+    b.hf_name,
+    b.hf_type,
+    b.hf_owner,
+    b.hf_code_eidews,
+    b.hf_code_mapped,
+    p.pos_rdt::bigint AS pos_rdt,
+    p.pos_mic::bigint AS pos_mic,
+    p.probable_cases::bigint AS probable_cases,
+    p.total_addmision::bigint AS total_addmision,
+    p.total_death_of_addmision::bigint AS total_death_of_addmision,
+    p.total_caes::numeric AS total_caes,
+    p.mls5_rpt_tt::bigint AS mls5_rpt_tt,
+    p.mls5_rpt_pos::bigint AS mls5_rpt_pos,
+    p.mls5_para_pf::bigint AS mls5_para_pf,
+    p.mls5_para_pv::bigint AS mls5_para_pv,
+    p.mls5_para_othr::bigint AS mls5_para_othr,
+    p.mls5_mic_tt::bigint AS mls5_mic_tt,
+    p.mls5_mic_pos::bigint AS mls5_mic_pos,
+    p.mls5_pf::bigint AS mls5_pf,
+    p.mls5_pv::bigint AS mls5_pv,
+    p.mls5_po::bigint AS mls5_po,
+    p.mls5_pm::bigint AS mls5_pm,
+    p.mls5_pc::bigint AS mls5_pc,
+    p.mls5_ta::bigint AS mls5_ta,
+    p.mls5_da::bigint AS mls5_da,
+    p.mgt5_rpt_tt::bigint AS mgt5_rpt_tt,
+    p.mgt5_rpt_pos::bigint AS mgt5_rpt_pos,
+    p.mgt5_para_pf::bigint AS mgt5_para_pf,
+    p.mgt5_para_pv::bigint AS mgt5_para_pv,
+    p.mgt5_para_othr::bigint AS mgt5_para_othr,
+    p.mgt5_mic_tt::bigint AS mgt5_mic_tt,
+    p.mgt5_mic_pos::bigint AS mgt5_mic_pos,
+    p.mgt5_pf::bigint AS mgt5_pf,
+    p.mgt5_pv::bigint AS mgt5_pv,
+    p.mgt5_po::bigint AS mgt5_po,
+    p.mgt5_pm::bigint AS mgt5_pm,
+    p.mgt5_pc::bigint AS mgt5_pc,
+    p.mgt5_ta::bigint AS mgt5_ta,
+    p.mgt5_da::bigint AS mgt5_da,
+    p.fls5_rpt_tt::bigint AS fls5_rpt_tt,
+    p.fls5_rpt_pos::bigint AS fls5_rpt_pos,
+    p.fls5_para_pf::bigint AS fls5_para_pf,
+    p.fls5_para_pv::bigint AS fls5_para_pv,
+    p.fls5_para_othr::bigint AS fls5_para_othr,
+    p.fls5_mic_tt::bigint AS fls5_mic_tt,
+    p.fls5_mic_pos::bigint AS fls5_mic_pos,
+    p.fls5_pf::bigint AS fls5_pf,
+    p.fls5_pv::bigint AS fls5_pv,
+    p.fls5_po::bigint AS fls5_po,
+    p.fls5_pm::bigint AS fls5_pm,
+    p.fls5_pc::bigint AS fls5_pc,
+    p.fls5_ta::bigint AS fls5_ta,
+    p.fls5_da::bigint AS fls5_da,
+    p.fgt5_rpt_tt::bigint AS fgt5_rpt_tt,
+    p.fgt5_rpt_pos::bigint AS fgt5_rpt_pos,
+    p.fgt5_para_pf::bigint AS fgt5_para_pf,
+    p.fgt5_para_pv::bigint AS fgt5_para_pv,
+    p.fgt5_para_othr::bigint AS fgt5_para_othr,
+    p.fgt5_mic_tt::bigint AS fgt5_mic_tt,
+    p.fgt5_mic_pos::bigint AS fgt5_mic_pos,
+    p.fgt5_pf::bigint AS fgt5_pf,
+    p.fgt5_pv::bigint AS fgt5_pv,
+    p.fgt5_po::bigint AS fgt5_po,
+    p.fgt5_pm::bigint AS fgt5_pm,
+    p.fgt5_pc::bigint AS fgt5_pc,
+    p.fgt5_ta::bigint AS fgt5_ta,
+    p.fgt5_da::bigint AS fgt5_da,
+    p.tf_rpt_tt::bigint AS tf_rpt_tt,
+    p.tf_rpt_pos::bigint AS tf_rpt_pos,
+    p.tf_para_pf::bigint AS tf_para_pf,
+    p.tf_para_pv::bigint AS tf_para_pv,
+    p.tf_para_othr::bigint AS tf_para_othr,
+    p.tf_mic_tt::bigint AS tf_mic_tt,
+    p.tf_mic_pos::bigint AS tf_mic_pos,
+    p.tf_pf::bigint AS tf_pf,
+    p.tf_pv::bigint AS tf_pv,
+    p.tf_po::bigint AS tf_po,
+    p.tf_pm::bigint AS tf_pm,
+    p.tf_pc::bigint AS tf_pc,
+    p.tf_ta::bigint AS tf_ta,
+    p.tf_da::bigint AS tf_da,
+    p.pf_rpt_tt::bigint AS pf_rpt_tt,
+    p.pf_rpt_pos::bigint AS pf_rpt_pos,
+    p.pf_para_pf::bigint AS pf_para_pf,
+    p.pf_para_pv::bigint AS pf_para_pv,
+    p.pf_para_othr::bigint AS pf_para_othr,
+    p.pf_mic_tt::bigint AS pf_mic_tt,
+    p.pf_mic_pos::bigint AS pf_mic_pos,
+    p.pf_pf::bigint AS pf_pf,
+    p.pf_pv::bigint AS pf_pv,
+    p.pf_po::bigint AS pf_po,
+    p.pf_pm::bigint AS pf_pm,
+    p.pf_pc::bigint AS pf_pc,
+    p.pf_ta::bigint AS pf_ta,
+    p.pf_da::bigint AS pf_da
+  FROM external.malaria_data_post_2023 p
+  JOIN analytics.mv_malaria_post_pre_2023_post_facility_bridge b
+    ON b.disease_id = p.disease_id
+),
+merged_rows AS (
+  SELECT * FROM pre_wide
+  UNION ALL
+  SELECT * FROM post_norm
+)
+SELECT
+  year,
+  period_type,
+  week,
+  period_start_date,
+  nmcp_unit_name,
+  district_code,
+  gov_name,
+  district_name,
+  hf_code,
+  hf_name,
+  hf_type,
+  hf_owner,
+  hf_code_eidews,
+  hf_code_mapped,
+  SUM(pos_rdt)::bigint AS pos_rdt,
+  SUM(pos_mic)::bigint AS pos_mic,
+  SUM(probable_cases)::bigint AS probable_cases,
+  SUM(total_addmision)::bigint AS total_addmision,
+  SUM(total_death_of_addmision)::bigint AS total_death_of_addmision,
+  SUM(total_caes)::numeric AS total_caes,
+  SUM(mls5_rpt_tt)::bigint AS mls5_rpt_tt,
+  SUM(mls5_rpt_pos)::bigint AS mls5_rpt_pos,
+  SUM(mls5_para_pf)::bigint AS mls5_para_pf,
+  SUM(mls5_para_pv)::bigint AS mls5_para_pv,
+  SUM(mls5_para_othr)::bigint AS mls5_para_othr,
+  SUM(mls5_mic_tt)::bigint AS mls5_mic_tt,
+  SUM(mls5_mic_pos)::bigint AS mls5_mic_pos,
+  SUM(mls5_pf)::bigint AS mls5_pf,
+  SUM(mls5_pv)::bigint AS mls5_pv,
+  SUM(mls5_po)::bigint AS mls5_po,
+  SUM(mls5_pm)::bigint AS mls5_pm,
+  SUM(mls5_pc)::bigint AS mls5_pc,
+  SUM(mls5_ta)::bigint AS mls5_ta,
+  SUM(mls5_da)::bigint AS mls5_da,
+  SUM(mgt5_rpt_tt)::bigint AS mgt5_rpt_tt,
+  SUM(mgt5_rpt_pos)::bigint AS mgt5_rpt_pos,
+  SUM(mgt5_para_pf)::bigint AS mgt5_para_pf,
+  SUM(mgt5_para_pv)::bigint AS mgt5_para_pv,
+  SUM(mgt5_para_othr)::bigint AS mgt5_para_othr,
+  SUM(mgt5_mic_tt)::bigint AS mgt5_mic_tt,
+  SUM(mgt5_mic_pos)::bigint AS mgt5_mic_pos,
+  SUM(mgt5_pf)::bigint AS mgt5_pf,
+  SUM(mgt5_pv)::bigint AS mgt5_pv,
+  SUM(mgt5_po)::bigint AS mgt5_po,
+  SUM(mgt5_pm)::bigint AS mgt5_pm,
+  SUM(mgt5_pc)::bigint AS mgt5_pc,
+  SUM(mgt5_ta)::bigint AS mgt5_ta,
+  SUM(mgt5_da)::bigint AS mgt5_da,
+  SUM(fls5_rpt_tt)::bigint AS fls5_rpt_tt,
+  SUM(fls5_rpt_pos)::bigint AS fls5_rpt_pos,
+  SUM(fls5_para_pf)::bigint AS fls5_para_pf,
+  SUM(fls5_para_pv)::bigint AS fls5_para_pv,
+  SUM(fls5_para_othr)::bigint AS fls5_para_othr,
+  SUM(fls5_mic_tt)::bigint AS fls5_mic_tt,
+  SUM(fls5_mic_pos)::bigint AS fls5_mic_pos,
+  SUM(fls5_pf)::bigint AS fls5_pf,
+  SUM(fls5_pv)::bigint AS fls5_pv,
+  SUM(fls5_po)::bigint AS fls5_po,
+  SUM(fls5_pm)::bigint AS fls5_pm,
+  SUM(fls5_pc)::bigint AS fls5_pc,
+  SUM(fls5_ta)::bigint AS fls5_ta,
+  SUM(fls5_da)::bigint AS fls5_da,
+  SUM(fgt5_rpt_tt)::bigint AS fgt5_rpt_tt,
+  SUM(fgt5_rpt_pos)::bigint AS fgt5_rpt_pos,
+  SUM(fgt5_para_pf)::bigint AS fgt5_para_pf,
+  SUM(fgt5_para_pv)::bigint AS fgt5_para_pv,
+  SUM(fgt5_para_othr)::bigint AS fgt5_para_othr,
+  SUM(fgt5_mic_tt)::bigint AS fgt5_mic_tt,
+  SUM(fgt5_mic_pos)::bigint AS fgt5_mic_pos,
+  SUM(fgt5_pf)::bigint AS fgt5_pf,
+  SUM(fgt5_pv)::bigint AS fgt5_pv,
+  SUM(fgt5_po)::bigint AS fgt5_po,
+  SUM(fgt5_pm)::bigint AS fgt5_pm,
+  SUM(fgt5_pc)::bigint AS fgt5_pc,
+  SUM(fgt5_ta)::bigint AS fgt5_ta,
+  SUM(fgt5_da)::bigint AS fgt5_da,
+  SUM(tf_rpt_tt)::bigint AS tf_rpt_tt,
+  SUM(tf_rpt_pos)::bigint AS tf_rpt_pos,
+  SUM(tf_para_pf)::bigint AS tf_para_pf,
+  SUM(tf_para_pv)::bigint AS tf_para_pv,
+  SUM(tf_para_othr)::bigint AS tf_para_othr,
+  SUM(tf_mic_tt)::bigint AS tf_mic_tt,
+  SUM(tf_mic_pos)::bigint AS tf_mic_pos,
+  SUM(tf_pf)::bigint AS tf_pf,
+  SUM(tf_pv)::bigint AS tf_pv,
+  SUM(tf_po)::bigint AS tf_po,
+  SUM(tf_pm)::bigint AS tf_pm,
+  SUM(tf_pc)::bigint AS tf_pc,
+  SUM(tf_ta)::bigint AS tf_ta,
+  SUM(tf_da)::bigint AS tf_da,
+  SUM(pf_rpt_tt)::bigint AS pf_rpt_tt,
+  SUM(pf_rpt_pos)::bigint AS pf_rpt_pos,
+  SUM(pf_para_pf)::bigint AS pf_para_pf,
+  SUM(pf_para_pv)::bigint AS pf_para_pv,
+  SUM(pf_para_othr)::bigint AS pf_para_othr,
+  SUM(pf_mic_tt)::bigint AS pf_mic_tt,
+  SUM(pf_mic_pos)::bigint AS pf_mic_pos,
+  SUM(pf_pf)::bigint AS pf_pf,
+  SUM(pf_pv)::bigint AS pf_pv,
+  SUM(pf_po)::bigint AS pf_po,
+  SUM(pf_pm)::bigint AS pf_pm,
+  SUM(pf_pc)::bigint AS pf_pc,
+  SUM(pf_ta)::bigint AS pf_ta,
+  SUM(pf_da)::bigint AS pf_da
+FROM merged_rows
+GROUP BY
+  year,
+  period_type,
+  week,
+  period_start_date,
+  nmcp_unit_name,
+  district_code,
+  gov_name,
+  district_name,
+  hf_code,
+  hf_name,
+  hf_type,
+  hf_owner,
+  hf_code_eidews,
+  hf_code_mapped
+WITH DATA;
+
+CREATE UNIQUE INDEX mv_malaria_post_pre_2023_wide_uniq
+  ON analytics.mv_malaria_post_pre_2023_wide (period_type, year, week, hf_code);
+
+CREATE MATERIALIZED VIEW analytics.mv_malaria_post_pre_2023_post_unmatched_rows AS
+SELECT
+  p.*,
+  b.source_hf_code,
+  b.hf_code AS synthetic_hf_code,
+  b.hf_code_eidews AS synthetic_hf_code_eidews,
+  b.is_synthetic
+FROM external.malaria_data_post_2023 p
+JOIN analytics.mv_malaria_post_pre_2023_post_facility_bridge b
+  ON b.disease_id = p.disease_id
+WHERE b.is_synthetic
+WITH DATA;
+
+CREATE INDEX mv_malaria_post_pre_2023_post_unmatched_rows_uniq
+  ON analytics.mv_malaria_post_pre_2023_post_unmatched_rows (year, dis_code, week, hf_code);
+
+CREATE MATERIALIZED VIEW analytics.mv_malaria_post_pre_2023_post_unmatched_district_summary AS
+SELECT
+  p.dis_code::text AS dis_code,
+  p.dis_name::text AS dis_name,
+  COUNT(*)::bigint AS unmatched_rows,
+  SUM(pos_rdt::bigint) AS unmatched_pos_rdt,
+  SUM(pos_mic::bigint) AS unmatched_pos_mic,
+  SUM(probable_cases::bigint) AS unmatched_probable_cases,
+  SUM(total_addmision::bigint) AS unmatched_total_addmision,
+  SUM(total_death_of_addmision::bigint) AS unmatched_total_death_of_addmision
+FROM external.malaria_data_post_2023 p
+JOIN analytics.mv_malaria_post_pre_2023_post_facility_bridge b
+  ON b.disease_id = p.disease_id
+WHERE b.is_synthetic
+GROUP BY p.dis_code, p.dis_name
+ORDER BY p.dis_code
+WITH DATA;
+
+CREATE UNIQUE INDEX mv_malaria_post_pre_2023_post_unmatched_district_summary_uniq
+  ON analytics.mv_malaria_post_pre_2023_post_unmatched_district_summary (dis_code, dis_name);
+
+CREATE MATERIALIZED VIEW analytics.mv_malaria_post_pre_2023_post_synthetic_facility_surface AS
+SELECT
+  b.hf_code AS hf_code,
+  b.hf_code_eidews AS hf_code_eidews,
+  b.hf_code_mapped AS hf_code_mapped,
+  b.hf_name,
+  b.hf_type,
+  b.hf_owner,
+  b.dis_code AS dis_code,
+  b.dis_name AS dis_name,
+  b.gov_name,
+  b.district_code,
+  b.district_name,
+  COUNT(*)::bigint AS row_count,
+  SUM(p.pos_rdt::bigint) AS pos_rdt,
+  SUM(p.pos_mic::bigint) AS pos_mic,
+  SUM(p.probable_cases::bigint) AS probable_cases,
+  SUM(p.total_addmision::bigint) AS total_addmision,
+  SUM(p.total_death_of_addmision::bigint) AS total_death_of_addmision
+FROM analytics.mv_malaria_post_pre_2023_post_facility_bridge b
+JOIN external.malaria_data_post_2023 p
+  ON p.disease_id = b.disease_id
+WHERE b.is_synthetic
+GROUP BY
+  b.hf_code,
+  b.hf_code_eidews,
+  b.hf_code_mapped,
+  b.hf_name,
+  b.hf_type,
+  b.hf_owner,
+  b.dis_code,
+  b.dis_name,
+  b.gov_name,
+  b.district_code,
+  b.district_name
+WITH DATA;
+
+CREATE INDEX mv_malaria_post_pre_2023_post_synthetic_facility_surface_uniq
+  ON analytics.mv_malaria_post_pre_2023_post_synthetic_facility_surface (hf_code_eidews);
+
+COMMIT;

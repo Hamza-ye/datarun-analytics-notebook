@@ -157,5 +157,5 @@ Validate through both the ORM script output and MCP:
 For traceability, add the saved dataset to the relevant registry, for ICCM:
 
 ```text
-scripts/iccm/dashboards/MCP_WORK_REGISTRY.md
+activities/iccm/dashboards/MCP_WORK_REGISTRY.md
 ```

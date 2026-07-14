@@ -162,7 +162,7 @@ query, record the asset in the relevant work registry. For ICCM/CHV dashboard
 work, use:
 
 ```text
-scripts/iccm/dashboards/MCP_WORK_REGISTRY.md
+activities/iccm/dashboards/MCP_WORK_REGISTRY.md
 ```
 
 Each registry entry should include the action date, asset type, Superset ID or
