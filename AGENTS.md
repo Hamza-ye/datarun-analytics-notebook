@@ -32,7 +32,9 @@ Superset reads the remote `datarun_meta`. The local mirror is a disposable analy
 
 The user decides when to refresh it. Agents must not investigate freshness or refresh it unless explicitly requested. A requested refresh is only: fresh remote archive -> drop/recreate local database -> restore -> schema/extension smoke check. Do not add a local rollback dump or deep freshness comparison.
 
-Default database investigation to read-only. Any authorized analytics mutation must be reproducible from repository SQL and validated separately against the intended environment.
+The local mirror may be used for analytics builds and checks. Keep database
+changes reproducible from repository SQL so they can be replayed and validated
+against the intended remote environment when it is available.
 
 ## Superset MCP
 
