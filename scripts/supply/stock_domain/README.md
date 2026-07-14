@@ -2,10 +2,11 @@
 
 Date started: 2026-07-12
 
-Status: Sequences 0 through 4 are accepted. Routine and AMDD technology-neutral
+Status: Sequences 0 through 5 are accepted. Routine and AMDD technology-neutral
 handoffs are complete through ADR-009 and ADR-017, the shared conceptual model
 is accepted through `POS-003`, and the bounded HF time model closes
-`POS-001`. Sequence 5 is active for the small HF inventory logical contract.
+`POS-001`. The small HF inventory logical contract closes Sequence 5 and
+Sequence 6 is active for one representative thin slice.
 
 ## Purpose
 
@@ -121,6 +122,7 @@ conflict and decide it explicitly before patching that contract.
 - [AMDD handoff and Sequence 2 exit decision](decisions/ADR-017-AMDD-DOMAIN-HANDOFF-AND-SEQUENCE-2-EXIT.md)
 - [Accepted shared conceptual model](models/CONCEPTUAL_MODEL.md)
 - [Accepted HF inventory time model](models/TIME_AND_POPULATION_MODEL.md)
+- [Accepted HF inventory logical contract](contracts/HF_INVENTORY_LOGICAL_CONTRACT.md)
 - [Agent working protocol](runbooks/AGENT_WORKING_PROTOCOL.md)
 - [Local mirror workflow](runbooks/LOCAL_MIRROR_WORKFLOW.md)
 - [Sequence 0 provenance](provenance/sequence0_stock_domain_control_framework_2026-07-12.md)
@@ -137,8 +139,8 @@ not accept the unresolved business definitions inside it.
 | 2 | Reassess AMDD observations, movements, accountability lanes, boundaries, and missing middle-chain facts. | Sequence 1 findings recorded; independent AMDD evidence remains available. | AMDD observed facts, current-configuration topology, historical-topology limitations, and analytical interpretations are explicitly separated. | `accepted_2026_07_14` |
 | 3 | Specify the shared stock-domain conceptual model. | Routine and AMDD assessments available. | Every value is classified as observed, referenced, derived, policy-calculated, or user-decided. | `accepted_2026_07_14` |
 | 4 | Specify population and time semantics. | Conceptual fact families identified. | For the active HF slice, campaign opening, routine period, selected-month, latest-reported, and evidence-watermark meanings are accepted. | `accepted_2026_07_14` |
-| 5 | Specify logical facts and data contracts. | Conceptual and bounded HF time decisions accepted. | For the active HF slice, a reviewer can challenge grain, lineage, time, units, selection, derivation, status, and trace without reading SQL. | `active_2026_07_14` |
-| 6 | Prove a representative thin vertical slice. | Required contracts accepted for a bounded slice. | Source-to-output trace and representative normal, missing, competing, excluded-unit, campaign-opening, and negative-residual HF cases pass review. | `not_started` |
+| 5 | Specify logical facts and data contracts. | Conceptual and bounded HF time decisions accepted. | For the active HF slice, a reviewer can challenge grain, lineage, time, units, selection, derivation, status, and trace without reading SQL. | `accepted_2026_07_14` |
+| 6 | Prove a representative thin vertical slice. | Required contracts accepted for a bounded slice. | Source-to-output trace and representative normal, missing, competing, excluded-unit, campaign-opening, and negative-residual HF cases pass review. | `active_2026_07_14` |
 | 7 | Implement and validate durable lower layers. | Thin slice accepted. | Active-delivery invariants and deterministic fact/projection replay checks pass. | `not_started` |
 | 8 | Add issue, correction, and reconciliation semantics. | Stable stock-position/issue keys exist. | Lifecycle and non-destructive corrective overlays are accepted. | `not_started` |
 | 9 | Build consumer-specific semantic products. | Shared facts and operational semantics accepted. | Each consumer surface has an accepted purpose, grain, and aggregation contract. | `not_started` |
@@ -173,10 +175,11 @@ boundary in `POS-003`, closing Sequence 3 without choosing a physical schema.
 The accepted HF time model closes `POS-001` for selected-month,
 latest-reported, campaign-opening interval, and watermark meanings without
 claiming historical as-of reconstruction or an HF/product denominator.
-Sequence 5 is active only for the small HF inventory logical contract.
-Persistent SQL, database objects, existing contracts, and Superset remain
-unchanged until the contract and thin-slice stages authorize bounded
-implementation.
+The accepted small HF inventory logical contract closes Sequence 5 without
+choosing a universal stock table or reopening source assessment. Sequence 6 is
+active for one representative source-to-output thin slice. Persistent SQL,
+database objects, existing contracts, and Superset remain unchanged until that
+slice authorizes bounded implementation.
 
 Accepted evidence and handoffs:
 
