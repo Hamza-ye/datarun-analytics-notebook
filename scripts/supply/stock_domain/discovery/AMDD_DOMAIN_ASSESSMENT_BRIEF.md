@@ -2,9 +2,9 @@
 
 Date: 2026-07-13
 
-Status: active Sequence 2 read-only assessment instructions. This brief
-authorizes no implementation and accepts no existing AMDD interpretation merely
-because it appears in an accepted contract or checked object.
+Status: completed through ADR-017 on 2026-07-14. This brief authorized no
+implementation and accepted no existing AMDD interpretation merely because it
+appeared in an accepted contract or checked object.
 
 ## Objective
 

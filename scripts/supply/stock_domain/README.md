@@ -2,10 +2,9 @@
 
 Date started: 2026-07-12
 
-Status: Sequences 0 and 1 accepted. Sequence 2 is at its final handoff gate;
-AMDD-003 through AMDD-009 are accepted through ADR-010 to ADR-016. AMDD-010
-handoff/divergence consolidation is active and must close Sequence 2;
-Sequence 3 follows immediately.
+Status: Sequences 0, 1, and 2 are accepted. Routine and AMDD technology-neutral
+handoffs are complete through ADR-009 and ADR-017. Sequence 3 shared conceptual
+modeling is active.
 
 ## Purpose
 
@@ -72,6 +71,7 @@ conflict and decide it explicitly before patching that contract.
 - [AMDD movement-side/effective-time/coverage decision](decisions/ADR-014-AMDD-MOVEMENT-SIDES-EFFECTIVE-TIME-AND-COVERAGE.md)
 - [AMDD accountability-component/comparability decision](decisions/ADR-015-AMDD-ACCOUNTABILITY-COMPONENTS-AND-COMPARABILITY.md)
 - [AMDD campaign-visit boundary/middle-chain decision](decisions/ADR-016-AMDD-CAMPAIGN-VISIT-BOUNDARY-AND-MIDDLE-CHAIN.md)
+- [AMDD handoff and Sequence 2 exit decision](decisions/ADR-017-AMDD-DOMAIN-HANDOFF-AND-SEQUENCE-2-EXIT.md)
 - [Agent working protocol](runbooks/AGENT_WORKING_PROTOCOL.md)
 - [Local mirror workflow](runbooks/LOCAL_MIRROR_WORKFLOW.md)
 - [Sequence 0 provenance](provenance/sequence0_stock_domain_control_framework_2026-07-12.md)
@@ -85,8 +85,8 @@ not accept the unresolved business definitions inside it.
 | ---: | --- | --- | --- | --- |
 | 0 | Establish scope, vocabulary, evidence baseline, decisions, and working controls. | Handoff and repository evidence available. | Control framework reviewed; unresolved meanings remain visibly gated. | `accepted_2026_07_12` |
 | 1 | Reassess routine supply authority, holder meaning, snapshot policy, time, population, and consumer semantics. | Sequence 0 reviewed. | Routine is accepted as a bounded fact handoff, or its gaps are explicitly classified. | `accepted_2026_07_13` |
-| 2 | Reassess AMDD observations, movements, accountability lanes, boundaries, and missing middle-chain facts. | Sequence 1 findings recorded; independent AMDD evidence remains available. | AMDD observed facts, current-configuration topology, historical-topology limitations, and analytical interpretations are explicitly separated. | `amdd_010_active_final_gate` |
-| 3 | Specify the shared stock-domain conceptual model. | Routine and AMDD assessments available. | Every value is classified as observed, referenced, derived, policy-calculated, or user-decided. | `not_started` |
+| 2 | Reassess AMDD observations, movements, accountability lanes, boundaries, and missing middle-chain facts. | Sequence 1 findings recorded; independent AMDD evidence remains available. | AMDD observed facts, current-configuration topology, historical-topology limitations, and analytical interpretations are explicitly separated. | `accepted_2026_07_14` |
+| 3 | Specify the shared stock-domain conceptual model. | Routine and AMDD assessments available. | Every value is classified as observed, referenced, derived, policy-calculated, or user-decided. | `active_2026_07_14` |
 | 4 | Specify population and time semantics. | Conceptual fact families identified. | Expected population, selected-period/latest/as-of meanings, and reference-topology basis/effectivity are accepted. | `not_started` |
 | 5 | Specify logical facts and data contracts. | Conceptual, population, and time decisions accepted. | A reviewer can challenge grain, lineage, topology basis/version, and rules without reading SQL. | `not_started` |
 | 6 | Prove a representative thin vertical slice. | Required contracts accepted for a bounded slice. | Source-to-consumer trace, exceptional cases, and a topology/configuration-change case pass review. | `not_started` |
@@ -118,11 +118,12 @@ is accepted through ADR-015 with conditional Team/store calculations and
 explicit nonnumeric subset/review states. ADR-016 retains Task35's remaining-
 consumable stocktake plus campaign-receipt visit boundary, keeps damage
 separate, and closes middle-chain treatment without a replacement model.
-AMDD-010 is the only remaining Sequence 2 responsibility.
+ADR-017 accepts the AMDD handoff and current-work disposition matrix, closes
+Sequence 2, and starts Sequence 3 shared conceptual modeling.
 Persistent SQL, database objects, existing contracts, and Superset remain
 unchanged until a later gate authorizes a specific change.
 
-Active assessment:
+Accepted evidence and handoffs:
 
 - [RTN-001 routine activity/template authority](provenance/rtn001_routine_activity_template_authority_assessment_2026-07-12.md)
 - [RTN-002 invoice temporal/identity evidence](provenance/rtn002_invoice_temporal_identity_assessment_2026-07-13.md)
@@ -166,6 +167,8 @@ Active assessment:
 - [ADR-015 accepted AMDD accountability components/comparability](decisions/ADR-015-AMDD-ACCOUNTABILITY-COMPONENTS-AND-COMPARABILITY.md)
 - [AMDD-009 campaign-boundary/middle-chain review](provenance/amdd009_campaign_boundary_middle_chain_review_2026-07-14.md)
 - [ADR-016 accepted AMDD visit boundary/middle-chain disposition](decisions/ADR-016-AMDD-CAMPAIGN-VISIT-BOUNDARY-AND-MIDDLE-CHAIN.md)
+- [Accepted technology-neutral AMDD handoff](models/AMDD_DOMAIN_FACT_HANDOFF.md)
+- [ADR-017 AMDD handoff and Sequence 2 exit](decisions/ADR-017-AMDD-DOMAIN-HANDOFF-AND-SEQUENCE-2-EXIT.md)
 
 The unresolved invoice direction remains parked with no routine stock effect.
 Routine primaquine uses receipt strip ×10 to tablet and stocktake tablet ×1;
@@ -178,7 +181,9 @@ AMDD product/UOM objects investigative where they diverge. ADR-013 likewise
 keeps the current stocktake selector investigative. ADR-014 does not use
 transformed timestamps or `properties_map`, does not grant middle-chain stock
 effect, ADR-015 accepts only supported component calculations, and ADR-016
-retains the existing visit-boundary concept with narrow corrections. Physical
+retains the existing visit-boundary concept with narrow corrections. ADR-017
+consolidates current work as the starting point and moves the program to the
+shared conceptual model. Physical
 work remains scheduled for the contract, thin-slice, and implementation
 sequences rather than being authorized by a domain-assessment decision. The
 physical contract must explicitly choose reuse, narrow correction, companion
