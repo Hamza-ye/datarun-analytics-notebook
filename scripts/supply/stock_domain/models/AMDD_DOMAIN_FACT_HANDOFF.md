@@ -125,7 +125,7 @@ The four accepted party-context directions are the four normal lanes listed
 above. Repeated lines without an additive subgrain remain review-required.
 Absence proves neither zero movement nor completeness.
 
-### 4. Target-HF campaign visit boundary
+### 4. Target-HF campaign reset/opening balance
 
 Natural grain:
 
@@ -141,16 +141,19 @@ damaged/expired stock recorded
 -> campaign delivery
 ```
 
-Derived visit/beginning-basis quantity:
+Derived post-visit reset quantity:
 
 ```text
 remaining consumable stocktake + accepted campaign receipt
 ```
 
-Damage remains a separate cleanup movement and is not subtracted again.
-Component, competition, unit, aggregation, date-alignment, and trace statuses
-accompany the projection. The projection is not a complete ledger and does not
-automatically overwrite routine balances.
+Damage remains a separate cleanup movement and is not subtracted again. When
+the stocktake and receipt are usable and belong to the same accepted campaign
+visit date, the derived quantity is the trusted reset/opening balance for
+routine tracking after delivery. Component, competition, unit, aggregation,
+date-alignment, and trace statuses accompany it. The reset begins a new
+forward position basis; it neither rewrites pre-reset evidence nor proves the
+preceding movement ledger complete.
 
 ### 5. Accountability component cells
 
@@ -228,7 +231,7 @@ This handoff does not claim:
 - correction/supersession history that the platform did not retain;
 - final responsibility, loss, or fraud;
 - AMDD submission completeness or product applicability;
-- official routine reset/overwrite semantics;
+- rewriting pre-reset source facts or claiming a complete pre-reset ledger;
 - stockout, replenishment, due/late/finality, or operational-case policy; or
 - one generic “current stock” value.
 

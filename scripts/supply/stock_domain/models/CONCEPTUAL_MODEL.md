@@ -153,7 +153,7 @@ Chooses or qualifies source observation candidates under a named rule without
 erasing competing evidence. Routine monthly selection and AMDD latest-reported
 selection remain distinct specializations.
 
-### Campaign visit beginning-basis projection
+### Campaign visit reset/opening projection
 
 For an accepted AMDD target-HF visit:
 
@@ -161,8 +161,10 @@ For an accepted AMDD target-HF visit:
 remaining consumable stock observation + campaign delivery
 ```
 
-Damaged/expired removal remains separate. This is an analytical campaign
-boundary and not automatically an official routine opening/reset fact.
+Damaged/expired removal remains separate. When the two components are usable
+and aligned to the accepted visit date, this derived quantity is the trusted
+post-visit reset/opening balance from which routine tracking proceeds. It does
+not rewrite earlier evidence or claim that the pre-visit ledger was complete.
 
 ### Routine consecutive-interval residual
 
@@ -257,15 +259,17 @@ Accept one shared conceptual boundary:
 > accepted source or workflow exists.
 
 This one acceptance closes Sequence 3. It accepts no new dashboard metric,
-physical schema, stockout policy, replenishment formula, or official routine
-reset.
+physical schema, stockout policy, or replenishment formula. The campaign reset
+authority is already accepted from the program owner's operational decision;
+this conceptual model only classifies its combined quantity as derived from
+the recorded stocktake and receipt.
 
 ## Exact Ownership Of Remaining Work
 
 | item | definition/decision sequence | contract/build sequence |
 | --- | --- | --- |
 | selected-period, latest-reported, and as-of stock | Sequence 4 population/time model | Sequence 5 contract; Sequence 6 thin slice; Sequence 7 implementation |
-| AMDD boundary as official routine opening/reset | Sequence 4 effective-time/coverage decision | Sequence 5 contract; Sequence 6 proof; Sequence 7 implementation |
+| campaign reset alignment to routine periods and as-of time | Sequence 4 time/population model | Sequence 5 contract; Sequence 6 proof; Sequence 7 implementation |
 | routine HF/product applicability | Sequence 4 population authority | Sequence 5 contract; Sequence 6 proof; Sequence 7 implementation |
 | correction linkage and precedence | Sequence 5 source/fact contract | Sequence 7 ingestion support where available; Sequence 8 correction/reconciliation overlay and lifecycle |
 | stockout and near-stockout policy | Sequence 8 operational policy | Sequence 9 consumer semantic view; Sequence 10 BI |

@@ -18,7 +18,7 @@ damaged/expired stock recorded
 -> campaign delivery recorded in hf_receipt_902
 ```
 
-The visit-context beginning basis is therefore:
+The post-visit reset/opening balance is therefore:
 
 ```text
 remaining consumable target-HF stocktake
@@ -28,8 +28,9 @@ remaining consumable target-HF stocktake
 Damage is already outside the remaining-consumable stocktake quantity. It is
 retained as cleanup evidence and must not be subtracted again.
 
-This is the same core interpretation already documented by Task35 and carried
-by Task36. AMDD-009 strengthens it; it does not replace it.
+This is the same core equation already documented by Task35 and carried by
+Task36. ADR-016 accepts its post-visit reset authority. AMDD-009 strengthens
+the existing structure; it does not replace it.
 
 ## Narrow Safety Corrections
 
@@ -44,7 +45,7 @@ structure:
 | receipt | target-HF receipt component and trace | apply ADR-014 party/effective-date meanings and ADR-015 aggregation predicates |
 | damage | separate damaged/expired component | retain beside the boundary; never subtract from remaining consumable stock plus delivery |
 | missing component | existing component statuses | never convert absence or review-required evidence to zero |
-| routine interface | Task36 side-by-side structure | retain AMDD as boundary context until the shared model accepts any official routine reset use |
+| routine interface | Task36 side-by-side structure | expose the accepted post-visit reset with its component/date/status trace; do not overwrite pre-reset history |
 
 These are bounded corrections and companion statuses, not reasons to rebuild
 the boundary from scratch.

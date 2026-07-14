@@ -14,8 +14,10 @@ authorizes no physical implementation.
    remaining consumable stocktake + campaign receipt
    ```
 
-   It is a derived campaign visit/beginning-basis quantity, not a newly
-   observed balance or complete ledger.
+   This derived quantity is the accepted post-campaign-visit reset/opening
+   balance for subsequent routine tracking. It becomes effective after the
+   campaign delivery on the recorded visit date. It is not a newly observed
+   combined value or a reconstruction of the preceding ledger.
 2. Carry damaged/expired quantity as separate cleanup evidence. The damage is
    recorded before the remaining-consumable stocktake and must not be
    subtracted again.
@@ -23,9 +25,11 @@ authorizes no physical implementation.
    implementation candidates. Later contracts/builds must apply ADR-011
    holder context, ADR-012 unit readiness, ADR-013 observation competition,
    ADR-014 party/time semantics, and ADR-015 aggregation/availability rules.
-4. Preserve absent, competing, unit-unresolved, aggregation-review, and visit-
-   date mismatch states without replacing them with zero or an authoritative
-   boundary quantity.
+4. Establish the reset only at HF/product/base-unit grain when the remaining-
+   consumable stocktake and campaign receipt are both usable and belong to the
+   same accepted campaign visit date. Preserve absent, competing, unit-
+   unresolved, aggregation-review, and visit-date mismatch states without
+   replacing them with zero or an authoritative reset.
 5. Preserve the 172 parked middle-chain details without certified direction,
    stock effect, or double counting. They do not block the target-HF boundary,
    but complete store opening/closeout remains unavailable until authoritative
@@ -37,6 +41,9 @@ authorizes no physical implementation.
 ## Consequences
 
 - AMDD-009 closes without a replacement boundary model.
+- Task36's existing “context only” restriction is a narrow semantic
+  divergence: later contracts must expose the accepted reset while preserving
+  its component, date, coverage, and trace qualifications.
 - AMDD-010 becomes active and is the final Sequence 2 responsibility.
 - AMDD-010 must consolidate reuse, narrow correction, companion status, and
   unavailable-claim dispositions once, then Sequence 3 starts immediately.
