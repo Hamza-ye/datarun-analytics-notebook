@@ -173,6 +173,11 @@ Its plain reporting states are `reported_usable`,
 watermarked participation/usability states. They do not mean timely, late,
 overdue, final, or certified complete.
 
+For the management trend only, those detailed states roll up deterministically
+to three plain results: usable; report received but needs review; and no report
+received as of the data refresh. A usable-with-warning row remains usable in
+that trend while its detailed warning stays available in the follow-up data.
+
 ## Aggregation Safety
 
 - Never sum position quantities across effective dates, position methods, or
@@ -215,6 +220,8 @@ The Sequence 9 implementation must prove:
 - selective products never enter the reporting denominator;
 - coverage states agree with submission, item-presence, and usable-evidence
   flags;
+- the three-state management result is a direct roll-up of the same accepted
+  flags and does not introduce timeliness or finality policy;
 - all carried keys resolve to lower-layer rows;
 - source-standing metadata equals the lower build; and
 - unchanged lower standing reproduces deterministic business fingerprints.

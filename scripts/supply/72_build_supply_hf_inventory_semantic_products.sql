@@ -835,6 +835,21 @@ SELECT
             THEN 'التقرير وصل ولم يذكر الصنف'
         ELSE 'لم يصل تقرير حتى تاريخ تحديث البيانات'
     END AS reporting_state_label_ar,
+    CASE
+        WHEN s.usable_reporting_item_flag THEN 'usable'
+        WHEN s.submission_received_flag THEN 'received_needs_review'
+        ELSE 'no_submission_as_of'
+    END AS management_reporting_state,
+    CASE
+        WHEN s.usable_reporting_item_flag THEN 'Usable report'
+        WHEN s.submission_received_flag THEN 'Report received; needs review'
+        ELSE 'No report received as of data refresh'
+    END AS management_reporting_state_label,
+    CASE
+        WHEN s.usable_reporting_item_flag THEN 'تقرير صالح للاحتساب'
+        WHEN s.submission_received_flag THEN 'تقرير وصل ويحتاج مراجعة'
+        ELSE 'لم يصل تقرير حتى تاريخ تحديث البيانات'
+    END AS management_reporting_state_label_ar,
     s.submission_count,
     s.timing_eligible_submission_count,
     s.timing_review_submission_count,

@@ -222,7 +222,22 @@ WHERE expected_reporting_item_flag IS DISTINCT FROM true
            OR reporting_item_received_flag
            OR usable_reporting_item_flag
        )
-   );
+   )
+   OR management_reporting_state IS DISTINCT FROM CASE
+        WHEN usable_reporting_item_flag THEN 'usable'
+        WHEN submission_received_flag THEN 'received_needs_review'
+        ELSE 'no_submission_as_of'
+      END
+   OR management_reporting_state_label IS DISTINCT FROM CASE
+        WHEN usable_reporting_item_flag THEN 'Usable report'
+        WHEN submission_received_flag THEN 'Report received; needs review'
+        ELSE 'No report received as of data refresh'
+      END
+   OR management_reporting_state_label_ar IS DISTINCT FROM CASE
+        WHEN usable_reporting_item_flag THEN 'تقرير صالح للاحتساب'
+        WHEN submission_received_flag THEN 'تقرير وصل ويحتاج مراجعة'
+        ELSE 'لم يصل تقرير حتى تاريخ تحديث البيانات'
+      END;
 
 INSERT INTO hf_inventory_semantic_findings
 SELECT

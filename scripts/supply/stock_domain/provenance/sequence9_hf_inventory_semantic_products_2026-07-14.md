@@ -38,7 +38,9 @@ The coverage companion expands the accepted 1,512-HF roster across six
 completed months and seven accepted reporting items: HF-month, mRDT,
 ACT20/40/60/80, and primaquine family. It generates no dRDT,
 artesunate-injection, or primaquine-strength denominator and makes no
-due/late/finality claim.
+due/late/finality claim. Its detailed evidence reasons remain intact, while a
+direct three-state management label groups them as usable, received-needs-
+review, or no submission as of refresh.
 
 ## Validated Standing
 
@@ -72,7 +74,7 @@ match across the local mirror and `postgresql.lab`:
 | --- | --- |
 | latest position | `15807ebb0ee6b6133c27ef7b1a3884cb` |
 | monthly change | `a89270b360cac022a86fa9aaf07342c9` |
-| reporting coverage | `39bf1fb5c2b4691e633c78124b45a480` |
+| reporting coverage | `4af5e72f7e4ecf77141b168c3159f65c` |
 
 ## Freshness And Sequence Boundary
 
