@@ -65,6 +65,10 @@ contract is deliberately patched.
 
 - [ACTIVITY_OPERATIONAL_TOPOLOGY_DISCOVERY_PLAYBOOK.md](/home/hamza/datarun_analytics/upstream/ACTIVITY_OPERATIONAL_TOPOLOGY_DISCOVERY_PLAYBOOK.md): reusable read-only activity onboarding procedure covering planned eligibility, assignment/team/target topology, occupancy, managed-team selectability, template/reference-field structure, observed participation, candidate semantics, and next-layer ownership.
 
+2026-07-15:
+
+- [LSM_20260124_ACTIVITY_OPERATIONAL_TOPOLOGY_PROFILE_2026-07-15.md](/home/hamza/datarun_analytics/upstream/LSM_20260124_ACTIVITY_OPERATIONAL_TOPOLOGY_PROFILE_2026-07-15.md): Step 0 source/configuration standing for the July 2026 LSM activity, including planned eligibility, supervisor/field-team topology, template structure, training/test observations, and the next observed-extraction boundary.
+
 SQL checks and builds:
 
 - `01_check_platform_canonical_contract.sql`
