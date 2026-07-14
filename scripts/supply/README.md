@@ -59,8 +59,9 @@ Current standing:
 - The current HF inventory path is scripts 70 through 73. It materializes
   accepted routine observations, exceptional routine top-ups, separate AMDD
   visit components, campaign-derived routine opening, positions, bounded
-  intervals, latest-position semantics, and monthly-change semantics. It is
-  validated locally and on `postgresql.lab` at explicit adapter watermarks.
+  intervals, latest-position semantics, monthly-change semantics, and the
+  bounded reporting-coverage companion. It is validated locally and on
+  `postgresql.lab` at explicit adapter watermarks.
 - Routine assignment-scope enrichment is not carried by
   `supply_routine_stock_movement_observed_detail`; it is now read by
   `supply_routine_stock_movement_authority_projection`.

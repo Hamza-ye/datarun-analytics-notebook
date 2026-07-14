@@ -8,7 +8,7 @@ technically validated unpublished management dashboard awaiting user review.
 Routine and AMDD
 technology-neutral handoffs are complete through ADR-009 and ADR-017, the
 shared conceptual model is accepted through `POS-003`, and the bounded HF time
-model closes `POS-001`. The lower layers and two consumer semantic products
+model closes `POS-001`. The lower layers and three consumer semantic products
 pass all checks and reproduce identical business outputs across both
 environments at their explicit retained-adapter watermarks. Optional Sequence
 8 correction/case workflow remains deferred and nonblocking.
@@ -191,8 +191,9 @@ ADR-017 accepts the AMDD handoff and current-work disposition matrix and closes
 Sequence 2. The program owner accepted the shared facts-versus-projections
 boundary in `POS-003`, closing Sequence 3 without choosing a physical schema.
 The accepted HF time model closes `POS-001` for selected-month,
-latest-reported, campaign-opening interval, and watermark meanings without
-claiming historical as-of reconstruction or an HF/product denominator.
+latest-reported, campaign-opening interval, and watermark meanings. The
+separate coverage companion now implements the accepted HF/month and bounded
+universal-product denominator without claiming historical as-of reconstruction.
 The accepted small HF inventory logical contract closes Sequence 5 without
 choosing a universal stock table or reopening source assessment. The accepted
 source-to-output thin slice closes Sequence 6. Sequence 7's durable bounded HF
@@ -202,7 +203,7 @@ standing is explicit: routine adapters end on 2026-07-03 while synced `public`
 submissions extend through 2026-07-13, so production refresh readiness remains
 owned by `OPS-001`. Pre-existing Task36/Task37 consumer tables and Superset
 remain unchanged.
-The bounded Sequence 9 latest-position and monthly-change semantic products
+The bounded Sequence 9 latest-position, monthly-change, and reporting-coverage semantic products
 are now implemented and validated in both environments without consuming
 Task36/Task37 reporting or adding optional Sequence 8 workflow policy.
 Sequence 10 now exposes those products through the unpublished dashboard
@@ -262,8 +263,8 @@ Accepted evidence and handoffs:
 
 The unresolved invoice direction remains parked with no routine stock effect.
 Routine primaquine uses receipt strip ×10 to tablet and stocktake tablet ×1;
-AMDD primaquine remains independently unit-unresolved. HF-product applicability remains unavailable
-and is tracked explicitly by `REF-001`; due/late/finality is tracked by
+AMDD primaquine remains independently unit-unresolved. Selective-product
+applicability remains open under narrowed `REF-001`; due/late/finality is tracked by
 `POL-003`. RTN-008 consumed only accepted as-of coverage meanings, not the
 parked completeness `_mvp`. RTN-009 adopts no current physical object as the
 target model and keeps all RTN-007 exclusions visible. ADR-012 keeps current

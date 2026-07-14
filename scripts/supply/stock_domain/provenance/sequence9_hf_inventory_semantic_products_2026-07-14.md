@@ -2,10 +2,9 @@
 
 Date: 2026-07-14
 
-Status: `coverage_extension_validated_local_remote_pending`. The original
-latest-position and monthly-change products remain validated on both mirrors;
-the bounded reporting-coverage companion is validated on the isolated local
-mirror and awaits replay on `postgresql.lab` from this committed build.
+Status: `implemented_and_validated_remote`. All three bounded semantic
+products are materialized and independently checked on the isolated local
+mirror and `postgresql.lab` at the same lower-layer source standing.
 
 ## Contract And Implementation
 
@@ -59,7 +58,7 @@ Observed output standing:
 - 5,283 explicit basis-unavailable/gap rows with no calculated residual; and
 - 63,504 exact reporting-coverage rows (`1,512 x 6 x 7`).
 
-All 22 checks report zero issues locally. They prove declared-grain uniqueness,
+All 22 checks report zero issues in both environments. They prove declared-grain uniqueness,
 population equality, exact latest selectors, exact lower-value/status copying,
 non-null flags, comparison and presentation labeling, current-reference
 geography status, unavailable-value null behavior, exact declared-roster
