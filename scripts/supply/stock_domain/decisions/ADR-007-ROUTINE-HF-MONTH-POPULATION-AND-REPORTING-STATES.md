@@ -3,9 +3,9 @@
 Date: 2026-07-13
 
 Status: accepted by the program owner after RTN-007 source profiling and the
-deleted-assignment follow-up. Reporting due/late policy and HF/product
-applicability remain explicitly excluded. This ADR defines bounded semantics;
-it does not authorize implementation or certify the parked `_mvp` object.
+deleted-assignment follow-up, then narrowed for reporting coverage on
+2026-07-14. Reporting due/late policy and selective-product applicability
+remain excluded. The parked `_mvp` object remains uncertified.
 
 ## Context
 
@@ -100,16 +100,25 @@ current/future selected month as an ordinary finalized closing-period
 expectation. Whether the previous month is already due remains separately
 policy-controlled.
 
-### Product-applicability exclusion
+### Bounded product applicability
 
-Completeness is bounded to HF/month. Do not generate HF/product/month expected
-rows.
+The program-owner declaration accepts mRDT, all four ACT bands, and primaquine
+as universal routine reporting families for the declared roster.
 
-- Observed product presence and global form options do not define
+- Exact HF/product/month obligations are accepted for mRDT and
+  ACT20/40/60/80.
+- Primaquine is accepted only at product-family reporting grain: recognized
+  15 mg or 7.5 mg evidence satisfies the family-reporting item. Quantities and
+  consumption remain strength-specific elsewhere.
+- dRDT, artesunate injection, and primaquine strength-specific applicability
+  remain selective and do not enter the denominator.
+- Observed product presence and global form options never create
   applicability.
-- Product absence is neither zero, missing, nor inapplicable.
-- HF/product completeness remains unavailable until an authoritative
-  applicability source and effectivity policy are accepted.
+
+The accepted bounded coverage companion may therefore generate HF/month rows,
+the five exact universal-product rows, and one primaquine-family row. Product
+absence outside those accepted items remains neither zero, missing, nor
+inapplicable.
 
 ### Evidence preservation and publication readiness
 
@@ -147,15 +156,17 @@ percentages because no due/close policy exists.
 
 ## Consequences
 
-1. RTN-007 closes with due-policy and HF/product-applicability exclusions.
+1. RTN-007 closes with due-policy and selective-product-applicability
+   exclusions.
 2. RTN-008 negative-and-gap interpretation becomes active.
-3. The current 1,512-HF roster may support versioned January-June 2026
-   HF/month as-of coverage once implemented from fresh source evidence.
+3. The current 1,512-HF roster supports versioned HF/month and bounded
+   universal-product as-of coverage from January 2026.
 4. No consumer may call `no_submission_as_of` missing/late or infer product
    applicability.
 5. A later due-policy answer can reopen only due/late/finality semantics.
-6. A later product authority can reopen only HF/product applicability and
-   product completeness.
+6. A later selective-product authority can add only the missing dRDT,
+   artesunate-injection, and primaquine-strength denominators without changing
+   the accepted HF/month or universal-product rows.
 7. Any future membership change requires retained effective-dated/snapshot
    scope so historical denominators do not silently rewrite.
 

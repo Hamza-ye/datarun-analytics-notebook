@@ -24,6 +24,16 @@ SELECT
     max(lower_layer_build_timestamp),
     max(semantic_build_timestamp)
 FROM supply_work.supply_hf_inventory_monthly_change_semantic
+UNION ALL
+SELECT
+    'reporting_coverage',
+    count(*),
+    count(*) FILTER (WHERE usable_reporting_item_flag),
+    count(*) FILTER (WHERE submission_received_flag),
+    min(source_standing_key),
+    max(lower_layer_build_timestamp),
+    max(semantic_build_timestamp)
+FROM supply_work.supply_hf_reporting_coverage_semantic
 ORDER BY semantic_product;
 
 \echo '2) Latest position methods and evidence standing'
@@ -55,13 +65,174 @@ FROM supply_work.supply_hf_inventory_monthly_change_semantic
 GROUP BY interval_type, evidence_status, topup_window_status
 ORDER BY interval_type, evidence_status, topup_window_status;
 
-\echo '4) Invariant findings'
+\echo '4) Reporting coverage standing'
+SELECT
+    coverage_grain,
+    reporting_item_label,
+    reporting_state_label,
+    count(*) AS expected_rows,
+    count(*) FILTER (WHERE submission_received_flag)
+        AS submission_received_rows,
+    count(*) FILTER (WHERE usable_reporting_item_flag)
+        AS usable_rows
+FROM supply_work.supply_hf_reporting_coverage_semantic
+GROUP BY
+    coverage_grain,
+    reporting_item_label,
+    reporting_state_label
+ORDER BY
+    coverage_grain,
+    reporting_item_label,
+    reporting_state_label;
+
+\echo '5) Invariant findings'
 DROP TABLE IF EXISTS pg_temp.hf_inventory_semantic_findings;
 CREATE TEMP TABLE hf_inventory_semantic_findings (
     check_name text PRIMARY KEY,
     issue_count bigint NOT NULL,
     details text NOT NULL
 );
+
+INSERT INTO hf_inventory_semantic_findings
+SELECT
+    'coverage_grain_uniqueness',
+    count(*),
+    'Reporting coverage grain must be unique.'
+FROM (
+    SELECT
+        hf_uid,
+        business_month,
+        coverage_grain,
+        reporting_item_key,
+        semantic_rule_version
+    FROM supply_work.supply_hf_reporting_coverage_semantic
+    GROUP BY
+        hf_uid,
+        business_month,
+        coverage_grain,
+        reporting_item_key,
+        semantic_rule_version
+    HAVING count(*) <> 1
+) q;
+
+INSERT INTO hf_inventory_semantic_findings
+SELECT
+    'coverage_declared_roster_size',
+    abs(count(DISTINCT hf_uid) - 1512),
+    'Coverage must use the accepted 1,512-HF declared roster.'
+FROM supply_work.supply_hf_reporting_coverage_semantic;
+
+INSERT INTO hf_inventory_semantic_findings
+SELECT
+    'coverage_expected_population',
+    abs(
+        count(*)
+        - (
+            count(DISTINCT hf_uid)
+            * count(DISTINCT business_month)
+            * count(DISTINCT reporting_item_key)
+        )
+    ),
+    'Coverage must contain the full HF x completed-month x accepted-item population.'
+FROM supply_work.supply_hf_reporting_coverage_semantic;
+
+INSERT INTO hf_inventory_semantic_findings
+SELECT
+    'coverage_item_scope',
+    count(*),
+    'Coverage may contain only HF-month, universal exact-product, and primaquine-family obligations.'
+FROM (
+    SELECT DISTINCT
+        coverage_grain,
+        reporting_item_key,
+        product_key,
+        applicability_status
+    FROM supply_work.supply_hf_reporting_coverage_semantic
+) s
+WHERE (coverage_grain, reporting_item_key) NOT IN (
+    ('hf_month', 'monthly_stocktake'),
+    ('hf_product', 'mrdt'),
+    ('hf_product', 'act20'),
+    ('hf_product', 'act40'),
+    ('hf_product', 'act60'),
+    ('hf_product', 'act80'),
+    ('hf_product_family', 'primaquine_family')
+)
+   OR reporting_item_key IN ('drdt', 'artesunate_injection')
+   OR product_key IN (
+       'drdt',
+       'artesunate_injection',
+       'primaquine_15mg',
+       'primaquine_7_5mg'
+   );
+
+INSERT INTO hf_inventory_semantic_findings
+SELECT
+    'coverage_completed_month_boundary',
+    count(*),
+    'Coverage must start in January 2026 and stop before the adapter build month.'
+FROM supply_work.supply_hf_reporting_coverage_semantic
+WHERE business_month < date '2026-01-01'
+   OR business_month >= date_trunc('month', data_as_of_timestamp)::date;
+
+INSERT INTO hf_inventory_semantic_findings
+SELECT
+    'coverage_flags_and_states',
+    count(*),
+    'Reporting coverage flags and plain state must agree.'
+FROM supply_work.supply_hf_reporting_coverage_semantic
+WHERE expected_reporting_item_flag IS DISTINCT FROM true
+   OR submission_received_flag IS DISTINCT FROM (submission_count > 0)
+   OR reporting_item_received_flag IS DISTINCT FROM CASE
+        WHEN coverage_grain = 'hf_month' THEN submission_count > 0
+        ELSE source_product_line_count > 0
+      END
+   OR usable_reporting_item_flag IS DISTINCT FROM CASE
+        WHEN coverage_grain = 'hf_month'
+            THEN timing_eligible_submission_count > 0
+        ELSE reporting_state IN (
+            'reported_usable',
+            'reported_usable_with_warning'
+        )
+      END
+   OR (
+       reporting_state = 'no_submission_as_of'
+       AND (
+           submission_received_flag
+           OR reporting_item_received_flag
+           OR usable_reporting_item_flag
+       )
+   )
+   OR (
+       reporting_state IN ('reported_usable', 'reported_usable_with_warning')
+       AND (
+           NOT submission_received_flag
+           OR NOT reporting_item_received_flag
+           OR NOT usable_reporting_item_flag
+       )
+   )
+   OR (
+       reporting_state = 'reported_needs_review'
+       AND (NOT submission_received_flag OR usable_reporting_item_flag)
+   )
+   OR (
+       reporting_state = 'report_received_item_not_reported'
+       AND (
+           NOT submission_received_flag
+           OR reporting_item_received_flag
+           OR usable_reporting_item_flag
+       )
+   );
+
+INSERT INTO hf_inventory_semantic_findings
+SELECT
+    'coverage_product_requires_submission',
+    count(*),
+    'A received or usable product item must resolve to an HF-month submission.'
+FROM supply_work.supply_hf_reporting_coverage_semantic
+WHERE coverage_grain <> 'hf_month'
+  AND (reporting_item_received_flag OR usable_reporting_item_flag)
+  AND NOT submission_received_flag;
 
 INSERT INTO hf_inventory_semantic_findings
 SELECT
@@ -286,6 +457,12 @@ FROM (
         governorate_org_unit_uid,
         current_org_hierarchy_status
     FROM supply_work.supply_hf_inventory_monthly_change_semantic
+    UNION ALL
+    SELECT
+        district_org_unit_uid,
+        governorate_org_unit_uid,
+        current_org_hierarchy_status
+    FROM supply_work.supply_hf_reporting_coverage_semantic
 ) s
 WHERE current_org_hierarchy_status IS DISTINCT FROM CASE
     WHEN district_org_unit_uid IS NOT NULL
@@ -308,6 +485,9 @@ FROM (
     UNION ALL
     SELECT source_standing_key, lower_layer_build_timestamp
     FROM supply_work.supply_hf_inventory_monthly_change_semantic
+    UNION ALL
+    SELECT source_standing_key, lower_layer_build_timestamp
+    FROM supply_work.supply_hf_reporting_coverage_semantic
 ) s
 CROSS JOIN supply_work.supply_hf_inventory_build_metadata m
 WHERE s.source_standing_key IS DISTINCT FROM m.source_standing_key
@@ -329,7 +509,7 @@ BEGIN
 END
 $$;
 
-\echo '5) Deterministic business fingerprints (build timestamps excluded)'
+\echo '6) Deterministic business fingerprints (build timestamps excluded)'
 WITH fingerprints AS (
     SELECT
         'latest_position'::text AS semantic_product,
@@ -362,5 +542,22 @@ WITH fingerprints AS (
             '' ORDER BY semantic_monthly_change_key
         ))
     FROM supply_work.supply_hf_inventory_monthly_change_semantic t
+
+    UNION ALL
+
+    SELECT
+        'reporting_coverage',
+        count(*),
+        md5(string_agg(
+            md5((
+                to_jsonb(t)
+                - ARRAY[
+                    'semantic_build_timestamp',
+                    'lower_layer_build_timestamp'
+                ]
+            )::text),
+            '' ORDER BY reporting_coverage_key
+        ))
+    FROM supply_work.supply_hf_reporting_coverage_semantic t
 )
 SELECT * FROM fingerprints ORDER BY semantic_product;

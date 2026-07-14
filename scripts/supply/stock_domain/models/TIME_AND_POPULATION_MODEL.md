@@ -159,11 +159,12 @@ The HF inventory model creates rows only from accepted or preserved evidence:
 - usable or status-bearing campaign opening components/projections; and
 - derived interval and latest-position keys supported by those inputs.
 
-It does not cross-join the 1,512-HF reporting roster to products. Product
-absence therefore means neither zero, missing product reporting, nor
-inapplicable. HF/month reporting obligation may remain a separate companion
-surface, but due/late/finality and HF/product completeness are outside the
-active delivery.
+Inventory observation, position, and interval rows do not cross-join the
+1,512-HF roster to products; absence in those fact/projection families remains
+neither zero nor inapplicable. The separate reporting-coverage companion may
+cross-join the declared roster only to the accepted HF/month obligation, exact
+universal mRDT/ACT items, and primaquine-family item. Due/late/finality and
+selective-product denominators remain outside that companion.
 
 ## Current-Standing And Historical Boundary
 
@@ -183,8 +184,9 @@ For the active HF inventory slice:
 - campaign opening alignment to routine intervals is accepted;
 - exact routine top-up interval allocation is accepted;
 - source/build watermark and position-age meanings are accepted; and
-- population expansion, historical-as-of reconstruction, reporting policy,
-  and HF/product applicability denominators remain explicitly nonblocking.
+- bounded reporting-population expansion is accepted; historical-as-of
+  reconstruction, due/finality policy, and selective-product applicability
+  remain explicitly nonblocking.
 
 Sequence 5 may now specify the small HF inventory logical contract. It may not
 reopen routine or AMDD assessment unless a required active-output meaning is

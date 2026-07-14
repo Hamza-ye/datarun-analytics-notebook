@@ -5,6 +5,8 @@ BEGIN;
 CREATE SCHEMA IF NOT EXISTS supply_work;
 
 DROP TABLE IF EXISTS
+    supply_work.supply_hf_reporting_coverage_semantic;
+DROP TABLE IF EXISTS
     supply_work.supply_hf_inventory_monthly_change_semantic;
 DROP TABLE IF EXISTS
     supply_work.supply_hf_inventory_latest_position_semantic;
@@ -405,7 +407,486 @@ COMMENT ON TABLE
     supply_work.supply_hf_inventory_monthly_change_semantic IS
     'One row per accepted routine closing interval, exposing its basis, exceptional recorded routine top-ups, closing, bounded residual/apparent-consumption interpretation, status, trace keys, and watermarks.';
 
+CREATE TABLE supply_work.supply_hf_reporting_coverage_semantic AS
+WITH parameters AS (
+    SELECT
+        date '2026-01-01' AS first_business_month,
+        (
+            date_trunc('month', m.routine_adapter_build_timestamp)::date
+            - interval '1 month'
+        )::date AS last_completed_business_month,
+        m.routine_adapter_build_timestamp AS data_as_of_timestamp,
+        'routine_hf_roster_declared_2026_01_v1'::text
+            AS roster_rule_version,
+        'routine_universal_product_scope_v1'::text
+            AS applicability_rule_version,
+        'hf_reporting_coverage_semantic_v1'::text
+            AS semantic_rule_version,
+        statement_timestamp() AS semantic_build_timestamp
+    FROM supply_work.supply_hf_inventory_build_metadata m
+), target_scope AS (
+    SELECT DISTINCT ON (tl.target_org_unit_uid)
+        tl.target_list_key,
+        tl.assignment_uid,
+        tl.team_uid,
+        tl.target_org_unit_uid AS hf_uid,
+        coalesce(tl.target_entity_code, tl.target_org_unit_code)
+            AS target_hf_code,
+        coalesce(tl.target_entity_name, tl.target_org_unit_name)
+            AS target_hf_name,
+        tl.target_bridge_method,
+        tl.quality_status AS target_quality_status
+    FROM ref_core.target_list tl
+    WHERE tl.source_authority_key = 'supply_hf_stocktake_reporting_scope'
+    ORDER BY
+        tl.target_org_unit_uid,
+        CASE tl.quality_status WHEN 'valid' THEN 0 ELSE 1 END,
+        tl.target_list_key COLLATE "C"
+), org_unit_reference AS (
+    SELECT DISTINCT ON (org_unit_uid)
+        org_unit_uid,
+        org_unit_code,
+        org_unit_name,
+        org_unit_level,
+        parent_org_unit_uid,
+        last_modified_date
+    FROM ref_core.platform_org_unit
+    ORDER BY
+        org_unit_uid,
+        last_modified_date DESC NULLS LAST,
+        platform_org_unit_key COLLATE "C"
+), hf_geography AS (
+    SELECT
+        hf.org_unit_uid AS hf_uid,
+        CASE
+            WHEN hf.org_unit_level = 3 THEN hf.org_unit_uid
+            WHEN p1.org_unit_level = 3 THEN p1.org_unit_uid
+            WHEN p2.org_unit_level = 3 THEN p2.org_unit_uid
+            WHEN p3.org_unit_level = 3 THEN p3.org_unit_uid
+        END AS district_org_unit_uid,
+        CASE
+            WHEN hf.org_unit_level = 3 THEN hf.org_unit_code
+            WHEN p1.org_unit_level = 3 THEN p1.org_unit_code
+            WHEN p2.org_unit_level = 3 THEN p2.org_unit_code
+            WHEN p3.org_unit_level = 3 THEN p3.org_unit_code
+        END AS district_org_unit_code,
+        CASE
+            WHEN hf.org_unit_level = 3 THEN hf.org_unit_name
+            WHEN p1.org_unit_level = 3 THEN p1.org_unit_name
+            WHEN p2.org_unit_level = 3 THEN p2.org_unit_name
+            WHEN p3.org_unit_level = 3 THEN p3.org_unit_name
+        END AS district_org_unit_name,
+        CASE
+            WHEN hf.org_unit_level = 2 THEN hf.org_unit_uid
+            WHEN p1.org_unit_level = 2 THEN p1.org_unit_uid
+            WHEN p2.org_unit_level = 2 THEN p2.org_unit_uid
+            WHEN p3.org_unit_level = 2 THEN p3.org_unit_uid
+        END AS governorate_org_unit_uid,
+        CASE
+            WHEN hf.org_unit_level = 2 THEN hf.org_unit_code
+            WHEN p1.org_unit_level = 2 THEN p1.org_unit_code
+            WHEN p2.org_unit_level = 2 THEN p2.org_unit_code
+            WHEN p3.org_unit_level = 2 THEN p3.org_unit_code
+        END AS governorate_org_unit_code,
+        CASE
+            WHEN hf.org_unit_level = 2 THEN hf.org_unit_name
+            WHEN p1.org_unit_level = 2 THEN p1.org_unit_name
+            WHEN p2.org_unit_level = 2 THEN p2.org_unit_name
+            WHEN p3.org_unit_level = 2 THEN p3.org_unit_name
+        END AS governorate_org_unit_name
+    FROM org_unit_reference hf
+    LEFT JOIN org_unit_reference p1
+        ON p1.org_unit_uid = hf.parent_org_unit_uid
+    LEFT JOIN org_unit_reference p2
+        ON p2.org_unit_uid = p1.parent_org_unit_uid
+    LEFT JOIN org_unit_reference p3
+        ON p3.org_unit_uid = p2.parent_org_unit_uid
+), business_month AS (
+    SELECT gs::date AS business_month
+    FROM parameters p
+    CROSS JOIN LATERAL generate_series(
+        p.first_business_month,
+        p.last_completed_business_month,
+        interval '1 month'
+    ) gs
+), reporting_item AS (
+    SELECT *
+    FROM (VALUES
+        (
+            'hf_month'::text,
+            'monthly_stocktake'::text,
+            'Monthly HF stocktake'::text,
+            'التقرير الشهري لجرد المرفق'::text,
+            NULL::text,
+            NULL::text,
+            'declared_hf_month_obligation'::text
+        ),
+        (
+            'hf_product', 'mrdt', 'mRDT', 'فحص الملاريا السريع mRDT',
+            'mrdt', 'cassette', 'universal_exact_product'
+        ),
+        (
+            'hf_product', 'act20', 'ACT 20', 'كورس ACT 20',
+            'act20', 'treatment_course', 'universal_exact_product'
+        ),
+        (
+            'hf_product', 'act40', 'ACT 40', 'كورس ACT 40',
+            'act40', 'treatment_course', 'universal_exact_product'
+        ),
+        (
+            'hf_product', 'act60', 'ACT 60', 'كورس ACT 60',
+            'act60', 'treatment_course', 'universal_exact_product'
+        ),
+        (
+            'hf_product', 'act80', 'ACT 80', 'كورس ACT 80',
+            'act80', 'treatment_course', 'universal_exact_product'
+        ),
+        (
+            'hf_product_family', 'primaquine_family', 'Primaquine (any strength)',
+            'بريماكوين (أي تركيز)', NULL, 'tablet',
+            'universal_product_family_strength_scope_open'
+        )
+    ) AS i(
+        coverage_grain,
+        reporting_item_key,
+        reporting_item_label,
+        reporting_item_label_ar,
+        product_key,
+        comparison_unit,
+        applicability_status
+    )
+), expected_population AS (
+    SELECT
+        ts.*,
+        g.district_org_unit_uid,
+        g.district_org_unit_code,
+        g.district_org_unit_name,
+        g.governorate_org_unit_uid,
+        g.governorate_org_unit_code,
+        g.governorate_org_unit_name,
+        bm.business_month,
+        i.*
+    FROM target_scope ts
+    CROSS JOIN business_month bm
+    CROSS JOIN reporting_item i
+    LEFT JOIN hf_geography g ON g.hf_uid = ts.hf_uid
+), submission_identity AS (
+    SELECT
+        o.submission_uid,
+        o.assigned_assignment_uid,
+        coalesce(by_assignment.hf_uid, by_org_unit.hf_uid) AS hf_uid,
+        o.business_month,
+        o.submission_created_date,
+        o.submission_last_modified_date,
+        CASE
+            WHEN by_assignment.hf_uid IS NOT NULL
+                THEN 'current_assignment_match'
+            WHEN by_org_unit.hf_uid IS NOT NULL
+                THEN 'current_hf_fallback'
+            ELSE 'outside_declared_roster'
+        END AS roster_match_status,
+        o.submission_created_date::date >=
+            (o.business_month + interval '1 month - 1 day')::date
+            AS timing_eligible_flag,
+        o.submission_created_date::date =
+            (o.business_month + interval '1 month - 1 day')::date
+            AS close_day_warning_flag
+    FROM supply_work.supply_routine_stock_movement_observed_detail o
+    LEFT JOIN target_scope by_assignment
+        ON by_assignment.assignment_uid = o.assigned_assignment_uid
+    LEFT JOIN target_scope by_org_unit
+        ON by_org_unit.hf_uid = o.assigned_org_unit_uid
+    WHERE o.movement_type = 'stocktake'
+      AND o.row_role = 'root'
+      AND o.business_month IS NOT NULL
+), submission_rollup AS (
+    SELECT
+        hf_uid,
+        business_month,
+        count(DISTINCT submission_uid) AS submission_count,
+        count(DISTINCT submission_uid) FILTER (WHERE timing_eligible_flag)
+            AS timing_eligible_submission_count,
+        count(DISTINCT submission_uid) FILTER (WHERE NOT timing_eligible_flag)
+            AS timing_review_submission_count,
+        bool_or(close_day_warning_flag) AS close_day_warning_flag,
+        min(submission_created_date) AS first_submission_created_date,
+        max(submission_created_date) AS last_submission_created_date,
+        max(submission_last_modified_date) AS max_submission_last_modified_date,
+        array_agg(
+            DISTINCT (submission_uid::text COLLATE "C")
+            ORDER BY (submission_uid::text COLLATE "C")
+        ) AS source_submission_uids
+    FROM submission_identity
+    WHERE hf_uid IS NOT NULL
+    GROUP BY hf_uid, business_month
+), product_candidate AS (
+    SELECT
+        q.stock_org_unit_uid AS hf_uid,
+        q.business_month,
+        q.product_key AS reporting_item_key,
+        count(*) AS source_product_line_count,
+        count(*) FILTER (WHERE q.product_quantity_eligible_flag)
+            AS eligible_source_product_line_count,
+        count(DISTINCT q.submission_uid) AS product_submission_count,
+        array_agg(
+            q.product_quantity_projection_key::text
+            ORDER BY q.product_quantity_projection_key::text COLLATE "C"
+        ) AS source_product_projection_keys
+    FROM supply_work.supply_routine_stock_product_quantity_projection q
+    WHERE q.movement_type = 'stocktake'
+      AND q.business_month IS NOT NULL
+      AND q.product_key IN ('mrdt', 'act20', 'act40', 'act60', 'act80')
+    GROUP BY q.stock_org_unit_uid, q.business_month, q.product_key
+
+    UNION ALL
+
+    SELECT
+        q.stock_org_unit_uid,
+        q.business_month,
+        'primaquine_family',
+        count(*),
+        count(*) FILTER (WHERE q.product_quantity_eligible_flag),
+        count(DISTINCT q.submission_uid),
+        array_agg(
+            q.product_quantity_projection_key::text
+            ORDER BY q.product_quantity_projection_key::text COLLATE "C"
+        )
+    FROM supply_work.supply_routine_stock_product_quantity_projection q
+    WHERE q.movement_type = 'stocktake'
+      AND q.business_month IS NOT NULL
+      AND q.product_key IN ('primaquine_15mg', 'primaquine_7_5mg')
+    GROUP BY q.stock_org_unit_uid, q.business_month
+), accepted_observation AS (
+    SELECT
+        o.hf_uid,
+        o.business_month,
+        o.product_key AS reporting_item_key,
+        count(*) AS observation_count,
+        bool_or(o.quantity_available_flag) AS usable_observation_flag,
+        bool_or(o.evidence_status = 'usable') AS exact_usable_flag,
+        bool_or(o.evidence_status = 'usable_with_warning')
+            AS usable_with_warning_flag,
+        bool_or(o.evidence_status IN ('review_required', 'excluded'))
+            AS review_observation_flag,
+        array_agg(o.observation_key ORDER BY o.observation_key COLLATE "C")
+            AS source_observation_keys
+    FROM supply_work.supply_hf_inventory_routine_observation o
+    WHERE o.product_key IN ('mrdt', 'act20', 'act40', 'act60', 'act80')
+    GROUP BY o.hf_uid, o.business_month, o.product_key
+
+    UNION ALL
+
+    SELECT
+        o.hf_uid,
+        o.business_month,
+        'primaquine_family',
+        count(*),
+        bool_or(o.quantity_available_flag),
+        bool_or(o.evidence_status = 'usable'),
+        bool_or(o.evidence_status = 'usable_with_warning'),
+        bool_or(o.evidence_status IN ('review_required', 'excluded')),
+        array_agg(o.observation_key ORDER BY o.observation_key COLLATE "C")
+    FROM supply_work.supply_hf_inventory_routine_observation o
+    WHERE o.product_key IN ('primaquine_15mg', 'primaquine_7_5mg')
+    GROUP BY o.hf_uid, o.business_month
+), classified AS (
+    SELECT
+        ep.*,
+        coalesce(sr.submission_count, 0) AS submission_count,
+        coalesce(sr.timing_eligible_submission_count, 0)
+            AS timing_eligible_submission_count,
+        coalesce(sr.timing_review_submission_count, 0)
+            AS timing_review_submission_count,
+        coalesce(sr.close_day_warning_flag, false) AS close_day_warning_flag,
+        sr.first_submission_created_date,
+        sr.last_submission_created_date,
+        sr.max_submission_last_modified_date,
+        sr.source_submission_uids,
+        coalesce(pc.source_product_line_count, 0)
+            AS source_product_line_count,
+        coalesce(pc.eligible_source_product_line_count, 0)
+            AS eligible_source_product_line_count,
+        coalesce(pc.product_submission_count, 0) AS product_submission_count,
+        pc.source_product_projection_keys,
+        coalesce(ao.observation_count, 0) AS observation_count,
+        coalesce(ao.usable_observation_flag, false)
+            AS usable_observation_flag,
+        coalesce(ao.exact_usable_flag, false) AS exact_usable_flag,
+        coalesce(ao.usable_with_warning_flag, false)
+            AS usable_with_warning_flag,
+        coalesce(ao.review_observation_flag, false)
+            AS review_observation_flag
+    FROM expected_population ep
+    LEFT JOIN submission_rollup sr
+        ON sr.hf_uid = ep.hf_uid
+       AND sr.business_month = ep.business_month
+    LEFT JOIN product_candidate pc
+        ON ep.coverage_grain <> 'hf_month'
+       AND pc.hf_uid = ep.hf_uid
+       AND pc.business_month = ep.business_month
+       AND pc.reporting_item_key = ep.reporting_item_key
+    LEFT JOIN accepted_observation ao
+        ON ep.coverage_grain <> 'hf_month'
+       AND ao.hf_uid = ep.hf_uid
+       AND ao.business_month = ep.business_month
+       AND ao.reporting_item_key = ep.reporting_item_key
+), statused AS (
+    SELECT
+        c.*,
+        c.submission_count > 0 AS submission_received_flag,
+        CASE
+            WHEN c.coverage_grain = 'hf_month'
+                THEN c.submission_count > 0
+            ELSE c.source_product_line_count > 0
+        END AS reporting_item_received_flag,
+        CASE
+            WHEN c.coverage_grain = 'hf_month'
+                THEN c.timing_eligible_submission_count > 0
+            ELSE c.usable_observation_flag
+        END AS usable_reporting_item_flag,
+        CASE
+            WHEN c.submission_count = 0
+                THEN 'no_submission_as_of'
+            WHEN c.coverage_grain = 'hf_month'
+             AND c.timing_eligible_submission_count = 0
+                THEN 'reported_needs_review'
+            WHEN c.coverage_grain = 'hf_month'
+             AND (
+                 c.timing_review_submission_count > 0
+                 OR c.close_day_warning_flag
+                 OR c.submission_count > 1
+             )
+                THEN 'reported_usable_with_warning'
+            WHEN c.coverage_grain = 'hf_month'
+                THEN 'reported_usable'
+            WHEN c.source_product_line_count = 0
+                THEN 'report_received_item_not_reported'
+            WHEN NOT c.usable_observation_flag
+                THEN 'reported_needs_review'
+            WHEN c.usable_with_warning_flag
+              OR c.review_observation_flag
+              OR c.eligible_source_product_line_count < c.source_product_line_count
+                THEN 'reported_usable_with_warning'
+            ELSE 'reported_usable'
+        END AS reporting_state
+    FROM classified c
+)
+SELECT
+    md5(concat_ws(
+        '|',
+        p.semantic_rule_version,
+        s.hf_uid,
+        s.business_month::text,
+        s.coverage_grain,
+        s.reporting_item_key
+    )) AS reporting_coverage_key,
+    s.coverage_grain,
+    s.reporting_item_key,
+    s.reporting_item_label,
+    s.reporting_item_label_ar,
+    s.product_key,
+    s.comparison_unit,
+    s.applicability_status,
+    true AS expected_reporting_item_flag,
+    s.business_month,
+    (s.business_month + interval '1 month - 1 day')::date
+        AS business_month_end,
+    s.hf_uid,
+    s.target_hf_code,
+    s.target_hf_name,
+    s.target_list_key,
+    s.assignment_uid,
+    s.team_uid,
+    s.target_bridge_method,
+    s.target_quality_status,
+    s.district_org_unit_uid,
+    s.district_org_unit_code,
+    s.district_org_unit_name,
+    s.governorate_org_unit_uid,
+    s.governorate_org_unit_code,
+    s.governorate_org_unit_name,
+    CASE
+        WHEN s.district_org_unit_uid IS NOT NULL
+         AND s.governorate_org_unit_uid IS NOT NULL
+            THEN 'current_reference_mapped'
+        WHEN s.district_org_unit_uid IS NOT NULL
+          OR s.governorate_org_unit_uid IS NOT NULL
+            THEN 'current_reference_partial'
+        ELSE 'current_reference_missing'
+    END AS current_org_hierarchy_status,
+    s.submission_received_flag,
+    s.reporting_item_received_flag,
+    s.usable_reporting_item_flag,
+    s.reporting_state,
+    CASE s.reporting_state
+        WHEN 'reported_usable' THEN 'Report usable'
+        WHEN 'reported_usable_with_warning' THEN 'Report usable with warning'
+        WHEN 'reported_needs_review' THEN 'Report received; needs review'
+        WHEN 'report_received_item_not_reported'
+            THEN 'Report received; item not reported'
+        ELSE 'No report received as of data refresh'
+    END AS reporting_state_label,
+    CASE s.reporting_state
+        WHEN 'reported_usable' THEN 'تقرير صالح للاحتساب'
+        WHEN 'reported_usable_with_warning'
+            THEN 'تقرير صالح مع تنبيه'
+        WHEN 'reported_needs_review' THEN 'تقرير وصل ويحتاج مراجعة'
+        WHEN 'report_received_item_not_reported'
+            THEN 'التقرير وصل ولم يذكر الصنف'
+        ELSE 'لم يصل تقرير حتى تاريخ تحديث البيانات'
+    END AS reporting_state_label_ar,
+    s.submission_count,
+    s.timing_eligible_submission_count,
+    s.timing_review_submission_count,
+    s.close_day_warning_flag,
+    s.source_product_line_count,
+    s.eligible_source_product_line_count,
+    s.product_submission_count,
+    s.observation_count,
+    s.first_submission_created_date,
+    s.last_submission_created_date,
+    s.max_submission_last_modified_date,
+    s.source_submission_uids,
+    s.source_product_projection_keys,
+    p.roster_rule_version,
+    p.applicability_rule_version,
+    p.data_as_of_timestamp,
+    m.source_standing_key,
+    m.routine_max_submission_created_date,
+    m.routine_max_submission_last_modified_date,
+    m.org_unit_reference_last_modified_date,
+    m.build_timestamp AS lower_layer_build_timestamp,
+    p.semantic_rule_version,
+    p.semantic_build_timestamp
+FROM statused s
+CROSS JOIN parameters p
+CROSS JOIN supply_work.supply_hf_inventory_build_metadata m;
+
+CREATE UNIQUE INDEX supply_hf_reporting_coverage_semantic_key_idx
+    ON supply_work.supply_hf_reporting_coverage_semantic (
+        reporting_coverage_key
+    );
+CREATE UNIQUE INDEX supply_hf_reporting_coverage_semantic_grain_idx
+    ON supply_work.supply_hf_reporting_coverage_semantic (
+        hf_uid,
+        business_month,
+        coverage_grain,
+        reporting_item_key,
+        semantic_rule_version
+    );
+CREATE INDEX supply_hf_reporting_coverage_semantic_lookup_idx
+    ON supply_work.supply_hf_reporting_coverage_semantic (
+        coverage_grain,
+        business_month,
+        reporting_item_key,
+        reporting_state
+    );
+
+COMMENT ON TABLE supply_work.supply_hf_reporting_coverage_semantic IS
+    'Expected routine HF/month reporting and bounded universal-product coverage from the declared 1,512-HF January-2026 roster. dRDT, artesunate injection, and primaquine strength-specific denominators remain outside this table; no due, late, overdue, or finality claim is made.';
+
 ANALYZE supply_work.supply_hf_inventory_latest_position_semantic;
 ANALYZE supply_work.supply_hf_inventory_monthly_change_semantic;
+ANALYZE supply_work.supply_hf_reporting_coverage_semantic;
 
 COMMIT;

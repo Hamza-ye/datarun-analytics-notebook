@@ -8,16 +8,19 @@ new quantity, selection policy, or operational workflow.
 
 ## Purpose
 
-Provide two small analysis-safe products for HF inventory consumers:
+Provide three small analysis-safe products for HF inventory consumers:
 
 1. one row per evidenced HF/product/comparison-unit group showing separately
    the latest evidence, latest supported position, and latest accepted routine
    report; and
 2. one row per routine closing interval showing its basis, recorded routine
-   top-ups, closing, bounded residual, and evidence status.
+   top-ups, closing, bounded residual, and evidence status; and
+3. one row per expected HF/month/reporting-item obligation showing whether a
+   submission arrived and whether the required report/item is analytically
+   usable at the displayed data watermark.
 
 These products are not a complete ledger, historical-as-of reconstruction,
-HF/product completeness denominator, stockout or replenishment policy,
+selective-product completeness denominator, stockout or replenishment policy,
 correction case, or dashboard-specific mart.
 
 ## Inputs
@@ -28,7 +31,11 @@ Only the implemented lower-layer contracts may be consumed:
 supply_work.supply_hf_inventory_position
 supply_work.supply_hf_inventory_interval
 supply_work.supply_hf_inventory_build_metadata
+supply_work.supply_hf_inventory_routine_observation
+supply_work.supply_routine_stock_movement_observed_detail
+supply_work.supply_routine_stock_product_quantity_projection
 ref_core.platform_org_unit
+ref_core.target_list
 ```
 
 No older Task36/Task37 reporting projection, dashboard presentation table,
@@ -38,6 +45,12 @@ raw submission table, or ad hoc campaign manifest is an input.
 labels and keys for management filtering. It does not change HF identity,
 quantity, selection, time, or historical topology. The carried reference
 watermark makes that current-reference standing explicit.
+
+`ref_core.target_list` contributes the accepted 1,512-HF declared reporting
+roster. The routine observed-detail and product-projection inputs establish
+submission and recognized product-line presence; the accepted routine
+observation establishes usable product evidence. They do not infer expected
+scope from observed participation.
 
 ## Latest Position Product
 
@@ -118,6 +131,48 @@ labels plus exact zero-closing and recorded-top-up-present flags. These labels
 partition or describe existing lower-layer states; they do not introduce an
 attention threshold or operational policy.
 
+## Reporting Coverage Product
+
+Physical surface:
+
+```text
+supply_work.supply_hf_reporting_coverage_semantic
+```
+
+Grain:
+
+```text
+expected HF + completed business month + reporting item + semantic-rule version
+```
+
+The denominator starts in January 2026 and uses the accepted, declared
+1,512-HF roster. It ends with the month before the routine adapter build month,
+so it never manufactures an expectation for the current/incomplete month.
+
+The accepted reporting items are deliberately bounded:
+
+- one monthly-stocktake obligation per HF/month;
+- exact universal product obligations for mRDT and ACT20/40/60/80; and
+- one primaquine-family obligation, satisfied by recognized 15 mg or 7.5 mg
+  evidence, because universal primaquine is accepted while strength-specific
+  applicability is not.
+
+dRDT, artesunate injection, and primaquine strength-specific denominators are
+not generated. Their observed stock and apparent-use rows remain available in
+the other semantic products.
+
+The coverage product keeps three questions separate:
+
+- did an HF stocktake submission arrive for the month;
+- did the expected product/product-family line appear; and
+- did accepted selection rules produce usable evidence?
+
+Its plain reporting states are `reported_usable`,
+`reported_usable_with_warning`, `reported_needs_review`,
+`report_received_item_not_reported`, and `no_submission_as_of`. These are
+watermarked participation/usability states. They do not mean timely, late,
+overdue, final, or certified complete.
+
 ## Aggregation Safety
 
 - Never sum position quantities across effective dates, position methods, or
@@ -138,7 +193,7 @@ Latest rows retain lower position keys. Monthly rows retain basis, closing,
 included-top-up, and review-top-up keys. Drill-through follows those keys into
 the accepted lower facts and their submission/event traces.
 
-Both products carry the lower-layer source-standing key, routine/AMDD source
+All products carry the lower-layer source-standing key, routine/AMDD source
 watermarks, reference watermark, lower build timestamp, semantic rule version,
 and semantic build timestamp. A consumer must not claim freshness beyond these
 watermarks.
@@ -147,22 +202,27 @@ watermarks.
 
 The Sequence 9 implementation must prove:
 
-- uniqueness and population equality at both declared grains;
+- uniqueness and population equality at their declared grains;
 - exact copying of lower selected positions and interval quantities/statuses;
 - latest evidence is the greatest effective-date position row;
 - unsupported latest rows contain no supported quantity;
 - interval labels correspond exactly to basis method and availability;
 - management source/age/comparison labels and boolean flags are direct,
   exhaustive derivations of accepted fields;
-- current governorate/district enrichment does not multiply either grain;
+- current governorate/district enrichment does not multiply any grain;
+- the declared coverage roster contains exactly 1,512 HFs and expands exactly
+  across completed months and the seven accepted reporting items;
+- selective products never enter the reporting denominator;
+- coverage states agree with submission, item-presence, and usable-evidence
+  flags;
 - all carried keys resolve to lower-layer rows;
 - source-standing metadata equals the lower build; and
 - unchanged lower standing reproduces deterministic business fingerprints.
 
 ## Boundary
 
-Sequence 8 correction/case workflow is not required by these two read-only
+Sequence 8 correction/case workflow is not required by these read-only
 consumer products and remains nonblocking. Operational issue lifecycle,
-stockout/near-stockout, replenishment, reporting due/finality, product
-applicability denominators, and Superset presentation retain their named later
-owners and do not enter this contract.
+stockout/near-stockout, replenishment, reporting due/finality,
+selective-product applicability, and Superset presentation retain their named
+later owners and do not enter this contract.
