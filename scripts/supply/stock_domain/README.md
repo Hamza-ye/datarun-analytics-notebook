@@ -72,6 +72,7 @@ conflict and decide it explicitly before patching that contract.
 - [AMDD accountability-component/comparability decision](decisions/ADR-015-AMDD-ACCOUNTABILITY-COMPONENTS-AND-COMPARABILITY.md)
 - [AMDD campaign-visit boundary/middle-chain decision](decisions/ADR-016-AMDD-CAMPAIGN-VISIT-BOUNDARY-AND-MIDDLE-CHAIN.md)
 - [AMDD handoff and Sequence 2 exit decision](decisions/ADR-017-AMDD-DOMAIN-HANDOFF-AND-SEQUENCE-2-EXIT.md)
+- [Proposed shared conceptual model](models/CONCEPTUAL_MODEL.md)
 - [Agent working protocol](runbooks/AGENT_WORKING_PROTOCOL.md)
 - [Local mirror workflow](runbooks/LOCAL_MIRROR_WORKFLOW.md)
 - [Sequence 0 provenance](provenance/sequence0_stock_domain_control_framework_2026-07-12.md)
@@ -119,7 +120,9 @@ explicit nonnumeric subset/review states. ADR-016 retains Task35's remaining-
 consumable stocktake plus campaign-receipt visit boundary, keeps damage
 separate, and closes middle-chain treatment without a replacement model.
 ADR-017 accepts the AMDD handoff and current-work disposition matrix, closes
-Sequence 2, and starts Sequence 3 shared conceptual modeling.
+Sequence 2, and starts Sequence 3 shared conceptual modeling. The proposed
+shared conceptual model is ready for `POS-003` review; it introduces no new
+source assessment or physical-table design.
 Persistent SQL, database objects, existing contracts, and Superset remain
 unchanged until a later gate authorizes a specific change.
 
@@ -169,6 +172,7 @@ Accepted evidence and handoffs:
 - [ADR-016 accepted AMDD visit boundary/middle-chain disposition](decisions/ADR-016-AMDD-CAMPAIGN-VISIT-BOUNDARY-AND-MIDDLE-CHAIN.md)
 - [Accepted technology-neutral AMDD handoff](models/AMDD_DOMAIN_FACT_HANDOFF.md)
 - [ADR-017 AMDD handoff and Sequence 2 exit](decisions/ADR-017-AMDD-DOMAIN-HANDOFF-AND-SEQUENCE-2-EXIT.md)
+- [Proposed Sequence 3 shared conceptual model](models/CONCEPTUAL_MODEL.md)
 
 The unresolved invoice direction remains parked with no routine stock effect.
 Routine primaquine uses receipt strip ×10 to tablet and stocktake tablet ×1;
