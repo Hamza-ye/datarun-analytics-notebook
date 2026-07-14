@@ -6,6 +6,44 @@ This folder contains Superset automation and user-facing notes for supply BI
 assets. These scripts use Superset app-context Python in the deployment; they
 do not use MCP-generated dashboard layouts.
 
+## Malaria Service and HF Stock Alignment
+
+Unpublished management review draft:
+
+```text
+Malaria Service and HF Stock Alignment
+https://analytics.nmcpye.org/superset/dashboard/192/
+```
+
+It consumes only:
+
+```text
+supply_work.supply_hf_malaria_service_alignment_semantic
+```
+
+The landing view compares mRDT with RDT examinations and ACT/primaquine with
+confirmed cases over the same exact HF intervals. Supporting views cover
+under-five treatment and severe inpatient care. The hierarchy is national →
+governorate → district → HF. Rows excluded from the indicator appear last;
+their plain-language reason rows cross-filter the hierarchy and a separate
+counterfactual trend so users can see their measurable effect without admitting
+them into strict metrics.
+
+All Superset titles, filters, column labels, and status values are English to
+avoid mixed-direction rendering. The separate Arabic guide translates and
+explains the exact terms shown in the dashboard.
+
+Repository assets:
+
+- `apply_supply_hf_malaria_service_alignment_dashboard.py`
+- `validate_supply_hf_malaria_service_alignment_dashboard.py`
+- `HF_MALARIA_SERVICE_ALIGNMENT_GUIDE_AR.md`
+- `../stock_domain/contracts/HF_MALARIA_SERVICE_ALIGNMENT_CONTRACT.md`
+- `../stock_domain/provenance/sequence10_hf_malaria_service_alignment_2026-07-14.md`
+
+The dashboard is intentionally separate from dashboard 191. It reuses the
+accepted HF inventory semantic output but does not change routine supply.
+
 ## HF Stock, Use & Reporting Coverage
 
 Unpublished management review draft:

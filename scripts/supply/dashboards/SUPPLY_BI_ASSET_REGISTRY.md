@@ -2,6 +2,37 @@
 
 Date updated: 2026-07-14
 
+## Malaria Service and HF Stock Alignment
+
+Status: unpublished, technically validated, pending user review.
+
+| asset | ID | title or source |
+| --- | ---: | --- |
+| dashboard | 192 | `Malaria Service and HF Stock Alignment` |
+| dataset | 179 | `supply_work.supply_hf_malaria_service_alignment_semantic` |
+| chart | 586 | `mRDT per reported RDT examination \| Latest ready month` |
+| chart | 587 | `ACT courses per confirmed case \| Latest ready month` |
+| chart | 588 | `Primaquine tablets per confirmed case \| Latest ready month` |
+| chart | 589 | `HFs in latest comparison` |
+| chart | 590 | `mRDT per reported RDT examination` |
+| chart | 591 | `ACT courses per confirmed case` |
+| chart | 592 | `Primaquine tablets per confirmed case` |
+| chart | 593 | `Service and stock alignment \| +1 together, 0 no stable pattern, -1 opposite` |
+| chart | 594 | `ACT20 courses per confirmed case under 5` |
+| chart | 595 | `Primaquine 7.5 mg tablets per confirmed case under 5` |
+| chart | 596 | `Artesunate ampoules per malaria inpatient admission` |
+| chart | 597 | `Governorates \| Select a row to filter districts` |
+| chart | 598 | `Districts \| Select a row to filter HFs` |
+| chart | 599 | `Health facilities \| Result and exact comparison dates` |
+| chart | 600 | `Excluded row details \| When needed` |
+| chart | 601 | `Excluded from indicator \| Select a reason to see its effect` |
+| chart | 602 | `Effect if available data were included \| Diagnostic only` |
+
+Dashboard 192 consumes only dataset 179. Its strict ratios use exact HF code,
+exact stock-interval coverage, and ratio-of-sums. Its separate diagnostic
+metrics exist only to demonstrate the measurable impact of excluded rows under
+cross-filter.
+
 ## HF Stock, Use & Reporting Coverage
 
 Status: unpublished, technically validated, pending user review.

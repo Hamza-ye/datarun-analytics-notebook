@@ -63,7 +63,8 @@ In scope for discovery and modeling:
   or user decision;
 - traceability from semantic values to source records; and
 - routine monitoring, campaign operations, management planning,
-  reconciliation, and investigation consumer contexts.
+  reconciliation, investigation, and separately contracted downstream
+  malaria service/stock alignment consumer contexts.
 
 In scope does not mean currently supported. Missing support must remain visible
 as a gap.
@@ -79,7 +80,6 @@ as a gap.
   boundary dashboard;
 - completing store-point closeout while required middle-chain components remain
   parked;
-- surveillance/case correlation;
 - replenishment recommendations before policy and decision semantics are
   accepted;
 - treating analytics issue labels as an operational case lifecycle;

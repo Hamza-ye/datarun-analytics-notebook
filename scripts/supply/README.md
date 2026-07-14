@@ -419,6 +419,23 @@ two script-72 semantic products, leads with product/unit-specific apparent
 stock use, and cross-filters visual signals to HF evidence. Publication is
 pending user review.
 
+Downstream HF malaria service/stock alignment:
+
+- [contract](stock_domain/contracts/HF_MALARIA_SERVICE_ALIGNMENT_CONTRACT.md)
+- [build](74_build_supply_hf_malaria_service_alignment.sql)
+- [checks](75_check_supply_hf_malaria_service_alignment.sql)
+- [dashboard automation](dashboards/apply_supply_hf_malaria_service_alignment_dashboard.py)
+- [dashboard validation](dashboards/validate_supply_hf_malaria_service_alignment_dashboard.py)
+- [Arabic guide](dashboards/HF_MALARIA_SERVICE_ALIGNMENT_GUIDE_AR.md)
+
+The unpublished dashboard 192 at
+`https://analytics.nmcpye.org/superset/dashboard/192/` consumes one periodic
+HF/stock-interval/comparison-family projection. It uses exact canonical HF
+identity and exact overlapping surveillance weeks, then provides national,
+governorate, district, and HF cross-filter drill. Strict metrics and
+counterfactual exclusion-effect metrics remain separate. No routine source or
+routine semantic object is changed by this extension.
+
 Investigative AMDD boundary Superset layer:
 
 - [dashboards/apply_supply_amdd_boundary_superset_dashboard.py](/home/hamza/datarun_analytics/scripts/supply/dashboards/apply_supply_amdd_boundary_superset_dashboard.py)

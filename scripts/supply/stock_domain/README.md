@@ -5,6 +5,8 @@ Date started: 2026-07-12
 Status: Sequences 0 through 7 and the bounded Sequence 9 HF consumer layer are
 complete on the isolated local mirror and `postgresql.lab`; Sequence 10 has a
 technically validated unpublished management dashboard awaiting user review.
+The separately contracted downstream HF malaria service/stock alignment is
+also built and validated through scripts 74–75 and unpublished dashboard 192.
 Routine and AMDD
 technology-neutral handoffs are complete through ADR-009 and ADR-017, the
 shared conceptual model is accepted through `POS-003`, and the bounded HF time
@@ -137,10 +139,15 @@ conflict and decide it explicitly before patching that contract.
 - [HF stock dashboard guide](../dashboards/HF_INVENTORY_DASHBOARD_GUIDE.md)
 - [Arabic HF stock dashboard glossary and user guide](../dashboards/HF_STOCK_DASHBOARD_GLOSSARY_AR.md)
 - [HF stock management review brief](../dashboards/HF_STOCK_MANAGEMENT_REVIEW_BRIEF.md)
+- [HF malaria service/stock alignment contract](contracts/HF_MALARIA_SERVICE_ALIGNMENT_CONTRACT.md)
+- [HF malaria service/stock alignment implementation](provenance/sequence10_hf_malaria_service_alignment_2026-07-14.md)
+- [Arabic HF malaria service/stock guide](../dashboards/HF_MALARIA_SERVICE_ALIGNMENT_GUIDE_AR.md)
 - [Durable HF inventory build](../70_build_supply_hf_inventory_lower_layers.sql)
 - [Durable HF inventory checks](../71_check_supply_hf_inventory_lower_layers.sql)
 - [HF inventory semantic build](../72_build_supply_hf_inventory_semantic_products.sql)
 - [HF inventory semantic checks](../73_check_supply_hf_inventory_semantic_products.sql)
+- [HF malaria service/stock alignment build](../74_build_supply_hf_malaria_service_alignment.sql)
+- [HF malaria service/stock alignment checks](../75_check_supply_hf_malaria_service_alignment.sql)
 - [Agent working protocol](runbooks/AGENT_WORKING_PROTOCOL.md)
 - [Local mirror workflow](runbooks/LOCAL_MIRROR_WORKFLOW.md)
 - [Sequence 0 provenance](provenance/sequence0_stock_domain_control_framework_2026-07-12.md)
@@ -214,6 +221,12 @@ and drills to the responsible HF evidence. All three datasets, compatible
 cross-filters, denominator exclusions, and trace fields pass technical
 validation. User presentation review is the current stop point; no additional
 source assessment or modeling gate precedes it.
+
+The downstream service-alignment extension now exposes the exact
+HF/stock-interval/comparison-family projection and dashboard 192. It uses only
+exact canonical HF codes, derives its latest ready month at rebuild time, and
+keeps strict management metrics separate from a cross-filterable diagnostic
+view of excluded-row effects. It changes no routine object or meaning.
 
 Accepted evidence and handoffs:
 
