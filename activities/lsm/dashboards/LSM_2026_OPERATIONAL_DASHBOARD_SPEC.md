@@ -2,8 +2,8 @@
 
 Date: 2026-07-15
 
-Status: implementation-ready specification; remote dataset/chart/dashboard
-creation pending target and Superset availability
+Status: implemented and validated as unpublished Superset dashboard `194`;
+one exact-presentation UI save remains visibly identified on the dashboard
 
 Dashboard title:
 
@@ -62,10 +62,10 @@ views.
 
 | dataset | SQL | declared grain | datetime columns |
 | --- | --- | --- | --- |
-| `lsm_submission_status_workday` | `SELECT * FROM lsm_work.lsm_submission_status_workday` | configured or observed form + reporting team + selected workday | `latest_source_date`, `latest_submission_created_date`, `latest_start_entry_time`, `latest_finished_entry_time` |
-| `lsm_field_progress_workday` | `SELECT * FROM lsm_work.lsm_field_progress_workday` | field team + target governorate + target district + selected workday | `latest_source_date`, `latest_submission_created_date`, `latest_start_entry_time`, `latest_finished_entry_time` |
-| `lsm_supervision_progress_workday` | `SELECT * FROM lsm_work.lsm_supervision_progress_workday` | operational supervisor + selected field team + selected workday | `latest_report_source_date`, `latest_report_submission_created_date`, `latest_report_finished_entry_time`, `latest_direct_source_date`, `latest_direct_submission_created_date` |
-| `lsm_larvicide_reported_workday` | `SELECT * FROM lsm_work.lsm_larvicide_reported_workday` | operational supervisor + applicable selected field team + selected workday + product + native unit + base unit + movement; team is not applicable for opening/closing | `latest_source_date`, `latest_submission_created_date`, `latest_finished_entry_time` |
+| `lsm_submission_status_workday` | `SELECT * FROM lsm_work.lsm_submission_status_workday` | configured or observed form + reporting team + selected workday | `workday_date`, `latest_source_date`, `latest_submission_created_date`, `latest_start_entry_time`, `latest_finished_entry_time` |
+| `lsm_field_progress_workday` | `SELECT * FROM lsm_work.lsm_field_progress_workday` | field team + target governorate + target district + selected workday | `workday_date`, `latest_source_date`, `latest_submission_created_date`, `latest_start_entry_time`, `latest_finished_entry_time` |
+| `lsm_supervision_progress_workday` | `SELECT * FROM lsm_work.lsm_supervision_progress_workday` | operational supervisor + selected field team + selected workday | `workday_date`, `latest_report_source_date`, `latest_report_submission_created_date`, `latest_report_finished_entry_time`, `latest_direct_source_date`, `latest_direct_submission_created_date` |
+| `lsm_larvicide_reported_workday` | `SELECT * FROM lsm_work.lsm_larvicide_reported_workday` | operational supervisor + applicable selected field team + selected workday + product + native unit + base unit + movement; team is not applicable for opening/closing | `workday_date`, `latest_source_date`, `latest_submission_created_date`, `latest_finished_entry_time` |
 | `lsm_entomology_observation_summary` | `SELECT * FROM lsm_work.lsm_entomology_observation_summary` | phase + form + surveillance type/mode/method + station + target + supervisor + submitting team | `first_source_date`, `latest_source_date`, `latest_submission_created_date`, `latest_finished_entry_time` |
 | `lsm_data_quality_issue` | `SELECT * FROM lsm_work.lsm_data_quality_issue` | issue code + affected lineage key | `source_date`, `submission_created_date` |
 
@@ -98,6 +98,7 @@ SELECT
     workday_code,
     workday_name,
     workday_sort_order,
+    workday_date,
     category.key AS intervention_code,
     category.value::bigint AS intervention_detail_count,
     metric_quality_status
@@ -108,7 +109,8 @@ CROSS JOIN LATERAL jsonb_each_text(
 ```
 
 Save it as `lsm_field_intervention_workday`. Its grain is field metric row +
-intervention code. It may be empty before field production values arrive.
+intervention code, and `workday_date` is its main datetime. It may be empty
+before field production values arrive.
 
 ## Dataset Metadata
 
@@ -143,6 +145,7 @@ narrower display.
 | metric | expression | constraint |
 | --- | --- | --- |
 | `configured_reporting_teams` | `COUNT(DISTINCT CASE WHEN configured_current_team_flag THEN reporting_team_uid END)` | group/filter by workday when presenting workday state |
+| `observed_reporting_teams` | `COUNT(DISTINCT CASE WHEN reporting_status = 'observed' THEN reporting_team_uid END)` | observed segment; stack with not-yet-observed so the total reconciles to configured teams |
 | `production_submissions` | `SUM(production_submission_count)` | safe at displayed form/team/workday groups |
 | `reported_targets` | `SUM(distinct_reported_target_count)` | do not sum across workdays as a cumulative target metric |
 | `not_yet_observed_team_workdays` | `COUNT(*) FILTER (WHERE reporting_status = 'not_yet_observed')` | a visibility count, not lateness |
@@ -234,6 +237,19 @@ Operational metric datasets contain production rows by construction, so a
 production-classification filter is not fabricated there. It is available on
 the quality dataset and future observed-lineage drill-through datasets where
 both production and training/test rows are intentionally present.
+
+Superset cannot safely map one native time-range filter to the different
+source-date columns while the same datasets use `workday_date` as their main
+datetime. The deployed dashboard therefore contains a visible `Source Date
+Filter — Manual Placeholder` with the exact per-dataset column mapping. It must
+not be replaced by a dashboard-wide main-time filter.
+
+Superset MCP cannot persist or reconstruct the `query_context` for Q02's
+raw-record table from `all_columns`. The deployed dashboard therefore also
+contains `Q02 Data Quality Drill-Through — One Manual Save`. Open chart `633`
+at `/explore/?slice_id=633`, choose **Save**, then **Overwrite**. This preserves
+the required raw issue and stable-lineage columns; do not substitute an
+aggregated table merely to satisfy MCP retrieval.
 
 ## Chart Inventory And Acceptance
 
@@ -344,3 +360,13 @@ The Superset stage passes when:
 - data-quality issues drill to stable lineage keys;
 - saved dashboard/chart totals match checked SQL at identical filters; and
 - every saved asset is recorded in the registry.
+
+The tracked validator additionally requires both named manual placeholders.
+Q02's underlying dataset and raw-column configuration are accepted before the
+UI overwrite-save; MCP chart-data retrieval for Q02 is accepted only after that
+presentation-persistence step.
+
+`validate_lsm_superset_dashboard.py` defaults to metadata, ownership, chart,
+layout, and filter validation. Set `LSM_VALIDATE_LIVE_COUNTS=1` only for an
+intentional live-count sweep; representative chart-data checks and the SQL
+acceptance suites remain the safer routine freshness path.

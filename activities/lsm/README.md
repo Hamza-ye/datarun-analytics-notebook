@@ -49,9 +49,19 @@ when reassessing LSM configuration.
   implementation-ready dataset, metric, chart, layout, filter, zero-state, and
   saved-asset traceability contract for `LSM July 2026 - Daily Operations`.
 - [First-production check](scripts/09_check_lsm_first_production_sync.sql):
-  pending-safe reconciliation that becomes the blocking first-sync database
-  check as soon as field, supervision, or larvicide production rows arrive.
+  pending-safe blocking reconciliation for observed production that does not
+  require every operational role to have reported.
+- [First-production checkpoint](provenance/lsm004_first_production_sync_2026-07-15.md):
+  accepted form-specific date boundary and the two official warehouse opening
+  rows recognized by the remote first-sync checks.
 - [Daily operations check](scripts/10_check_lsm_daily_operations.sql):
   replayable structural drift, raw operational freshness, scope-change,
   version/field, reference, and visible-quality review without stale/fresh or
   performance thresholds.
+- [Superset dataset installer](dashboards/create_lsm_superset_virtual_datasets.py),
+  [metadata application](dashboards/apply_lsm_superset_dataset_metadata.py),
+  [dashboard application](dashboards/apply_lsm_superset_dashboard.py), and
+  [dashboard validation](dashboards/validate_lsm_superset_dashboard.py):
+  idempotent remote asset creation, ownership, chart composition, and checked
+  acceptance for the unpublished operational dashboard; live dataset counts
+  require the explicit `LSM_VALIDATE_LIVE_COUNTS=1` opt-in.

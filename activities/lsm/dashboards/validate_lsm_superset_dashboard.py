@@ -1,0 +1,337 @@
+"""Validate the saved July 2026 LSM Superset datasets, charts, and dashboard."""
+
+import json
+import os
+
+from sqlalchemy import text
+from superset.app import create_app
+
+
+DASHBOARD_TITLE = "LSM July 2026 - Daily Operations"
+DASHBOARD_SLUG = "lsm-july-2026-daily-operations"
+
+EXPECTED_DATASETS = {
+    "lsm_submission_status_workday": {
+        "id": 185,
+        "main_dttm_col": "workday_date",
+        "metrics": {
+            "configured_reporting_teams",
+            "observed_reporting_teams",
+            "production_submissions",
+            "reported_targets",
+            "not_yet_observed_team_workdays",
+            "submission_warning_rows",
+        },
+    },
+    "lsm_field_progress_workday": {
+        "id": 186,
+        "main_dttm_col": "workday_date",
+        "metrics": {
+            "snapshot_progress_ratio",
+            "live_progress_ratio",
+            "daily_targets_worked",
+            "field_production_submissions",
+            "breeding_source_details",
+            "reported_breeding_habitats",
+            "field_larval_positivity_ratio",
+            "field_reported_temphos_ml",
+            "field_reported_growth_regulator_grams",
+        },
+    },
+    "lsm_supervision_progress_workday": {
+        "id": 187,
+        "main_dttm_col": "workday_date",
+        "metrics": {
+            "expected_managed_teams",
+            "reported_managed_teams",
+            "missing_managed_teams",
+            "direct_snapshot_progress_ratio",
+        },
+    },
+    "lsm_larvicide_reported_workday": {
+        "id": 188,
+        "main_dttm_col": "workday_date",
+        "metrics": {
+            "movement_details",
+            "native_reported_quantity",
+            "normalized_reported_quantity",
+            "larvicide_diagnostic_rows",
+        },
+    },
+    "lsm_field_intervention_workday": {
+        "id": 189,
+        "main_dttm_col": "workday_date",
+        "metrics": {"intervention_details"},
+    },
+    "lsm_data_quality_issue": {
+        "id": 190,
+        "main_dttm_col": "source_date",
+        "metrics": {"open_issue_rows", "affected_submissions", "affected_details"},
+    },
+    "lsm_entomology_observation_summary": {
+        "id": 191,
+        "main_dttm_col": "latest_source_date",
+        "metrics": {
+            "entomology_visits",
+            "habitat_positivity_ratio",
+            "entomology_larval_positivity_ratio",
+            "adult_positivity_ratio",
+            "adult_mosquitoes_collected",
+        },
+    },
+}
+
+EXPECTED_CHARTS = {
+    "Operational Freshness By Form And Team": (610, "table", 185),
+    "Configured And Observed Team-Workdays": (611, "echarts_timeseries_bar", 185),
+    "Production Submissions By Form And Workday": (612, "echarts_timeseries_bar", 185),
+    "Readiness And Reporting Matrix": (613, "table", 185),
+    "Snapshot And Live Cumulative Progress": (614, "echarts_timeseries_line", 186),
+    "Daily Targets Worked": (615, "echarts_timeseries_bar", 186),
+    "Field Team Progress Review": (616, "table", 186),
+    "Field Workload And Reported Outputs": (617, "mixed_timeseries", 186),
+    "Intervention Mix": (618, "echarts_timeseries_bar", 189),
+    "Form Entry Duration And Time Issues": (619, "table", 186),
+    "Supervisor Reporting Coverage": (620, "echarts_timeseries_bar", 187),
+    "Supervisor And Direct Progress Comparison": (621, "table", 187),
+    "Supervisor Report Ratio Difference": (622, "table", 187),
+    "Team Progress For Management Feedback": (623, "table", 187),
+    "Reported Management Outputs": (624, "table", 187),
+    "Larvicide Reported Quantities": (625, "table", 188),
+    "Larvicide Movement Reporting Context": (626, "table", 188),
+    "Larvicide Reporting Diagnostics": (627, "table", 188),
+    "Entomology Visits And Detail Activity": (628, "echarts_timeseries_bar", 191),
+    "Entomology Positivity Measures": (629, "echarts_timeseries_bar", 191),
+    "Entomology Observation Summary": (630, "table", 191),
+    "Collected Adults And Habitat Observations": (631, "echarts_timeseries_bar", 191),
+    "Open Data Quality Issues": (632, "echarts_timeseries_bar", 190),
+    "Data Quality Drill-Through": (633, "table", 190),
+}
+
+EXPECTED_FILTERS = {
+    "Workday",
+    "Governorate",
+    "District",
+    "Operational Supervisor",
+    "Reporting Team",
+    "Field Team",
+    "Entomology Submitting Team",
+    "Template / Form",
+    "Entomology Phase",
+    "Entomology Target",
+    "Fixed Station",
+    "Larvicide Product",
+    "Larvicide Native Unit",
+    "Larvicide Movement",
+    "Metric Quality",
+    "Issue Severity",
+    "Issue Family",
+    "Issue Code",
+}
+
+VALIDATE_LIVE_COUNTS = os.environ.get("LSM_VALIDATE_LIVE_COUNTS") == "1"
+
+
+def dataset_row_count(dataset):
+    sql = dataset.sql or f'SELECT * FROM "{dataset.schema}"."{dataset.table_name}"'
+    with dataset.database.get_sqla_engine() as engine:
+        with engine.connect() as connection:
+            return connection.execute(
+                text(f"SELECT count(*) FROM ({sql}) lsm_dataset")
+            ).scalar_one()
+
+
+def owner_names(asset):
+    return {owner.username for owner in asset.owners}
+
+
+app = create_app()
+
+with app.app_context():
+    from superset.extensions import db
+    from superset.connectors.sqla.models import SqlaTable
+    from superset.models.dashboard import Dashboard
+    from superset.models.slice import Slice
+
+    dashboard = (
+        db.session.query(Dashboard)
+        .filter(Dashboard.dashboard_title == DASHBOARD_TITLE)
+        .one_or_none()
+    )
+    if dashboard is None:
+        raise SystemExit("missing LSM dashboard")
+    if dashboard.id != 194 or dashboard.slug != DASHBOARD_SLUG:
+        raise SystemExit(
+            f"unexpected dashboard identity: {dashboard.id}|{dashboard.slug}"
+        )
+    if dashboard.published:
+        raise SystemExit("dashboard must remain unpublished for user review")
+    if owner_names(dashboard) != {"admin"}:
+        raise SystemExit(f"dashboard owner mismatch: {owner_names(dashboard)}")
+
+    dashboard_titles = {chart.slice_name for chart in dashboard.slices}
+    if dashboard_titles != set(EXPECTED_CHARTS):
+        raise SystemExit(
+            f"dashboard chart mismatch: missing={set(EXPECTED_CHARTS)-dashboard_titles} "
+            f"extra={dashboard_titles-set(EXPECTED_CHARTS)}"
+        )
+
+    for table_name, expected in EXPECTED_DATASETS.items():
+        dataset = db.session.get(SqlaTable, expected["id"])
+        if dataset is None:
+            raise SystemExit(f"missing dataset ID {expected['id']}")
+        if (
+            dataset.table_name != table_name
+            or dataset.schema != "lsm_work"
+            or dataset.database_id != 1
+        ):
+            raise SystemExit(f"dataset identity mismatch: {dataset.id}")
+        if dataset.main_dttm_col != expected["main_dttm_col"]:
+            raise SystemExit(
+                f"main datetime mismatch for {table_name}: {dataset.main_dttm_col}"
+            )
+        if owner_names(dataset) != {"admin"}:
+            raise SystemExit(f"dataset owner mismatch: {table_name}")
+        missing_descriptions = [
+            column.column_name for column in dataset.columns if not column.description
+        ]
+        missing_labels = [
+            column.column_name
+            for column in dataset.columns
+            if hasattr(column, "verbose_name") and not column.verbose_name
+        ]
+        if missing_descriptions or missing_labels:
+            raise SystemExit(
+                f"incomplete dataset metadata for {table_name}: "
+                f"descriptions={missing_descriptions}, labels={missing_labels}"
+            )
+        metric_names = {metric.metric_name for metric in dataset.metrics}
+        if not expected["metrics"].issubset(metric_names):
+            raise SystemExit(
+                f"missing metrics for {table_name}: {expected['metrics']-metric_names}"
+            )
+        rows = dataset_row_count(dataset) if VALIDATE_LIVE_COUNTS else "not_requested"
+        if (
+            VALIDATE_LIVE_COUNTS
+            and table_name != "lsm_field_intervention_workday"
+            and rows == 0
+        ):
+            raise SystemExit(f"unexpected empty checked dataset: {table_name}")
+        print(
+            f"dataset_id={dataset.id}|name={table_name}|rows={rows}|"
+            f"columns={len(dataset.columns)}|managed_metrics={len(expected['metrics'])}|"
+            f"owners={','.join(sorted(owner_names(dataset)))}"
+        )
+
+    chart_ids = set()
+    for title, (expected_id, expected_viz, expected_dataset_id) in EXPECTED_CHARTS.items():
+        chart = db.session.get(Slice, expected_id)
+        if chart is None or chart.slice_name != title:
+            raise SystemExit(f"missing or renamed chart: {expected_id}|{title}")
+        if chart.viz_type != expected_viz or chart.datasource_id != expected_dataset_id:
+            raise SystemExit(
+                f"chart type/dataset mismatch: {title}|{chart.viz_type}|{chart.datasource_id}"
+            )
+        if owner_names(chart) != {"admin"}:
+            raise SystemExit(f"chart owner mismatch: {title}")
+        params = json.loads(chart.params or "{}")
+        if params.get("datasource") != f"{expected_dataset_id}__table":
+            raise SystemExit(f"chart datasource parameter mismatch: {title}")
+        serialized = json.dumps(params).lower()
+        if any(
+            forbidden in serialized
+            for forbidden in (
+                "_airbyte",
+                "event_created_at",
+                "event_updated_at",
+                "tall_created_at",
+                "tall_updated_at",
+            )
+        ):
+            raise SystemExit(f"technical time leaked into chart: {title}")
+        chart_ids.add(chart.id)
+        print(
+            f"chart_id={chart.id}|viz_type={chart.viz_type}|"
+            f"dataset_id={chart.datasource_id}|owners=admin|title={title}"
+        )
+
+    r02 = json.loads(db.session.get(Slice, 611).params)
+    if r02.get("metrics") != [
+        "observed_reporting_teams",
+        "not_yet_observed_team_workdays",
+    ] or r02.get("stack") != "Stack":
+        raise SystemExit("R02 is not the accepted observed/not-yet stacked chart")
+
+    f01 = json.loads(db.session.get(Slice, 614).params)
+    if f01.get("metrics") != ["snapshot_progress_ratio", "live_progress_ratio"]:
+        raise SystemExit("F01 does not preserve snapshot/live progress")
+
+    f04 = json.loads(db.session.get(Slice, 617).params)
+    if (
+        f04.get("x_axis") != "workday_date"
+        or f04.get("seriesType") != "bar"
+        or f04.get("seriesTypeB") != "line"
+        or not f04.get("metrics")
+        or not f04.get("metrics_b")
+    ):
+        raise SystemExit("F04 is not the accepted native mixed presentation")
+
+    l01 = json.loads(db.session.get(Slice, 625).params)
+    if l01.get("metrics") != [
+        "native_reported_quantity",
+        "normalized_reported_quantity",
+    ]:
+        raise SystemExit("L01 does not preserve native/normalized quantities")
+
+    e02 = json.loads(db.session.get(Slice, 629).params)
+    if e02.get("metrics") != [
+        "habitat_positivity_ratio",
+        "entomology_larval_positivity_ratio",
+        "adult_positivity_ratio",
+    ]:
+        raise SystemExit("E02 positivity measures changed")
+
+    position = json.loads(dashboard.position_json or "{}")
+    chart_components = [
+        item
+        for item in position.values()
+        if isinstance(item, dict) and item.get("type") == "CHART"
+    ]
+    component_chart_ids = [item.get("meta", {}).get("chartId") for item in chart_components]
+    if len(component_chart_ids) != 24 or set(component_chart_ids) != chart_ids:
+        raise SystemExit("dashboard layout does not contain each chart exactly once")
+    markdown_text = "\n".join(
+        item.get("meta", {}).get("code", "")
+        for item in position.values()
+        if isinstance(item, dict) and item.get("type") == "MARKDOWN"
+    )
+    if "Source Date Filter — Manual Placeholder" not in markdown_text:
+        raise SystemExit("source-date manual placeholder is missing")
+    if "Q02 Data Quality Drill-Through — One Manual Save" not in markdown_text:
+        raise SystemExit("Q02 manual-save placeholder is missing")
+    if "Zero means no observed production row" not in markdown_text:
+        raise SystemExit("zero-state banner is missing")
+
+    metadata = json.loads(dashboard.json_metadata or "{}")
+    if not metadata.get("cross_filters_enabled"):
+        raise SystemExit("dashboard cross-filtering is disabled")
+    filters = metadata.get("native_filter_configuration", [])
+    filter_names = {item.get("name") for item in filters}
+    if filter_names != EXPECTED_FILTERS:
+        raise SystemExit(
+            f"native filter mismatch: missing={EXPECTED_FILTERS-filter_names} "
+            f"extra={filter_names-EXPECTED_FILTERS}"
+        )
+    if any(item.get("filterType") == "filter_time" for item in filters):
+        raise SystemExit("unsafe dashboard-wide source-date filter was automated")
+    if any(item.get("defaultDataMask", {}).get("filterState") for item in filters):
+        raise SystemExit("native filter defaults hide current scope")
+
+    print(
+        f"dashboard_id={dashboard.id}|slug={dashboard.slug}|charts=24|"
+        f"filters={len(filters)}|owners=admin|published={dashboard.published}"
+    )
+    print(
+        "validation_status=ok|live_counts="
+        f"{'checked' if VALIDATE_LIVE_COUNTS else 'not_requested'}"
+    )

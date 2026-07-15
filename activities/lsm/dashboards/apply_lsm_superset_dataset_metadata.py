@@ -24,8 +24,9 @@ DATASETS = {
             "lateness or poor performance."
         ),
         "grain": "form, reporting team, operational supervisor, and selected workday",
-        "main_dttm_col": "latest_source_date",
+        "main_dttm_col": "workday_date",
         "datetime_columns": {
+            "workday_date",
             "latest_source_date",
             "latest_submission_created_date",
             "latest_start_entry_time",
@@ -36,6 +37,12 @@ DATASETS = {
                 "configured_reporting_teams",
                 "COUNT(DISTINCT CASE WHEN configured_current_team_flag THEN reporting_team_uid END)",
                 "Configured reporting teams in the displayed workday/form context.",
+                "",
+            ),
+            (
+                "observed_reporting_teams",
+                "COUNT(DISTINCT CASE WHEN reporting_status = 'observed' THEN reporting_team_uid END)",
+                "Reporting teams with production observations in the displayed workday/form context.",
                 "",
             ),
             (
@@ -71,8 +78,9 @@ DATASETS = {
             "remain separate."
         ),
         "grain": "field team, target governorate, target district, and selected workday",
-        "main_dttm_col": "latest_source_date",
+        "main_dttm_col": "workday_date",
         "datetime_columns": {
+            "workday_date",
             "latest_source_date",
             "latest_submission_created_date",
             "latest_start_entry_time",
@@ -142,8 +150,9 @@ DATASETS = {
             "remain separate and are not blended into a score."
         ),
         "grain": "operational supervisor, selected field team, and selected workday",
-        "main_dttm_col": "latest_report_source_date",
+        "main_dttm_col": "workday_date",
         "datetime_columns": {
+            "workday_date",
             "latest_report_source_date",
             "latest_report_submission_created_date",
             "latest_report_finished_entry_time",
@@ -186,8 +195,9 @@ DATASETS = {
             "or custody ledger."
         ),
         "grain": "supervisor, applicable selected field team, workday, product, native unit, base unit, and movement",
-        "main_dttm_col": "latest_source_date",
+        "main_dttm_col": "workday_date",
         "datetime_columns": {
+            "workday_date",
             "latest_source_date",
             "latest_submission_created_date",
             "latest_finished_entry_time",
@@ -303,8 +313,8 @@ DATASETS = {
             "is a valid state."
         ),
         "grain": "field progress row and intervention category",
-        "main_dttm_col": None,
-        "datetime_columns": set(),
+        "main_dttm_col": "workday_date",
+        "datetime_columns": {"workday_date"},
         "metrics": [
             (
                 "intervention_details",
@@ -324,6 +334,7 @@ COLUMN_OVERRIDES = {
     "workday_code": "Code of the team-selected operational workday.",
     "workday_name": "Display label of the team-selected operational workday.",
     "workday_sort_order": "Metadata sort order of the selected operational workday.",
+    "workday_date": "Operational calendar date derived from the activity start date plus the selected workday order; not a submission, Airbyte, event, or tall timestamp.",
     "go_live_target_count": "Stable insert-once go-live snapshot target denominator at this row grain.",
     "live_target_count": "Current live target count at rebuild time at this row grain.",
     "cumulative_snapshot_target_count": "Distinct snapshot targets observed up to and including this workday.",
@@ -469,7 +480,11 @@ with app.app_context():
                 f"Dataset {dataset_id} schema is {dataset.schema}, expected lsm_work"
             )
 
-        dataset.fetch_metadata()
+        # Creation already captured the checked physical columns. Avoid
+        # re-executing complex virtual SQL merely to rediscover an unchanged
+        # column list; only recover metadata when the saved dataset has none.
+        if not dataset.columns:
+            dataset.fetch_metadata()
         dataset.description = spec["description"]
         dataset.main_dttm_col = spec["main_dttm_col"]
 
