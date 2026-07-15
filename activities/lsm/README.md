@@ -62,6 +62,9 @@ when reassessing LSM configuration.
   concurrent exact refresh of the materialized quality surface after a
   completed canonical source advance; the last successful rows stay readable
   until replacement succeeds.
+- [Operational refresh control](operations/README.md): repository-owned source
+  signature, settle guard, systemd unit/timer, and replayable installer for the
+  hourly campaign and six-hour normal source cadence.
 - [Superset dataset installer](dashboards/create_lsm_superset_virtual_datasets.py),
   [metadata application](dashboards/apply_lsm_superset_dataset_metadata.py),
   [dashboard application](dashboards/apply_lsm_superset_dashboard.py), and

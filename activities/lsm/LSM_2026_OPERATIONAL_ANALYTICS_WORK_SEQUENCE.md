@@ -416,6 +416,9 @@ After each completed canonical source advance, run the tracked exact serving
 refresh before the daily check. The refresh applies only to the materialized
 quality serving projection; ordinary operational views see committed source
 changes directly, and the insert-once go-live snapshot remains stable.
+Use the repository-owned source-advance controller for routine operation so
+hourly campaign syncs and six-hour normal syncs do not require a hardcoded
+campaign-length switch or redundant materialization.
 
 At end of Day 1, review the selected progress/performance metrics with M&E and
 management using real data. Treat this as calibration of already-landed work,

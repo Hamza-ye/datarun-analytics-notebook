@@ -304,10 +304,12 @@ defined.
 view. The public `lsm_work.lsm_data_quality_issue` name is its materialized
 serving projection with the same columns, grain, stable key, and issue
 semantics. Refresh it after each completed canonical source advance with
-`11_refresh_lsm_serving_projections.sql`. Concurrent refresh keeps the last
-successful result readable until the replacement is complete; a failed
-refresh must not expose partial rows. This serving control does not make
-Airbyte or event/tall transformation timestamps operational dashboard time.
+`11_refresh_lsm_serving_projections.sql`; the repository-owned operational
+controller may invoke that script only after the relevant source signature has
+changed and settled. Concurrent refresh keeps the last successful result
+readable until the replacement is complete; a failed refresh must not expose
+partial rows. Airbyte extraction metadata is private controller state only and
+does not become operational dashboard time, ordering, or a tie-breaker.
 
 ## Corrections, Missing Values, And Aggregation
 
