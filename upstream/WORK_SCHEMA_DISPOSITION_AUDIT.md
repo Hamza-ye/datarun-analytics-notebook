@@ -1,6 +1,6 @@
 # Work Schema Disposition Audit
 
-Date: 2026-07-06
+Date: 2026-07-15
 
 Status: hard disposition audit under
 [REFERENCE_LIST_LAYERING_CONTRACT.md](/home/hamza/datarun_analytics/upstream/REFERENCE_LIST_LAYERING_CONTRACT.md).
@@ -8,8 +8,11 @@ Status: hard disposition audit under
 Read-only check:
 [03_check_work_schema_disposition.sql](/home/hamza/datarun_analytics/upstream/03_check_work_schema_disposition.sql).
 
-Latest checked standing: no unclassified live work-schema objects and no
-database dependencies on removal-bound objects.
+Latest local-mirror standing: all 17 live LSM objects are registered and there
+are no database dependencies on removal-bound objects. The same check reports
+20 pre-existing unclassified `supply_work` tables outside the LSM slice; their
+classification is not inferred here. Remote LSM replay and the next target-wide
+standing are pending remote availability.
 
 Disposition values:
 
@@ -209,14 +212,48 @@ Current ICCM reconciliation notes:
   `activity_uid`, `template_uid`, `observed_lane`, and `work_type` columns, not
   reasons to create one observed table per activity.
 
+## LSM Work
+
+| object | disposition | surface lane | reason | next action |
+| --- | --- | --- | --- | --- |
+| `lsm_work.lsm_observed_submission` | `candidate` | `observed_work_candidate` | Source-faithful active LSM submission projection with recorded context, production classification, operational times, and lineage. | Keep as the checked submission-grain observed input; it does not define planned scope or a metric. |
+| `lsm_work.lsm_observed_value` | `candidate` | `observed_work_candidate` | Typed canonical value projection for active LSM events at submission + element + instance grain. | Keep as the checked value-grain observed input; current fields own interpretation and older fields retain visible lineage. |
+| `lsm_work.lsm_field_work_observed_detail` | `candidate` | `observed_work_candidate` | Source-faithful field breeding-source detail projection. | Keep as the checked field observed-detail input; do not treat it as scope, progress, or BI. |
+| `lsm_work.lsm_supervision_observed_detail` | `candidate` | `observed_work_candidate` | Source-faithful supervision detail projection, including a valid zero-row interface. | Keep as the checked supervision observed-detail input; selected-team authority is composed later. |
+| `lsm_work.lsm_larvicide_movement_observed_detail` | `candidate` | `observed_work_candidate` | Source-faithful larvicide movement detail projection, including a valid zero-row interface. | Keep as the checked movement observed-detail input; it is not a product bridge or inventory ledger. |
+| `lsm_work.lsm_entomology_observed_detail` | `candidate` | `observed_work_candidate` | Source-faithful indoor/outdoor entomology detail projection with explicit repeat family and phase. | Keep as the checked entomology observed-detail input; it makes no pre/post effect claim. |
+| `lsm_work.lsm_scope_readiness_projection` | `candidate` | `domain_projection_candidate` | Assignment/form readiness projection combining accepted activity/template eligibility, assignment scope, target-list membership, and current supervisor context. | Keep as the checked zero-row-safe readiness context; it does not create reference authority. |
+| `lsm_work.lsm_field_authority_projection` | `candidate` | `domain_projection_candidate` | Field detail projection that keeps recorded/current assignment, target, supervisor, geography, and snapshot/live scope distinct. | Keep as the checked field responsibility/context handoff; do not treat it as a metric or denominator authority. |
+| `lsm_work.lsm_supervision_authority_projection` | `candidate` | `domain_projection_candidate` | Supervision detail projection with submitting supervisor, selected team, current reachability, and source/derived values kept separate. | Keep as the checked supervision responsibility handoff; do not replace direct field truth with supervisor reports. |
+| `lsm_work.lsm_larvicide_authority_projection` | `candidate` | `domain_projection_candidate` | Larvicide detail projection with selected-team reachability and accepted product/native-unit normalization context. | Keep as the checked movement responsibility/product handoff; it is not an inventory balance or ledger. |
+| `lsm_work.lsm_entomology_authority_projection` | `candidate` | `domain_projection_candidate` | Entomology detail projection with recorded/current responsibility, geography, phase, and current-field status. | Keep as the checked entomology context handoff; it is not a pre/post analytical conclusion. |
+| `lsm_work.lsm_submission_status_workday` | `candidate` | `downstream_contract_candidate` | Form/team/workday readiness and observed-reporting output with truthful zero states and operational recency. | Use as the checked Day-1 submission-status input for BI; do not infer stale/fresh labels without a selected threshold. |
+| `lsm_work.lsm_field_progress_workday` | `candidate` | `service_metric_candidate` | Direct field team/geography/workday metric output with separate snapshot/live progress and source-reported outputs. | Use for direct field progress and output dashboards; do not mix supervisor-reported values into direct truth. |
+| `lsm_work.lsm_supervision_progress_workday` | `candidate` | `support_reconciliation_candidate` | Supervisor/managed-team/workday output comparing latest source report, derived report ratio, and direct field progress without blending them. | Use for management support, feedback, and source reconciliation; do not create a single scored truth. |
+| `lsm_work.lsm_larvicide_reported_workday` | `candidate` | `support_reconciliation_candidate` | Supervisor/managed-team/workday/product/unit/movement reporting output with native and normalized quantities plus consistency diagnostics. | Use for operational quantity visibility and follow-up; do not treat it as an inventory balance, stock ledger, or custody record. |
+| `lsm_work.lsm_entomology_observation_summary` | `candidate` | `service_metric_candidate` | Direct indoor/outdoor entomology summary with explicit phase, visits, habitat/adult measures, and positivity numerators/denominators. | Use for observation monitoring and later labelled comparison; do not claim causal campaign effect. |
+| `lsm_work.lsm_data_quality_issue` | `candidate` | `downstream_contract_candidate` | One visible issue code plus affected lineage key across observed, readiness, authority, metric, and domain checks. | Use for operational data-quality review and drill-through; warnings do not silently remove metric rows or become a blended performance score. |
+
+Current LSM reconciliation notes:
+
+- Recorded submission context, current assignment/management context, stable
+  go-live snapshot membership, and current live membership remain separate.
+- Airbyte and event/tall transformation timestamps do not drive operational
+  freshness, ordering, tie-breaking, quality, or BI fields.
+- Current zero states are deployable before production observations arrive;
+  production data is not a governance prerequisite.
+- Larvicide native/normalized reporting is not an inventory ledger, and
+  entomology baseline observations are not a pre/post effect conclusion.
+
 ## Current Direction
 
-Latest DB check result:
+Latest local-mirror check result:
 
-- unclassified live work-schema objects: 0
-- candidate objects: 26, total size approximately 285 MB
-- candidate surface lanes: 6 reference, 3 observed work, 7 domain projection, 4
-  inventory/ledger, 3 downstream contract, 1 service metric, 2
+- unclassified live LSM objects: 0
+- pre-existing unclassified live `supply_work` objects outside this slice: 20
+- candidate objects: 43, total size approximately 285 MB
+- candidate surface lanes: 6 reference, 9 observed work, 12 domain projection,
+  4 inventory/ledger, 5 downstream contract, 3 service metric, 4
   support/reconciliation
 - live removal-bound objects: 0
 - database view dependencies on removal-bound objects: 0

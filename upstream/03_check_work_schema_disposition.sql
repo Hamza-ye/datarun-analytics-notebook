@@ -48,6 +48,23 @@ WITH disposition AS (
             ('iccm_work', 'iccm_chv_tfc_monthly_service_comparison', 'candidate', 'support_reconciliation_candidate'),
             ('iccm_work', 'iccm_scope_quality_summary', 'candidate', 'downstream_contract_candidate'),
             ('iccm_work', 'iccm_observed_work_overlay', 'candidate', 'observed_work_candidate'),
+            ('lsm_work', 'lsm_observed_submission', 'candidate', 'observed_work_candidate'),
+            ('lsm_work', 'lsm_observed_value', 'candidate', 'observed_work_candidate'),
+            ('lsm_work', 'lsm_field_work_observed_detail', 'candidate', 'observed_work_candidate'),
+            ('lsm_work', 'lsm_supervision_observed_detail', 'candidate', 'observed_work_candidate'),
+            ('lsm_work', 'lsm_larvicide_movement_observed_detail', 'candidate', 'observed_work_candidate'),
+            ('lsm_work', 'lsm_entomology_observed_detail', 'candidate', 'observed_work_candidate'),
+            ('lsm_work', 'lsm_scope_readiness_projection', 'candidate', 'domain_projection_candidate'),
+            ('lsm_work', 'lsm_field_authority_projection', 'candidate', 'domain_projection_candidate'),
+            ('lsm_work', 'lsm_supervision_authority_projection', 'candidate', 'domain_projection_candidate'),
+            ('lsm_work', 'lsm_larvicide_authority_projection', 'candidate', 'domain_projection_candidate'),
+            ('lsm_work', 'lsm_entomology_authority_projection', 'candidate', 'domain_projection_candidate'),
+            ('lsm_work', 'lsm_submission_status_workday', 'candidate', 'downstream_contract_candidate'),
+            ('lsm_work', 'lsm_field_progress_workday', 'candidate', 'service_metric_candidate'),
+            ('lsm_work', 'lsm_supervision_progress_workday', 'candidate', 'support_reconciliation_candidate'),
+            ('lsm_work', 'lsm_larvicide_reported_workday', 'candidate', 'support_reconciliation_candidate'),
+            ('lsm_work', 'lsm_entomology_observation_summary', 'candidate', 'service_metric_candidate'),
+            ('lsm_work', 'lsm_data_quality_issue', 'candidate', 'downstream_contract_candidate'),
             ('iccm_work', 'chv_assignment_roster', 'removal_bound', 'removal_bound'),
             ('iccm_work', 'chv_submitted_work_fact', 'removal_bound', 'removal_bound'),
             ('iccm_work', 'chv_service_volume_month_fact', 'removal_bound', 'removal_bound'),
@@ -74,7 +91,7 @@ live_object AS (
     FROM pg_class c
     JOIN pg_namespace n
         ON n.oid = c.relnamespace
-    WHERE n.nspname IN ('supply_work', 'iccm_work')
+    WHERE n.nspname IN ('supply_work', 'iccm_work', 'lsm_work')
       AND c.relkind IN ('r', 'v', 'm', 'p')
 )
 SELECT
@@ -139,6 +156,23 @@ WITH disposition AS (
             ('iccm_work', 'iccm_chv_tfc_monthly_service_comparison', 'candidate', 'support_reconciliation_candidate'),
             ('iccm_work', 'iccm_scope_quality_summary', 'candidate', 'downstream_contract_candidate'),
             ('iccm_work', 'iccm_observed_work_overlay', 'candidate', 'observed_work_candidate'),
+            ('lsm_work', 'lsm_observed_submission', 'candidate', 'observed_work_candidate'),
+            ('lsm_work', 'lsm_observed_value', 'candidate', 'observed_work_candidate'),
+            ('lsm_work', 'lsm_field_work_observed_detail', 'candidate', 'observed_work_candidate'),
+            ('lsm_work', 'lsm_supervision_observed_detail', 'candidate', 'observed_work_candidate'),
+            ('lsm_work', 'lsm_larvicide_movement_observed_detail', 'candidate', 'observed_work_candidate'),
+            ('lsm_work', 'lsm_entomology_observed_detail', 'candidate', 'observed_work_candidate'),
+            ('lsm_work', 'lsm_scope_readiness_projection', 'candidate', 'domain_projection_candidate'),
+            ('lsm_work', 'lsm_field_authority_projection', 'candidate', 'domain_projection_candidate'),
+            ('lsm_work', 'lsm_supervision_authority_projection', 'candidate', 'domain_projection_candidate'),
+            ('lsm_work', 'lsm_larvicide_authority_projection', 'candidate', 'domain_projection_candidate'),
+            ('lsm_work', 'lsm_entomology_authority_projection', 'candidate', 'domain_projection_candidate'),
+            ('lsm_work', 'lsm_submission_status_workday', 'candidate', 'downstream_contract_candidate'),
+            ('lsm_work', 'lsm_field_progress_workday', 'candidate', 'service_metric_candidate'),
+            ('lsm_work', 'lsm_supervision_progress_workday', 'candidate', 'support_reconciliation_candidate'),
+            ('lsm_work', 'lsm_larvicide_reported_workday', 'candidate', 'support_reconciliation_candidate'),
+            ('lsm_work', 'lsm_entomology_observation_summary', 'candidate', 'service_metric_candidate'),
+            ('lsm_work', 'lsm_data_quality_issue', 'candidate', 'downstream_contract_candidate'),
             ('iccm_work', 'chv_assignment_roster', 'removal_bound', 'removal_bound'),
             ('iccm_work', 'chv_submitted_work_fact', 'removal_bound', 'removal_bound'),
             ('iccm_work', 'chv_service_volume_month_fact', 'removal_bound', 'removal_bound'),
@@ -158,7 +192,7 @@ live_object AS (
     FROM pg_class c
     JOIN pg_namespace n
         ON n.oid = c.relnamespace
-    WHERE n.nspname IN ('supply_work', 'iccm_work')
+    WHERE n.nspname IN ('supply_work', 'iccm_work', 'lsm_work')
       AND c.relkind IN ('r', 'v', 'm', 'p')
 )
 SELECT
