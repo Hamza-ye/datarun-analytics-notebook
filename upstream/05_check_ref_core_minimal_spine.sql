@@ -60,6 +60,9 @@ SELECT 'identifier_bridge', count(*) FROM ref_core.identifier_bridge
 UNION ALL
 SELECT 'relationship', count(*) FROM ref_core.relationship
 UNION ALL
+SELECT 'target_list_snapshot_membership', count(*)
+FROM ref_core.target_list_snapshot_membership
+UNION ALL
 SELECT 'target_list', count(*) FROM ref_core.target_list
 ORDER BY object_name;
 
@@ -423,3 +426,123 @@ FROM ref_core.target_list tl
 LEFT JOIN route_group rg
     ON rg.target_org_unit_uid = tl.target_org_unit_uid
 WHERE tl.source_authority_key = 'supply_routine_receipt_scope';
+
+\echo '14) LSM go-live snapshot and current live target-list summary'
+SELECT
+    source_authority_key,
+    target_list_name,
+    scope_time_perspective,
+    snapshot_name,
+    min(snapshot_effective_at) AS snapshot_effective_at,
+    min(snapshot_captured_at) AS snapshot_captured_at,
+    count(*) AS membership_rows,
+    count(DISTINCT assignment_uid) AS assignments,
+    count(DISTINCT target_org_unit_uid) AS target_org_units,
+    count(*) FILTER (WHERE denominator_eligible_flag)
+        AS denominator_eligible_rows,
+    count(*) FILTER (WHERE quality_status <> 'valid')
+        AS warning_or_unresolved_rows
+FROM ref_core.target_list
+WHERE source_authority_key IN (
+    'lsm_2026_field_go_live_scope',
+    'lsm_2026_field_live_scope'
+)
+GROUP BY
+    source_authority_key,
+    target_list_name,
+    scope_time_perspective,
+    snapshot_name
+ORDER BY scope_time_perspective, target_list_name;
+
+\echo '15) LSM snapshot versus live membership changes'
+WITH snapshot AS (
+    SELECT
+        assignment_uid,
+        target_org_unit_uid,
+        team_uid
+    FROM ref_core.target_list
+    WHERE source_authority_key = 'lsm_2026_field_go_live_scope'
+),
+live AS (
+    SELECT
+        assignment_uid,
+        target_org_unit_uid,
+        team_uid
+    FROM ref_core.target_list
+    WHERE source_authority_key = 'lsm_2026_field_live_scope'
+)
+SELECT
+    CASE
+        WHEN snapshot.assignment_uid IS NOT NULL
+         AND live.assignment_uid IS NOT NULL THEN 'in_snapshot_and_live'
+        WHEN snapshot.assignment_uid IS NOT NULL
+            THEN 'snapshot_removed_from_live'
+        ELSE 'live_added_after_snapshot'
+    END AS scope_change_status,
+    count(*) AS rows,
+    count(DISTINCT COALESCE(
+        snapshot.target_org_unit_uid,
+        live.target_org_unit_uid
+    )) AS target_org_units,
+    count(DISTINCT COALESCE(snapshot.team_uid, live.team_uid)) AS teams
+FROM snapshot
+FULL JOIN live
+    ON live.assignment_uid = snapshot.assignment_uid
+GROUP BY scope_change_status
+ORDER BY scope_change_status;
+
+\echo '16) LSM snapshot persistence and target-list invariants'
+WITH invariant AS (
+    SELECT
+        (SELECT count(*)
+         FROM ref_core.target_list_snapshot_membership
+         WHERE snapshot_name = 'lsm_2026_field_go_live')
+            AS snapshot_source_rows,
+        (SELECT count(DISTINCT source_relationship_key)
+         FROM ref_core.target_list_snapshot_membership
+         WHERE snapshot_name = 'lsm_2026_field_go_live')
+            AS snapshot_source_relationships,
+        (SELECT count(*)
+         FROM ref_core.target_list
+         WHERE source_authority_key = 'lsm_2026_field_go_live_scope')
+            AS snapshot_target_list_rows,
+        (SELECT count(*)
+         FROM ref_core.target_list
+         WHERE source_authority_key = 'lsm_2026_field_go_live_scope'
+           AND (
+               scope_time_perspective <> 'go_live_snapshot'
+               OR snapshot_name <> 'lsm_2026_field_go_live'
+               OR snapshot_effective_at IS NULL
+               OR snapshot_captured_at IS NULL
+               OR NOT denominator_eligible_flag
+           )) AS invalid_snapshot_rows,
+        (SELECT count(DISTINCT snapshot_effective_at)
+         FROM ref_core.target_list_snapshot_membership
+         WHERE snapshot_name = 'lsm_2026_field_go_live')
+            AS distinct_snapshot_effective_timestamps,
+        (SELECT count(DISTINCT snapshot_captured_at)
+         FROM ref_core.target_list_snapshot_membership
+         WHERE snapshot_name = 'lsm_2026_field_go_live')
+            AS distinct_snapshot_capture_timestamps,
+        (SELECT count(*)
+         FROM (
+             SELECT target_list_key
+             FROM ref_core.target_list
+             GROUP BY target_list_key
+             HAVING count(*) > 1
+         ) duplicate_key) AS duplicate_target_list_keys
+)
+SELECT
+    *,
+    CASE
+        WHEN snapshot_source_rows = snapshot_source_relationships
+         AND snapshot_source_rows = snapshot_target_list_rows
+         AND snapshot_source_rows > 0
+         AND invalid_snapshot_rows = 0
+         AND distinct_snapshot_effective_timestamps = 1
+         AND distinct_snapshot_capture_timestamps = 1
+         AND duplicate_target_list_keys = 0
+            THEN 'pass'
+        ELSE 'review'
+    END AS invariant_status
+FROM invariant;

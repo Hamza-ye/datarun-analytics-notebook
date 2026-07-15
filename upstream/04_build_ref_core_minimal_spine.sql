@@ -122,6 +122,34 @@ FROM (
             'candidate'
         ),
         (
+            'lsm_2026_field_live_scope',
+            'lsm',
+            'lsm_2026_field_scope',
+            'Which field assignment targets are currently in scope for the July 2026 LSM activity?',
+            'target_list_membership',
+            'public.assignment, public.team, public.data_template',
+            'current active assignment for activity GipTtuKF85W where assignment.forms and team.form_permissions allow template Eelt7ZePvz0',
+            'platform_org_unit',
+            'assignment_scope',
+            'observed field work comes from active public.events + public.tall_canonical under PLATFORM_CANONICAL_SOURCE_CONTRACT.md',
+            'current live list is change-visible context and does not rewrite the stable go-live denominator',
+            'candidate'
+        ),
+        (
+            'lsm_2026_field_go_live_scope',
+            'lsm',
+            'lsm_2026_field_scope',
+            'Which field assignment targets formed the stable go-live denominator for the July 2026 LSM activity?',
+            'target_list_membership_snapshot',
+            'ref_core.target_list_snapshot_membership captured from public.assignment, public.team, public.data_template',
+            'one-time capture of active assignment scope for activity GipTtuKF85W where assignment.forms and team.form_permissions allow template Eelt7ZePvz0',
+            'platform_org_unit',
+            'target_list_membership',
+            'observed field work remains a separate numerator from active public.events + public.tall_canonical',
+            'snapshot membership is insert-once and rebuild-stable; current additions and removals remain visible through the live list',
+            'candidate'
+        ),
+        (
             'activity_template_operational_scope',
             'platform',
             'activity_template',
@@ -1074,6 +1102,137 @@ FROM (
 COMMENT ON VIEW ref_core.relationship IS
     'Generic relationship registry with assignment_scope, team_user_occupancy, and declared source-context rows.';
 
+CREATE TABLE IF NOT EXISTS ref_core.target_list_snapshot_membership (
+    target_list_snapshot_membership_key text PRIMARY KEY,
+    snapshot_name text NOT NULL,
+    target_list_name text NOT NULL,
+    source_authority_key text NOT NULL,
+    snapshot_effective_at timestamp without time zone NOT NULL,
+    snapshot_captured_at timestamp with time zone NOT NULL,
+    activity_uid text NOT NULL,
+    template_uid text NOT NULL,
+    source_relationship_key text NOT NULL,
+    source_relationship_type text NOT NULL,
+    assignment_uid text,
+    assignment_status text,
+    team_uid text,
+    team_code text,
+    target_org_unit_uid text,
+    target_org_unit_code text,
+    target_org_unit_name text,
+    target_org_unit_level bigint,
+    source_authority text NOT NULL,
+    source_table text NOT NULL,
+    source_key text NOT NULL,
+    source_valid_from timestamp without time zone,
+    source_valid_to timestamp without time zone,
+    source_current_flag_at_capture boolean NOT NULL,
+    membership_status_at_capture text NOT NULL,
+    quality_status_at_capture text NOT NULL,
+    quality_reason text NOT NULL,
+    UNIQUE (snapshot_name, source_relationship_key)
+);
+
+COMMENT ON TABLE ref_core.target_list_snapshot_membership IS
+    'Insert-once named target-list membership snapshots captured from declared reference relationships; current target lists remain separate.';
+
+CREATE INDEX IF NOT EXISTS ref_core_target_list_snapshot_authority_idx
+    ON ref_core.target_list_snapshot_membership (source_authority_key);
+
+CREATE INDEX IF NOT EXISTS ref_core_target_list_snapshot_activity_template_idx
+    ON ref_core.target_list_snapshot_membership (activity_uid, template_uid);
+
+CREATE INDEX IF NOT EXISTS ref_core_target_list_snapshot_target_idx
+    ON ref_core.target_list_snapshot_membership (target_org_unit_uid);
+
+INSERT INTO ref_core.target_list_snapshot_membership (
+    target_list_snapshot_membership_key,
+    snapshot_name,
+    target_list_name,
+    source_authority_key,
+    snapshot_effective_at,
+    snapshot_captured_at,
+    activity_uid,
+    template_uid,
+    source_relationship_key,
+    source_relationship_type,
+    assignment_uid,
+    assignment_status,
+    team_uid,
+    team_code,
+    target_org_unit_uid,
+    target_org_unit_code,
+    target_org_unit_name,
+    target_org_unit_level,
+    source_authority,
+    source_table,
+    source_key,
+    source_valid_from,
+    source_valid_to,
+    source_current_flag_at_capture,
+    membership_status_at_capture,
+    quality_status_at_capture,
+    quality_reason
+)
+SELECT
+    md5(
+        'target_list_snapshot:lsm_2026_field_go_live:' ||
+        relationship.relationship_key
+    ),
+    'lsm_2026_field_go_live',
+    'lsm_2026_field_go_live_target',
+    'lsm_2026_field_go_live_scope',
+    activity.start_date,
+    statement_timestamp(),
+    relationship.activity_uid,
+    'Eelt7ZePvz0',
+    relationship.relationship_key,
+    relationship.relationship_type,
+    relationship.assignment_uid,
+    relationship.assignment_status,
+    relationship.team_uid,
+    relationship.team_code,
+    relationship.target_org_unit_uid,
+    relationship.target_org_unit_code,
+    relationship.target_org_unit_name,
+    relationship.target_org_unit_level,
+    relationship.source_authority,
+    relationship.source_table,
+    relationship.source_key,
+    relationship.valid_from,
+    relationship.valid_to,
+    relationship.current_flag,
+    relationship.relationship_status,
+    relationship.quality_status,
+    'captured_from_current_assignment_scope_before_lsm_go_live'
+FROM ref_core.relationship relationship
+JOIN public.activity activity
+    ON activity.uid = relationship.activity_uid
+WHERE relationship.relationship_type = 'assignment_scope'
+  AND relationship.current_flag
+  AND relationship.activity_uid = 'GipTtuKF85W'
+  AND COALESCE(relationship.assignment_forms_json, '[]'::jsonb)
+      ? 'Eelt7ZePvz0'
+  AND EXISTS (
+      SELECT 1
+      FROM jsonb_array_elements(
+          COALESCE(
+              relationship.team_form_permissions_json,
+              '[]'::jsonb
+          )
+      ) AS fp(form_permission)
+      WHERE fp.form_permission ->> 'form' = 'Eelt7ZePvz0'
+        AND COALESCE(
+                fp.form_permission -> 'permissions',
+                '[]'::jsonb
+            ) ? 'ADD_SUBMISSIONS'
+  )
+  AND NOT EXISTS (
+      SELECT 1
+      FROM ref_core.target_list_snapshot_membership existing
+      WHERE existing.snapshot_name = 'lsm_2026_field_go_live'
+  );
+
 DO $$
 DECLARE
     existing_relkind "char";
@@ -1097,7 +1256,7 @@ BEGIN
 END $$;
 
 CREATE MATERIALIZED VIEW ref_core.target_list AS
-WITH supply_hf_rule AS (
+WITH current_target_list_rule AS (
     SELECT *
     FROM (
         VALUES
@@ -1112,6 +1271,12 @@ WITH supply_hf_rule AS (
                 'hf_stocktake_reporting_target',
                 'c1bnCUk9Ywi',
                 'eKCIxhng48k'
+            ),
+            (
+                'lsm_2026_field_live_scope',
+                'lsm_2026_field_live_target',
+                'GipTtuKF85W',
+                'Eelt7ZePvz0'
             )
     ) AS v(
         source_authority_key,
@@ -1148,7 +1313,7 @@ eligible_assignment_scope AS (
         rel.current_flag,
         sar.source_filter_policy,
         sar.quality_policy
-    FROM supply_hf_rule r
+    FROM current_target_list_rule r
     JOIN ref_core.source_authority_registry sar
         ON sar.source_authority_key = r.source_authority_key
     JOIN ref_core.relationship rel
@@ -1165,7 +1330,8 @@ eligible_assignment_scope AS (
              AND COALESCE(fp.form_permission -> 'permissions', '[]'::jsonb)
                  ? 'ADD_SUBMISSIONS'
        )
-)
+),
+current_membership AS (
 SELECT
     md5(
         'target_list:' ||
@@ -1178,9 +1344,22 @@ SELECT
     eas.authority_slice,
     eas.domain_question,
     eas.target_entity_type,
-    ib.bridged_entity_key AS target_entity_key,
-    COALESCE(hf.hf_code, eas.target_org_unit_code::text) AS target_entity_code,
-    COALESCE(hf.hf_name, eas.target_org_unit_name) AS target_entity_name,
+    CASE
+        WHEN eas.target_entity_type = 'health_facility'
+            THEN ib.bridged_entity_key
+        WHEN eas.target_entity_type = 'platform_org_unit'
+            THEN platform_org_unit.platform_org_unit_key
+    END AS target_entity_key,
+    CASE
+        WHEN eas.target_entity_type = 'health_facility'
+            THEN COALESCE(hf.hf_code, eas.target_org_unit_code::text)
+        ELSE eas.target_org_unit_code::text
+    END AS target_entity_code,
+    CASE
+        WHEN eas.target_entity_type = 'health_facility'
+            THEN COALESCE(hf.hf_name, eas.target_org_unit_name)
+        ELSE eas.target_org_unit_name
+    END AS target_entity_name,
     eas.activity_uid,
     eas.template_uid,
     eas.relationship_key AS source_relationship_key,
@@ -1197,30 +1376,43 @@ SELECT
     ib.match_method AS bridge_match_method,
     ib.quality_status AS bridge_quality_status,
     CASE
+        WHEN eas.target_entity_type = 'platform_org_unit'
+          AND platform_org_unit.platform_org_unit_key IS NOT NULL
+            THEN 'platform_org_unit_uid'
         WHEN ib.bridge_key IS NOT NULL THEN 'dims_hf_code'
         WHEN eas.target_org_unit_code IS NOT NULL
             THEN 'platform_org_unit_code_warning_bridge'
         ELSE 'unresolved'
     END AS target_bridge_method,
     CASE
+        WHEN eas.target_entity_type = 'platform_org_unit'
+          AND platform_org_unit.platform_org_unit_key IS NOT NULL THEN 'valid'
         WHEN ib.bridge_key IS NOT NULL THEN ib.quality_status
         WHEN eas.target_org_unit_code IS NOT NULL THEN 'valid_with_warning'
         ELSE 'unresolved'
     END AS quality_status,
     CASE
-        WHEN ib.bridge_key IS NOT NULL THEN 'target_org_unit_code_matches_dim_health_facilities_hf_code'
+        WHEN eas.target_entity_type = 'platform_org_unit'
+          AND platform_org_unit.platform_org_unit_key IS NOT NULL
+            THEN 'target_org_unit_uid_matches_platform_org_unit'
+        WHEN ib.bridge_key IS NOT NULL
+            THEN 'target_org_unit_code_matches_dim_health_facilities_hf_code'
         WHEN eas.target_org_unit_code IS NOT NULL
             THEN 'target_org_unit_code_warning_bridge_until_dim_review'
         ELSE 'target_org_unit_missing_or_unbridgeable'
     END AS quality_reason,
     CASE
+        WHEN eas.target_entity_type = 'platform_org_unit'
+          AND platform_org_unit.platform_org_unit_key IS NOT NULL THEN 'active'
         WHEN ib.bridge_key IS NOT NULL THEN 'active'
-        WHEN eas.target_org_unit_code IS NOT NULL THEN 'active_with_bridge_warning'
+        WHEN eas.target_org_unit_code IS NOT NULL
+            THEN 'active_with_bridge_warning'
         ELSE 'unresolved'
     END AS membership_status,
     CASE
-        WHEN eas.target_org_unit_code IS NULL THEN false
-        ELSE true
+        WHEN eas.target_entity_type = 'platform_org_unit'
+            THEN platform_org_unit.platform_org_unit_key IS NOT NULL
+        ELSE eas.target_org_unit_code IS NOT NULL
     END AS denominator_eligible_flag,
     eas.source_authority,
     eas.source_table,
@@ -1228,8 +1420,13 @@ SELECT
     eas.valid_from,
     eas.valid_to,
     eas.current_flag,
+    eas.current_flag AS source_current_flag_at_capture,
     eas.source_filter_policy,
-    eas.quality_policy
+    eas.quality_policy,
+    'current_live'::text AS scope_time_perspective,
+    NULL::text AS snapshot_name,
+    NULL::timestamp without time zone AS snapshot_effective_at,
+    NULL::timestamp with time zone AS snapshot_captured_at
 FROM eligible_assignment_scope eas
 LEFT JOIN ref_core.identifier_bridge ib
     ON ib.entity_type = 'health_facility'
@@ -1237,7 +1434,83 @@ LEFT JOIN ref_core.identifier_bridge ib
    AND ib.source_identifier_type = 'org_unit_uid'
    AND ib.source_identifier_value = eas.target_org_unit_uid
 LEFT JOIN ref_core.health_facility hf
-    ON hf.health_facility_key = ib.bridged_entity_key;
+    ON hf.health_facility_key = ib.bridged_entity_key
+LEFT JOIN ref_core.platform_org_unit platform_org_unit
+    ON platform_org_unit.org_unit_uid = eas.target_org_unit_uid
+),
+snapshot_membership AS (
+    SELECT
+        snapshot.target_list_snapshot_membership_key AS target_list_key,
+        snapshot.target_list_name,
+        snapshot.source_authority_key,
+        registry.domain_area,
+        registry.authority_slice,
+        registry.domain_question,
+        registry.target_entity_type,
+        platform_org_unit.platform_org_unit_key AS target_entity_key,
+        snapshot.target_org_unit_code::text AS target_entity_code,
+        snapshot.target_org_unit_name AS target_entity_name,
+        snapshot.activity_uid,
+        snapshot.template_uid,
+        snapshot.source_relationship_key,
+        snapshot.source_relationship_type,
+        snapshot.assignment_uid,
+        snapshot.assignment_status,
+        snapshot.team_uid,
+        snapshot.team_code,
+        snapshot.target_org_unit_uid,
+        snapshot.target_org_unit_code,
+        snapshot.target_org_unit_name,
+        snapshot.target_org_unit_level,
+        NULL::text AS bridge_key,
+        NULL::text AS bridge_match_method,
+        NULL::text AS bridge_quality_status,
+        CASE
+            WHEN platform_org_unit.platform_org_unit_key IS NOT NULL
+                THEN 'platform_org_unit_uid'
+            ELSE 'unresolved'
+        END AS target_bridge_method,
+        CASE
+            WHEN platform_org_unit.platform_org_unit_key IS NOT NULL
+                THEN snapshot.quality_status_at_capture
+            ELSE 'unresolved'
+        END AS quality_status,
+        CASE
+            WHEN platform_org_unit.platform_org_unit_key IS NOT NULL
+                THEN snapshot.quality_reason
+            ELSE 'snapshot_target_org_unit_missing'
+        END AS quality_reason,
+        CASE
+            WHEN platform_org_unit.platform_org_unit_key IS NOT NULL
+                THEN 'active_snapshot_membership'
+            ELSE 'unresolved'
+        END AS membership_status,
+        platform_org_unit.platform_org_unit_key IS NOT NULL
+            AS denominator_eligible_flag,
+        snapshot.source_authority,
+        snapshot.source_table,
+        snapshot.source_key,
+        snapshot.source_valid_from AS valid_from,
+        snapshot.source_valid_to AS valid_to,
+        true AS current_flag,
+        snapshot.source_current_flag_at_capture,
+        registry.source_filter_policy,
+        registry.quality_policy,
+        'go_live_snapshot'::text AS scope_time_perspective,
+        snapshot.snapshot_name,
+        snapshot.snapshot_effective_at,
+        snapshot.snapshot_captured_at
+    FROM ref_core.target_list_snapshot_membership snapshot
+    JOIN ref_core.source_authority_registry registry
+        ON registry.source_authority_key = snapshot.source_authority_key
+    LEFT JOIN ref_core.platform_org_unit platform_org_unit
+        ON platform_org_unit.org_unit_uid = snapshot.target_org_unit_uid
+)
+SELECT *
+FROM current_membership
+UNION ALL
+SELECT *
+FROM snapshot_membership;
 
 CREATE UNIQUE INDEX ref_core_target_list_key_idx
     ON ref_core.target_list (target_list_key);
@@ -1254,7 +1527,10 @@ CREATE INDEX ref_core_target_list_target_org_unit_idx
 CREATE INDEX ref_core_target_list_target_entity_idx
     ON ref_core.target_list (target_entity_type, target_entity_code);
 
+CREATE INDEX ref_core_target_list_name_perspective_idx
+    ON ref_core.target_list (target_list_name, scope_time_perspective);
+
 ANALYZE ref_core.target_list;
 
 COMMENT ON MATERIALIZED VIEW ref_core.target_list IS
-    'Named target-list membership generated from source-authority declarations, assignment-scope relationships, and explicit identifier bridges.';
+    'Named current and insert-once snapshot target-list membership generated from source-authority declarations, reference relationships, and explicit identifier bridges.';

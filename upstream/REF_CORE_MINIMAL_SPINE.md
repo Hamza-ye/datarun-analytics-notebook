@@ -25,9 +25,11 @@ This checkpoint creates views for:
 - generic relationships: assignment scope, team-user occupancy, and declared
   source-context rows.
 
-It creates one materialized view:
+It creates one materialized view and one persisted snapshot-membership table:
 
-- `ref_core.target_list`, currently for named supply HF target-list membership.
+- `ref_core.target_list`, for named current and snapshot target-list membership.
+- `ref_core.target_list_snapshot_membership`, for insert-once membership when a
+  stable denominator must survive current relationship changes.
 
 `target_list` started as a view, but repeated validation and the first
 downstream consumer migration showed the raw view was too slow. It is
@@ -190,6 +192,21 @@ Generic activity/template semantic extension on 2026-07-12:
   work. Disabled state is carried as `valid_with_warning`; it is not an
   exclusion rule for declared activity scopes.
 
+LSM target-list snapshot extension locally validated on 2026-07-15:
+
+- `ref_core.source_authority_registry` has named July 2026 LSM current-live and
+  go-live-snapshot field-scope declarations.
+- `ref_core.target_list_snapshot_membership` captured 8,971 unique field
+  assignment/target memberships for `lsm_2026_field_go_live` with the activity
+  start as effective timestamp.
+- `ref_core.target_list` exposes 8,971 go-live snapshot rows and 8,971 current
+  live rows. All rows resolve directly to platform org-unit identity with no
+  warning/unresolved rows.
+- Initial scope comparison has 8,971 `in_snapshot_and_live` rows, with no
+  additions or removals at capture.
+- Snapshot persistence/key/metadata invariants pass. Remote replay and capture
+  remain part of the LSM target deployment checkpoint.
+
 ## Current Boundary
 
 `ref_core.relationship` intentionally exposes raw platform `assignment_scope`.
@@ -205,7 +222,8 @@ silently patched or guessed.
 
 The current narrow spine is limited to source-authority declarations,
 registries, exact identifier bridges, assignment/occupancy/source-context
-relationships, and named supply HF target-list membership. Observed overlays,
+relationships, named current target-list membership, and insert-once named
+membership snapshots when a stable denominator is contracted. Observed overlays,
 product/unit bridges, stock ledgers, correlation metrics, BI products, campaign
 custody policy, and case-stock overlap analysis remain outside this spine until
 their own slice is profiled and accepted.

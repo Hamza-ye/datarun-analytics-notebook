@@ -368,6 +368,14 @@ Each target list must declare:
 - build timestamp
 - quality status
 
+When a denominator must remain stable while source relationships can change,
+the reference layer may persist an insert-once named membership snapshot. The
+snapshot must declare its name, effective timestamp, capture timestamp, source
+authority, source relationship key, and captured membership status. Routine
+rebuilds must not replace its rows. A separate current target list must expose
+later additions and removals; a snapshot must not hide current operational
+scope or be reconstructed from observed numerator rows.
+
 Default authority rules:
 
 | target-list question | default authority |
