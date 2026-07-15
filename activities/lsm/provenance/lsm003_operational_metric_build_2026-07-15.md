@@ -152,3 +152,7 @@ quantities, and entomology positivity; the intervention chart confirmed its
 valid empty state. Q02 retains the exact raw-lineage table and has a visible
 one-save UI placeholder because MCP cannot persist that table's query context;
 no presentation was downgraded.
+
+Those checks were sequential and do not constitute whole-dashboard concurrent
+runtime acceptance. The later datasource-host OOM evidence and controlled
+profiling pause are recorded in [lsm004](lsm004_first_production_sync_2026-07-15.md).

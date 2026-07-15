@@ -17,6 +17,13 @@ MCP could not persist its raw-table query context and no weaker chart replaced
 it. The tracked dashboard validator now keeps live dataset counts behind the
 explicit `LSM_VALIDATE_LIVE_COUNTS=1` opt-in.
 
+Runtime standing: metadata validation passes, but whole-dashboard load is
+paused. PostgreSQL suffered global host OOM at `15:33:48` and `16:11:56` UTC
+under concurrent chart queries; Superset remained ready. The exact Q02 query
+was the backend selected by the kernel both times, while several other
+PostgreSQL backends were simultaneously memory-heavy. No Superset setting,
+resource, dataset semantic, or chart presentation was changed in response.
+
 | date | action | asset type | Superset ID/UUID | title/name | source | status | note |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 2026-07-15 | create | virtual dataset | 185 | `lsm_submission_status_workday` | `lsm_work.lsm_submission_status_workday` | active | owned by `admin`; complete checked metadata |
@@ -50,4 +57,4 @@ explicit `LSM_VALIDATE_LIVE_COUNTS=1` opt-in.
 | 2026-07-15 | create | chart | 631 | Collected Adults And Habitat Observations | dataset 191 / E04 | active | grouped bar |
 | 2026-07-15 | create | chart | 632 | Open Data Quality Issues | dataset 190 / Q01 | active | grouped bar |
 | 2026-07-15 | create | chart | 633 | Data Quality Drill-Through | dataset 190 / Q02 | manual save | exact raw table with stable lineage; underlying 14 rows validated; open `/explore/?slice_id=633`, Save, Overwrite to persist `query_context` |
-| 2026-07-15 | create | dashboard | 194 | LSM July 2026 - Daily Operations | charts 610–633 | unpublished | owned by `admin`; 18 scoped native filters; source-date and Q02 manual placeholders |
+| 2026-07-15 | create | dashboard | 194 | LSM July 2026 - Daily Operations | charts 610–633 | runtime pause | unpublished; metadata validated; whole-dashboard load pending controlled datasource profiling |

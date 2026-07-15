@@ -2,8 +2,9 @@
 
 Date: 2026-07-15
 
-Status: implemented and validated as unpublished Superset dashboard `194`;
-one exact-presentation UI save remains visibly identified on the dashboard
+Status: implemented as unpublished Superset dashboard `194`; metadata,
+ownership, layout, and representative single-chart validation passed, while
+whole-dashboard runtime-load acceptance is paused after datasource-host OOM
 
 Dashboard title:
 
@@ -370,3 +371,10 @@ presentation-persistence step.
 layout, and filter validation. Set `LSM_VALIDATE_LIVE_COUNTS=1` only for an
 intentional live-count sweep; representative chart-data checks and the SQL
 acceptance suites remain the safer routine freshness path.
+
+Whole-dashboard runtime load is not yet accepted. On 2026-07-15, concurrent
+chart requests exhausted memory on the remote PostgreSQL host twice while the
+Superset web pod remained ready. No dataset semantics, chart type, Superset
+resource, timeout, cache, or async-query setting is changed as a workaround.
+Resume with controlled, single-query database profiling before choosing a
+serving-layer or deferred-load layout optimization.

@@ -64,3 +64,29 @@ and representative chart-data queries passed. L01 returned the two official
 opening submissions as 84 kg Limitor and 84,000 normalized grams. Q02's exact
 raw-lineage table remains in place with a visible instruction to overwrite-save
 chart `633` once in the UI so Superset persists its query context.
+
+## Runtime Load Pause
+
+Whole-dashboard runtime acceptance is paused. The PostgreSQL host experienced
+global OOM kills at `15:33:48` and `16:11:56` UTC. In both events PostgreSQL
+recorded the killed backend as Q02's raw query over
+`lsm_work.lsm_data_quality_issue`; kernel evidence also showed several other
+concurrent PostgreSQL backends using roughly 240–900 MiB each. Superset's web
+pod stayed ready, did not restart during either event, and returned datasource
+EOF/recovery/refused errors only after PostgreSQL failed.
+
+The datasource host has 6.8 GiB RAM and no swap. Its filesystem has 103 GiB
+free, WAL occupies about 801 MiB, archive-status has no backlog, no replication
+slot exists, and the kernel reports no disk or filesystem error. No
+Airbyte-related PostgreSQL log entry appears on 15 July. The operator's forced
+stop/kill commands followed the first OOM and were recovery attempts, not its
+initiator; the independent second OOM confirms the failure can recur after a
+clean recovery.
+
+The app-context Python scripts changed Superset metadata only; they did not
+change pod resources or runtime settings. A live-count validator can add an
+independent datasource query stream, so it is now explicit opt-in and must not
+run during browser-load profiling. No semantic or presentation downgrade has
+been made. Resume with the database recovered and dashboard tabs closed, then
+profile Q02 and the seven serving datasets one query at a time before selecting
+an optimization.
