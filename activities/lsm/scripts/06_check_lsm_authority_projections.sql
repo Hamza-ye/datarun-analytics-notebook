@@ -12,6 +12,39 @@ CREATE TEMPORARY TABLE lsm_authority_check_result (
     check_detail text NOT NULL
 ) ON COMMIT DROP;
 
+-- Materialize each layered input once. This preserves the same assertions while
+-- avoiding repeated expansion of the observed/readiness views on the remote
+-- deployment database.
+CREATE TEMPORARY TABLE authority_check_observed_submission ON COMMIT DROP AS
+SELECT * FROM lsm_work.lsm_observed_submission;
+
+CREATE TEMPORARY TABLE authority_check_readiness ON COMMIT DROP AS
+SELECT * FROM lsm_work.lsm_scope_readiness_projection;
+
+CREATE TEMPORARY TABLE authority_check_field_detail ON COMMIT DROP AS
+SELECT * FROM lsm_work.lsm_field_work_observed_detail;
+
+CREATE TEMPORARY TABLE authority_check_supervision_detail ON COMMIT DROP AS
+SELECT * FROM lsm_work.lsm_supervision_observed_detail;
+
+CREATE TEMPORARY TABLE authority_check_larvicide_detail ON COMMIT DROP AS
+SELECT * FROM lsm_work.lsm_larvicide_movement_observed_detail;
+
+CREATE TEMPORARY TABLE authority_check_entomology_detail ON COMMIT DROP AS
+SELECT * FROM lsm_work.lsm_entomology_observed_detail;
+
+CREATE TEMPORARY TABLE authority_check_field ON COMMIT DROP AS
+SELECT * FROM lsm_work.lsm_field_authority_projection;
+
+CREATE TEMPORARY TABLE authority_check_supervision ON COMMIT DROP AS
+SELECT * FROM lsm_work.lsm_supervision_authority_projection;
+
+CREATE TEMPORARY TABLE authority_check_larvicide ON COMMIT DROP AS
+SELECT * FROM lsm_work.lsm_larvicide_authority_projection;
+
+CREATE TEMPORARY TABLE authority_check_entomology ON COMMIT DROP AS
+SELECT * FROM lsm_work.lsm_entomology_authority_projection;
+
 WITH expected_object(object_name) AS (
     VALUES
         ('lsm_field_authority_projection'),
@@ -21,31 +54,31 @@ WITH expected_object(object_name) AS (
 ),
 source_row(surface_name, source_key) AS (
     SELECT 'field', field_detail_key
-    FROM lsm_work.lsm_field_work_observed_detail
+    FROM authority_check_field_detail
     UNION ALL
     SELECT 'supervision', supervision_detail_key
-    FROM lsm_work.lsm_supervision_observed_detail
+    FROM authority_check_supervision_detail
     UNION ALL
     SELECT 'larvicide', larvicide_movement_detail_key
-    FROM lsm_work.lsm_larvicide_movement_observed_detail
+    FROM authority_check_larvicide_detail
     UNION ALL
     SELECT 'entomology', entomology_detail_key
-    FROM lsm_work.lsm_entomology_observed_detail
+    FROM authority_check_entomology_detail
 ),
 authority_row(surface_name, source_key, authority_key) AS (
     SELECT 'field', field_detail_key, field_authority_key
-    FROM lsm_work.lsm_field_authority_projection
+    FROM authority_check_field
     UNION ALL
     SELECT
         'supervision', supervision_detail_key, supervision_authority_key
-    FROM lsm_work.lsm_supervision_authority_projection
+    FROM authority_check_supervision
     UNION ALL
     SELECT 'larvicide', larvicide_movement_detail_key,
            larvicide_authority_key
-    FROM lsm_work.lsm_larvicide_authority_projection
+    FROM authority_check_larvicide
     UNION ALL
     SELECT 'entomology', entomology_detail_key, entomology_authority_key
-    FROM lsm_work.lsm_entomology_authority_projection
+    FROM authority_check_entomology
 ),
 current_management AS (
     SELECT
@@ -152,12 +185,12 @@ check_result AS (
     SELECT
         'field_context_projection_mismatch', true, count(*),
         'field recorded/current/supervisor/scope context matches lower layers'
-    FROM lsm_work.lsm_field_authority_projection authority
-    JOIN lsm_work.lsm_field_work_observed_detail detail
+    FROM authority_check_field authority
+    JOIN authority_check_field_detail detail
         ON detail.field_detail_key = authority.field_detail_key
-    JOIN lsm_work.lsm_observed_submission submission
+    JOIN authority_check_observed_submission submission
         ON submission.submission_uid = detail.submission_uid
-    LEFT JOIN lsm_work.lsm_scope_readiness_projection readiness
+    LEFT JOIN authority_check_readiness readiness
         ON readiness.assignment_uid = detail.recorded_assignment_uid
        AND readiness.template_uid = detail.template_uid
     WHERE authority.recorded_assignment_uid IS DISTINCT FROM
@@ -181,7 +214,7 @@ check_result AS (
     SELECT
         'field_manager_status_mismatch', true, count(*),
         'field current-manager status is derived without changing detail grain'
-    FROM lsm_work.lsm_field_authority_projection
+    FROM authority_check_field
     WHERE current_manager_relationship_status IS DISTINCT FROM CASE
         WHEN COALESCE(current_manager_count, 0) = 0
             THEN 'current_supervisor_missing'
@@ -193,7 +226,7 @@ check_result AS (
     SELECT
         'field_authority_quality_status_mismatch', true, count(*),
         'field authority quality composes source/current/scope warnings'
-    FROM lsm_work.lsm_field_authority_projection
+    FROM authority_check_field
     WHERE authority_quality_status IS DISTINCT FROM CASE
         WHEN submission_quality_status = 'unresolved' THEN 'unresolved'
         WHEN submission_quality_status <> 'valid'
@@ -208,7 +241,7 @@ check_result AS (
     SELECT
         'supervision_management_projection_mismatch', true, count(*),
         'supervision submitting/selected teams retain current reachability'
-    FROM lsm_work.lsm_supervision_authority_projection authority
+    FROM authority_check_supervision authority
     LEFT JOIN current_management management
         ON management.supervisor_team_uid =
            authority.operational_supervisor_team_uid
@@ -232,7 +265,7 @@ check_result AS (
     SELECT
         'larvicide_management_projection_mismatch', true, count(*),
         'movement submitting/selected teams retain current reachability'
-    FROM lsm_work.lsm_larvicide_authority_projection authority
+    FROM authority_check_larvicide authority
     LEFT JOIN current_management management
         ON management.supervisor_team_uid =
            authority.operational_supervisor_team_uid
@@ -256,7 +289,7 @@ check_result AS (
     SELECT
         'supervision_derived_ratio_mismatch', true, count(*),
         'derived ratio uses covered/(covered+remaining), independently'
-    FROM lsm_work.lsm_supervision_authority_projection
+    FROM authority_check_supervision
     WHERE derived_covered_ratio IS DISTINCT FROM CASE
         WHEN cumulative_covered_villages IS NULL
           OR cumulative_remaining_villages IS NULL
@@ -273,7 +306,7 @@ check_result AS (
     SELECT
         'supervision_authority_quality_status_mismatch', true, count(*),
         'supervision quality composes source, selected-team, and reachability'
-    FROM lsm_work.lsm_supervision_authority_projection
+    FROM authority_check_supervision
     WHERE authority_quality_status IS DISTINCT FROM CASE
         WHEN submission_quality_status = 'unresolved'
           OR selected_team_uid IS NULL
@@ -292,7 +325,7 @@ check_result AS (
     SELECT
         'larvicide_product_unit_normalization_mismatch', true, count(*),
         'product-specific base unit and multiplier follow accepted mapping'
-    FROM lsm_work.lsm_larvicide_authority_projection
+    FROM authority_check_larvicide
     WHERE base_unit_code IS DISTINCT FROM CASE
         WHEN lower(larvicide_code) = 'limitor'
          AND lower(submitted_unit_code) IN ('gram', 'kg') THEN 'gram'
@@ -314,7 +347,7 @@ check_result AS (
     SELECT
         'larvicide_product_unit_status_mismatch', true, count(*),
         'missing, mapped, and unexpected product/unit pairs remain explicit'
-    FROM lsm_work.lsm_larvicide_authority_projection
+    FROM authority_check_larvicide
     WHERE product_unit_status IS DISTINCT FROM CASE
         WHEN larvicide_code IS NULL OR submitted_unit_code IS NULL
             THEN 'missing_product_or_unit'
@@ -331,7 +364,7 @@ check_result AS (
     SELECT
         'larvicide_normalized_quantity_mismatch', true, count(*),
         'native applicable quantities remain visible beside normalization'
-    FROM lsm_work.lsm_larvicide_authority_projection
+    FROM authority_check_larvicide
     WHERE native_single_field_quantity IS DISTINCT FROM CASE
               WHEN lower(movement_code) = 'opening' THEN opening_quantity
               WHEN lower(movement_code) = 'returned' THEN returned_quantity
@@ -350,7 +383,7 @@ check_result AS (
     SELECT
         'larvicide_authority_quality_status_mismatch', true, count(*),
         'larvicide quality composes source, team, reachability, and mapping'
-    FROM lsm_work.lsm_larvicide_authority_projection
+    FROM authority_check_larvicide
     WHERE authority_quality_status IS DISTINCT FROM CASE
         WHEN submission_quality_status = 'unresolved'
           OR selected_team_uid IS NULL
@@ -371,7 +404,7 @@ check_result AS (
     SELECT
         'entomology_authority_quality_status_mismatch', true, count(*),
         'entomology quality composes source/current-field/current assignment'
-    FROM lsm_work.lsm_entomology_authority_projection
+    FROM authority_check_entomology
     WHERE authority_quality_status IS DISTINCT FROM CASE
         WHEN submission_quality_status = 'unresolved' THEN 'unresolved'
         WHEN submission_quality_status <> 'valid'
@@ -386,13 +419,13 @@ check_result AS (
         'out_of_boundary_authority_rows', true, count(*),
         'all authority rows stay inside the accepted July 2026 activity'
     FROM (
-        SELECT activity_uid FROM lsm_work.lsm_field_authority_projection
+        SELECT activity_uid FROM authority_check_field
         UNION ALL
-        SELECT activity_uid FROM lsm_work.lsm_supervision_authority_projection
+        SELECT activity_uid FROM authority_check_supervision
         UNION ALL
-        SELECT activity_uid FROM lsm_work.lsm_larvicide_authority_projection
+        SELECT activity_uid FROM authority_check_larvicide
         UNION ALL
-        SELECT activity_uid FROM lsm_work.lsm_entomology_authority_projection
+        SELECT activity_uid FROM authority_check_entomology
     ) authority
     WHERE activity_uid <> 'GipTtuKF85W'
 
@@ -429,16 +462,16 @@ check_result AS (
         'authority rows retaining visible warning or unresolved context'
     FROM (
         SELECT authority_quality_status
-        FROM lsm_work.lsm_field_authority_projection
+        FROM authority_check_field
         UNION ALL
         SELECT authority_quality_status
-        FROM lsm_work.lsm_supervision_authority_projection
+        FROM authority_check_supervision
         UNION ALL
         SELECT authority_quality_status
-        FROM lsm_work.lsm_larvicide_authority_projection
+        FROM authority_check_larvicide
         UNION ALL
         SELECT authority_quality_status
-        FROM lsm_work.lsm_entomology_authority_projection
+        FROM authority_check_entomology
     ) authority
     WHERE authority_quality_status <> 'valid'
 )
@@ -473,16 +506,16 @@ SELECT
     ) AS unresolved_rows
 FROM (
     SELECT 'field' AS surface_name, authority_quality_status
-    FROM lsm_work.lsm_field_authority_projection
+    FROM authority_check_field
     UNION ALL
     SELECT 'supervision', authority_quality_status
-    FROM lsm_work.lsm_supervision_authority_projection
+    FROM authority_check_supervision
     UNION ALL
     SELECT 'larvicide', authority_quality_status
-    FROM lsm_work.lsm_larvicide_authority_projection
+    FROM authority_check_larvicide
     UNION ALL
     SELECT 'entomology', authority_quality_status
-    FROM lsm_work.lsm_entomology_authority_projection
+    FROM authority_check_entomology
 ) authority
 GROUP BY surface_name
 ORDER BY surface_name;
@@ -492,12 +525,12 @@ SELECT
     'supervision' AS surface_name,
     selected_team_management_status,
     count(*) AS rows
-FROM lsm_work.lsm_supervision_authority_projection
+FROM authority_check_supervision
 GROUP BY selected_team_management_status
 UNION ALL
 SELECT
     'larvicide', selected_team_management_status, count(*)
-FROM lsm_work.lsm_larvicide_authority_projection
+FROM authority_check_larvicide
 GROUP BY selected_team_management_status
 ORDER BY surface_name, selected_team_management_status;
 
@@ -509,7 +542,7 @@ SELECT
     unit_multiplier,
     product_unit_status,
     count(*) AS rows
-FROM lsm_work.lsm_larvicide_authority_projection
+FROM authority_check_larvicide
 GROUP BY
     larvicide_code,
     submitted_unit_code,
