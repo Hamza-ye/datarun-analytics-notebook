@@ -26,6 +26,9 @@ when reassessing LSM configuration.
 - [Metric selection assessment](provenance/lsm001_metric_selection_assessment_2026-07-15.md):
   dated observed-source and metric-candidate evidence for the bounded Step 1
   selections.
+- [Operational analytics contract](contracts/LSM_2026_OPERATIONAL_ANALYTICS_CONTRACT.md)
+  and [observed-layer contract](contracts/LSM_OBSERVED_LAYER_CONTRACT.md):
+  durable metric, scope, classification, grain, and source-projection rules.
 - [Observed-source profile](scripts/01_profile_lsm_2026_observed_source.sql) and
   [metric-candidate profile](scripts/02_profile_lsm_2026_metric_candidates.sql):
   replayable read-only evidence queries supporting the assessment.

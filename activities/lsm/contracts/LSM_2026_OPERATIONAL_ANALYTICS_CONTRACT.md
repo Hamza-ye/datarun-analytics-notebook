@@ -1,0 +1,321 @@
+# LSM 2026 Operational Analytics Contract
+
+Date: 2026-07-15
+
+Status: accepted for build
+
+## Purpose
+
+This contract defines the July 2026 LSM management and M&E operational
+analytics slice. It must let users see readiness, direct field progress,
+supervisor reporting, larvicide movements, entomology observations, and data
+quality by responsible supervisor and field team from the first production
+sync.
+
+The analytical output supports normal communication and feedback through
+existing operational channels. It does not create contact enrichment, case
+routing, approval queues, or threshold-based performance grades.
+
+## Fixed Slice
+
+```text
+project_uid                    LHE9ACwYBAH
+activity_uid                   GipTtuKF85W
+field template                 Eelt7ZePvz0 / current version 36
+supervision template           QIMwgBqVsqW / current version 3
+larvicide movement template    gGyX1CVnOaw / current version 16
+outdoor entomology template    Ls9TW9eSlYH / current version 10
+indoor entomology template     ONIaOpzoYAe / current version 53
+```
+
+Template UIDs and current-version canonical fields are selectors. Codes and
+labels are presentation attributes. Previous activities are evidence only and
+must never enter this activity's facts, denominator, or totals.
+
+## Layer Responsibilities
+
+| layer | responsibility |
+| --- | --- |
+| `ref_core` | activity/template eligibility, assignment relationships, named go-live snapshot membership, named current live scope, and current relationship context |
+| `lsm_work` observed | active source submissions, events, canonical values, details, recorded context, phase/classification, and lineage |
+| `lsm_work` authority | explicit field/supervision/movement/entomology roles and current responsibility/geography context without changing observed grain |
+| `lsm_work` metric | aggregation-safe Day-1 measures and quality issues |
+| Superset | descriptions, reusable aggregations, filters, charts, layout, and drill-through; no new business rules |
+
+Observed rows do not define planned scope. Current relationships do not rewrite
+recorded submission context. Supervisor-reported progress does not replace
+direct field evidence.
+
+## Time And Production Classification
+
+All comparisons use source database timestamp values without an additional
+timezone reinterpretation.
+
+### Field, supervision, and larvicide
+
+An active submission is `production` when its `created_date` is at or after the
+configured activity `start_date`. An earlier row is `training_test`.
+`last_modified_date` does not move an earlier submission into production.
+
+### Entomology
+
+The confirmed official pre-campaign baseline window is:
+
+```text
+source date >= 2026-07-12 00:00:00
+source date < configured activity start_date
+```
+
+The baseline is a rule, not a closed submission-UID list. A late-arriving
+indoor or outdoor entomology submission joins `pre_campaign` when its source
+date is inside that window. Entomology before the baseline window is
+`training_test`. Entomology at or after activity start is
+`during_or_unclassified` until an explicit campaign-close/post boundary is
+recorded. A later post rule must not retroactively infer phase merely from the
+latest available row.
+
+`production_classification` and `entomology_phase` remain separate columns so
+baseline observations can be production evidence without pretending they were
+created after field-work start.
+
+## Planned Scope And Denominators
+
+Two named target lists are required:
+
+```text
+lsm_2026_field_go_live_target
+lsm_2026_field_live_target
+```
+
+The go-live list is captured once from active field-template assignment scope
+and is the stable headline denominator. Its membership never changes during a
+routine rebuild. The current live list is rebuilt from current active
+assignments. Additions and removals are exposed as a scope-change status:
+
+| status | meaning |
+| --- | --- |
+| `in_snapshot_and_live` | original target remains current |
+| `snapshot_removed_from_live` | original target/assignment is no longer current |
+| `live_added_after_snapshot` | current target/assignment was not in the go-live snapshot |
+
+All current production observations remain visible, including work outside the
+snapshot. Out-of-snapshot work does not silently enlarge the stable headline
+denominator.
+
+The source does not provide a daily target quota. Therefore:
+
+- daily pace is observed output only;
+- cumulative progress uses set union of distinct planned snapshot targets
+  worked up to the selected workday;
+- progress percentage is cumulative distinct snapshot targets worked divided
+  by snapshot denominator; and
+- the campaign denominator is not divided by six and no performance threshold
+  is manufactured.
+
+## Required Axes
+
+Metrics retain or can resolve:
+
+- workday and source date;
+- production classification and entomology phase;
+- template and recorded template version;
+- target governorate, district, and location;
+- recorded assignment, submitting team, and target;
+- current assignment/team/target context separately;
+- operational supervisor and field team;
+- selected team on supervision and larvicide details;
+- product, submitted unit, base unit, and movement type; and
+- quality status and source lineage.
+
+Geography follows the target org-unit hierarchy. Operational responsibility
+follows current managed-team relationships and is labeled current context.
+Neither is inferred from names.
+
+## Day-1 Metrics
+
+### Freshness and readiness
+
+Expose source component watermarks, latest observed source/creation times, and
+current readiness counts by form/team/supervisor/target. A configured form with
+no submissions remains visible with zero observations.
+
+No stale/fresh classification is created without an operational freshness
+threshold. Timestamp and age are sufficient for Day 1.
+
+### Submission status
+
+At form/team/workday grain expose:
+
+- configured/expected team count;
+- production submissions;
+- reporting teams and targets;
+- no-observation status; and
+- missing workday/date or duplicate team/form/workday issues.
+
+Zero means no observed production row for the displayed scope and workday; it
+does not mean the team is late unless a reporting cutoff is later contracted.
+
+### Field progress and output
+
+At field-team/workday grain expose:
+
+- submissions;
+- daily and cumulative distinct targets worked;
+- snapshot denominator and current live target count;
+- cumulative snapshot progress ratio;
+- breeding-source detail rows;
+- sum of reported `breeding_habitats_count`;
+- details with larval presence;
+- intervention category counts from exploded `lsm_type` values;
+- indoor, sample-collected, and other-participation detail counts; and
+- reported `temphos_ml` and `growth_regulator_grams`.
+
+Detail rows and reported habitat count are different measures. Positivity uses
+details with a nonmissing applicable answer as denominator. Multiselect
+intervention values are exploded before counting a category and never multiply
+unrelated detail quantities.
+
+### Pace and timeliness
+
+Team pace is the observed daily set of distinct targets, submissions, detail
+rows, and reported habitats. It is not a grade. Reporting delay may be shown as
+creation time minus source date when both values are present and plausible;
+missing or invalid dates suppress only that diagnostic.
+
+### Supervision
+
+Supervision remains source-reported truth at selected-team/workday grain.
+Expose:
+
+- expected managed teams and selected teams reported;
+- latest deterministic detail row when duplicates exist;
+- reported cumulative covered and remaining villages;
+- source-reported cumulative performance ratio;
+- separately derived `covered / (covered + remaining)` ratio; and
+- discrepancy/status against direct cumulative field evidence.
+
+Never sum cumulative snapshots across workdays or duplicate reports. For a
+multi-team summary, sum covered and remaining first and derive the ratio; do not
+average team percentages. Missing either direct or supervisor side is
+`not_reported_on_side`, not a zero discrepancy.
+
+Supervisor habitat, tire, and community-initiative fields remain traceable raw
+detail values until the end-of-Day-1 review confirms whether they are daily
+outputs or cumulative snapshots.
+
+### Larvicide movement and normalization
+
+Every journal detail retains raw opening, delivered, consumed, remaining,
+returned, and closing values. Reported rollups always include product, native
+unit, movement type, supervisor, selected team, and workday.
+
+Accepted normalization rules are:
+
+| product code | submitted unit | base unit | multiplier |
+| --- | --- | --- | ---: |
+| `limitor` | `gram` | `gram` | 1 |
+| `limitor` | `kg` | `gram` | 1000 |
+| `temphos` | `ml` | `ml` | 1 |
+| `temphos` | `litre` | `ml` | 1000 |
+
+The normalized quantity equals raw quantity times multiplier. Product families
+and mass/volume dimensions never mix. An unexpected product/unit combination
+remains visible with `unmapped_product_unit` and no normalized value.
+
+Movement type controls applicable fields:
+
+| movement | applicable reported quantity |
+| --- | --- |
+| `opening` | opening |
+| `journal` | delivered, consumed, and remaining |
+| `returned` | returned |
+| `closing` | closing |
+
+Day 1 may show field applicability, nonnegative-value, and candidate journal
+`remaining - (delivered - consumed)` diagnostics. It must not publish an
+inventory balance, infer return handling, or force opening/closing continuity.
+The first complete production sequence is the required evidence checkpoint for
+that later contract.
+
+### Entomology
+
+At phase/form/surveillance-type/method/target grains expose visits, observed
+targets, habitat/adult-classification details, reported habitats,
+explored/positive habitats, larval-positive observations, samples, collected
+adult mosquitoes, densities, and species observations.
+
+Rates use summed numerators and applicable denominators, not averages of row
+percentages. Later pre/post comparison must match form, surveillance type,
+method/mode, and target/station. It is described as an observed difference, not
+causal intervention impact.
+
+### Data quality
+
+`lsm_work.lsm_data_quality_issue` has one row per issue code and affected
+lineage key. Required issue families include:
+
+- missing workday or applicable source date;
+- noncurrent template version;
+- missing/unresolved recorded assignment/team/target;
+- recorded/current context difference;
+- duplicate target/team/form/workday observations;
+- root/detail contradiction or missing applicable detail value;
+- selected team unresolved or outside current supervisor reachability;
+- supervisor duplicate/latest-row and ratio discrepancy;
+- larvicide product/unit/movement/applicable-field problem;
+- negative or inconsistent reported larvicide quantity; and
+- entomology conditional-field inconsistency.
+
+Issues do not remove otherwise valid observed rows. No blended quality score is
+defined.
+
+## Corrections, Missing Values, And Aggregation
+
+- Active source state is rebuilt; a correction to the same submission UID does
+  not create a second fact.
+- Deleted submissions/events are excluded from active metrics and caught by
+  conservation checks.
+- Missing is not converted to zero except on an outer-joined readiness/expected
+  row where the meaning is explicitly no observations.
+- Counts use declared keys; quantities sum only at their owning detail grain.
+- Distinct progress uses assignment/target membership sets, not summed daily
+  distinct counts.
+- Older-version production rows remain visible with compatibility/quality
+  status; only canonical paths present in the current version feed live metrics.
+
+## Dashboard Composition
+
+The dashboard title is `LSM July 2026 - Daily Operations` and includes:
+
+1. freshness and readiness;
+2. daily observed operations;
+3. field progress and pace;
+4. supervision and direct-field reconciliation;
+5. larvicide reported movement and diagnostics;
+6. entomology baseline/current phase;
+7. supervisor/team progress for normal management feedback; and
+8. data quality and lineage drill-through.
+
+Filters include production classification, entomology phase, workday, source
+date, governorate, district, supervisor, field team, target, template, product,
+unit, movement, and quality status where applicable.
+
+## Non-Goals
+
+This contract does not define:
+
+- contacts, notifications, escalation routing, or approval workflow;
+- performance grades or approved thresholds;
+- an equal daily target allocation;
+- supervisor reports as replacement for direct field truth;
+- a reconciled larvicide inventory ledger;
+- entomology causal impact; or
+- previous-campaign facts in the current activity dashboard.
+
+## Verification
+
+Build checks must prove source conservation, declared-key uniqueness,
+zero-state preservation, stable snapshot membership, live/snapshot scope-change
+classification, aggregation safety, selected-team resolution, product/unit
+normalization, metric reconciliation, quality visibility, and drill-through to
+source IDs.

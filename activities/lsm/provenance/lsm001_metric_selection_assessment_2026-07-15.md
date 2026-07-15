@@ -2,7 +2,7 @@
 
 Date: 2026-07-15
 
-Status: evidence complete; bounded selections recorded at the end of this file
+Status: evidence and bounded selections complete
 
 ## Purpose And Boundary
 
@@ -439,16 +439,18 @@ These additions are valuable but should not distort the Day-1 build:
 Each item has a named evidence event; none is deferred indefinitely and none
 gates the Day-1 dashboard.
 
-## Recommendations Requiring Selection
+## Recorded Selections
 
-The evidence supports the following defaults:
+The user accepted the evidence-backed recommendations on 2026-07-15:
 
-1. **Production and entomology phase:** classify March field rows as
-   `training_test`; classify field, supervision, and movement rows created at or
-   after the configured start as `production`; treat July 12-13 entomology rows
-   as `pre_campaign` production baseline if the owner confirms that they are
-   official observations. Later entomology remains `during_or_unclassified`
-   until a declared campaign-close/post boundary exists.
+1. **Production and entomology phase:** the July 12-13 entomology submissions
+   are official pre-campaign baseline observations. The baseline is not a closed
+   UID list: later-arriving official entomology records whose source date is
+   before campaign start also join the baseline. March field rows are
+   `training_test`; field, supervision, and movement rows created at or after
+   the configured start are `production`. Later entomology remains
+   `during_or_unclassified` until a declared campaign-close/post boundary
+   exists.
 2. **Progress denominator:** capture a named go-live snapshot of the 8,971
    planned field targets for the headline campaign progress denominator, while
    also exposing current live scope and scope additions/removals. This keeps a
@@ -459,23 +461,18 @@ The evidence supports the following defaults:
 4. **Supervision:** show latest reported cumulative values and their reported
    ratio, derive a separate ratio from covered/remaining, and reconcile both
    against direct field truth without overwriting either source.
-5. **Larvicide:** land raw movement totals by product/native unit plus quality
-   diagnostics on Day 1. Optionally add standard same-dimension normalized
-   quantities by product; do not publish a stock balance until a complete
-   production sequence settles the return/closing rule.
+5. **Larvicide:** land raw movement totals by product/native unit plus standard
+   same-dimension, product-specific normalized quantities (`limitor`: kg to
+   gram; `temphos`: litre to ml) and quality diagnostics on Day 1. Do not
+   publish a stock balance until a complete production sequence settles the
+   return/closing rule.
 6. **Entomology comparison:** use confirmed July 12-13 observations as the
    phase-explicit baseline. Compare post-campaign values only within matched
    form/surveillance-type/method/target strata after a campaign-close boundary
    is declared; describe the result as an observed difference, not causal
    impact.
 
-Selections to record before the contracts are written:
-
-- whether the 37 July 12-13 current-activity entomology submissions are the
-  official pre-campaign baseline or testing;
-- whether the headline progress denominator should use the recommended stable
-  go-live snapshot plus a separate live-scope view, or current live scope only;
-  and
-- whether Day 1 should include standard product-specific normalization
-  (`limitor`: kg -> gram; `temphos`: litre -> ml) alongside native-unit
-  larvicide totals, or native units only.
+The headline denominator is the stable go-live snapshot. Current live scope and
+scope additions/removals remain separately visible so later assignment changes
+do not rewrite historical headline progress and do not disappear from current
+operations.
