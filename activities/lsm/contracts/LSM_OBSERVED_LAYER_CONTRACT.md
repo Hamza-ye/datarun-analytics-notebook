@@ -122,8 +122,9 @@ declared key also includes the tall source row ID for defensive traceability,
 but the build/check must reject duplicate canonical keys.
 
 It retains root/detail event context, repeat family, current-field flag,
-canonical metadata, raw `values`, typed values, reference UID/type, resolved
-option/team/org-unit labels where applicable, and all submission lineage.
+canonical metadata, canonical text/number/boolean/JSON values, reference
+UID/type, resolved option/team/org-unit labels where applicable, and all
+submission lineage.
 
 ### `lsm_work.lsm_field_work_observed_detail`
 
@@ -210,15 +211,19 @@ The observed layer implements the production and entomology rules in
   post boundary is accepted; and
 - missing applicable source date: `unclassified_missing_source_date`.
 
-Late arrival affects freshness, not phase, when the source date is present.
+Late arrival affects availability recency, not phase, when the source date is
+present.
 
 ## Corrections And Deletions
 
 The layer is rebuilt from current active source state. It is not an immutable
 event history. A corrected submission UID replaces its analytical projection
-on rebuild; source creation/modification and Airbyte fields preserve available
-lineage. Deleted source rows disappear from active facts and are reconciled by
-dynamic source-conservation checks.
+on rebuild; submission creation, entry start/finish, selected workday/date, and
+modification fields preserve available operational/correction context. Airbyte
+metadata and event/tall transformation timestamps do not define operational
+time, ordering, tie-breaking, quality, or BI fields. Deleted source rows
+disappear from active facts and are reconciled by dynamic source-conservation
+checks.
 
 No first/last/latest detail selection occurs in observed surfaces.
 

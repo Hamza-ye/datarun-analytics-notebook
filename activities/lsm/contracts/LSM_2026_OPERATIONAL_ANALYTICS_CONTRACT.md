@@ -135,9 +135,14 @@ Neither is inferred from names.
 
 ### Freshness and readiness
 
-Expose source component watermarks, latest observed source/creation times, and
-current readiness counts by form/team/supervisor/target. A configured form with
-no submissions remains visible with zero observations.
+Expose latest production submission creation, form start/finish, selected
+source date/workday, and current readiness counts by form/team/supervisor/
+target. A configured form with no submissions remains visible with zero
+observations.
+
+Airbyte extraction metadata and event/tall transformation timestamps are not
+operational time. They must not drive freshness, timeliness, ordering,
+tie-breaking, quality, or dashboard fields.
 
 No stale/fresh classification is created without an operational freshness
 threshold. Timestamp and age are sufficient for Day 1.
@@ -178,9 +183,10 @@ unrelated detail quantities.
 ### Pace and timeliness
 
 Team pace is the observed daily set of distinct targets, submissions, detail
-rows, and reported habitats. It is not a grade. Reporting delay may be shown as
-creation time minus source date when both values are present and plausible;
-missing or invalid dates suppress only that diagnostic.
+rows, and reported habitats. It is not a grade. Operational time context uses
+submission creation, form start/finish, and the selected workday/source date.
+Form-entry duration may use finish minus start when both are present. Missing or
+invalid operational times suppress only the affected diagnostic.
 
 ### Supervision
 

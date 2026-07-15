@@ -146,7 +146,7 @@ The compact Day-1 set below is zero-row-safe and avoids invented thresholds.
 “Production” remains a filterable classification; excluded/candidate rows stay
 visible in quality and lineage surfaces.
 
-1. source freshness and latest production observation;
+1. operational data recency and latest production observation;
 2. assignment/form readiness by supervisor, team, target, and form;
 3. submissions and reporting teams by workday, form, supervisor, field team,
    target, and geography;
@@ -171,26 +171,27 @@ the measure and follow up through normal channels.
 
 ## Metric Definitions And Recommendations
 
-### M01 - Source freshness
+### M01 - Operational data recency
 
 - **Question and action:** Has source data advanced, and how recent is the last
   operational observation? This tells M&E whether a zero/low count is current
   or a sync/reporting issue.
-- **Source/version:** Airbyte watermarks on activity, assignment, submission,
-  event, and tall inputs; active submissions and source date fields on all five
-  current versions.
-- **Grain/key:** one source component for sync freshness; one form for last
-  observed source/creation timestamp.
-- **Calculation:** maximum source watermark and maximum production source date
-  or creation time; no denominator.
-- **Time/aggregation:** report raw UTC/source timestamps and a derived age at
-  query time; take `max`, never sum.
-- **Zero/correction/quality:** no observation is `not_yet_observed`, distinct
-  from a missing watermark. Corrections advance modified/source watermarks but
-  do not create a second submission.
+- **Source/version:** active submission creation, form start/finish, and team-
+  selected workday/source date fields on the five current form models.
+- **Grain/key:** one form for the latest production submission and selected
+  operational time context.
+- **Calculation:** maximum production submission creation/finish and maximum
+  selected source date/workday; no denominator.
+- **Time/aggregation:** preserve source timestamp values and derive age only
+  from operational submission fields; take `max`, never sum.
+- **Zero/correction/quality:** no observation is `not_yet_observed`. Corrections
+  retain the submission UID and modification context but do not create a second
+  submission.
 - **Lineage:** component, template UID/version, submission UID, and timestamps.
-- **Day 1 / alternatives / recommendation:** safe on Day 1. Show timestamps and
-  age, not a stale/fresh label with an invented threshold.
+- **Day 1 / alternatives / recommendation:** safe on Day 1. Show operational
+  timestamps and age, not a stale/fresh label with an invented threshold.
+  Airbyte and event/tall transformation timestamps are technical sync metadata
+  and must not drive this metric.
 
 ### M02 - Configuration and readiness
 
@@ -288,8 +289,9 @@ the measure and follow up through normal channels.
   source date.
 - **Grain/key:** field team + workday; submission UID for delay details.
 - **Calculation:** distinct targets, submissions, detail rows, and reported
-  habitats per team/workday; reporting delay = creation timestamp minus source
-  date where both are trustworthy.
+  habitats per team/workday; form-entry duration = finish minus start where both
+  are trustworthy. Creation, selected source date, and workday remain visible
+  operational context.
 - **Time/aggregation:** show daily values and cumulative distinct targets.
   Delay is summarized by median/range, not summed.
 - **Zero/correction/quality:** zero remains visible; missing/implausible dates
