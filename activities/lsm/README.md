@@ -14,6 +14,9 @@ when reassessing LSM configuration.
 
 ## Start Here
 
+- [LSM 2026 operational analytics work sequence](LSM_2026_OPERATIONAL_ANALYTICS_WORK_SEQUENCE.md):
+  active sequence from metric investigation and selection through contracts,
+  database surfaces, target deployment, Superset, and Day-1 validation.
 - [LSM 2026 brief](lsm2026.md): activity-specific operational context and
   reporting roles.
 - [Step 0 topology profile](../../upstream/LSM_20260124_ACTIVITY_OPERATIONAL_TOPOLOGY_PROFILE_2026-07-15.md):
