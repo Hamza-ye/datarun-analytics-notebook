@@ -1632,7 +1632,7 @@ GROUP BY
 COMMENT ON VIEW lsm_work.lsm_entomology_observation_summary IS
     'Phase/form/surveillance-type/mode/method/station/target/team entomology summary with visits, habitat/adult detail counts, summed applicable numerators and denominators, larval/adult positivity, samples, collected adults, density and species signals; baseline/current phases remain explicit and no causal effect is claimed.';
 
-CREATE OR REPLACE VIEW lsm_work.lsm_data_quality_issue AS
+CREATE OR REPLACE VIEW lsm_work.lsm_data_quality_issue_source AS
 WITH observed_submission_source AS MATERIALIZED (
     SELECT * FROM lsm_work.lsm_observed_submission
 ),
@@ -2473,7 +2473,49 @@ SELECT
     issue.issue_detail
 FROM issue;
 
-COMMENT ON VIEW lsm_work.lsm_data_quality_issue IS
-    'One current issue code and affected lineage key across observed, readiness, authority, supervision, larvicide, and entomology checks. Issues remain filterable and never silently remove otherwise valid metric rows; no blended score is defined.';
+COMMENT ON VIEW lsm_work.lsm_data_quality_issue_source IS
+    'Internal exact calculation view for current LSM issue rows. The public lsm_data_quality_issue materialized serving projection is refreshed from this view without changing its grain, columns, or issue semantics.';
+
+-- The raw Q02 query expands the full layered calculation plan and is not safe
+-- as an eager dashboard query. Convert the original public view once, then
+-- keep the public name as an exact materialized serving projection. Superset
+-- SQL, dataset metadata, columns, grain, keys, and chart presentation remain
+-- unchanged.
+DO $migration$
+DECLARE
+    existing_kind "char";
+BEGIN
+    SELECT relation.relkind
+    INTO existing_kind
+    FROM pg_class relation
+    JOIN pg_namespace namespace
+        ON namespace.oid = relation.relnamespace
+    WHERE namespace.nspname = 'lsm_work'
+      AND relation.relname = 'lsm_data_quality_issue';
+
+    IF existing_kind = 'v' THEN
+        DROP VIEW lsm_work.lsm_data_quality_issue;
+    ELSIF existing_kind IS NOT NULL AND existing_kind <> 'm' THEN
+        RAISE EXCEPTION
+            'lsm_work.lsm_data_quality_issue has unsupported relkind %',
+            existing_kind;
+    END IF;
+END
+$migration$;
+
+CREATE MATERIALIZED VIEW IF NOT EXISTS lsm_work.lsm_data_quality_issue AS
+SELECT *
+FROM lsm_work.lsm_data_quality_issue_source
+WITH NO DATA;
+
+REFRESH MATERIALIZED VIEW lsm_work.lsm_data_quality_issue;
+
+CREATE UNIQUE INDEX IF NOT EXISTS lsm_data_quality_issue_key_uq
+    ON lsm_work.lsm_data_quality_issue (data_quality_issue_key);
+
+ANALYZE lsm_work.lsm_data_quality_issue;
+
+COMMENT ON MATERIALIZED VIEW lsm_work.lsm_data_quality_issue IS
+    'Exact materialized serving projection of lsm_data_quality_issue_source at one current issue code and affected lineage key. Refresh after each source advance; issues remain visible diagnostics and no blended score is defined.';
 
 COMMIT;

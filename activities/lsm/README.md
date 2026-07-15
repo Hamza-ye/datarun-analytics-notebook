@@ -58,6 +58,10 @@ when reassessing LSM configuration.
   replayable structural drift, raw operational freshness, scope-change,
   version/field, reference, and visible-quality review without stale/fresh or
   performance thresholds.
+- [Serving projection refresh](scripts/11_refresh_lsm_serving_projections.sql):
+  concurrent exact refresh of the materialized quality surface after a
+  completed canonical source advance; the last successful rows stay readable
+  until replacement succeeds.
 - [Superset dataset installer](dashboards/create_lsm_superset_virtual_datasets.py),
   [metadata application](dashboards/apply_lsm_superset_dataset_metadata.py),
   [dashboard application](dashboards/apply_lsm_superset_dashboard.py), and

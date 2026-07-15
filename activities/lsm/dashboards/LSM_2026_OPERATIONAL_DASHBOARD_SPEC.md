@@ -374,7 +374,12 @@ acceptance suites remain the safer routine freshness path.
 
 Whole-dashboard runtime load is not yet accepted. On 2026-07-15, concurrent
 chart requests exhausted memory on the remote PostgreSQL host twice while the
-Superset web pod remained ready. No dataset semantics, chart type, Superset
-resource, timeout, cache, or async-query setting is changed as a workaround.
-Resume with controlled, single-query database profiling before choosing a
-serving-layer or deferred-load layout optimization.
+Superset web pod remained ready. Controlled profiling then showed Q02 alone
+reached a 55-second statement timeout and 1.24 GB service peak. Its public
+dataset name now reads an exact materialized projection of the unchanged issue
+calculation; the same 14 raw-lineage rows returned in 261 ms with no measurable
+service-memory rise. Refresh is repository-controlled and retains the prior
+successful result until replacement completes. No dataset columns, grain,
+semantics, chart type, Superset/PostgreSQL resource, timeout, cache, or async
+setting changed. Whole-dashboard acceptance still requires deferred section
+loading so the remaining complex views are not eagerly queried together.

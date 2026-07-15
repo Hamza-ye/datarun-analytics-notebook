@@ -17,12 +17,14 @@ MCP could not persist its raw-table query context and no weaker chart replaced
 it. The tracked dashboard validator now keeps live dataset counts behind the
 explicit `LSM_VALIDATE_LIVE_COUNTS=1` opt-in.
 
-Runtime standing: metadata validation passes, but whole-dashboard load is
-paused. PostgreSQL suffered global host OOM at `15:33:48` and `16:11:56` UTC
-under concurrent chart queries; Superset remained ready. The exact Q02 query
-was the backend selected by the kernel both times, while several other
-PostgreSQL backends were simultaneously memory-heavy. No Superset setting,
-resource, dataset semantic, or chart presentation was changed in response.
+Runtime standing: metadata validation passes, but whole-dashboard load remains
+paused pending deferred section loading. PostgreSQL suffered global host OOM
+at `15:33:48` and `16:11:56` UTC under concurrent chart queries; Superset
+remained ready. Q02 alone later timed out at 55 seconds and peaked at 1.24 GB.
+Its unchanged public dataset now reads the exact materialized quality serving
+projection: all 14 raw-lineage rows returned in 261 ms with no measurable
+service-memory rise. No Superset/PostgreSQL setting or resource, dataset
+semantic, column, grain, or chart presentation changed.
 
 | date | action | asset type | Superset ID/UUID | title/name | source | status | note |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -31,7 +33,7 @@ resource, dataset semantic, or chart presentation was changed in response.
 | 2026-07-15 | create | virtual dataset | 187 | `lsm_supervision_progress_workday` | `lsm_work.lsm_supervision_progress_workday` | active | owned by `admin`; complete checked metadata |
 | 2026-07-15 | create | virtual dataset | 188 | `lsm_larvicide_reported_workday` | `lsm_work.lsm_larvicide_reported_workday` | active | owned by `admin`; complete checked metadata |
 | 2026-07-15 | create | virtual dataset | 189 | `lsm_field_intervention_workday` | checked field-progress JSON derivation | active | owned by `admin`; valid empty state before intervention observations |
-| 2026-07-15 | create | virtual dataset | 190 | `lsm_data_quality_issue` | `lsm_work.lsm_data_quality_issue` | active | owned by `admin`; complete checked metadata |
+| 2026-07-15 | create | virtual dataset | 190 | `lsm_data_quality_issue` | `lsm_work.lsm_data_quality_issue` | active | owned by `admin`; complete checked metadata; exact materialized serving projection under the unchanged public name |
 | 2026-07-15 | create | virtual dataset | 191 | `lsm_entomology_observation_summary` | `lsm_work.lsm_entomology_observation_summary` | active | owned by `admin`; registered through app-context fallback after MCP sampling stalled |
 | 2026-07-15 | create | chart | 610 | Operational Freshness By Form And Team | dataset 185 / R01 | active | table |
 | 2026-07-15 | create | chart | 611 | Configured And Observed Team-Workdays | dataset 185 / R02 | active | stacked bar; chart-data query passed |
@@ -56,5 +58,5 @@ resource, dataset semantic, or chart presentation was changed in response.
 | 2026-07-15 | create | chart | 630 | Entomology Observation Summary | dataset 191 / E03 | active | table |
 | 2026-07-15 | create | chart | 631 | Collected Adults And Habitat Observations | dataset 191 / E04 | active | grouped bar |
 | 2026-07-15 | create | chart | 632 | Open Data Quality Issues | dataset 190 / Q01 | active | grouped bar |
-| 2026-07-15 | create | chart | 633 | Data Quality Drill-Through | dataset 190 / Q02 | manual save | exact raw table with stable lineage; underlying 14 rows validated; open `/explore/?slice_id=633`, Save, Overwrite to persist `query_context` |
+| 2026-07-15 | create | chart | 633 | Data Quality Drill-Through | dataset 190 / Q02 | manual save | exact raw table with stable lineage; 14 serving rows returned in 261 ms; open `/explore/?slice_id=633`, Save, Overwrite to persist `query_context` |
 | 2026-07-15 | create | dashboard | 194 | LSM July 2026 - Daily Operations | charts 610–633 | runtime pause | unpublished; metadata validated; whole-dashboard load pending controlled datasource profiling |

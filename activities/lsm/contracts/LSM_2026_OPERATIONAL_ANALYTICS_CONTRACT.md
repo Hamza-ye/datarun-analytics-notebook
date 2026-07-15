@@ -300,6 +300,15 @@ lineage key. Required issue families include:
 Issues do not remove otherwise valid observed rows. No blended quality score is
 defined.
 
+`lsm_work.lsm_data_quality_issue_source` is the internal exact calculation
+view. The public `lsm_work.lsm_data_quality_issue` name is its materialized
+serving projection with the same columns, grain, stable key, and issue
+semantics. Refresh it after each completed canonical source advance with
+`11_refresh_lsm_serving_projections.sql`. Concurrent refresh keeps the last
+successful result readable until the replacement is complete; a failed
+refresh must not expose partial rows. This serving control does not make
+Airbyte or event/tall transformation timestamps operational dashboard time.
+
 ## Corrections, Missing Values, And Aggregation
 
 - Active source state is rebuilt; a correction to the same submission UID does

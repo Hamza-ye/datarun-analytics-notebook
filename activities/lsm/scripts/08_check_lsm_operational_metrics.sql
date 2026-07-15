@@ -188,6 +188,7 @@ allowed_dependency(source_schema, source_object) AS (
         ('lsm_work', 'lsm_supervision_authority_projection'),
         ('lsm_work', 'lsm_larvicide_authority_projection'),
         ('lsm_work', 'lsm_entomology_authority_projection'),
+        ('lsm_work', 'lsm_data_quality_issue_source'),
         ('lsm_work', 'lsm_field_progress_workday')
 ),
 ranked_supervision AS (
@@ -226,6 +227,43 @@ check_result AS (
         WHERE namespace.nspname = 'lsm_work'
           AND object.relname = expected.object_name
           AND object.relkind IN ('v', 'm', 'r', 'p')
+    )
+
+    UNION ALL
+    SELECT
+        'quality_serving_projection_not_ready', true, count(*),
+        'the public quality surface is a populated exact materialized projection'
+    FROM (VALUES (1)) requirement(required)
+    WHERE NOT EXISTS (
+        SELECT 1
+        FROM pg_class object
+        JOIN pg_namespace namespace
+            ON namespace.oid = object.relnamespace
+        WHERE namespace.nspname = 'lsm_work'
+          AND object.relname = 'lsm_data_quality_issue'
+          AND object.relkind = 'm'
+          AND object.relispopulated
+    )
+
+    UNION ALL
+    SELECT
+        'quality_serving_unique_key_missing', true, count(*),
+        'the quality serving projection has a valid unique issue-key index for concurrent refresh'
+    FROM (VALUES (1)) requirement(required)
+    WHERE NOT EXISTS (
+        SELECT 1
+        FROM pg_index index_definition
+        JOIN pg_class index_relation
+            ON index_relation.oid = index_definition.indexrelid
+        JOIN pg_class table_relation
+            ON table_relation.oid = index_definition.indrelid
+        JOIN pg_namespace namespace
+            ON namespace.oid = table_relation.relnamespace
+        WHERE namespace.nspname = 'lsm_work'
+          AND table_relation.relname = 'lsm_data_quality_issue'
+          AND index_relation.relname = 'lsm_data_quality_issue_key_uq'
+          AND index_definition.indisunique
+          AND index_definition.indisvalid
     )
 
     UNION ALL

@@ -412,6 +412,11 @@ Run a replayable daily check for freshness, conservation, new versions/fields/
 options, classification, scope changes, unresolved references, corrections,
 metric reconciliation, and dashboard reconciliation.
 
+After each completed canonical source advance, run the tracked exact serving
+refresh before the daily check. The refresh applies only to the materialized
+quality serving projection; ordinary operational views see committed source
+changes directly, and the insert-once go-live snapshot remains stable.
+
 At end of Day 1, review the selected progress/performance metrics with M&E and
 management using real data. Treat this as calibration of already-landed work,
 not a reason to restart the architecture. Patch only the owning contract,

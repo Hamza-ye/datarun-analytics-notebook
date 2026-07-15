@@ -65,7 +65,7 @@ opening submissions as 84 kg Limitor and 84,000 normalized grams. Q02's exact
 raw-lineage table remains in place with a visible instruction to overwrite-save
 chart `633` once in the UI so Superset persists its query context.
 
-## Runtime Load Pause
+## Runtime Stabilization Standing
 
 Whole-dashboard runtime acceptance is paused. The PostgreSQL host experienced
 global OOM kills at `15:33:48` and `16:11:56` UTC. In both events PostgreSQL
@@ -85,8 +85,22 @@ clean recovery.
 
 The app-context Python scripts changed Superset metadata only; they did not
 change pod resources or runtime settings. A live-count validator can add an
-independent datasource query stream, so it is now explicit opt-in and must not
-run during browser-load profiling. No semantic or presentation downgrade has
-been made. Resume with the database recovered and dashboard tabs closed, then
-profile Q02 and the seven serving datasets one query at a time before selecting
-an optimization.
+independent datasource query stream, so it remains explicit opt-in and must not
+run during browser-load profiling.
+
+Cost-only profiling found that Q02 expanded to 1,577 plan nodes, 3,504 JIT
+functions, and about 352 MiB of planning memory. An isolated live probe reached
+the deliberate 55-second statement timeout with a 1.24 GB PostgreSQL service
+peak; PostgreSQL remained active and released the query memory. The exact issue
+calculation is now internal view `lsm_data_quality_issue_source`, while the
+unchanged public `lsm_data_quality_issue` name is its materialized serving
+projection. The transactional first build completed in 65 seconds with a 1.27
+GB service peak. All 14 issue keys remained unique and the exact Q02 raw-column
+query then returned all 14 rows in 261 ms without a measurable memory increase.
+
+The quality projection is refreshed concurrently through tracked script
+`11_refresh_lsm_serving_projections.sql`, retaining the last successful rows
+until the replacement completes. No dataset column, grain, semantic, chart
+type, Superset/PostgreSQL resource, timeout, cache, or async setting changed.
+Whole-dashboard runtime acceptance remains paused until the tracked dashboard
+layout defers inactive sections instead of eagerly querying all 24 charts.
