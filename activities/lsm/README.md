@@ -48,3 +48,6 @@ when reassessing LSM configuration.
   and [Superset asset registry](dashboards/MCP_WORK_REGISTRY.md):
   implementation-ready dataset, metric, chart, layout, filter, zero-state, and
   saved-asset traceability contract for `LSM July 2026 - Daily Operations`.
+- [First-production check](scripts/09_check_lsm_first_production_sync.sql):
+  pending-safe reconciliation that becomes the blocking first-sync database
+  check as soon as field, supervision, or larvicide production rows arrive.
