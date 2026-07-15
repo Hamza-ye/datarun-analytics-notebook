@@ -44,3 +44,7 @@ when reassessing LSM configuration.
   [local metric checkpoint](provenance/lsm003_operational_metric_build_2026-07-15.md):
   row-conserving responsibility projections plus Day-1-ready progress,
   supervision, larvicide, entomology, and visible quality surfaces.
+- [Operational dashboard specification](dashboards/LSM_2026_OPERATIONAL_DASHBOARD_SPEC.md)
+  and [Superset asset registry](dashboards/MCP_WORK_REGISTRY.md):
+  implementation-ready dataset, metric, chart, layout, filter, zero-state, and
+  saved-asset traceability contract for `LSM July 2026 - Daily Operations`.

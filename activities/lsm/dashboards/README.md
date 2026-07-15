@@ -1,0 +1,20 @@
+# LSM Superset Dashboard Work
+
+This directory owns the current July 2026 LSM Superset design and saved-asset
+traceability.
+
+Start with:
+
+- [LSM 2026 operational dashboard specification](LSM_2026_OPERATIONAL_DASHBOARD_SPEC.md)
+- [MCP work registry](MCP_WORK_REGISTRY.md)
+- [LSM operational analytics contract](../contracts/LSM_2026_OPERATIONAL_ANALYTICS_CONTRACT.md)
+- [local operational metric checkpoint](../provenance/lsm003_operational_metric_build_2026-07-15.md)
+
+Before creating or changing assets, follow the repository
+[Superset entry point](../../../superset-lab/START_HERE.md) and
+[dataset metadata workflow](../../../superset-lab/DATASET_METADATA_WORKFLOW.md).
+
+Only checked `lsm_work` surfaces and explicitly specified virtual derivations
+over those surfaces are valid inputs. Previous campaigns and legacy dashboards
+are design evidence only. Exact saved dataset, chart, and dashboard identifiers
+belong in the registry, not in the specification or activity README.
