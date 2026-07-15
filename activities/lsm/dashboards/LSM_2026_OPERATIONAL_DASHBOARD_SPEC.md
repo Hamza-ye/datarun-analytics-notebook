@@ -306,7 +306,9 @@ When remote access returns:
 4. Create the seven virtual datasets above.
 5. Apply scoped Superset app-context metadata, requiring expected dataset ID +
    name, complete column descriptions, datetime flags, readable labels, and the
-   metric expressions in this specification.
+   metric expressions in this specification, using
+   `apply_lsm_superset_dataset_metadata.py` with the complete confirmed
+   database/dataset ID environment map.
 6. Validate each dataset through `get_dataset_info` and a limited SQL aggregate
    reconciled to scripts `06` and `08`.
 7. Obtain the chart-type schema, generate a preview, inspect its data, and only

@@ -1,0 +1,509 @@
+"""Apply checked metadata to the seven LSM Superset virtual datasets.
+
+Run inside the Superset application container after MCP creates the datasets.
+The caller must provide exact saved IDs; the script never discovers or guesses
+an asset by name.
+
+Required environment variables:
+
+LSM_SUPERSET_DATABASE_ID=<confirmed datarun_meta database ID>
+LSM_SUPERSET_DATASET_IDS='{"lsm_submission_status_workday": 1, ...}'
+"""
+
+import json
+import os
+
+from superset.app import create_app
+
+
+DATASETS = {
+    "lsm_submission_status_workday": {
+        "description": (
+            "July 2026 LSM form/team/workday readiness and production reporting "
+            "status. Configured zero rows remain visible and do not imply "
+            "lateness or poor performance."
+        ),
+        "grain": "form, reporting team, operational supervisor, and selected workday",
+        "main_dttm_col": "latest_source_date",
+        "datetime_columns": {
+            "latest_source_date",
+            "latest_submission_created_date",
+            "latest_start_entry_time",
+            "latest_finished_entry_time",
+        },
+        "metrics": [
+            (
+                "configured_reporting_teams",
+                "COUNT(DISTINCT CASE WHEN configured_current_team_flag THEN reporting_team_uid END)",
+                "Configured reporting teams in the displayed workday/form context.",
+                "",
+            ),
+            (
+                "production_submissions",
+                "SUM(production_submission_count)",
+                "Production submissions at the displayed form/team/workday grain.",
+                "",
+            ),
+            (
+                "reported_targets",
+                "SUM(distinct_reported_target_count)",
+                "Distinct targets reported in the displayed workday groups; do not sum across workdays as cumulative progress.",
+                "",
+            ),
+            (
+                "not_yet_observed_team_workdays",
+                "COUNT(*) FILTER (WHERE reporting_status = 'not_yet_observed')",
+                "Configured team/workday rows with no production observation; this is not a lateness label.",
+                "",
+            ),
+            (
+                "submission_warning_rows",
+                "COUNT(*) FILTER (WHERE metric_quality_status <> 'valid')",
+                "Submission-status rows carrying visible diagnostic context.",
+                "",
+            ),
+        ],
+    },
+    "lsm_field_progress_workday": {
+        "description": (
+            "July 2026 direct LSM field progress by team, target geography, and "
+            "selected workday. Stable go-live snapshot and current live scope "
+            "remain separate."
+        ),
+        "grain": "field team, target governorate, target district, and selected workday",
+        "main_dttm_col": "latest_source_date",
+        "datetime_columns": {
+            "latest_source_date",
+            "latest_submission_created_date",
+            "latest_start_entry_time",
+            "latest_finished_entry_time",
+        },
+        "metrics": [
+            (
+                "snapshot_progress_ratio",
+                "SUM(cumulative_snapshot_target_count)::numeric / NULLIF(SUM(go_live_target_count), 0)",
+                "Cumulative distinct snapshot targets divided by the stable go-live denominator. Group or filter to one workday.",
+                ".2%",
+            ),
+            (
+                "live_progress_ratio",
+                "SUM(cumulative_live_target_count)::numeric / NULLIF(SUM(live_target_count), 0)",
+                "Cumulative distinct live targets divided by current live scope. Group or filter to one workday.",
+                ".2%",
+            ),
+            (
+                "daily_targets_worked",
+                "SUM(daily_distinct_target_count)",
+                "Distinct targets worked in the displayed selected-workday groups.",
+                "",
+            ),
+            (
+                "field_production_submissions",
+                "SUM(production_submission_count)",
+                "Direct field production submissions.",
+                "",
+            ),
+            (
+                "breeding_source_details",
+                "SUM(breeding_source_detail_count)",
+                "Field breeding-source detail events, distinct from the reported habitat total.",
+                "",
+            ),
+            (
+                "reported_breeding_habitats",
+                "SUM(reported_breeding_habitat_count)",
+                "Source-reported breeding habitat count from field details.",
+                "",
+            ),
+            (
+                "field_larval_positivity_ratio",
+                "SUM(larval_positive_detail_count)::numeric / NULLIF(SUM(larval_presence_answered_detail_count), 0)",
+                "Larval-positive field details divided by details with an applicable answered presence value.",
+                ".2%",
+            ),
+            (
+                "field_reported_temphos_ml",
+                "SUM(reported_temphos_ml)",
+                "Temphos quantity reported in field work, in millilitres.",
+                ".2f",
+            ),
+            (
+                "field_reported_growth_regulator_grams",
+                "SUM(reported_growth_regulator_grams)",
+                "Growth-regulator quantity reported in field work, in grams.",
+                ".2f",
+            ),
+        ],
+    },
+    "lsm_supervision_progress_workday": {
+        "description": (
+            "July 2026 supervisor/selected-field-team/workday reporting and "
+            "direct-field reconciliation. Source, derived, and direct progress "
+            "remain separate and are not blended into a score."
+        ),
+        "grain": "operational supervisor, selected field team, and selected workday",
+        "main_dttm_col": "latest_report_source_date",
+        "datetime_columns": {
+            "latest_report_source_date",
+            "latest_report_submission_created_date",
+            "latest_report_finished_entry_time",
+            "latest_direct_source_date",
+            "latest_direct_submission_created_date",
+        },
+        "metrics": [
+            (
+                "expected_managed_teams",
+                "COUNT(DISTINCT CASE WHEN current_managed_team_flag THEN field_team_uid END)",
+                "Current managed field teams; group by operational supervisor and workday.",
+                "",
+            ),
+            (
+                "reported_managed_teams",
+                "COUNT(DISTINCT CASE WHEN current_managed_team_flag AND observation_status = 'observed' THEN field_team_uid END)",
+                "Current managed field teams with a selected latest supervision report; group by supervisor and workday.",
+                "",
+            ),
+            (
+                "missing_managed_teams",
+                "GREATEST(COUNT(DISTINCT CASE WHEN current_managed_team_flag THEN field_team_uid END) - COUNT(DISTINCT CASE WHEN current_managed_team_flag AND observation_status = 'observed' THEN field_team_uid END), 0)",
+                "Expected current managed teams minus teams with a report; this is reporting visibility, not a performance grade.",
+                "",
+            ),
+            (
+                "direct_snapshot_progress_ratio",
+                "SUM(direct_cumulative_snapshot_target_count)::numeric / NULLIF(SUM(direct_go_live_target_count), 0)",
+                "Direct-field cumulative snapshot progress. Group or filter to one workday.",
+                ".2%",
+            ),
+        ],
+    },
+    "lsm_larvicide_reported_workday": {
+        "description": (
+            "July 2026 reported larvicide movement quantities by supervisor, "
+            "selected team, workday, product, native unit, base unit, and "
+            "movement. This is not an inventory balance or custody ledger."
+        ),
+        "grain": "supervisor, selected field team, workday, product, native unit, base unit, and movement",
+        "main_dttm_col": "latest_source_date",
+        "datetime_columns": {
+            "latest_source_date",
+            "latest_submission_created_date",
+            "latest_finished_entry_time",
+        },
+        "metrics": [
+            (
+                "movement_details",
+                "SUM(movement_detail_count)",
+                "Reported larvicide movement detail rows.",
+                "",
+            ),
+            (
+                "native_reported_quantity",
+                "SUM(reported_single_field_native_quantity)",
+                "Reported applicable quantity in the submitted native unit; group by product, native unit, and movement.",
+                ".2f",
+            ),
+            (
+                "normalized_reported_quantity",
+                "SUM(reported_single_field_normalized_quantity)",
+                "Accepted product-specific base-unit quantity; never combine grams and millilitres.",
+                ".2f",
+            ),
+            (
+                "larvicide_diagnostic_rows",
+                "SUM(missing_applicable_quantity_row_count + nonapplicable_quantity_row_count + negative_quantity_row_count + journal_candidate_delta_row_count)",
+                "Visible field-applicability and consistency diagnostics; not inventory variance.",
+                "",
+            ),
+        ],
+    },
+    "lsm_entomology_observation_summary": {
+        "description": (
+            "July 2026 indoor/outdoor entomology observations with explicit "
+            "phase and compatible surveillance context. It does not claim "
+            "causal campaign effect."
+        ),
+        "grain": "phase, form, surveillance context, station, target, supervisor, and submitting team",
+        "main_dttm_col": "latest_source_date",
+        "datetime_columns": {
+            "first_source_date",
+            "latest_source_date",
+            "latest_submission_created_date",
+            "latest_finished_entry_time",
+        },
+        "metrics": [
+            (
+                "entomology_visits",
+                "SUM(visit_count)",
+                "Entomology visits in compatible phase and collection context.",
+                "",
+            ),
+            (
+                "habitat_positivity_ratio",
+                "SUM(habitats_positive_count) / NULLIF(SUM(habitats_explored_count), 0)",
+                "Positive indoor habitats divided by explored habitats in compatible groups.",
+                ".2%",
+            ),
+            (
+                "entomology_larval_positivity_ratio",
+                "SUM(larval_positive_detail_count)::numeric / NULLIF(SUM(larval_presence_answered_detail_count), 0)",
+                "Larval-positive outdoor details divided by answered applicable details.",
+                ".2%",
+            ),
+            (
+                "adult_positivity_ratio",
+                "SUM(adult_positive_visit_count)::numeric / NULLIF(SUM(adult_presence_answered_visit_count), 0)",
+                "Adult-positive indoor visits divided by visits with an answered adult-presence value.",
+                ".2%",
+            ),
+            (
+                "adult_mosquitoes_collected",
+                "SUM(adult_mosquitoes_collected)",
+                "Adult mosquitoes collected in the displayed compatible method/mode context.",
+                "",
+            ),
+        ],
+    },
+    "lsm_data_quality_issue": {
+        "description": (
+            "Open July 2026 LSM data-quality issues at issue-code plus affected "
+            "lineage grain. Warnings remain visible and do not exclude metric "
+            "rows or become a performance score."
+        ),
+        "grain": "issue code and affected lineage key",
+        "main_dttm_col": "source_date",
+        "datetime_columns": {"source_date", "submission_created_date"},
+        "metrics": [
+            (
+                "open_issue_rows",
+                "COUNT(*)",
+                "Open issue-code and affected-lineage rows.",
+                "",
+            ),
+            (
+                "affected_submissions",
+                "COUNT(DISTINCT submission_uid)",
+                "Submissions affected by visible issue rows.",
+                "",
+            ),
+            (
+                "affected_details",
+                "COUNT(DISTINCT detail_event_id)",
+                "Detail events affected by visible issue rows.",
+                "",
+            ),
+        ],
+    },
+    "lsm_field_intervention_workday": {
+        "description": (
+            "Exploded intervention-category companion over the checked field "
+            "progress surface. Empty before applicable field production values "
+            "is a valid state."
+        ),
+        "grain": "field progress row and intervention category",
+        "main_dttm_col": None,
+        "datetime_columns": set(),
+        "metrics": [
+            (
+                "intervention_details",
+                "SUM(intervention_detail_count)",
+                "Field details reporting the intervention category; one detail may contribute to multiple categories.",
+                "",
+            )
+        ],
+    },
+}
+
+
+COLUMN_OVERRIDES = {
+    "activity_uid": "Fixed DataRun activity UID for the July 2026 LSM activity.",
+    "template_uid": "DataRun template UID owning the displayed row.",
+    "workday_option_uid": "Option UID selected by the team for the operational workday.",
+    "workday_code": "Code of the team-selected operational workday.",
+    "workday_name": "Display label of the team-selected operational workday.",
+    "workday_sort_order": "Metadata sort order of the selected operational workday.",
+    "go_live_target_count": "Stable insert-once go-live snapshot target denominator at this row grain.",
+    "live_target_count": "Current live target count at rebuild time at this row grain.",
+    "cumulative_snapshot_target_count": "Distinct snapshot targets observed up to and including this workday.",
+    "cumulative_live_target_count": "Distinct current-live targets observed up to and including this workday.",
+    "cumulative_snapshot_progress_ratio": "Cumulative snapshot targets divided by the stable go-live denominator for this row.",
+    "source_reported_performance_ratio": "Cumulative performance ratio reported directly by the supervisor form.",
+    "derived_reported_covered_ratio": "Covered divided by covered plus remaining using supervisor-reported components.",
+    "direct_cumulative_snapshot_progress_percent": "Direct-field snapshot progress multiplied by 100; not the supervisor-reported ratio.",
+    "reported_single_field_native_quantity": "Applicable reported larvicide quantity in the submitted native unit.",
+    "reported_single_field_normalized_quantity": "Applicable reported larvicide quantity converted to the accepted product-specific base unit.",
+    "base_unit_code": "Accepted product-specific normalized unit code; grams and millilitres are never combined.",
+    "unit_multiplier": "Multiplier from the submitted product/unit combination to its accepted base unit.",
+    "product_unit_status": "Whether the product and native-unit combination has an accepted normalization mapping.",
+    "entomology_phase": "Explicit entomology phase such as pre-campaign; it is not a causal effect label.",
+    "issue_severity": "Visible issue severity: warning or unresolved; not a performance grade.",
+    "issue_status": "Current issue state; operational surfaces currently emit open issues.",
+    "issue_detail": "Plain-language explanation of the detected issue.",
+    "lineage_key": "Stable affected lineage identifier at the declared lineage type.",
+}
+
+
+LABEL_ACRONYMS = {
+    "id": "ID",
+    "json": "JSON",
+    "lsm": "LSM",
+    "ml": "mL",
+    "uid": "UID",
+}
+
+
+def humanize(name):
+    return name.replace("_", " ")
+
+
+def label_for(name):
+    return " ".join(
+        LABEL_ACRONYMS.get(part, part.capitalize()) for part in name.split("_")
+    )
+
+
+def description_for(name, grain):
+    if name in COLUMN_OVERRIDES:
+        return COLUMN_OVERRIDES[name]
+    if name.endswith("_key"):
+        return f"Stable technical key for {humanize(name[:-4])} at {grain} grain."
+    if name.endswith("_uid"):
+        return f"DataRun unique identifier for {humanize(name[:-4])} at {grain} grain."
+    if name.endswith("_code"):
+        return f"Source or resolved code for {humanize(name[:-5])} at {grain} grain."
+    if name.endswith("_name"):
+        return f"Display name for {humanize(name[:-5])} at {grain} grain."
+    if name.endswith("_seconds"):
+        return f"Observed {humanize(name[:-8])} in seconds at {grain} grain."
+    if name.endswith("_grams") or "_grams_" in name:
+        return f"{humanize(name)} in grams at {grain} grain."
+    if name.endswith("_ml") or "_ml_" in name:
+        return f"{humanize(name)} in millilitres at {grain} grain."
+    if name.endswith("_quantity"):
+        return f"{humanize(name)} at {grain} grain; interpret only with its product and unit columns."
+    if name.endswith("_ratio"):
+        return f"Ratio for {humanize(name[:-6])} at {grain} grain; aggregate from its numerator and denominator."
+    if name.endswith("_percent"):
+        return f"Percentage for {humanize(name[:-8])} at {grain} grain; stored on a 0-100 scale."
+    if name.endswith("_count"):
+        return f"Count of {humanize(name[:-6])} at {grain} grain."
+    if name.endswith("_flag"):
+        return f"Boolean flag for {humanize(name[:-5])} at {grain} grain."
+    if name.endswith("_status"):
+        return f"Visible status for {humanize(name[:-7])} at {grain} grain."
+    if name.endswith("_json"):
+        return f"JSON representation of {humanize(name[:-5])} at {grain} grain; not a measure to sum."
+    if name.endswith("_date") or name.endswith("_time") or "_date_" in name:
+        return f"Operational {humanize(name)} at {grain} grain; not Airbyte or event/tall transformation time."
+    if name.startswith("go_live_"):
+        return f"Stable go-live snapshot {humanize(name[8:])} at {grain} grain."
+    if name.startswith("live_"):
+        return f"Current live-scope {humanize(name[5:])} at {grain} grain."
+    if name.startswith("daily_"):
+        return f"Selected-workday {humanize(name[6:])} at {grain} grain."
+    if name.startswith("cumulative_"):
+        return f"Cumulative-through-workday {humanize(name[11:])} at {grain} grain."
+    if name.startswith("reported_"):
+        return f"Source-reported {humanize(name[9:])} at {grain} grain."
+    if name.startswith("direct_"):
+        return f"Direct-field {humanize(name[7:])} at {grain} grain."
+    if name.startswith("latest_") or name.startswith("first_"):
+        return f"Operational {humanize(name)} at {grain} grain."
+    return f"LSM operational field {humanize(name)} carried at {grain} grain."
+
+
+def parse_required_ids():
+    raw_database_id = os.environ.get("LSM_SUPERSET_DATABASE_ID")
+    raw_dataset_ids = os.environ.get("LSM_SUPERSET_DATASET_IDS")
+    if not raw_database_id or not raw_dataset_ids:
+        raise SystemExit(
+            "Set LSM_SUPERSET_DATABASE_ID and LSM_SUPERSET_DATASET_IDS before running"
+        )
+    try:
+        database_id = int(raw_database_id)
+        dataset_ids = json.loads(raw_dataset_ids)
+    except (TypeError, ValueError, json.JSONDecodeError) as exc:
+        raise SystemExit(f"Invalid dataset/database ID input: {exc}") from exc
+    if set(dataset_ids) != set(DATASETS):
+        missing = sorted(set(DATASETS) - set(dataset_ids))
+        extra = sorted(set(dataset_ids) - set(DATASETS))
+        raise SystemExit(f"Dataset ID map mismatch; missing={missing}, extra={extra}")
+    normalized = {name: int(dataset_id) for name, dataset_id in dataset_ids.items()}
+    if any(dataset_id <= 0 for dataset_id in normalized.values()):
+        raise SystemExit("Every dataset ID must be a positive integer")
+    if len(set(normalized.values())) != len(normalized):
+        raise SystemExit("Dataset IDs must be unique")
+    return database_id, normalized
+
+
+def set_if_present(obj, attr, value):
+    if hasattr(obj, attr):
+        setattr(obj, attr, value)
+
+
+DATABASE_ID, DATASET_IDS = parse_required_ids()
+app = create_app()
+
+with app.app_context():
+    from superset import db
+    from superset.connectors.sqla.models import SqlaTable, SqlMetric
+
+    for dataset_name, spec in DATASETS.items():
+        dataset_id = DATASET_IDS[dataset_name]
+        dataset = db.session.get(SqlaTable, dataset_id)
+        if dataset is None:
+            raise SystemExit(f"Dataset {dataset_id} not found")
+        if dataset.table_name != dataset_name:
+            raise SystemExit(
+                f"Dataset {dataset_id} is {dataset.table_name}, expected {dataset_name}"
+            )
+        if dataset.database_id != DATABASE_ID:
+            raise SystemExit(
+                f"Dataset {dataset_id} database is {dataset.database_id}, expected {DATABASE_ID}"
+            )
+        if dataset.schema != "lsm_work":
+            raise SystemExit(
+                f"Dataset {dataset_id} schema is {dataset.schema}, expected lsm_work"
+            )
+
+        dataset.fetch_metadata()
+        dataset.description = spec["description"]
+        dataset.main_dttm_col = spec["main_dttm_col"]
+
+        missing_descriptions = []
+        missing_labels = []
+        for column in dataset.columns:
+            column.description = description_for(column.column_name, spec["grain"])
+            set_if_present(column, "verbose_name", label_for(column.column_name))
+            column.is_dttm = column.column_name in spec["datetime_columns"]
+            if not column.description:
+                missing_descriptions.append(column.column_name)
+            if hasattr(column, "verbose_name") and not column.verbose_name:
+                missing_labels.append(column.column_name)
+
+        expected_metric_names = {metric[0] for metric in spec["metrics"]}
+        existing_metrics = {metric.metric_name: metric for metric in dataset.metrics}
+        for metric_name, expression, description, d3format in spec["metrics"]:
+            metric = existing_metrics.get(metric_name)
+            if metric is None:
+                metric = SqlMetric(metric_name=metric_name, table_id=dataset.id)
+                db.session.add(metric)
+            metric.expression = expression
+            metric.description = description
+            metric.d3format = d3format
+            set_if_present(metric, "verbose_name", label_for(metric_name))
+
+        db.session.flush()
+        print(
+            f"{dataset.id}|{dataset.table_name}|columns={len(dataset.columns)}|"
+            f"missing_col_desc={len(missing_descriptions)}|"
+            f"missing_col_label={len(missing_labels)}|"
+            f"managed_metrics={len(expected_metric_names)}"
+        )
+        if missing_descriptions or missing_labels:
+            raise SystemExit(
+                f"Incomplete metadata for {dataset_name}: "
+                f"descriptions={missing_descriptions}, labels={missing_labels}"
+            )
+
+    db.session.commit()
