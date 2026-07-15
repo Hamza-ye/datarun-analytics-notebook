@@ -26,6 +26,12 @@ projection: all 14 raw-lineage rows returned in 261 ms with no measurable
 service-memory rise. No Superset/PostgreSQL setting or resource, dataset
 semantic, column, grain, or chart presentation changed.
 
+Freshness standing: the repository-owned quality refresh timer is enabled on
+`postgresql.lab`. It checks the relevant canonical source signature every 15
+minutes, waits ten minutes for changing extraction state to settle, refreshes
+only after advancement, and skips unchanged data. The first controlled run
+succeeded and the immediate second run proved the unchanged skip path.
+
 | date | action | asset type | Superset ID/UUID | title/name | source | status | note |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | 2026-07-15 | create | virtual dataset | 185 | `lsm_submission_status_workday` | `lsm_work.lsm_submission_status_workday` | active | owned by `admin`; complete checked metadata |

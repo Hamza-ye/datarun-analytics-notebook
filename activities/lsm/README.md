@@ -54,6 +54,9 @@ when reassessing LSM configuration.
 - [First-production checkpoint](provenance/lsm004_first_production_sync_2026-07-15.md):
   accepted form-specific date boundary and the two official warehouse opening
   rows recognized by the remote first-sync checks.
+- [Quality serving refresh checkpoint](provenance/lsm005_quality_serving_refresh_control_2026-07-15.md):
+  remote materialized quality acceptance and installed repository-owned
+  source-advance refresh control.
 - [Daily operations check](scripts/10_check_lsm_daily_operations.sql):
   replayable structural drift, raw operational freshness, scope-change,
   version/field, reference, and visible-quality review without stale/fresh or
