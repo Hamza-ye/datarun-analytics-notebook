@@ -23,3 +23,9 @@ when reassessing LSM configuration.
   dated source and configuration evidence for the current activity.
 - [Topology profiling SQL](scripts/00_profile_lsm_2026_operational_topology.sql):
   reproducible queries supporting the Step 0 profile.
+- [Metric selection assessment](provenance/lsm001_metric_selection_assessment_2026-07-15.md):
+  dated observed-source and metric-candidate evidence for the bounded Step 1
+  selections.
+- [Observed-source profile](scripts/01_profile_lsm_2026_observed_source.sql) and
+  [metric-candidate profile](scripts/02_profile_lsm_2026_metric_candidates.sql):
+  replayable read-only evidence queries supporting the assessment.
