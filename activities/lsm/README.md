@@ -37,3 +37,10 @@ when reassessing LSM configuration.
   [local build checkpoint](provenance/lsm002_observed_and_readiness_build_2026-07-15.md):
   checked source-faithful facts and zero-row-safe assignment/form readiness for
   the current activity.
+- [Authority build](scripts/05_build_lsm_authority_projections.sql),
+  [authority checks](scripts/06_check_lsm_authority_projections.sql),
+  [operational metric build](scripts/07_build_lsm_operational_metrics.sql),
+  [metric checks](scripts/08_check_lsm_operational_metrics.sql), and
+  [local metric checkpoint](provenance/lsm003_operational_metric_build_2026-07-15.md):
+  row-conserving responsibility projections plus Day-1-ready progress,
+  supervision, larvicide, entomology, and visible quality surfaces.
