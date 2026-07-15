@@ -51,3 +51,7 @@ when reassessing LSM configuration.
 - [First-production check](scripts/09_check_lsm_first_production_sync.sql):
   pending-safe reconciliation that becomes the blocking first-sync database
   check as soon as field, supervision, or larvicide production rows arrive.
+- [Daily operations check](scripts/10_check_lsm_daily_operations.sql):
+  replayable structural drift, raw operational freshness, scope-change,
+  version/field, reference, and visible-quality review without stale/fresh or
+  performance thresholds.
