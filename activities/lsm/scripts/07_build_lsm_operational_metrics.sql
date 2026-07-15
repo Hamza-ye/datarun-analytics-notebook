@@ -235,7 +235,22 @@ SELECT
           OR COALESCE(duplicate.duplicate_submission_count, 0) > 0
             THEN 'valid_with_warning'
         ELSE 'valid'
-    END AS metric_quality_status
+    END AS metric_quality_status,
+    CASE
+        WHEN COALESCE(
+            expected.workday_sort_order,
+            observed.workday_sort_order
+        ) IS NOT NULL
+            THEN (
+                     SELECT activity.start_date::date
+                     FROM public.activity activity
+                     WHERE activity.uid = 'GipTtuKF85W'
+                 )
+                 + COALESCE(
+                       expected.workday_sort_order,
+                       observed.workday_sort_order
+                   )::integer - 1
+    END AS workday_date
 FROM expected_axis expected
 FULL JOIN observation observed
     ON observed.operational_role = expected.operational_role
@@ -694,7 +709,20 @@ SELECT
           OR COALESCE(detail.detail_warning_count, 0) > 0
             THEN 'valid_with_warning'
         ELSE 'valid'
-    END AS metric_quality_status
+    END AS metric_quality_status,
+    CASE
+        WHEN COALESCE(axis.workday_sort_order, daily.workday_sort_order)
+             IS NOT NULL
+            THEN (
+                     SELECT activity.start_date::date
+                     FROM public.activity activity
+                     WHERE activity.uid = 'GipTtuKF85W'
+                 )
+                 + COALESCE(
+                       axis.workday_sort_order,
+                       daily.workday_sort_order
+                   )::integer - 1
+    END AS workday_date
 FROM expected_axis axis
 FULL JOIN daily_submission daily
     ON daily.team_uid = axis.team_uid
@@ -868,7 +896,8 @@ SELECT
         AS workday_option_uid,
     COALESCE(axis.workday_code, report.workday_code) AS workday_code,
     COALESCE(axis.workday_name, report.workday_code) AS workday_name,
-    axis.workday_sort_order,
+    COALESCE(axis.workday_sort_order, resolved_workday.workday_sort_order)
+        AS workday_sort_order,
     axis.field_team_uid IS NOT NULL AS current_managed_team_flag,
     COALESCE(expected.expected_managed_team_count, 0)
         AS expected_managed_team_count,
@@ -956,12 +985,26 @@ SELECT
                   round(report.derived_covered_ratio, 2)
           ) THEN 'valid_with_warning'
         ELSE 'valid'
-    END AS metric_quality_status
+    END AS metric_quality_status,
+    CASE
+        WHEN resolved_workday.workday_sort_order IS NOT NULL
+            THEN (
+                     SELECT activity.start_date::date
+                     FROM public.activity activity
+                     WHERE activity.uid = 'GipTtuKF85W'
+                 )
+                 + resolved_workday.workday_sort_order::integer - 1
+    END AS workday_date
 FROM expected_axis axis
 FULL JOIN latest_report report
     ON report.operational_supervisor_team_uid = axis.supervisor_team_uid
    AND report.selected_team_uid = axis.field_team_uid
    AND report.workday_option_uid = axis.workday_option_uid
+LEFT JOIN workday_option resolved_workday
+    ON resolved_workday.workday_option_uid = COALESCE(
+        axis.workday_option_uid,
+        report.workday_option_uid
+    )
 LEFT JOIN expected_count expected
     ON expected.supervisor_team_uid = COALESCE(
         axis.supervisor_team_uid,
@@ -1195,7 +1238,8 @@ SELECT
         AS workday_option_uid,
     COALESCE(axis.workday_code, report.workday_code) AS workday_code,
     COALESCE(axis.workday_name, report.workday_code) AS workday_name,
-    axis.workday_sort_order,
+    COALESCE(axis.workday_sort_order, resolved_workday.workday_sort_order)
+        AS workday_sort_order,
     axis.field_team_uid IS NOT NULL AS current_managed_team_flag,
     report.larvicide_option_uid,
     report.larvicide_code,
@@ -1262,12 +1306,26 @@ SELECT
           OR COALESCE(report.authority_warning_row_count, 0) > 0
             THEN 'valid_with_warning'
         ELSE 'valid'
-    END AS metric_quality_status
+    END AS metric_quality_status,
+    CASE
+        WHEN resolved_workday.workday_sort_order IS NOT NULL
+            THEN (
+                     SELECT activity.start_date::date
+                     FROM public.activity activity
+                     WHERE activity.uid = 'GipTtuKF85W'
+                 )
+                 + resolved_workday.workday_sort_order::integer - 1
+    END AS workday_date
 FROM expected_axis axis
 FULL JOIN reported report
     ON report.operational_supervisor_team_uid = axis.supervisor_team_uid
    AND report.selected_team_uid = axis.field_team_uid
-   AND report.workday_option_uid = axis.workday_option_uid;
+   AND report.workday_option_uid = axis.workday_option_uid
+LEFT JOIN workday_option resolved_workday
+    ON resolved_workday.workday_option_uid = COALESCE(
+        axis.workday_option_uid,
+        report.workday_option_uid
+    );
 
 COMMENT ON VIEW lsm_work.lsm_larvicide_reported_workday IS
     'One current managed or observed applicable selected field team/supervisor/workday/product/native-unit/base-unit/movement group, with supervisor-level opening/closing rows retaining null selected team as not applicable, zero state, raw reported components, product-specific normalized quantities beside native values, field-level consistency diagnostics, and no inventory-balance claim.';

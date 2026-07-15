@@ -581,6 +581,40 @@ check_result AS (
 
     UNION ALL
     SELECT
+        'workday_date_mapping_mismatch', true, count(*),
+        'selected workday dates equal activity start date plus metadata sort order minus one'
+    FROM (
+        SELECT workday_code, workday_sort_order, workday_date
+        FROM check_submission_status
+        UNION ALL
+        SELECT workday_code, workday_sort_order, workday_date
+        FROM check_field_progress
+        UNION ALL
+        SELECT workday_code, workday_sort_order, workday_date
+        FROM check_supervision_progress
+        UNION ALL
+        SELECT workday_code, workday_sort_order, workday_date
+        FROM check_larvicide_reported
+    ) metric
+    WHERE (
+              metric.workday_code IS NOT NULL
+              AND (
+                  metric.workday_sort_order IS NULL
+                  OR metric.workday_date IS NULL
+              )
+          )
+       OR metric.workday_date IS DISTINCT FROM CASE
+              WHEN metric.workday_sort_order IS NOT NULL
+                  THEN (
+                           SELECT activity.start_date::date
+                           FROM public.activity activity
+                           WHERE activity.uid = 'GipTtuKF85W'
+                       )
+                       + metric.workday_sort_order::integer - 1
+          END
+
+    UNION ALL
+    SELECT
         'current_visible_quality_issues', false, count(*),
         'current warnings/unresolved issues stay visible without blocking surface deployment'
     FROM check_quality_issue

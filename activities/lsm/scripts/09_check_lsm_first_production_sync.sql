@@ -68,16 +68,57 @@ check_result AS (
     UNION ALL
     SELECT
         'production_classification_boundary_mismatch', true, count(*),
-        'field/supervision/larvicide creation time agrees with the activity-start production rule'
+        'form role and operational date agree with the confirmed date-level production rule'
     FROM first_sync_observed_submission
     WHERE operational_role IN (
               'field_work', 'supervision', 'larvicide_movement'
           )
       AND production_classification IS DISTINCT FROM CASE
-              WHEN submission_created_date >= activity_start_date
-                  THEN 'production'
+              WHEN operational_role IN ('field_work', 'supervision')
+                  THEN CASE
+                      WHEN COALESCE(
+                               source_date::date,
+                               submission_created_date::date
+                           ) >= activity_start_date::date
+                          THEN 'production'
+                      ELSE 'training_test'
+                  END
+              WHEN operational_role = 'larvicide_movement'
+                  THEN CASE
+                      WHEN larvicide_movement_code_count = 0
+                          THEN 'unclassified_missing_movement'
+                      WHEN larvicide_warehouse_balance_movement_code_count > 0
+                          THEN 'production'
+                      WHEN workday_option_uid IS NOT NULL
+                       AND COALESCE(
+                               source_date::date,
+                               submission_created_date::date
+                           ) >= activity_start_date::date
+                          THEN 'production'
+                      ELSE 'training_test'
+                  END
               ELSE 'training_test'
           END
+
+    UNION ALL
+    SELECT
+        'larvicide_detail_classification_boundary_mismatch', true, count(*),
+        'warehouse balances are official while field-team movements start on the activity calendar date'
+    FROM first_sync_larvicide_authority
+    WHERE production_classification IS DISTINCT FROM CASE
+        WHEN lower(movement_code) IN ('opening', 'closing')
+            THEN 'production'
+        WHEN workday_option_uid IS NOT NULL
+         AND COALESCE(
+                 source_date::date,
+                 submission_created_date::date
+             ) >= (
+                 SELECT activity.start_date::date
+                 FROM public.activity activity
+                 WHERE activity.uid = 'GipTtuKF85W'
+             ) THEN 'production'
+        ELSE 'training_test'
+    END
 
     UNION ALL
     SELECT
@@ -91,7 +132,8 @@ check_result AS (
         'production_source_date_missing', true, count(*),
         'every operational production submission retains its selected business date'
     FROM operational_production
-    WHERE source_date IS NULL
+    WHERE operational_role IN ('field_work', 'supervision')
+      AND source_date IS NULL
 
     UNION ALL
     SELECT
@@ -107,7 +149,7 @@ check_result AS (
         'production_root_or_scope_unresolved', true, count(*),
         'every operational production submission has one active root and accepted activity/template eligibility'
     FROM operational_production
-    WHERE root_integrity_status <> 'one_active_root'
+    WHERE root_integrity_status <> 'valid'
        OR activity_template_scope_key IS NULL
        OR activity_template_scope_quality_status = 'unresolved'
 

@@ -205,12 +205,22 @@ an unexpected version creates a quality issue; it is not silently deleted.
 The observed layer implements the production and entomology rules in
 `LSM_2026_OPERATIONAL_ANALYTICS_CONTRACT.md`:
 
-- field/supervision/movement before activity start: `training_test`;
-- field/supervision/movement at/after start: `production`;
-- entomology source date from `2026-07-12` up to activity start:
+- field/supervision operational date before `activity.start_date::date`:
+  `training_test`;
+- field/supervision operational date at/after `activity.start_date::date`:
+  `production`, using source date and falling back to submission creation date
+  only when source date is missing;
+- larvicide opening/closing: `production`, including official pre-start
+  warehouse balances;
+- other larvicide movements before the activity start date: `training_test`;
+- other larvicide movements at/after the activity start date with a selected
+  workday: `production`;
+- entomology source date from `2026-07-12` up to
+  `activity.start_date::date`:
   `production` + `pre_campaign`;
 - earlier entomology: `training_test`;
-- entomology at/after start: `production` + `during_or_unclassified` until a
+- entomology at/after the activity start date: `production` +
+  `during_or_unclassified` until a
   post boundary is accepted; and
 - missing applicable source date: `unclassified_missing_source_date`.
 

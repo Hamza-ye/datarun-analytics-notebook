@@ -112,6 +112,35 @@ root_context AS (
        AND option_value.deleted_at IS NULL
     GROUP BY submission.uid
 ),
+larvicide_movement_context AS (
+    SELECT
+        submission.uid AS submission_uid,
+        count(DISTINCT lower(option_value.code)) FILTER (
+            WHERE lower(element.safe_name) = 'larvicidemovement'
+              AND option_value.code IS NOT NULL
+        ) AS movement_code_count,
+        count(DISTINCT lower(option_value.code)) FILTER (
+            WHERE lower(element.safe_name) = 'larvicidemovement'
+              AND lower(option_value.code) IN ('opening', 'closing')
+        ) AS warehouse_balance_movement_code_count,
+        count(DISTINCT lower(option_value.code)) FILTER (
+            WHERE lower(element.safe_name) = 'larvicidemovement'
+              AND lower(option_value.code) NOT IN ('opening', 'closing')
+        ) AS field_team_movement_code_count
+    FROM active_submission submission
+    LEFT JOIN active_event event
+        ON event.submission_uid = submission.uid
+    LEFT JOIN public.tall_canonical value
+        ON value.submission_uid = submission.uid
+       AND value.instance_key = event.event_id
+    LEFT JOIN public.canonical_element element
+        ON element.id = value.canonical_element_id
+    LEFT JOIN public.option_value option_value
+        ON option_value.uid = value.value_ref_uid
+       AND option_value.deleted_at IS NULL
+    WHERE submission.operational_role = 'larvicide_movement'
+    GROUP BY submission.uid
+),
 current_assignment AS (
     SELECT
         relationship.assignment_uid,
@@ -169,6 +198,12 @@ submission_context AS (
         root.workday_code,
         root.workday_name,
         root.source_date_text,
+        COALESCE(movement.movement_code_count, 0)
+            AS larvicide_movement_code_count,
+        COALESCE(movement.warehouse_balance_movement_code_count, 0)
+            AS larvicide_warehouse_balance_movement_code_count,
+        COALESCE(movement.field_team_movement_code_count, 0)
+            AS larvicide_field_team_movement_code_count,
         CASE
             WHEN root.source_date_text ~
                  '^[0-9]{4}-[0-9]{2}-[0-9]{2}([ T].*)?$'
@@ -238,6 +273,8 @@ submission_context AS (
         ON summary.submission_uid = submission.uid
     LEFT JOIN root_context root
         ON root.submission_uid = submission.uid
+    LEFT JOIN larvicide_movement_context movement
+        ON movement.submission_uid = submission.uid
     LEFT JOIN public.assignment recorded_assignment
         ON recorded_assignment.uid = submission.assignment_uid
     LEFT JOIN public.team recorded_team
@@ -360,14 +397,35 @@ SELECT
                 WHEN context.source_date IS NULL
                     THEN 'unclassified_missing_source_date'
                 WHEN context.source_date >= timestamp '2026-07-12 00:00:00'
-                 AND context.source_date < context.activity_start_date
+                 AND context.source_date < context.activity_start_date::date
                     THEN 'production'
-                WHEN context.source_date >= context.activity_start_date
+                WHEN context.source_date >= context.activity_start_date::date
                     THEN 'production'
                 ELSE 'training_test'
             END
-        WHEN context.created_date >= context.activity_start_date
-            THEN 'production'
+        WHEN context.operational_role IN ('field_work', 'supervision') THEN
+            CASE
+                WHEN COALESCE(
+                         context.source_date::date,
+                         context.created_date::date
+                     ) >= context.activity_start_date::date
+                    THEN 'production'
+                ELSE 'training_test'
+            END
+        WHEN context.operational_role = 'larvicide_movement' THEN
+            CASE
+                WHEN context.larvicide_movement_code_count = 0
+                    THEN 'unclassified_missing_movement'
+                WHEN context.larvicide_warehouse_balance_movement_code_count > 0
+                    THEN 'production'
+                WHEN context.workday_option_uid IS NOT NULL
+                 AND COALESCE(
+                         context.source_date::date,
+                         context.created_date::date
+                     ) >= context.activity_start_date::date
+                    THEN 'production'
+                ELSE 'training_test'
+            END
         ELSE 'training_test'
     END AS production_classification,
     CASE
@@ -377,9 +435,9 @@ SELECT
         ) THEN 'not_applicable'
         WHEN context.source_date IS NULL THEN 'unclassified_missing_source_date'
         WHEN context.source_date >= timestamp '2026-07-12 00:00:00'
-         AND context.source_date < context.activity_start_date
+         AND context.source_date < context.activity_start_date::date
             THEN 'pre_campaign'
-        WHEN context.source_date >= context.activity_start_date
+        WHEN context.source_date >= context.activity_start_date::date
             THEN 'during_or_unclassified'
         ELSE 'training_test'
     END AS entomology_phase,
@@ -469,7 +527,10 @@ SELECT
               AND context.source_date IS NULL
           ) THEN 'valid_with_warning'
         ELSE 'valid'
-    END AS observed_quality_status
+    END AS observed_quality_status,
+    context.larvicide_movement_code_count,
+    context.larvicide_warehouse_balance_movement_code_count,
+    context.larvicide_field_team_movement_code_count
 FROM submission_context context;
 
 COMMENT ON VIEW lsm_work.lsm_observed_submission IS
@@ -992,7 +1053,19 @@ SELECT
     detail.template_version_no,
     detail.current_template_version_flag,
     detail.submission_uid,
-    detail.production_classification,
+    CASE
+        WHEN lower(max(value.resolved_option_code) FILTER (
+                 WHERE lower(value.safe_name) = 'larvicidemovement'
+             )) IN ('opening', 'closing')
+            THEN 'production'
+        WHEN detail.workday_option_uid IS NOT NULL
+         AND COALESCE(
+                 detail.source_date::date,
+                 detail.submission_created_date::date
+             ) >= detail.activity_start_date::date
+            THEN 'production'
+        ELSE 'training_test'
+    END AS production_classification,
     detail.submission_created_date,
     detail.submission_last_modified_date,
     detail.workday_option_uid,
@@ -1084,6 +1157,8 @@ GROUP BY
     detail.current_template_version_flag,
     detail.submission_uid,
     detail.production_classification,
+    detail.source_date,
+    detail.activity_start_date,
     detail.submission_created_date,
     detail.submission_last_modified_date,
     detail.workday_option_uid,

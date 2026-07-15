@@ -48,14 +48,32 @@ direct field evidence.
 
 ## Time And Production Classification
 
-All comparisons use source database timestamp values without an additional
-timezone reinterpretation.
+Campaign boundaries use `activity.start_date::date` and
+`activity.end_date::date`. The stored time component is not operationally
+meaningful and is not used to move a row between campaign days. Source database
+timestamps remain unchanged lineage and receive no additional timezone
+reinterpretation.
+
+For selected campaign workdays, `workday_date` is the operational calendar
+axis derived as `activity.start_date::date + (workday_sort_order - 1)`. This
+derived date preserves the team-selected workday for BI charts; it is not
+submission time, a technical transformation time, or a substitute for
+production classification.
 
 ### Field, supervision, and larvicide
 
-An active submission is `production` when its `created_date` is at or after the
-configured activity `start_date`. An earlier row is `training_test`.
-`last_modified_date` does not move an earlier submission into production.
+Field and supervision submissions are `production` when their selected source
+date, falling back to submission creation date only when the source date is
+missing, is on or after `activity.start_date::date`. This preserves late
+official reporting while excluding pre-start field tests.
+
+Larvicide opening and closing rows are official warehouse balance evidence
+even when recorded before the campaign start date. Other warehouse/field-team
+movements are `production` only when they resolve a selected workday and their
+source date, falling back to submission creation date, is on or after
+`activity.start_date::date`. Movement-level classification governs larvicide
+metrics so a warehouse balance is not discarded by a submission-level mixed
+movement context. `last_modified_date` never changes classification.
 
 ### Entomology
 
@@ -63,7 +81,7 @@ The confirmed official pre-campaign baseline window is:
 
 ```text
 source date >= 2026-07-12 00:00:00
-source date < configured activity start_date
+source date < configured activity start_date::date
 ```
 
 The baseline is a rule, not a closed submission-UID list. A late-arriving

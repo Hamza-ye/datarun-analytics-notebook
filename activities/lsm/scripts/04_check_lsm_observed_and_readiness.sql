@@ -187,6 +187,9 @@ view_dependency AS (
     JOIN pg_namespace source_namespace
         ON source_namespace.oid = source_class.relnamespace
     WHERE view_namespace.nspname = 'lsm_work'
+      AND view_class.relname IN (
+          SELECT expected.object_name FROM expected_object expected
+      )
       AND source_class.oid <> view_class.oid
 ),
 allowed_dependency(source_schema, source_object) AS (
@@ -547,14 +550,35 @@ check_result AS (
             WHEN submission.source_date IS NULL
                 THEN 'unclassified_missing_source_date'
             WHEN submission.source_date >= timestamp '2026-07-12 00:00:00'
-             AND submission.source_date < submission.activity_start_date
+             AND submission.source_date < submission.activity_start_date::date
                 THEN 'production'
-            WHEN submission.source_date >= submission.activity_start_date
+            WHEN submission.source_date >= submission.activity_start_date::date
                 THEN 'production'
             ELSE 'training_test'
         END
-        WHEN submission.submission_created_date >=
-             submission.activity_start_date THEN 'production'
+        WHEN submission.operational_role IN ('field_work', 'supervision')
+            THEN CASE
+                WHEN COALESCE(
+                         submission.source_date::date,
+                         submission.submission_created_date::date
+                     ) >= submission.activity_start_date::date
+                    THEN 'production'
+                ELSE 'training_test'
+            END
+        WHEN submission.operational_role = 'larvicide_movement'
+            THEN CASE
+                WHEN submission.larvicide_movement_code_count = 0
+                    THEN 'unclassified_missing_movement'
+                WHEN submission.larvicide_warehouse_balance_movement_code_count > 0
+                    THEN 'production'
+                WHEN submission.workday_option_uid IS NOT NULL
+                 AND COALESCE(
+                         submission.source_date::date,
+                         submission.submission_created_date::date
+                     ) >= submission.activity_start_date::date
+                    THEN 'production'
+                ELSE 'training_test'
+            END
         ELSE 'training_test'
     END
 
@@ -570,9 +594,9 @@ check_result AS (
         WHEN submission.source_date IS NULL
             THEN 'unclassified_missing_source_date'
         WHEN submission.source_date >= timestamp '2026-07-12 00:00:00'
-         AND submission.source_date < submission.activity_start_date
+         AND submission.source_date < submission.activity_start_date::date
             THEN 'pre_campaign'
-        WHEN submission.source_date >= submission.activity_start_date
+        WHEN submission.source_date >= submission.activity_start_date::date
             THEN 'during_or_unclassified'
         ELSE 'training_test'
     END
@@ -625,6 +649,9 @@ check_result AS (
         ON namespace.oid = object.relnamespace
     WHERE namespace.nspname = 'lsm_work'
       AND object.relkind IN ('v', 'm')
+      AND object.relname IN (
+          SELECT expected.object_name FROM expected_object expected
+      )
       AND lower(pg_get_viewdef(object.oid, true)) ~
           '(_airbyte|event\.(created_at|updated_at|submission_creation_time)|value\.(created_at|updated_at|submission_creation_time))'
 
