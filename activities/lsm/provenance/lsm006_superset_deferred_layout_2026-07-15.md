@@ -2,8 +2,8 @@
 
 Date: 2026-07-15
 
-Status: native deferred tabs deployed and metadata acceptance passed; one
-default-tab browser load remains
+Status: native deferred tabs deployed and metadata acceptance passed; browser
+evidence routed to exact serving-projection stabilization
 
 ## Saved Layout
 
@@ -38,6 +38,7 @@ result and approximately 636 MiB current memory. No PostgreSQL or Superset
 resource, timeout, cache, async-query, or secret setting changed.
 
 The source-date filter mapping and Q02 overwrite-save are external registry
-handoffs only. One browser load of the default Freshness And Readiness tab is
-the remaining runtime check before the user rearranges and polishes the saved
-dashboard.
+handoffs only. The first browser run proved inactive-tab deferral but exposed
+slow individual calculation views and native-filter option queries. The next
+checkpoint owns the resulting exact six-surface materialization and repeat
+browser acceptance.

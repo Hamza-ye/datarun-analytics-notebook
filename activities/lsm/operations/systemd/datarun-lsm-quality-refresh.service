@@ -1,5 +1,5 @@
 [Unit]
-Description=Refresh the LSM quality serving projection after source advancement
+Description=Refresh all exact LSM dashboard serving projections after source advancement
 After=postgresql@18-main.service
 Requires=postgresql@18-main.service
 

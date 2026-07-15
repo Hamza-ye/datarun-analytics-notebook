@@ -60,14 +60,17 @@ when reassessing LSM configuration.
 - [Superset deferred-layout checkpoint](provenance/lsm006_superset_deferred_layout_2026-07-15.md):
   saved eight-tab layout, chart/filter scope preservation, and metadata-only
   target acceptance.
+- [Serving-surface runtime checkpoint](provenance/lsm007_serving_surface_runtime_2026-07-15.md):
+  browser evidence, exact six-surface materialization, sequential refresh, and
+  repeat-runtime acceptance boundary.
 - [Daily operations check](scripts/10_check_lsm_daily_operations.sql):
   replayable structural drift, raw operational freshness, scope-change,
   version/field, reference, and visible-quality review without stale/fresh or
   performance thresholds.
 - [Serving projection refresh](scripts/11_refresh_lsm_serving_projections.sql):
-  concurrent exact refresh of the materialized quality surface after a
-  completed canonical source advance; the last successful rows stay readable
-  until replacement succeeds.
+  sequential concurrent refresh of all six exact materialized dashboard
+  surfaces after a completed canonical source advance; the last successful
+  rows stay readable until each replacement succeeds.
 - [Operational refresh control](operations/README.md): repository-owned source
   signature, settle guard, systemd unit/timer, and replayable installer for the
   hourly campaign and six-hour normal source cadence.

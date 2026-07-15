@@ -1,14 +1,21 @@
 # LSM Operational Refresh Control
 
-This directory owns the replayable host control that keeps the exact
-`lsm_work.lsm_data_quality_issue` serving projection aligned with advancing
-canonical LSM data.
+This directory owns the replayable host control that keeps all six exact public
+LSM dashboard serving projections aligned with advancing canonical data. The
+existing `datarun-lsm-quality-refresh` unit name is retained as the stable
+deployed control identity; its service description and refresh SQL cover every
+declared serving projection.
 
 The timer checks every 15 minutes. It refreshes only when the relevant
 `data_submission`, `events`, or `tall_canonical` source signature changes and
 the latest extraction has settled for ten minutes. This naturally follows the
 hourly campaign sync and the six-hour normal sync without hardcoding campaign
 duration or running a costly refresh on every timer tick.
+
+When advancement is accepted, the refresh computes the six projections
+sequentially so only one layered calculation consumes PostgreSQL memory at a
+time. Each concurrent replacement keeps its previous successful rows readable
+until the new exact result is ready.
 
 Airbyte extraction metadata is private controller input only. Dashboard time,
 freshness, ordering, and tie-breaking continue to use the operational columns

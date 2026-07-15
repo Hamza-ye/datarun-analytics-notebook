@@ -20,16 +20,19 @@ Runtime standing: the dashboard now uses eight native deferred tabs; every
 chart is present once, the 18 filters have compatible chart/tab scopes, and no
 markdown component exists. Metadata validation passes with live counts
 disabled. PostgreSQL had suffered global host OOM under the former eager
-24-chart layout. Q02 now reads the exact materialized serving projection and
-returns its 14 raw-lineage rows in 261 ms. No Superset/PostgreSQL setting or
-resource, dataset semantic, column, grain, or chart presentation changed. One
-default-tab browser load remains before runtime acceptance is closed.
+24-chart layout. The first tabbed browser review proved inactive charts were
+deferred, but individual live calculation views and native-filter option
+queries still took roughly 40–70 seconds. All six public dataset names now read
+exact materialized serving projections, refreshed sequentially under the same
+source-advance control. No Superset/PostgreSQL setting or resource, dataset
+semantic, column, grain, filter mapping, or chart presentation changed. Repeat
+browser acceptance remains.
 
-Freshness standing: the repository-owned quality refresh timer is enabled on
+Freshness standing: the repository-owned serving refresh timer is enabled on
 `postgresql.lab`. It checks the relevant canonical source signature every 15
 minutes, waits ten minutes for changing extraction state to settle, refreshes
-only after advancement, and skips unchanged data. The first controlled run
-succeeded and the immediate second run proved the unchanged skip path.
+the six projections sequentially only after advancement, and skips unchanged
+data.
 
 | date | action | asset type | Superset ID/UUID | title/name | source | status | note |
 | --- | --- | --- | --- | --- | --- | --- | --- |

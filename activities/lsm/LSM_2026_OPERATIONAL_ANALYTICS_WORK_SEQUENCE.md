@@ -413,9 +413,9 @@ options, classification, scope changes, unresolved references, corrections,
 metric reconciliation, and dashboard reconciliation.
 
 After each completed canonical source advance, run the tracked exact serving
-refresh before the daily check. The refresh applies only to the materialized
-quality serving projection; ordinary operational views see committed source
-changes directly, and the insert-once go-live snapshot remains stable.
+refresh before the daily check. The six public dashboard surfaces refresh
+sequentially from their internal calculation views so one layered calculation
+uses memory at a time; the insert-once go-live snapshot remains stable.
 Use the repository-owned source-advance controller for routine operation so
 hourly campaign syncs and six-hour normal syncs do not require a hardcoded
 campaign-length switch or redundant materialization.

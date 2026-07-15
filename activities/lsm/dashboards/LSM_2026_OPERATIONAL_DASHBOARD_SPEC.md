@@ -4,8 +4,9 @@ Date: 2026-07-15
 
 Status: implemented as unpublished Superset dashboard `194`; metadata,
 ownership, exact eight-tab deferred layout, filter tab scope, and
-representative single-chart validation passed. One browser-load acceptance and
-the external Q02 UI save remain before user polish.
+representative single-chart validation passed. Browser evidence required all
+six public serving surfaces to become exact materialized projections; repeat
+browser acceptance and the external Q02 UI save remain before user polish.
 
 Dashboard title:
 
@@ -374,13 +375,11 @@ acceptance suites remain the safer routine freshness path.
 
 Whole-dashboard runtime load originally failed. On 2026-07-15, concurrent
 chart requests exhausted memory on the remote PostgreSQL host twice while the
-Superset web pod remained ready. Controlled profiling then showed Q02 alone
-reached a 55-second statement timeout and 1.24 GB service peak. Its public
-dataset name now reads an exact materialized projection of the unchanged issue
-calculation; the same 14 raw-lineage rows returned in 261 ms with no measurable
-service-memory rise. Refresh is repository-controlled and retains the prior
-successful result until replacement completes. No dataset columns, grain,
-semantics, chart type, Superset/PostgreSQL resource, timeout, cache, or async
-setting changed. The deployed dashboard now uses eight native tabs so inactive
-sections do not eagerly query their charts. Metadata acceptance passes; one
-browser load of the default tab remains the final runtime check.
+Superset web pod remained ready. Native tabs stopped eager 24-chart fan-out,
+but the first browser review showed individual layered serving views and
+native-filter option queries still taking roughly 40–70 seconds. All six
+public dataset names now read exact materialized projections of their unchanged
+calculation views. The tracked refresh computes them sequentially and retains
+the prior successful rows until each replacement completes. No dataset column,
+grain, semantic, chart/filter mapping, chart type, Superset/PostgreSQL resource,
+timeout, cache, or async setting changed. Repeat browser acceptance remains.

@@ -1,5 +1,5 @@
 [Unit]
-Description=Check for completed LSM source advancement every 15 minutes
+Description=Check every 15 minutes for source advancement requiring LSM serving refresh
 
 [Timer]
 OnCalendar=*-*-* *:00/15:00

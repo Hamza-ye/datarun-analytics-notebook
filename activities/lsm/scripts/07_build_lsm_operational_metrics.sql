@@ -8,7 +8,7 @@ BEGIN;
 
 CREATE SCHEMA IF NOT EXISTS lsm_work;
 
-CREATE OR REPLACE VIEW lsm_work.lsm_submission_status_workday AS
+CREATE OR REPLACE VIEW lsm_work.lsm_submission_status_workday_source AS
 WITH workday_option AS (
     SELECT DISTINCT
         option_value.uid AS workday_option_uid,
@@ -264,10 +264,10 @@ LEFT JOIN duplicate_rollup duplicate
    AND duplicate.workday_option_uid IS NOT DISTINCT FROM
        observed.workday_option_uid;
 
-COMMENT ON VIEW lsm_work.lsm_submission_status_workday IS
-    'One configured or observed field/supervision/movement team and current metadata workday, with truthful zero-state reporting, operational recency fields, duplicate target-group diagnostics, current scope counts, and responsibility axes.';
+COMMENT ON VIEW lsm_work.lsm_submission_status_workday_source IS
+    'Internal exact calculation view for one configured or observed field/supervision/movement team and current metadata workday, with truthful zero-state reporting, operational recency fields, duplicate target-group diagnostics, current scope counts, and responsibility axes.';
 
-CREATE OR REPLACE VIEW lsm_work.lsm_field_progress_workday AS
+CREATE OR REPLACE VIEW lsm_work.lsm_field_progress_workday_source AS
 WITH workday_option AS (
     SELECT DISTINCT
         option_value.uid AS workday_option_uid,
@@ -751,10 +751,10 @@ LEFT JOIN cumulative_progress cumulative
    AND cumulative.governorate_uid IS NOT DISTINCT FROM axis.governorate_uid
    AND cumulative.district_uid IS NOT DISTINCT FROM axis.district_uid;
 
-COMMENT ON VIEW lsm_work.lsm_field_progress_workday IS
-    'One current or observed field team/target-governorate/target-district/workday with zero-safe readiness, stable snapshot/current live scope, daily and cumulative distinct target progress, detail/output measures, intervention category counts, operational entry-duration diagnostics, and responsibility axes.';
+COMMENT ON VIEW lsm_work.lsm_field_progress_workday_source IS
+    'Internal exact calculation view for one current or observed field team/target-governorate/target-district/workday with zero-safe readiness, stable snapshot/current live scope, daily and cumulative distinct target progress, detail/output measures, intervention category counts, operational entry-duration diagnostics, and responsibility axes.';
 
-CREATE OR REPLACE VIEW lsm_work.lsm_supervision_progress_workday AS
+CREATE OR REPLACE VIEW lsm_work.lsm_supervision_progress_workday_source AS
 WITH workday_option AS (
     SELECT DISTINCT
         option_value.uid AS workday_option_uid,
@@ -857,7 +857,7 @@ direct_progress AS (
         max(latest_source_date) AS latest_direct_source_date,
         max(latest_submission_created_date)
             AS latest_direct_submission_created_date
-    FROM lsm_work.lsm_field_progress_workday
+    FROM lsm_work.lsm_field_progress_workday_source
     GROUP BY field_team_uid, workday_option_uid
 )
 SELECT
@@ -1033,10 +1033,10 @@ LEFT JOIN direct_progress direct
        report.workday_option_uid
    );
 
-COMMENT ON VIEW lsm_work.lsm_supervision_progress_workday IS
-    'One current managed or observed selected field team/supervisor/workday with zero-safe coverage, deterministic latest supervisor report using operational business times, separate source/derived ratios, direct-field comparison, raw management-output fields, and warnings; cumulative reports are never summed across workdays.';
+COMMENT ON VIEW lsm_work.lsm_supervision_progress_workday_source IS
+    'Internal exact calculation view for one current managed or observed selected field team/supervisor/workday with zero-safe coverage, deterministic latest supervisor report using operational business times, separate source/derived ratios, direct-field comparison, raw management-output fields, and warnings; cumulative reports are never summed across workdays.';
 
-CREATE OR REPLACE VIEW lsm_work.lsm_larvicide_reported_workday AS
+CREATE OR REPLACE VIEW lsm_work.lsm_larvicide_reported_workday_source AS
 WITH workday_option AS (
     SELECT DISTINCT
         option_value.uid AS workday_option_uid,
@@ -1327,10 +1327,10 @@ LEFT JOIN workday_option resolved_workday
         report.workday_option_uid
     );
 
-COMMENT ON VIEW lsm_work.lsm_larvicide_reported_workday IS
-    'One current managed or observed applicable selected field team/supervisor/workday/product/native-unit/base-unit/movement group, with supervisor-level opening/closing rows retaining null selected team as not applicable, zero state, raw reported components, product-specific normalized quantities beside native values, field-level consistency diagnostics, and no inventory-balance claim.';
+COMMENT ON VIEW lsm_work.lsm_larvicide_reported_workday_source IS
+    'Internal exact calculation view for one current managed or observed applicable selected field team/supervisor/workday/product/native-unit/base-unit/movement group, with supervisor-level opening/closing rows retaining null selected team as not applicable, zero state, raw reported components, product-specific normalized quantities beside native values, field-level consistency diagnostics, and no inventory-balance claim.';
 
-CREATE OR REPLACE VIEW lsm_work.lsm_entomology_observation_summary AS
+CREATE OR REPLACE VIEW lsm_work.lsm_entomology_observation_summary_source AS
 WITH production_submission AS (
     SELECT *
     FROM lsm_work.lsm_observed_submission
@@ -1629,8 +1629,8 @@ GROUP BY
     root.operational_supervisor_team_uid,
     root.submitting_team_uid;
 
-COMMENT ON VIEW lsm_work.lsm_entomology_observation_summary IS
-    'Phase/form/surveillance-type/mode/method/station/target/team entomology summary with visits, habitat/adult detail counts, summed applicable numerators and denominators, larval/adult positivity, samples, collected adults, density and species signals; baseline/current phases remain explicit and no causal effect is claimed.';
+COMMENT ON VIEW lsm_work.lsm_entomology_observation_summary_source IS
+    'Internal exact calculation view for the phase/form/surveillance-type/mode/method/station/target/team entomology summary with visits, habitat/adult detail counts, summed applicable numerators and denominators, larval/adult positivity, samples, collected adults, density and species signals; baseline/current phases remain explicit and no causal effect is claimed.';
 
 CREATE OR REPLACE VIEW lsm_work.lsm_data_quality_issue_source AS
 WITH observed_submission_source AS MATERIALIZED (
@@ -2476,32 +2476,136 @@ FROM issue;
 COMMENT ON VIEW lsm_work.lsm_data_quality_issue_source IS
     'Internal exact calculation view for current LSM issue rows. The public lsm_data_quality_issue materialized serving projection is refreshed from this view without changing its grain, columns, or issue semantics.';
 
--- The raw Q02 query expands the full layered calculation plan and is not safe
--- as an eager dashboard query. Convert the original public view once, then
--- keep the public name as an exact materialized serving projection. Superset
--- SQL, dataset metadata, columns, grain, keys, and chart presentation remain
--- unchanged.
+-- Browser acceptance showed that chart and native-filter queries over every
+-- layered calculation view can exceed the synchronous request window. Convert
+-- the original public views once, then retain their names as exact materialized
+-- serving projections. Superset SQL, dataset metadata, columns, grains, keys,
+-- filters, and chart presentation remain unchanged.
 DO $migration$
 DECLARE
+    projection_name text;
     existing_kind "char";
 BEGIN
-    SELECT relation.relkind
-    INTO existing_kind
-    FROM pg_class relation
-    JOIN pg_namespace namespace
-        ON namespace.oid = relation.relnamespace
-    WHERE namespace.nspname = 'lsm_work'
-      AND relation.relname = 'lsm_data_quality_issue';
+    -- Supervision is the only public serving view that depended on another
+    -- public serving view, so it is considered before field progress.
+    FOREACH projection_name IN ARRAY ARRAY[
+        'lsm_supervision_progress_workday',
+        'lsm_field_progress_workday',
+        'lsm_submission_status_workday',
+        'lsm_larvicide_reported_workday',
+        'lsm_entomology_observation_summary',
+        'lsm_data_quality_issue'
+    ] LOOP
+        SELECT relation.relkind
+        INTO existing_kind
+        FROM pg_class relation
+        JOIN pg_namespace namespace
+            ON namespace.oid = relation.relnamespace
+        WHERE namespace.nspname = 'lsm_work'
+          AND relation.relname = projection_name;
 
-    IF existing_kind = 'v' THEN
-        DROP VIEW lsm_work.lsm_data_quality_issue;
-    ELSIF existing_kind IS NOT NULL AND existing_kind <> 'm' THEN
-        RAISE EXCEPTION
-            'lsm_work.lsm_data_quality_issue has unsupported relkind %',
-            existing_kind;
-    END IF;
+        IF existing_kind = 'v' THEN
+            EXECUTE format(
+                'DROP VIEW lsm_work.%I',
+                projection_name
+            );
+        ELSIF existing_kind IS NOT NULL AND existing_kind <> 'm' THEN
+            RAISE EXCEPTION
+                'lsm_work.% has unsupported relkind %',
+                projection_name,
+                existing_kind;
+        END IF;
+    END LOOP;
 END
 $migration$;
+
+CREATE MATERIALIZED VIEW IF NOT EXISTS
+    lsm_work.lsm_submission_status_workday AS
+SELECT *
+FROM lsm_work.lsm_submission_status_workday_source
+WITH NO DATA;
+
+REFRESH MATERIALIZED VIEW lsm_work.lsm_submission_status_workday;
+
+CREATE UNIQUE INDEX IF NOT EXISTS lsm_submission_status_workday_key_uq
+    ON lsm_work.lsm_submission_status_workday (
+        submission_status_workday_key
+    );
+
+ANALYZE lsm_work.lsm_submission_status_workday;
+
+COMMENT ON MATERIALIZED VIEW lsm_work.lsm_submission_status_workday IS
+    'Exact materialized serving projection of lsm_submission_status_workday_source at configured-or-observed team/form/workday grain. Refresh after canonical source advance; zero-state and operational-time semantics are unchanged.';
+
+CREATE MATERIALIZED VIEW IF NOT EXISTS
+    lsm_work.lsm_field_progress_workday AS
+SELECT *
+FROM lsm_work.lsm_field_progress_workday_source
+WITH NO DATA;
+
+REFRESH MATERIALIZED VIEW lsm_work.lsm_field_progress_workday;
+
+CREATE UNIQUE INDEX IF NOT EXISTS lsm_field_progress_workday_key_uq
+    ON lsm_work.lsm_field_progress_workday (field_progress_workday_key);
+
+ANALYZE lsm_work.lsm_field_progress_workday;
+
+COMMENT ON MATERIALIZED VIEW lsm_work.lsm_field_progress_workday IS
+    'Exact materialized serving projection of lsm_field_progress_workday_source at field team/geography/workday grain. Refresh after canonical source advance; snapshot/live, daily/cumulative, output, and time semantics are unchanged.';
+
+CREATE MATERIALIZED VIEW IF NOT EXISTS
+    lsm_work.lsm_supervision_progress_workday AS
+SELECT *
+FROM lsm_work.lsm_supervision_progress_workday_source
+WITH NO DATA;
+
+REFRESH MATERIALIZED VIEW lsm_work.lsm_supervision_progress_workday;
+
+CREATE UNIQUE INDEX IF NOT EXISTS lsm_supervision_progress_workday_key_uq
+    ON lsm_work.lsm_supervision_progress_workday (
+        supervision_progress_workday_key
+    );
+
+ANALYZE lsm_work.lsm_supervision_progress_workday;
+
+COMMENT ON MATERIALIZED VIEW lsm_work.lsm_supervision_progress_workday IS
+    'Exact materialized serving projection of lsm_supervision_progress_workday_source at supervisor/selected-team/workday grain. Refresh after canonical source advance; source-reported, derived, and direct evidence remain separate.';
+
+CREATE MATERIALIZED VIEW IF NOT EXISTS
+    lsm_work.lsm_larvicide_reported_workday AS
+SELECT *
+FROM lsm_work.lsm_larvicide_reported_workday_source
+WITH NO DATA;
+
+REFRESH MATERIALIZED VIEW lsm_work.lsm_larvicide_reported_workday;
+
+CREATE UNIQUE INDEX IF NOT EXISTS lsm_larvicide_reported_workday_key_uq
+    ON lsm_work.lsm_larvicide_reported_workday (
+        larvicide_reported_workday_key
+    );
+
+ANALYZE lsm_work.lsm_larvicide_reported_workday;
+
+COMMENT ON MATERIALIZED VIEW lsm_work.lsm_larvicide_reported_workday IS
+    'Exact materialized serving projection of lsm_larvicide_reported_workday_source at supervisor/applicable-team/workday/product/unit/movement grain. Refresh after canonical source advance; native/normalized reported quantities remain separate and no inventory claim is added.';
+
+CREATE MATERIALIZED VIEW IF NOT EXISTS
+    lsm_work.lsm_entomology_observation_summary AS
+SELECT *
+FROM lsm_work.lsm_entomology_observation_summary_source
+WITH NO DATA;
+
+REFRESH MATERIALIZED VIEW lsm_work.lsm_entomology_observation_summary;
+
+CREATE UNIQUE INDEX IF NOT EXISTS lsm_entomology_observation_summary_key_uq
+    ON lsm_work.lsm_entomology_observation_summary (
+        entomology_observation_summary_key
+    );
+
+ANALYZE lsm_work.lsm_entomology_observation_summary;
+
+COMMENT ON MATERIALIZED VIEW lsm_work.lsm_entomology_observation_summary IS
+    'Exact materialized serving projection of lsm_entomology_observation_summary_source at phase/form/compatible-surveillance/target/team grain. Refresh after canonical source advance; phase and non-causal observation semantics are unchanged.';
 
 CREATE MATERIALIZED VIEW IF NOT EXISTS lsm_work.lsm_data_quality_issue AS
 SELECT *

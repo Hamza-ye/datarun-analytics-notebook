@@ -1,8 +1,10 @@
--- Refresh the exact LSM data-quality serving projection after source advance.
+-- Refresh the exact LSM Superset serving projections after source advance.
 --
--- The unique index created by 07_build_lsm_operational_metrics.sql lets this
--- refresh retain the previously accepted rows for readers until the new exact
--- result is ready. The advisory lock prevents overlapping refresh operators.
+-- The unique indexes created by 07_build_lsm_operational_metrics.sql let each
+-- projection retain its previously accepted rows for readers until its new
+-- exact result is ready. Projections refresh sequentially so only one layered
+-- calculation consumes database memory at a time. The advisory lock prevents
+-- overlapping refresh operators.
 -- This script changes no dataset columns, metric semantics, chart type, or
 -- Superset/PostgreSQL runtime setting.
 
@@ -11,24 +13,54 @@
 
 SET statement_timeout = '5min';
 SELECT pg_advisory_lock(
-    hashtextextended('lsm_work.lsm_data_quality_issue:refresh', 0)
+    hashtextextended('lsm_work:serving_projections:refresh', 0)
 );
 
 REFRESH MATERIALIZED VIEW CONCURRENTLY
-    lsm_work.lsm_data_quality_issue;
+    lsm_work.lsm_submission_status_workday;
+ANALYZE lsm_work.lsm_submission_status_workday;
 
+REFRESH MATERIALIZED VIEW CONCURRENTLY
+    lsm_work.lsm_field_progress_workday;
+ANALYZE lsm_work.lsm_field_progress_workday;
+
+REFRESH MATERIALIZED VIEW CONCURRENTLY
+    lsm_work.lsm_supervision_progress_workday;
+ANALYZE lsm_work.lsm_supervision_progress_workday;
+
+REFRESH MATERIALIZED VIEW CONCURRENTLY
+    lsm_work.lsm_larvicide_reported_workday;
+ANALYZE lsm_work.lsm_larvicide_reported_workday;
+
+REFRESH MATERIALIZED VIEW CONCURRENTLY
+    lsm_work.lsm_entomology_observation_summary;
+ANALYZE lsm_work.lsm_entomology_observation_summary;
+
+REFRESH MATERIALIZED VIEW CONCURRENTLY
+    lsm_work.lsm_data_quality_issue;
 ANALYZE lsm_work.lsm_data_quality_issue;
 
 SELECT pg_advisory_unlock(
-    hashtextextended('lsm_work.lsm_data_quality_issue:refresh', 0)
+    hashtextextended('lsm_work:serving_projections:refresh', 0)
 );
 
 RESET statement_timeout;
 
-SELECT
-    current_timestamp AS database_checked_at,
-    count(*) AS current_issue_rows,
-    count(DISTINCT data_quality_issue_key) AS distinct_issue_keys,
-    max(source_date) AS latest_issue_source_date,
-    max(submission_created_date) AS latest_issue_submission_created_date
-FROM lsm_work.lsm_data_quality_issue;
+SELECT 'submission_status' AS projection_name, count(*) AS row_count
+FROM lsm_work.lsm_submission_status_workday
+UNION ALL
+SELECT 'field_progress', count(*)
+FROM lsm_work.lsm_field_progress_workday
+UNION ALL
+SELECT 'supervision_progress', count(*)
+FROM lsm_work.lsm_supervision_progress_workday
+UNION ALL
+SELECT 'larvicide_reported', count(*)
+FROM lsm_work.lsm_larvicide_reported_workday
+UNION ALL
+SELECT 'entomology_summary', count(*)
+FROM lsm_work.lsm_entomology_observation_summary
+UNION ALL
+SELECT 'quality_issue', count(*)
+FROM lsm_work.lsm_data_quality_issue
+ORDER BY projection_name;

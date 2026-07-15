@@ -48,14 +48,26 @@ SELECT * FROM lsm_work.lsm_entomology_observation_summary;
 CREATE TEMPORARY TABLE check_quality_issue ON COMMIT DROP AS
 SELECT * FROM lsm_work.lsm_data_quality_issue;
 
-WITH expected_object(object_name) AS (
+WITH expected_object(object_name, unique_index_name) AS (
     VALUES
-        ('lsm_submission_status_workday'),
-        ('lsm_field_progress_workday'),
-        ('lsm_supervision_progress_workday'),
-        ('lsm_larvicide_reported_workday'),
-        ('lsm_entomology_observation_summary'),
-        ('lsm_data_quality_issue')
+        (
+            'lsm_submission_status_workday',
+            'lsm_submission_status_workday_key_uq'
+        ),
+        ('lsm_field_progress_workday', 'lsm_field_progress_workday_key_uq'),
+        (
+            'lsm_supervision_progress_workday',
+            'lsm_supervision_progress_workday_key_uq'
+        ),
+        (
+            'lsm_larvicide_reported_workday',
+            'lsm_larvicide_reported_workday_key_uq'
+        ),
+        (
+            'lsm_entomology_observation_summary',
+            'lsm_entomology_observation_summary_key_uq'
+        ),
+        ('lsm_data_quality_issue', 'lsm_data_quality_issue_key_uq')
 ),
 workday_option AS (
     SELECT DISTINCT
@@ -188,8 +200,12 @@ allowed_dependency(source_schema, source_object) AS (
         ('lsm_work', 'lsm_supervision_authority_projection'),
         ('lsm_work', 'lsm_larvicide_authority_projection'),
         ('lsm_work', 'lsm_entomology_authority_projection'),
-        ('lsm_work', 'lsm_data_quality_issue_source'),
-        ('lsm_work', 'lsm_field_progress_workday')
+        ('lsm_work', 'lsm_submission_status_workday_source'),
+        ('lsm_work', 'lsm_field_progress_workday_source'),
+        ('lsm_work', 'lsm_supervision_progress_workday_source'),
+        ('lsm_work', 'lsm_larvicide_reported_workday_source'),
+        ('lsm_work', 'lsm_entomology_observation_summary_source'),
+        ('lsm_work', 'lsm_data_quality_issue_source')
 ),
 ranked_supervision AS (
     SELECT
@@ -217,7 +233,8 @@ check_result AS (
         'missing_expected_objects'::text AS check_name,
         true AS blocking_flag,
         count(*) AS issue_count,
-        'all six declared operational views exist'::text AS check_detail
+        'all six declared operational serving surfaces exist'::text
+            AS check_detail
     FROM expected_object expected
     WHERE NOT EXISTS (
         SELECT 1
@@ -231,25 +248,25 @@ check_result AS (
 
     UNION ALL
     SELECT
-        'quality_serving_projection_not_ready', true, count(*),
-        'the public quality surface is a populated exact materialized projection'
-    FROM (VALUES (1)) requirement(required)
+        'serving_projection_not_ready', true, count(*),
+        'every public serving surface is a populated exact materialized projection'
+    FROM expected_object expected
     WHERE NOT EXISTS (
         SELECT 1
         FROM pg_class object
         JOIN pg_namespace namespace
             ON namespace.oid = object.relnamespace
         WHERE namespace.nspname = 'lsm_work'
-          AND object.relname = 'lsm_data_quality_issue'
+          AND object.relname = expected.object_name
           AND object.relkind = 'm'
           AND object.relispopulated
     )
 
     UNION ALL
     SELECT
-        'quality_serving_unique_key_missing', true, count(*),
-        'the quality serving projection has a valid unique issue-key index for concurrent refresh'
-    FROM (VALUES (1)) requirement(required)
+        'serving_unique_key_missing', true, count(*),
+        'every serving projection has its valid unique key index for concurrent refresh'
+    FROM expected_object expected
     WHERE NOT EXISTS (
         SELECT 1
         FROM pg_index index_definition
@@ -260,8 +277,8 @@ check_result AS (
         JOIN pg_namespace namespace
             ON namespace.oid = table_relation.relnamespace
         WHERE namespace.nspname = 'lsm_work'
-          AND table_relation.relname = 'lsm_data_quality_issue'
-          AND index_relation.relname = 'lsm_data_quality_issue_key_uq'
+          AND table_relation.relname = expected.object_name
+          AND index_relation.relname = expected.unique_index_name
           AND index_definition.indisunique
           AND index_definition.indisvalid
     )

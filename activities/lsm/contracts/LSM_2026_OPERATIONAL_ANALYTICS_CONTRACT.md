@@ -300,16 +300,28 @@ lineage key. Required issue families include:
 Issues do not remove otherwise valid observed rows. No blended quality score is
 defined.
 
-`lsm_work.lsm_data_quality_issue_source` is the internal exact calculation
-view. The public `lsm_work.lsm_data_quality_issue` name is its materialized
-serving projection with the same columns, grain, stable key, and issue
-semantics. Refresh it after each completed canonical source advance with
+Each declared public dashboard surface is an exact materialized serving
+projection of an internal calculation view with the same name plus `_source`:
+
+```text
+lsm_submission_status_workday
+lsm_field_progress_workday
+lsm_supervision_progress_workday
+lsm_larvicide_reported_workday
+lsm_entomology_observation_summary
+lsm_data_quality_issue
+```
+
+The public names retain their contracted columns, grains, stable keys, metric
+semantics, and Superset mappings. Refresh them sequentially after each
+completed canonical source advance with
 `11_refresh_lsm_serving_projections.sql`; the repository-owned operational
 controller may invoke that script only after the relevant source signature has
-changed and settled. Concurrent refresh keeps the last successful result
-readable until the replacement is complete; a failed refresh must not expose
-partial rows. Airbyte extraction metadata is private controller state only and
-does not become operational dashboard time, ordering, or a tie-breaker.
+changed and settled. Concurrent refresh keeps the last successful result for
+each projection readable until its replacement is complete; a failed refresh
+must not expose partial rows. Airbyte extraction metadata is private controller
+state only and does not become operational dashboard time, ordering, or a
+tie-breaker.
 
 ## Corrections, Missing Values, And Aggregation
 
