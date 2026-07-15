@@ -32,3 +32,8 @@ when reassessing LSM configuration.
 - [Observed-source profile](scripts/01_profile_lsm_2026_observed_source.sql) and
   [metric-candidate profile](scripts/02_profile_lsm_2026_metric_candidates.sql):
   replayable read-only evidence queries supporting the assessment.
+- [Observed/readiness build](scripts/03_build_lsm_observed_and_readiness.sql),
+  [checks](scripts/04_check_lsm_observed_and_readiness.sql), and
+  [local build checkpoint](provenance/lsm002_observed_and_readiness_build_2026-07-15.md):
+  checked source-faithful facts and zero-row-safe assignment/form readiness for
+  the current activity.
