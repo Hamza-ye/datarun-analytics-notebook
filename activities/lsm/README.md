@@ -57,6 +57,9 @@ when reassessing LSM configuration.
 - [Quality serving refresh checkpoint](provenance/lsm005_quality_serving_refresh_control_2026-07-15.md):
   remote materialized quality acceptance and installed repository-owned
   source-advance refresh control.
+- [Superset deferred-layout checkpoint](provenance/lsm006_superset_deferred_layout_2026-07-15.md):
+  saved eight-tab layout, chart/filter scope preservation, and metadata-only
+  target acceptance.
 - [Daily operations check](scripts/10_check_lsm_daily_operations.sql):
   replayable structural drift, raw operational freshness, scope-change,
   version/field, reference, and visible-quality review without stale/fresh or

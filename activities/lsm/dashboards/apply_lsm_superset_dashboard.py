@@ -781,7 +781,12 @@ def upsert_chart(db, code, spec, admin):
     return chart
 
 
-def chart_component(chart, row_id, column_id, width=6, height=44):
+ROOT_GRID_PARENTS = ["ROOT_ID", "GRID_ID"]
+
+
+def chart_component(
+    chart, row_id, column_id, parent_path, width=6, height=44
+):
     return {
         "children": [],
         "id": f"CHART-{chart.id}",
@@ -792,56 +797,46 @@ def chart_component(chart, row_id, column_id, width=6, height=44):
             "uuid": str(chart.uuid),
             "width": width,
         },
-        "parents": ["ROOT_ID", "GRID_ID", row_id, column_id],
+        "parents": [*parent_path, row_id, column_id],
         "type": "CHART",
     }
 
 
-def row_component(row_id, child_ids):
+def row_component(row_id, child_ids, parent_path=None):
     return {
         "children": child_ids,
         "id": row_id,
         "meta": {"background": "BACKGROUND_TRANSPARENT"},
-        "parents": ["ROOT_ID", "GRID_ID"],
+        "parents": parent_path or ROOT_GRID_PARENTS,
         "type": "ROW",
     }
 
 
-def column_component(column_id, row_id, child_id, width):
+def column_component(column_id, row_id, child_id, width, parent_path):
     return {
         "children": [child_id],
         "id": column_id,
         "meta": {"background": "BACKGROUND_TRANSPARENT", "width": width},
-        "parents": ["ROOT_ID", "GRID_ID", row_id],
+        "parents": [*parent_path, row_id],
         "type": "COLUMN",
     }
 
 
-def header_component(header_id, text):
+def tab_component(tab_id, tabs_id, text, child_ids):
     return {
-        "children": [],
-        "id": header_id,
+        "children": child_ids,
+        "id": tab_id,
         "meta": {
-            "background": "BACKGROUND_TRANSPARENT",
-            "headerSize": "MEDIUM_HEADER",
+            "defaultText": "Tab title",
+            "placeholder": "Tab title",
             "text": text,
         },
-        "parents": ["ROOT_ID", "GRID_ID"],
-        "type": "HEADER",
+        "parents": ["ROOT_ID", "GRID_ID", tabs_id],
+        "type": "TAB",
     }
 
 
-def markdown_component(component_id, row_id, text, height=18):
-    return {
-        "children": [],
-        "id": component_id,
-        "meta": {"code": text, "height": height, "width": 12},
-        "parents": ["ROOT_ID", "GRID_ID", row_id],
-        "type": "MARKDOWN",
-    }
-
-
-def add_chart_row(layout, row_id, codes, charts, height=44):
+def add_chart_row(layout, row_id, codes, charts, parent_path, height=44):
     width = 12 if len(codes) == 1 else 6 if len(codes) == 2 else 4
     children = []
     for index, code in enumerate(codes, start=1):
@@ -849,68 +844,64 @@ def add_chart_row(layout, row_id, codes, charts, height=44):
         column_id = f"{row_id}-COLUMN-{index}"
         chart_id = f"CHART-{chart.id}"
         layout[chart_id] = chart_component(
-            chart, row_id, column_id, width=width, height=height
+            chart,
+            row_id,
+            column_id,
+            parent_path,
+            width=width,
+            height=height,
         )
         layout[column_id] = column_component(
-            column_id, row_id, chart_id, width
+            column_id, row_id, chart_id, width, parent_path
         )
         children.append(column_id)
-    layout[row_id] = row_component(row_id, children)
+    layout[row_id] = row_component(row_id, children, parent_path)
 
 
-BANNER = """
-<div style="border-left: 5px solid #1f77b4; padding: 10px 16px;">
-<strong>Zero means no observed production row for the selected scope/workday.</strong>
-It is not a lateness or performance grade. Snapshot scope is the stable headline
-denominator; live scope is shown separately. Larvicide quantities are reported
-movements, not an inventory balance.
-</div>
-""".strip()
-
-SOURCE_DATE_PLACEHOLDER = """
-### Source Date Filter — Manual Placeholder
-
-Add a native time-range filter in Superset edit mode and scope it only to
-observed charts. Map the intended source-date column per chart/dataset:
-field `latest_source_date`; supervision `latest_report_source_date`;
-larvicide `latest_source_date`; entomology `latest_source_date`; quality
-`source_date`. Do **not** apply it to readiness zero-state charts and do not use
-`workday_date`, submission creation, Airbyte, event, or tall timestamps as a
-substitute.
-""".strip()
-
-Q02_SAVE_PLACEHOLDER = """
-### Q02 Data Quality Drill-Through — One Manual Save
-
-Chart `633` already contains the required raw issue and stable-lineage columns.
-Superset MCP cannot persist the `query_context` for this raw-record table.
-Open `/explore/?slice_id=633`, choose **Save**, then **Overwrite**. Do not replace
-it with an aggregated table; this step only persists the existing presentation
-for automated chart-data retrieval.
-""".strip()
-
+TABS_COMPONENT_ID = "TABS-lsm-sections"
 
 SECTIONS = [
-    ("Freshness And Readiness", [("R01", "R02"), ("R04",)]),
-    ("Daily Observed Operations", [("R03", "F02"), ("L02", "E01")]),
-    ("Field Progress And Pace", [("F01", "F04"), ("F05", "F06")]),
+    ("freshness", "Freshness And Readiness", [("R01", "R02"), ("R04",)]),
     (
+        "daily-operations",
+        "Daily Observed Operations",
+        [("R03", "F02"), ("L02", "E01")],
+    ),
+    (
+        "field-progress",
+        "Field Progress And Pace",
+        [("F01", "F04"), ("F05", "F06")],
+    ),
+    (
+        "supervision",
         "Supervision And Direct-Field Reconciliation",
         [("S01", "S02"), ("S03", "S05")],
     ),
-    ("Larvicide Reporting — reported quantities, not inventory balance", [("L01", "L03")]),
-    ("Entomology", [("E02", "E03"), ("E04",)]),
-    ("Team And Supervisor Progress For Feedback", [("F03", "S04")]),
-    ("Data Quality And Lineage", [("Q01", "Q02")]),
+    (
+        "larvicide",
+        "Larvicide Reporting — reported quantities, not inventory balance",
+        [("L01", "L03")],
+    ),
+    ("entomology", "Entomology", [("E02", "E03"), ("E04",)]),
+    (
+        "feedback",
+        "Team And Supervisor Progress For Feedback",
+        [("F03", "S04")],
+    ),
+    ("quality", "Data Quality And Lineage", [("Q01", "Q02")]),
 ]
+
+TAB_IDS = [f"TAB-lsm-{section_key}" for section_key, _, _ in SECTIONS]
+TAB_ID_BY_CHART_CODE = {
+    code: f"TAB-lsm-{section_key}"
+    for section_key, _, rows in SECTIONS
+    for codes in rows
+    for code in codes
+}
 
 
 def dashboard_layout(charts):
-    children = [
-        "ROW-banner",
-        "ROW-source-date-placeholder",
-        "ROW-q02-save-placeholder",
-    ]
+    children = [TABS_COMPONENT_ID]
     layout = {
         "DASHBOARD_VERSION_KEY": "v2",
         "HEADER_ID": {
@@ -926,40 +917,32 @@ def dashboard_layout(charts):
             "parents": ["ROOT_ID"],
             "type": "GRID",
         },
-        "MARKDOWN-banner": markdown_component(
-            "MARKDOWN-banner", "ROW-banner", BANNER, 12
-        ),
-        "ROW-banner": row_component("ROW-banner", ["MARKDOWN-banner"]),
-        "MARKDOWN-source-date-placeholder": markdown_component(
-            "MARKDOWN-source-date-placeholder",
-            "ROW-source-date-placeholder",
-            SOURCE_DATE_PLACEHOLDER,
-            20,
-        ),
-        "ROW-source-date-placeholder": row_component(
-            "ROW-source-date-placeholder", ["MARKDOWN-source-date-placeholder"]
-        ),
-        "MARKDOWN-q02-save-placeholder": markdown_component(
-            "MARKDOWN-q02-save-placeholder",
-            "ROW-q02-save-placeholder",
-            Q02_SAVE_PLACEHOLDER,
-            16,
-        ),
-        "ROW-q02-save-placeholder": row_component(
-            "ROW-q02-save-placeholder", ["MARKDOWN-q02-save-placeholder"]
-        ),
+        TABS_COMPONENT_ID: {
+            "children": TAB_IDS,
+            "id": TABS_COMPONENT_ID,
+            "meta": {},
+            "parents": ROOT_GRID_PARENTS,
+            "type": "TABS",
+        },
     }
 
     row_number = 0
-    for section_number, (section_title, rows) in enumerate(SECTIONS, start=1):
-        header_id = f"HEADER-section-{section_number}"
-        layout[header_id] = header_component(header_id, section_title)
-        children.append(header_id)
+    for section_key, section_title, rows in SECTIONS:
+        tab_id = f"TAB-lsm-{section_key}"
+        tab_children = []
+        tab_parent_path = [*ROOT_GRID_PARENTS, TABS_COMPONENT_ID, tab_id]
+
         for codes in rows:
             row_number += 1
             row_id = f"ROW-charts-{row_number}"
-            add_chart_row(layout, row_id, list(codes), charts)
-            children.append(row_id)
+            add_chart_row(
+                layout, row_id, list(codes), charts, tab_parent_path
+            )
+            tab_children.append(row_id)
+
+        layout[tab_id] = tab_component(
+            tab_id, TABS_COMPONENT_ID, section_title, tab_children
+        )
     return layout
 
 
@@ -967,6 +950,13 @@ def native_filter(filter_id, name, targets, charts):
     dataset_ids = {dataset_id for dataset_id, _ in targets}
     in_scope = sorted(
         chart.id for chart in charts.values() if chart.datasource_id in dataset_ids
+    )
+    tabs_in_scope = sorted(
+        {
+            TAB_ID_BY_CHART_CODE[code]
+            for code, chart in charts.items()
+            if chart.id in in_scope
+        }
     )
     return {
         "id": f"NATIVE_FILTER-LSM-{filter_id}",
@@ -991,7 +981,7 @@ def native_filter(filter_id, name, targets, charts):
         "cascadeParentIds": [],
         "sortMetric": None,
         "chartsInScope": in_scope,
-        "tabsInScope": [],
+        "tabsInScope": tabs_in_scope,
     }
 
 
@@ -1164,10 +1154,7 @@ def dashboard_metadata(charts, datasets):
     }
 
 
-CSS = """
-.dashboard-markdown h3 { margin-top: 0; }
-.dashboard-header { font-weight: 600; }
-""".strip()
+CSS = ".dashboard-header { font-weight: 600; }"
 
 
 def upsert_dashboard(db, charts, datasets, admin):

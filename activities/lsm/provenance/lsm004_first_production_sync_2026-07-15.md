@@ -62,8 +62,8 @@ R02 chart-data validation returned the two observed Day-1 reporting teams.
 After the remote PostgreSQL service recovered, the saved dashboard validator
 and representative chart-data queries passed. L01 returned the two official
 opening submissions as 84 kg Limitor and 84,000 normalized grams. Q02's exact
-raw-lineage table remains in place with a visible instruction to overwrite-save
-chart `633` once in the UI so Superset persists its query context.
+raw-lineage table remains in place. The one-time overwrite-save for chart `633`
+is an external registry handoff, not an instruction panel in the dashboard.
 
 ## Runtime Stabilization Standing
 
@@ -102,5 +102,5 @@ The quality projection is refreshed concurrently through tracked script
 `11_refresh_lsm_serving_projections.sql`, retaining the last successful rows
 until the replacement completes. No dataset column, grain, semantic, chart
 type, Superset/PostgreSQL resource, timeout, cache, or async setting changed.
-Whole-dashboard runtime acceptance remains paused until the tracked dashboard
-layout defers inactive sections instead of eagerly querying all 24 charts.
+The tracked dashboard layout now defers inactive sections through native tabs;
+its deployment evidence is recorded in the next Superset checkpoint.

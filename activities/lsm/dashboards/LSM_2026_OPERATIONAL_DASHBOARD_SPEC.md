@@ -3,8 +3,9 @@
 Date: 2026-07-15
 
 Status: implemented as unpublished Superset dashboard `194`; metadata,
-ownership, layout, and representative single-chart validation passed, while
-whole-dashboard runtime-load acceptance is paused after datasource-host OOM
+ownership, exact eight-tab deferred layout, filter tab scope, and
+representative single-chart validation passed. One browser-load acceptance and
+the external Q02 UI save remain before user polish.
 
 Dashboard title:
 
@@ -241,16 +242,16 @@ both production and training/test rows are intentionally present.
 
 Superset cannot safely map one native time-range filter to the different
 source-date columns while the same datasets use `workday_date` as their main
-datetime. The deployed dashboard therefore contains a visible `Source Date
-Filter — Manual Placeholder` with the exact per-dataset column mapping. It must
-not be replaced by a dashboard-wide main-time filter.
+datetime. Do not replace that distinction with a dashboard-wide main-time
+filter. Any later manual source-date filter work is handed off through the
+registry and must not add an instruction, note, or placeholder to the saved
+dashboard.
 
 Superset MCP cannot persist or reconstruct the `query_context` for Q02's
-raw-record table from `all_columns`. The deployed dashboard therefore also
-contains `Q02 Data Quality Drill-Through — One Manual Save`. Open chart `633`
-at `/explore/?slice_id=633`, choose **Save**, then **Overwrite**. This preserves
-the required raw issue and stable-lineage columns; do not substitute an
-aggregated table merely to satisfy MCP retrieval.
+raw-record table from `all_columns`. The one-time UI action remains a registry
+handoff outside the dashboard. It preserves the required raw issue and
+stable-lineage columns; do not substitute an aggregated table merely to
+satisfy MCP retrieval or add an instruction panel to the dashboard.
 
 ## Chart Inventory And Acceptance
 
@@ -285,7 +286,8 @@ Chart codes are stable specification identifiers, not Superset IDs.
 
 ## Dashboard Layout
 
-Use one dashboard with eight collapsed-capable sections in this order:
+Use one native `TABS` component with eight tabs in this order. Only the active
+tab loads its charts:
 
 1. `Freshness And Readiness`: R01-R04.
 2. `Daily Observed Operations`: R03, F02, and a compact workday/status slice of
@@ -300,13 +302,10 @@ Use one dashboard with eight collapsed-capable sections in this order:
    performance score.
 8. `Data Quality And Lineage`: Q01-Q02.
 
-Place a visible text banner under the title:
-
-```text
-Zero means no observed production row for the selected scope/workday. It is not
-a lateness or performance grade. Snapshot scope is the stable headline
-denominator; live scope is shown separately.
-```
+The grid contains the tabs and charts only. Do not add markdown manuals,
+instructions, notes, or placeholders. Zero-state, snapshot/live, larvicide,
+and performance semantics remain enforced through dataset/chart definitions,
+titles, descriptions, and visible measures.
 
 Use cross-filtering only where the same role and identifier are mapped. A click
 on a submitting supervisor must not silently filter a selected field-team axis
@@ -334,8 +333,8 @@ When remote access returns:
    then save each chart.
 8. Validate zero-state charts before production data arrives. Tables and axes
    must remain visible; intervention mix may be truthfully empty.
-9. Save the dashboard, arrange the sections, configure scoped native filters,
-   and verify cross-filter role mapping.
+9. Save the dashboard, arrange the native deferred tabs, configure chart and
+   tab scopes for every native filter, and verify cross-filter role mapping.
 10. Reconcile saved chart data to checked SQL at the same filters and grains.
 11. Add every saved asset ID/UUID to the registry in the same change.
 
@@ -362,17 +361,18 @@ The Superset stage passes when:
 - saved dashboard/chart totals match checked SQL at identical filters; and
 - every saved asset is recorded in the registry.
 
-The tracked validator additionally requires both named manual placeholders.
-Q02's underlying dataset and raw-column configuration are accepted before the
-UI overwrite-save; MCP chart-data retrieval for Q02 is accepted only after that
-presentation-persistence step.
+The tracked validator requires the exact eight-tab order, every chart exactly
+once under its owning tab, compatible native-filter chart/tab scope, and no
+dashboard markdown. Q02's underlying dataset and raw-column configuration are
+accepted before the UI overwrite-save; MCP chart-data retrieval for Q02 is
+accepted only after that presentation-persistence step.
 
 `validate_lsm_superset_dashboard.py` defaults to metadata, ownership, chart,
 layout, and filter validation. Set `LSM_VALIDATE_LIVE_COUNTS=1` only for an
 intentional live-count sweep; representative chart-data checks and the SQL
 acceptance suites remain the safer routine freshness path.
 
-Whole-dashboard runtime load is not yet accepted. On 2026-07-15, concurrent
+Whole-dashboard runtime load originally failed. On 2026-07-15, concurrent
 chart requests exhausted memory on the remote PostgreSQL host twice while the
 Superset web pod remained ready. Controlled profiling then showed Q02 alone
 reached a 55-second statement timeout and 1.24 GB service peak. Its public
@@ -381,5 +381,6 @@ calculation; the same 14 raw-lineage rows returned in 261 ms with no measurable
 service-memory rise. Refresh is repository-controlled and retains the prior
 successful result until replacement completes. No dataset columns, grain,
 semantics, chart type, Superset/PostgreSQL resource, timeout, cache, or async
-setting changed. Whole-dashboard acceptance still requires deferred section
-loading so the remaining complex views are not eagerly queried together.
+setting changed. The deployed dashboard now uses eight native tabs so inactive
+sections do not eagerly query their charts. Metadata acceptance passes; one
+browser load of the default tab remains the final runtime check.

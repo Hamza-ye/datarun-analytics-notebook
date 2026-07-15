@@ -10,21 +10,20 @@ UUID.
 Current standing: the seven checked datasets, 24 specified charts, and the
 unpublished daily-operations dashboard are saved on the active `datarun_meta`
 connection. The dashboard and every created dataset/chart are owned by
-`admin`. Source-date filtering remains a named manual dashboard placeholder so
-different operational timestamp columns are not silently treated as one axis.
-Q02 remains the exact raw-lineage table and has a named one-save placeholder;
-MCP could not persist its raw-table query context and no weaker chart replaced
-it. The tracked dashboard validator now keeps live dataset counts behind the
-explicit `LSM_VALIDATE_LIVE_COUNTS=1` opt-in.
+`admin`. Source-date filter mapping and Q02's one-time overwrite-save remain
+external registry handoffs because the dashboard contains no manuals, notes,
+or placeholders. MCP could not persist Q02's raw-table query context and no
+weaker chart replaced it. The tracked dashboard validator keeps live dataset
+counts behind the explicit `LSM_VALIDATE_LIVE_COUNTS=1` opt-in.
 
-Runtime standing: metadata validation passes, but whole-dashboard load remains
-paused pending deferred section loading. PostgreSQL suffered global host OOM
-at `15:33:48` and `16:11:56` UTC under concurrent chart queries; Superset
-remained ready. Q02 alone later timed out at 55 seconds and peaked at 1.24 GB.
-Its unchanged public dataset now reads the exact materialized quality serving
-projection: all 14 raw-lineage rows returned in 261 ms with no measurable
-service-memory rise. No Superset/PostgreSQL setting or resource, dataset
-semantic, column, grain, or chart presentation changed.
+Runtime standing: the dashboard now uses eight native deferred tabs; every
+chart is present once, the 18 filters have compatible chart/tab scopes, and no
+markdown component exists. Metadata validation passes with live counts
+disabled. PostgreSQL had suffered global host OOM under the former eager
+24-chart layout. Q02 now reads the exact materialized serving projection and
+returns its 14 raw-lineage rows in 261 ms. No Superset/PostgreSQL setting or
+resource, dataset semantic, column, grain, or chart presentation changed. One
+default-tab browser load remains before runtime acceptance is closed.
 
 Freshness standing: the repository-owned quality refresh timer is enabled on
 `postgresql.lab`. It checks the relevant canonical source signature every 15
@@ -65,4 +64,4 @@ succeeded and the immediate second run proved the unchanged skip path.
 | 2026-07-15 | create | chart | 631 | Collected Adults And Habitat Observations | dataset 191 / E04 | active | grouped bar |
 | 2026-07-15 | create | chart | 632 | Open Data Quality Issues | dataset 190 / Q01 | active | grouped bar |
 | 2026-07-15 | create | chart | 633 | Data Quality Drill-Through | dataset 190 / Q02 | manual save | exact raw table with stable lineage; 14 serving rows returned in 261 ms; open `/explore/?slice_id=633`, Save, Overwrite to persist `query_context` |
-| 2026-07-15 | create | dashboard | 194 | LSM July 2026 - Daily Operations | charts 610–633 | runtime pause | unpublished; metadata validated; whole-dashboard load pending controlled datasource profiling |
+| 2026-07-15 | create/update | dashboard | 194 | LSM July 2026 - Daily Operations | charts 610–633 | deferred layout active | unpublished; eight native tabs; metadata/filter scopes validated; no manuals, notes, or placeholders; default-tab browser load pending |

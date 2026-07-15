@@ -129,6 +129,45 @@ EXPECTED_FILTERS = {
     "Issue Code",
 }
 
+EXPECTED_TABS = {
+    "TAB-lsm-freshness": {
+        "title": "Freshness And Readiness",
+        "chart_ids": {610, 611, 613},
+    },
+    "TAB-lsm-daily-operations": {
+        "title": "Daily Observed Operations",
+        "chart_ids": {612, 615, 626, 628},
+    },
+    "TAB-lsm-field-progress": {
+        "title": "Field Progress And Pace",
+        "chart_ids": {614, 617, 618, 619},
+    },
+    "TAB-lsm-supervision": {
+        "title": "Supervision And Direct-Field Reconciliation",
+        "chart_ids": {620, 621, 622, 624},
+    },
+    "TAB-lsm-larvicide": {
+        "title": (
+            "Larvicide Reporting — reported quantities, not inventory balance"
+        ),
+        "chart_ids": {625, 627},
+    },
+    "TAB-lsm-entomology": {
+        "title": "Entomology",
+        "chart_ids": {629, 630, 631},
+    },
+    "TAB-lsm-feedback": {
+        "title": "Team And Supervisor Progress For Feedback",
+        "chart_ids": {616, 623},
+    },
+    "TAB-lsm-quality": {
+        "title": "Data Quality And Lineage",
+        "chart_ids": {632, 633},
+    },
+}
+
+EXPECTED_TAB_ORDER = list(EXPECTED_TABS)
+
 VALIDATE_LIVE_COUNTS = os.environ.get("LSM_VALIDATE_LIVE_COUNTS") == "1"
 
 
@@ -300,17 +339,49 @@ with app.app_context():
     component_chart_ids = [item.get("meta", {}).get("chartId") for item in chart_components]
     if len(component_chart_ids) != 24 or set(component_chart_ids) != chart_ids:
         raise SystemExit("dashboard layout does not contain each chart exactly once")
-    markdown_text = "\n".join(
-        item.get("meta", {}).get("code", "")
+
+    markdown_components = [
+        item
         for item in position.values()
         if isinstance(item, dict) and item.get("type") == "MARKDOWN"
-    )
-    if "Source Date Filter — Manual Placeholder" not in markdown_text:
-        raise SystemExit("source-date manual placeholder is missing")
-    if "Q02 Data Quality Drill-Through — One Manual Save" not in markdown_text:
-        raise SystemExit("Q02 manual-save placeholder is missing")
-    if "Zero means no observed production row" not in markdown_text:
-        raise SystemExit("zero-state banner is missing")
+    ]
+    if markdown_components:
+        raise SystemExit("dashboard contains prohibited manual/note markdown")
+
+    tabs_components = [
+        item
+        for item in position.values()
+        if isinstance(item, dict) and item.get("type") == "TABS"
+    ]
+    if len(tabs_components) != 1:
+        raise SystemExit("dashboard must contain exactly one native tabs component")
+    tabs_component = tabs_components[0]
+    if tabs_component.get("children") != EXPECTED_TAB_ORDER:
+        raise SystemExit("dashboard tab order changed")
+    if position.get("GRID_ID", {}).get("children") != [tabs_component["id"]]:
+        raise SystemExit("dashboard grid must contain only the native tabs component")
+
+    chart_tab = {}
+    for tab_id, expected_tab in EXPECTED_TABS.items():
+        tab = position.get(tab_id)
+        if tab is None or tab.get("type") != "TAB":
+            raise SystemExit(f"missing dashboard tab: {tab_id}")
+        if tab.get("meta", {}).get("text") != expected_tab["title"]:
+            raise SystemExit(f"dashboard tab title changed: {tab_id}")
+        tab_chart_ids = {
+            item.get("meta", {}).get("chartId")
+            for item in chart_components
+            if tab_id in item.get("parents", [])
+        }
+        if tab_chart_ids != expected_tab["chart_ids"]:
+            raise SystemExit(
+                f"dashboard tab chart mismatch: {tab_id}|{tab_chart_ids}"
+            )
+        for chart_id in tab_chart_ids:
+            chart_tab[chart_id] = tab_id
+
+    if set(chart_tab) != chart_ids:
+        raise SystemExit("one or more charts are outside the deferred tabs")
 
     metadata = json.loads(dashboard.json_metadata or "{}")
     if not metadata.get("cross_filters_enabled"):
@@ -326,6 +397,15 @@ with app.app_context():
         raise SystemExit("unsafe dashboard-wide source-date filter was automated")
     if any(item.get("defaultDataMask", {}).get("filterState") for item in filters):
         raise SystemExit("native filter defaults hide current scope")
+    for item in filters:
+        expected_tabs_in_scope = {
+            chart_tab[chart_id]
+            for chart_id in item.get("chartsInScope", [])
+        }
+        if set(item.get("tabsInScope", [])) != expected_tabs_in_scope:
+            raise SystemExit(
+                f"native filter tab scope mismatch: {item.get('name')}"
+            )
 
     print(
         f"dashboard_id={dashboard.id}|slug={dashboard.slug}|charts=24|"
