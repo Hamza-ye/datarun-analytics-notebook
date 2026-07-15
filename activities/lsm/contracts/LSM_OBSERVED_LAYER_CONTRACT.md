@@ -80,8 +80,9 @@ Submission status is retained but null status is not an exclusion.
 3. `canonical_element_id` and `canonical_path` identify the field.
 4. Current `data_template.version_uid` and current-version field JSON define
    whether a canonical field is part of the live model.
-5. Typed values in `tall_canonical` are preferred for calculation; `values` and
-   all typed/raw representations remain available for lineage.
+5. Typed values in `tall_canonical` are preferred for calculation; canonical
+   text, number, boolean, JSON, and reference representations remain available
+   for lineage.
 6. `option_value` resolves an Option UID. Team and OrgUnit semantic references
    resolve against their owning platform registries. An unresolved reference is
    retained and status-bearing.
