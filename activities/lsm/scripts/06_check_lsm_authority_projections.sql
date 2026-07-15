@@ -274,6 +274,8 @@ check_result AS (
           IS DISTINCT FROM
           COALESCE(management.current_relationship_count, 0)
        OR authority.selected_team_management_status IS DISTINCT FROM CASE
+           WHEN lower(authority.movement_code) IN ('opening', 'closing')
+               THEN 'selected_team_not_applicable_for_movement'
            WHEN authority.selected_team_uid IS NULL
                THEN 'selected_team_missing'
            WHEN authority.selected_team_resolution_status <>
@@ -386,15 +388,23 @@ check_result AS (
     FROM authority_check_larvicide
     WHERE authority_quality_status IS DISTINCT FROM CASE
         WHEN submission_quality_status = 'unresolved'
-          OR selected_team_uid IS NULL
-          OR selected_team_resolution_status <>
-             'resolved_or_raw_reference' THEN 'unresolved'
+          OR (
+              lower(movement_code) IN ('journal', 'returned')
+              AND (
+                  selected_team_uid IS NULL
+                  OR selected_team_resolution_status <>
+                     'resolved_or_raw_reference'
+              )
+          ) THEN 'unresolved'
         WHEN submission_quality_status <> 'valid'
           OR current_assignment_relationship_key IS NULL
-          OR COALESCE(
-              selected_team_current_manager_relationship_count,
-              0
-          ) <> 1
+          OR (
+              lower(movement_code) IN ('journal', 'returned')
+              AND COALESCE(
+                  selected_team_current_manager_relationship_count,
+                  0
+              ) <> 1
+          )
           OR product_unit_status <> 'mapped_product_unit'
           OR movement_code IS NULL THEN 'valid_with_warning'
         ELSE 'valid'

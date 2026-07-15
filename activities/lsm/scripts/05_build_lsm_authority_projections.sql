@@ -195,6 +195,7 @@ SELECT
     COALESCE(management.current_relationship_count, 0)
         AS selected_team_current_manager_relationship_count,
     CASE
+        -- Every supervision detail requires its selected field team.
         WHEN detail.selected_team_uid IS NULL THEN 'selected_team_missing'
         WHEN detail.selected_team_resolution_status <>
              'resolved_or_raw_reference' THEN 'selected_team_unresolved'
@@ -240,6 +241,7 @@ SELECT
     detail.detail_value_count,
     detail.submission_quality_status,
     CASE
+        -- Missing selected Team is unresolved for every supervision detail.
         WHEN detail.submission_quality_status = 'unresolved'
           OR detail.selected_team_uid IS NULL
           OR detail.selected_team_resolution_status <>
@@ -344,6 +346,8 @@ SELECT
     COALESCE(management.current_relationship_count, 0)
         AS selected_team_current_manager_relationship_count,
     CASE
+        WHEN lower(detail.movement_code) IN ('opening', 'closing')
+            THEN 'selected_team_not_applicable_for_movement'
         WHEN detail.selected_team_uid IS NULL THEN 'selected_team_missing'
         WHEN detail.selected_team_resolution_status <>
              'resolved_or_raw_reference' THEN 'selected_team_unresolved'
@@ -490,13 +494,21 @@ SELECT
     detail.submission_quality_status,
     CASE
         WHEN detail.submission_quality_status = 'unresolved'
-          OR detail.selected_team_uid IS NULL
-          OR detail.selected_team_resolution_status <>
-             'resolved_or_raw_reference'
+          OR (
+              lower(detail.movement_code) IN ('journal', 'returned')
+              AND (
+                  detail.selected_team_uid IS NULL
+                  OR detail.selected_team_resolution_status <>
+                     'resolved_or_raw_reference'
+              )
+          )
             THEN 'unresolved'
         WHEN detail.submission_quality_status <> 'valid'
           OR submission.current_assignment_relationship_key IS NULL
-          OR COALESCE(management.current_relationship_count, 0) <> 1
+          OR (
+              lower(detail.movement_code) IN ('journal', 'returned')
+              AND COALESCE(management.current_relationship_count, 0) <> 1
+          )
           OR detail.larvicide_code IS NULL
           OR detail.submitted_unit_code IS NULL
           OR detail.movement_code IS NULL
@@ -522,7 +534,7 @@ LEFT JOIN selected_team_scope team_scope
     ON team_scope.team_uid = detail.selected_team_uid;
 
 COMMENT ON VIEW lsm_work.lsm_larvicide_authority_projection IS
-    'One larvicide journal detail with submitting supervisor, separately selected field team, current reachability, raw/native quantities, accepted product-specific same-dimension normalization, diagnostics, and lineage; not an inventory ledger.';
+    'One larvicide movement detail with submitting supervisor, selected field team and current reachability when applicable to journal/returned flows, explicit team-not-applicable status for supervisor-level opening/closing snapshots, raw/native quantities, accepted product-specific same-dimension normalization, diagnostics, and lineage; not an inventory ledger.';
 
 CREATE OR REPLACE VIEW lsm_work.lsm_entomology_authority_projection AS
 SELECT

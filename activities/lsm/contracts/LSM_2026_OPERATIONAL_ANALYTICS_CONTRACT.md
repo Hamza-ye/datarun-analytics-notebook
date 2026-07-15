@@ -123,7 +123,7 @@ Metrics retain or can resolve:
 - recorded assignment, submitting team, and target;
 - current assignment/team/target context separately;
 - operational supervisor and field team;
-- selected team on supervision and larvicide details;
+- selected team on supervision details and on team-applicable larvicide flows;
 - product, submitted unit, base unit, and movement type; and
 - quality status and source lineage.
 
@@ -211,9 +211,15 @@ outputs or cumulative snapshots.
 
 ### Larvicide movement and normalization
 
-Every journal detail retains raw opening, delivered, consumed, remaining,
+Every movement detail retains raw opening, delivered, consumed, remaining,
 returned, and closing values. Reported rollups always include product, native
-unit, movement type, supervisor, selected team, and workday.
+unit, movement type, supervisor, workday, and selected team when applicable.
+
+Current-version and historical version-16 evidence establishes Team
+applicability by movement: opening and closing are supervisor-level product
+snapshots and legitimately omit Team; journal and returned are team-directed
+flows and require the selected Team reference. Opening/closing rows carry
+`selected_team_not_applicable_for_movement`, not a missing-team issue.
 
 Accepted normalization rules are:
 
@@ -230,12 +236,12 @@ remains visible with `unmapped_product_unit` and no normalized value.
 
 Movement type controls applicable fields:
 
-| movement | applicable reported quantity |
-| --- | --- |
-| `opening` | opening |
-| `journal` | delivered, consumed, and remaining |
-| `returned` | returned |
-| `closing` | closing |
+| movement | applicable team | applicable reported quantity |
+| --- | --- | --- |
+| `opening` | none; supervisor-level snapshot | opening |
+| `journal` | required selected field team | delivered, consumed, and remaining |
+| `returned` | required selected field team | returned |
+| `closing` | none; supervisor-level snapshot | closing |
 
 Day 1 may show field applicability, nonnegative-value, and candidate journal
 `remaining - (delivered - consumed)` diagnostics. It must not publish an
@@ -266,7 +272,8 @@ lineage key. Required issue families include:
 - recorded/current context difference;
 - duplicate target/team/form/workday observations;
 - root/detail contradiction or missing applicable detail value;
-- selected team unresolved or outside current supervisor reachability;
+- applicable selected team missing/unresolved or outside current supervisor
+  reachability;
 - supervisor duplicate/latest-row and ratio discrepancy;
 - larvicide product/unit/movement/applicable-field problem;
 - negative or inconsistent reported larvicide quantity; and

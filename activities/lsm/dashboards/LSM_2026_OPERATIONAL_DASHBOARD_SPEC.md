@@ -44,6 +44,8 @@ chart acceptance. Saved asset IDs belong only in
   workday before aggregating a cumulative measure.
 - Never combine larvicide products or incompatible base units in a quantity.
   Native and normalized values remain visibly labelled.
+- Treat larvicide opening/closing as supervisor-level product snapshots with no
+  selected team. Require and display selected team for journal/returned flows.
 - Keep entomology phase, form, surveillance type/mode, method, and target or
   station in any later comparison. Do not label observed differences as causal
   effect.
@@ -63,7 +65,7 @@ views.
 | `lsm_submission_status_workday` | `SELECT * FROM lsm_work.lsm_submission_status_workday` | configured or observed form + reporting team + selected workday | `latest_source_date`, `latest_submission_created_date`, `latest_start_entry_time`, `latest_finished_entry_time` |
 | `lsm_field_progress_workday` | `SELECT * FROM lsm_work.lsm_field_progress_workday` | field team + target governorate + target district + selected workday | `latest_source_date`, `latest_submission_created_date`, `latest_start_entry_time`, `latest_finished_entry_time` |
 | `lsm_supervision_progress_workday` | `SELECT * FROM lsm_work.lsm_supervision_progress_workday` | operational supervisor + selected field team + selected workday | `latest_report_source_date`, `latest_report_submission_created_date`, `latest_report_finished_entry_time`, `latest_direct_source_date`, `latest_direct_submission_created_date` |
-| `lsm_larvicide_reported_workday` | `SELECT * FROM lsm_work.lsm_larvicide_reported_workday` | operational supervisor + selected field team + selected workday + product + native unit + base unit + movement | `latest_source_date`, `latest_submission_created_date`, `latest_finished_entry_time` |
+| `lsm_larvicide_reported_workday` | `SELECT * FROM lsm_work.lsm_larvicide_reported_workday` | operational supervisor + applicable selected field team + selected workday + product + native unit + base unit + movement; team is not applicable for opening/closing | `latest_source_date`, `latest_submission_created_date`, `latest_finished_entry_time` |
 | `lsm_entomology_observation_summary` | `SELECT * FROM lsm_work.lsm_entomology_observation_summary` | phase + form + surveillance type/mode/method + station + target + supervisor + submitting team | `first_source_date`, `latest_source_date`, `latest_submission_created_date`, `latest_finished_entry_time` |
 | `lsm_data_quality_issue` | `SELECT * FROM lsm_work.lsm_data_quality_issue` | issue code + affected lineage key | `source_date`, `submission_created_date` |
 
@@ -219,7 +221,7 @@ dataset must not suppress unrelated charts.
 | Governorate | `governorate_uid` on field and entomology; quality `target_org_unit_uid` is not substituted for geography |
 | District | `district_uid` on field and entomology |
 | Operational supervisor | `operational_supervisor_team_uid` on metric datasets; `supervisor_team_uid` on quality |
-| Field/reporting/submitting team | map `reporting_team_uid`, `field_team_uid`, `submitting_team_uid` only where their roles match; never equate selected and submitting team silently |
+| Field/reporting/submitting team | map `reporting_team_uid`, `field_team_uid`, `submitting_team_uid` only where their roles match; never equate selected and submitting team silently; larvicide opening/closing remain visible with no selected team |
 | Template/form | `template_uid` on submission, entomology, and quality |
 | Entomology phase | `entomology_phase` on entomology and quality |
 | Target/station | `target_org_unit_uid` and `fixed_station_name` on entomology; target lineage on quality |
@@ -255,7 +257,7 @@ Chart codes are stable specification identifiers, not Superset IDs.
 | S04 | `Team Progress For Management Feedback` | table | supervision | supervisor, team, workday, observation/reconciliation status, direct progress and outputs, latest report/direct times, quality |
 | S05 | `Reported Management Outputs` | table | supervision | raw habitat/tire/community fields by supervisor + team + workday; label interpretation as pending Day-1 calibration |
 | L01 | `Larvicide Reported Quantities` | grouped bar/table | larvicide | product + native unit + base unit + movement + workday; native and normalized quantities visibly separated |
-| L02 | `Larvicide Movement Reporting By Team` | table | larvicide | supervisor, team, workday, product/unit/movement, raw components, normalized values, quality |
+| L02 | `Larvicide Movement Reporting Context` | table | larvicide | supervisor, applicable selected team or explicit not-applicable status, workday, product/unit/movement, raw components, normalized values, quality |
 | L03 | `Larvicide Reporting Diagnostics` | bar/table | larvicide | product/unit/movement; applicable, nonapplicable, negative, journal-candidate, authority warnings |
 | E01 | `Entomology Visits And Detail Activity` | grouped bar | entomology | phase + form + surveillance context; visits, habitat details, adult details |
 | E02 | `Entomology Positivity Measures` | line/bar | entomology | phase + compatible surveillance/method context; ratio-of-sums habitat, larval, adult positivity |

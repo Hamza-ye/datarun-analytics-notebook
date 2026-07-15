@@ -140,6 +140,16 @@ Journal rows often, but not consistently, satisfy
 rows. Product/unit conversion and a row-sequence inventory equation therefore
 cannot be inferred safely from field names alone.
 
+The first two current-activity movement details added on July 14-15 are
+version-16 `opening` rows and omit Team while carrying valid limitor/kilogram
+opening quantities. A bounded same-template profile settles applicability:
+all 23 historical `opening` rows and all 8 historical `closing` rows omit Team;
+all 418 historical `journal` rows and all 31 historical `returned` rows carry
+Team. Opening/closing are therefore supervisor-level product snapshots with
+Team not applicable. Journal/returned are team-directed flows for which Team
+remains required. This evidence patches the earlier blanket selected-team
+wording without changing the non-inventory conclusion.
+
 ## Recommended Day-1 Metric Set
 
 The compact Day-1 set below is zero-row-safe and avoids invented thresholds.

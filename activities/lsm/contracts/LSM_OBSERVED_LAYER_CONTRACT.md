@@ -143,9 +143,11 @@ reconciliation occurs here.
 
 ### `lsm_work.lsm_larvicide_movement_observed_detail`
 
-One row per active movement `journal` event. It preserves selected team,
-product, unit, movement, and all six reported quantity components. Product/unit
-normalization belongs to the authority/metric layer, not observed source.
+One row per active movement `journal` event. It preserves the selected team
+when submitted, product, unit, movement, and all six reported quantity
+components. A missing Team remains source-faithful here; movement-specific Team
+applicability belongs to the authority/metric layer. Product/unit normalization
+also belongs to that later layer, not observed source.
 
 ### `lsm_work.lsm_entomology_observed_detail`
 

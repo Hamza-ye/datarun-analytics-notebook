@@ -1240,7 +1240,13 @@ SELECT
         ELSE 'observed'
     END AS observation_status,
     CASE
-        WHEN axis.field_team_uid IS NULL
+        WHEN (
+              axis.field_team_uid IS NULL
+              AND (
+                  report.movement_code IS NULL
+                  OR lower(report.movement_code) NOT IN ('opening', 'closing')
+              )
+          )
           OR (
               report.workday_option_uid IS NULL
               AND report.movement_detail_count IS NOT NULL
@@ -1264,7 +1270,7 @@ FULL JOIN reported report
    AND report.workday_option_uid = axis.workday_option_uid;
 
 COMMENT ON VIEW lsm_work.lsm_larvicide_reported_workday IS
-    'One current managed or observed selected field team/supervisor/workday/product/native-unit/base-unit/movement group with zero state, raw reported components, product-specific normalized quantities beside native values, field-level consistency diagnostics, and no inventory-balance claim.';
+    'One current managed or observed applicable selected field team/supervisor/workday/product/native-unit/base-unit/movement group, with supervisor-level opening/closing rows retaining null selected team as not applicable, zero state, raw reported components, product-specific normalized quantities beside native values, field-level consistency diagnostics, and no inventory-balance claim.';
 
 CREATE OR REPLACE VIEW lsm_work.lsm_entomology_observation_summary AS
 WITH production_submission AS (
@@ -1996,11 +2002,13 @@ selected_team_issue AS (
         NULL::numeric AS issue_value_number,
         selected.submission_created_date,
         selected.submission_last_modified_date,
-        'Selected team is missing, unresolved, duplicated, or outside current supervisor reachability.'::text
+        'Applicable selected team is missing, unresolved, duplicated, or outside current supervisor reachability.'::text
             AS issue_detail
     FROM selected_team_source selected
-    WHERE selected.selected_team_management_status <>
-          'selected_team_currently_managed'
+    WHERE selected.selected_team_management_status NOT IN (
+        'selected_team_currently_managed',
+        'selected_team_not_applicable_for_movement'
+    )
 ),
 supervision_duplicate_issue AS (
     SELECT

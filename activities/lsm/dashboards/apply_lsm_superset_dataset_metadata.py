@@ -180,10 +180,12 @@ DATASETS = {
     "lsm_larvicide_reported_workday": {
         "description": (
             "July 2026 reported larvicide movement quantities by supervisor, "
-            "selected team, workday, product, native unit, base unit, and "
-            "movement. This is not an inventory balance or custody ledger."
+            "applicable selected team, workday, product, native unit, base "
+            "unit, and movement. Opening/closing are supervisor-level and "
+            "legitimately omit selected team. This is not an inventory balance "
+            "or custody ledger."
         ),
-        "grain": "supervisor, selected field team, workday, product, native unit, base unit, and movement",
+        "grain": "supervisor, applicable selected field team, workday, product, native unit, base unit, and movement",
         "main_dttm_col": "latest_source_date",
         "datetime_columns": {
             "latest_source_date",
@@ -335,6 +337,7 @@ COLUMN_OVERRIDES = {
     "base_unit_code": "Accepted product-specific normalized unit code; grams and millilitres are never combined.",
     "unit_multiplier": "Multiplier from the submitted product/unit combination to its accepted base unit.",
     "product_unit_status": "Whether the product and native-unit combination has an accepted normalization mapping.",
+    "selected_team_management_status": "Selected-team reachability when Team is applicable; opening/closing use selected_team_not_applicable_for_movement.",
     "entomology_phase": "Explicit entomology phase such as pre-campaign; it is not a causal effect label.",
     "issue_severity": "Visible issue severity: warning or unresolved; not a performance grade.",
     "issue_status": "Current issue state; operational surfaces currently emit open issues.",
