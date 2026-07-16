@@ -429,10 +429,175 @@ Before closeout, land any selected mature larvicide inventory/reconciliation and
 entomology pre/post surfaces under their own rules, then update datasets and
 charts through the same preview/check/registry sequence.
 
+## Step 10 - Profile Follow-On Semantic Composition
+
+Complete two read-only, replayable profiles before changing an LSM contract,
+database object, dataset, filter, chart, or dashboard.
+
+The metric-field compatibility profile must inventory only fields consumed by
+the accepted LSM metrics across every observed template version. For each
+field, compare canonical element ID/path, data and semantic type, repeat
+parentage, option/reference meaning, unit meaning, cardinality, and downstream
+contribution. Prove conservation from active submission through event and tall
+canonical value into the owning detail and serving grain. A version-number
+difference or an added/omitted unrelated field is not an incompatibility.
+
+The filter and occupancy composition profile must establish:
+
+- the exact meaning, value domain, and compatible chart scope of every current
+  native filter across all seven LSM datasets;
+- workday code, ordering, name, and derived-date equivalence across form
+  families and observed versions;
+- separate geography cardinality (`governorate -> district -> target` where
+  the grain supports it) and current-responsibility cardinality
+  (`operational supervisor -> field team`);
+- zero/one/many governorates, districts, and targets per team and supervisor;
+- overlap among reporting, field, selected, submitting, entomology, and
+  supervisor team roles without treating overlap as authority to merge roles;
+- larvicide rows whose selected field team is legitimately not applicable;
+- zero/one/many active occupants per in-scope team-position, users occupying
+  more than one team-position, blank/duplicate first names, login uniqueness,
+  activation state, deterministic display-label candidates, and safe delimiter
+  behavior for multi-occupant labels; and
+- every chart-emitted cross-filter dimension and the receiving charts for
+  which the same role and identifier have the same meaning.
+
+Use `ref_core.team_user_occupancy` and `ref_core.app_user` as current occupancy
+and display enrichment. Team UID remains the operational persona/position key;
+user UID remains account occupancy. Do not infer a primary occupant, duplicate
+metric rows through a one-to-many join, expose email, or reinterpret current
+occupancy as historical submitter identity. First name is required presentation
+context. Carry app-user login in the dataset layer for lineage and
+disambiguation, but do not place it in dashboard tables or filters by default.
+
+Record one dated assessment with a recommended canonical field-role mapping,
+filter compatibility matrix, cascade graph, occupant representation, and only
+the alternatives that evidence cannot settle. Do not change live behavior in
+this step.
+
+Pause only if the profile finds:
+
+1. a consumed field whose business meaning changed across observed versions;
+2. a many-to-many hierarchy that requires a choice affecting metric grain;
+3. multiple occupants where the source cannot support the requested person
+   presentation without a representation choice; or
+4. a requested global filter that requires a new target-grain fact rather than
+   a row-preserving enrichment.
+
+## Step 11 - Land Canonical, Filter, And Occupancy Contracts
+
+Patch the owning LSM contracts and dashboard specification from the accepted
+Step 10 evidence before changing SQL.
+
+The contracts must declare:
+
+- the canonical ID/path field-role mapping used by each metric and any narrowly
+  required compatibility migration;
+- one conformed native-filter definition per business axis: semantic
+  perspective, stable selector, readable label, compatible dataset column,
+  chart/tab scope, cascade parent, and null/not-applicable behavior;
+- two independent default cascades: geographic `Governorate -> District` and
+  current responsibility `Operational Supervisor -> Field Team`; no edge may
+  cross those hierarchies without profiled authority;
+- workday and form as independent campaign navigation axes;
+- reporting team, field team, entomology submitting team, selected team, and
+  actual submitting user as separate roles unless evidence explicitly composes
+  them;
+- team-position UID as responsibility identity and current app-user occupancy
+  as display/filter enrichment only;
+- deterministic zero/one/many-occupant display and fallback behavior, including
+  a stable delimiter-joined first-name fallback for multiple occupants,
+  disambiguation of duplicate names, and dataset-level login lineage; and
+- the same role-safe compatibility matrix for chart cross-filter clicks as for
+  native filters.
+
+A missing axis must leave unrelated charts unchanged. Do not fabricate a
+scalar geography for a multi-geography team, explode an aggregate fact to add
+a filter, hide warehouse opening/closing rows through an over-broad field-team
+scope, or merge role-specific team filters merely to make the dashboard feel
+uniform.
+
+## Step 12 - Build And Check Row-Preserving Composition
+
+Implement the accepted contracts as targeted slices:
+
+1. replace metric field selection that depends on `safe_name` alone with the
+   accepted canonical field-role mapping, while retaining safe names and labels
+   as trace/display context;
+2. build one row-preserving LSM team-position display context from the existing
+   reference occupancy surfaces, with occupant count/status, deterministic
+   first/display labels, sorted delimiter-joined first names and logins for
+   multi-occupant teams, and team fallback; add a separate team-user bridge only
+   if Step 10 proves a consumer that can use its one-row-per-occupant grain
+   safely;
+3. propagate role-specific display and conformed filter columns through the
+   internal calculation views and six existing public serving grains without
+   changing their keys or additive semantics; and
+4. add only the dataset derivation columns required for the accepted common
+   filters, including form identity on the intervention derivation when the
+   form filter is made common.
+
+Checks must prove canonical-value and event conservation, one display-context
+row per team-position, exact occupancy-row conservation behind that context,
+unchanged serving keys and row counts except for an accepted semantic
+correction, unchanged aggregate measures under identical filters, zero-state
+preservation, consistent labels for the same role/key across surfaces, and the
+complete filter/cascade/cross-filter compatibility matrix.
+
+Because existing materialized views do not acquire new `SELECT *` columns on
+refresh, deploy schema additions through a tracked replacement-and-swap or
+equivalent checked migration. Keep the last accepted serving rows readable and
+do not leave a partially upgraded Superset contract.
+
+## Step 13 - Deploy, Refresh, And Reconcile The Database Boundary
+
+Apply the tracked contract/build/check chain to remote `datarun_meta`, run the
+manual sequential serving refresh after a confirmed canonical source sync, and
+reconcile the six serving surfaces at their declared grains. Record the source
+watermark, version coverage, occupancy cardinalities, before/after keys and
+measures, refresh runtime, and acceptance results in dated provenance.
+
+Do not change PostgreSQL or Superset resources, timeouts, cache, or async-query
+settings for this work. If remote access is temporarily unavailable, continue
+repository SQL, local syntax, and representative checks where useful, then
+replay and accept on the remote database before Superset mutation.
+
+## Step 14 - Integrate And Accept Superset Presentation
+
+After Step 13 passes:
+
+1. update dataset SQL/metadata, readable column labels, descriptions, and
+   reusable metrics without recreating unchanged Superset metadata on ordinary
+   data refreshes;
+2. configure the exact accepted native-filter targets, chart/tab exclusions,
+   cascade parents, null behavior, and role-safe cross-filter scopes;
+3. lead team/supervisor presentation with the accepted person display label
+   while retaining stable team/user identifiers and app-user login in the
+   dataset layer for lineage and disambiguation; do not show login in dashboard
+   tables or filters unless a later explicit presentation requirement selects
+   it;
+4. add the separately specified new dashboard components and perform the final
+   presentation polish through preview-first MCP automation;
+5. use the scoped Superset app-context workflow when MCP lacks a first-class
+   native-filter or layout operation; if neither automation path can preserve
+   the accepted presentation safely, stop at the exact manual UI action rather
+   than substitute a weaker chart or filter design;
+6. validate one affected filter and chart group at a time, then one deferred
+   tab at a time, before repeat whole-dashboard browser acceptance; and
+7. strengthen the tracked validator and asset registry for the complete filter
+   matrix, cascade graph, column metadata, chart scopes, saved IDs, ownership,
+   and presentation state.
+
+Do not add manuals, instructions, notes, or placeholders to the dashboard.
+The final dashboard-addition inventory is the only input that may remain open
+until this step; it does not block Steps 10 through 13.
+
 ## Completion
 
 The sequence is complete when the remote `lsm_work` path, selected metrics,
 Superset datasets/charts/dashboard, first-production validation, daily checks,
-and saved-asset registry are all live and mutually consistent; every unresolved
-item is visible and narrowly owned; and management/M&E can use team/supervisor
-progress views for normal operational feedback from Day 1 through closeout.
+canonical/version field roles, conformed native filters, team-position occupant
+presentation, and saved-asset registry are all live and mutually consistent;
+every unresolved item is visible and narrowly owned; and management/M&E can use
+person-readable team/supervisor progress views for normal operational feedback
+from Day 1 through closeout.
