@@ -444,6 +444,9 @@ difference or an added/omitted unrelated field is not an incompatibility.
 
 The filter and occupancy composition profile must establish:
 
+- the exact already-implemented native-filter and chart cross-filter behavior,
+  so follow-on work extends or corrects the saved dashboard rather than assumes
+  a missing implementation;
 - the exact meaning, value domain, and compatible chart scope of every current
   native filter across all seven LSM datasets;
 - workday code, ordering, name, and derived-date equivalence across form
@@ -458,9 +461,12 @@ The filter and occupancy composition profile must establish:
 - zero/one/many active occupants per in-scope team-position, users occupying
   more than one team-position, blank/duplicate first names, login uniqueness,
   activation state, deterministic display-label candidates, and safe delimiter
-  behavior for multi-occupant labels; and
+  behavior for multi-occupant labels;
 - every chart-emitted cross-filter dimension and the receiving charts for
-  which the same role and identifier have the same meaning.
+  which the same role and identifier have the same meaning; and
+- whether the installed Superset table visualization can emit and receive the
+  accepted anchored-dimension cross-filters, including any configuration that
+  is available only through app context or the web interface.
 
 Use `ref_core.team_user_occupancy` and `ref_core.app_user` as current occupancy
 and display enrichment. Team UID remains the operational persona/position key;
@@ -496,9 +502,16 @@ The contracts must declare:
 - one conformed native-filter definition per business axis: semantic
   perspective, stable selector, readable label, compatible dataset column,
   chart/tab scope, cascade parent, and null/not-applicable behavior;
+- shared anchored dimensions apply across compatible charts even when those
+  charts use different datasets; dataset identity is never the semantic scope;
 - two independent default cascades: geographic `Governorate -> District` and
   current responsibility `Operational Supervisor -> Field Team`; no edge may
   cross those hierarchies without profiled authority;
+- cascade direction follows the accepted dimension relationship, while filter
+  panel ordering is a configurable presentation preference. Land and validate
+  geography-first as the initial order, and prove that responsibility-first
+  (starting with Operational Supervisor) can be selected later without a
+  database or metric-semantic change;
 - workday and form as independent campaign navigation axes;
 - reporting team, field team, entomology submitting team, selected team, and
   actual submitting user as separate roles unless evidence explicitly composes
@@ -507,9 +520,12 @@ The contracts must declare:
   as display/filter enrichment only;
 - deterministic zero/one/many-occupant display and fallback behavior, including
   a stable delimiter-joined first-name fallback for multiple occupants,
-  disambiguation of duplicate names, and dataset-level login lineage; and
+  disambiguation of duplicate names, and dataset-level login lineage;
 - the same role-safe compatibility matrix for chart cross-filter clicks as for
-  native filters.
+  native filters; and
+- table charts carry the same accepted stable selector and readable-label
+  columns at dataset level, so role-safe cross-filtering can be enabled, scoped,
+  or disabled in Superset without redesigning the serving surfaces.
 
 A missing axis must leave unrelated charts unchanged. Do not fabricate a
 scalar geography for a multi-geography team, explode an aggregate fact to add
@@ -571,20 +587,29 @@ After Step 13 passes:
    data refreshes;
 2. configure the exact accepted native-filter targets, chart/tab exclusions,
    cascade parents, null behavior, and role-safe cross-filter scopes;
-3. lead team/supervisor presentation with the accepted person display label
+3. validate shared anchored-dimension filtering across different datasets, not
+   merely among visuals backed by one dataset;
+4. enable and scope table-chart cross-filter emission/receipt where the accepted
+   Superset table capability supports it. If automation cannot persist the
+   capability, retain the exact dataset readiness and stop at the exact manual
+   UI action rather than substitute a disconnected or weaker interaction;
+5. lead team/supervisor presentation with the accepted person display label
    while retaining stable team/user identifiers and app-user login in the
    dataset layer for lineage and disambiguation; do not show login in dashboard
    tables or filters unless a later explicit presentation requirement selects
    it;
-4. add the separately specified new dashboard components and perform the final
+6. add the separately specified new dashboard components and perform the final
    presentation polish through preview-first MCP automation;
-5. use the scoped Superset app-context workflow when MCP lacks a first-class
+7. use the scoped Superset app-context workflow when MCP lacks a first-class
    native-filter or layout operation; if neither automation path can preserve
    the accepted presentation safely, stop at the exact manual UI action rather
    than substitute a weaker chart or filter design;
-6. validate one affected filter and chart group at a time, then one deferred
+8. validate geography-first and responsibility-first filter-panel ordering
+   against the same cascade/target matrix, retaining geography-first as the
+   initial saved preference unless management selects otherwise;
+9. validate one affected filter and chart group at a time, then one deferred
    tab at a time, before repeat whole-dashboard browser acceptance; and
-7. strengthen the tracked validator and asset registry for the complete filter
+10. strengthen the tracked validator and asset registry for the complete filter
    matrix, cascade graph, column metadata, chart scopes, saved IDs, ownership,
    and presentation state.
 
