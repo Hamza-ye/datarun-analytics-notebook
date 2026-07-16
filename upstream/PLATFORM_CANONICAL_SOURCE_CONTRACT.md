@@ -149,6 +149,54 @@ generic downstream contract.
 include concrete repeat indexes, for example `invoice.invoiceDetails[0]...`.
 Use it for debugging and source payload traceability, not for field identity.
 
+## Template-Version Compatibility
+
+A template version is a lineage and configuration snapshot, not by itself a
+compatibility verdict. A submitted form must retain its recorded template
+version, but a version-number difference alone must not exclude its values from
+an operational or historical surface.
+
+Assess compatibility field by field:
+
+1. Inventory every observed version for the selected template and retain the
+   submission-to-version lineage.
+2. Resolve observed values through `tall_canonical.canonical_element_id` to
+   `canonical_element.id`, and carry `canonical_path`, value types, and repeat
+   parentage with the value.
+3. Use the version's configured fields and sections to establish whether a
+   field was available in that version. Field codes, `safe_name`, and
+   `canonical_element_config` output names are discovery or naming aids, not a
+   replacement for canonical identity.
+4. Compare canonical identity and path, `data_type`, `semantic_type`, repeat
+   parentage, reference or option meaning, unit meaning, and cardinality for
+   every field consumed by a downstream metric.
+5. Check conservation from active submissions through root/detail events and
+   tall values into the downstream surface. Keep unresolved or delayed rows
+   visible to data-quality inspection instead of silently discarding them.
+
+An added or omitted field does not make the unaffected fields in a version
+incompatible. Preserve a field that was not configured or not answered as
+absent/null; do not convert absence to zero. Likewise, a field that has no
+observed values in a version is not evidence by itself that its identity or
+meaning changed.
+
+Fields can be consumed across versions without a compatibility migration when
+their canonical identity/path and metric-relevant semantics remain stable. A
+targeted compatibility decision or migration is required when evidence shows
+one of the following:
+
+- a canonical identifier or path no longer resolves to the same field;
+- a data type or semantic type changes;
+- a field moves between root, repeat, or nested-repeat levels;
+- option, reference, unit, quantity, or cardinality semantics change; or
+- an existing field is repurposed to carry a different business meaning.
+
+Equal field counts, matching display names, or matching output names are not
+sufficient compatibility evidence. Conversely, a noncurrent-version warning
+is a useful lineage diagnostic but not an exclusion rule. Current-version
+metadata may define the live configuration or collection scope; it must not
+erase otherwise compatible observations submitted under earlier versions.
+
 ## Platform Relationship Keys
 
 Platform relationship tables commonly store internal primary keys rather than
