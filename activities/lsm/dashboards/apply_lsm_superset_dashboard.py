@@ -69,6 +69,7 @@ def raw_table(dataset, columns, row_limit=1000):
         {
             "all_columns": columns,
             "allow_rearrange_columns": True,
+            "emit_filter": True,
             "include_search": True,
             "order_by_cols": [],
             "query_mode": "raw",
@@ -88,6 +89,7 @@ def aggregate_table(dataset, groupby, metrics, row_limit=1000):
         {
             "all_columns": groupby,
             "allow_rearrange_columns": True,
+            "emit_filter": True,
             "groupby": groupby,
             "include_search": True,
             "metrics": metrics,
@@ -163,6 +165,7 @@ def mixed_chart(dataset):
     params = base_params(dataset, "mixed_timeseries")
     params.update(
         {
+            "emit_filter": True,
             "x_axis": "workday_date",
             "time_grain_sqla": "P1D",
             "metrics": [
@@ -228,8 +231,8 @@ def chart_specs(datasets):
                 [
                     "template_code",
                     "operational_role",
-                    "operational_supervisor_team_name",
-                    "reporting_team_name",
+                    "operational_supervisor_occupant_first_names",
+                    "reporting_team_occupant_first_names",
                     "workday_date",
                     "workday_code",
                     "reporting_status",
@@ -278,8 +281,8 @@ def chart_specs(datasets):
                 [
                     "template_code",
                     "operational_role",
-                    "operational_supervisor_team_name",
-                    "reporting_team_name",
+                    "operational_supervisor_occupant_first_names",
+                    "reporting_team_occupant_first_names",
                     "workday_date",
                     "configured_current_team_flag",
                     "configured_assignment_count",
@@ -332,8 +335,8 @@ def chart_specs(datasets):
             raw_table(
                 field,
                 [
-                    "operational_supervisor_team_name",
-                    "field_team_name",
+                    "operational_supervisor_occupant_first_names",
+                    "field_team_occupant_first_names",
                     "governorate_name",
                     "district_name",
                     "workday_date",
@@ -380,7 +383,7 @@ def chart_specs(datasets):
             raw_table(
                 field,
                 [
-                    "field_team_name",
+                    "field_team_occupant_first_names",
                     "governorate_name",
                     "district_name",
                     "workday_date",
@@ -408,7 +411,7 @@ def chart_specs(datasets):
                     "reported_managed_teams",
                     "missing_managed_teams",
                 ],
-                groupby=["operational_supervisor_team_name"],
+                groupby=["operational_supervisor_person_filter_label"],
                 temporal=True,
             ),
             "S01. Expected, reported, and missing managed-team visibility by supervisor/workday; not a performance grade.",
@@ -420,8 +423,8 @@ def chart_specs(datasets):
             raw_table(
                 supervision,
                 [
-                    "operational_supervisor_team_name",
-                    "field_team_name",
+                    "operational_supervisor_occupant_first_names",
+                    "field_team_occupant_first_names",
                     "workday_date",
                     "reported_cumulative_covered_villages",
                     "reported_cumulative_remaining_villages",
@@ -445,8 +448,8 @@ def chart_specs(datasets):
             raw_table(
                 supervision,
                 [
-                    "operational_supervisor_team_name",
-                    "field_team_name",
+                    "operational_supervisor_occupant_first_names",
+                    "field_team_occupant_first_names",
                     "workday_date",
                     "source_reported_performance_ratio",
                     "derived_reported_covered_ratio",
@@ -464,8 +467,8 @@ def chart_specs(datasets):
             raw_table(
                 supervision,
                 [
-                    "operational_supervisor_team_name",
-                    "field_team_name",
+                    "operational_supervisor_occupant_first_names",
+                    "field_team_occupant_first_names",
                     "workday_date",
                     "observation_status",
                     "reconciliation_status",
@@ -487,8 +490,8 @@ def chart_specs(datasets):
             raw_table(
                 supervision,
                 [
-                    "operational_supervisor_team_name",
-                    "field_team_name",
+                    "operational_supervisor_occupant_first_names",
+                    "field_team_occupant_first_names",
                     "workday_date",
                     "temporarily_managed_habitats",
                     "permanently_managed_habitats",
@@ -527,8 +530,8 @@ def chart_specs(datasets):
             raw_table(
                 larvicide,
                 [
-                    "operational_supervisor_team_name",
-                    "field_team_name",
+                    "operational_supervisor_occupant_first_names",
+                    "field_team_occupant_first_names",
                     "workday_date",
                     "larvicide_name",
                     "submitted_unit_name",
@@ -619,8 +622,8 @@ def chart_specs(datasets):
                     "target_org_unit_name",
                     "governorate_name",
                     "district_name",
-                    "operational_supervisor_team_name",
-                    "submitting_team_name",
+                    "operational_supervisor_occupant_first_names",
+                    "submitting_team_occupant_first_names",
                     "visit_count",
                     "total_detail_count",
                     "habitats_explored_count",
@@ -684,9 +687,9 @@ def chart_specs(datasets):
                     "source_date",
                     "production_classification",
                     "entomology_phase",
-                    "supervisor_team_uid",
-                    "submitting_team_uid",
-                    "selected_team_uid",
+                    "operational_supervisor_occupant_first_names",
+                    "submitting_team_occupant_first_names",
+                    "selected_team_occupant_first_names",
                     "target_org_unit_uid",
                     "submission_uid",
                     "detail_event_id",
@@ -946,7 +949,9 @@ def dashboard_layout(charts):
     return layout
 
 
-def native_filter(filter_id, name, targets, charts):
+def native_filter(
+    filter_id, name, targets, charts, cascade_parent_ids=None
+):
     dataset_ids = {dataset_id for dataset_id, _ in targets}
     in_scope = sorted(
         chart.id for chart in charts.values() if chart.datasource_id in dataset_ids
@@ -978,7 +983,7 @@ def native_filter(filter_id, name, targets, charts):
             "inverseSelection": False,
         },
         "defaultDataMask": {"extraFormData": {}, "filterState": {}, "ownState": {}},
-        "cascadeParentIds": [],
+        "cascadeParentIds": cascade_parent_ids or [],
         "sortMetric": None,
         "chartsInScope": in_scope,
         "tabsInScope": tabs_in_scope,
@@ -1005,9 +1010,9 @@ def dashboard_metadata(charts, datasets):
             "governorate",
             "Governorate",
             [
-                (ds["field"], "governorate_uid"),
-                (ds["intervention"], "governorate_uid"),
-                (ds["entomology"], "governorate_uid"),
+                (ds["field"], "governorate_name"),
+                (ds["intervention"], "governorate_name"),
+                (ds["entomology"], "governorate_name"),
             ],
             charts,
         ),
@@ -1015,135 +1020,46 @@ def dashboard_metadata(charts, datasets):
             "district",
             "District",
             [
-                (ds["field"], "district_uid"),
-                (ds["intervention"], "district_uid"),
-                (ds["entomology"], "district_uid"),
+                (ds["field"], "district_name"),
+                (ds["intervention"], "district_name"),
+                (ds["entomology"], "district_name"),
             ],
             charts,
+            ["NATIVE_FILTER-LSM-governorate"],
         ),
         native_filter(
             "supervisor",
             "Operational Supervisor",
             [
-                (ds["submission"], "operational_supervisor_team_uid"),
-                (ds["field"], "operational_supervisor_team_uid"),
-                (ds["supervision"], "operational_supervisor_team_uid"),
-                (ds["larvicide"], "operational_supervisor_team_uid"),
-                (ds["intervention"], "operational_supervisor_team_uid"),
-                (ds["entomology"], "operational_supervisor_team_uid"),
-                (ds["quality"], "supervisor_team_uid"),
+                (ds["submission"], "operational_supervisor_person_filter_label"),
+                (ds["field"], "operational_supervisor_person_filter_label"),
+                (ds["supervision"], "operational_supervisor_person_filter_label"),
+                (ds["larvicide"], "operational_supervisor_person_filter_label"),
+                (ds["intervention"], "operational_supervisor_person_filter_label"),
+                (ds["entomology"], "operational_supervisor_person_filter_label"),
+                (ds["quality"], "operational_supervisor_person_filter_label"),
             ],
             charts,
         ),
         native_filter(
-            "reporting-team",
-            "Reporting Team",
-            [(ds["submission"], "reporting_team_uid")],
-            charts,
-        ),
-        native_filter(
-            "field-team",
-            "Field Team",
+            "team",
+            "Team",
             [
-                (ds["field"], "field_team_uid"),
-                (ds["supervision"], "field_team_uid"),
-                (ds["larvicide"], "field_team_uid"),
-                (ds["intervention"], "field_team_uid"),
+                (ds["field"], "field_team_person_filter_label"),
+                (ds["submission"], "reporting_team_person_filter_label"),
+                (ds["supervision"], "field_team_person_filter_label"),
+                (ds["larvicide"], "field_team_person_filter_label"),
+                (ds["intervention"], "field_team_person_filter_label"),
+                (ds["entomology"], "submitting_team_person_filter_label"),
             ],
             charts,
-        ),
-        native_filter(
-            "entomology-team",
-            "Entomology Submitting Team",
-            [(ds["entomology"], "submitting_team_uid")],
-            charts,
-        ),
-        native_filter(
-            "template",
-            "Template / Form",
-            [
-                (ds["submission"], "template_uid"),
-                (ds["entomology"], "template_uid"),
-                (ds["quality"], "template_uid"),
-            ],
-            charts,
-        ),
-        native_filter(
-            "entomology-phase",
-            "Entomology Phase",
-            [
-                (ds["entomology"], "entomology_phase"),
-                (ds["quality"], "entomology_phase"),
-            ],
-            charts,
-        ),
-        native_filter(
-            "target",
-            "Entomology Target",
-            [(ds["entomology"], "target_org_unit_uid")],
-            charts,
-        ),
-        native_filter(
-            "station",
-            "Fixed Station",
-            [(ds["entomology"], "fixed_station_name")],
-            charts,
-        ),
-        native_filter(
-            "product",
-            "Larvicide Product",
-            [(ds["larvicide"], "larvicide_option_uid")],
-            charts,
-        ),
-        native_filter(
-            "native-unit",
-            "Larvicide Native Unit",
-            [(ds["larvicide"], "submitted_unit_option_uid")],
-            charts,
-        ),
-        native_filter(
-            "movement",
-            "Larvicide Movement",
-            [(ds["larvicide"], "movement_option_uid")],
-            charts,
-        ),
-        native_filter(
-            "metric-quality",
-            "Metric Quality",
-            [
-                (ds["submission"], "metric_quality_status"),
-                (ds["field"], "metric_quality_status"),
-                (ds["supervision"], "metric_quality_status"),
-                (ds["larvicide"], "metric_quality_status"),
-                (ds["intervention"], "metric_quality_status"),
-                (ds["entomology"], "metric_quality_status"),
-            ],
-            charts,
-        ),
-        native_filter(
-            "issue-severity",
-            "Issue Severity",
-            [(ds["quality"], "issue_severity")],
-            charts,
-        ),
-        native_filter(
-            "issue-family",
-            "Issue Family",
-            [(ds["quality"], "issue_family")],
-            charts,
-        ),
-        native_filter(
-            "issue-code",
-            "Issue Code",
-            [(ds["quality"], "issue_code")],
-            charts,
+            ["NATIVE_FILTER-LSM-supervisor"],
         ),
     ]
     return {
         "chart_configuration": {
             str(chart.id): {"id": chart.id, "crossFilters": {"scope": "global"}}
             for chart in charts.values()
-            if chart.viz_type.startswith("echarts_") or chart.viz_type == "mixed_timeseries"
         },
         "cross_filters_enabled": True,
         "default_filters": "{}",

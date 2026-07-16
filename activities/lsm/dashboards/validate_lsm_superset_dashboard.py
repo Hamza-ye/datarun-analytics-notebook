@@ -22,6 +22,14 @@ EXPECTED_DATASETS = {
             "not_yet_observed_team_workdays",
             "submission_warning_rows",
         },
+        "identity_columns": {
+            "operational_supervisor_occupant_first_names",
+            "operational_supervisor_occupant_logins",
+            "operational_supervisor_person_filter_label",
+            "reporting_team_occupant_first_names",
+            "reporting_team_occupant_logins",
+            "reporting_team_person_filter_label",
+        },
     },
     "lsm_field_progress_workday": {
         "id": 186,
@@ -37,6 +45,15 @@ EXPECTED_DATASETS = {
             "field_reported_temphos_ml",
             "field_reported_growth_regulator_grams",
         },
+        "identity_columns": {
+            "template_code",
+            "operational_supervisor_occupant_first_names",
+            "operational_supervisor_occupant_logins",
+            "operational_supervisor_person_filter_label",
+            "field_team_occupant_first_names",
+            "field_team_occupant_logins",
+            "field_team_person_filter_label",
+        },
     },
     "lsm_supervision_progress_workday": {
         "id": 187,
@@ -46,6 +63,15 @@ EXPECTED_DATASETS = {
             "reported_managed_teams",
             "missing_managed_teams",
             "direct_snapshot_progress_ratio",
+        },
+        "identity_columns": {
+            "template_code",
+            "operational_supervisor_occupant_first_names",
+            "operational_supervisor_occupant_logins",
+            "operational_supervisor_person_filter_label",
+            "field_team_occupant_first_names",
+            "field_team_occupant_logins",
+            "field_team_person_filter_label",
         },
     },
     "lsm_larvicide_reported_workday": {
@@ -57,16 +83,44 @@ EXPECTED_DATASETS = {
             "normalized_reported_quantity",
             "larvicide_diagnostic_rows",
         },
+        "identity_columns": {
+            "template_code",
+            "operational_supervisor_occupant_first_names",
+            "operational_supervisor_occupant_logins",
+            "operational_supervisor_person_filter_label",
+            "field_team_occupant_first_names",
+            "field_team_occupant_logins",
+            "field_team_person_filter_label",
+        },
     },
     "lsm_field_intervention_workday": {
         "id": 189,
         "main_dttm_col": "workday_date",
         "metrics": {"intervention_details"},
+        "identity_columns": {
+            "template_code",
+            "operational_supervisor_person_filter_label",
+            "field_team_occupant_first_names",
+            "field_team_occupant_logins",
+            "field_team_person_filter_label",
+        },
     },
     "lsm_data_quality_issue": {
         "id": 190,
         "main_dttm_col": "source_date",
         "metrics": {"open_issue_rows", "affected_submissions", "affected_details"},
+        "identity_columns": {
+            "template_code",
+            "operational_supervisor_occupant_first_names",
+            "operational_supervisor_occupant_logins",
+            "operational_supervisor_person_filter_label",
+            "submitting_team_occupant_first_names",
+            "submitting_team_occupant_logins",
+            "submitting_team_person_filter_label",
+            "selected_team_occupant_first_names",
+            "selected_team_occupant_logins",
+            "selected_team_person_filter_label",
+        },
     },
     "lsm_entomology_observation_summary": {
         "id": 191,
@@ -77,6 +131,14 @@ EXPECTED_DATASETS = {
             "entomology_larval_positivity_ratio",
             "adult_positivity_ratio",
             "adult_mosquitoes_collected",
+        },
+        "identity_columns": {
+            "operational_supervisor_occupant_first_names",
+            "operational_supervisor_occupant_logins",
+            "operational_supervisor_person_filter_label",
+            "submitting_team_occupant_first_names",
+            "submitting_team_occupant_logins",
+            "submitting_team_person_filter_label",
         },
     },
 }
@@ -113,20 +175,50 @@ EXPECTED_FILTERS = {
     "Governorate",
     "District",
     "Operational Supervisor",
-    "Reporting Team",
-    "Field Team",
-    "Entomology Submitting Team",
-    "Template / Form",
-    "Entomology Phase",
-    "Entomology Target",
-    "Fixed Station",
-    "Larvicide Product",
-    "Larvicide Native Unit",
-    "Larvicide Movement",
-    "Metric Quality",
-    "Issue Severity",
-    "Issue Family",
-    "Issue Code",
+    "Team",
+}
+
+EXPECTED_FILTER_TARGETS = {
+    "Workday": {
+        (185, "workday_code"),
+        (186, "workday_code"),
+        (187, "workday_code"),
+        (188, "workday_code"),
+        (189, "workday_code"),
+        (190, "workday_code"),
+    },
+    "Governorate": {
+        (186, "governorate_name"),
+        (189, "governorate_name"),
+        (191, "governorate_name"),
+    },
+    "District": {
+        (186, "district_name"),
+        (189, "district_name"),
+        (191, "district_name"),
+    },
+    "Operational Supervisor": {
+        (185, "operational_supervisor_person_filter_label"),
+        (186, "operational_supervisor_person_filter_label"),
+        (187, "operational_supervisor_person_filter_label"),
+        (188, "operational_supervisor_person_filter_label"),
+        (189, "operational_supervisor_person_filter_label"),
+        (190, "operational_supervisor_person_filter_label"),
+        (191, "operational_supervisor_person_filter_label"),
+    },
+    "Team": {
+        (185, "reporting_team_person_filter_label"),
+        (186, "field_team_person_filter_label"),
+        (187, "field_team_person_filter_label"),
+        (188, "field_team_person_filter_label"),
+        (189, "field_team_person_filter_label"),
+        (191, "submitting_team_person_filter_label"),
+    },
+}
+
+EXPECTED_CASCADE_PARENTS = {
+    "District": {"NATIVE_FILTER-LSM-governorate"},
+    "Team": {"NATIVE_FILTER-LSM-supervisor"},
 }
 
 EXPECTED_TABS = {
@@ -231,6 +323,13 @@ with app.app_context():
             )
         if owner_names(dataset) != {"admin"}:
             raise SystemExit(f"dataset owner mismatch: {table_name}")
+        column_names = {column.column_name for column in dataset.columns}
+        missing_identity_columns = expected["identity_columns"] - column_names
+        if missing_identity_columns:
+            raise SystemExit(
+                f"missing management identity columns for {table_name}: "
+                f"{missing_identity_columns}"
+            )
         missing_descriptions = [
             column.column_name for column in dataset.columns if not column.description
         ]
@@ -288,6 +387,8 @@ with app.app_context():
             )
         ):
             raise SystemExit(f"technical time leaked into chart: {title}")
+        if not params.get("emit_filter"):
+            raise SystemExit(f"chart does not emit cross-filters: {title}")
         chart_ids.add(chart.id)
         print(
             f"chart_id={chart.id}|viz_type={chart.viz_type}|"
@@ -397,6 +498,26 @@ with app.app_context():
         raise SystemExit("unsafe dashboard-wide source-date filter was automated")
     if any(item.get("defaultDataMask", {}).get("filterState") for item in filters):
         raise SystemExit("native filter defaults hide current scope")
+    filter_by_name = {item.get("name"): item for item in filters}
+    for filter_name, expected_targets in EXPECTED_FILTER_TARGETS.items():
+        item = filter_by_name[filter_name]
+        installed_targets = {
+            (
+                int(target.get("datasetId")),
+                target.get("column", {}).get("name"),
+            )
+            for target in item.get("targets", [])
+        }
+        if installed_targets != expected_targets:
+            raise SystemExit(
+                f"native filter target mismatch: {filter_name}|"
+                f"installed={installed_targets}|expected={expected_targets}"
+            )
+        expected_parents = EXPECTED_CASCADE_PARENTS.get(filter_name, set())
+        if set(item.get("cascadeParentIds", [])) != expected_parents:
+            raise SystemExit(
+                f"native filter cascade mismatch: {filter_name}"
+            )
     for item in filters:
         expected_tabs_in_scope = {
             chart_tab[chart_id]
@@ -406,6 +527,15 @@ with app.app_context():
             raise SystemExit(
                 f"native filter tab scope mismatch: {item.get('name')}"
             )
+
+    chart_configuration = metadata.get("chart_configuration", {})
+    if set(chart_configuration) != {str(chart_id) for chart_id in chart_ids}:
+        raise SystemExit("dashboard cross-filter chart coverage is incomplete")
+    if any(
+        item.get("crossFilters", {}).get("scope") != "global"
+        for item in chart_configuration.values()
+    ):
+        raise SystemExit("one or more chart cross-filter scopes are not global")
 
     print(
         f"dashboard_id={dashboard.id}|slug={dashboard.slug}|charts=24|"

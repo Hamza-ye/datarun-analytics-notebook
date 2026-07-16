@@ -17,6 +17,10 @@ SELECT pg_advisory_lock(
 );
 
 REFRESH MATERIALIZED VIEW CONCURRENTLY
+    lsm_work.lsm_team_identity_rollup;
+ANALYZE lsm_work.lsm_team_identity_rollup;
+
+REFRESH MATERIALIZED VIEW CONCURRENTLY
     lsm_work.lsm_submission_status_workday;
 ANALYZE lsm_work.lsm_submission_status_workday;
 
@@ -63,4 +67,7 @@ FROM lsm_work.lsm_entomology_observation_summary
 UNION ALL
 SELECT 'quality_issue', count(*)
 FROM lsm_work.lsm_data_quality_issue
+UNION ALL
+SELECT 'team_identity', count(*)
+FROM lsm_work.lsm_team_identity_rollup
 ORDER BY projection_name;

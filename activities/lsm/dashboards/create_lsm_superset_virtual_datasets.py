@@ -18,17 +18,12 @@ from superset.app import create_app
 
 SCHEMA = "lsm_work"
 
-WORKDAY_DATASETS = {
-    "lsm_submission_status_workday",
-    "lsm_field_progress_workday",
-    "lsm_supervision_progress_workday",
-    "lsm_larvicide_reported_workday",
-    "lsm_field_intervention_workday",
-}
-
 DATASETS = {
     "lsm_submission_status_workday": {
-        "sql": "SELECT * FROM lsm_work.lsm_submission_status_workday",
+        "sql": (
+            "SELECT * FROM "
+            "lsm_work.lsm_submission_status_workday_dashboard"
+        ),
         "description": (
             "July 2026 LSM form/team/workday readiness and production "
             "reporting status. Configured zero rows remain visible and do "
@@ -36,7 +31,7 @@ DATASETS = {
         ),
     },
     "lsm_field_progress_workday": {
-        "sql": "SELECT * FROM lsm_work.lsm_field_progress_workday",
+        "sql": "SELECT * FROM lsm_work.lsm_field_progress_workday_dashboard",
         "description": (
             "July 2026 direct LSM field progress by team, target geography, "
             "and selected workday. Stable go-live snapshot and current live "
@@ -44,7 +39,10 @@ DATASETS = {
         ),
     },
     "lsm_supervision_progress_workday": {
-        "sql": "SELECT * FROM lsm_work.lsm_supervision_progress_workday",
+        "sql": (
+            "SELECT * FROM "
+            "lsm_work.lsm_supervision_progress_workday_dashboard"
+        ),
         "description": (
             "July 2026 supervisor/selected-field-team/workday reporting and "
             "direct-field reconciliation. Source, derived, and direct "
@@ -52,7 +50,10 @@ DATASETS = {
         ),
     },
     "lsm_larvicide_reported_workday": {
-        "sql": "SELECT * FROM lsm_work.lsm_larvicide_reported_workday",
+        "sql": (
+            "SELECT * FROM "
+            "lsm_work.lsm_larvicide_reported_workday_dashboard"
+        ),
         "description": (
             "July 2026 reported larvicide movement quantities by supervisor, "
             "applicable selected team, workday, product, native unit, base "
@@ -62,7 +63,10 @@ DATASETS = {
         ),
     },
     "lsm_entomology_observation_summary": {
-        "sql": "SELECT * FROM lsm_work.lsm_entomology_observation_summary",
+        "sql": (
+            "SELECT * FROM "
+            "lsm_work.lsm_entomology_observation_summary_dashboard"
+        ),
         "description": (
             "July 2026 indoor/outdoor entomology observations with explicit "
             "phase and compatible surveillance context. It does not claim "
@@ -70,7 +74,7 @@ DATASETS = {
         ),
     },
     "lsm_data_quality_issue": {
-        "sql": "SELECT * FROM lsm_work.lsm_data_quality_issue",
+        "sql": "SELECT * FROM lsm_work.lsm_data_quality_issue_dashboard",
         "description": (
             "July 2026 LSM data-quality issue rows by issue code and affected "
             "lineage key. Warnings and unresolved issues stay visible and "
@@ -79,21 +83,8 @@ DATASETS = {
     },
     "lsm_field_intervention_workday": {
         "sql": (
-            "SELECT field_progress_workday_key, field_team_uid, "
-            "field_team_code, field_team_name, "
-            "operational_supervisor_team_uid, "
-            "operational_supervisor_team_code, "
-            "operational_supervisor_team_name, governorate_uid, "
-            "governorate_code, governorate_name, district_uid, "
-            "district_code, district_name, workday_option_uid, "
-            "workday_code, workday_name, workday_sort_order, "
-            "workday_date, "
-            "category.key AS intervention_code, "
-            "category.value::bigint AS intervention_detail_count, "
-            "metric_quality_status "
-            "FROM lsm_work.lsm_field_progress_workday progress "
-            "CROSS JOIN LATERAL jsonb_each_text("
-            "progress.intervention_category_counts_json) category"
+            "SELECT * FROM "
+            "lsm_work.lsm_field_intervention_workday_dashboard"
         ),
         "description": (
             "July 2026 LSM field intervention mix by field progress row and "
@@ -174,21 +165,11 @@ def main():
             else:
                 dataset = matches[0]
 
-            if (
-                dataset_name in WORKDAY_DATASETS
-                and not any(
-                    column.column_name == "workday_date"
-                    for column in dataset.columns
-                )
-            ):
-                # Refresh only datasets affected by the operational calendar
-                # addition. Physical checked views can use cheap catalog
-                # introspection; the intervention derivation must retain its
-                # virtual SQL while Superset discovers the added date.
-                if dataset_name != "lsm_field_intervention_workday":
-                    dataset.sql = None
-                else:
-                    dataset.sql = spec["sql"]
+            if dataset.sql != spec["sql"]:
+                # The checked dashboard compositions are intentionally small
+                # and row-preserving. Refresh metadata only when their virtual
+                # SQL changes so new readable identity columns become usable.
+                dataset.sql = spec["sql"]
                 dataset.fetch_metadata()
 
             dataset.sql = spec["sql"]

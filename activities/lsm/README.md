@@ -70,12 +70,23 @@ when reassessing LSM configuration.
   version/field, reference, and visible-quality review without stale/fresh or
   performance thresholds.
 - [Serving projection refresh](scripts/11_refresh_lsm_serving_projections.sql):
-  sequential concurrent refresh of all six exact materialized dashboard
-  surfaces after a completed canonical source advance; the last successful
-  rows stay readable until each replacement succeeds.
-- [Operational refresh control](operations/README.md): repository-owned source
-  signature, settle guard, systemd unit/timer, and replayable installer for the
-  hourly campaign and six-hour normal source cadence.
+  sequential concurrent refresh of the current team-identity dimension and all
+  six exact materialized metric surfaces after a completed canonical source
+  advance; the last successful rows stay readable until each replacement
+  succeeds.
+- [Canonical compatibility profile](scripts/13_profile_lsm_metric_field_compatibility.sql)
+  and [filter/team composition profile](scripts/14_profile_lsm_filter_and_team_identity_composition.sql):
+  rollback-only evidence for observed template versions, shared dimensions,
+  and current team occupancy.
+- [Management filter composition](scripts/15_build_lsm_management_filter_composition.sql),
+  [composition check](scripts/16_check_lsm_management_filter_composition.sql),
+  [campaign progress report](scripts/17_report_lsm_campaign_progress.sql), and
+  [remote/Superset checkpoint](provenance/lsm008_management_filter_composition_2026-07-16.md):
+  pay-once current team identity plus row-preserving dashboard compositions,
+  replayable acceptance, and the compact management readout.
+- [Operational refresh control](operations/README.md): current manual campaign
+  refresh procedure; timer artifacts remain parked pending an explicit later
+  operating decision.
 - [Superset dataset installer](dashboards/create_lsm_superset_virtual_datasets.py),
   [metadata application](dashboards/apply_lsm_superset_dataset_metadata.py),
   [dashboard application](dashboards/apply_lsm_superset_dashboard.py), and

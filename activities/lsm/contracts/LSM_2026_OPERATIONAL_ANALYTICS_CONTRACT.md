@@ -323,6 +323,15 @@ must not expose partial rows. Airbyte extraction metadata is private controller
 state only and does not become operational dashboard time, ordering, or a
 tie-breaker.
 
+Management-facing dashboard compositions may add current team-occupant identity
+to these checked projections through a one-row-per-team rollup. The underlying
+team UID, code, and name remain available. Current occupant first names are
+ordered and delimiter-joined without choosing a primary person; logins and app
+user UIDs remain dataset fields. A readable filter label places the occupant
+first names first and includes the stable team code as a disambiguator. These
+joins must preserve every serving row and do not turn current occupancy into
+historical submitter identity.
+
 ## Corrections, Missing Values, And Aggregation
 
 - Active source state is rebuilt; a correction to the same submission UID does
@@ -350,9 +359,12 @@ The dashboard title is `LSM July 2026 - Daily Operations` and includes:
 7. supervisor/team progress for normal management feedback; and
 8. data quality and lineage drill-through.
 
-Filters include production classification, entomology phase, workday, source
-date, governorate, district, supervisor, field team, target, template, product,
-unit, movement, and quality status where applicable.
+The management dashboard exposes only five prominent native controls: workday,
+governorate, district, operational supervisor, and team. Compatible datasets
+share the same readable dimensional value, not only a visually adjacent
+filter. The geography and responsibility cascades remain distinct. Other
+dimensions remain available in their owning charts and datasets without
+expanding the native filter panel.
 
 ## Non-Goals
 

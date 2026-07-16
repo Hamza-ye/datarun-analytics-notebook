@@ -10,29 +10,26 @@ UUID.
 Current standing: the seven checked datasets, 24 specified charts, and the
 unpublished daily-operations dashboard are saved on the active `datarun_meta`
 connection. The dashboard and every created dataset/chart are owned by
-`admin`. Source-date filter mapping and Q02's one-time overwrite-save remain
-external registry handoffs because the dashboard contains no manuals, notes,
-or placeholders. MCP could not persist Q02's raw-table query context and no
-weaker chart replaced it. The tracked dashboard validator keeps live dataset
-counts behind the explicit `LSM_VALIDATE_LIVE_COUNTS=1` opt-in.
+`admin`. Q02's one-time overwrite-save remains an external registry handoff
+because the dashboard contains no manuals, notes, or placeholders. MCP could
+not persist Q02's raw-table query context and no weaker chart replaced it. The
+tracked dashboard validator keeps live dataset counts behind the explicit
+`LSM_VALIDATE_LIVE_COUNTS=1` opt-in.
 
-Runtime standing: the dashboard now uses eight native deferred tabs; every
-chart is present once, the 18 filters have compatible chart/tab scopes, and no
-markdown component exists. Metadata validation passes with live counts
-disabled. PostgreSQL had suffered global host OOM under the former eager
-24-chart layout. The first tabbed browser review proved inactive charts were
-deferred, but individual live calculation views and native-filter option
-queries still took roughly 40–70 seconds. All six public dataset names now read
-exact materialized serving projections, refreshed sequentially under the same
-source-advance control. No Superset/PostgreSQL setting or resource, dataset
-semantic, column, grain, filter mapping, or chart presentation changed. Repeat
-browser acceptance remains.
+Runtime standing: the dashboard uses eight native deferred tabs; every chart is
+present once, exactly five prominent native filters have checked cross-dataset
+targets/cascades, and no markdown component exists. All six public metric names
+remain exact materialized projections. A small materialized one-row-per-team
+identity dimension is paid once per manual refresh, and thin management views
+add readable current occupants without changing metric rows or grains. The
+bounded seven-dataset live-count acceptance completes in about twenty seconds
+including Superset application startup. No Superset/PostgreSQL resource or
+runtime setting changed. Repeat browser acceptance remains.
 
-Freshness standing: the repository-owned serving refresh timer is enabled on
-`postgresql.lab`. It checks the relevant canonical source signature every 15
-minutes, waits ten minutes for changing extraction state to settle, refreshes
-the six projections sequentially only after advancement, and skips unchanged
-data.
+Freshness standing: the timer is parked. During the campaign, operators run the
+repository-owned manual refresh after a completed Airbyte source advance. It
+refreshes the team-identity dimension once and the six metric projections
+sequentially.
 
 | date | action | asset type | Superset ID/UUID | title/name | source | status | note |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -68,3 +65,6 @@ data.
 | 2026-07-15 | create | chart | 632 | Open Data Quality Issues | dataset 190 / Q01 | active | grouped bar |
 | 2026-07-15 | create | chart | 633 | Data Quality Drill-Through | dataset 190 / Q02 | manual save | exact raw table with stable lineage; 14 serving rows returned in 261 ms; open `/explore/?slice_id=633`, Save, Overwrite to persist `query_context` |
 | 2026-07-15 | create/update | dashboard | 194 | LSM July 2026 - Daily Operations | charts 610–633 | deferred layout active | unpublished; eight native tabs; metadata/filter scopes validated; no manuals, notes, or placeholders; default-tab browser load pending |
+| 2026-07-16 | update | virtual datasets | 185–191 | seven LSM datasets | checked `*_dashboard` management views | active | same IDs and metric grains; readable occupant first names added; logins and app-user UIDs retained as dataset-only fields |
+| 2026-07-16 | update | charts | 610–633 | 24 LSM charts | datasets 185–191 | active | chart types and metrics unchanged; management tables use occupant first names; all charts carry global cross-filter metadata and emit-filter configuration |
+| 2026-07-16 | update | dashboard | 194 | LSM July 2026 - Daily Operations | charts 610–633 | active | unpublished; owner `admin`; exactly Workday, Governorate, District, Operational Supervisor, and Team native filters; District and Team cascades validated |

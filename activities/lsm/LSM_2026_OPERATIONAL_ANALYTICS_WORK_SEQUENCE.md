@@ -2,7 +2,9 @@
 
 Date: 2026-07-15
 
-Status: active execution sequence for the July 2026 LSM activity.
+Status: active execution sequence for the July 2026 LSM activity. Steps 10–14
+have landed the management-filter composition; repeat browser review and later
+dashboard additions/polish remain.
 
 ## Goal
 
@@ -505,17 +507,18 @@ The contracts must declare:
 - shared anchored dimensions apply across compatible charts even when those
   charts use different datasets; dataset identity is never the semantic scope;
 - two independent default cascades: geographic `Governorate -> District` and
-  current responsibility `Operational Supervisor -> Field Team`; no edge may
+  current responsibility `Operational Supervisor -> Team`; no edge may
   cross those hierarchies without profiled authority;
 - cascade direction follows the accepted dimension relationship, while filter
   panel ordering is a configurable presentation preference. Land and validate
   geography-first as the initial order, and prove that responsibility-first
   (starting with Operational Supervisor) can be selected later without a
   database or metric-semantic change;
-- workday and form as independent campaign navigation axes;
-- reporting team, field team, entomology submitting team, selected team, and
-  actual submitting user as separate roles unless evidence explicitly composes
-  them;
+- Workday as the operational-day native control; form remains explicit in its
+  owning charts/datasets without expanding the native filter panel;
+- one prominent Team control mapped to reporting team on submission status,
+  field team on field/supervision/larvicide/intervention, and submitting team on
+  entomology, while the role-specific source columns remain distinct;
 - team-position UID as responsibility identity and current app-user occupancy
   as display/filter enrichment only;
 - deterministic zero/one/many-occupant display and fallback behavior, including
@@ -528,10 +531,10 @@ The contracts must declare:
   or disabled in Superset without redesigning the serving surfaces.
 
 A missing axis must leave unrelated charts unchanged. Do not fabricate a
-scalar geography for a multi-geography team, explode an aggregate fact to add
-a filter, hide warehouse opening/closing rows through an over-broad field-team
-scope, or merge role-specific team filters merely to make the dashboard feel
-uniform.
+scalar geography for a multi-geography team or explode an aggregate fact to add
+a filter. Warehouse opening/closing rows remain visible by default; when a Team
+value is selected, they correctly fall outside that selected-team context.
+The shared Team control does not erase the role-specific dataset columns.
 
 ## Step 12 - Build And Check Row-Preserving Composition
 
@@ -549,9 +552,8 @@ Implement the accepted contracts as targeted slices:
 3. propagate role-specific display and conformed filter columns through the
    internal calculation views and six existing public serving grains without
    changing their keys or additive semantics; and
-4. add only the dataset derivation columns required for the accepted common
-   filters, including form identity on the intervention derivation when the
-   form filter is made common.
+4. add only the dataset derivation columns required for the five accepted
+   prominent controls and management-readable tables.
 
 Checks must prove canonical-value and event conservation, one display-context
 row per team-position, exact occupancy-row conservation behind that context,

@@ -59,18 +59,19 @@ chart acceptance. Saved asset IDs belong only in
 
 ## Virtual Dataset Contract
 
-Create the following six virtual datasets on the active `datarun_meta`
+Create the following seven virtual datasets on the active `datarun_meta`
 database connection. Dataset names intentionally match their checked source
 views.
 
 | dataset | SQL | declared grain | datetime columns |
 | --- | --- | --- | --- |
-| `lsm_submission_status_workday` | `SELECT * FROM lsm_work.lsm_submission_status_workday` | configured or observed form + reporting team + selected workday | `workday_date`, `latest_source_date`, `latest_submission_created_date`, `latest_start_entry_time`, `latest_finished_entry_time` |
-| `lsm_field_progress_workday` | `SELECT * FROM lsm_work.lsm_field_progress_workday` | field team + target governorate + target district + selected workday | `workday_date`, `latest_source_date`, `latest_submission_created_date`, `latest_start_entry_time`, `latest_finished_entry_time` |
-| `lsm_supervision_progress_workday` | `SELECT * FROM lsm_work.lsm_supervision_progress_workday` | operational supervisor + selected field team + selected workday | `workday_date`, `latest_report_source_date`, `latest_report_submission_created_date`, `latest_report_finished_entry_time`, `latest_direct_source_date`, `latest_direct_submission_created_date` |
-| `lsm_larvicide_reported_workday` | `SELECT * FROM lsm_work.lsm_larvicide_reported_workday` | operational supervisor + applicable selected field team + selected workday + product + native unit + base unit + movement; team is not applicable for opening/closing | `workday_date`, `latest_source_date`, `latest_submission_created_date`, `latest_finished_entry_time` |
-| `lsm_entomology_observation_summary` | `SELECT * FROM lsm_work.lsm_entomology_observation_summary` | phase + form + surveillance type/mode/method + station + target + supervisor + submitting team | `first_source_date`, `latest_source_date`, `latest_submission_created_date`, `latest_finished_entry_time` |
-| `lsm_data_quality_issue` | `SELECT * FROM lsm_work.lsm_data_quality_issue` | issue code + affected lineage key | `source_date`, `submission_created_date` |
+| `lsm_submission_status_workday` | `SELECT * FROM lsm_work.lsm_submission_status_workday_dashboard` | configured or observed form + reporting team + selected workday | `workday_date`, `latest_source_date`, `latest_submission_created_date`, `latest_start_entry_time`, `latest_finished_entry_time` |
+| `lsm_field_progress_workday` | `SELECT * FROM lsm_work.lsm_field_progress_workday_dashboard` | field team + target governorate + target district + selected workday | `workday_date`, `latest_source_date`, `latest_submission_created_date`, `latest_start_entry_time`, `latest_finished_entry_time` |
+| `lsm_supervision_progress_workday` | `SELECT * FROM lsm_work.lsm_supervision_progress_workday_dashboard` | operational supervisor + selected field team + selected workday | `workday_date`, `latest_report_source_date`, `latest_report_submission_created_date`, `latest_report_finished_entry_time`, `latest_direct_source_date`, `latest_direct_submission_created_date` |
+| `lsm_larvicide_reported_workday` | `SELECT * FROM lsm_work.lsm_larvicide_reported_workday_dashboard` | operational supervisor + applicable selected field team + selected workday + product + native unit + base unit + movement; team is not applicable for opening/closing | `workday_date`, `latest_source_date`, `latest_submission_created_date`, `latest_finished_entry_time` |
+| `lsm_entomology_observation_summary` | `SELECT * FROM lsm_work.lsm_entomology_observation_summary_dashboard` | phase + form + surveillance type/mode/method + station + target + supervisor + submitting team | `first_source_date`, `latest_source_date`, `latest_submission_created_date`, `latest_finished_entry_time` |
+| `lsm_data_quality_issue` | `SELECT * FROM lsm_work.lsm_data_quality_issue_dashboard` | issue code + affected lineage key | `source_date`, `submission_created_date` |
+| `lsm_field_intervention_workday` | `SELECT * FROM lsm_work.lsm_field_intervention_workday_dashboard` | field metric row + intervention code | `workday_date` |
 
 Mark every listed timestamp as a datetime column. Use the first listed column as
 `main_dttm_col` where Superset requires one. Do not apply a dashboard-wide time
@@ -78,37 +79,12 @@ range by default: zero-state rows have no observed timestamp and would
 disappear. Source-date filters are scoped only to charts whose data exists at
 an observed source-date grain.
 
-Create this checked-surface derivation in the same deployment for intervention
-mix charts; zero production values are a valid empty result and do not block
-creation:
+The checked intervention composition is built in the same deployment; zero
+production values are a valid empty result and do not block creation:
 
 ```sql
-SELECT
-    field_progress_workday_key,
-    field_team_uid,
-    field_team_code,
-    field_team_name,
-    operational_supervisor_team_uid,
-    operational_supervisor_team_code,
-    operational_supervisor_team_name,
-    governorate_uid,
-    governorate_code,
-    governorate_name,
-    district_uid,
-    district_code,
-    district_name,
-    workday_option_uid,
-    workday_code,
-    workday_name,
-    workday_sort_order,
-    workday_date,
-    category.key AS intervention_code,
-    category.value::bigint AS intervention_detail_count,
-    metric_quality_status
-FROM lsm_work.lsm_field_progress_workday progress
-CROSS JOIN LATERAL jsonb_each_text(
-    progress.intervention_category_counts_json
-) category
+SELECT *
+FROM lsm_work.lsm_field_intervention_workday_dashboard
 ```
 
 Save it as `lsm_field_intervention_workday`. Its grain is field metric row +
@@ -222,19 +198,15 @@ dataset must not suppress unrelated charts.
 
 | filter | dataset columns / scope |
 | --- | --- |
-| Workday | `workday_code` on submission, field, supervision, larvicide, and quality; primary operational navigation |
-| Source date | observed timestamp column on field, supervision, larvicide, entomology, and quality charts only; no dashboard default |
-| Governorate | `governorate_uid` on field and entomology; quality `target_org_unit_uid` is not substituted for geography |
-| District | `district_uid` on field and entomology |
-| Operational supervisor | `operational_supervisor_team_uid` on metric datasets; `supervisor_team_uid` on quality |
-| Field/reporting/submitting team | map `reporting_team_uid`, `field_team_uid`, `submitting_team_uid` only where their roles match; never equate selected and submitting team silently; larvicide opening/closing remain visible with no selected team |
-| Template/form | `template_uid` on submission, entomology, and quality |
-| Entomology phase | `entomology_phase` on entomology and quality |
-| Target/station | `target_org_unit_uid` and `fixed_station_name` on entomology; target lineage on quality |
-| Product | `larvicide_option_uid` on larvicide |
-| Native unit | `submitted_unit_option_uid` on larvicide |
-| Movement | `movement_option_uid` on larvicide |
-| Metric/issue quality | `metric_quality_status` on metric datasets; `issue_severity`, `issue_family`, and `issue_code` on quality |
+| Workday | `workday_code` on submission, field, supervision, larvicide, intervention, and quality; primary operational navigation |
+| Governorate | readable `governorate_name` on field, intervention, and entomology; District cascades from it; quality `target_org_unit_uid` is not substituted for geography |
+| District | readable `district_name` on field, intervention, and entomology |
+| Operational supervisor | common `operational_supervisor_person_filter_label` on every dashboard composition, derived from the stable supervisor team UID |
+| Team | one visible control that maps to reporting team on submission status, field team on field/supervision/larvicide/intervention, and submitting team on entomology; it cascades from Operational Supervisor while the datasets retain the explicit role-specific columns |
+
+Template, phase, target/station, product/unit/movement, and quality dimensions
+remain visible in their owning charts and datasets but are not separate native
+filter-panel controls.
 
 Operational metric datasets contain production rows by construction, so a
 production-classification filter is not fabricated there. It is available on
@@ -311,6 +283,13 @@ titles, descriptions, and visible measures.
 Use cross-filtering only where the same role and identifier are mapped. A click
 on a submitting supervisor must not silently filter a selected field-team axis
 as though they were the same role.
+
+Table charts expose the same readable dimensional columns and emit cross-filter
+selections where the native table visualization supports them. Cross-filter
+scope may later be narrowed or disabled in Superset without changing database
+grains. Geography-first is the initial filter-panel order; a later
+responsibility-first preference is only a filter-list reorder and requires no
+database change.
 
 ## Preview, Save, And Validation Sequence
 
