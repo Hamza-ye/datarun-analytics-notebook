@@ -7,29 +7,31 @@ Preview-only charts are not listed. Every saved virtual dataset, chart,
 dashboard, or saved SQL query must be added after Superset returns its ID or
 UUID.
 
-Current standing: the seven checked datasets, 24 specified charts, and the
-published daily-operations dashboard are saved on the active `datarun_meta`
-connection. The dashboard and every created dataset/chart are owned by
-`admin`. Q02's one-time overwrite-save remains an external registry handoff
-because the dashboard contains no manuals, notes, or placeholders. MCP could
-not persist Q02's raw-table query context and no weaker chart replaced it. The
-tracked dashboard validator keeps live dataset counts behind the explicit
+Current standing: nine target datasets, 29 charts, and the published
+daily-operations dashboard are saved on the active `datarun_meta` connection.
+The dashboard and every target dataset/chart are owned by `admin`. Exact native
+query contexts preserve the headline `LAST_VALUE`, mixed-axis, heatmap, and
+unit-filter presentations; no weaker chart or dashboard note/markdown replaced
+them. The tracked validator keeps live dataset counts behind the explicit
 `LSM_VALIDATE_LIVE_COUNTS=1` opt-in.
 
-Runtime standing: the dashboard uses eight native deferred tabs; every chart is
-present once, exactly five prominent native filters have checked cross-dataset
-targets/cascades, and no markdown component exists. All six public metric names
-remain exact materialized projections. A small materialized one-row-per-team
+Runtime standing: the dashboard uses seven native deferred tabs; every retained
+chart is present once, exactly five prominent native filters have checked
+cross-dataset targets/cascades, and no markdown component exists. All seven
+materialized metric names remain exact projections. A small one-row-per-team
 identity dimension is paid once per manual refresh, and thin management views
 add readable current occupants without changing metric rows or grains. The
-bounded seven-dataset live-count acceptance completes in about twenty seconds
-including Superset application startup. No Superset/PostgreSQL resource or
-runtime setting changed. Repeat browser acceptance remains.
+bounded metadata and 18-chart sequential management-story data acceptance
+passed. Q02's exact raw query is saved and metadata-checked; its MCP transport
+returned an empty payload, so its rendered load remains in browser acceptance.
+No Superset/PostgreSQL resource or runtime setting changed. Browser visual
+review and user polish remain.
 
 Freshness standing: the timer is parked. During the campaign, operators run the
 repository-owned manual refresh after a completed Airbyte source advance. It
-refreshes the team-identity dimension once and the six metric projections
-sequentially.
+refreshes the team-identity dimension once and seven metric projections
+sequentially. `data_submission`, `events`, and `tall_canonical` now advance in
+one Airbyte job according to the current operator configuration.
 
 | date | action | asset type | Superset ID/UUID | title/name | source | status | note |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -63,10 +65,32 @@ sequentially.
 | 2026-07-15 | create | chart | 630 | Entomology Observation Summary | dataset 191 / E03 | active | table |
 | 2026-07-15 | create | chart | 631 | Collected Adults And Habitat Observations | dataset 191 / E04 | active | grouped bar |
 | 2026-07-15 | create | chart | 632 | Open Data Quality Issues | dataset 190 / Q01 | active | grouped bar |
-| 2026-07-15 | create | chart | 633 | Data Quality Drill-Through | dataset 190 / Q02 | manual save | exact raw table with stable lineage; 14 serving rows returned in 261 ms; open `/explore/?slice_id=633`, Save, Overwrite to persist `query_context` |
+| 2026-07-15 | create | chart | 633 | Data Quality Drill-Through | dataset 190 / Q02 | active | exact raw table with stable lineage; native raw-table query context finalized on 2026-07-17 without aggregation |
 | 2026-07-15 | create/update | dashboard | 194 | LSM July 2026 - Daily Operations | charts 610–633 | deferred layout active | unpublished; eight native tabs; metadata/filter scopes validated; no manuals, notes, or placeholders; default-tab browser load pending |
 | 2026-07-16 | update | virtual datasets | 185–191 | seven LSM datasets | checked `*_dashboard` management views | active | same IDs and metric grains; readable occupant first names added; logins and app-user UIDs retained as dataset-only fields |
 | 2026-07-16 | update | charts | 610–633 | 24 LSM charts | datasets 185–191 | active | chart types and metrics unchanged; management tables use occupant first names; all charts carry global cross-filter metadata and emit-filter configuration |
 | 2026-07-16 | update | dashboard | 194 | LSM July 2026 - Daily Operations | charts 610–633 | active | unpublished; owner `admin`; exactly Workday, Governorate, District, Operational Supervisor, and Team native filters; District and Team cascades validated |
 | 2026-07-17 | update | virtual datasets | 185, 190 | submission status and data quality | checked dashboard compositions | active | dataset 185 adds field-work-only field-team identity; dataset 190 adds derived operational workday date; existing SQL, metrics, owners, and primary datetime columns retained |
 | 2026-07-17 | targeted update | dashboard | 194 | LSM July 2026 - Daily Operations | live dashboard metadata | active | published; Workday targets 185–190, Operational Supervisor targets 185–191, and Team uses field-team semantics on 185–189; 24 charts and live layout preserved |
+| 2026-07-17 | create | virtual dataset | 192 | `lsm_field_risk_response_workday` | `lsm_work.lsm_field_risk_response_workday_dashboard` | active | checked risk/response grain; complete metadata and reusable ratio/unit metrics |
+| 2026-07-17 | create | virtual dataset | 193 | `lsm_field_intervention_category_workday` | `lsm_work.lsm_field_intervention_category_workday_dashboard` | active | thin distinct-detail category counts; excludes multiplicable direct/product measures |
+| 2026-07-17 | create | virtual dataset | 194 | `lsm_campaign_pulse_workday` | `lsm_work.lsm_campaign_pulse_workday_dashboard` | active | denominator-preserving campaign progress and reporting pulse; complete metadata |
+| 2026-07-17 | create | chart | 635 | Campaign Snapshot Target Progress | dataset 194 / O01 | active | native Big Number trend; daily `LAST_VALUE`; 14.80% then 30.10% reconciled |
+| 2026-07-17 | create | chart | 636 | Snapshot Targets Reached | dataset 194 / O02 | active | native Big Number trend; 1,328 then 2,700 cumulative snapshot targets |
+| 2026-07-17 | create | chart | 637 | Latest Workday Targets Worked | dataset 194 / O03 | active | native Big Number trend; 1,373 on Day 2 |
+| 2026-07-17 | create | chart | 638 | Field Team Reporting Coverage | dataset 194 / O04 | active | native Big Number trend; ratio of reporting to configured field teams |
+| 2026-07-17 | create | chart | 639 | Teams Covered By Supervisor Reports | dataset 194 / O05 | active | native Big Number trend; managed-team supervision-report coverage |
+| 2026-07-17 | create | chart | 640 | Hours Since Latest Progress Report | dataset 194 / O06 | active | latest direct-field/supervisor submission creation time; no stale/fresh grade |
+| 2026-07-17 | create | chart | 641 | Daily Output And Cumulative Progress | dataset 194 / O07 | active | native mixed time series; daily targets and cumulative ratio on separate axes |
+| 2026-07-17 | create | chart | 642 | Team Workday Output Heatmap | dataset 194 / T01 | active | native `heatmap_v2`; team × workday distinct target output |
+| 2026-07-17 | create | chart | 643 | Breeding Sources Inspected | dataset 192 / FR01 | active | source-type inspected-detail bar |
+| 2026-07-17 | create | chart | 644 | Positivity By Breeding Source | dataset 192 / FR02 | active | ratio-of-sums positivity by source type |
+| 2026-07-17 | create | chart | 645 | Positive Source Response Coverage | dataset 192 / FR03 | active | positive-with-response / positive details |
+| 2026-07-17 | create | chart | 646 | Positive Sources By Supervisor And Type | dataset 192 / FR04 | active | native `heatmap_v2` |
+| 2026-07-17 | create | chart | 647 | Intervention Categories By Workday | dataset 193 / FR05 | active | non-stacked multi-select distinct-detail category bars |
+| 2026-07-17 | create | chart | 648 | Field-Applied Temphos (mL) | dataset 192 / FR06 | active | field-applied volume only; Day 1/2 values reconciled |
+| 2026-07-17 | create | chart | 649 | Field-Applied Growth Regulator (g) | dataset 192 / FR07 | active | field-applied mass only; Day 1/2 values reconciled |
+| 2026-07-17 | create | chart | 650 | Reported Supply Movements - Grams | dataset 188 / L04 | active | fixed gram base unit; 234,000 g opening at current refresh; not inventory balance |
+| 2026-07-17 | create | chart | 651 | Reported Supply Movements - mL | dataset 188 / L05 | active zero state | fixed mL base unit; no current normalized mL movement rows |
+| 2026-07-17 | update | chart | 621 | Supervisor And Direct Progress Comparison | dataset 187 / S02 | active | full-width supervisor/workday aggregate drill; source/direct measures separate; latest timestamps readable |
+| 2026-07-17 | bounded migration | dashboard | 194 | LSM July 2026 - Daily Operations | 29 target charts / datasets 185–188, 190–194 | active | published; owner `admin`; seven deferred tabs; five role-safe native filters; metadata and sequential chart-data validation passed |

@@ -1,6 +1,6 @@
 # LSM 2026 Operational Analytics Contract
 
-Date: 2026-07-15
+Date: 2026-07-17
 
 Status: accepted for build
 
@@ -198,6 +198,22 @@ details with a nonmissing applicable answer as denominator. Multiselect
 intervention values are exploded before counting a category and never multiply
 unrelated detail quantities.
 
+The management field-risk slice materializes one observed row per selected
+workday + operational supervisor + field team + target + geography +
+breeding-source type. It conserves inspected details, reported habitat count,
+larval-answer and larval-positive counts, field-response counts, and separate
+Temphos millilitres and growth-regulator grams. `response reported` means the
+detail has at least one intervention category, a positive Temphos quantity, or
+a positive growth-regulator quantity. `positive with response` additionally
+requires recorded larval presence. These are operational response-coverage
+inputs, not epidemiological impact measures.
+
+Observed intervention labels resolve through the current option set's UID,
+code, name, or translations to a stable option code. An unresolved label stays
+visible as its own category. The category companion contains distinct-detail
+category counts only and must not expose direct habitat, positivity-denominator,
+or product-quantity measures that category expansion could multiply.
+
 ### Pace and timeliness
 
 Team pace is the observed daily set of distinct targets, submissions, detail
@@ -306,6 +322,7 @@ projection of an internal calculation view with the same name plus `_source`:
 ```text
 lsm_submission_status_workday
 lsm_field_progress_workday
+lsm_field_risk_response_workday
 lsm_supervision_progress_workday
 lsm_larvicide_reported_workday
 lsm_entomology_observation_summary
@@ -332,6 +349,14 @@ first names first and includes the stable team code as a disambiguator. These
 joins must preserve every serving row and do not turn current occupancy into
 historical submitter identity.
 
+The campaign overview may compose the checked field-progress and supervision
+projections at the unchanged field-progress row grain. It must retain every
+zero-state denominator row, mark campaign workdays that have any observed
+field production, and carry field-reporting and supervisor-reporting flags for
+distinct-team coverage. A KPI must not exclude non-reporting rows merely to
+remove configured future dates; doing so would shrink the denominator and
+overstate progress.
+
 ## Corrections, Missing Values, And Aggregation
 
 - Active source state is rebuilt; a correction to the same submission UID does
@@ -348,16 +373,37 @@ historical submitter identity.
 
 ## Dashboard Composition
 
-The dashboard title is `LSM July 2026 - Daily Operations` and includes:
+The dashboard title is `LSM July 2026 - Daily Operations`. Its default landing
+state is campaign-to-date; selecting Workday narrows every compatible
+operational visual without redefining cumulative campaign progress. The
+management story is:
 
-1. freshness and readiness;
-2. daily observed operations;
-3. field progress and pace;
-4. supervision and direct-field reconciliation;
-5. larvicide reported movement and diagnostics;
-6. entomology baseline/current phase;
-7. supervisor/team progress for normal management feedback; and
-8. data quality and lineage drill-through.
+1. `Campaign Overview`: cumulative snapshot target progress, daily output,
+   reporting coverage, supervision coverage, and latest operational reporting
+   time;
+2. `Supervisor Progress`: supervisor-level reporting and managed-team coverage,
+   direct-versus-supervisor evidence, and one full-width supervisor drill table;
+3. `Team Progress`: field-team target progress, reporting and reporting
+   freshness, field outputs, and one full-width team drill table;
+4. `Field Risk And Larvicide Response`: breeding-source mix, positivity,
+   intervention coverage, and field-applied Temphos and growth-regulator
+   quantities at their separate units;
+5. `Entomology Signals`: baseline/current surveillance activity, compatible
+   positivity measures, and collection context;
+6. `Larvicide Supply And Movements`: reported opening/closing positions and
+   delivered, consumed, remaining, and returned flows without claiming a
+   reconciled inventory balance; and
+7. `Data Quality And Lineage`: issue summaries and source drill-through.
+
+Tables are exceptional drill surfaces, not the primary visual story. The
+Supervisor Progress and Team Progress tabs each contain at most one principal
+table. A principal table occupies a full dashboard row, carries the same
+conformed supervisor/team selector used by surrounding charts, and may emit a
+role-safe cross-filter selection. A small table may share a row only when its
+limited width does not truncate the operational evidence. Other repetitive
+freshness, readiness, progress, duration, reconciliation, movement, and
+entomology tables are merged into the two principal progress tables, reduced
+to a compact owning-tab drill, or removed from the management-facing layout.
 
 The management dashboard exposes only five prominent native controls: workday,
 governorate, district, operational supervisor, and team. Compatible datasets

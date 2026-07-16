@@ -1,12 +1,12 @@
 # LSM 2026 Operational Dashboard Specification
 
-Date: 2026-07-15
+Date: 2026-07-17
 
-Status: implemented as unpublished Superset dashboard `194`; metadata,
-ownership, exact eight-tab deferred layout, filter tab scope, and
-representative single-chart validation passed. Browser evidence required all
-six public serving surfaces to become exact materialized projections; repeat
-browser acceptance and the external Q02 UI save remain before user polish.
+Status: implemented on published Superset dashboard `194`. Nine target
+datasets, 29 retained/new charts, the exact seven-tab composition, five
+role-safe native filters, chart query contexts, ownership, and metadata-only
+acceptance passed. Browser visual review and user polish remain outside the
+replayable migration boundary.
 
 Dashboard title:
 
@@ -59,9 +59,11 @@ chart acceptance. Saved asset IDs belong only in
 
 ## Virtual Dataset Contract
 
-Create the following seven virtual datasets on the active `datarun_meta`
+The accepted target uses nine virtual datasets on the active `datarun_meta`
 database connection. Dataset names intentionally match their checked source
-views.
+views. The existing `lsm_field_intervention_workday` dataset remains available
+only while the live dashboard migrates; target intervention charts use the
+source-type-aware companion below.
 
 | dataset | SQL | declared grain | datetime columns |
 | --- | --- | --- | --- |
@@ -71,7 +73,9 @@ views.
 | `lsm_larvicide_reported_workday` | `SELECT * FROM lsm_work.lsm_larvicide_reported_workday_dashboard` | operational supervisor + applicable selected field team + selected workday + product + native unit + base unit + movement; team is not applicable for opening/closing | `workday_date`, `latest_source_date`, `latest_submission_created_date`, `latest_finished_entry_time` |
 | `lsm_entomology_observation_summary` | `SELECT * FROM lsm_work.lsm_entomology_observation_summary_dashboard` | phase + form + surveillance type/mode/method + station + target + supervisor + submitting team | `first_source_date`, `latest_source_date`, `latest_submission_created_date`, `latest_finished_entry_time` |
 | `lsm_data_quality_issue` | `SELECT * FROM lsm_work.lsm_data_quality_issue_dashboard` | issue code + affected lineage key | `source_date`, `submission_created_date`, `workday_date` |
-| `lsm_field_intervention_workday` | `SELECT * FROM lsm_work.lsm_field_intervention_workday_dashboard` | field metric row + intervention code | `workday_date` |
+| `lsm_campaign_pulse_workday` | `SELECT * FROM lsm_work.lsm_campaign_pulse_workday_dashboard` | existing field-progress row enriched with campaign-started-workday and supervisor-reporting flags | `workday_date`, `latest_field_source_date`, `latest_field_submission_created_date`, `latest_field_finished_entry_time`, `latest_supervision_source_date`, `latest_supervision_submission_created_date`, `latest_supervision_finished_entry_time`, `latest_progress_reporting_time` |
+| `lsm_field_risk_response_workday` | `SELECT * FROM lsm_work.lsm_field_risk_response_workday_dashboard` | selected workday + supervisor + field team + target + geography + breeding-source type | `workday_date`, `latest_source_date`, `latest_submission_created_date`, `latest_start_entry_time`, `latest_finished_entry_time` |
+| `lsm_field_intervention_category_workday` | `SELECT * FROM lsm_work.lsm_field_intervention_category_workday_dashboard` | field risk/response row + resolved intervention category | `workday_date` |
 
 Mark every listed timestamp as a datetime column. Use the first listed column as
 `main_dttm_col` where Superset requires one. Do not apply a dashboard-wide time
@@ -79,17 +83,19 @@ range by default: zero-state rows have no observed timestamp and would
 disappear. Source-date filters are scoped only to charts whose data exists at
 an observed source-date grain.
 
-The checked intervention composition is built in the same deployment; zero
+The checked intervention companion is built in the same deployment; zero
 production values are a valid empty result and do not block creation:
 
 ```sql
 SELECT *
-FROM lsm_work.lsm_field_intervention_workday_dashboard
+FROM lsm_work.lsm_field_intervention_category_workday_dashboard
 ```
 
-Save it as `lsm_field_intervention_workday`. Its grain is field metric row +
-intervention code, and `workday_date` is its main datetime. It may be empty
-before field production values arrive.
+Save it as `lsm_field_intervention_category_workday`. Its grain is one checked
+field-risk row plus resolved intervention category, and `workday_date` is its
+main datetime. It may be empty before field production values arrive. It does
+not expose the direct habitat, positivity-denominator, or product-quantity
+measures that category explosion could multiply.
 
 ## Dataset Metadata
 
@@ -198,11 +204,11 @@ dataset must not suppress unrelated charts.
 
 | filter | dataset columns / scope |
 | --- | --- |
-| Workday | common derived `workday_date` on submission, field, supervision, larvicide, intervention, and quality; entomology remains outside campaign-workday scope |
-| Governorate | readable `governorate_name` on field, intervention, and entomology; District cascades from it; quality `target_org_unit_uid` is not substituted for geography |
-| District | readable `district_name` on field, intervention, and entomology |
+| Workday | common derived `workday_date` on submission, field, supervision, larvicide, field-risk, intervention, campaign-pulse, and quality; entomology remains outside campaign-workday scope |
+| Governorate | readable `governorate_name` on field, field-risk, intervention, campaign-pulse, and entomology; District cascades from it; quality `target_org_unit_uid` is not substituted for geography |
+| District | readable `district_name` on field, field-risk, intervention, campaign-pulse, and entomology |
 | Operational supervisor | common `operational_supervisor_person_filter_label` on every dashboard composition, derived from the stable supervisor team UID |
-| Team | one visible control with field-team semantics: field-work rows on submission status and the explicit field team on field/supervision/larvicide/intervention; entomology and non-field reporting/submitting teams are excluded; it cascades from Operational Supervisor |
+| Team | one visible control with field-team semantics: field-work rows on submission status and the explicit field team on field/supervision/larvicide/field-risk/intervention/campaign-pulse; entomology, quality, and non-field reporting/submitting teams are excluded; it cascades from Operational Supervisor |
 
 Template, phase, target/station, product/unit/movement, and quality dimensions
 remain visible in their owning charts and datasets but are not separate native
@@ -220,36 +226,166 @@ filter. Any later manual source-date filter work is handed off through the
 registry and must not add an instruction, note, or placeholder to the saved
 dashboard.
 
-Superset MCP cannot persist or reconstruct the `query_context` for Q02's
-raw-record table from `all_columns`. The one-time UI action remains a registry
-handoff outside the dashboard. It preserves the required raw issue and
-stable-lineage columns; do not substitute an aggregated table merely to
-satisfy MCP retrieval or add an instruction panel to the dashboard.
+Q02 keeps its exact raw issue and stable-lineage columns. Its native raw-table
+query context is persisted through the bounded app-context path because MCP
+cannot reconstruct that context from `all_columns`; no aggregated substitute
+or dashboard instruction panel is permitted.
 
-## Chart Inventory And Acceptance
+## Accepted Management Story
+
+The landing view is campaign-to-date. With no Workday selected, headline cards
+and trajectories show observed campaign progress through the latest completed
+serving refresh. Selecting Workday narrows compatible daily, reporting,
+supervision, field-response, and supply visuals to that operational day.
+Entomology retains its phase/source-date semantics and does not receive a false
+campaign-workday filter.
+
+The dashboard uses seven deferred tabs in this order:
+
+1. `Campaign Overview`;
+2. `Supervisor Progress`;
+3. `Team Progress`;
+4. `Field Risk And Larvicide Response`;
+5. `Entomology Signals`;
+6. `Larvicide Supply And Movements`; and
+7. `Data Quality And Lineage`.
+
+Only the active tab loads its charts. The tab order puts operational progress,
+reporting, freshness, and field response before inventory-style reporting and
+diagnostics.
+
+### Campaign Overview
+
+The first tab answers, without opening a table:
+
+- cumulative distinct snapshot targets worked, snapshot denominator, and
+  progress ratio;
+- daily distinct targets worked;
+- field teams reporting versus expected;
+- managed field teams covered by supervisor reports versus expected;
+- latest operational submission/reporting time; and
+- daily output bars with a cumulative snapshot-progress line.
+
+Reporting coverage by form and workday may use one compact chart. It must not
+introduce a stale/fresh label or performance threshold.
+
+Headline progress and coverage trendlines use
+`lsm_campaign_pulse_workday`. Its campaign-observed-workday flag removes
+configured future workdays only after retaining all current denominator rows.
+Do not filter the base field-progress surface to reporting rows to make a KPI;
+that would shrink the denominator and overstate progress.
+
+### Supervisor Progress
+
+Lead with supervisor-level expected, reporting, and missing managed teams,
+followed by direct-versus-supervisor progress evidence. One principal
+full-width table may drill the same measures by supervisor and workday. Its
+supervisor label uses the conformed operational-supervisor selector, and a row
+selection may cross-filter compatible charts by that selector.
+
+### Team Progress
+
+Lead with team-by-workday reporting coverage and target progress, followed by
+field workload and reporting freshness. One principal full-width table may
+drill by field team and workday and contains only actionable measures: current
+supervisor, field team, snapshot target progress, daily output, reporting
+status, latest direct report, latest supervision report, and reconciliation or
+quality status. A row selection may cross-filter compatible charts by the
+conformed field-team selector.
+
+### Field Risk And Larvicide Response
+
+Present breeding-source type counts, positivity by breeding-source type,
+risk/response distribution by operational dimensions, and intervention
+category counts. Multi-select intervention categories use count/coverage bars
+or a heatmap, not a part-to-whole chart whose shares imply exclusivity.
+
+Field-applied Temphos is shown in millilitres and growth regulator in grams in
+separate charts. Cross-product comparison uses treated-detail counts or
+coverage, never a ratio, sum, or shared quantity axis across mass and volume.
+Reported field application is not substituted with warehouse movement.
+
+### Entomology Signals
+
+Present baseline/current surveillance activity, compatible positivity
+measures, and adult/habitat observations with phase and collection context
+visible. Retain at most one compact full-width drill table.
+
+### Larvicide Supply And Movements
+
+Present reported opening and closing positions and delivered, consumed,
+remaining, and returned flows by product, unit, workday, supervisor, and field
+team where that team attribution exists. The tab title and chart titles must
+not claim a reconciled inventory balance.
+
+### Data Quality And Lineage
+
+Present issue family/code counts and the source-lineage drill last. Diagnostics
+from other domains move here unless they are required to interpret a visible
+management measure.
+
+## Target Serving Additions
+
+The existing submission-status, field-progress, supervision-progress,
+larvicide-movement, entomology, and quality surfaces remain authoritative for
+their declared measures. Supervisor and team drill tables consume those
+existing grains; do not copy their columns into duplicate views merely for
+layout convenience.
+
+Add one materialized field-risk/response surface at:
+
+```text
+workday + operational supervisor + field team + target + geography
++ breeding-source type
+```
+
+It retains inspected detail count, reported habitat count, larval-answer count,
+larval-positive count, intervention-any detail count, positive-and-intervened
+detail count, Temphos-applied detail count and millilitres, and
+growth-regulator-applied detail count and grams. Ratios remain ratio-of-sums in
+Superset. Missing source type remains visible as an explicit unresolved value;
+it does not remove otherwise valid detail evidence.
+
+Add one thin intervention-category companion over the materialized row at the
+same operational dimensions plus intervention category. It counts distinct
+detail events. Exploding the multi-select category must not duplicate habitat
+counts, positivity inputs, or product quantities.
+
+Both additions carry the conformed Workday, Governorate, District, Operational
+Supervisor, and Team columns and the existing current-occupant display context.
+Only the wide field-risk/response projection is materialized and added to the
+repository-owned sequential manual refresh; the intervention companion reads
+its stored category counts without recomputing the layered detail path.
+
+## Live Chart Inventory
 
 Chart codes are stable specification identifiers, not Superset IDs.
 
 | code | chart title | type | dataset | required measures and dimensions |
 | --- | --- | --- | --- | --- |
-| R01 | `Operational Freshness By Form And Team` | table | submission status | form, team, supervisor, workday, reporting status, latest source/submission/start/finish times, quality |
+| O01 | `Campaign Snapshot Target Progress` | Big Number with trend | campaign pulse | latest observed/selected workday ratio-of-sums cumulative snapshot progress; `LAST_VALUE` over daily points |
+| O02 | `Snapshot Targets Reached` | Big Number with trend | campaign pulse | latest observed/selected workday cumulative distinct snapshot targets |
+| O03 | `Latest Workday Targets Worked` | Big Number with trend | campaign pulse | distinct targets worked in latest observed/selected workday |
+| O04 | `Field Team Reporting Coverage` | Big Number with trend | campaign pulse | reporting field teams / configured field teams by workday |
+| O05 | `Teams Covered By Supervisor Reports` | Big Number with trend | campaign pulse | managed teams covered by supervision reports / configured teams by workday |
+| O06 | `Hours Since Latest Progress Report` | Big Number with trend | campaign pulse | elapsed hours from latest direct-field or supervisor submission creation time |
+| O07 | `Daily Output And Cumulative Progress` | mixed time series | campaign pulse | daily target bars + cumulative snapshot-progress line on separate axes |
 | R02 | `Configured And Observed Team-Workdays` | stacked bar | submission status | workday; configured teams, observed teams, not-yet-observed rows |
-| R03 | `Production Submissions By Form And Workday` | grouped bar | submission status | form + workday; production submissions |
-| R04 | `Readiness And Reporting Matrix` | table/heatmap | submission status | form, supervisor, team, workday, configured/live/snapshot targets, reporting status; zero rows retained |
-| F01 | `Snapshot And Live Cumulative Progress` | line | field progress | workday; ratio-of-sums snapshot and live progress |
-| F02 | `Daily Targets Worked` | bar | field progress | workday; daily distinct targets, snapshot targets, live targets |
-| F03 | `Field Team Progress Review` | table | field progress | supervisor, team, governorate, district, workday, snapshot/live counts, ratio, submissions, details, entry duration, quality |
 | F04 | `Field Workload And Reported Outputs` | mixed time series | field progress | workday; detail count, reported habitats, larval positive/answered, indoor/sample counts |
-| F05 | `Intervention Mix` | stacked bar | field intervention | workday + intervention code; intervention detail count |
-| F06 | `Form Entry Duration And Time Issues` | table | field progress | team/workday median/min/max duration, time issue count, operational timestamps |
 | S01 | `Supervisor Reporting Coverage` | grouped bar | supervision | supervisor + workday; expected, reported, missing managed teams |
-| S02 | `Supervisor And Direct Progress Comparison` | table | supervision | supervisor, field team, workday, covered/remaining, source ratio, derived ratio, direct counts/ratio, differences, status |
-| S03 | `Supervisor Report Ratio Difference` | diverging bar/table | supervision | supervisor + team + workday; source-minus-derived ratio; no threshold coloring |
+| S02 | `Supervisor And Direct Progress Comparison` | full-width aggregate table | supervision | supervisor + workday; expected/reported/missing teams, source-reported covered ratio, direct snapshot progress and submissions, latest report times |
 | S04 | `Team Progress For Management Feedback` | table | supervision | supervisor, team, workday, observation/reconciliation status, direct progress and outputs, latest report/direct times, quality |
-| S05 | `Reported Management Outputs` | table | supervision | raw habitat/tire/community fields by supervisor + team + workday; label interpretation as pending Day-1 calibration |
-| L01 | `Larvicide Reported Quantities` | grouped bar/table | larvicide | product + native unit + base unit + movement + workday; native and normalized quantities visibly separated |
+| T01 | `Team Workday Output Heatmap` | native heatmap | campaign pulse | field team + workday; distinct daily targets |
+| FR01 | `Breeding Sources Inspected` | horizontal bar | field risk/response | breeding-source type; inspected details |
+| FR02 | `Positivity By Breeding Source` | horizontal bar | field risk/response | breeding-source type; ratio-of-sums larval positivity |
+| FR03 | `Positive Source Response Coverage` | horizontal bar | field risk/response | breeding-source type; positive details with response / positive details |
+| FR04 | `Positive Sources By Supervisor And Type` | native heatmap | field risk/response | supervisor + breeding-source type; larval-positive details |
+| FR05 | `Intervention Categories By Workday` | non-stacked grouped bar | intervention category | workday + resolved category; distinct detail count; categories are multi-select |
+| FR06 | `Field-Applied Temphos (mL)` | bar | field risk/response | workday; field-applied Temphos millilitres |
+| FR07 | `Field-Applied Growth Regulator (g)` | bar | field risk/response | workday; field-applied growth-regulator grams |
+| L04 | `Reported Supply Movements - Grams` | grouped bar | larvicide | workday + product + movement; normalized quantity fixed to grams |
+| L05 | `Reported Supply Movements - mL` | grouped bar | larvicide | workday + product + movement; normalized quantity fixed to millilitres; truthful empty state is valid |
 | L02 | `Larvicide Movement Reporting Context` | table | larvicide | supervisor, applicable selected team or explicit not-applicable status, workday, product/unit/movement, raw components, normalized values, quality |
-| L03 | `Larvicide Reporting Diagnostics` | bar/table | larvicide | product/unit/movement; applicable, nonapplicable, negative, journal-candidate, authority warnings |
 | E01 | `Entomology Visits And Detail Activity` | grouped bar | entomology | phase + form + surveillance context; visits, habitat details, adult details |
 | E02 | `Entomology Positivity Measures` | line/bar | entomology | phase + compatible surveillance/method context; ratio-of-sums habitat, larval, adult positivity |
 | E03 | `Entomology Observation Summary` | table | entomology | phase, form, type/mode/method/station/target/team, counts, samples, densities, species, quality |
@@ -259,26 +395,23 @@ Chart codes are stable specification identifiers, not Superset IDs.
 
 ## Dashboard Layout
 
-Use one native `TABS` component with eight tabs in this order. Only the active
-tab loads its charts:
+Use the seven-tab order in `Accepted Management Story`. Existing charts may be
+reused or reconfigured only when their saved metric semantics remain valid.
+Repetitive raw tables are not carried into the target layout merely because
+they already exist.
 
-1. `Freshness And Readiness`: R01-R04.
-2. `Daily Observed Operations`: R03, F02, and a compact workday/status slice of
-   L02 and E01.
-3. `Field Progress And Pace`: F01-F06.
-4. `Supervision And Direct-Field Reconciliation`: S01-S03 and S05.
-5. `Larvicide Reporting`: L01-L03, explicitly labelled “reported quantities —
-   not inventory balance”.
-6. `Entomology`: E01-E04 with phase always visible.
-7. `Team And Supervisor Progress For Feedback`: F03 and S04; default sort is
-   missing observation/status first, then supervisor/team name, not a hidden
-   performance score.
-8. `Data Quality And Lineage`: Q01-Q02.
+Each principal Supervisor Progress or Team Progress table occupies its own full
+dashboard row. A table does not share a grid row with a chart unless it is a
+small, deliberately compact drill whose columns remain readable at the saved
+width. Visual charts lead each tab; tables follow the charts they drill.
 
 The grid contains the tabs and charts only. Do not add markdown manuals,
-instructions, notes, or placeholders. Zero-state, snapshot/live, larvicide,
-and performance semantics remain enforced through dataset/chart definitions,
-titles, descriptions, and visible measures.
+instructions, or notes. If automation cannot persist a specified presentation,
+retain its stable code/title as a named chart handoff and give the user the
+exact UI action; do not substitute a weaker visualization. No such placeholder
+is installed in the current accepted composition. Zero-state, snapshot/live,
+larvicide, and performance semantics remain enforced through dataset/chart
+definitions, titles, descriptions, and visible measures.
 
 Use cross-filtering only where the same role and identifier are mapped. A click
 on a submitting supervisor must not silently filter a selected field-team axis
@@ -301,7 +434,7 @@ When remote access returns:
    database ID rather than relying on a historical ID.
 3. Search datasets, charts, and dashboards for exact LSM names; reuse only an
    asset already registered as the same current-path contract.
-4. Create the seven virtual datasets above.
+4. Create or migrate to the nine target virtual datasets above.
 5. Apply scoped Superset app-context metadata, requiring expected dataset ID +
    name, complete column descriptions, datetime flags, readable labels, and the
    metric expressions in this specification, using
@@ -341,11 +474,10 @@ The Superset stage passes when:
 - saved dashboard/chart totals match checked SQL at identical filters; and
 - every saved asset is recorded in the registry.
 
-The tracked validator requires the exact eight-tab order, every chart exactly
-once under its owning tab, compatible native-filter chart/tab scope, and no
-dashboard markdown. Q02's underlying dataset and raw-column configuration are
-accepted before the UI overwrite-save; MCP chart-data retrieval for Q02 is
-accepted only after that presentation-persistence step.
+The tracked validator requires the exact seven-tab order, every retained chart
+exactly once under its owning tab, compatible native-filter chart/tab scope,
+full-row principal tables, Q02's raw-column/query-context contract, and no
+dashboard markdown.
 
 `validate_lsm_superset_dashboard.py` defaults to metadata, ownership, chart,
 layout, and filter validation. Set `LSM_VALIDATE_LIVE_COUNTS=1` only for an
@@ -356,9 +488,16 @@ Whole-dashboard runtime load originally failed. On 2026-07-15, concurrent
 chart requests exhausted memory on the remote PostgreSQL host twice while the
 Superset web pod remained ready. Native tabs stopped eager 24-chart fan-out,
 but the first browser review showed individual layered serving views and
-native-filter option queries still taking roughly 40–70 seconds. All six
-public dataset names now read exact materialized projections of their unchanged
-calculation views. The tracked refresh computes them sequentially and retains
-the prior successful rows until each replacement completes. No dataset column,
-grain, semantic, chart/filter mapping, chart type, Superset/PostgreSQL resource,
-timeout, cache, or async setting changed. Repeat browser acceptance remains.
+native-filter option queries still taking roughly 40–70 seconds. The six
+original serving datasets and the added field-risk surface now read exact
+materialized projections of their unchanged calculation views; the thin
+intervention-category and campaign-pulse compositions reuse those paid-once
+rows. The tracked refresh computes materializations sequentially and retains
+the prior successful rows until each replacement completes. The bounded
+sequential validator now returns the 18 management-story charts in roughly
+0.20–0.51 seconds per chart. No dataset grain, metric meaning, unit, role or
+time semantics, chart intent, or Superset/PostgreSQL resource, timeout, cache,
+or async setting was weakened or changed for this result. Browser acceptance
+still covers visual rendering, native-filter interactions, and Q02's raw-table
+load because MCP returned an empty payload for that chart despite its exact
+saved 21-column raw query context.

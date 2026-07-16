@@ -2,9 +2,10 @@
 
 Date: 2026-07-15
 
-Status: active execution sequence for the July 2026 LSM activity. Steps 10–14
-have landed the management-filter composition; repeat browser review and later
-dashboard additions/polish remain.
+Status: active execution sequence for the July 2026 LSM activity. Step 15 has
+landed the remote serving additions and the published seven-tab Superset
+composition. Browser visual/cross-filter acceptance and user polish are the
+current execution boundary.
 
 ## Goal
 
@@ -415,7 +416,7 @@ options, classification, scope changes, unresolved references, corrections,
 metric reconciliation, and dashboard reconciliation.
 
 After each completed canonical source advance, run the tracked exact serving
-refresh before the daily check. The six public dashboard surfaces refresh
+refresh before the daily check. The seven public dashboard surfaces refresh
 sequentially from their internal calculation views so one layered calculation
 uses memory at a time; the insert-once go-live snapshot remains stable.
 Use the repository-owned source-advance controller for routine operation so
@@ -571,7 +572,7 @@ do not leave a partially upgraded Superset contract.
 
 Apply the tracked contract/build/check chain to remote `datarun_meta`, run the
 manual sequential serving refresh after a confirmed canonical source sync, and
-reconcile the six serving surfaces at their declared grains. Record the source
+reconcile the seven serving surfaces at their declared grains. Record the source
 watermark, version coverage, occupancy cardinalities, before/after keys and
 measures, refresh runtime, and acceptance results in dated provenance.
 
@@ -600,8 +601,9 @@ After Step 13 passes:
    dataset layer for lineage and disambiguation; do not show login in dashboard
    tables or filters unless a later explicit presentation requirement selects
    it;
-6. add the separately specified new dashboard components and perform the final
-   presentation polish through preview-first MCP automation;
+6. add the management-story components specified in the dashboard authority
+   and perform the final presentation polish through preview-first MCP
+   automation;
 7. use the scoped Superset app-context workflow when MCP lacks a first-class
    native-filter or layout operation; if neither automation path can preserve
    the accepted presentation safely, stop at the exact manual UI action rather
@@ -616,8 +618,45 @@ After Step 13 passes:
    and presentation state.
 
 Do not add manuals, instructions, notes, or placeholders to the dashboard.
-The final dashboard-addition inventory is the only input that may remain open
-until this step; it does not block Steps 10 through 13.
+
+## Step 15 - Land The Accepted Management Dashboard Story
+
+Work in this order and continue after each check passes:
+
+1. patch the owning operational contract and dashboard specification with the
+   accepted campaign-to-date landing, seven-tab story, minimal-table rule, and
+   reported supply/movement claim;
+2. profile the exact field-detail grain and intervention option resolution
+   needed by the field-risk and response visuals;
+3. build and check one field-risk/response materialized projection and one
+   distinct-detail intervention-category companion without copying the
+   existing supervisor or team progress grains;
+4. add both projections to the sequential manual refresh and prove key
+   uniqueness, detail conservation, ratio inputs, unit separation, filter
+   composition, and bounded runtime on remote `datarun_meta`;
+5. create or update only the Superset datasets and charts required by the
+   accepted story, using previews and same-grain SQL reconciliation;
+6. migrate dashboard `194` through a bounded layout/filter operation that
+   preserves unrelated saved chart settings and user edits; never run the
+   bootstrap full-dashboard replayer against the existing dashboard;
+7. place the Supervisor Progress and Team Progress principal tables on separate
+   full rows and validate their role-safe cross-filter emission and receipt;
+8. validate one tab at a time, then the campaign-to-date landing, Workday
+   narrowing, common filter cascades, and deferred loading; and
+9. record saved-asset changes and dated acceptance evidence, review the diff,
+   stage explicit paths, and commit the completed slice.
+
+The remote database build, manual refresh, nine dataset contracts, 29-chart
+semantic/metadata validation, 18-chart sequential query validation, bounded
+seven-tab migration, five native-filter scopes, ownership, and metadata-only
+dashboard validation passed on 2026-07-17.
+Browser visual review remains the final acceptance activity; it may adjust
+layout or presentation through the UI without replaying the bounded migrations.
+
+Pause only for a source ambiguity that changes an accepted metric, a materially
+different serving-grain choice, an unsupported Superset presentation that
+requires the user's exact manual UI action, or unavailable remote services
+after all repository work that can proceed safely is complete.
 
 ## Completion
 

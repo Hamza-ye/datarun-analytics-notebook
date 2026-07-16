@@ -1,15 +1,15 @@
 # LSM Operational Refresh Control
 
-This directory retains the replayable host control for all six exact public LSM
+This directory retains the replayable host control for all seven exact public LSM
 dashboard serving projections. During the July 2026 campaign the timer is
 parked and refresh is an explicit manual operation through repository SQL.
 
 Run `scripts/11_refresh_lsm_serving_projections.sql` after a completed Airbyte
 source advance. It refreshes the small current team-identity dimension once,
-then the six metric projections sequentially. The manual operator verifies its
+then the seven metric projections sequentially. The manual operator verifies its
 row-count footer before opening the dashboard.
 
-The refresh computes the supporting identity dimension and six projections
+The refresh computes the supporting identity dimension and seven projections
 sequentially so only one layered calculation consumes PostgreSQL memory at a
 time. Each concurrent replacement keeps its previous successful rows readable
 until the new exact result is ready.

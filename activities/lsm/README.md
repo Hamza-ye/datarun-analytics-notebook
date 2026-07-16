@@ -59,9 +59,9 @@ when reassessing LSM configuration.
 - [Quality serving refresh checkpoint](provenance/lsm005_quality_serving_refresh_control_2026-07-15.md):
   remote materialized quality acceptance and installed repository-owned
   source-advance refresh control.
-- [Superset deferred-layout checkpoint](provenance/lsm006_superset_deferred_layout_2026-07-15.md):
-  saved eight-tab layout, chart/filter scope preservation, and metadata-only
-  target acceptance.
+- [Initial Superset deferred-layout checkpoint](provenance/lsm006_superset_deferred_layout_2026-07-15.md):
+  historical eight-tab staging layout, chart/filter scope preservation, and
+  metadata-only target acceptance before the current management composition.
 - [Serving-surface runtime checkpoint](provenance/lsm007_serving_surface_runtime_2026-07-15.md):
   browser evidence, exact six-surface materialization, sequential refresh, and
   repeat-runtime acceptance boundary.
@@ -71,7 +71,7 @@ when reassessing LSM configuration.
   performance thresholds.
 - [Serving projection refresh](scripts/11_refresh_lsm_serving_projections.sql):
   sequential concurrent refresh of the current team-identity dimension and all
-  six exact materialized metric surfaces after a completed canonical source
+  seven exact materialized metric surfaces after a completed canonical source
   advance; the last successful rows stay readable until each replacement
   succeeds.
 - [Canonical compatibility profile](scripts/13_profile_lsm_metric_field_compatibility.sql)
@@ -87,6 +87,9 @@ when reassessing LSM configuration.
 - [Common-dimension filter correction](provenance/lsm009_common_dimension_filter_correction_2026-07-17.md):
   explicit field-team semantics, shared operational workday date, and the
   live-state-preserving Superset native-filter migration.
+- [Management dashboard story checkpoint](provenance/lsm010_management_dashboard_story_2026-07-17.md):
+  checked field-risk/response serving additions, current campaign progress,
+  29 validated charts, and the published seven-tab management composition.
 - [Operational refresh control](operations/README.md): current manual campaign
   refresh procedure; timer artifacts remain parked pending an explicit later
   operating decision.
@@ -95,6 +98,6 @@ when reassessing LSM configuration.
   bootstrap-only [dashboard application](dashboards/apply_lsm_superset_dashboard.py),
   bounded [common-filter patch](dashboards/patch_lsm_superset_common_filters.py), and
   [dashboard validation](dashboards/validate_lsm_superset_dashboard.py):
-  checked dataset/bootstrap composition, bounded live-state changes, and
+  checked dataset/bootstrap composition, bounded one-time live migrations, and
   acceptance for the operational dashboard; live dataset counts require the
   explicit `LSM_VALIDATE_LIVE_COUNTS=1` opt-in.
