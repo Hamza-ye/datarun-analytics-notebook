@@ -98,7 +98,35 @@ SELECT
     reporting.occupant_user_uids
         AS reporting_team_occupant_user_uids,
     reporting.person_filter_label
-        AS reporting_team_person_filter_label
+        AS reporting_team_person_filter_label,
+    CASE
+        WHEN base.operational_role = 'field_work'
+            THEN base.reporting_team_uid
+    END AS field_team_uid,
+    CASE
+        WHEN base.operational_role = 'field_work'
+            THEN base.reporting_team_code
+    END AS field_team_code,
+    CASE
+        WHEN base.operational_role = 'field_work'
+            THEN base.reporting_team_name
+    END AS field_team_name,
+    CASE
+        WHEN base.operational_role = 'field_work'
+            THEN reporting.occupant_first_names
+    END AS field_team_occupant_first_names,
+    CASE
+        WHEN base.operational_role = 'field_work'
+            THEN reporting.occupant_logins
+    END AS field_team_occupant_logins,
+    CASE
+        WHEN base.operational_role = 'field_work'
+            THEN reporting.occupant_user_uids
+    END AS field_team_occupant_user_uids,
+    CASE
+        WHEN base.operational_role = 'field_work'
+            THEN reporting.person_filter_label
+    END AS field_team_person_filter_label
 FROM lsm_work.lsm_submission_status_workday base
 LEFT JOIN lsm_work.lsm_team_identity_rollup supervisor
     ON supervisor.team_uid = base.operational_supervisor_team_uid
@@ -203,6 +231,27 @@ LEFT JOIN lsm_work.lsm_team_identity_rollup submitting
     ON submitting.team_uid = base.submitting_team_uid;
 
 CREATE OR REPLACE VIEW lsm_work.lsm_data_quality_issue_dashboard AS
+WITH workday AS (
+    SELECT
+        option_value.code::text AS workday_code,
+        min(
+            activity.start_date::date
+            + option_value.sort_order::integer - 1
+        ) AS workday_date
+    FROM public.canonical_element element
+    JOIN public.option_set option_set
+        ON option_set.uid = element.option_set_uid
+    JOIN public.option_value option_value
+        ON option_value.option_set_id = option_set.id
+    JOIN public.activity activity
+        ON activity.uid = 'GipTtuKF85W'
+    WHERE element.template_uid IN (
+        'Eelt7ZePvz0', 'QIMwgBqVsqW', 'gGyX1CVnOaw'
+    )
+      AND lower(element.safe_name) = 'workdays'
+      AND option_value.deleted_at IS NULL
+    GROUP BY option_value.code
+)
 SELECT
     base.*,
     template.code AS template_code,
@@ -222,8 +271,11 @@ SELECT
     selected.occupant_first_names AS selected_team_occupant_first_names,
     selected.occupant_logins AS selected_team_occupant_logins,
     selected.occupant_user_uids AS selected_team_occupant_user_uids,
-    selected.person_filter_label AS selected_team_person_filter_label
+    selected.person_filter_label AS selected_team_person_filter_label,
+    workday.workday_date
 FROM lsm_work.lsm_data_quality_issue base
+LEFT JOIN workday
+    ON workday.workday_code = base.workday_code
 LEFT JOIN public.data_template template
     ON template.uid = base.template_uid
 LEFT JOIN lsm_work.lsm_team_identity_rollup supervisor

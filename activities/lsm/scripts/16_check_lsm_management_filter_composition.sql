@@ -70,6 +70,9 @@ BEGIN
             reporting_team_person_filter_label
         FROM lsm_work.lsm_submission_status_workday_dashboard
         UNION ALL
+        SELECT field_team_uid, field_team_person_filter_label
+        FROM lsm_work.lsm_submission_status_workday_dashboard
+        UNION ALL
         SELECT
             operational_supervisor_team_uid,
             operational_supervisor_person_filter_label
@@ -106,6 +109,63 @@ BEGIN
 
     IF mismatch_count <> 0 THEN
         RAISE EXCEPTION 'a serving team lacks a readable person filter label';
+    END IF;
+
+    SELECT count(*) INTO mismatch_count
+    FROM lsm_work.lsm_submission_status_workday_dashboard submission
+    WHERE (
+            submission.operational_role = 'field_work'
+        AND (
+               submission.field_team_uid IS DISTINCT FROM
+                   submission.reporting_team_uid
+            OR submission.field_team_person_filter_label IS NULL
+        )
+    ) OR (
+            submission.operational_role <> 'field_work'
+        AND (
+               submission.field_team_uid IS NOT NULL
+            OR submission.field_team_person_filter_label IS NOT NULL
+        )
+    );
+
+    IF mismatch_count <> 0 THEN
+        RAISE EXCEPTION
+            'submission field-team filter role is not field-work-only';
+    END IF;
+
+    WITH operational_workday AS (
+        SELECT workday_code::text, workday_date
+        FROM lsm_work.lsm_submission_status_workday_dashboard
+        UNION ALL
+        SELECT workday_code::text, workday_date
+        FROM lsm_work.lsm_field_progress_workday_dashboard
+        UNION ALL
+        SELECT workday_code::text, workday_date
+        FROM lsm_work.lsm_supervision_progress_workday_dashboard
+        UNION ALL
+        SELECT workday_code::text, workday_date
+        FROM lsm_work.lsm_larvicide_reported_workday_dashboard
+        UNION ALL
+        SELECT workday_code::text, workday_date
+        FROM lsm_work.lsm_field_intervention_workday_dashboard
+    ),
+    accepted_workday AS (
+        SELECT workday_code, min(workday_date) AS workday_date
+        FROM operational_workday
+        WHERE workday_code IS NOT NULL
+          AND workday_date IS NOT NULL
+        GROUP BY workday_code
+        HAVING count(DISTINCT workday_date) = 1
+    )
+    SELECT count(*) INTO mismatch_count
+    FROM lsm_work.lsm_data_quality_issue_dashboard quality
+    JOIN accepted_workday accepted
+        ON accepted.workday_code = quality.workday_code
+    WHERE quality.workday_date IS DISTINCT FROM accepted.workday_date;
+
+    IF mismatch_count <> 0 THEN
+        RAISE EXCEPTION
+            'quality workday date differs from the operational workday axis';
     END IF;
 END
 $check$;

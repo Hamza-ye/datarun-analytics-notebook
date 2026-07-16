@@ -284,7 +284,11 @@ DATASETS = {
         ),
         "grain": "issue code and affected lineage key",
         "main_dttm_col": "source_date",
-        "datetime_columns": {"source_date", "submission_created_date"},
+        "datetime_columns": {
+            "source_date",
+            "submission_created_date",
+            "workday_date",
+        },
         "metrics": [
             (
                 "open_issue_rows",

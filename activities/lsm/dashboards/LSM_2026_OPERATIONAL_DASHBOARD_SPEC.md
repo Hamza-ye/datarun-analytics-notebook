@@ -70,7 +70,7 @@ views.
 | `lsm_supervision_progress_workday` | `SELECT * FROM lsm_work.lsm_supervision_progress_workday_dashboard` | operational supervisor + selected field team + selected workday | `workday_date`, `latest_report_source_date`, `latest_report_submission_created_date`, `latest_report_finished_entry_time`, `latest_direct_source_date`, `latest_direct_submission_created_date` |
 | `lsm_larvicide_reported_workday` | `SELECT * FROM lsm_work.lsm_larvicide_reported_workday_dashboard` | operational supervisor + applicable selected field team + selected workday + product + native unit + base unit + movement; team is not applicable for opening/closing | `workday_date`, `latest_source_date`, `latest_submission_created_date`, `latest_finished_entry_time` |
 | `lsm_entomology_observation_summary` | `SELECT * FROM lsm_work.lsm_entomology_observation_summary_dashboard` | phase + form + surveillance type/mode/method + station + target + supervisor + submitting team | `first_source_date`, `latest_source_date`, `latest_submission_created_date`, `latest_finished_entry_time` |
-| `lsm_data_quality_issue` | `SELECT * FROM lsm_work.lsm_data_quality_issue_dashboard` | issue code + affected lineage key | `source_date`, `submission_created_date` |
+| `lsm_data_quality_issue` | `SELECT * FROM lsm_work.lsm_data_quality_issue_dashboard` | issue code + affected lineage key | `source_date`, `submission_created_date`, `workday_date` |
 | `lsm_field_intervention_workday` | `SELECT * FROM lsm_work.lsm_field_intervention_workday_dashboard` | field metric row + intervention code | `workday_date` |
 
 Mark every listed timestamp as a datetime column. Use the first listed column as
@@ -198,11 +198,11 @@ dataset must not suppress unrelated charts.
 
 | filter | dataset columns / scope |
 | --- | --- |
-| Workday | `workday_code` on submission, field, supervision, larvicide, intervention, and quality; primary operational navigation |
+| Workday | common derived `workday_date` on submission, field, supervision, larvicide, intervention, and quality; entomology remains outside campaign-workday scope |
 | Governorate | readable `governorate_name` on field, intervention, and entomology; District cascades from it; quality `target_org_unit_uid` is not substituted for geography |
 | District | readable `district_name` on field, intervention, and entomology |
 | Operational supervisor | common `operational_supervisor_person_filter_label` on every dashboard composition, derived from the stable supervisor team UID |
-| Team | one visible control that maps to reporting team on submission status, field team on field/supervision/larvicide/intervention, and submitting team on entomology; it cascades from Operational Supervisor while the datasets retain the explicit role-specific columns |
+| Team | one visible control with field-team semantics: field-work rows on submission status and the explicit field team on field/supervision/larvicide/intervention; entomology and non-field reporting/submitting teams are excluded; it cascades from Operational Supervisor |
 
 Template, phase, target/station, product/unit/movement, and quality dimensions
 remain visible in their owning charts and datasets but are not separate native

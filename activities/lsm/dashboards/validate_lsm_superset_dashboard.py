@@ -29,6 +29,9 @@ EXPECTED_DATASETS = {
             "reporting_team_occupant_first_names",
             "reporting_team_occupant_logins",
             "reporting_team_person_filter_label",
+            "field_team_occupant_first_names",
+            "field_team_occupant_logins",
+            "field_team_person_filter_label",
         },
     },
     "lsm_field_progress_workday": {
@@ -120,6 +123,7 @@ EXPECTED_DATASETS = {
             "selected_team_occupant_first_names",
             "selected_team_occupant_logins",
             "selected_team_person_filter_label",
+            "workday_date",
         },
     },
     "lsm_entomology_observation_summary": {
@@ -180,12 +184,12 @@ EXPECTED_FILTERS = {
 
 EXPECTED_FILTER_TARGETS = {
     "Workday": {
-        (185, "workday_code"),
-        (186, "workday_code"),
-        (187, "workday_code"),
-        (188, "workday_code"),
-        (189, "workday_code"),
-        (190, "workday_code"),
+        (185, "workday_date"),
+        (186, "workday_date"),
+        (187, "workday_date"),
+        (188, "workday_date"),
+        (189, "workday_date"),
+        (190, "workday_date"),
     },
     "Governorate": {
         (186, "governorate_name"),
@@ -207,12 +211,11 @@ EXPECTED_FILTER_TARGETS = {
         (191, "operational_supervisor_person_filter_label"),
     },
     "Team": {
-        (185, "reporting_team_person_filter_label"),
+        (185, "field_team_person_filter_label"),
         (186, "field_team_person_filter_label"),
         (187, "field_team_person_filter_label"),
         (188, "field_team_person_filter_label"),
         (189, "field_team_person_filter_label"),
-        (191, "submitting_team_person_filter_label"),
     },
 }
 

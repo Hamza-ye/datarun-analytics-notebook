@@ -84,13 +84,17 @@ when reassessing LSM configuration.
   [remote/Superset checkpoint](provenance/lsm008_management_filter_composition_2026-07-16.md):
   pay-once current team identity plus row-preserving dashboard compositions,
   replayable acceptance, and the compact management readout.
+- [Common-dimension filter correction](provenance/lsm009_common_dimension_filter_correction_2026-07-17.md):
+  explicit field-team semantics, shared operational workday date, and the
+  live-state-preserving Superset native-filter migration.
 - [Operational refresh control](operations/README.md): current manual campaign
   refresh procedure; timer artifacts remain parked pending an explicit later
   operating decision.
 - [Superset dataset installer](dashboards/create_lsm_superset_virtual_datasets.py),
   [metadata application](dashboards/apply_lsm_superset_dataset_metadata.py),
-  [dashboard application](dashboards/apply_lsm_superset_dashboard.py), and
+  bootstrap-only [dashboard application](dashboards/apply_lsm_superset_dashboard.py),
+  bounded [common-filter patch](dashboards/patch_lsm_superset_common_filters.py), and
   [dashboard validation](dashboards/validate_lsm_superset_dashboard.py):
-  idempotent remote asset creation, ownership, chart composition, and checked
-  acceptance for the unpublished operational dashboard; live dataset counts
-  require the explicit `LSM_VALIDATE_LIVE_COUNTS=1` opt-in.
+  checked dataset/bootstrap composition, bounded live-state changes, and
+  acceptance for the operational dashboard; live dataset counts require the
+  explicit `LSM_VALIDATE_LIVE_COUNTS=1` opt-in.

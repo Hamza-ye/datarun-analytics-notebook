@@ -8,7 +8,7 @@ dashboard, or saved SQL query must be added after Superset returns its ID or
 UUID.
 
 Current standing: the seven checked datasets, 24 specified charts, and the
-unpublished daily-operations dashboard are saved on the active `datarun_meta`
+published daily-operations dashboard are saved on the active `datarun_meta`
 connection. The dashboard and every created dataset/chart are owned by
 `admin`. Q02's one-time overwrite-save remains an external registry handoff
 because the dashboard contains no manuals, notes, or placeholders. MCP could
@@ -68,3 +68,5 @@ sequentially.
 | 2026-07-16 | update | virtual datasets | 185–191 | seven LSM datasets | checked `*_dashboard` management views | active | same IDs and metric grains; readable occupant first names added; logins and app-user UIDs retained as dataset-only fields |
 | 2026-07-16 | update | charts | 610–633 | 24 LSM charts | datasets 185–191 | active | chart types and metrics unchanged; management tables use occupant first names; all charts carry global cross-filter metadata and emit-filter configuration |
 | 2026-07-16 | update | dashboard | 194 | LSM July 2026 - Daily Operations | charts 610–633 | active | unpublished; owner `admin`; exactly Workday, Governorate, District, Operational Supervisor, and Team native filters; District and Team cascades validated |
+| 2026-07-17 | update | virtual datasets | 185, 190 | submission status and data quality | checked dashboard compositions | active | dataset 185 adds field-work-only field-team identity; dataset 190 adds derived operational workday date; existing SQL, metrics, owners, and primary datetime columns retained |
+| 2026-07-17 | targeted update | dashboard | 194 | LSM July 2026 - Daily Operations | live dashboard metadata | active | published; Workday targets 185–190, Operational Supervisor targets 185–191, and Team uses field-team semantics on 185–189; 24 charts and live layout preserved |

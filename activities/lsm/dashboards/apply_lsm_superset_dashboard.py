@@ -1,11 +1,17 @@
-"""Create or update the unpublished July 2026 LSM operations dashboard.
+"""Bootstrap the July 2026 LSM operations dashboard.
 
 The script uses the checked Superset datasets and preserves every chart type
 declared by the dashboard specification. It does not create threshold grades,
 inventory balances, causal entomology claims, or a dashboard-wide time filter.
+
+The live dashboard may contain user-managed layout and presentation changes.
+This full desired-state replayer therefore refuses to update an existing
+dashboard unless LSM_ALLOW_FULL_DASHBOARD_REPLAY=1 is deliberately supplied.
+Use patch_lsm_superset_common_filters.py for the bounded common-filter change.
 """
 
 import json
+import os
 from datetime import datetime
 
 from superset.app import create_app
@@ -997,12 +1003,12 @@ def dashboard_metadata(charts, datasets):
             "workday",
             "Workday",
             [
-                (ds["submission"], "workday_code"),
-                (ds["field"], "workday_code"),
-                (ds["supervision"], "workday_code"),
-                (ds["larvicide"], "workday_code"),
-                (ds["intervention"], "workday_code"),
-                (ds["quality"], "workday_code"),
+                (ds["submission"], "workday_date"),
+                (ds["field"], "workday_date"),
+                (ds["supervision"], "workday_date"),
+                (ds["larvicide"], "workday_date"),
+                (ds["intervention"], "workday_date"),
+                (ds["quality"], "workday_date"),
             ],
             charts,
         ),
@@ -1046,11 +1052,10 @@ def dashboard_metadata(charts, datasets):
             "Team",
             [
                 (ds["field"], "field_team_person_filter_label"),
-                (ds["submission"], "reporting_team_person_filter_label"),
+                (ds["submission"], "field_team_person_filter_label"),
                 (ds["supervision"], "field_team_person_filter_label"),
                 (ds["larvicide"], "field_team_person_filter_label"),
                 (ds["intervention"], "field_team_person_filter_label"),
-                (ds["entomology"], "submitting_team_person_filter_label"),
             ],
             charts,
             ["NATIVE_FILTER-LSM-supervisor"],
@@ -1127,6 +1132,25 @@ def main():
     app = create_app()
     with app.app_context():
         from superset.extensions import db
+        from superset.models.dashboard import Dashboard
+
+        existing_dashboard = (
+            db.session.query(Dashboard)
+            .filter(
+                (Dashboard.slug == DASHBOARD_SLUG)
+                | (Dashboard.dashboard_title == DASHBOARD_TITLE)
+            )
+            .first()
+        )
+        if (
+            existing_dashboard is not None
+            and os.environ.get("LSM_ALLOW_FULL_DASHBOARD_REPLAY") != "1"
+        ):
+            raise SystemExit(
+                "Existing LSM dashboard found; full replay is disabled. "
+                "Use a bounded live-state patch or explicitly set "
+                "LSM_ALLOW_FULL_DASHBOARD_REPLAY=1 after reviewing overwrite risk."
+            )
 
         admin = get_admin()
         datasets = load_datasets(db)
