@@ -28,6 +28,12 @@ SELECT
     detail.breeding_habitat_type_option_uid,
     detail.breeding_habitat_type_code,
     detail.breeding_habitat_type_name,
+    detail.breeding_habitat_length_option_uid,
+    detail.breeding_habitat_length_code,
+    detail.breeding_habitat_width_option_uid,
+    detail.breeding_habitat_width_code,
+    detail.breeding_habitat_depth_option_uid,
+    detail.breeding_habitat_depth_code,
     detail.breeding_habitats_count,
     detail.larval_stage_presence,
     detail.lsm_type_json,
@@ -81,7 +87,32 @@ GROUP BY
     )
 ORDER BY inspected_detail_count DESC, breeding_source_type_code;
 
-\echo 'LSM18-03 intervention option-label authority'
+\echo 'LSM18-03 size-band applicability and completeness'
+SELECT
+    breeding_habitat_type_code AS breeding_source_type_code,
+    count(*) AS inspected_detail_count,
+    count(*) FILTER (
+        WHERE breeding_habitat_length_option_uid IS NOT NULL
+          AND breeding_habitat_width_option_uid IS NOT NULL
+          AND breeding_habitat_depth_option_uid IS NOT NULL
+    ) AS complete_size_band_detail_count,
+    count(*) FILTER (
+        WHERE breeding_habitat_length_option_uid IS NULL
+          AND breeding_habitat_width_option_uid IS NULL
+          AND breeding_habitat_depth_option_uid IS NULL
+    ) AS absent_size_band_detail_count,
+    CASE
+        WHEN breeding_habitat_type_code IN (
+            'Household_water_storage_containers',
+            'tires'
+        ) THEN 'not_applicable'
+        ELSE 'applicable'
+    END AS size_band_applicability
+FROM lsm18_field_detail
+GROUP BY breeding_habitat_type_code
+ORDER BY inspected_detail_count DESC, breeding_habitat_type_code;
+
+\echo 'LSM18-04 intervention option-label authority'
 CREATE TEMP TABLE lsm18_intervention_label ON COMMIT DROP AS
 WITH intervention_element AS (
     SELECT element.option_set_uid
@@ -195,38 +226,48 @@ GROUP BY
     label.option_match_count
 ORDER BY detail_count DESC, item.raw_value;
 
-\echo 'LSM18-04 proposed field-risk grain conservation'
+\echo 'LSM18-05 proposed size-detail grain conservation'
 WITH proposed AS (
     SELECT
-        workday_option_uid,
-        operational_supervisor_team_uid,
-        submitting_field_team_uid,
-        recorded_target_org_unit_uid,
-        governorate_uid,
-        district_uid,
-        subdistrict_uid,
-        breeding_habitat_type_option_uid,
-        count(*) AS inspected_detail_count
+        detail_event_id,
+        breeding_habitat_length_option_uid,
+        breeding_habitat_width_option_uid,
+        breeding_habitat_depth_option_uid
     FROM lsm18_field_detail
-    GROUP BY
-        workday_option_uid,
-        operational_supervisor_team_uid,
-        submitting_field_team_uid,
-        recorded_target_org_unit_uid,
-        governorate_uid,
-        district_uid,
-        subdistrict_uid,
-        breeding_habitat_type_option_uid
+    WHERE breeding_habitat_type_code NOT IN (
+        'Household_water_storage_containers',
+        'tires'
+    )
 )
 SELECT
-    (SELECT count(*) FROM lsm18_field_detail) AS source_detail_rows,
-    count(*) AS proposed_aggregate_rows,
-    sum(inspected_detail_count) AS conserved_detail_rows,
-    (SELECT count(*) FROM lsm18_field_detail)
-        = sum(inspected_detail_count) AS conservation_pass
+    (
+        SELECT count(*)
+        FROM lsm18_field_detail
+        WHERE breeding_habitat_type_code NOT IN (
+            'Household_water_storage_containers',
+            'tires'
+        )
+    ) AS applicable_source_detail_rows,
+    count(*) AS proposed_size_detail_rows,
+    count(DISTINCT detail_event_id) AS distinct_size_detail_events,
+    count(*) FILTER (
+        WHERE breeding_habitat_length_option_uid IS NULL
+           OR breeding_habitat_width_option_uid IS NULL
+           OR breeding_habitat_depth_option_uid IS NULL
+    ) AS incomplete_size_detail_rows,
+    (
+        SELECT count(*)
+        FROM lsm18_field_detail
+        WHERE breeding_habitat_type_code NOT IN (
+            'Household_water_storage_containers',
+            'tires'
+        )
+    ) = count(*)
+      AND count(*) = count(DISTINCT detail_event_id)
+        AS conservation_pass
 FROM proposed;
 
-\echo 'LSM18-05 intervention and product coverage inputs'
+\echo 'LSM18-06 intervention and product coverage inputs'
 WITH classified AS (
     SELECT
         detail.*,

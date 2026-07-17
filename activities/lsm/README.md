@@ -75,7 +75,7 @@ when reassessing LSM configuration.
   performance thresholds.
 - [Serving projection refresh](scripts/11_refresh_lsm_serving_projections.sql):
   sequential concurrent refresh of the current team-identity dimension and all
-  seven exact materialized metric surfaces after a completed canonical source
+  eight exact materialized metric surfaces after a completed canonical source
   advance; the last successful rows stay readable until each replacement
   succeeds.
 - [Canonical compatibility profile](scripts/13_profile_lsm_metric_field_compatibility.sql)
@@ -98,6 +98,10 @@ when reassessing LSM configuration.
   current operational terminology, campaign/team progress, intervention and
   community outputs, 38-chart Superset acceptance, and source-advance refresh
   evidence.
+- [Breeding-source size build](scripts/21_build_lsm_breeding_source_size_profile.sql)
+  and [pause checkpoint](provenance/lsm012_breeding_source_size_profile_pause_2026-07-17.md):
+  narrow one-row-per-inspection size-band serving companion and the exact
+  remote/Superset resumption boundary.
 - [Operational refresh control](operations/README.md): current manual campaign
   refresh procedure; timer artifacts remain parked pending an explicit later
   operating decision.

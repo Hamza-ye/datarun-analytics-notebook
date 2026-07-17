@@ -33,6 +33,10 @@ REFRESH MATERIALIZED VIEW CONCURRENTLY
 ANALYZE lsm_work.lsm_field_risk_response_workday;
 
 REFRESH MATERIALIZED VIEW CONCURRENTLY
+    lsm_work.lsm_breeding_source_size_detail;
+ANALYZE lsm_work.lsm_breeding_source_size_detail;
+
+REFRESH MATERIALIZED VIEW CONCURRENTLY
     lsm_work.lsm_supervision_progress_workday;
 ANALYZE lsm_work.lsm_supervision_progress_workday;
 
@@ -62,6 +66,9 @@ FROM lsm_work.lsm_field_progress_workday
 UNION ALL
 SELECT 'field_risk_response', count(*)
 FROM lsm_work.lsm_field_risk_response_workday
+UNION ALL
+SELECT 'breeding_source_size', count(*)
+FROM lsm_work.lsm_breeding_source_size_detail
 UNION ALL
 SELECT 'supervision_progress', count(*)
 FROM lsm_work.lsm_supervision_progress_workday

@@ -203,6 +203,135 @@ BEGIN
 
     SELECT count(*) INTO mismatch_count
     FROM (
+        SELECT breeding_source_size_detail_key
+        FROM lsm_work.lsm_breeding_source_size_detail
+        GROUP BY breeding_source_size_detail_key
+        HAVING count(*) <> 1
+    ) duplicate;
+
+    IF mismatch_count <> 0 THEN
+        RAISE EXCEPTION 'breeding-source size serving key is not unique';
+    END IF;
+
+    SELECT count(*) INTO mismatch_count
+    FROM lsm_work.lsm_breeding_source_size_detail size_profile
+    WHERE size_profile.inspected_detail_count < 1
+       OR size_profile.size_band_status <> 'complete'
+       OR size_profile.length_band_axis_label IS NULL
+       OR size_profile.width_band_axis_label IS NULL
+       OR size_profile.length_band_sort_order NOT BETWEEN 1 AND 3
+       OR size_profile.width_band_sort_order NOT BETWEEN 1 AND 3
+       OR size_profile.depth_band_sort_order NOT BETWEEN 1 AND 3;
+
+    IF mismatch_count <> 0 THEN
+        RAISE EXCEPTION
+            'breeding-source size serving contains incomplete size bands';
+    END IF;
+
+    WITH source AS (
+        SELECT count(*) AS inspected_detail_count
+        FROM lsm_work.lsm_field_authority_projection detail
+        WHERE detail.production_classification = 'production'
+          AND detail.breeding_habitat_type_code NOT IN (
+              'Household_water_storage_containers',
+              'tires'
+          )
+    ),
+    serving AS (
+        SELECT sum(inspected_detail_count) AS inspected_detail_count
+        FROM lsm_work.lsm_breeding_source_size_detail
+    )
+    SELECT count(*) INTO mismatch_count
+    FROM source
+    CROSS JOIN serving
+    WHERE source.inspected_detail_count IS DISTINCT FROM
+          serving.inspected_detail_count;
+
+    IF mismatch_count <> 0 THEN
+        RAISE EXCEPTION
+            'breeding-source size serving does not conserve applicable inspections';
+    END IF;
+
+    SELECT count(*) INTO mismatch_count
+    FROM lsm_work.lsm_field_authority_projection detail
+    WHERE detail.production_classification = 'production'
+      AND (
+          (
+              detail.breeding_habitat_type_code IN (
+                  'Household_water_storage_containers',
+                  'tires'
+              )
+              AND (
+                  detail.breeding_habitat_length_option_uid IS NOT NULL
+                  OR detail.breeding_habitat_width_option_uid IS NOT NULL
+                  OR detail.breeding_habitat_depth_option_uid IS NOT NULL
+              )
+          )
+          OR (
+              detail.breeding_habitat_type_code NOT IN (
+                  'Household_water_storage_containers',
+                  'tires'
+              )
+              AND (
+                  detail.breeding_habitat_length_option_uid IS NULL
+                  OR detail.breeding_habitat_width_option_uid IS NULL
+                  OR detail.breeding_habitat_depth_option_uid IS NULL
+              )
+          )
+      );
+
+    IF mismatch_count <> 0 THEN
+        RAISE EXCEPTION
+            'breeding-source size applicability differs from the active form branch';
+    END IF;
+
+    SELECT count(*) INTO mismatch_count
+    FROM information_schema.columns column_metadata
+    WHERE column_metadata.table_schema = 'lsm_work'
+      AND column_metadata.table_name =
+          'lsm_breeding_source_size_detail_dashboard'
+      AND column_metadata.column_name IN (
+          'production_submission_count',
+          'larval_positive_detail_count',
+          'intervention_recorded_detail_count',
+          'reported_temphos_ml',
+          'reported_growth_regulator_grams'
+      );
+
+    IF mismatch_count <> 0 THEN
+        RAISE EXCEPTION
+            'breeding-source size companion exposes unrelated measures';
+    END IF;
+
+    SELECT count(*) INTO mismatch_count
+    FROM lsm_work.lsm_breeding_source_size_detail_dashboard size_profile
+    WHERE size_profile.operational_supervisor_person_filter_label IS NULL
+       OR size_profile.field_team_person_filter_label IS NULL;
+
+    IF mismatch_count <> 0 THEN
+        RAISE EXCEPTION
+            'breeding-source size dashboard lacks conformed person labels';
+    END IF;
+
+    SELECT count(*) INTO mismatch_count
+    FROM lsm_work.lsm_breeding_source_size_detail size_profile
+    JOIN (
+        SELECT workday_option_uid, min(workday_date) AS workday_date
+        FROM lsm_work.lsm_field_progress_workday
+        WHERE workday_option_uid IS NOT NULL
+        GROUP BY workday_option_uid
+        HAVING count(DISTINCT workday_date) = 1
+    ) accepted
+        ON accepted.workday_option_uid = size_profile.workday_option_uid
+    WHERE size_profile.workday_date IS DISTINCT FROM accepted.workday_date;
+
+    IF mismatch_count <> 0 THEN
+        RAISE EXCEPTION
+            'breeding-source size workday differs from the accepted field-progress axis';
+    END IF;
+
+    SELECT count(*) INTO mismatch_count
+    FROM (
         SELECT
             (SELECT count(*)
              FROM lsm_work.lsm_field_progress_workday_dashboard) AS base_rows,
@@ -270,6 +399,30 @@ SELECT
 FROM lsm_work.lsm_field_intervention_category_workday_dashboard
 GROUP BY intervention_category_code
 ORDER BY intervention_detail_count DESC, intervention_category_code;
+
+SELECT
+    count(*) AS size_profile_rows,
+    sum(inspected_detail_count) AS size_applicable_inspections,
+    count(DISTINCT length_band_option_uid) AS length_bands,
+    count(DISTINCT width_band_option_uid) AS width_bands,
+    count(DISTINCT depth_band_option_uid) AS depth_bands,
+    count(*) FILTER (WHERE metric_quality_status <> 'valid')
+        AS warning_rows
+FROM lsm_work.lsm_breeding_source_size_detail;
+
+SELECT
+    length_band_axis_label,
+    width_band_axis_label,
+    sum(inspected_detail_count) AS inspected_detail_count
+FROM lsm_work.lsm_breeding_source_size_detail
+GROUP BY
+    length_band_axis_label,
+    width_band_axis_label,
+    length_band_sort_order,
+    width_band_sort_order
+ORDER BY
+    length_band_sort_order,
+    width_band_sort_order;
 
 SELECT
     workday_date,
