@@ -40,24 +40,29 @@ EXPECTED_DATASETS = {
             "latest_progress_reporting_time",
         },
         "metrics": {
-            "snapshot_progress_ratio": (
+            "campaign_locations_reached_ratio": (
                 "SUM(cumulative_snapshot_target_count)::numeric / NULLIF(SUM(go_live_target_count), 0)",
-                "Cumulative distinct snapshot targets divided by the stable go-live denominator in one workday bucket.",
+                "Campaign-start locations reached divided by the stable Campaign Start Target List in one workday bucket.",
                 ".2%",
             ),
-            "cumulative_snapshot_targets": (
+            "campaign_locations_reached": (
                 "SUM(cumulative_snapshot_target_count)",
-                "Cumulative distinct go-live snapshot targets reached through the displayed workday.",
+                "Campaign-start locations with accepted field work through the displayed workday.",
                 "",
             ),
-            "go_live_snapshot_targets": (
+            "campaign_start_locations": (
                 "SUM(go_live_target_count)",
-                "Stable go-live snapshot target denominator in one workday bucket.",
+                "Stable Campaign Start Target List location count in one workday bucket.",
                 "",
             ),
-            "daily_targets_worked": (
+            "campaign_locations_remaining": (
+                "GREATEST(SUM(go_live_target_count) - SUM(cumulative_snapshot_target_count), 0)",
+                "Campaign-start locations not yet reached through the displayed workday; not a behind-target grade.",
+                "",
+            ),
+            "daily_locations_reached": (
                 "SUM(daily_distinct_target_count)",
-                "Distinct targets worked during the displayed workday.",
+                "Distinct target locations with accepted field work during the displayed workday.",
                 "",
             ),
             "configured_field_teams": (
@@ -67,7 +72,7 @@ EXPECTED_DATASETS = {
             ),
             "field_teams_reporting": (
                 "COUNT(DISTINCT CASE WHEN field_reporting_team_flag THEN field_team_uid END)",
-                "Field teams with direct production reporting in the displayed workday.",
+                "Field teams with accepted field-work reporting in the displayed workday.",
                 "",
             ),
             "field_reporting_coverage_ratio": (
@@ -94,7 +99,7 @@ EXPECTED_DATASETS = {
     },
     "lsm_field_risk_response_workday": {
         "description": (
-            "July 2026 observed field risk and response by workday, supervisor, "
+            "July 2026 observed breeding-source risk and field intervention by workday, supervisor, "
             "field team, target, geography, and breeding-source type. "
             "Positivity inputs and Temphos millilitres versus growth-regulator "
             "grams remain separate."
@@ -111,49 +116,54 @@ EXPECTED_DATASETS = {
             "latest_finished_entry_time",
         },
         "metrics": {
-            "inspected_details": (
+            "breeding_source_inspections": (
                 "SUM(inspected_detail_count)",
-                "Observed breeding-source detail events in the displayed scope.",
+                "Observed breeding-source inspection records in the displayed scope.",
                 "",
             ),
             "reported_breeding_habitats": (
                 "SUM(reported_breeding_habitat_count)",
-                "Source-reported breeding habitat count; distinct from inspected detail events.",
+                "Source-reported breeding habitat count; distinct from inspection records.",
                 "",
             ),
-            "larval_positive_details": (
+            "larval_result_inspections": (
+                "SUM(larval_presence_answered_detail_count)",
+                "Breeding-source inspections with an applicable recorded larval-presence result.",
+                "",
+            ),
+            "larval_positive_inspections": (
                 "SUM(larval_positive_detail_count)",
-                "Details with recorded larval presence.",
+                "Breeding-source inspections with recorded larval presence.",
                 "",
             ),
             "larval_positivity_ratio": (
                 "SUM(larval_positive_detail_count)::numeric / NULLIF(SUM(larval_presence_answered_detail_count), 0)",
-                "Larval-positive details divided by details with an applicable answered presence value.",
+                "Larval-positive inspections divided by inspections with an applicable recorded larval-presence result.",
                 ".2%",
             ),
-            "response_reported_details": (
-                "SUM(response_reported_detail_count)",
-                "Details reporting an intervention category or a positive field-applied product quantity.",
+            "intervention_recorded_inspections": (
+                "SUM(intervention_recorded_detail_count)",
+                "Breeding-source inspections with a selected intervention type or a positive field-applied product quantity.",
                 "",
             ),
-            "field_response_coverage_ratio": (
-                "SUM(response_reported_detail_count)::numeric / NULLIF(SUM(inspected_detail_count), 0)",
-                "Details with a reported field response divided by inspected details; an operational coverage measure, not epidemiological impact.",
+            "inspection_intervention_coverage_ratio": (
+                "SUM(intervention_recorded_detail_count)::numeric / NULLIF(SUM(inspected_detail_count), 0)",
+                "Inspections with a recorded intervention divided by all inspected breeding-source records; operational coverage, not epidemiological impact.",
                 ".2%",
             ),
-            "positive_with_response_details": (
-                "SUM(positive_with_response_detail_count)",
-                "Larval-positive details with a reported intervention or positive product application.",
+            "positive_inspections_with_intervention": (
+                "SUM(positive_with_intervention_detail_count)",
+                "Larval-positive inspections with a selected intervention type or positive product application.",
                 "",
             ),
-            "positive_response_coverage_ratio": (
-                "SUM(positive_with_response_detail_count)::numeric / NULLIF(SUM(larval_positive_detail_count), 0)",
-                "Larval-positive details with a reported response divided by larval-positive details.",
+            "positive_source_intervention_coverage_ratio": (
+                "SUM(positive_with_intervention_detail_count)::numeric / NULLIF(SUM(larval_positive_detail_count), 0)",
+                "Larval-positive inspections with an intervention divided by all larval-positive inspections.",
                 ".2%",
             ),
-            "temphos_applied_details": (
+            "temphos_applied_inspections": (
                 "SUM(temphos_applied_detail_count)",
-                "Details reporting a positive Temphos application quantity.",
+                "Breeding-source inspections reporting a positive Temphos application quantity.",
                 "",
             ),
             "reported_temphos_ml": (
@@ -161,9 +171,9 @@ EXPECTED_DATASETS = {
                 "Field-applied Temphos quantity in millilitres.",
                 ".2f",
             ),
-            "growth_regulator_applied_details": (
+            "growth_regulator_applied_inspections": (
                 "SUM(growth_regulator_applied_detail_count)",
-                "Details reporting a positive growth-regulator application quantity.",
+                "Breeding-source inspections reporting a positive growth-regulator application quantity.",
                 "",
             ),
             "reported_growth_regulator_grams": (
@@ -177,22 +187,22 @@ EXPECTED_DATASETS = {
         "description": (
             "July 2026 distinct field intervention-category counts by workday, "
             "supervisor, field team, target, geography, and breeding-source "
-            "type. Direct habitat, positivity-denominator, and product-quantity "
+            "type. Habitat, positivity-denominator, and product-quantity "
             "measures are intentionally absent."
         ),
         "grain": (
-            "field-risk row and resolved intervention category"
+            "field-risk row and resolved intervention type"
         ),
         "datetime_columns": {"workday_date"},
         "metrics": {
-            "intervention_details": (
+            "intervention_type_inspections": (
                 "SUM(intervention_detail_count)",
-                "Distinct field details reporting the intervention category; one detail may report multiple categories.",
+                "Distinct breeding-source inspections reporting the intervention type; one inspection may report multiple types.",
                 "",
             ),
-            "larval_positive_intervention_details": (
+            "larval_positive_intervention_type_inspections": (
                 "SUM(larval_positive_intervention_detail_count)",
-                "Larval-positive field details reporting the intervention category.",
+                "Larval-positive breeding-source inspections reporting the intervention type.",
                 "",
             ),
         },
@@ -202,8 +212,34 @@ EXPECTED_DATASETS = {
 
 ACRONYMS = {"id": "ID", "json": "JSON", "ml": "mL", "uid": "UID"}
 
+VERBOSE_NAMES = {
+    "go_live_target_count": "Campaign Start Locations",
+    "cumulative_snapshot_target_count": "Campaign Locations Reached",
+    "daily_distinct_target_count": "Daily Locations Reached",
+    "inspected_detail_count": "Breeding-Source Inspections",
+    "larval_presence_answered_detail_count": "Inspections With Larval Result",
+    "larval_positive_detail_count": "Larval-Positive Inspections",
+    "intervention_selected_detail_count": "Inspections With Intervention Type Selected",
+    "intervention_recorded_detail_count": "Inspections With Intervention",
+    "positive_with_intervention_detail_count": "Positive Inspections With Intervention",
+    "temphos_applied_detail_count": "Temphos-Applied Inspections",
+    "growth_regulator_applied_detail_count": "Growth-Regulator-Applied Inspections",
+    "intervention_category_code": "Intervention Type Code",
+    "intervention_category_option_uid": "Intervention Type Option UID",
+    "intervention_category_name": "Source Intervention Type Name",
+    "intervention_type_display_name": "Intervention Type",
+    "intervention_category_status": "Intervention Type Status",
+    "intervention_raw_values": "Source Intervention Values",
+    "intervention_detail_count": "Inspections With Intervention Type",
+    "larval_positive_intervention_detail_count": (
+        "Larval-Positive Inspections With Intervention Type"
+    ),
+}
+
 
 def label_for(name):
+    if name in VERBOSE_NAMES:
+        return VERBOSE_NAMES[name]
     return " ".join(
         ACRONYMS.get(part, part.capitalize()) for part in name.split("_")
     )
@@ -225,8 +261,8 @@ def description_for(name, grain):
             "names and a stable team-code disambiguator."
         ),
         "intervention_category_counts_json": (
-            "Stored distinct-detail intervention-category counts used only to "
-            "feed the thin category companion; not a measure to sum."
+            "Stored distinct-inspection intervention-type counts used only to "
+            "feed the thin type companion; not a measure to sum."
         ),
         "reported_temphos_ml": (
             "Field-applied Temphos quantity in millilitres at the declared grain."
@@ -236,7 +272,7 @@ def description_for(name, grain):
         ),
         "intervention_raw_values": (
             "Observed submitted intervention labels retained as trace context "
-            "after resolution to the stable category code."
+            "after resolution to the stable intervention-type code."
         ),
     }
     if name in exact:
@@ -300,8 +336,7 @@ with app.app_context():
                 f"{dataset.table_name}|{dataset.database_id}|{dataset.schema}"
             )
 
-        if not dataset.columns:
-            dataset.fetch_metadata()
+        metadata_result = dataset.fetch_metadata()
         dataset.description = spec["description"]
         dataset.main_dttm_col = "workday_date"
 
@@ -334,6 +369,9 @@ with app.app_context():
             )
         print(
             f"{dataset.id}|{dataset.table_name}|columns={len(dataset.columns)}|"
+            f"added={len(metadata_result.added)}|"
+            f"removed={len(metadata_result.removed)}|"
+            f"modified={len(metadata_result.modified)}|"
             f"missing_col_desc=0|managed_metrics={len(spec['metrics'])}"
         )
 

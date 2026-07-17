@@ -32,6 +32,17 @@ DATASETS = {
             "latest_start_entry_time",
             "latest_finished_entry_time",
         },
+        "calculated_columns": {
+            "reporting_form_name": (
+                "CASE operational_role "
+                "WHEN 'field_work' THEN 'Field Team Report' "
+                "WHEN 'supervision' THEN 'Supervisor Report' "
+                "WHEN 'larvicide_movement' THEN 'Larvicide Movement Report' "
+                "ELSE operational_role END",
+                "Management-readable reporting form derived from the stable operational role.",
+                "Reporting Form",
+            ),
+        },
         "metrics": [
             (
                 "configured_reporting_teams",
@@ -73,8 +84,8 @@ DATASETS = {
     },
     "lsm_field_progress_workday": {
         "description": (
-            "July 2026 direct LSM field progress by team, target geography, and "
-            "selected workday. Stable go-live snapshot and current live scope "
+            "July 2026 field-team LSM progress by team, target geography, and "
+            "selected workday. Campaign Start and Current Target Lists "
             "remain separate."
         ),
         "grain": "field team, target governorate, target district, and selected workday",
@@ -88,45 +99,45 @@ DATASETS = {
         },
         "metrics": [
             (
-                "snapshot_progress_ratio",
+                "campaign_locations_reached_ratio",
                 "SUM(cumulative_snapshot_target_count)::numeric / NULLIF(SUM(go_live_target_count), 0)",
-                "Cumulative distinct snapshot targets divided by the stable go-live denominator. Group or filter to one workday.",
+                "Campaign-start locations reached divided by the stable Campaign Start Target List. Group or filter to one workday.",
                 ".2%",
             ),
             (
-                "live_progress_ratio",
+                "current_target_locations_reached_ratio",
                 "SUM(cumulative_live_target_count)::numeric / NULLIF(SUM(live_target_count), 0)",
-                "Cumulative distinct live targets divided by current live scope. Group or filter to one workday.",
+                "Current target-list locations reached divided by the Current Target List. Group or filter to one workday.",
                 ".2%",
             ),
             (
-                "daily_targets_worked",
+                "daily_locations_reached",
                 "SUM(daily_distinct_target_count)",
-                "Distinct targets worked in the displayed selected-workday groups.",
+                "Distinct target locations with field work in the displayed workday groups.",
                 "",
             ),
             (
-                "field_production_submissions",
+                "field_team_reports",
                 "SUM(production_submission_count)",
-                "Direct field production submissions.",
+                "Accepted field-team work-form submissions.",
                 "",
             ),
             (
-                "breeding_source_details",
+                "breeding_source_inspections",
                 "SUM(breeding_source_detail_count)",
-                "Field breeding-source detail events, distinct from the reported habitat total.",
+                "Breeding-source inspection records, distinct from the habitat total entered by the team.",
                 "",
             ),
             (
                 "reported_breeding_habitats",
                 "SUM(reported_breeding_habitat_count)",
-                "Source-reported breeding habitat count from field details.",
+                "Source-reported breeding habitat count from field-team forms.",
                 "",
             ),
             (
                 "field_larval_positivity_ratio",
                 "SUM(larval_positive_detail_count)::numeric / NULLIF(SUM(larval_presence_answered_detail_count), 0)",
-                "Larval-positive field details divided by details with an applicable answered presence value.",
+                "Larval-positive inspections divided by inspections with an applicable recorded result.",
                 ".2%",
             ),
             (
@@ -146,7 +157,7 @@ DATASETS = {
     "lsm_supervision_progress_workday": {
         "description": (
             "July 2026 supervisor/selected-field-team/workday reporting and "
-            "direct-field reconciliation. Source, derived, and direct progress "
+            "field-team reconciliation. Supervisor-reported, derived, and field-team progress "
             "remain separate and are not blended into a score."
         ),
         "grain": "operational supervisor, selected field team, and selected workday",
@@ -179,10 +190,76 @@ DATASETS = {
                 "",
             ),
             (
-                "direct_snapshot_progress_ratio",
+                "field_team_campaign_locations_reached_ratio",
                 "SUM(direct_cumulative_snapshot_target_count)::numeric / NULLIF(SUM(direct_go_live_target_count), 0)",
-                "Direct-field cumulative snapshot progress. Group or filter to one workday.",
+                "Campaign-start locations reached according to field-team forms. Group or filter to one workday.",
                 ".2%",
+            ),
+            (
+                "field_team_campaign_start_locations",
+                "SUM(direct_go_live_target_count)",
+                "Campaign Start Target List locations for the displayed field-team or supervisor scope.",
+                "",
+            ),
+            (
+                "field_team_campaign_locations_reached",
+                "SUM(direct_cumulative_snapshot_target_count)",
+                "Campaign-start locations reached according to field-team forms.",
+                "",
+            ),
+            (
+                "field_team_campaign_locations_remaining",
+                "GREATEST(SUM(direct_go_live_target_count) - SUM(direct_cumulative_snapshot_target_count), 0)",
+                "Campaign-start locations not yet reached; not a behind-target grade.",
+                "",
+            ),
+            (
+                "temporarily_managed_sources",
+                "SUM(temporarily_managed_habitats)",
+                "Supervisor-reported breeding sources managed temporarily during the workday.",
+                "",
+            ),
+            (
+                "permanently_managed_sources",
+                "SUM(permanently_managed_habitats)",
+                "Supervisor-reported breeding sources managed permanently during the workday.",
+                "",
+            ),
+            (
+                "initiative_managed_sources",
+                "SUM(initiatively_managed_habitats)",
+                "Supervisor-reported breeding sources managed through community initiatives during the workday.",
+                "",
+            ),
+            (
+                "local_authority_managed_sources",
+                "SUM(local_authorities_managed_habitats)",
+                "Supervisor-reported breeding sources managed through local authorities during the workday.",
+                "",
+            ),
+            (
+                "tires_collected",
+                "SUM(total_tires_collected)",
+                "Supervisor-reported tires collected during the workday.",
+                "",
+            ),
+            (
+                "field_teams_reporting_community_support",
+                "COUNT(DISTINCT CASE WHEN COALESCE(community_initiative_teams, 0) > 0 OR COALESCE(community_initiative_team_members, 0) > 0 THEN field_team_uid END)",
+                "Field teams whose supervisor report records supporting community teams or participants.",
+                "",
+            ),
+            (
+                "supporting_community_teams",
+                "SUM(community_initiative_teams)",
+                "Supervisor-reported community teams supporting field work during the workday.",
+                "",
+            ),
+            (
+                "community_participants",
+                "SUM(community_initiative_team_members)",
+                "Supervisor-reported participants in supporting community teams during the workday.",
+                "",
             ),
         ],
     },
@@ -204,9 +281,9 @@ DATASETS = {
         },
         "metrics": [
             (
-                "movement_details",
+                "movement_records",
                 "SUM(movement_detail_count)",
-                "Reported larvicide movement detail rows.",
+                "Reported larvicide movement records.",
                 "",
             ),
             (
@@ -389,12 +466,68 @@ LABEL_ACRONYMS = {
     "uid": "UID",
 }
 
+LABEL_OVERRIDES = {
+    "go_live_target_count": "Campaign Start Locations",
+    "live_target_count": "Current Target List Locations",
+    "daily_distinct_target_count": "Daily Locations Reached",
+    "daily_snapshot_target_count": "Daily Campaign-Start Locations Reached",
+    "daily_live_target_count": "Daily Current-List Locations Reached",
+    "cumulative_snapshot_target_count": "Campaign Locations Reached",
+    "cumulative_live_target_count": "Current-List Locations Reached",
+    "direct_go_live_target_count": "Campaign Start Locations",
+    "direct_live_target_count": "Current Target List Locations",
+    "direct_cumulative_snapshot_target_count": "Campaign Locations Reached",
+    "direct_cumulative_live_target_count": "Current-List Locations Reached",
+    "direct_cumulative_snapshot_progress_percent": (
+        "Campaign Locations Reached (%)"
+    ),
+    "direct_production_submission_count": "Field Team Reports",
+    "direct_breeding_source_detail_count": "Breeding-Source Inspections",
+    "latest_direct_source_date": "Latest Field Team Source Date",
+    "latest_direct_submission_created_date": "Latest Field Team Report",
+    "breeding_source_detail_count": "Breeding-Source Inspections",
+    "larval_presence_answered_detail_count": "Inspections With Larval Result",
+    "larval_positive_detail_count": "Larval-Positive Inspections",
+    "indoor_lsm_detail_count": "Indoor LSM Inspections",
+    "sample_collected_detail_count": "Inspections With Sample Collected",
+    "movement_detail_count": "Movement Records",
+    "report_detail_count": "Team Report Entries",
+    "latest_report_submission_created_date": "Latest Supervisor Report",
+    "habitat_detail_count": "Habitat Observations",
+    "adult_classification_detail_count": "Adult Mosquito Observations",
+    "total_detail_count": "Entomology Observations",
+    "species_observation_detail_count": "Species Observations",
+    "issue_detail": "Issue Description",
+    "detail_event_id": "Affected Source Record ID",
+    "campaign_locations_reached_ratio": "Campaign Locations Reached (%)",
+    "current_target_locations_reached_ratio": (
+        "Current Target List Locations Reached (%)"
+    ),
+    "field_team_campaign_locations_reached_ratio": (
+        "Campaign Locations Reached (%)"
+    ),
+    "field_larval_positivity_ratio": "Larval Positivity (%)",
+    "temporarily_managed_habitats": "Temporarily Managed Sources",
+    "permanently_managed_habitats": "Permanently Managed Sources",
+    "habitats_requiring_heavy_equipment": "Sources Requiring Heavy Equipment",
+    "initiatively_managed_habitats": "Sources Managed Through Initiatives",
+    "local_authorities_managed_habitats": (
+        "Sources Managed Through Local Authorities"
+    ),
+    "total_tires_collected": "Tires Collected",
+    "community_initiative_teams": "Supporting Community Teams",
+    "community_initiative_team_members": "Community Participants",
+    "official_initiative_parties_json": "Official/Community Supporting Parties",
+}
+
 
 def humanize(name):
     return name.replace("_", " ")
 
 
 def label_for(name):
+    if name in LABEL_OVERRIDES:
+        return LABEL_OVERRIDES[name]
     return " ".join(
         LABEL_ACRONYMS.get(part, part.capitalize()) for part in name.split("_")
     )
@@ -484,7 +617,7 @@ app = create_app()
 
 with app.app_context():
     from superset import db
-    from superset.connectors.sqla.models import SqlaTable, SqlMetric
+    from superset.connectors.sqla.models import SqlaTable, SqlMetric, TableColumn
 
     for dataset_name, spec in DATASETS.items():
         dataset_id = DATASET_IDS[dataset_name]
@@ -514,10 +647,41 @@ with app.app_context():
 
         missing_descriptions = []
         missing_labels = []
+        existing_columns = {
+            column.column_name: column for column in dataset.columns
+        }
+        calculated_columns = spec.get("calculated_columns", {})
+        for column_name, (
+            expression,
+            description,
+            verbose_name,
+        ) in calculated_columns.items():
+            column = existing_columns.get(column_name)
+            if column is None:
+                column = TableColumn(
+                    column_name=column_name,
+                    type="VARCHAR",
+                    table=dataset,
+                )
+                db.session.add(column)
+            column.expression = expression
+            column.description = description
+            set_if_present(column, "verbose_name", verbose_name)
+            column.groupby = True
+            column.filterable = True
+            column.is_dttm = False
+
         for column in dataset.columns:
-            column.description = description_for(column.column_name, spec["grain"])
-            set_if_present(column, "verbose_name", label_for(column.column_name))
-            column.is_dttm = column.column_name in spec["datetime_columns"]
+            if column.column_name not in calculated_columns:
+                column.description = description_for(
+                    column.column_name, spec["grain"]
+                )
+                set_if_present(
+                    column, "verbose_name", label_for(column.column_name)
+                )
+                column.is_dttm = (
+                    column.column_name in spec["datetime_columns"]
+                )
             if not column.description:
                 missing_descriptions.append(column.column_name)
             if hasattr(column, "verbose_name") and not column.verbose_name:

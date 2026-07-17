@@ -226,7 +226,7 @@ SELECT
         = sum(inspected_detail_count) AS conservation_pass
 FROM proposed;
 
-\echo 'LSM18-05 response and product coverage inputs'
+\echo 'LSM18-05 intervention and product coverage inputs'
 WITH classified AS (
     SELECT
         detail.*,
@@ -251,7 +251,7 @@ SELECT
         WHERE intervention_selected_flag
            OR temphos_applied_flag
            OR growth_regulator_applied_flag
-    ) AS response_reported_detail_count,
+    ) AS intervention_recorded_detail_count,
     count(*) FILTER (
         WHERE larval_stage_presence
           AND (
@@ -259,7 +259,7 @@ SELECT
               OR temphos_applied_flag
               OR growth_regulator_applied_flag
           )
-    ) AS positive_with_response_detail_count,
+    ) AS positive_with_intervention_detail_count,
     count(*) FILTER (WHERE temphos_applied_flag)
         AS temphos_applied_detail_count,
     sum(temphos_ml) AS reported_temphos_ml,

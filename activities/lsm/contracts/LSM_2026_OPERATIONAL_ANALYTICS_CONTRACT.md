@@ -130,6 +130,29 @@ The source does not provide a daily target quota. Therefore:
 - the campaign denominator is not divided by six and no performance threshold
   is manufactured.
 
+### Management presentation vocabulary
+
+The technical source and serving layers retain `go_live`, `snapshot`, `detail`,
+and `direct` where those names precisely express capture lifecycle, repeated-
+event grain, or provenance. Management-facing metadata, charts, tables, and
+guides use operational language instead:
+
+- fixed snapshot membership is the `Campaign Start Target List`;
+- current live membership is the `Current Target List`;
+- cumulative snapshot targets are `Campaign Locations Reached`;
+- snapshot progress is `Campaign Locations Reached (%)`;
+- direct evidence is `Field Team Report` or `Field Team Progress`;
+- field details are `Breeding-Source Inspections`;
+- entomology details are habitat or adult-mosquito observations;
+- larvicide details are movement records;
+- supervision details are team report entries; and
+- quality detail identifiers are affected source records.
+
+The operational label describes the same checked technical measure; it does
+not change its grain or calculation. A campaign location is reached after at
+least one accepted field-work record. This does not claim complete coverage
+inside the location.
+
 ## Required Axes
 
 Metrics retain or can resolve:
@@ -186,41 +209,52 @@ At field-team/workday grain expose:
 - daily and cumulative distinct targets worked;
 - snapshot denominator and current live target count;
 - cumulative snapshot progress ratio;
-- breeding-source detail rows;
+- breeding-source inspection records;
 - sum of reported `breeding_habitats_count`;
-- details with larval presence;
+- inspections with a recorded larval-presence answer and larval-positive
+  inspections;
 - intervention category counts from exploded `lsm_type` values;
-- indoor, sample-collected, and other-participation detail counts; and
+- indoor, sample-collected, and other-participation inspection counts; and
 - reported `temphos_ml` and `growth_regulator_grams`.
 
-Detail rows and reported habitat count are different measures. Positivity uses
-details with a nonmissing applicable answer as denominator. Multiselect
-intervention values are exploded before counting a category and never multiply
-unrelated detail quantities.
+Breeding-source inspection records and the habitat total entered by the team
+are different measures. Positivity uses inspections with a nonmissing
+applicable answer as denominator. Multiselect intervention values are exploded
+before counting a type and never multiply unrelated inspection quantities.
 
 The management field-risk slice materializes one observed row per selected
 workday + operational supervisor + field team + target + geography +
-breeding-source type. It conserves inspected details, reported habitat count,
-larval-answer and larval-positive counts, field-response counts, and separate
-Temphos millilitres and growth-regulator grams. `response reported` means the
-detail has at least one intervention category, a positive Temphos quantity, or
-a positive growth-regulator quantity. `positive with response` additionally
-requires recorded larval presence. These are operational response-coverage
-inputs, not epidemiological impact measures.
+breeding-source type. It conserves inspected breeding-source records, reported
+habitat count, larval-answer and larval-positive counts, intervention counts,
+and separate Temphos millilitres and growth-regulator grams. `intervention
+recorded` means the inspection has at least one selected intervention type, a
+positive Temphos quantity, or a positive growth-regulator quantity. `positive
+with intervention` additionally requires recorded larval presence. These are
+operational intervention-coverage inputs, not epidemiological impact measures.
+
+`Intervention Type` is reserved for the selected `breedingsources.lsm_type`
+option. Current presentation labels are:
+
+| source option | management label |
+| --- | --- |
+| `temporary` | Temporary Source Management (Drainage) |
+| `permanent` | Permanent Source Management (Filling/Removal) |
+| `larviciding` | Larvicide Application |
 
 Observed intervention labels resolve through the current option set's UID,
 code, name, or translations to a stable option code. An unresolved label stays
-visible as its own category. The category companion contains distinct-detail
-category counts only and must not expose direct habitat, positivity-denominator,
-or product-quantity measures that category expansion could multiply.
+visible as its own category. The category companion contains distinct-
+inspection type counts only and must not expose habitat, positivity-
+denominator, or product-quantity measures that type expansion could multiply.
 
 ### Pace and timeliness
 
-Team pace is the observed daily set of distinct targets, submissions, detail
-rows, and reported habitats. It is not a grade. Operational time context uses
-submission creation, form start/finish, and the selected workday/source date.
-Form-entry duration may use finish minus start when both are present. Missing or
-invalid operational times suppress only the affected diagnostic.
+Team pace is the observed daily set of distinct targets, submissions,
+breeding-source inspections, and reported habitats. It is not a grade.
+Operational time context uses submission creation, form start/finish, and the
+selected workday/source date. Form-entry duration may use finish minus start
+when both are present. Missing or invalid operational times suppress only the
+affected diagnostic.
 
 ### Supervision
 
@@ -234,14 +268,27 @@ Expose:
 - separately derived `covered / (covered + remaining)` ratio; and
 - discrepancy/status against direct cumulative field evidence.
 
+Also retain these source-reported per-workday management outputs at selected-
+team/workday grain:
+
+- breeding sources managed temporarily, permanently, through community
+  initiatives, or through local authorities;
+- breeding sources requiring heavy equipment;
+- tires collected;
+- supporting community teams and their participants; and
+- named official/community supporting parties when submitted.
+
+The form labels omit a cumulative qualifier, and observed values can decrease
+between consecutive team workdays while explicitly cumulative covered/remaining
+fields remain separately named. Treat these management outputs as per-workday
+reported values. They are supervisor-reported aggregates and must not be merged
+with inspection-level intervention-type counts or presented as a reconciliation
+between the two sources.
+
 Never sum cumulative snapshots across workdays or duplicate reports. For a
 multi-team summary, sum covered and remaining first and derive the ratio; do not
 average team percentages. Missing either direct or supervisor side is
 `not_reported_on_side`, not a zero discrepancy.
-
-Supervisor habitat, tire, and community-initiative fields remain traceable raw
-detail values until the end-of-Day-1 review confirms whether they are daily
-outputs or cumulative snapshots.
 
 ### Larvicide movement and normalization
 
@@ -378,16 +425,20 @@ state is campaign-to-date; selecting Workday narrows every compatible
 operational visual without redefining cumulative campaign progress. The
 management story is:
 
-1. `Campaign Overview`: cumulative snapshot target progress, daily output,
-   reporting coverage, supervision coverage, and latest operational reporting
-   time;
+1. `Campaign Overview`: campaign-start location total, locations reached,
+   locations remaining, percentage reached, daily output, reporting coverage,
+   supervision coverage, and latest operational reporting time;
 2. `Supervisor Progress`: supervisor-level reporting and managed-team coverage,
-   direct-versus-supervisor evidence, and one full-width supervisor drill table;
-3. `Team Progress`: field-team target progress, reporting and reporting
-   freshness, field outputs, and one full-width team drill table;
-4. `Field Risk And Larvicide Response`: breeding-source mix, positivity,
-   intervention coverage, and field-applied Temphos and growth-regulator
-   quantities at their separate units;
+   supervisor-report-versus-field-team evidence, per-workday source-management
+   and community-participation outputs, and one full-width supervisor drill
+   table;
+3. `Team Progress`: campaign-start locations, locations reached, remaining and
+   percentage reached, daily output, reporting freshness, field outputs, and
+   one full-width team drill table;
+4. `Breeding Sources And Field Interventions`: breeding-source mix,
+   positivity with numerator and denominator, intervention coverage with
+   numerator and denominator, intervention types, and field-applied Temphos and
+   growth-regulator counts and quantities at their separate units;
 5. `Entomology Signals`: baseline/current surveillance activity, compatible
    positivity measures, and collection context;
 6. `Larvicide Supply And Movements`: reported opening/closing positions and

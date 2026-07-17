@@ -1,4 +1,4 @@
--- Check the accepted LSM field-risk and larvicide-response serving slice.
+-- Check the accepted LSM field-risk and field-intervention serving slice.
 
 \set ON_ERROR_STOP on
 \pset pager off
@@ -31,8 +31,8 @@ BEGIN
        OR larval_positive_detail_count >
           larval_presence_answered_detail_count
        OR intervention_selected_detail_count > inspected_detail_count
-       OR response_reported_detail_count > inspected_detail_count
-       OR positive_with_response_detail_count >
+       OR intervention_recorded_detail_count > inspected_detail_count
+       OR positive_with_intervention_detail_count >
           larval_positive_detail_count
        OR temphos_applied_detail_count > inspected_detail_count
        OR growth_regulator_applied_detail_count > inspected_detail_count;
@@ -131,6 +131,27 @@ BEGIN
     END IF;
 
     SELECT count(*) INTO mismatch_count
+    FROM lsm_work.lsm_field_intervention_category_workday_dashboard intervention
+    WHERE intervention.intervention_type_display_name IS NULL
+       OR CASE intervention.intervention_category_code
+            WHEN 'temporary' THEN
+                intervention.intervention_type_display_name <>
+                    'Temporary Source Management (Drainage)'
+            WHEN 'permanent' THEN
+                intervention.intervention_type_display_name <>
+                    'Permanent Source Management (Filling/Removal)'
+            WHEN 'larviciding' THEN
+                intervention.intervention_type_display_name <>
+                    'Larvicide Application'
+            ELSE false
+          END;
+
+    IF mismatch_count <> 0 THEN
+        RAISE EXCEPTION
+            'intervention type presentation label is missing or incorrect';
+    END IF;
+
+    SELECT count(*) INTO mismatch_count
     FROM information_schema.columns column_metadata
     WHERE column_metadata.table_schema = 'lsm_work'
       AND column_metadata.table_name =
@@ -226,8 +247,8 @@ SELECT
     count(*) AS field_risk_rows,
     sum(inspected_detail_count) AS inspected_detail_count,
     sum(larval_positive_detail_count) AS larval_positive_detail_count,
-    sum(positive_with_response_detail_count)
-        AS positive_with_response_detail_count,
+    sum(positive_with_intervention_detail_count)
+        AS positive_with_intervention_detail_count,
     sum(temphos_applied_detail_count) AS temphos_applied_detail_count,
     sum(reported_temphos_ml) AS reported_temphos_ml,
     sum(growth_regulator_applied_detail_count)
@@ -242,7 +263,7 @@ FROM lsm_work.lsm_field_risk_response_workday;
 
 SELECT
     intervention_category_code,
-    min(intervention_category_name) AS intervention_category_name,
+    min(intervention_type_display_name) AS intervention_type,
     sum(intervention_detail_count) AS intervention_detail_count,
     sum(larval_positive_intervention_detail_count)
         AS larval_positive_intervention_detail_count

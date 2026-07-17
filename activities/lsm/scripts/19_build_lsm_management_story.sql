@@ -1,4 +1,4 @@
--- Build the accepted LSM field-risk and larvicide-response serving slice.
+-- Build the accepted LSM field-risk and field-intervention serving slice.
 --
 -- The layered field-detail calculation is materialized once at the accepted
 -- operational grain. Intervention multi-select counts are stored as JSON on
@@ -259,7 +259,7 @@ base AS (
             WHERE detail.intervention_selected_flag
                OR detail.temphos_applied_flag
                OR detail.growth_regulator_applied_flag
-        ) AS response_reported_detail_count,
+        ) AS intervention_recorded_detail_count,
         count(*) FILTER (
             WHERE detail.larval_stage_presence
               AND (
@@ -267,7 +267,7 @@ base AS (
                   OR detail.temphos_applied_flag
                   OR detail.growth_regulator_applied_flag
               )
-        ) AS positive_with_response_detail_count,
+        ) AS positive_with_intervention_detail_count,
         count(*) FILTER (WHERE detail.temphos_applied_flag)
             AS temphos_applied_detail_count,
         sum(detail.temphos_ml) AS reported_temphos_ml,
@@ -421,7 +421,7 @@ LEFT JOIN intervention_rollup intervention
     ON intervention.field_risk_response_key = base.field_risk_response_key;
 
 COMMENT ON VIEW lsm_work.lsm_field_risk_response_workday_source IS
-    'One production workday/supervisor/field-team/target/geography/breeding-source-type field-risk row with aggregation-safe positivity inputs, response coverage, unit-separated field application, and nonmultiplying intervention category counts.';
+    'One production workday/supervisor/field-team/target/geography/breeding-source-type field-risk row with aggregation-safe positivity inputs, intervention coverage, unit-separated field application, and nonmultiplying intervention type counts.';
 
 CREATE MATERIALIZED VIEW lsm_work.lsm_field_risk_response_workday AS
 SELECT *
@@ -470,7 +470,7 @@ LEFT JOIN lsm_work.lsm_team_identity_rollup field_team
     ON field_team.team_uid = base.field_team_uid;
 
 COMMENT ON VIEW lsm_work.lsm_field_risk_response_workday_dashboard IS
-    'Row-preserving management composition over the materialized LSM field-risk response grain with current person-readable supervisor and field-team filter labels.';
+    'Row-preserving management composition over the materialized LSM field-risk/intervention grain with current person-readable supervisor and field-team filter labels.';
 
 CREATE OR REPLACE VIEW
 lsm_work.lsm_field_intervention_category_workday_dashboard AS
@@ -516,6 +516,16 @@ SELECT
     category.key AS intervention_category_code,
     category.value ->> 'option_uid' AS intervention_category_option_uid,
     category.value ->> 'name' AS intervention_category_name,
+    CASE category.key
+        WHEN 'temporary' THEN 'Temporary Source Management (Drainage)'
+        WHEN 'permanent' THEN
+            'Permanent Source Management (Filling/Removal)'
+        WHEN 'larviciding' THEN 'Larvicide Application'
+        ELSE COALESCE(
+            category.value ->> 'name',
+            category.key
+        )
+    END AS intervention_type_display_name,
     category.value ->> 'status' AS intervention_category_status,
     category.value ->> 'raw_values' AS intervention_raw_values,
     (category.value ->> 'detail_count')::bigint
@@ -529,7 +539,7 @@ CROSS JOIN LATERAL jsonb_each(
 
 COMMENT ON VIEW
 lsm_work.lsm_field_intervention_category_workday_dashboard IS
-    'Thin intervention-category companion over materialized LSM field-risk rows; it exposes distinct-detail category counts and deliberately excludes habitat, positivity-denominator, and product-quantity measures.';
+    'Thin intervention-type companion over materialized LSM field-risk rows; it exposes distinct-inspection type counts and deliberately excludes habitat, positivity-denominator, and product-quantity measures.';
 
 CREATE OR REPLACE VIEW lsm_work.lsm_campaign_pulse_workday_dashboard AS
 WITH campaign_workday AS (

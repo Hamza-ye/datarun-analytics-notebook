@@ -56,6 +56,17 @@ chart acceptance. Saved asset IDs belong only in
   quality or performance score.
 - Do not create stale/fresh, good/bad, red/amber/green, or team ranking labels
   from an unselected threshold.
+- Keep technical `go_live`, `snapshot`, `detail`, and `direct` names inside SQL,
+  lineage, and implementation metadata. Visible titles, legends, columns, and
+  descriptions use Campaign Start Target List, Current Target List, Campaign
+  Locations Reached, field-team report/progress, breeding-source inspection,
+  entomology observation, movement record, team report entry, or affected
+  source record as applicable.
+- Use `Intervention Type` only for the selected field option. Use
+  `Intervention Recorded`, `Positive Source With Intervention`, and their
+  coverage ratios for the broader evidence that includes a selected type or a
+  positive field-applied product quantity. Do not label that evidence
+  `response`.
 
 ## Virtual Dataset Contract
 
@@ -75,7 +86,7 @@ source-type-aware companion below.
 | `lsm_data_quality_issue` | `SELECT * FROM lsm_work.lsm_data_quality_issue_dashboard` | issue code + affected lineage key | `source_date`, `submission_created_date`, `workday_date` |
 | `lsm_campaign_pulse_workday` | `SELECT * FROM lsm_work.lsm_campaign_pulse_workday_dashboard` | existing field-progress row enriched with campaign-started-workday and supervisor-reporting flags | `workday_date`, `latest_field_source_date`, `latest_field_submission_created_date`, `latest_field_finished_entry_time`, `latest_supervision_source_date`, `latest_supervision_submission_created_date`, `latest_supervision_finished_entry_time`, `latest_progress_reporting_time` |
 | `lsm_field_risk_response_workday` | `SELECT * FROM lsm_work.lsm_field_risk_response_workday_dashboard` | selected workday + supervisor + field team + target + geography + breeding-source type | `workday_date`, `latest_source_date`, `latest_submission_created_date`, `latest_start_entry_time`, `latest_finished_entry_time` |
-| `lsm_field_intervention_category_workday` | `SELECT * FROM lsm_work.lsm_field_intervention_category_workday_dashboard` | field risk/response row + resolved intervention category | `workday_date` |
+| `lsm_field_intervention_category_workday` | `SELECT * FROM lsm_work.lsm_field_intervention_category_workday_dashboard` | field-risk/intervention row + resolved intervention type | `workday_date` |
 
 Mark every listed timestamp as a datetime column. Use the first listed column as
 `main_dttm_col` where Superset requires one. Do not apply a dashboard-wide time
@@ -104,7 +115,8 @@ its role, grain, unit where applicable, and whether it is recorded, current,
 snapshot, live, source-reported, derived, direct, or diagnostic. Metadata
 application must finish with `missing_col_desc=0` for every dataset.
 
-Descriptions must preserve these distinctions:
+Technical descriptions must preserve these distinctions while visible labels
+use the operational vocabulary above:
 
 - `go_live_*`: insert-once stable campaign snapshot context;
 - `live_*`: current assignment/target membership at rebuild time;
@@ -136,16 +148,19 @@ narrower display.
 | `not_yet_observed_team_workdays` | `COUNT(*) FILTER (WHERE reporting_status = 'not_yet_observed')` | a visibility count, not lateness |
 | `submission_warning_rows` | `COUNT(*) FILTER (WHERE metric_quality_status <> 'valid')` | diagnostic only |
 
-### Direct field progress
+### Field-team progress
 
 | metric | expression | constraint |
 | --- | --- | --- |
-| `snapshot_progress_ratio` | `SUM(cumulative_snapshot_target_count)::numeric / NULLIF(SUM(go_live_target_count), 0)` | chart must group by or filter to one workday |
+| `campaign_locations_reached_ratio` | `SUM(cumulative_snapshot_target_count)::numeric / NULLIF(SUM(go_live_target_count), 0)` | chart must group by or filter to one workday |
+| `campaign_start_locations` | `SUM(go_live_target_count)` | stable campaign-start list at one workday; do not sum across workdays |
+| `campaign_locations_reached` | `SUM(cumulative_snapshot_target_count)` | cumulative distinct campaign-start locations at one workday |
+| `campaign_locations_remaining` | `GREATEST(SUM(go_live_target_count) - SUM(cumulative_snapshot_target_count), 0)` | one workday only; not a daily quota or behind-target grade |
 | `live_progress_ratio` | `SUM(cumulative_live_target_count)::numeric / NULLIF(SUM(live_target_count), 0)` | chart must group by or filter to one workday |
-| `daily_targets_worked` | `SUM(daily_distinct_target_count)` | safe by workday; team/target allocation prevents cross-row duplication |
+| `daily_locations_reached` | `SUM(daily_distinct_target_count)` | safe by workday; team/target allocation prevents cross-row duplication |
 | `field_production_submissions` | `SUM(production_submission_count)` | direct field submissions only |
-| `breeding_source_details` | `SUM(breeding_source_detail_count)` | detail events, not reported habitat total |
-| `reported_breeding_habitats` | `SUM(reported_breeding_habitat_count)` | source-reported count, kept separate from details |
+| `breeding_source_inspections` | `SUM(breeding_source_detail_count)` | inspection records, not the habitat total entered by the team |
+| `reported_breeding_habitats` | `SUM(reported_breeding_habitat_count)` | source-reported count, kept separate from inspection records |
 | `larval_positivity_ratio` | `SUM(larval_positive_detail_count)::numeric / NULLIF(SUM(larval_presence_answered_detail_count), 0)` | never average stored ratios |
 | `reported_temphos_ml` | `SUM(reported_temphos_ml)` | field-form quantity already in millilitres |
 | `reported_growth_regulator_grams` | `SUM(reported_growth_regulator_grams)` | field-form quantity already in grams |
@@ -160,7 +175,33 @@ coverage charts grouped by supervisor and workday:
 | `expected_managed_teams` | `COUNT(DISTINCT CASE WHEN current_managed_team_flag THEN field_team_uid END)` | group by operational supervisor + workday |
 | `reported_managed_teams` | `COUNT(DISTINCT CASE WHEN current_managed_team_flag AND observation_status = 'observed' THEN field_team_uid END)` | latest report per team/workday is already selected |
 | `missing_managed_teams` | expected distinct teams minus reported distinct teams | calculate from the two metrics, floored at zero |
-| `direct_snapshot_progress_ratio` | `SUM(direct_cumulative_snapshot_target_count)::numeric / NULLIF(SUM(direct_go_live_target_count), 0)` | group/filter to one workday; never average team percentages |
+| `field_team_campaign_locations_reached_ratio` | `SUM(direct_cumulative_snapshot_target_count)::numeric / NULLIF(SUM(direct_go_live_target_count), 0)` | group/filter to one workday; never average team percentages |
+| `field_team_campaign_start_locations` | `SUM(direct_go_live_target_count)` | one team/workday or supervisor/workday grouping |
+| `field_team_campaign_locations_reached` | `SUM(direct_cumulative_snapshot_target_count)` | one team/workday or supervisor/workday grouping |
+| `field_team_campaign_locations_remaining` | `GREATEST(SUM(direct_go_live_target_count) - SUM(direct_cumulative_snapshot_target_count), 0)` | no pace status without an accepted quota rule |
+
+Supervisor-reported per-workday management metrics use sums of their owning
+row fields for temporary management, permanent management, heavy-equipment
+need, initiative action, local-authority action, tires collected, supporting
+community teams, and community participants. A distinct-team metric may count
+field teams with a positive community-team or participant value. These metrics
+must be labelled supervisor-reported and must not be blended with field
+inspection intervention types.
+
+### Breeding-source inspections and interventions
+
+| metric | expression | constraint |
+| --- | --- | --- |
+| `breeding_source_inspections` | `SUM(inspected_detail_count)` | one record per inspected breeding-source repeat event |
+| `larval_result_inspections` | `SUM(larval_presence_answered_detail_count)` | positivity denominator |
+| `larval_positive_inspections` | `SUM(larval_positive_detail_count)` | positivity numerator |
+| `larval_positivity_ratio` | positive / answered | ratio of sums |
+| `intervention_recorded_inspections` | `SUM(intervention_recorded_detail_count)` | selected intervention type or positive product quantity |
+| `inspection_intervention_coverage_ratio` | intervention recorded / inspected | ratio of sums; operational coverage only |
+| `positive_inspections_with_intervention` | `SUM(positive_with_intervention_detail_count)` | positive-source intervention numerator |
+| `positive_source_intervention_coverage_ratio` | positive with intervention / larval positive | ratio of sums |
+| `temphos_applied_inspections` | `SUM(temphos_applied_detail_count)` | comparable inspection count, not quantity |
+| `growth_regulator_applied_inspections` | `SUM(growth_regulator_applied_detail_count)` | comparable inspection count, not quantity |
 
 The source-reported ratio and derived ratio must be displayed side by side at
 selected-team/workday grain. Do not aggregate their stored percentages across
@@ -171,7 +212,7 @@ teams. For a supervisor summary, sum covered and remaining first and derive
 
 | metric | expression | constraint |
 | --- | --- | --- |
-| `movement_details` | `SUM(movement_detail_count)` | group by product + native unit + base unit + movement |
+| `movement_records` | `SUM(movement_detail_count)` | group by product + native unit + base unit + movement |
 | `native_reported_quantity` | `SUM(reported_single_field_native_quantity)` | never combine different native units |
 | `normalized_reported_quantity` | `SUM(reported_single_field_normalized_quantity)` | never combine grams and millilitres |
 | `larvicide_diagnostic_rows` | sum of applicable/nonapplicable/negative/journal diagnostic row counts | diagnostic only, not inventory variance |
@@ -236,7 +277,7 @@ or dashboard instruction panel is permitted.
 The landing view is campaign-to-date. With no Workday selected, headline cards
 and trajectories show observed campaign progress through the latest completed
 serving refresh. Selecting Workday narrows compatible daily, reporting,
-supervision, field-response, and supply visuals to that operational day.
+supervision, field-intervention, and supply visuals to that operational day.
 Entomology retains its phase/source-date semantics and does not receive a false
 campaign-workday filter.
 
@@ -245,28 +286,28 @@ The dashboard uses seven deferred tabs in this order:
 1. `Campaign Overview`;
 2. `Supervisor Progress`;
 3. `Team Progress`;
-4. `Field Risk And Larvicide Response`;
+4. `Breeding Sources And Field Interventions`;
 5. `Entomology Signals`;
 6. `Larvicide Supply And Movements`; and
 7. `Data Quality And Lineage`.
 
 Only the active tab loads its charts. The tab order puts operational progress,
-reporting, freshness, and field response before inventory-style reporting and
+reporting, freshness, and field intervention before inventory-style reporting and
 diagnostics.
 
 ### Campaign Overview
 
 The first tab answers, without opening a table:
 
-- cumulative distinct snapshot targets worked, snapshot denominator, and
-  progress ratio;
+- campaign-start location total, locations reached, locations remaining, and
+  percentage reached;
 - daily distinct targets worked;
 - field teams reporting versus expected;
 - managed field teams covered by supervisor reports versus expected;
-- latest operational submission/reporting time; and
+- exact latest operational report time and elapsed hours; and
 - daily output bars with a cumulative snapshot-progress line.
 
-Reporting coverage by form and workday may use one compact chart. It must not
+Reporting coverage by form and workday uses one compact chart. It must not
 introduce a stale/fresh label or performance threshold.
 
 Headline progress and coverage trendlines use
@@ -278,7 +319,9 @@ that would shrink the denominator and overstate progress.
 ### Supervisor Progress
 
 Lead with supervisor-level expected, reporting, and missing managed teams,
-followed by direct-versus-supervisor progress evidence. One principal
+followed by supervisor-report-versus-field-team progress evidence. Add compact
+supervisor-reported source-management, community-support, and tires-collected
+charts using the existing selected-team/workday grain. One principal
 full-width table may drill the same measures by supervisor and workday. Its
 supervisor label uses the conformed operational-supervisor selector, and a row
 selection may cross-filter compatible charts by that selector.
@@ -286,22 +329,25 @@ selection may cross-filter compatible charts by that selector.
 ### Team Progress
 
 Lead with team-by-workday reporting coverage and target progress, followed by
-field workload and reporting freshness. One principal full-width table may
+field workload and reporting freshness. The principal table plainly displays
+campaign-start locations, locations reached, locations remaining, and
+percentage reached without requiring mental division. One full-width table may
 drill by field team and workday and contains only actionable measures: current
 supervisor, field team, snapshot target progress, daily output, reporting
 status, latest direct report, latest supervision report, and reconciliation or
 quality status. A row selection may cross-filter compatible charts by the
 conformed field-team selector.
 
-### Field Risk And Larvicide Response
+### Breeding Sources And Field Interventions
 
-Present breeding-source type counts, positivity by breeding-source type,
-risk/response distribution by operational dimensions, and intervention
-category counts. Multi-select intervention categories use count/coverage bars
+Present breeding-source inspection counts, positivity by breeding-source type,
+risk/intervention distribution by operational dimensions, and intervention
+type counts. Positivity and intervention coverage show the applicable numerator
+and denominator beside each ratio. Multi-select intervention types use count/coverage bars
 or a heatmap, not a part-to-whole chart whose shares imply exclusivity.
 
 Field-applied Temphos is shown in millilitres and growth regulator in grams in
-separate charts. Cross-product comparison uses treated-detail counts or
+separate charts. Cross-product comparison uses treated-inspection counts or
 coverage, never a ratio, sum, or shared quantity axis across mass and volume.
 Reported field application is not substituted with warehouse movement.
 
@@ -332,28 +378,28 @@ their declared measures. Supervisor and team drill tables consume those
 existing grains; do not copy their columns into duplicate views merely for
 layout convenience.
 
-Add one materialized field-risk/response surface at:
+Add one materialized field-risk/intervention surface at:
 
 ```text
 workday + operational supervisor + field team + target + geography
 + breeding-source type
 ```
 
-It retains inspected detail count, reported habitat count, larval-answer count,
-larval-positive count, intervention-any detail count, positive-and-intervened
-detail count, Temphos-applied detail count and millilitres, and
-growth-regulator-applied detail count and grams. Ratios remain ratio-of-sums in
-Superset. Missing source type remains visible as an explicit unresolved value;
-it does not remove otherwise valid detail evidence.
+It retains inspected-record count, reported habitat count, larval-answer count,
+larval-positive count, intervention-recorded inspection count, positive-and-
+intervened inspection count, Temphos-applied inspection count and millilitres,
+and growth-regulator-applied inspection count and grams. Ratios remain ratio-
+of-sums in Superset. Missing source type remains visible as an explicit
+unresolved value; it does not remove otherwise valid inspection evidence.
 
-Add one thin intervention-category companion over the materialized row at the
-same operational dimensions plus intervention category. It counts distinct
-detail events. Exploding the multi-select category must not duplicate habitat
-counts, positivity inputs, or product quantities.
+Add one thin intervention-type companion over the materialized row at the same
+operational dimensions plus intervention type. It counts distinct inspection
+records. Exploding the multi-select type must not duplicate habitat counts,
+positivity inputs, or product quantities.
 
 Both additions carry the conformed Workday, Governorate, District, Operational
 Supervisor, and Team columns and the existing current-occupant display context.
-Only the wide field-risk/response projection is materialized and added to the
+Only the wide field-risk/intervention projection is materialized and added to the
 repository-owned sequential manual refresh; the intervention companion reads
 its stored category counts without recomputing the layered detail path.
 
@@ -363,35 +409,44 @@ Chart codes are stable specification identifiers, not Superset IDs.
 
 | code | chart title | type | dataset | required measures and dimensions |
 | --- | --- | --- | --- | --- |
-| O01 | `Campaign Snapshot Target Progress` | Big Number with trend | campaign pulse | latest observed/selected workday ratio-of-sums cumulative snapshot progress; `LAST_VALUE` over daily points |
-| O02 | `Snapshot Targets Reached` | Big Number with trend | campaign pulse | latest observed/selected workday cumulative distinct snapshot targets |
-| O03 | `Latest Workday Targets Worked` | Big Number with trend | campaign pulse | distinct targets worked in latest observed/selected workday |
+| O01 | `Campaign Locations Reached (%)` | Big Number with trend | campaign pulse | latest observed/selected workday ratio-of-sums campaign-start progress; `LAST_VALUE` over daily points |
+| O02 | `Campaign Locations Reached` | Big Number with trend | campaign pulse | latest observed/selected workday cumulative distinct campaign-start locations |
+| O03 | `Latest Workday Locations Reached` | Big Number with trend | campaign pulse | distinct locations worked in latest observed/selected workday |
 | O04 | `Field Team Reporting Coverage` | Big Number with trend | campaign pulse | reporting field teams / configured field teams by workday |
 | O05 | `Teams Covered By Supervisor Reports` | Big Number with trend | campaign pulse | managed teams covered by supervision reports / configured teams by workday |
 | O06 | `Hours Since Latest Progress Report` | Big Number with trend | campaign pulse | elapsed hours from latest direct-field or supervisor submission creation time |
-| O07 | `Daily Output And Cumulative Progress` | mixed time series | campaign pulse | daily target bars + cumulative snapshot-progress line on separate axes |
-| R02 | `Configured And Observed Team-Workdays` | stacked bar | submission status | workday; configured teams, observed teams, not-yet-observed rows |
+| O07 | `Daily Locations Reached And Campaign Progress` | mixed time series | campaign pulse | daily location bars + cumulative campaign-progress line on separate axes |
+| O08 | `Campaign Start Locations` | Big Number with trend | campaign pulse | stable campaign-start location count at latest observed/selected workday |
+| O09 | `Campaign Locations Remaining` | Big Number with trend | campaign pulse | campaign-start locations minus cumulative locations reached; no pace grade |
+| O10 | `Latest Operational Report Time` | exact single-value time | campaign pulse | maximum field-team/supervisor submission creation time in scope |
+| R02 | `Reporting Teams By Form And Workday` | grouped bar | submission status | workday + form; configured and observed reporting teams |
 | F04 | `Field Workload And Reported Outputs` | mixed time series | field progress | workday; detail count, reported habitats, larval positive/answered, indoor/sample counts |
 | S01 | `Supervisor Reporting Coverage` | grouped bar | supervision | supervisor + workday; expected, reported, missing managed teams |
-| S02 | `Supervisor And Direct Progress Comparison` | full-width aggregate table | supervision | supervisor + workday; expected/reported/missing teams, source-reported covered ratio, direct snapshot progress and submissions, latest report times |
-| S04 | `Team Progress For Management Feedback` | table | supervision | supervisor, team, workday, observation/reconciliation status, direct progress and outputs, latest report/direct times, quality |
-| T01 | `Team Workday Output Heatmap` | native heatmap | campaign pulse | field team + workday; distinct daily targets |
-| FR01 | `Breeding Sources Inspected` | horizontal bar | field risk/response | breeding-source type; inspected details |
-| FR02 | `Positivity By Breeding Source` | horizontal bar | field risk/response | breeding-source type; ratio-of-sums larval positivity |
-| FR03 | `Positive Source Response Coverage` | horizontal bar | field risk/response | breeding-source type; positive details with response / positive details |
-| FR04 | `Positive Sources By Supervisor And Type` | native heatmap | field risk/response | supervisor + breeding-source type; larval-positive details |
-| FR05 | `Intervention Categories By Workday` | non-stacked grouped bar | intervention category | workday + resolved category; distinct detail count; categories are multi-select |
-| FR06 | `Field-Applied Temphos (mL)` | bar | field risk/response | workday; field-applied Temphos millilitres |
-| FR07 | `Field-Applied Growth Regulator (g)` | bar | field risk/response | workday; field-applied growth-regulator grams |
+| S02 | `Supervisor Report And Field Team Progress` | full-width aggregate table | supervision | supervisor + workday; expected/reported/missing teams, source-reported covered ratio, field-team campaign progress and submissions, latest report times |
+| S04 | `Team Progress For Management Feedback` | table | supervision | supervisor, team, workday, reporting/reconciliation status, campaign-start/reached/remaining/percentage, latest supervisor/field-team reports, quality |
+| S06 | `Supervisor-Reported Breeding-Source Management` | grouped bar | supervision | supervisor; temporary, permanent, initiative, and local-authority per-workday outputs |
+| S07 | `Community Support Reported By Supervisor` | grouped bar | supervision | supervisor; field teams reporting support, supporting community teams, and participants |
+| S08 | `Tires Collected By Supervisor` | horizontal bar | supervision | supervisor; source-reported tires collected |
+| T01 | `Locations Reached By Team And Workday` | native heatmap | campaign pulse | field team + workday; distinct daily locations |
+| FR01 | `Breeding Sources Inspected` | horizontal bar | field risk/intervention | breeding-source type; inspection records |
+| FR02 | `Positivity By Breeding Source` | horizontal bar | field risk/intervention | breeding-source type; ratio-of-sums larval positivity |
+| FR03 | `Positive Sources With Intervention (%)` | horizontal bar | field risk/intervention | breeding-source type; positive inspections with intervention / positive inspections |
+| FR04 | `Positive Sources By Supervisor And Type` | native heatmap | field risk/intervention | supervisor + breeding-source type; larval-positive inspections |
+| FR05 | `Intervention Types By Workday` | non-stacked grouped bar | intervention type | workday + resolved type; distinct inspection count; types are multi-select |
+| FR06 | `Field-Applied Temphos (mL)` | bar | field risk/intervention | workday; field-applied Temphos millilitres |
+| FR07 | `Field-Applied Growth Regulator (g)` | bar | field risk/intervention | workday; field-applied growth-regulator grams |
+| FR08 | `Larval Positivity Counts By Breeding Source` | grouped bar | field risk/intervention | breeding-source type; answered and larval-positive inspection counts |
+| FR09 | `Intervention Counts By Breeding Source` | grouped bar | field risk/intervention | breeding-source type; inspected, intervention-recorded, positive, and positive-with-intervention counts |
+| FR10 | `Product-Applied Inspections By Workday` | grouped bar | field risk/intervention | workday; Temphos-applied and growth-regulator-applied inspection counts |
 | L04 | `Reported Supply Movements - Grams` | grouped bar | larvicide | workday + product + movement; normalized quantity fixed to grams |
 | L05 | `Reported Supply Movements - mL` | grouped bar | larvicide | workday + product + movement; normalized quantity fixed to millilitres; truthful empty state is valid |
 | L02 | `Larvicide Movement Reporting Context` | table | larvicide | supervisor, applicable selected team or explicit not-applicable status, workday, product/unit/movement, raw components, normalized values, quality |
-| E01 | `Entomology Visits And Detail Activity` | grouped bar | entomology | phase + form + surveillance context; visits, habitat details, adult details |
+| E01 | `Entomology Visits And Observations` | grouped bar | entomology | phase + form + surveillance context; visits, habitat observations, adult observations |
 | E02 | `Entomology Positivity Measures` | line/bar | entomology | phase + compatible surveillance/method context; ratio-of-sums habitat, larval, adult positivity |
 | E03 | `Entomology Observation Summary` | table | entomology | phase, form, type/mode/method/station/target/team, counts, samples, densities, species, quality |
 | E04 | `Collected Adults And Habitat Observations` | grouped bar | entomology | phase + compatible context; collected/fed/gravid adults, explored/positive/reported habitats |
 | Q01 | `Open Data Quality Issues` | grouped bar | quality | issue family + code + severity; issue rows |
-| Q02 | `Data Quality Drill-Through` | table | quality | issue detail, role, form, workday/source date, supervisor/team/target, submission/detail lineage, values |
+| Q02 | `Data Quality Drill-Through` | table | quality | issue description, role, form, workday/source date, supervisor/team/target, submission/source-record lineage, values |
 
 ## Dashboard Layout
 
@@ -463,8 +518,16 @@ The Superset stage passes when:
 - zero-state readiness, field, supervision, and larvicide charts render
   without fabricated observations;
 - snapshot and live progress are distinct and ratio-of-sums reconciles to SQL;
+- campaign and team start-list total, reached, remaining, and percentage values
+  are plainly visible without mental division;
 - direct field, source-reported supervision, and derived supervision are not
   blended;
+- field intervention types, intervention-recorded inspections, and supervisor-
+  reported management outputs remain separate and source-labelled;
+- positivity and intervention coverage show their numerator and denominator
+  beside the ratio;
+- community-support and source-management visuals reconcile to the existing
+  supervision grain without a duplicate serving view;
 - native and normalized larvicide quantities are unit-safe and no inventory
   claim appears;
 - entomology phase and compatible collection context remain visible;
