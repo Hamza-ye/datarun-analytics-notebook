@@ -785,6 +785,69 @@ is readable without mental division, intervention and supervisor-reported
 management outputs remain separate and source-faithful, the listed management
 visuals pass same-grain SQL reconciliation, and no pace grade has been invented.
 
+## Step 17 - Add The Breeding-Source Size Profile
+
+The 2026-07-17 field request supplied an example daily large-water-surface
+worksheet but did not yet define the current campaign's `large` classification
+or its follow-up columns. The worksheet export remains outside this step until
+operations confirms that meaning. Behind/on-track classification remains
+separately deferred under Step 16.
+
+The active field form records categorical length, width, and depth bands rather
+than exact measurements. Therefore this step must not calculate surface area,
+volume, an estimated size, or a large-source count. It adds one management
+visual that exposes the observed size-band distribution without making any of
+those claims:
+
+- title: `Breeding Sources By Length And Width`;
+- presentation: native categorical heatmap;
+- axes: resolved length band and width band in operational order;
+- measure: breeding-source inspection records; and
+- scope: production field inspections for which the size questions apply.
+
+The live evidence contains 2,574 production field-inspection rows: all 2,196
+rows from the nine size-applicable breeding-source types have length, width,
+and depth bands, while all 378 rows without bands are the intentional form
+branches for household water-storage containers (236) and tires (142). Exclude
+those two non-applicable branches from this chart only. They remain visible in
+the existing breeding-source, positivity, and intervention charts.
+
+Work in this order:
+
+1. build one narrow materialized size-profile projection with the existing
+   workday, responsibility, target and geography dimensions plus resolved
+   length, width, and depth option identity, readable band labels, stable
+   ordering, and an additive inspection count;
+2. keep the existing field-risk projection and Superset dataset unchanged.
+   Refining that aggregate's grain would change its non-additive per-group
+   submission count even though its inspection measures conserve, so a bounded
+   companion is the smaller and safer contract;
+3. prove the new key remains unique and its inspection count conserves the
+   applicable production detail rows exactly without copying positivity,
+   intervention, product, or submission measures;
+4. add explicit size applicability/completeness checks so an intentional form
+   branch is not reported as missing data;
+5. refresh the remote projection through the repository-owned manual sequence
+   and reconcile the heatmap cells to the accepted production detail grain;
+6. create one Superset dataset over the checked size projection and only the
+   specified native heatmap; do not substitute a table, area estimate,
+   thresholded KPI, or weaker chart;
+7. add the chart to `Breeding Sources And Field Interventions` through a
+   bounded live-state patch that preserves all existing charts, filter
+   targets/scopes/cascades, the user's horizontal filter-panel orientation,
+   current layout edits, publication, ownership, and chart query contexts;
+8. validate the new chart, confirm every existing field-risk asset remained
+   unchanged, update the dashboard specification, user guides, asset registry,
+   and dated acceptance evidence, then review, stage explicit paths, and
+   commit.
+
+Pause only if the active option identity cannot be resolved without ambiguity,
+the size-profile grain fails conservation, the native heatmap cannot preserve the
+specified categorical presentation, or the live dashboard state cannot be
+patched without overwriting a user edit. The later daily export must receive
+its own targeted sequence after operations defines `large`, intervention
+follow-up date, and executing-party meaning.
+
 ## Completion
 
 The sequence is complete when the remote `lsm_work` path, selected metrics,
