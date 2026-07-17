@@ -1,14 +1,16 @@
-"""Repair LSM native-filter scopes expanded by a dashboard layout save once.
+"""Repair LSM native filters rewritten by a dashboard layout save once.
 
 Superset's layout editor may save every chart/tab in scope for each native
-filter. The dataset/column targets remain correct, but Workday, Team, and
-geography must not claim charts that lack those operational dimensions. This
-bounded repair changes only ``chartsInScope`` and ``tabsInScope``. It preserves
-the live position JSON, including user layout heights, every chart, filter
-target/cascade, owner, publication state, and refresh policy.
+filter and may collapse the target inventory for another filter. Workday, Team,
+and geography must not claim charts that lack those operational dimensions,
+while Operational Supervisor must retain its global responsibility axis. This
+bounded repair changes only filter targets, ``chartsInScope``, and
+``tabsInScope``. It preserves the horizontal filter orientation, live position
+JSON, user layout heights, every chart, filter cascades, cross-filter settings,
+owner, publication state, and refresh policy.
 
-The exact all-chart/all-tab state on the four affected filters is the replay
-guard. After success the script refuses a later dashboard state.
+The exact post-horizontal-save metadata is the replay guard. After success the
+script refuses a later dashboard state.
 """
 
 import json
@@ -31,7 +33,7 @@ EXPECTED_CHART_IDS = {
     626,
     *range(628, 634),
     *range(635, 652),
-    *range(661, 670),
+    *range(661, 671),
 }
 EXPECTED_TAB_IDS = {
     "TAB-lsm-campaign-overview",
@@ -56,6 +58,7 @@ EXPECTED_TARGETS = {
         (192, "governorate_name"),
         (193, "governorate_name"),
         (194, "governorate_name"),
+        (195, "governorate_name"),
     },
     "District": {
         (186, "district_name"),
@@ -63,6 +66,7 @@ EXPECTED_TARGETS = {
         (192, "district_name"),
         (193, "district_name"),
         (194, "district_name"),
+        (195, "district_name"),
     },
     "Operational Supervisor": {
         (185, "operational_supervisor_person_filter_label"),
@@ -74,6 +78,7 @@ EXPECTED_TARGETS = {
         (192, "operational_supervisor_person_filter_label"),
         (193, "operational_supervisor_person_filter_label"),
         (194, "operational_supervisor_person_filter_label"),
+        (195, "operational_supervisor_person_filter_label"),
     },
     "Team": {
         (185, "field_team_person_filter_label"),
@@ -83,6 +88,7 @@ EXPECTED_TARGETS = {
         (192, "field_team_person_filter_label"),
         (193, "field_team_person_filter_label"),
         (194, "field_team_person_filter_label"),
+        (195, "field_team_person_filter_label"),
     },
     "Workday": {
         (185, "workday_date"),
@@ -93,9 +99,26 @@ EXPECTED_TARGETS = {
         (192, "workday_date"),
         (193, "workday_date"),
         (194, "workday_date"),
+        (195, "workday_date"),
     },
 }
-AFFECTED_FILTERS = {"Governorate", "District", "Team", "Workday"}
+PRE_REPAIR_TARGETS = {
+    **EXPECTED_TARGETS,
+    "Operational Supervisor": {
+        (185, "operational_supervisor_person_filter_label"),
+        (195, "operational_supervisor_person_filter_label"),
+    },
+}
+PRE_REPAIR_SCOPES = {
+    "Governorate": (EXPECTED_CHART_IDS, EXPECTED_TAB_IDS),
+    "District": (EXPECTED_CHART_IDS, EXPECTED_TAB_IDS),
+    "Operational Supervisor": (
+        {670},
+        {"TAB-lsm-field-risk-response"},
+    ),
+    "Team": (EXPECTED_CHART_IDS, EXPECTED_TAB_IDS),
+    "Workday": (EXPECTED_CHART_IDS, EXPECTED_TAB_IDS),
+}
 
 
 def chart_tab_map(position):
@@ -169,6 +192,17 @@ with app.app_context():
     filters = metadata.get("native_filter_configuration", [])
     if [item.get("name") for item in filters] != EXPECTED_FILTER_ORDER:
         raise SystemExit("Native-filter inventory or order changed")
+    if metadata.get("filter_bar_orientation") != "HORIZONTAL":
+        raise SystemExit("Horizontal native-filter orientation changed")
+    before_chart_configuration = metadata.get("chart_configuration")
+    before_filter_invariants = {
+        item["name"]: {
+            key: value
+            for key, value in item.items()
+            if key not in {"targets", "chartsInScope", "tabsInScope"}
+        }
+        for item in filters
+    }
 
     for native_filter in filters:
         filter_name = native_filter["name"]
@@ -176,20 +210,28 @@ with app.app_context():
             (int(target["datasetId"]), target["column"]["name"])
             for target in native_filter.get("targets", [])
         }
-        if targets != EXPECTED_TARGETS[filter_name]:
+        if targets != PRE_REPAIR_TARGETS[filter_name]:
             raise SystemExit(f"Native-filter targets changed: {filter_name}")
 
-        if filter_name in AFFECTED_FILTERS:
-            if set(native_filter.get("chartsInScope", [])) != EXPECTED_CHART_IDS:
-                raise SystemExit(
-                    f"All-chart replay guard is absent: {filter_name}"
-                )
-            if set(native_filter.get("tabsInScope", [])) != EXPECTED_TAB_IDS:
-                raise SystemExit(
-                    f"All-tab replay guard is absent: {filter_name}"
-                )
+        expected_before_charts, expected_before_tabs = PRE_REPAIR_SCOPES[
+            filter_name
+        ]
+        if set(native_filter.get("chartsInScope", [])) != expected_before_charts:
+            raise SystemExit(f"Chart-scope replay guard is absent: {filter_name}")
+        if set(native_filter.get("tabsInScope", [])) != expected_before_tabs:
+            raise SystemExit(f"Tab-scope replay guard is absent: {filter_name}")
 
-        target_dataset_ids = {dataset_id for dataset_id, _ in targets}
+        desired_targets = EXPECTED_TARGETS[filter_name]
+        native_filter["targets"] = [
+            {
+                "datasetId": dataset_id,
+                "column": {"name": column_name},
+            }
+            for dataset_id, column_name in sorted(desired_targets)
+        ]
+        target_dataset_ids = {
+            dataset_id for dataset_id, _ in desired_targets
+        }
         chart_ids = sorted(
             chart_id
             for chart_id, dataset_id in dataset_by_chart.items()
@@ -207,6 +249,20 @@ with app.app_context():
 
     if dashboard.position_json != before_position_json:
         raise SystemExit("Filter-scope repair changed dashboard layout")
+    if metadata.get("filter_bar_orientation") != "HORIZONTAL":
+        raise SystemExit("Filter-scope repair changed filter orientation")
+    if metadata.get("chart_configuration") != before_chart_configuration:
+        raise SystemExit("Filter-scope repair changed cross-filter configuration")
+    after_filter_invariants = {
+        item["name"]: {
+            key: value
+            for key, value in item.items()
+            if key not in {"targets", "chartsInScope", "tabsInScope"}
+        }
+        for item in filters
+    }
+    if after_filter_invariants != before_filter_invariants:
+        raise SystemExit("Filter-scope repair changed other filter settings")
     after_chart_state = {
         chart.id: (
             chart.params,
@@ -223,13 +279,15 @@ with app.app_context():
     if DRY_RUN:
         db.session.rollback()
         print(
-            "dry_run_ok|filters=5|layout_preserved=true|"
+            "dry_run_ok|filters=5|orientation=HORIZONTAL|"
+            "layout_preserved=true|"
             f"o10_row_height={o10_height}"
         )
         raise SystemExit(0)
 
     db.session.commit()
     print(
-        "repaired|filters=5|layout_preserved=true|charts_preserved=true|"
+        "repaired|filters=5|orientation=HORIZONTAL|"
+        "layout_preserved=true|charts_preserved=true|"
         f"o10_row_height={o10_height}"
     )

@@ -98,10 +98,11 @@ when reassessing LSM configuration.
   current operational terminology, campaign/team progress, intervention and
   community outputs, 38-chart Superset acceptance, and source-advance refresh
   evidence.
-- [Breeding-source size build](scripts/21_build_lsm_breeding_source_size_profile.sql)
-  and [pause checkpoint](provenance/lsm012_breeding_source_size_profile_pause_2026-07-17.md):
-  narrow one-row-per-inspection size-band serving companion and the exact
-  remote/Superset resumption boundary.
+- [Breeding-source size build](scripts/21_build_lsm_breeding_source_size_profile.sql),
+  [historical pause checkpoint](provenance/lsm012_breeding_source_size_profile_pause_2026-07-17.md),
+  and [completion checkpoint](provenance/lsm013_breeding_source_size_dashboard_2026-07-17.md):
+  narrow one-row-per-inspection size-band serving companion, native heatmap,
+  and remote/Superset acceptance.
 - [Operational refresh control](operations/README.md): current manual campaign
   refresh procedure; timer artifacts remain parked pending an explicit later
   operating decision.

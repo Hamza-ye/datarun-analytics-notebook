@@ -7,7 +7,7 @@ Preview-only charts are not listed. Every saved virtual dataset, chart,
 dashboard, or saved SQL query must be added after Superset returns its ID or
 UUID.
 
-Current standing: nine target datasets, 38 charts, and the published
+Current standing: ten target datasets, 39 charts, and the published
 daily-operations dashboard are saved on the active `datarun_meta` connection.
 The dashboard and every target dataset/chart are owned by `admin`. Exact native
 query contexts preserve the headline `LAST_VALUE`, mixed-axis, heatmap, and
@@ -21,7 +21,7 @@ cross-dataset targets/cascades, and no markdown component exists. All seven
 materialized metric names remain exact projections. A small one-row-per-team
 identity dimension is paid once per manual refresh, and thin management views
 add readable current occupants without changing metric rows or grains. The
-bounded metadata/layout validator and sequential data acceptance for all 29
+bounded metadata/layout validator and sequential data acceptance for all 30
 changed or newly created charts passed. Native heatmaps retain their required
 presentation through readable saved-metric aliases with the same checked
 expressions. Q02's exact raw query remains saved and metadata-checked. No
@@ -32,7 +32,7 @@ charts retain explicit global cross-filter emission.
 
 Freshness standing: the timer is parked. During the campaign, operators run the
 repository-owned manual refresh after a completed Airbyte source advance. It
-refreshes the team-identity dimension once and seven metric projections
+refreshes the team-identity dimension once and eight metric projections
 sequentially. `data_submission`, `events`, and `tall_canonical` now advance in
 one Airbyte job according to the current operator configuration.
 
@@ -111,3 +111,7 @@ one Airbyte job according to the current operator configuration.
 | 2026-07-17 | bounded migration | dashboard | 194 | LSM July 2026 - Daily Operations | 38 target charts / datasets 185–188, 190–194 | active | published; owner `admin`; same seven deferred tabs and five role-safe native filters; no markdown; metadata and 29-chart sequential acceptance passed |
 | 2026-07-17 | manual presentation update | dashboard | 194 | LSM July 2026 - Daily Operations | live layout | active | user increased `Latest Operational Report Time` to height 22; no chart/query/filter semantic change |
 | 2026-07-17 | bounded scope repair | dashboard | 194 | LSM July 2026 - Daily Operations | native-filter metadata only | active | restored role-compatible chart/tab scopes after the UI layout save expanded them; `position_json`, all chart state, and O10 height 22 preserved; final validator passed |
+| 2026-07-17 | create | virtual dataset | 195 | `lsm_breeding_source_size_detail` | `lsm_work.lsm_breeding_source_size_detail_dashboard` | active | one size-applicable production inspection; complete checked metadata; no area, volume, estimate, or large-source classification |
+| 2026-07-17 | create | chart | 670 | Breeding Sources By Length And Width | dataset 195 / FR11 | active | native `heatmap_v2`; ordered categorical length × width bands; saved query returned eight populated cells in 440 ms |
+| 2026-07-17 | bounded additive update | dashboard | 194 | LSM July 2026 - Daily Operations | chart 670 / dataset 195 | active | one full-width heatmap row added to the existing breeding-source tab; all prior layout/chart state and horizontal filter orientation preserved |
+| 2026-07-17 | bounded filter repair | dashboard | 194 | LSM July 2026 - Daily Operations | five native filters | active | restored exact compatible dataset/chart/tab targets after the horizontal UI save; horizontal orientation, O10 height 22, layout, charts, cross-filter configuration, ownership, and publication preserved; 39-chart validator passed |

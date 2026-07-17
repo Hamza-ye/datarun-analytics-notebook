@@ -1,6 +1,6 @@
 """Apply checked Superset metadata to the LSM management-story datasets.
 
-Run inside the Superset application container after MCP creates the three exact
+Run inside the Superset application container after MCP creates the four exact
 virtual datasets. The caller supplies the saved IDs; this script does not
 discover assets or alter charts, dashboards, filters, or layout.
 
@@ -9,7 +9,8 @@ Required environment variable:
 LSM_MANAGEMENT_STORY_DATASET_IDS='{
   "lsm_campaign_pulse_workday": 1,
   "lsm_field_risk_response_workday": 2,
-  "lsm_field_intervention_category_workday": 3
+  "lsm_field_intervention_category_workday": 3,
+  "lsm_breeding_source_size_detail": 4
 }'
 """
 
@@ -217,6 +218,25 @@ EXPECTED_DATASETS = {
             ),
         },
     },
+    "lsm_breeding_source_size_detail": {
+        "description": (
+            "One production breeding-source inspection with categorical "
+            "length, width, and depth for source types where those questions "
+            "apply. It does not calculate area, volume, estimated size, or a "
+            "large-source classification."
+        ),
+        "grain": (
+            "one size-applicable production breeding-source inspection"
+        ),
+        "datetime_columns": {"workday_date"},
+        "metrics": {
+            "breeding_source_inspections": (
+                "SUM(inspected_detail_count)",
+                "Size-applicable production breeding-source inspection records in the displayed scope.",
+                "",
+            ),
+        },
+    },
 }
 
 
@@ -244,6 +264,14 @@ VERBOSE_NAMES = {
     "larval_positive_intervention_detail_count": (
         "Larval-Positive Inspections With Intervention Type"
     ),
+    "length_band_code": "Length Band Code",
+    "length_band_name": "Length Band",
+    "length_band_axis_label": "Length Band",
+    "width_band_code": "Width Band Code",
+    "width_band_name": "Width Band",
+    "width_band_axis_label": "Width Band",
+    "depth_band_code": "Depth Band Code",
+    "depth_band_name": "Depth Band",
 }
 
 
@@ -283,6 +311,18 @@ def description_for(name, grain):
         "intervention_raw_values": (
             "Observed submitted intervention labels retained as trace context "
             "after resolution to the stable intervention-type code."
+        ),
+        "length_band_axis_label": (
+            "Operationally ordered categorical length-band label used by the "
+            "size heatmap; not an exact measurement."
+        ),
+        "width_band_axis_label": (
+            "Operationally ordered categorical width-band label used by the "
+            "size heatmap; not an exact measurement."
+        ),
+        "depth_band_name": (
+            "Readable submitted categorical breeding-source depth band; not "
+            "an exact measurement."
         ),
     }
     if name in exact:

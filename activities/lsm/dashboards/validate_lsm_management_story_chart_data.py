@@ -56,6 +56,7 @@ CHARTS = {
     667: "Supervisor-Reported Breeding-Source Management",
     668: "Community Support Reported By Supervisor",
     669: "Tires Collected By Supervisor",
+    670: "Breeding Sources By Length And Width",
 }
 
 ACCEPTED_EMPTY_CHARTS = {}

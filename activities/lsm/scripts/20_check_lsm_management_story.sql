@@ -8,6 +8,23 @@ BEGIN;
 SET TRANSACTION ISOLATION LEVEL REPEATABLE READ;
 SET LOCAL statement_timeout = '5min';
 
+CREATE TEMP TABLE lsm20_field_detail ON COMMIT DROP AS
+SELECT
+    detail.field_detail_key,
+    detail.breeding_habitat_type_code,
+    detail.breeding_habitat_length_option_uid,
+    detail.breeding_habitat_width_option_uid,
+    detail.breeding_habitat_depth_option_uid,
+    detail.larval_stage_presence,
+    detail.temphos_ml,
+    detail.growth_regulator_grams
+FROM lsm_work.lsm_field_authority_projection detail
+WHERE detail.production_classification = 'production';
+
+CREATE UNIQUE INDEX lsm20_field_detail_key_uidx
+    ON lsm20_field_detail (field_detail_key);
+ANALYZE lsm20_field_detail;
+
 DO $check$
 DECLARE
     mismatch_count bigint;
@@ -51,8 +68,7 @@ BEGIN
             sum(detail.temphos_ml) AS reported_temphos_ml,
             sum(detail.growth_regulator_grams)
                 AS reported_growth_regulator_grams
-        FROM lsm_work.lsm_field_authority_projection detail
-        WHERE detail.production_classification = 'production'
+        FROM lsm20_field_detail detail
     ),
     serving AS (
         SELECT
@@ -230,9 +246,8 @@ BEGIN
 
     WITH source AS (
         SELECT count(*) AS inspected_detail_count
-        FROM lsm_work.lsm_field_authority_projection detail
-        WHERE detail.production_classification = 'production'
-          AND detail.breeding_habitat_type_code NOT IN (
+        FROM lsm20_field_detail detail
+        WHERE detail.breeding_habitat_type_code NOT IN (
               'Household_water_storage_containers',
               'tires'
           )
@@ -253,9 +268,8 @@ BEGIN
     END IF;
 
     SELECT count(*) INTO mismatch_count
-    FROM lsm_work.lsm_field_authority_projection detail
-    WHERE detail.production_classification = 'production'
-      AND (
+    FROM lsm20_field_detail detail
+    WHERE (
           (
               detail.breeding_habitat_type_code IN (
                   'Household_water_storage_containers',

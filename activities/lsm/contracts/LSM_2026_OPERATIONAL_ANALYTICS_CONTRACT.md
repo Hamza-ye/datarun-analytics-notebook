@@ -370,6 +370,7 @@ projection of an internal calculation view with the same name plus `_source`:
 lsm_submission_status_workday
 lsm_field_progress_workday
 lsm_field_risk_response_workday
+lsm_breeding_source_size_detail
 lsm_supervision_progress_workday
 lsm_larvicide_reported_workday
 lsm_entomology_observation_summary
@@ -403,6 +404,16 @@ field production, and carry field-reporting and supervisor-reporting flags for
 distinct-team coverage. A KPI must not exclude non-reporting rows merely to
 remove configured future dates; doing so would shrink the denominator and
 overstate progress.
+
+The breeding-source size surface has one row per size-applicable production
+breeding-source inspection. It carries stable option identity and ordered
+readable labels for the submitted categorical length, width, and depth bands,
+plus the conformed workday, geography, supervisor, and field-team dimensions.
+Its only management measure is an additive inspection count. It does not
+derive exact measurements, area, volume, estimated size, or a large-source
+classification, and it does not copy submission, positivity, intervention, or
+product measures. Form branches that do not ask the size questions are
+non-applicable rather than missing size data.
 
 ## Corrections, Missing Values, And Aggregation
 
@@ -438,7 +449,9 @@ management story is:
 4. `Breeding Sources And Field Interventions`: breeding-source mix,
    positivity with numerator and denominator, intervention coverage with
    numerator and denominator, intervention types, and field-applied Temphos and
-   growth-regulator counts and quantities at their separate units;
+   growth-regulator counts and quantities at their separate units, plus the
+   applicable inspection distribution by submitted categorical length and
+   width bands;
 5. `Entomology Signals`: baseline/current surveillance activity, compatible
    positivity measures, and collection context;
 6. `Larvicide Supply And Movements`: reported opening/closing positions and

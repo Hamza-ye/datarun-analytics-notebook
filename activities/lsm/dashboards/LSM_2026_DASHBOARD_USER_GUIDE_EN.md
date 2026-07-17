@@ -61,6 +61,7 @@ Applies to published dashboard `194`, accepted on 2026-07-17.
 | Visual | Meaning |
 | --- | --- |
 | `Breeding Sources Inspected` | Breeding-source inspection records by source type; not necessarily households or villages. |
+| `Breeding Sources By Length And Width` | Inspection records by the categorical length and width bands selected in the form. The bands are not exact measurements and the chart does not calculate area, volume, or a “large source” class. Household water-storage containers and tires are absent only because their form branches do not ask these size questions; they remain in the other breeding-source visuals. |
 | `Positive Sources By Supervisor And Type` | Larval-positive inspections by supervisor and breeding-source type. |
 | `Positivity By Breeding Source` | Larval-positive inspections divided by inspections with a recorded larval result. |
 | `Larval Positivity Counts By Breeding Source` | Shows the answered-result denominator and larval-positive numerator used by the positivity percentage. |
@@ -139,6 +140,7 @@ Applies to published dashboard `194`, accepted on 2026-07-17.
 | --- | --- |
 | `Breeding-Source Inspection` | One recorded inspection of a breeding source. It is not automatically one household, village, or the total source count entered by the team. |
 | `Reported Breeding Sources` | Numeric total entered by the field team, kept separate from inspection records. |
+| `Length Band` / `Width Band` / `Depth Band` | Categorical range selected in the form, such as under 1 m, 1–10 m, or over 10 m; not an exact measurement. |
 | `Inspection With Larval Result` | Inspection with an applicable recorded answer to larval presence; the positivity denominator. |
 | `Larval-Positive Inspection` | Inspection recording larval presence. |
 | `Larval Positivity (%)` | Larval-positive inspections divided by inspections with a larval result; calculated from summed counts. |

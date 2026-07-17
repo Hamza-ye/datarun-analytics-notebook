@@ -848,6 +848,12 @@ patched without overwriting a user edit. The later daily export must receive
 its own targeted sequence after operations defines `large`, intervention
 follow-up date, and executing-party meaning.
 
+Step 17 passed on 2026-07-17. The remote projection conserved all applicable
+inspection rows, the saved native heatmap query passed, and the bounded live
+patch preserved the existing dashboard and horizontal filter orientation.
+The dated acceptance evidence is
+[lsm013](provenance/lsm013_breeding_source_size_dashboard_2026-07-17.md).
+
 ## Completion
 
 The sequence is complete when the remote `lsm_work` path, selected metrics,

@@ -154,6 +154,19 @@ EXPECTED_DATASETS = {
             "campaign_observed_workday_flag",
         },
     ),
+    "lsm_breeding_source_size_detail": (
+        195,
+        "workday_date",
+        {"breeding_source_inspections"},
+        {
+            "operational_supervisor_person_filter_label",
+            "field_team_person_filter_label",
+            "governorate_name",
+            "district_name",
+            "length_band_axis_label",
+            "width_band_axis_label",
+        },
+    ),
 }
 
 EXPECTED_CHARTS = {
@@ -186,6 +199,7 @@ EXPECTED_CHARTS = {
     "FR08": (661, "Larval Positivity Counts By Breeding Source", "echarts_timeseries_bar", 192),
     "FR09": (662, "Intervention Counts By Breeding Source", "echarts_timeseries_bar", 192),
     "FR10": (663, "Product-Applied Inspections By Workday", "echarts_timeseries_bar", 192),
+    "FR11": (670, "Breeding Sources By Length And Width", "heatmap_v2", 195),
     "E01": (628, "Entomology Visits And Observations", "echarts_timeseries_bar", 191),
     "E02": (629, "Entomology Positivity Measures", "echarts_timeseries_bar", 191),
     "E04": (631, "Collected Adults And Habitat Observations", "echarts_timeseries_bar", 191),
@@ -243,6 +257,7 @@ RECEIVE_ONLY_CROSS_FILTER_CHART_IDS = {
     646,
     664,
     665,
+    670,
 }
 
 EXPECTED_TABS = {
@@ -257,7 +272,7 @@ EXPECTED_TABS = {
     "TAB-lsm-team-progress": ("Team Progress", {642, 617, 623}),
     "TAB-lsm-field-risk-response": (
         "Breeding Sources And Field Interventions",
-        {643, 644, 645, 646, 647, 648, 649, 661, 662, 663},
+        {643, 644, 645, 646, 647, 648, 649, 661, 662, 663, 670},
     ),
     "TAB-lsm-entomology-signals": (
         "Entomology Signals",
@@ -288,6 +303,7 @@ EXPECTED_FILTER_TARGETS = {
         (192, "governorate_name"),
         (193, "governorate_name"),
         (194, "governorate_name"),
+        (195, "governorate_name"),
     },
     "District": {
         (186, "district_name"),
@@ -295,6 +311,7 @@ EXPECTED_FILTER_TARGETS = {
         (192, "district_name"),
         (193, "district_name"),
         (194, "district_name"),
+        (195, "district_name"),
     },
     "Operational Supervisor": {
         (185, "operational_supervisor_person_filter_label"),
@@ -306,6 +323,7 @@ EXPECTED_FILTER_TARGETS = {
         (192, "operational_supervisor_person_filter_label"),
         (193, "operational_supervisor_person_filter_label"),
         (194, "operational_supervisor_person_filter_label"),
+        (195, "operational_supervisor_person_filter_label"),
     },
     "Team": {
         (185, "field_team_person_filter_label"),
@@ -315,6 +333,7 @@ EXPECTED_FILTER_TARGETS = {
         (192, "field_team_person_filter_label"),
         (193, "field_team_person_filter_label"),
         (194, "field_team_person_filter_label"),
+        (195, "field_team_person_filter_label"),
     },
     "Workday": {
         (185, "workday_date"),
@@ -325,6 +344,7 @@ EXPECTED_FILTER_TARGETS = {
         (192, "workday_date"),
         (193, "workday_date"),
         (194, "workday_date"),
+        (195, "workday_date"),
     },
 }
 EXPECTED_CASCADE_PARENTS = {
@@ -580,17 +600,30 @@ with app.app_context():
     ):
         raise SystemExit("overview mixed chart does not preserve both axes")
 
-    for chart_id, expected_groupby, expected_metric in (
-        (642, "field_team_person_filter_label", "Daily Locations Reached"),
+    for chart_id, expected_x_axis, expected_groupby, expected_metric in (
+        (
+            642,
+            "workday_date",
+            "field_team_person_filter_label",
+            "Daily Locations Reached",
+        ),
         (
             646,
+            "breeding_source_type_name",
             "operational_supervisor_person_filter_label",
             "Larval-Positive Inspections",
+        ),
+        (
+            670,
+            "width_band_axis_label",
+            "length_band_axis_label",
+            "breeding_source_inspections",
         ),
     ):
         params = json.loads(db.session.get(Slice, chart_id).params)
         if (
             params.get("viz_type") != "heatmap_v2"
+            or params.get("x_axis") != expected_x_axis
             or params.get("groupby") != expected_groupby
             or params.get("metric") != expected_metric
         ):
@@ -717,7 +750,7 @@ with app.app_context():
         if isinstance(item, dict) and item.get("type") == "CHART"
     ]
     component_chart_ids = [item.get("meta", {}).get("chartId") for item in chart_components]
-    if len(component_chart_ids) != 38 or set(component_chart_ids) != expected_chart_ids:
+    if len(component_chart_ids) != 39 or set(component_chart_ids) != expected_chart_ids:
         raise SystemExit("layout does not contain every target chart exactly once")
 
     tabs = [
@@ -757,6 +790,8 @@ with app.app_context():
     metadata = json.loads(dashboard.json_metadata or "{}")
     if not metadata.get("cross_filters_enabled") or metadata.get("refresh_frequency") != 0:
         raise SystemExit("cross-filter/manual-refresh policy changed")
+    if metadata.get("filter_bar_orientation") != "HORIZONTAL":
+        raise SystemExit("horizontal native-filter orientation changed")
     filters = metadata.get("native_filter_configuration", [])
     if [item.get("name") for item in filters] != EXPECTED_FILTER_ORDER:
         raise SystemExit("native filter order changed")
@@ -773,7 +808,11 @@ with app.app_context():
             for target in item.get("targets", [])
         }
         if targets != expected_targets:
-            raise SystemExit(f"native filter targets changed: {filter_name}")
+            raise SystemExit(
+                f"native filter targets changed: {filter_name}|"
+                f"missing={sorted(expected_targets - targets)}|"
+                f"unexpected={sorted(targets - expected_targets)}"
+            )
         if set(item.get("cascadeParentIds", [])) != EXPECTED_CASCADE_PARENTS.get(
             filter_name, set()
         ):
@@ -826,7 +865,7 @@ with app.app_context():
         raise SystemExit("one or more cross-filter scopes are not global")
 
     print(
-        f"dashboard_id={dashboard.id}|tabs=7|charts=38|filters=5|"
+        f"dashboard_id={dashboard.id}|tabs=7|charts=39|filters=5|"
         f"owners=admin|published={dashboard.published}|refresh_frequency=0"
     )
     print(

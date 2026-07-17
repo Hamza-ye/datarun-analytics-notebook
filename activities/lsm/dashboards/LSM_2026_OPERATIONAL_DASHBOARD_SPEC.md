@@ -2,10 +2,10 @@
 
 Date: 2026-07-17
 
-Status: implemented on published Superset dashboard `194`. Nine target
-datasets, 38 charts, the exact seven-tab composition, five role-safe native
+Status: implemented on published Superset dashboard `194`. Ten target
+datasets, 39 charts, the exact seven-tab composition, five role-safe native
 filters, chart query contexts, ownership, and metadata-only acceptance passed.
-All 29 changed or newly created charts passed sequential saved-query
+All 30 changed or newly created charts passed sequential saved-query
 acceptance. Browser visual review and user polish remain outside the replayable
 migration boundary.
 
@@ -72,7 +72,7 @@ chart acceptance. Saved asset IDs belong only in
 
 ## Virtual Dataset Contract
 
-The accepted target uses nine virtual datasets on the active `datarun_meta`
+The accepted target uses ten virtual datasets on the active `datarun_meta`
 database connection. Dataset names intentionally match their checked source
 views. The existing `lsm_field_intervention_workday` dataset remains available
 only while the live dashboard migrates; target intervention charts use the
@@ -89,6 +89,7 @@ source-type-aware companion below.
 | `lsm_campaign_pulse_workday` | `SELECT * FROM lsm_work.lsm_campaign_pulse_workday_dashboard` | existing field-progress row enriched with campaign-started-workday and supervisor-reporting flags | `workday_date`, `latest_field_source_date`, `latest_field_submission_created_date`, `latest_field_finished_entry_time`, `latest_supervision_source_date`, `latest_supervision_submission_created_date`, `latest_supervision_finished_entry_time`, `latest_progress_reporting_time` |
 | `lsm_field_risk_response_workday` | `SELECT * FROM lsm_work.lsm_field_risk_response_workday_dashboard` | selected workday + supervisor + field team + target + geography + breeding-source type | `workday_date`, `latest_source_date`, `latest_submission_created_date`, `latest_start_entry_time`, `latest_finished_entry_time` |
 | `lsm_field_intervention_category_workday` | `SELECT * FROM lsm_work.lsm_field_intervention_category_workday_dashboard` | field-risk/intervention row + resolved intervention type | `workday_date` |
+| `lsm_breeding_source_size_detail` | `SELECT * FROM lsm_work.lsm_breeding_source_size_detail_dashboard` | one size-applicable production breeding-source inspection | `workday_date` |
 
 Mark every listed timestamp as a datetime column. Use the first listed column as
 `main_dttm_col` where Superset requires one. Do not apply a dashboard-wide time
@@ -247,11 +248,11 @@ dataset must not suppress unrelated charts.
 
 | filter | dataset columns / scope |
 | --- | --- |
-| Workday | common derived `workday_date` on submission, field, supervision, larvicide, field-risk, intervention, campaign-pulse, and quality; entomology remains outside campaign-workday scope |
-| Governorate | readable `governorate_name` on field, field-risk, intervention, campaign-pulse, and entomology; District cascades from it; quality `target_org_unit_uid` is not substituted for geography |
-| District | readable `district_name` on field, field-risk, intervention, campaign-pulse, and entomology |
+| Workday | common derived `workday_date` on submission, field, supervision, larvicide, field-risk, intervention, breeding-source size, campaign-pulse, and quality; entomology remains outside campaign-workday scope |
+| Governorate | readable `governorate_name` on field, field-risk, intervention, breeding-source size, campaign-pulse, and entomology; District cascades from it; quality `target_org_unit_uid` is not substituted for geography |
+| District | readable `district_name` on field, field-risk, intervention, breeding-source size, campaign-pulse, and entomology |
 | Operational supervisor | common `operational_supervisor_person_filter_label` on every dashboard composition, derived from the stable supervisor team UID |
-| Team | one visible control with field-team semantics: field-work rows on submission status and the explicit field team on field/supervision/larvicide/field-risk/intervention/campaign-pulse; entomology, quality, and non-field reporting/submitting teams are excluded; it cascades from Operational Supervisor |
+| Team | one visible control with field-team semantics: field-work rows on submission status and the explicit field team on field/supervision/larvicide/field-risk/intervention/breeding-source-size/campaign-pulse; entomology, quality, and non-field reporting/submitting teams are excluded; it cascades from Operational Supervisor |
 
 Template, phase, target/station, product/unit/movement, and quality dimensions
 remain visible in their owning charts and datasets but are not separate native
@@ -348,6 +349,13 @@ type counts. Positivity and intervention coverage show the applicable numerator
 and denominator beside each ratio. Multi-select intervention types use count/coverage bars
 or a heatmap, not a part-to-whole chart whose shares imply exclusivity.
 
+Present the applicable inspections by their submitted categorical length and
+width bands in one native heatmap. These are ordered bands, not exact
+measurements. Do not derive area, volume, estimated size, or a large-source
+classification. Household water-storage containers and tires remain in the
+other breeding-source visuals but are absent from this heatmap because their
+form branch does not ask the size questions.
+
 Field-applied Temphos is shown in millilitres and growth regulator in grams in
 separate charts. Cross-product comparison uses treated-inspection counts or
 coverage, never a ratio, sum, or shared quantity axis across mass and volume.
@@ -405,6 +413,13 @@ Only the wide field-risk/intervention projection is materialized and added to th
 repository-owned sequential manual refresh; the intervention companion reads
 its stored category counts without recomputing the layered detail path.
 
+Add one narrow materialized size companion at one row per size-applicable
+production breeding-source inspection. It carries the same five conformed
+dashboard dimensions plus stable option identity and ordered readable labels
+for the submitted length, width, and depth bands. Its only management measure
+is an additive inspection count. It must not copy submission, positivity,
+intervention, or product measures from the field-risk projection.
+
 ## Live Chart Inventory
 
 Chart codes are stable specification identifiers, not Superset IDs.
@@ -440,6 +455,7 @@ Chart codes are stable specification identifiers, not Superset IDs.
 | FR08 | `Larval Positivity Counts By Breeding Source` | grouped bar | field risk/intervention | breeding-source type; answered and larval-positive inspection counts |
 | FR09 | `Intervention Counts By Breeding Source` | grouped bar | field risk/intervention | breeding-source type; inspected, intervention-recorded, positive, and positive-with-intervention counts |
 | FR10 | `Product-Applied Inspections By Workday` | grouped bar | field risk/intervention | workday; Temphos-applied and growth-regulator-applied inspection counts |
+| FR11 | `Breeding Sources By Length And Width` | native heatmap | breeding-source size detail | ordered width band + ordered length band; size-applicable production inspection count |
 | L04 | `Reported Supply Movements - Grams` | grouped bar | larvicide | workday + product + movement; normalized quantity fixed to grams |
 | L05 | `Reported Supply Movements - mL` | grouped bar | larvicide | workday + product + movement; normalized quantity fixed to millilitres; truthful empty state is valid |
 | L02 | `Larvicide Movement Reporting Context` | table | larvicide | supervisor, applicable selected team or explicit not-applicable status, workday, product/unit/movement, raw components, normalized values, quality |
@@ -497,7 +513,7 @@ When remote access returns:
    database ID rather than relying on a historical ID.
 3. Search datasets, charts, and dashboards for exact LSM names; reuse only an
    asset already registered as the same current-path contract.
-4. Create or migrate to the nine target virtual datasets above.
+4. Create or migrate to the ten target virtual datasets above.
 5. Apply scoped Superset app-context metadata, requiring expected dataset ID +
    name, complete column descriptions, datetime flags, readable labels, and the
    metric expressions in this specification, using
@@ -518,7 +534,7 @@ When remote access returns:
 10. Save the dashboard, arrange the native deferred tabs, configure chart and
    tab scopes for every native filter, and verify cross-filter role mapping.
 11. Reconcile saved chart data to checked SQL at the same filters and grains.
-12. Run `validate_lsm_superset_dashboard.py`, then validate the 29 changed/new
+12. Run `validate_lsm_superset_dashboard.py`, then validate the 30 changed/new
    saved queries sequentially with
    `validate_lsm_management_story_chart_data.py`.
 13. Add every saved asset ID/UUID to the registry in the same change.
@@ -542,6 +558,9 @@ The Superset stage passes when:
   blended;
 - field intervention types, intervention-recorded inspections, and supervisor-
   reported management outputs remain separate and source-labelled;
+- the breeding-source size heatmap conserves applicable inspection rows and
+  presents categorical bands without deriving area, volume, or a large-source
+  label;
 - positivity and intervention coverage show their numerator and denominator
   beside the ratio;
 - community-support and source-management visuals reconcile to the existing
@@ -570,12 +589,12 @@ chart requests exhausted memory on the remote PostgreSQL host twice while the
 Superset web pod remained ready. Native tabs stopped eager 24-chart fan-out,
 but the first browser review showed individual layered serving views and
 native-filter option queries still taking roughly 40–70 seconds. The six
-original serving datasets and the added field-risk surface now read exact
-materialized projections of their unchanged calculation views; the thin
-intervention-category and campaign-pulse compositions reuse those paid-once
-rows. The tracked refresh computes materializations sequentially and retains
-the prior successful rows until each replacement completes. The bounded
-sequential validator returns the 29 changed or newly created management-story
+original serving datasets, field-risk surface, and narrow size surface now
+read exact materialized projections of their unchanged calculation views; the
+thin intervention-category and campaign-pulse compositions reuse those
+paid-once rows. The tracked refresh computes materializations sequentially and
+retains the prior successful rows until each replacement completes. The bounded
+sequential validator returns the 30 changed or newly created management-story
 charts individually, ordinarily in well under one second per query at the
 accepted campaign size. No dataset grain, metric meaning, unit, role or time
 semantics, chart intent, or Superset/PostgreSQL resource, timeout, cache, or
