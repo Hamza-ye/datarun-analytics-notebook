@@ -9,6 +9,13 @@ source advance. It refreshes the small current team-identity dimension once,
 then the seven metric projections sequentially. The manual operator verifies its
 row-count footer before opening the dashboard.
 
+`Completed` means the Airbyte job has finished applying `data_submission`,
+`events`, and `tall_canonical`; matching record totals alone do not prove that
+their values are settled. If the post-refresh conservation checks show that
+those inputs advanced during the refresh, wait for the Airbyte job to finish
+and replay this same full repository script. Do not patch individual dashboard
+tables on the host.
+
 The refresh computes the supporting identity dimension and seven projections
 sequentially so only one layered calculation consumes PostgreSQL memory at a
 time. Each concurrent replacement keeps its previous successful rows readable
@@ -20,11 +27,68 @@ defined by the LSM contract. Reference/configuration changes outside the three
 canonical observation tables must explicitly run the tracked serving refresh
 as part of their owning deployment.
 
-Run from a repository checkout against `postgresql.lab`:
+## Manual Campaign Refresh
+
+1. Confirm the hourly Airbyte job has finished, not merely that its three table
+   totals look equal.
+2. From the repository checkout on the operator workstation, stream the tracked
+   SQL to `postgresql.lab` (use `192.168.1.210` if hostname resolution fails):
 
 ```bash
-sudo -u postgres psql -X -d datarun_meta -v ON_ERROR_STOP=1 \
-  -f activities/lsm/scripts/11_refresh_lsm_serving_projections.sql
+ssh nmcp@postgresql.lab \
+  "sudo -u postgres psql -X -d datarun_meta -v ON_ERROR_STOP=1" \
+  < activities/lsm/scripts/11_refresh_lsm_serving_projections.sql
+```
+
+3. Run the current management-story acceptance check:
+
+```bash
+ssh nmcp@postgresql.lab \
+  "sudo -u postgres psql -X -d datarun_meta -v ON_ERROR_STOP=1" \
+  < activities/lsm/scripts/20_check_lsm_management_story.sql
+```
+
+4. Reload the dashboard after both commands pass. If the check reports that
+   source and serving totals differ, wait for the Airbyte job to finish and
+   replay the full refresh; do not refresh one serving table independently.
+
+## Optional Scheduled Refresh
+
+The simplest campaign schedule is the existing source-signature wrapper. Its
+timer checks every 15 minutes, skips unchanged source state, waits at least 10
+minutes after the latest Airbyte extraction timestamp, runs the same sequential
+refresh, and accepts it with `20_check_lsm_management_story.sql` before saving
+the source signature. A refresh that overlaps advancing source fails acceptance
+without acknowledging that signature and is retried on a later timer run. This
+gives one controlled refresh per settled hourly source advance without coupling
+dashboard time semantics to Airbyte metadata.
+
+From a repository checkout on `postgresql.lab`, install the tracked files and
+enable the timer:
+
+```bash
+sudo activities/lsm/operations/install_lsm_quality_refresh_timer.sh
+```
+
+Check status and recent results:
+
+```bash
+systemctl status datarun-lsm-quality-refresh.timer
+systemctl list-timers datarun-lsm-quality-refresh.timer
+journalctl -u datarun-lsm-quality-refresh.service -n 30 --no-pager
+```
+
+Run the source-aware refresher immediately, without waiting for the timer:
+
+```bash
+sudo systemctl start datarun-lsm-quality-refresh.service
+```
+
+Disable and re-enable the schedule without removing its files:
+
+```bash
+sudo systemctl disable --now datarun-lsm-quality-refresh.timer
+sudo systemctl enable --now datarun-lsm-quality-refresh.timer
 ```
 
 The systemd service/timer files remain replayable artifacts, but they are not

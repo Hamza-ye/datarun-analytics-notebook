@@ -48,6 +48,10 @@ psql -X -v ON_ERROR_STOP=1 \
     -d "$database_name" \
     -f "${sql_directory}/11_refresh_lsm_serving_projections.sql"
 
+psql -X -v ON_ERROR_STOP=1 \
+    -d "$database_name" \
+    -f "${sql_directory}/20_check_lsm_management_story.sql"
+
 temporary_signature_file="$(mktemp "${state_directory}/.last_source_signature.XXXXXX")"
 printf '%s\n' "$source_signature" >"$temporary_signature_file"
 chmod 0600 "$temporary_signature_file"
