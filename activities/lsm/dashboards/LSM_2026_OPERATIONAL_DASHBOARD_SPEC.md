@@ -3,10 +3,11 @@
 Date: 2026-07-17
 
 Status: implemented on published Superset dashboard `194`. Nine target
-datasets, 29 retained/new charts, the exact seven-tab composition, five
-role-safe native filters, chart query contexts, ownership, and metadata-only
-acceptance passed. Browser visual review and user polish remain outside the
-replayable migration boundary.
+datasets, 38 charts, the exact seven-tab composition, five role-safe native
+filters, chart query contexts, ownership, and metadata-only acceptance passed.
+All 29 changed or newly created charts passed sequential saved-query
+acceptance. Browser visual review and user polish remain outside the replayable
+migration boundary.
 
 Dashboard title:
 
@@ -17,7 +18,7 @@ LSM July 2026 - Daily Operations
 ## Purpose And Authority
 
 The dashboard gives management and M&E Day-1 visibility into readiness,
-reported operations, direct field progress, supervision, larvicide reporting,
+reported operations, field-team progress, supervision, larvicide reporting,
 entomology observations, and data-quality issues by responsible supervisor and
 field team. Users can use the evidence in their normal team and supervisor
 communication; the dashboard does not create a contact workflow, approval
@@ -38,9 +39,10 @@ chart acceptance. Saved asset IDs belong only in
 - Use team-selected workday/source date, submission creation, and form
   start/finish as operational time. Never expose or calculate with Airbyte or
   event/tall transformation timestamps.
-- Keep go-live snapshot and current live scope side by side. Snapshot is the
-  headline progress denominator; live scope change is context.
-- Keep direct field evidence, source-reported supervision, derived supervision,
+- Keep the Campaign Start Target List and Current Target List side by side. The
+  campaign-start list is the headline progress denominator; current-list
+  change is context.
+- Keep field-team evidence, source-reported supervision, derived supervision,
   and their differences as separate measures.
 - Never average row-level percentages. Sum numerators and denominators first.
 - Never sum cumulative progress across workdays. Group by or filter to one
@@ -472,6 +474,12 @@ Use cross-filtering only where the same role and identifier are mapped. A click
 on a submitting supervisor must not silently filter a selected field-team axis
 as though they were the same role.
 
+In the installed Superset editor, Big Number and native heatmap charts receive
+compatible native filters but are normalized as receive-only dashboard
+components. Supported bar, mixed, and table charts retain explicit global
+cross-filter emission. This does not change the heatmap presentation or its
+prepared dimensions and measures.
+
 Table charts expose the same readable dimensional columns and emit cross-filter
 selections where the native table visualization supports them. Cross-filter
 scope may later be narrowed or disabled in Superset without changing database
@@ -495,16 +503,25 @@ When remote access returns:
    metric expressions in this specification, using
    `apply_lsm_superset_dataset_metadata.py` with the complete confirmed
    database/dataset ID environment map.
-6. Validate each dataset through `get_dataset_info` and a limited SQL aggregate
-   reconciled to scripts `06` and `08`.
-7. Obtain the chart-type schema, generate a preview, inspect its data, and only
+6. For the accepted management completion, run the bounded chain in this exact
+   order: `apply_lsm_management_story_dataset_metadata.py`,
+   `migrate_lsm_management_completion_once.py`,
+   `patch_lsm_management_chart_labels_once.py`, then
+   `repair_lsm_heatmap_metric_labels_once.py`. Each one-time mutation checks
+   its exact predecessor and refuses replay after success.
+7. Validate each dataset through `get_dataset_info` and a limited SQL aggregate
+   reconciled to the repository SQL checks.
+8. Obtain the chart-type schema, generate a preview, inspect its data, and only
    then save each chart.
-8. Validate zero-state charts before production data arrives. Tables and axes
+9. Validate zero-state charts before production data arrives. Tables and axes
    must remain visible; intervention mix may be truthfully empty.
-9. Save the dashboard, arrange the native deferred tabs, configure chart and
+10. Save the dashboard, arrange the native deferred tabs, configure chart and
    tab scopes for every native filter, and verify cross-filter role mapping.
-10. Reconcile saved chart data to checked SQL at the same filters and grains.
-11. Add every saved asset ID/UUID to the registry in the same change.
+11. Reconcile saved chart data to checked SQL at the same filters and grains.
+12. Run `validate_lsm_superset_dashboard.py`, then validate the 29 changed/new
+   saved queries sequentially with
+   `validate_lsm_management_story_chart_data.py`.
+13. Add every saved asset ID/UUID to the registry in the same change.
 
 No separate metric-approval gate is required. A source ambiguity discovered in
 preview pauses only the affected chart; unaffected assets continue.
@@ -517,10 +534,11 @@ The Superset stage passes when:
   metrics;
 - zero-state readiness, field, supervision, and larvicide charts render
   without fabricated observations;
-- snapshot and live progress are distinct and ratio-of-sums reconciles to SQL;
+- campaign-start and current-list progress are distinct and ratio-of-sums
+  reconciles to SQL;
 - campaign and team start-list total, reached, remaining, and percentage values
   are plainly visible without mental division;
-- direct field, source-reported supervision, and derived supervision are not
+- field-team, source-reported supervision, and derived supervision are not
   blended;
 - field intervention types, intervention-recorded inspections, and supervisor-
   reported management outputs remain separate and source-labelled;
@@ -557,10 +575,10 @@ materialized projections of their unchanged calculation views; the thin
 intervention-category and campaign-pulse compositions reuse those paid-once
 rows. The tracked refresh computes materializations sequentially and retains
 the prior successful rows until each replacement completes. The bounded
-sequential validator now returns the 18 management-story charts in roughly
-0.20–0.51 seconds per chart. No dataset grain, metric meaning, unit, role or
-time semantics, chart intent, or Superset/PostgreSQL resource, timeout, cache,
-or async setting was weakened or changed for this result. Browser acceptance
+sequential validator returns the 29 changed or newly created management-story
+charts individually, ordinarily in well under one second per query at the
+accepted campaign size. No dataset grain, metric meaning, unit, role or time
+semantics, chart intent, or Superset/PostgreSQL resource, timeout, cache, or
+async setting was weakened or changed for this result. Browser acceptance
 still covers visual rendering, native-filter interactions, and Q02's raw-table
-load because MCP returned an empty payload for that chart despite its exact
-saved 21-column raw query context.
+load; its exact saved 21-column raw query context remains metadata-checked.

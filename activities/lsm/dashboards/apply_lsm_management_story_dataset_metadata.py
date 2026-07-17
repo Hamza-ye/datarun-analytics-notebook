@@ -65,6 +65,11 @@ EXPECTED_DATASETS = {
                 "Distinct target locations with accepted field work during the displayed workday.",
                 "",
             ),
+            "Daily Locations Reached": (
+                "SUM(daily_distinct_target_count)",
+                "Presentation alias required by the native team/workday heatmap; calculation matches daily_locations_reached.",
+                "",
+            ),
             "configured_field_teams": (
                 "COUNT(DISTINCT CASE WHEN configured_current_team_flag THEN field_team_uid END)",
                 "Current configured field teams in the displayed workday and filter scope.",
@@ -134,6 +139,11 @@ EXPECTED_DATASETS = {
             "larval_positive_inspections": (
                 "SUM(larval_positive_detail_count)",
                 "Breeding-source inspections with recorded larval presence.",
+                "",
+            ),
+            "Larval-Positive Inspections": (
+                "SUM(larval_positive_detail_count)",
+                "Presentation alias required by the native supervisor/source heatmap; calculation matches larval_positive_inspections.",
                 "",
             ),
             "larval_positivity_ratio": (

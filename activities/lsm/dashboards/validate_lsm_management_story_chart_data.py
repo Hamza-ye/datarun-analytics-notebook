@@ -17,31 +17,48 @@ from urllib.request import Request, urlopen
 
 
 MCP_URL = os.environ.get("SUPERSET_MCP_URL", "http://127.0.0.1:5008/mcp")
+SELECTED_CHART_IDS = {
+    int(value)
+    for value in os.environ.get("LSM_CHART_IDS", "").split(",")
+    if value.strip()
+}
+CHART_DATA_LIMIT = int(os.environ.get("LSM_CHART_DATA_LIMIT", "10"))
+if CHART_DATA_LIMIT < 1 or CHART_DATA_LIMIT > 50:
+    raise SystemExit("LSM_CHART_DATA_LIMIT must be between 1 and 50")
 
 CHARTS = {
-    621: "Supervisor And Direct Progress Comparison",
-    635: "Campaign Snapshot Target Progress",
-    636: "Snapshot Targets Reached",
-    637: "Latest Workday Targets Worked",
+    611: "Reporting Teams By Form And Workday",
+    617: "Field Workload And Reported Outputs",
+    621: "Supervisor Report And Field Team Progress",
+    623: "Team Progress For Management Feedback",
+    628: "Entomology Visits And Observations",
+    635: "Campaign Locations Reached (%)",
+    636: "Campaign Locations Reached",
+    637: "Latest Workday Locations Reached",
     638: "Field Team Reporting Coverage",
     639: "Teams Covered By Supervisor Reports",
     640: "Hours Since Latest Progress Report",
-    641: "Daily Output And Cumulative Progress",
-    642: "Team Workday Output Heatmap",
+    641: "Daily Locations Reached And Campaign Progress",
+    642: "Locations Reached By Team And Workday",
     643: "Breeding Sources Inspected",
     644: "Positivity By Breeding Source",
-    645: "Positive Source Response Coverage",
+    645: "Positive Sources With Intervention (%)",
     646: "Positive Sources By Supervisor And Type",
-    647: "Intervention Categories By Workday",
+    647: "Intervention Types By Workday",
     648: "Field-Applied Temphos (mL)",
     649: "Field-Applied Growth Regulator (g)",
-    650: "Reported Supply Movements - Grams",
-    651: "Reported Supply Movements - mL",
+    661: "Larval Positivity Counts By Breeding Source",
+    662: "Intervention Counts By Breeding Source",
+    663: "Product-Applied Inspections By Workday",
+    664: "Campaign Start Locations",
+    665: "Campaign Locations Remaining",
+    666: "Latest Operational Report Time",
+    667: "Supervisor-Reported Breeding-Source Management",
+    668: "Community Support Reported By Supervisor",
+    669: "Tires Collected By Supervisor",
 }
 
-ACCEPTED_EMPTY_CHARTS = {
-    651: "No reported supply-movement rows currently normalize to millilitres",
-}
+ACCEPTED_EMPTY_CHARTS = {}
 
 
 def call_mcp(request_id, tool_name, arguments):
@@ -80,14 +97,31 @@ def call_mcp(request_id, tool_name, arguments):
     text_items = [item["text"] for item in content if item.get("type") == "text"]
     if len(text_items) != 1:
         raise RuntimeError(f"request {request_id} returned unexpected content")
-    parsed = json.loads(text_items[0])
+    try:
+        parsed = json.loads(text_items[0])
+    except json.JSONDecodeError as exc:
+        raise RuntimeError(
+            f"non-JSON MCP result: {text_items[0][:500]!r}"
+        ) from exc
     if parsed.get("error"):
         raise RuntimeError(parsed["error"])
     return parsed
 
 
 failures = []
-for request_id, (chart_id, expected_title) in enumerate(CHARTS.items(), start=1):
+selected_charts = {
+    chart_id: title
+    for chart_id, title in CHARTS.items()
+    if not SELECTED_CHART_IDS or chart_id in SELECTED_CHART_IDS
+}
+if SELECTED_CHART_IDS - set(selected_charts):
+    raise SystemExit(
+        f"Unknown requested chart IDs: {sorted(SELECTED_CHART_IDS-set(selected_charts))}"
+    )
+
+for request_id, (chart_id, expected_title) in enumerate(
+    selected_charts.items(), start=1
+):
     try:
         result = call_mcp(
             request_id,
@@ -96,7 +130,7 @@ for request_id, (chart_id, expected_title) in enumerate(CHARTS.items(), start=1)
                 "request": {
                     "identifier": chart_id,
                     "format": "json",
-                    "limit": 50,
+                    "limit": CHART_DATA_LIMIT,
                     "use_cache": False,
                 }
             },
@@ -142,4 +176,4 @@ for request_id, (chart_id, expected_title) in enumerate(CHARTS.items(), start=1)
 if failures:
     raise SystemExit(f"{len(failures)} chart-data checks failed: {failures}")
 
-print(f"PASS|charts={len(CHARTS)}|mode=sequential")
+print(f"PASS|charts={len(selected_charts)}|mode=sequential")

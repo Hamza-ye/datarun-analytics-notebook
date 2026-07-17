@@ -7,7 +7,7 @@ Preview-only charts are not listed. Every saved virtual dataset, chart,
 dashboard, or saved SQL query must be added after Superset returns its ID or
 UUID.
 
-Current standing: nine target datasets, 29 charts, and the published
+Current standing: nine target datasets, 38 charts, and the published
 daily-operations dashboard are saved on the active `datarun_meta` connection.
 The dashboard and every target dataset/chart are owned by `admin`. Exact native
 query contexts preserve the headline `LAST_VALUE`, mixed-axis, heatmap, and
@@ -21,11 +21,14 @@ cross-dataset targets/cascades, and no markdown component exists. All seven
 materialized metric names remain exact projections. A small one-row-per-team
 identity dimension is paid once per manual refresh, and thin management views
 add readable current occupants without changing metric rows or grains. The
-bounded metadata and 18-chart sequential management-story data acceptance
-passed. Q02's exact raw query is saved and metadata-checked; its MCP transport
-returned an empty payload, so its rendered load remains in browser acceptance.
-No Superset/PostgreSQL resource or runtime setting changed. Browser visual
-review and user polish remain.
+bounded metadata/layout validator and sequential data acceptance for all 29
+changed or newly created charts passed. Native heatmaps retain their required
+presentation through readable saved-metric aliases with the same checked
+expressions. Q02's exact raw query remains saved and metadata-checked. No
+Superset/PostgreSQL resource or runtime setting changed. Browser visual review
+and user polish remain. The installed editor normalizes Big Number and native
+heatmap charts as compatible filter receivers; supported bar, mixed, and table
+charts retain explicit global cross-filter emission.
 
 Freshness standing: the timer is parked. During the campaign, operators run the
 repository-owned manual refresh after a completed Airbyte source advance. It
@@ -94,3 +97,17 @@ one Airbyte job according to the current operator configuration.
 | 2026-07-17 | create | chart | 651 | Reported Supply Movements - mL | dataset 188 / L05 | active zero state | fixed mL base unit; no current normalized mL movement rows |
 | 2026-07-17 | update | chart | 621 | Supervisor And Direct Progress Comparison | dataset 187 / S02 | active | full-width supervisor/workday aggregate drill; source/direct measures separate; latest timestamps readable |
 | 2026-07-17 | bounded migration | dashboard | 194 | LSM July 2026 - Daily Operations | 29 target charts / datasets 185–188, 190–194 | active | published; owner `admin`; seven deferred tabs; five role-safe native filters; metadata and sequential chart-data validation passed |
+| 2026-07-17 | update | virtual datasets | 185, 187, 192–194 | LSM management datasets | checked existing grains | active | operational presentation labels; campaign/team coverage and remaining; intervention/community metrics; readable native-heatmap aliases; no duplicate serving view |
+| 2026-07-17 | update | charts | 611, 617, 621, 623, 628, 635–649 | management-story retained charts | datasets 185–187, 191–194 | active | technical Snapshot/Direct/Detail/Response presentation removed; exact operational labels and query contexts checked |
+| 2026-07-17 | create | chart | 661 | Larval Positivity Counts By Breeding Source | dataset 192 / FR08 | active | answered-result denominator and larval-positive numerator; saved query passed |
+| 2026-07-17 | create | chart | 662 | Intervention Counts By Breeding Source | dataset 192 / FR09 | active | inspected/intervention/positive numerator-denominator counts; saved query passed |
+| 2026-07-17 | create | chart | 663 | Product-Applied Inspections By Workday | dataset 192 / FR10 | active | Temphos and growth-regulator inspection counts; product quantities remain separate |
+| 2026-07-17 | create | chart | 664 | Campaign Start Locations | dataset 194 / O08 | active | stable denominator; 8,971 at current refresh |
+| 2026-07-17 | create | chart | 665 | Campaign Locations Remaining | dataset 194 / O09 | active | 7,643 then 6,271; no behind-target grade |
+| 2026-07-17 | create | chart | 666 | Latest Operational Report Time | dataset 194 / O10 | active | exact field-team, supervisor, and latest operational submission-creation times |
+| 2026-07-17 | create | chart | 667 | Supervisor-Reported Breeding-Source Management | dataset 187 / S06 | active | temporary/permanent/initiative/local-authority per-workday outputs; separate from field intervention types |
+| 2026-07-17 | create | chart | 668 | Community Support Reported By Supervisor | dataset 187 / S07 | active | field teams, supporting community teams, and participants; saved query passed |
+| 2026-07-17 | create | chart | 669 | Tires Collected By Supervisor | dataset 187 / S08 | active | supervisor-reported per-workday output; saved query passed |
+| 2026-07-17 | bounded migration | dashboard | 194 | LSM July 2026 - Daily Operations | 38 target charts / datasets 185–188, 190–194 | active | published; owner `admin`; same seven deferred tabs and five role-safe native filters; no markdown; metadata and 29-chart sequential acceptance passed |
+| 2026-07-17 | manual presentation update | dashboard | 194 | LSM July 2026 - Daily Operations | live layout | active | user increased `Latest Operational Report Time` to height 22; no chart/query/filter semantic change |
+| 2026-07-17 | bounded scope repair | dashboard | 194 | LSM July 2026 - Daily Operations | native-filter metadata only | active | restored role-compatible chart/tab scopes after the UI layout save expanded them; `position_json`, all chart state, and O10 height 22 preserved; final validator passed |

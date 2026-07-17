@@ -92,8 +92,12 @@ when reassessing LSM configuration.
   explicit field-team semantics, shared operational workday date, and the
   live-state-preserving Superset native-filter migration.
 - [Management dashboard story checkpoint](provenance/lsm010_management_dashboard_story_2026-07-17.md):
-  checked field-risk/response serving additions, current campaign progress,
-  29 validated charts, and the published seven-tab management composition.
+  historical checkpoint for the initial field-risk serving additions and
+  seven-tab management composition.
+- [Management story completion checkpoint](provenance/lsm011_management_story_completion_2026-07-17.md):
+  current operational terminology, campaign/team progress, intervention and
+  community outputs, 38-chart Superset acceptance, and source-advance refresh
+  evidence.
 - [Operational refresh control](operations/README.md): current manual campaign
   refresh procedure; timer artifacts remain parked pending an explicit later
   operating decision.

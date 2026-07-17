@@ -2,10 +2,11 @@
 
 Date: 2026-07-15
 
-Status: active execution sequence for the July 2026 LSM activity. Step 15 has
-landed the remote serving additions and the published seven-tab Superset
-composition. Step 16 is the active management-language, progress, intervention,
-and community-story completion boundary.
+Status: active execution sequence for the July 2026 LSM activity. Steps 15 and
+16 have landed and passed remote database plus Superset acceptance. The
+sequence is paused only at Step 16's explicit pace/behind-target selection; all
+unblocked management-language, progress, intervention, community-story,
+refresh, and presentation work is live.
 
 ## Goal
 

@@ -24,12 +24,13 @@ EXPECTED_DATASETS = {
         {
             "operational_supervisor_person_filter_label",
             "field_team_person_filter_label",
+            "reporting_form_name",
         },
     ),
     "lsm_field_progress_workday": (
         186,
         "workday_date",
-        {"snapshot_progress_ratio", "daily_targets_worked"},
+        {"campaign_locations_reached_ratio", "daily_locations_reached"},
         {
             "operational_supervisor_person_filter_label",
             "field_team_person_filter_label",
@@ -44,7 +45,18 @@ EXPECTED_DATASETS = {
             "expected_managed_teams",
             "reported_managed_teams",
             "missing_managed_teams",
-            "direct_snapshot_progress_ratio",
+            "field_team_campaign_locations_reached_ratio",
+            "field_team_campaign_start_locations",
+            "field_team_campaign_locations_reached",
+            "field_team_campaign_locations_remaining",
+            "temporarily_managed_sources",
+            "permanently_managed_sources",
+            "initiative_managed_sources",
+            "local_authority_managed_sources",
+            "field_teams_reporting_community_support",
+            "supporting_community_teams",
+            "community_participants",
+            "tires_collected",
         },
         {
             "operational_supervisor_person_filter_label",
@@ -86,9 +98,15 @@ EXPECTED_DATASETS = {
         192,
         "workday_date",
         {
-            "inspected_details",
+            "breeding_source_inspections",
+            "larval_result_inspections",
+            "larval_positive_inspections",
             "larval_positivity_ratio",
-            "positive_response_coverage_ratio",
+            "intervention_recorded_inspections",
+            "positive_inspections_with_intervention",
+            "positive_source_intervention_coverage_ratio",
+            "temphos_applied_inspections",
+            "growth_regulator_applied_inspections",
             "reported_temphos_ml",
             "reported_growth_regulator_grams",
         },
@@ -103,22 +121,27 @@ EXPECTED_DATASETS = {
     "lsm_field_intervention_category_workday": (
         193,
         "workday_date",
-        {"intervention_details", "larval_positive_intervention_details"},
+        {
+            "intervention_type_inspections",
+            "larval_positive_intervention_type_inspections",
+        },
         {
             "operational_supervisor_person_filter_label",
             "field_team_person_filter_label",
             "governorate_name",
             "district_name",
-            "intervention_category_name",
+            "intervention_type_display_name",
         },
     ),
     "lsm_campaign_pulse_workday": (
         194,
         "workday_date",
         {
-            "snapshot_progress_ratio",
-            "cumulative_snapshot_targets",
-            "daily_targets_worked",
+            "campaign_locations_reached_ratio",
+            "campaign_start_locations",
+            "campaign_locations_reached",
+            "campaign_locations_remaining",
+            "daily_locations_reached",
             "field_reporting_coverage_ratio",
             "supervision_reporting_coverage_ratio",
             "hours_since_latest_progress_report",
@@ -134,27 +157,36 @@ EXPECTED_DATASETS = {
 }
 
 EXPECTED_CHARTS = {
-    "O01": (635, "Campaign Snapshot Target Progress", "big_number", 194),
-    "O02": (636, "Snapshot Targets Reached", "big_number", 194),
-    "O03": (637, "Latest Workday Targets Worked", "big_number", 194),
+    "O01": (635, "Campaign Locations Reached (%)", "big_number", 194),
+    "O02": (636, "Campaign Locations Reached", "big_number", 194),
+    "O03": (637, "Latest Workday Locations Reached", "big_number", 194),
     "O04": (638, "Field Team Reporting Coverage", "big_number", 194),
     "O05": (639, "Teams Covered By Supervisor Reports", "big_number", 194),
     "O06": (640, "Hours Since Latest Progress Report", "big_number", 194),
-    "O07": (641, "Daily Output And Cumulative Progress", "mixed_timeseries", 194),
-    "R02": (611, "Configured And Observed Team-Workdays", "echarts_timeseries_bar", 185),
+    "O07": (641, "Daily Locations Reached And Campaign Progress", "mixed_timeseries", 194),
+    "O08": (664, "Campaign Start Locations", "big_number", 194),
+    "O09": (665, "Campaign Locations Remaining", "big_number", 194),
+    "O10": (666, "Latest Operational Report Time", "table", 194),
+    "R02": (611, "Reporting Teams By Form And Workday", "echarts_timeseries_bar", 185),
     "S01": (620, "Supervisor Reporting Coverage", "echarts_timeseries_bar", 187),
-    "S02": (621, "Supervisor And Direct Progress Comparison", "table", 187),
-    "T01": (642, "Team Workday Output Heatmap", "heatmap_v2", 194),
+    "S02": (621, "Supervisor Report And Field Team Progress", "table", 187),
+    "S06": (667, "Supervisor-Reported Breeding-Source Management", "echarts_timeseries_bar", 187),
+    "S07": (668, "Community Support Reported By Supervisor", "echarts_timeseries_bar", 187),
+    "S08": (669, "Tires Collected By Supervisor", "echarts_timeseries_bar", 187),
+    "T01": (642, "Locations Reached By Team And Workday", "heatmap_v2", 194),
     "F04": (617, "Field Workload And Reported Outputs", "mixed_timeseries", 186),
     "S04": (623, "Team Progress For Management Feedback", "table", 187),
     "FR01": (643, "Breeding Sources Inspected", "echarts_timeseries_bar", 192),
     "FR02": (644, "Positivity By Breeding Source", "echarts_timeseries_bar", 192),
-    "FR03": (645, "Positive Source Response Coverage", "echarts_timeseries_bar", 192),
+    "FR03": (645, "Positive Sources With Intervention (%)", "echarts_timeseries_bar", 192),
     "FR04": (646, "Positive Sources By Supervisor And Type", "heatmap_v2", 192),
-    "FR05": (647, "Intervention Categories By Workday", "echarts_timeseries_bar", 193),
+    "FR05": (647, "Intervention Types By Workday", "echarts_timeseries_bar", 193),
     "FR06": (648, "Field-Applied Temphos (mL)", "echarts_timeseries_bar", 192),
     "FR07": (649, "Field-Applied Growth Regulator (g)", "echarts_timeseries_bar", 192),
-    "E01": (628, "Entomology Visits And Detail Activity", "echarts_timeseries_bar", 191),
+    "FR08": (661, "Larval Positivity Counts By Breeding Source", "echarts_timeseries_bar", 192),
+    "FR09": (662, "Intervention Counts By Breeding Source", "echarts_timeseries_bar", 192),
+    "FR10": (663, "Product-Applied Inspections By Workday", "echarts_timeseries_bar", 192),
+    "E01": (628, "Entomology Visits And Observations", "echarts_timeseries_bar", 191),
     "E02": (629, "Entomology Positivity Measures", "echarts_timeseries_bar", 191),
     "E04": (631, "Collected Adults And Habitat Observations", "echarts_timeseries_bar", 191),
     "E03": (630, "Entomology Observation Summary", "table", 191),
@@ -179,19 +211,53 @@ EMIT_FILTER_REQUIRED_CHART_IDS = {
     629,
     631,
     632,
-    *range(641, 652),
+    641,
+    643,
+    644,
+    645,
+    647,
+    648,
+    649,
+    650,
+    651,
+    661,
+    662,
+    663,
+    667,
+    668,
+    669,
+}
+
+# Superset's dashboard editor persists Big Number and native heatmap charts as
+# native-filter receivers without dashboard cross-filter emitter entries.
+# Their shared dimensions remain filterable; supported bars, mixed charts, and
+# tables retain explicit global cross-filter emission.
+RECEIVE_ONLY_CROSS_FILTER_CHART_IDS = {
+    635,
+    636,
+    637,
+    638,
+    639,
+    640,
+    642,
+    646,
+    664,
+    665,
 }
 
 EXPECTED_TABS = {
     "TAB-lsm-campaign-overview": (
         "Campaign Overview",
-        {635, 636, 637, 638, 639, 640, 641, 611},
+        {635, 636, 637, 638, 639, 640, 641, 664, 665, 666, 611},
     ),
-    "TAB-lsm-supervisor-progress": ("Supervisor Progress", {620, 621}),
+    "TAB-lsm-supervisor-progress": (
+        "Supervisor Progress",
+        {620, 621, 667, 668, 669},
+    ),
     "TAB-lsm-team-progress": ("Team Progress", {642, 617, 623}),
     "TAB-lsm-field-risk-response": (
-        "Field Risk And Larvicide Response",
-        {643, 644, 645, 646, 647, 648, 649},
+        "Breeding Sources And Field Interventions",
+        {643, 644, 645, 646, 647, 648, 649, 661, 662, 663},
     ),
     "TAB-lsm-entomology-signals": (
         "Entomology Signals",
@@ -311,6 +377,10 @@ def query_filter_pairs(query):
     }
 
 
+def metric_label(metric):
+    return metric if isinstance(metric, str) else metric.get("label")
+
+
 app = create_app()
 
 with app.app_context():
@@ -390,6 +460,35 @@ with app.app_context():
             raise SystemExit(f"chart owner mismatch: {chart_id}")
         params = json.loads(chart.params or "{}")
         serialized = json.dumps(params).lower()
+        visible_metric_labels = [
+            metric_label(metric)
+            for key in ("metric", "metrics", "metrics_b")
+            for metric in (
+                params.get(key, [])
+                if isinstance(params.get(key, []), list)
+                else [params.get(key)]
+            )
+            if metric is not None
+        ]
+        visible_text = " | ".join(
+            [chart.slice_name, *visible_metric_labels]
+        ).lower()
+        if any(
+            forbidden in visible_text
+            for forbidden in (
+                "go-live",
+                "snapshot",
+                "direct field",
+                "direct-field",
+                "habitat details",
+                "adult classification details",
+                "response reported",
+                "positive with response",
+            )
+        ):
+            raise SystemExit(
+                f"technical vocabulary leaked into chart presentation: {chart_id}"
+            )
         if params.get("datasource") != f"{dataset_id}__table":
             raise SystemExit(f"chart datasource parameter mismatch: {chart_id}")
         if any(
@@ -414,11 +513,13 @@ with app.app_context():
         raise SystemExit("dashboard chart relationship does not match target")
 
     r02 = json.loads(db.session.get(Slice, 611).params)
-    if r02.get("metrics") != [
-        "observed_reporting_teams",
-        "not_yet_observed_team_workdays",
-    ] or r02.get("stack") != "Stack":
-        raise SystemExit("R02 observed/not-yet reporting semantics changed")
+    if [metric_label(metric) for metric in r02.get("metrics", [])] != [
+        "Configured Reporting Teams",
+        "Reporting Teams",
+    ] or r02.get("groupby") != ["reporting_form_name"] or r02.get(
+        "stack"
+    ) is not None:
+        raise SystemExit("R02 form/workday reporting semantics changed")
 
     f04 = json.loads(db.session.get(Slice, 617).params)
     if (
@@ -438,7 +539,7 @@ with app.app_context():
     ]:
         raise SystemExit("E02 positivity measures changed")
 
-    for chart_id in range(635, 641):
+    for chart_id in (*range(635, 641), 664, 665):
         chart = db.session.get(Slice, chart_id)
         params = json.loads(chart.params)
         context = json.loads(chart.query_context or "{}")
@@ -466,31 +567,114 @@ with app.app_context():
     overview_context = json.loads(overview_mixed.query_context or "{}")
     if (
         len(overview_context.get("queries", [])) != 2
-        or overview_context["queries"][0].get("metrics")
-        != ["daily_targets_worked"]
-        or overview_context["queries"][1].get("metrics")
-        != ["snapshot_progress_ratio"]
+        or [
+            metric_label(metric)
+            for metric in overview_context["queries"][0].get("metrics", [])
+        ]
+        != ["Daily Locations Reached"]
+        or [
+            metric_label(metric)
+            for metric in overview_context["queries"][1].get("metrics", [])
+        ]
+        != ["Campaign Locations Reached (%)"]
     ):
         raise SystemExit("overview mixed chart does not preserve both axes")
 
-    for chart_id, expected_groupby in (
-        (642, "field_team_person_filter_label"),
-        (646, "operational_supervisor_person_filter_label"),
+    for chart_id, expected_groupby, expected_metric in (
+        (642, "field_team_person_filter_label", "Daily Locations Reached"),
+        (
+            646,
+            "operational_supervisor_person_filter_label",
+            "Larval-Positive Inspections",
+        ),
     ):
         params = json.loads(db.session.get(Slice, chart_id).params)
-        if params.get("viz_type") != "heatmap_v2" or params.get("groupby") != expected_groupby:
+        if (
+            params.get("viz_type") != "heatmap_v2"
+            or params.get("groupby") != expected_groupby
+            or params.get("metric") != expected_metric
+        ):
             raise SystemExit(f"native heatmap presentation changed: {chart_id}")
 
     intervention = json.loads(db.session.get(Slice, 647).params)
-    if intervention.get("stack") is not None:
-        raise SystemExit("multi-select intervention categories were stacked")
+    if (
+        intervention.get("stack") is not None
+        or intervention.get("groupby") != ["intervention_type_display_name"]
+        or [
+            metric_label(metric) for metric in intervention.get("metrics", [])
+        ]
+        != ["Inspections"]
+    ):
+        raise SystemExit("multi-select intervention types changed or were stacked")
 
-    for chart_id, metric in (
-        (648, "reported_temphos_ml"),
-        (649, "reported_growth_regulator_grams"),
+    team_table = json.loads(db.session.get(Slice, 623).params)
+    team_metric_labels = {
+        metric_label(metric) for metric in team_table.get("metrics", [])
+    }
+    for required_metric in (
+        "Campaign Start Locations",
+        "Campaign Locations Reached",
+        "Campaign Locations Remaining",
+        "Campaign Locations Reached (%)",
+    ):
+        if required_metric not in team_metric_labels:
+            raise SystemExit(
+                f"team table omits required progress metric: {required_metric}"
+            )
+
+    exact_time = json.loads(db.session.get(Slice, 666).params)
+    exact_time_labels = {
+        metric.get("label")
+        for metric in exact_time.get("metrics", [])
+        if isinstance(metric, dict)
+    }
+    if exact_time_labels != {
+        "Latest Field Team Report",
+        "Latest Supervisor Report",
+        "Latest Operational Report",
+    }:
+        raise SystemExit("exact operational reporting-time table changed")
+
+    expected_multi_metrics = {
+        661: {"Inspections With Larval Result", "Larval-Positive Inspections"},
+        662: {
+            "Breeding-Source Inspections",
+            "Inspections With Intervention",
+            "Larval-Positive Inspections",
+            "Positive Inspections With Intervention",
+        },
+        663: {
+            "Temphos-Applied Inspections",
+            "Growth-Regulator-Applied Inspections",
+        },
+        667: {
+            "Temporary Management (Drainage)",
+            "Permanent Management (Filling/Removal)",
+            "Managed Through Community Initiatives",
+            "Managed Through Local Authorities",
+        },
+        668: {
+            "Field Teams Reporting Community Support",
+            "Supporting Community Teams",
+            "Community Participants",
+        },
+        669: {"Tires Collected"},
+    }
+    for chart_id, expected_metrics in expected_multi_metrics.items():
+        params = json.loads(db.session.get(Slice, chart_id).params)
+        if {
+            metric_label(metric) for metric in params.get("metrics", [])
+        } != expected_metrics:
+            raise SystemExit(f"management measure set changed: {chart_id}")
+
+    for chart_id, label in (
+        (648, "Temphos Applied (mL)"),
+        (649, "Growth Regulator Applied (g)"),
     ):
         params = json.loads(db.session.get(Slice, chart_id).params)
-        if params.get("metrics") != [metric]:
+        if [
+            metric_label(metric) for metric in params.get("metrics", [])
+        ] != [label]:
             raise SystemExit(f"field product quantity changed: {chart_id}")
 
     for chart_id, unit in ((650, "gram"), (651, "ml")):
@@ -533,7 +717,7 @@ with app.app_context():
         if isinstance(item, dict) and item.get("type") == "CHART"
     ]
     component_chart_ids = [item.get("meta", {}).get("chartId") for item in chart_components]
-    if len(component_chart_ids) != 29 or set(component_chart_ids) != expected_chart_ids:
+    if len(component_chart_ids) != 38 or set(component_chart_ids) != expected_chart_ids:
         raise SystemExit("layout does not contain every target chart exactly once")
 
     tabs = [
@@ -581,6 +765,7 @@ with app.app_context():
         chart_id: dataset_id
         for chart_id, _, _, dataset_id in EXPECTED_CHARTS.values()
     }
+    scope_errors = []
     for filter_name, expected_targets in EXPECTED_FILTER_TARGETS.items():
         item = filter_by_name[filter_name]
         targets = {
@@ -599,18 +784,41 @@ with app.app_context():
             for chart_id, dataset_id in dataset_by_chart_id.items()
             if dataset_id in target_dataset_ids
         }
-        if set(item.get("chartsInScope", [])) != expected_scope:
-            raise SystemExit(f"native filter chart scope changed: {filter_name}")
-        if set(item.get("tabsInScope", [])) != {
+        actual_scope = set(item.get("chartsInScope", []))
+        if actual_scope != expected_scope:
+            scope_errors.append(
+                f"native filter chart scope changed: {filter_name}|"
+                f"missing={sorted(expected_scope - actual_scope)}|"
+                f"unexpected={sorted(actual_scope - expected_scope)}"
+            )
+        expected_tab_scope = {
             chart_tab[chart_id] for chart_id in expected_scope
-        }:
-            raise SystemExit(f"native filter tab scope changed: {filter_name}")
+        }
+        actual_tab_scope = set(item.get("tabsInScope", []))
+        if actual_tab_scope != expected_tab_scope:
+            scope_errors.append(
+                f"native filter tab scope changed: {filter_name}|"
+                f"missing={sorted(expected_tab_scope - actual_tab_scope)}|"
+                f"unexpected={sorted(actual_tab_scope - expected_tab_scope)}"
+            )
         if item.get("defaultDataMask", {}).get("filterState"):
             raise SystemExit(f"native filter has a hidden default: {filter_name}")
 
+    if scope_errors:
+        raise SystemExit("\n".join(scope_errors))
+
     chart_configuration = metadata.get("chart_configuration", {})
-    if set(chart_configuration) != {str(chart_id) for chart_id in expected_chart_ids}:
-        raise SystemExit("cross-filter chart coverage is incomplete")
+    expected_configuration_ids = {
+        str(chart_id)
+        for chart_id in expected_chart_ids - RECEIVE_ONLY_CROSS_FILTER_CHART_IDS
+    }
+    actual_configuration_ids = set(chart_configuration)
+    if actual_configuration_ids != expected_configuration_ids:
+        raise SystemExit(
+            "cross-filter chart coverage changed|"
+            f"missing={sorted(expected_configuration_ids - actual_configuration_ids)}|"
+            f"unexpected={sorted(actual_configuration_ids - expected_configuration_ids)}"
+        )
     if any(
         item.get("crossFilters", {}).get("scope") != "global"
         for item in chart_configuration.values()
@@ -618,7 +826,7 @@ with app.app_context():
         raise SystemExit("one or more cross-filter scopes are not global")
 
     print(
-        f"dashboard_id={dashboard.id}|tabs=7|charts=29|filters=5|"
+        f"dashboard_id={dashboard.id}|tabs=7|charts=38|filters=5|"
         f"owners=admin|published={dashboard.published}|refresh_frequency=0"
     )
     print(
