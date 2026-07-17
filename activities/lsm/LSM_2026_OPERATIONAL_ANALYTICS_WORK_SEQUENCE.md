@@ -4,8 +4,8 @@ Date: 2026-07-15
 
 Status: active execution sequence for the July 2026 LSM activity. Step 15 has
 landed the remote serving additions and the published seven-tab Superset
-composition. Browser visual/cross-filter acceptance and user polish are the
-current execution boundary.
+composition. Step 16 is the active management-language, progress, intervention,
+and community-story completion boundary.
 
 ## Goal
 
@@ -657,6 +657,132 @@ Pause only for a source ambiguity that changes an accepted metric, a materially
 different serving-grain choice, an unsupported Superset presentation that
 requires the user's exact manual UI action, or unavailable remote services
 after all repository work that can proceed safely is complete.
+
+## Step 16 - Complete The Management Language And Operational Story
+
+The 2026-07-17 evidence review accepted that the saved calculations are
+structurally sound while several technical terms and management-story gaps
+remain visible. This step owns their completion; later sessions must not reopen
+whether the gaps exist before continuing the sequence.
+
+### Accepted terminology boundary
+
+Technical SQL and lineage names may retain `go_live`, `snapshot`, `detail`, and
+`direct` where they precisely describe capture lifecycle, repeated-event grain,
+or provenance. They are not suitable as unexplained dashboard language.
+
+Use these presentation meanings consistently:
+
+| technical concept | accepted operational presentation |
+| --- | --- |
+| fixed go-live snapshot target scope | Campaign Start Target List |
+| current live target scope | Current Target List |
+| cumulative snapshot targets reached | Campaign Locations Reached |
+| snapshot progress ratio | Campaign Locations Reached (%) |
+| direct field evidence | Field Team Report or Field Team Progress, according to the measure |
+| field `detail` | Breeding-Source Inspection |
+| entomology `detail` | Habitat Observation or Adult Mosquito Observation according to repeat family |
+| larvicide `detail` | Movement Record |
+| supervision `detail` | Team Report Entry |
+| quality `detail` | Affected Source Record |
+
+`Intervention Type` means the selected `breedingsources.lsm_type` option. The
+current option authority is:
+
+| source option | accepted presentation |
+| --- | --- |
+| `temporary` | Temporary Source Management (Drainage) |
+| `permanent` | Permanent Source Management (Filling/Removal) |
+| `larviciding` | Larvicide Application |
+
+`Intervention Recorded` is broader than `Intervention Type Selected`: it means
+that an inspection has at least one selected intervention type, a positive
+Temphos quantity, or a positive growth-regulator quantity. Use `Positive Source
+With Intervention` and `Positive Sources With Intervention (%)` for the
+positive-source subset and ratio. Do not use `response` for these measures.
+
+Supervisor-reported temporary/permanent management totals are aggregate
+management outputs at selected-team/workday grain. Field intervention types are
+inspection-level observations. Keep both visible and labelled by source; never
+merge their counts or imply that they reconcile one-for-one.
+
+### Accepted management completion
+
+The target composition must additionally make these values plain without
+changing existing grains or manufacturing performance truth:
+
+- campaign-start location total, locations reached, locations remaining, and
+  percentage reached;
+- the same four measures for each field team under its operational supervisor;
+- daily field-team locations reached, field-team reporting status, latest field
+  team report, latest supervisor report, and reconciliation status;
+- exact latest operational report time as well as elapsed hours;
+- compact reporting coverage by form and workday;
+- breeding-source positivity with positive and answered inspection counts
+  visible alongside the ratio;
+- inspections with any recorded intervention and positive inspections with an
+  intervention, with numerator and denominator visible alongside each ratio;
+- comparable Temphos-applied and growth-regulator-applied inspection counts,
+  while their mL and gram quantities stay in separate charts;
+- intervention activity by workday, field team, supervisor, target location,
+  breeding-source type, and intervention type where the selected view or filter
+  applies; and
+- supervisor-reported temporary/permanent source management, initiative/local-
+  authority action, tires collected, supporting community teams, and community
+  participants by workday, field team, and supervisor.
+
+The old `Reported Management Outputs` raw table is not accepted as the target
+presentation. Reuse its existing supervision grain and measures in purposeful
+charts and compact supervisor/team drill context. The currently empty official-
+or-community supporting-party field remains available in the dataset and
+truthfully empty; it does not gate the populated management outputs.
+
+Campaign and team target progress count a target location after at least one
+accepted field-work record. They do not claim complete coverage inside that
+location. The source currently provides no daily team quota. Therefore expose
+coverage and remaining locations now, but do not label a team ahead, behind, on
+track, good, or poor until an explicit pace rule is selected.
+
+### Execution order
+
+Work in this order and continue automatically after each check passes:
+
+1. patch the operational contract and dashboard specification with this
+   accepted terminology, source distinction, visible-measure set, and pace
+   boundary;
+2. replace durable field-risk `response` metric names with `intervention`
+   names through build/check SQL, serving columns, Superset metadata, chart
+   definitions, validators, and user guides; retain no ambiguous visible alias;
+3. add aggregate-safe remaining-location and plainly visible team/campaign
+   progress measures using the existing campaign-pulse and supervision grains;
+4. expose the accepted intervention numerator/denominator and product-treated
+   inspection measures without multiplying multi-select categories or mixing
+   mass and volume;
+5. use the existing supervision grain for source-management and community-
+   participation charts; profile only the exact saved query shapes needed and
+   do not add a duplicate database view merely for layout;
+6. update the repository-owned manual refresh/check path, apply the SQL change
+   to remote `datarun_meta`, refresh sequentially, and reconcile keys, counts,
+   ratios, units, and current source advancement;
+7. update Superset datasets and charts through bounded metadata/chart/layout
+   operations that preserve the five native filters, seven deferred tabs,
+   user layout edits, role distinctions, and exact query contexts;
+8. validate each changed chart and tab sequentially, record asset changes and
+   dated acceptance evidence, update both user guides, review the diff, stage
+   explicit paths, and commit the completed slice; and
+9. after all unblocked work is live, pause for the operational selection that
+   defines any later behind-target or required-pace measure.
+
+For the pace selection, present only evidence-backed alternatives: an explicit
+team/day quota supplied by operations, an explicitly accepted equal campaign-
+day trajectory, or continued display of percentage/remaining locations without
+a status label. This is the only planned semantic pause in Step 16.
+
+Step 16 is accepted when technical terms remain confined to technical surfaces,
+all visible labels use the operational vocabulary above, campaign/team progress
+is readable without mental division, intervention and supervisor-reported
+management outputs remain separate and source-faithful, the listed management
+visuals pass same-grain SQL reconciliation, and no pace grade has been invented.
 
 ## Completion
 
