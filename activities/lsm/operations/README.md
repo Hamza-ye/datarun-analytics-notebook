@@ -21,6 +21,13 @@ sequentially so only one layered calculation consumes PostgreSQL memory at a
 time. Each concurrent replacement keeps its previous successful rows readable
 until the new exact result is ready.
 
+The regular projections retain a five-minute statement guard. The full
+data-quality diagnostic rebuild has a projection-local 15-minute guard because
+it evaluates all visible issue families and grows more quickly during campaign
+submission bursts. The command prints each projection name and elapsed time;
+an error therefore identifies the exact step that stopped. A timeout still
+fails the run and does not acknowledge the source advance.
+
 Airbyte extraction metadata is private controller input only. Dashboard time,
 freshness, ordering, and tie-breaking continue to use the operational columns
 defined by the LSM contract. Reference/configuration changes outside the three
