@@ -1366,7 +1366,7 @@ than approximated.
 
 ## Step 20 - Build The Separate Campaign Performance Dashboard
 
-Status: selected and in progress; dashboard 194 remains frozen
+Status: completed on 2026-07-18; dashboard 194 remained frozen
 
 The accepted design is the bounded three-tab combination documented in the
 [Campaign Performance Dashboard Specification](dashboards/LSM_2026_CAMPAIGN_PERFORMANCE_DASHBOARD_SPEC.md):
@@ -1461,6 +1461,14 @@ dated acceptance checkpoint containing:
 
 Update only the necessary activity/dashboard routing indexes. Commit the
 specification, automation, and live acceptance in bounded slices.
+
+Step 20 is accepted. Draft dashboard 197 contains sixteen isolated charts over
+physical datasets 200–202, three deferred tabs, five horizontal common filters,
+and owners `admin` and `adel`. It remains unpublished. All saved queries passed
+sequentially, dashboard 194 contains none of the new charts, and no manual
+presentation handoff was required. The live evidence and review boundary are
+recorded in
+[lsm024](provenance/lsm024_campaign_performance_dashboard_2026-07-18.md).
 
 ## Completion
 

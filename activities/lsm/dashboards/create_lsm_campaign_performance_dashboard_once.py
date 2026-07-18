@@ -26,9 +26,6 @@ DASHBOARD_TITLE = "LSM July 2026 - Campaign Performance"
 DASHBOARD_SLUG = "lsm-july-2026-campaign-performance"
 PROTECTED_DASHBOARD_ID = 194
 APPLY = os.environ.get("LSM_CAMPAIGN_PERFORMANCE_CREATE_APPLY") == "1"
-VALIDATE_QUERIES = (
-    os.environ.get("LSM_CAMPAIGN_PERFORMANCE_VALIDATE_QUERIES") == "1"
-)
 
 DATASETS = {
     "event": (200, "lsm_field_event_fact"),
@@ -1268,42 +1265,6 @@ def create_chart(db, owners, code, spec):
     return chart
 
 
-def validate_chart_queries(app, charts, admin):
-    """Execute each stored query context once through Superset's server path."""
-
-    import time
-
-    from flask import g
-    from superset.charts.schemas import ChartDataQueryContextSchema
-    from superset.commands.chart.data.get_data_command import ChartDataCommand
-
-    with app.test_request_context():
-        g.user = admin
-        for code, chart in sorted(charts.items()):
-            started = time.monotonic()
-            context = ChartDataQueryContextSchema().load(
-                json.loads(chart.query_context)
-            )
-            command = ChartDataCommand(context)
-            command.validate()
-            result = command.run()
-            queries = result.get("queries", [])
-            errors = [
-                query.get("error")
-                for query in queries
-                if query.get("error")
-            ]
-            if errors:
-                raise SystemExit(
-                    f"Saved query failed for {code}: {errors}"
-                )
-            elapsed_ms = round((time.monotonic() - started) * 1000)
-            print(
-                f"query_ok|{code}|queries={len(queries)}|"
-                f"elapsed_ms={elapsed_ms}"
-            )
-
-
 def main():
     app = create_app()
     with app.app_context():
@@ -1399,9 +1360,6 @@ def main():
             raise SystemExit(
                 "Protected dashboard 194 changed in the creation transaction"
             )
-
-        if VALIDATE_QUERIES:
-            validate_chart_queries(app, charts, admin)
 
         if not APPLY:
             created = [

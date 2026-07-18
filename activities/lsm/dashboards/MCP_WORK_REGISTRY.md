@@ -7,12 +7,13 @@ Preview-only charts are not listed. Every saved virtual dataset, chart,
 dashboard, or saved SQL query must be added after Superset returns its ID or
 UUID.
 
-Current standing: thirteen target datasets, 39 charts, and the published
-daily-operations dashboard are saved on the active `datarun_meta` connection.
-The dashboard and every target dataset/chart are owned by `admin`. Exact native
-query contexts preserve the headline `LAST_VALUE`, mixed-axis, heatmap, and
-unit-filter presentations; no weaker chart or dashboard note/markdown replaced
-them. The tracked validator keeps live dataset counts behind the explicit
+Current standing: the published daily-operations dashboard remains frozen with
+its 41 charts. A separate unpublished campaign-performance dashboard uses
+sixteen isolated charts over physical datasets 200–202 and is owned by `admin`
+and `adel`. Exact native query contexts preserve the gauge, `LAST_VALUE`,
+mixed-axis, bubble, heatmap, server-paginated table, and unit-safe
+presentations; no weaker chart or dashboard note/markdown replaced them. The
+tracked validator keeps live dataset counts behind the explicit
 `LSM_VALIDATE_LIVE_COUNTS=1` opt-in.
 
 Runtime standing: the dashboard uses seven native deferred tabs; every retained
@@ -123,3 +124,20 @@ one Airbyte job according to the current operator configuration.
 | 2026-07-18 | bounded rebase | charts | 635-638, 641-642, 664-665 | campaign and team target progress | physical dataset 201 | active | exact old-value preservation; latest observed workday keeps complete zero-state denominators; chart types, axes, labels, and units retained |
 | 2026-07-18 | create | charts | 677-679 | target status, planned/actual workdays, and target results | physical dataset 201 / TP02-TP04 | active | stacked status bar, native heatmap, and full-width target table; common filters and cross-filtering; all saved queries passed in 209-476 ms |
 | 2026-07-18 | bounded additive update | dashboard | 194 | LSM July 2026 - Daily Operations | charts 677-679 / dataset 201 | active/frozen | appended only to Team Progress; five horizontal native filters, prior layout, owners, Raw Data, and all other charts preserved; final 41-chart metadata validator passed |
+| 2026-07-18 | create | dashboard | 197 | `LSM July 2026 - Campaign Performance` | physical datasets 200–202 | draft/unpublished | owners `admin` and `adel`; three deferred tabs; five horizontal common filters; no Markdown or CSS; dashboard 194 isolated |
+| 2026-07-18 | create | chart | 696 | `CP01 · Campaign Locations Reached (%)` | dataset 201 / CP01 | draft | native gauge; fixed 0–100% range; distinct-target curated ratio |
+| 2026-07-18 | create | chart | 697 | `CP02 · Campaign Locations Reached` | dataset 201 / CP02 | draft | native Big Number; latest observed Workday through `LAST_VALUE` |
+| 2026-07-18 | create | chart | 698 | `CP03 · Campaign Locations Remaining` | dataset 201 / CP03 | draft | native Big Number; no pace grade |
+| 2026-07-18 | create | chart | 699 | `CP04 · Field Team Reporting Coverage` | dataset 201 / CP04 | draft | native Big Number; reporting/configured ratio |
+| 2026-07-18 | create | chart | 700 | `CP05 · Daily Locations Reached And Campaign Progress` | dataset 201 / CP05 | draft | mixed time series; daily counts and cumulative percentage on separate axes |
+| 2026-07-18 | create | chart | 701 | `CP06 · Target Reporting Status By Workday` | dataset 201 / CP06 | draft | stacked absolute status counts by observed Workday |
+| 2026-07-18 | create | chart | 702 | `RA01 · Breeding Source Risk And Intervention` | dataset 200 / RA01 | draft | native bubble; positivity × intervention coverage; inspection-count size; receive-only |
+| 2026-07-18 | create | chart | 703 | `RA02 · Breeding Sources By Length And Width` | dataset 200 / RA02 | draft | native heatmap; size-applicable categorical bands; receive-only |
+| 2026-07-18 | create | chart | 704 | `RA03 · Intervention Types By Workday` | dataset 202 / RA03 | draft | native heatmap; non-exclusive intervention selections; receive-only |
+| 2026-07-18 | create | chart | 705 | `RA04 · Field-Applied Larvicide By Workday` | dataset 200 / RA04 | draft | mixed time series; Temphos mL and growth-regulator g on separate axes |
+| 2026-07-18 | create | chart | 706 | `RS01 · Supervisor Progress And Team Reporting` | dataset 201 / RS01 | draft | grouped horizontal progress/reporting comparison |
+| 2026-07-18 | create | chart | 707 | `RS02 · Team Progress In Selected Scope` | dataset 201 / RS02 | draft | lowest-15 horizontal team comparison before Supervisor selection |
+| 2026-07-18 | create | chart | 708 | `RS03 · Governorate Campaign Progress` | dataset 201 / RS03 | draft | horizontal campaign-progress comparison |
+| 2026-07-18 | create | chart | 709 | `RS04 · District Campaign Progress` | dataset 201 / RS04 | draft | lowest-25 horizontal district comparison before Governorate selection |
+| 2026-07-18 | create | chart | 710 | `RS05 · Planned And Actual Workdays` | dataset 201 / RS05 | draft | native planned × actual Workday heatmap; receive-only |
+| 2026-07-18 | create | chart | 711 | `RS06 · Target Reporting And Field Results` | dataset 201 / RS06 | draft | only permanent table; full width; 100-row server pages; full-population filtered export limit |

@@ -150,6 +150,10 @@ when reassessing LSM configuration.
   prototypes for the separate management dashboard; the selected combination
   is governed by the
   [Campaign Performance Dashboard Specification](dashboards/LSM_2026_CAMPAIGN_PERFORMANCE_DASHBOARD_SPEC.md).
+- [Campaign-performance dashboard checkpoint](provenance/lsm024_campaign_performance_dashboard_2026-07-18.md):
+  draft dashboard 197, isolated charts 696–711, exact three-tab/filter
+  acceptance, sequential saved-query results, and the user publication
+  boundary.
 - [Operational refresh control](operations/README.md): current manual campaign
   refresh procedure; timer artifacts remain parked pending an explicit later
   operating decision.
