@@ -2,11 +2,11 @@
 
 Date: 2026-07-15
 
-Status: active execution sequence for the July 2026 LSM activity. Steps 15 and
-16 have landed and passed remote database plus Superset acceptance. The
-sequence is paused only at Step 16's explicit pace/behind-target selection; all
-unblocked management-language, progress, intervention, community-story,
-refresh, and presentation work is live.
+Status: active execution sequence for the July 2026 LSM activity. Steps 15
+through 17 have landed and passed remote database plus Superset acceptance.
+Step 16's optional pace/behind-target classification remains deferred until
+operations asks for it or supplies a pace rule. Step 18 is the active,
+unblocked target-level observed-fact and village-progress sequence.
 
 ## Goal
 
@@ -853,6 +853,167 @@ inspection rows, the saved native heatmap query passed, and the bounded live
 patch preserved the existing dashboard and horizontal filter orientation.
 The dated acceptance evidence is
 [lsm013](provenance/lsm013_breeding_source_size_dashboard_2026-07-17.md).
+
+## Step 18 - Materialize Target-Level Field And Supervision Facts
+
+The accepted evidence and design are recorded in
+[lsm014](provenance/lsm014_target_level_event_fact_profile_2026-07-18.md).
+This step closes the missing pay-once path from exact current field/supervision
+events to target-level operational drill-through. It does not create one
+universal wide fact across the five forms, replace the canonical public source
+path with `pivot`, or add generic audit surfaces.
+
+### Fixed semantic boundaries
+
+Field and supervision forms keep separate facts because their grains and
+meanings differ:
+
+```text
+public submissions/events/tall canonical
+-> materialized field and supervision event facts
+-> village/workday and reported-team projections
+-> existing aggregate metric projections
+-> thin person-readable dashboard compositions
+-> Superset
+```
+
+The field event fact has one row per active field submission UID + active
+event ID and an explicit `event_role` of `submission_root` or
+`breeding_source_inspection`. Root answers and inspection answers remain
+separate; root rows must never be counted as inspections.
+
+The village/workday projection has one row per field assignment + target
+location + configured workday. It begins with the complete target-list
+population, retains targets with no reports, aggregates every accepted
+submission for that key, and unions observed outside-target work without
+discarding it. It must not silently choose only the latest submission.
+
+The supervision event fact has one row per active supervision submission UID +
+active event ID and an explicit `event_role` of `submission_root` or
+`reported_team_entry`. The reported-team projection remains one row per
+supervision submission UID + selected-team detail event. Any later latest-row
+selection remains an explicit metric-layer rule.
+
+Operational responsibility and administrative geography are independent.
+Field geography is resolved from each recorded or target-list target org unit.
+A supervisor team or field team may validly span multiple districts and
+multiple governorates. No fact or dashboard composition may infer one
+governorate or district from team identity, duplicate a supervisor/team report
+across its targets, or manufacture geography merely to make a filter apply.
+Supervision rows may retain their recorded submission org-unit context, but it
+must stay separately named and must not be presented as the selected field
+team's complete geographic scope.
+
+### Village/workday operational meaning
+
+The projection exposes these management reporting states:
+
+| status | meaning |
+| --- | --- |
+| `not_reported` | no accepted production field submission for the target/workday |
+| `reported_no_breeding_sources` | every accepted root answer says no and there are no inspection events |
+| `reported_sources_with_inspections` | a root answer says sources are present and at least one inspection is preserved |
+| `reported_sources_without_inspection_details` | a root answer says sources are present but no inspection event is available |
+| `multiple_reports_mixed_source_answers` | repeated submissions contain conflicting yes/no root answers |
+
+The first four are operational reporting states. The mixed state is necessary
+to prevent conflicting submissions from being silently simplified. Other
+root/detail contradictions remain in the existing quality surface rather than
+expanding the management projection with generic flags.
+
+Target membership uses:
+
+| status | meaning |
+| --- | --- |
+| `campaign_start_and_current_target` | present in both accepted target lists |
+| `removed_after_campaign_start` | present only in the Campaign Start Target List |
+| `added_after_campaign_start` | present only in the Current Target List |
+| `reported_outside_target_scope` | observed work has no membership in either list |
+
+Required village measures are submission count, inspection count, reported
+source count, larval-answer and positive counts, positivity ratio, intervention
+and positive-with-intervention counts and ratios, Temphos millilitres,
+growth-regulator grams, first/latest source and submission times, and daily/
+cumulative reached indicators. A reported-no-sources row has zero inspections
+and a null positivity ratio because it has no applicable denominator.
+
+The target-level surface carries Workday, Governorate, District, Operational
+Supervisor, Field Team, and Target Location. Target Location is initially a
+table and cross-filter dimension, not a sixth permanent native filter.
+
+### Sequenced work and acceptance
+
+Work in this order and continue automatically after each check passes:
+
+1. patch the observed and operational contracts with the accepted fact grains,
+   root/detail separation, repeated-submission behavior, geography boundary,
+   target statuses, measures, and non-goals;
+2. build and index the materialized field event fact from the accepted
+   canonical observed path, including submission/form times, workday metadata,
+   recorded assignment/team/target, target geography, current supervisor,
+   recorded creator identity, current team/supervisor occupants, target-list
+   memberships, root breeding-source presence, and every applicable typed
+   inspection value with option identity and readable labels;
+3. prove field source-event conservation, one row per submission/event,
+   root/detail role correctness, canonical-value compatibility, submitter and
+   occupant row preservation, target-geography provenance, repeated-submission
+   preservation, source isolation, and bounded build/query runtime;
+4. build and index the complete village/workday zero-state projection, union
+   outside-target observations, and prove its key, target-list conservation,
+   reporting-state truth table, null-safe ratios, repeated-report aggregation,
+   workday derivation, and five shared management dimensions;
+5. build and index the supervision event fact and submission-level
+   reported-team projection, preserving submitting supervisor, actual creator,
+   selected team, reported measures, times, lineage, current responsibility
+   context, and recorded submission geography without assigning a fabricated
+   team geography;
+6. prove supervision event/detail conservation, selected-team identity,
+   duplicate-submission preservation, person enrichment, applicable Workday/
+   Supervisor/Team filters, and the deliberate absence of inferred District or
+   Target axes;
+7. benchmark the new materializations, add them to the repository-owned
+   sequential manual refresh before dependent metrics, and extend refresh
+   acceptance so a source advance is acknowledged only after these facts and
+   projections pass;
+8. rebase existing field and supervision metric calculations one surface at a
+   time, requiring exact before/after keys and measures before removing any old
+   calculation path; a failed equivalence leaves that metric on its existing
+   source and does not block unrelated completed slices;
+9. add Superset datasets with complete column/metric metadata and conformed
+   filter mappings, then add a deferred `Village Progress` tab with one compact
+   status visual and one full-width target table; preserve the current live
+   dashboard layout, horizontal filter orientation, saved chart queries, units,
+   role distinctions, and user edits;
+10. review the existing Supervisor Progress drill against the new
+    submission-level projection and make any presentation change as a separate
+    explicit choice rather than silently replacing it; and
+11. validate saved queries, exports, cross-filtering, dashboard layout, source
+    conservation, refresh runtime, and current source advancement; update the
+    guides, registry, README routing, dated acceptance evidence, and commit
+    bounded slices with explicit staging.
+
+Pause only for an unresolved canonical field incompatibility, a failed
+conservation/equivalence invariant, a materially different target-status or
+dashboard-placement choice, an unsupported Superset presentation requiring the
+user's exact manual action, or unavailable remote services after all safe
+repository work has been completed. Ordinary source advancement, repeated
+submissions, zero-report targets, and cross-boundary team scope do not pause
+this sequence.
+
+Step 18 is accepted only when the materialized event facts are the checked
+pay-once inputs for the target-level projections, village status includes
+zero-report and repeated-report truth, existing metrics remain equivalent,
+manual refresh remains replayable, and management can drill from the five
+shared dimensions to a target location without fabricated geography or
+weakened presentation.
+
+The field-event-fact slice passed remote acceptance on 2026-07-18. It
+materialized 8,795 active events from 4,735 submissions and conserved all
+64,335 canonical values, including a canonical event-value payload that
+preserves compatible future field additions without widening the fact first.
+All grain, role, identity, geography, membership, known-field, and forbidden-
+dependency checks passed. The dated evidence is
+[lsm015](provenance/lsm015_field_event_fact_acceptance_2026-07-18.md).
 
 ## Completion
 

@@ -134,6 +134,23 @@ current field-work detail values are projected without aggregation. A field
 submission with no detail is retained in `lsm_observed_submission`, not
 manufactured as a detail.
 
+### `lsm_work.lsm_field_event_fact`
+
+One materialized row per active field submission UID + active event ID. An
+explicit `event_role` separates `submission_root` from
+`breeding_source_inspection`. It preserves the root answer to
+`presence_of_breeding_sites` and every applicable inspection value at its own
+event instance, together with typed values, stable option identity, readable
+labels, submission/form times, workday metadata, recorded assignment/team/
+target context, target-derived geography, current supervisor context, recorded
+creator identity, current team-position occupants, target-list membership, and
+source lineage.
+
+This is the pay-once current field-template fact. It is rebuilt from the same
+accepted canonical source path as the live observed views. It does not use
+`pivot`, combine values from different event instances, select a latest
+submission, or manufacture an inspection for a root-only submission.
+
 ### `lsm_work.lsm_supervision_observed_detail`
 
 One row per active supervision `details` event. It preserves submitting
@@ -239,6 +256,11 @@ disappear from active facts and are reconciled by dynamic source-conservation
 checks.
 
 No first/last/latest detail selection occurs in observed surfaces.
+
+Multiple active submissions for the same team, target, and workday remain
+separate observed facts. A downstream target/workday status may aggregate all
+of them, but it must not silently retain only the latest row or allow one
+submission's root answer to overwrite another's.
 
 ## Zero-Row Behavior
 

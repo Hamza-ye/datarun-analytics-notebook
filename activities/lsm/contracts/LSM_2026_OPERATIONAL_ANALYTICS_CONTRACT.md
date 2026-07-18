@@ -172,6 +172,60 @@ Geography follows the target org-unit hierarchy. Operational responsibility
 follows current managed-team relationships and is labeled current context.
 Neither is inferred from names.
 
+A field team or supervisor team may validly span multiple districts or
+governorates. Field geography is therefore resolved per recorded or target-list
+target, never as a single team attribute. A supervision row may retain the
+submitting assignment's recorded org-unit context, but that context is not the
+selected field team's complete geography. Supervisor/team facts must not be
+duplicated across managed targets merely to acquire Governorate, District, or
+Target filter columns.
+
+## Pay-Once Event Facts And Target-Level Status
+
+The current field and supervision forms have separate materialized event facts.
+They are not a universal activity fact and do not mix other LSM form families.
+
+`lsm_work.lsm_field_event_fact` has one row per active field submission UID +
+active event ID. `event_role` distinguishes the submission root from one
+breeding-source inspection. It retains exact current submitted values and
+source identity before management aggregation. Root answers never count as
+inspections.
+
+`lsm_work.lsm_supervision_event_fact` has one row per active supervision
+submission UID + active event ID. `event_role` distinguishes the submission
+root from one reported-team entry. The submission-level reported-team
+projection keeps every detail event and does not perform the later management
+latest-report selection.
+
+`lsm_work.lsm_village_workday_status` has one row per field assignment + target
+location + configured workday, with observed outside-target keys added rather
+than discarded. It begins from the union of the Campaign Start and Current
+Target Lists so an unreported target remains visible. All accepted production
+submissions for a key contribute; repeated reports are not collapsed to the
+latest.
+
+The reporting states are:
+
+| code | operational meaning |
+| --- | --- |
+| `not_reported` | no accepted production field submission |
+| `reported_no_breeding_sources` | reported no sources and no inspection event |
+| `reported_sources_with_inspections` | reported sources and preserved at least one inspection |
+| `reported_sources_without_inspection_details` | reported sources but no inspection event is available |
+| `multiple_reports_mixed_source_answers` | repeated submissions conflict on the root source-presence answer |
+
+Target membership states are
+`campaign_start_and_current_target`, `removed_after_campaign_start`,
+`added_after_campaign_start`, and `reported_outside_target_scope`.
+
+The target/workday surface retains submissions, inspections, reported-source
+counts, larval-answer and positive counts, intervention counts, positive-source
+intervention counts, separate Temphos millilitres and growth-regulator grams,
+first/latest source and submission times, and daily/cumulative reached
+indicators. Positivity and intervention ratios use their applicable
+denominators and remain null when no denominator exists. Reporting no breeding
+sources produces zero inspections, not a fabricated 0% positivity result.
+
 ## Day-1 Metrics
 
 ### Freshness and readiness

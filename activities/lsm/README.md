@@ -103,6 +103,14 @@ when reassessing LSM configuration.
   and [completion checkpoint](provenance/lsm013_breeding_source_size_dashboard_2026-07-17.md):
   narrow one-row-per-inspection size-band serving companion, native heatmap,
   and remote/Superset acceptance.
+- [Target-level event-fact profile](provenance/lsm014_target_level_event_fact_profile_2026-07-18.md):
+  accepted Step 18 evidence and routing for materialized field/supervision
+  event facts, complete village/workday status, and target-level drill-through.
+- [Field-event-fact build](scripts/22_build_lsm_field_event_fact.sql),
+  [acceptance check](scripts/23_check_lsm_field_event_fact.sql), and
+  [remote checkpoint](provenance/lsm015_field_event_fact_acceptance_2026-07-18.md):
+  pay-once current field root/inspection events with exact canonical-value,
+  identity, target, responsibility, and geography conservation.
 - [Operational refresh control](operations/README.md): current manual campaign
   refresh procedure; timer artifacts remain parked pending an explicit later
   operating decision.
