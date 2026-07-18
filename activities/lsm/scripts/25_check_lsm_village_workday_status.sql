@@ -122,47 +122,6 @@ SELECT
     count(*) FILTER (
         WHERE fact.event_role = 'breeding_source_inspection'
     ) AS breeding_source_inspection_count,
-    sum(fact.reported_breeding_source_count) FILTER (
-        WHERE fact.event_role = 'breeding_source_inspection'
-    ) AS reported_breeding_source_count,
-    count(fact.larval_presence_flag) FILTER (
-        WHERE fact.event_role = 'breeding_source_inspection'
-    ) AS larval_answered_inspection_count,
-    count(*) FILTER (
-        WHERE fact.event_role = 'breeding_source_inspection'
-          AND fact.larval_presence_flag
-    ) AS larval_positive_inspection_count,
-    count(*) FILTER (
-        WHERE fact.event_role = 'breeding_source_inspection'
-          AND (
-              fact.intervention_type_item_count > 0
-              OR COALESCE(fact.temphos_ml, 0) > 0
-              OR COALESCE(fact.growth_regulator_grams, 0) > 0
-          )
-    ) AS intervention_recorded_inspection_count,
-    count(*) FILTER (
-        WHERE fact.event_role = 'breeding_source_inspection'
-          AND fact.larval_presence_flag
-          AND (
-              fact.intervention_type_item_count > 0
-              OR COALESCE(fact.temphos_ml, 0) > 0
-              OR COALESCE(fact.growth_regulator_grams, 0) > 0
-          )
-    ) AS positive_with_intervention_inspection_count,
-    count(*) FILTER (
-        WHERE fact.event_role = 'breeding_source_inspection'
-          AND COALESCE(fact.temphos_ml, 0) > 0
-    ) AS temphos_applied_inspection_count,
-    sum(fact.temphos_ml) FILTER (
-        WHERE fact.event_role = 'breeding_source_inspection'
-    ) AS reported_temphos_ml,
-    count(*) FILTER (
-        WHERE fact.event_role = 'breeding_source_inspection'
-          AND COALESCE(fact.growth_regulator_grams, 0) > 0
-    ) AS growth_regulator_applied_inspection_count,
-    sum(fact.growth_regulator_grams) FILTER (
-        WHERE fact.event_role = 'breeding_source_inspection'
-    ) AS reported_growth_regulator_grams,
     min(fact.source_date) FILTER (
         WHERE fact.event_role = 'submission_root'
     ) AS first_source_date,
@@ -377,28 +336,6 @@ SELECT
                 IS DISTINCT FROM expected.no_sources_report_count
            OR actual.breeding_source_inspection_count
                 IS DISTINCT FROM expected.breeding_source_inspection_count
-           OR actual.reported_breeding_source_count
-                IS DISTINCT FROM expected.reported_breeding_source_count
-           OR actual.larval_answered_inspection_count
-                IS DISTINCT FROM expected.larval_answered_inspection_count
-           OR actual.larval_positive_inspection_count
-                IS DISTINCT FROM expected.larval_positive_inspection_count
-           OR actual.intervention_recorded_inspection_count
-                IS DISTINCT FROM
-                   expected.intervention_recorded_inspection_count
-           OR actual.positive_with_intervention_inspection_count
-                IS DISTINCT FROM
-                   expected.positive_with_intervention_inspection_count
-           OR actual.temphos_applied_inspection_count
-                IS DISTINCT FROM expected.temphos_applied_inspection_count
-           OR actual.reported_temphos_ml
-                IS DISTINCT FROM COALESCE(expected.reported_temphos_ml, 0)
-           OR actual.growth_regulator_applied_inspection_count
-                IS DISTINCT FROM
-                   expected.growth_regulator_applied_inspection_count
-           OR actual.reported_growth_regulator_grams
-                IS DISTINCT FROM
-                   COALESCE(expected.reported_growth_regulator_grams, 0)
            OR actual.first_source_date
                 IS DISTINCT FROM expected.first_source_date
            OR actual.latest_source_date
@@ -481,12 +418,7 @@ SELECT
 FROM lsm_work.lsm_village_workday_status
 WHERE (
         reporting_status = 'reported_no_breeding_sources'
-        AND (
-            breeding_source_inspection_count <> 0
-            OR larval_positivity_percent IS NOT NULL
-            OR inspection_intervention_coverage_percent IS NOT NULL
-            OR positive_source_intervention_coverage_percent IS NOT NULL
-        )
+        AND breeding_source_inspection_count <> 0
     )
    OR (
         reporting_status = 'not_reported'
@@ -494,30 +426,8 @@ WHERE (
             submission_count <> 0
             OR breeding_source_inspection_count <> 0
             OR daily_reached_location_count <> 0
-            OR larval_positivity_percent IS NOT NULL
         )
     );
-
-INSERT INTO lsm25_failure
-SELECT
-    'ratio_semantics',
-    count(*)
-FROM lsm_work.lsm_village_workday_status
-WHERE larval_positivity_percent IS DISTINCT FROM CASE
-          WHEN larval_answered_inspection_count = 0 THEN NULL
-          ELSE larval_positive_inspection_count::numeric
-               / larval_answered_inspection_count * 100
-      END
-   OR inspection_intervention_coverage_percent IS DISTINCT FROM CASE
-          WHEN breeding_source_inspection_count = 0 THEN NULL
-          ELSE intervention_recorded_inspection_count::numeric
-               / breeding_source_inspection_count * 100
-      END
-   OR positive_source_intervention_coverage_percent IS DISTINCT FROM CASE
-          WHEN larval_positive_inspection_count = 0 THEN NULL
-          ELSE positive_with_intervention_inspection_count::numeric
-               / larval_positive_inspection_count * 100
-      END;
 
 INSERT INTO lsm25_failure
 WITH expected AS (
@@ -594,6 +504,34 @@ WHERE namespace.nspname = 'lsm_work'
 
 INSERT INTO lsm25_failure
 SELECT
+    'duplicated_inspection_output_columns',
+    count(*)
+FROM pg_catalog.pg_attribute attribute
+JOIN pg_catalog.pg_class relation
+    ON relation.oid = attribute.attrelid
+JOIN pg_catalog.pg_namespace namespace
+    ON namespace.oid = relation.relnamespace
+WHERE namespace.nspname = 'lsm_work'
+  AND relation.relname = 'lsm_village_workday_status'
+  AND attribute.attnum > 0
+  AND NOT attribute.attisdropped
+  AND attribute.attname IN (
+      'reported_breeding_source_count',
+      'larval_answered_inspection_count',
+      'larval_positive_inspection_count',
+      'larval_positivity_percent',
+      'intervention_recorded_inspection_count',
+      'inspection_intervention_coverage_percent',
+      'positive_with_intervention_inspection_count',
+      'positive_source_intervention_coverage_percent',
+      'temphos_applied_inspection_count',
+      'reported_temphos_ml',
+      'growth_regulator_applied_inspection_count',
+      'reported_growth_regulator_grams'
+  );
+
+INSERT INTO lsm25_failure
+SELECT
     'forbidden_source_dependency',
     count(*)
 FROM (
@@ -648,10 +586,7 @@ SELECT
           )
     ) AS campaign_locations_not_yet_reached,
     sum(submission_count) AS production_submissions,
-    sum(breeding_source_inspection_count) AS inspections,
-    sum(larval_positive_inspection_count) AS positive_inspections,
-    sum(intervention_recorded_inspection_count)
-        AS inspections_with_intervention
+    sum(breeding_source_inspection_count) AS inspections
 FROM lsm_work.lsm_village_workday_status;
 
 \echo 'LSM25-04 target membership'
