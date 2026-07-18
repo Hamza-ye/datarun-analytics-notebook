@@ -213,6 +213,7 @@ The reporting states are:
 | `reported_sources_with_inspections` | reported sources and preserved at least one inspection |
 | `reported_sources_without_inspection_details` | reported sources but no inspection event is available |
 | `multiple_reports_mixed_source_answers` | repeated submissions conflict on the root source-presence answer |
+| `reported_source_presence_not_recorded` | a report exists but its required root answer is unavailable |
 
 Target membership states are
 `campaign_start_and_current_target`, `removed_after_campaign_start`,

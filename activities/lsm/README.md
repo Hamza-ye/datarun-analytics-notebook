@@ -111,6 +111,11 @@ when reassessing LSM configuration.
   [remote checkpoint](provenance/lsm015_field_event_fact_acceptance_2026-07-18.md):
   pay-once current field root/inspection events with exact canonical-value,
   identity, target, responsibility, and geography conservation.
+- [Village/workday build](scripts/24_build_lsm_village_workday_status.sql),
+  [acceptance check](scripts/25_check_lsm_village_workday_status.sql), and
+  [remote checkpoint](provenance/lsm016_village_workday_status_acceptance_2026-07-18.md):
+  complete target-list zero state, repeated-report-aware field status, target
+  outputs, ratios, times, and manual-refresh integration.
 - [Operational refresh control](operations/README.md): current manual campaign
   refresh procedure; timer artifacts remain parked pending an explicit later
   operating decision.

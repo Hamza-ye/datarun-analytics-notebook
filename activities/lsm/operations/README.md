@@ -1,13 +1,15 @@
 # LSM Operational Refresh Control
 
-This directory retains the replayable host control for all eight exact public
-LSM dashboard serving projections. During the July 2026 campaign the timer is
-parked and refresh is an explicit manual operation through repository SQL.
+This directory retains the replayable host control for the two materialized
+field target facts and all eight exact public LSM dashboard serving
+projections. During the July 2026 campaign the timer is parked and refresh is
+an explicit manual operation through repository SQL.
 
 Run `scripts/11_refresh_lsm_serving_projections.sql` after a completed Airbyte
-source advance. It refreshes the small current team-identity dimension once,
-then the eight metric projections sequentially. The manual operator verifies its
-row-count footer before opening the dashboard.
+source advance. It refreshes the small current team-identity dimension, the
+field event fact, the target/workday status, and the eight metric projections
+sequentially. The manual operator verifies its row-count footer before opening
+the dashboard.
 
 `Completed` means the Airbyte job has finished applying `data_submission`,
 `events`, and `tall_canonical`; matching record totals alone do not prove that
@@ -47,12 +49,16 @@ ssh nmcp@postgresql.lab \
   < activities/lsm/scripts/11_refresh_lsm_serving_projections.sql
 ```
 
-3. Run the current management-story acceptance check:
+3. Run the current management-story and target/workday acceptance checks:
 
 ```bash
 ssh nmcp@postgresql.lab \
   "sudo -u postgres psql -X -d datarun_meta -v ON_ERROR_STOP=1" \
   < activities/lsm/scripts/20_check_lsm_management_story.sql
+
+ssh nmcp@postgresql.lab \
+  "sudo -u postgres psql -X -d datarun_meta -v ON_ERROR_STOP=1" \
+  < activities/lsm/scripts/25_check_lsm_village_workday_status.sql
 ```
 
 4. Reload the dashboard after both commands pass. If the check reports that
@@ -64,11 +70,12 @@ ssh nmcp@postgresql.lab \
 The simplest campaign schedule is the existing source-signature wrapper. Its
 timer checks every 15 minutes, skips unchanged source state, waits at least 10
 minutes after the latest Airbyte extraction timestamp, runs the same sequential
-refresh, and accepts it with `20_check_lsm_management_story.sql` before saving
-the source signature. A refresh that overlaps advancing source fails acceptance
-without acknowledging that signature and is retried on a later timer run. This
-gives one controlled refresh per settled hourly source advance without coupling
-dashboard time semantics to Airbyte metadata.
+refresh, and accepts it with `20_check_lsm_management_story.sql` plus
+`25_check_lsm_village_workday_status.sql` before saving the source signature.
+A refresh that overlaps advancing source fails acceptance without acknowledging
+that signature and is retried on a later timer run. This gives one controlled
+refresh per settled hourly source advance without coupling dashboard time
+semantics to Airbyte metadata.
 
 From a repository checkout on `postgresql.lab`, install the tracked files and
 enable the timer:

@@ -1,8 +1,9 @@
--- Refresh the exact LSM Superset serving projections after source advance.
+-- Refresh the LSM materialized field facts and exact Superset projections
+-- after source advance.
 --
--- The unique indexes created by 07_build_lsm_operational_metrics.sql let each
--- projection retain its previously accepted rows for readers until its new
--- exact result is ready. Projections refresh sequentially so only one layered
+-- The unique indexes created by the owning build scripts let each materialized
+-- object retain its previously accepted rows for readers until its new exact
+-- result is ready. Objects refresh sequentially so only one layered
 -- calculation consumes database memory at a time. The advisory lock prevents
 -- overlapping refresh operators.
 -- This script changes no dataset columns, metric semantics, chart type, or
@@ -21,6 +22,16 @@ SELECT pg_advisory_lock(
 REFRESH MATERIALIZED VIEW CONCURRENTLY
     lsm_work.lsm_team_identity_rollup;
 ANALYZE lsm_work.lsm_team_identity_rollup;
+
+\echo 'refresh=field_event_fact'
+REFRESH MATERIALIZED VIEW CONCURRENTLY
+    lsm_work.lsm_field_event_fact;
+ANALYZE lsm_work.lsm_field_event_fact;
+
+\echo 'refresh=village_workday_status'
+REFRESH MATERIALIZED VIEW CONCURRENTLY
+    lsm_work.lsm_village_workday_status;
+ANALYZE lsm_work.lsm_village_workday_status;
 
 \echo 'refresh=submission_status'
 REFRESH MATERIALIZED VIEW CONCURRENTLY
@@ -76,6 +87,12 @@ RESET statement_timeout;
 
 SELECT 'submission_status' AS projection_name, count(*) AS row_count
 FROM lsm_work.lsm_submission_status_workday
+UNION ALL
+SELECT 'field_event_fact', count(*)
+FROM lsm_work.lsm_field_event_fact
+UNION ALL
+SELECT 'village_workday_status', count(*)
+FROM lsm_work.lsm_village_workday_status
 UNION ALL
 SELECT 'field_progress', count(*)
 FROM lsm_work.lsm_field_progress_workday

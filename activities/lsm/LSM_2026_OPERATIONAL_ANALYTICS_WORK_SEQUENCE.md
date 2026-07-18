@@ -915,6 +915,7 @@ The projection exposes these management reporting states:
 | `reported_sources_with_inspections` | a root answer says sources are present and at least one inspection is preserved |
 | `reported_sources_without_inspection_details` | a root answer says sources are present but no inspection event is available |
 | `multiple_reports_mixed_source_answers` | repeated submissions contain conflicting yes/no root answers |
+| `reported_source_presence_not_recorded` | a report exists but its required root source-presence answer is unavailable |
 
 The first four are operational reporting states. The mixed state is necessary
 to prevent conflicting submissions from being silently simplified. Other
@@ -1014,6 +1015,15 @@ preserves compatible future field additions without widening the fact first.
 All grain, role, identity, geography, membership, known-field, and forbidden-
 dependency checks passed. The dated evidence is
 [lsm015](provenance/lsm015_field_event_fact_acceptance_2026-07-18.md).
+
+The field-team target/workday slice also passed remote acceptance on
+2026-07-18. It materialized the complete 8,971-target by six-workday
+population, conserved every current production report and inspection, and
+contains no general audit/quality columns. The manual refresh now rebuilds the
+field event fact before this dependent target status. The dated evidence is
+[lsm016](provenance/lsm016_village_workday_status_acceptance_2026-07-18.md).
+Per the explicit operating pause, supervision event facts and all new Superset
+work remain parked until the field-team/target surfaces are reviewed.
 
 ## Completion
 
