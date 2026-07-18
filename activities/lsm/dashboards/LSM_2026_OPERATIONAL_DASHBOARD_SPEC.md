@@ -444,15 +444,15 @@ Chart codes are stable specification identifiers, not Superset IDs.
 
 | code | chart title | type | dataset | required measures and dimensions |
 | --- | --- | --- | --- | --- |
-| O01 | `Campaign Locations Reached (%)` | Big Number with trend | campaign pulse | latest observed/selected workday ratio-of-sums campaign-start progress; `LAST_VALUE` over daily points |
-| O02 | `Campaign Locations Reached` | Big Number with trend | campaign pulse | latest observed/selected workday cumulative distinct campaign-start locations |
-| O03 | `Latest Workday Locations Reached` | Big Number with trend | campaign pulse | distinct locations worked in latest observed/selected workday |
-| O04 | `Field Team Reporting Coverage` | Big Number with trend | campaign pulse | reporting field teams / configured field teams by workday |
+| O01 | `Campaign Locations Reached (%)` | Big Number with trend | direct target/workday status | latest observed/selected workday ratio-of-sums campaign-start progress; `LAST_VALUE` over daily points |
+| O02 | `Campaign Locations Reached` | Big Number with trend | direct target/workday status | latest observed/selected workday cumulative distinct campaign-start locations |
+| O03 | `Latest Workday Locations Reached` | Big Number with trend | direct target/workday status | distinct locations worked in latest observed/selected workday |
+| O04 | `Field Team Reporting Coverage` | Big Number with trend | direct target/workday status | reporting field teams / configured field teams by workday |
 | O05 | `Teams Covered By Supervisor Reports` | Big Number with trend | campaign pulse | managed teams covered by supervision reports / configured teams by workday |
 | O06 | `Hours Since Latest Progress Report` | Big Number with trend | campaign pulse | elapsed hours from latest direct-field or supervisor submission creation time |
-| O07 | `Daily Locations Reached And Campaign Progress` | mixed time series | campaign pulse | daily location bars + cumulative campaign-progress line on separate axes |
-| O08 | `Campaign Start Locations` | Big Number with trend | campaign pulse | stable campaign-start location count at latest observed/selected workday |
-| O09 | `Campaign Locations Remaining` | Big Number with trend | campaign pulse | campaign-start locations minus cumulative locations reached; no pace grade |
+| O07 | `Daily Locations Reached And Campaign Progress` | mixed time series | direct target/workday status | daily location bars + cumulative campaign-progress line on separate axes |
+| O08 | `Campaign Start Locations` | Big Number with trend | direct target/workday status | stable campaign-start location count at latest observed/selected workday |
+| O09 | `Campaign Locations Remaining` | Big Number with trend | direct target/workday status | campaign-start locations minus cumulative locations reached; no pace grade |
 | O10 | `Latest Operational Report Time` | exact single-value time | campaign pulse | maximum field-team/supervisor submission creation time in scope |
 | R02 | `Reporting Teams By Form And Workday` | grouped bar | submission status | workday + form; configured and observed reporting teams |
 | F04 | `Field Workload And Reported Outputs` | mixed time series | direct field event fact | workday; inspection count, reported sources, larval positive/answered, indoor/sample counts |
@@ -462,7 +462,10 @@ Chart codes are stable specification identifiers, not Superset IDs.
 | S06 | `Supervisor-Reported Breeding-Source Management` | grouped bar | supervision | supervisor; temporary, permanent, initiative, and local-authority per-workday outputs |
 | S07 | `Community Support Reported By Supervisor` | grouped bar | supervision | supervisor; field teams reporting support, supporting community teams, and participants |
 | S08 | `Tires Collected By Supervisor` | horizontal bar | supervision | supervisor; source-reported tires collected |
-| T01 | `Locations Reached By Team And Workday` | native heatmap | campaign pulse | field team + workday; distinct daily locations |
+| T01 | `Locations Reached By Team And Workday` | native heatmap | direct target/workday status | field team + workday; distinct daily locations |
+| TP02 | `Target Reporting Status By Workday` | stacked bar | direct target/workday status | workday + reporting status; complete campaign-start target count including zero-report rows |
+| TP03 | `Planned And Actual Workdays` | native heatmap | direct target/workday status | assignment-planned workday + team-selected actual workday; reported locations; no pace grade |
+| TP04 | `Target Reporting And Field Results` | full-width aggregate table | direct target/workday status | supervisor, team, target, planned/actual workday, reporting status, and minimal field results; target cross-filter and export |
 | FR01 | `Breeding Sources Inspected` | horizontal bar | direct field event fact | breeding-source type; inspection records |
 | FR02 | `Positivity By Breeding Source` | horizontal bar | direct field event fact | breeding-source type; ratio-of-sums larval positivity |
 | FR03 | `Positive Sources With Intervention (%)` | horizontal bar | direct field event fact | breeding-source type; positive inspections with intervention / positive inspections |

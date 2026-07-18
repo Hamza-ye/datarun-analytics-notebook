@@ -1306,7 +1306,21 @@ Acceptance requires correct zero-report visibility, selected-day and
 campaign-to-date progress, target export, common filters, cross-filtering, and
 no behind/on-track claim.
 
+Step 19E passed remotely on 2026-07-18. The eight existing target/progress
+charts now read the physical target/workday dataset. The Team Progress tab also
+has one complete reporting-status visual, one planned-versus-actual Workday
+heatmap, and one full-width target results/export table. The accepted 8,971
+targets each retain six workday rows and one planned day; all old target
+progress values were preserved, and all 11 saved queries passed in 209-476 ms.
+The existing dashboard is frozen at this boundary by user decision. Steps 19F
+and 19G are not to be applied to dashboard 194; their useful source-demotion
+questions will be reconsidered only in the separately planned minimal
+three-dataset dashboard. The dated evidence is
+[lsm023](provenance/lsm023_direct_target_progress_2026-07-18.md).
+
 #### 19F - Rebase field-owned mixed-chart measures
+
+Status: parked from dashboard 194 by the Step 19E stop decision.
 
 Move the field-owned portions of `O06`, `O10`, `S02`, `S04`, `S06`, and `R02`
 to the new field sources without coalescing supervisor evidence into missing
@@ -1319,6 +1333,9 @@ does not turn supervisor submissions into the metric source or fabricate
 team geography.
 
 #### 19G - Demote replaced paths and shorten refresh
+
+Status: parked pending the separately planned three-dataset dashboard and a
+fresh dependency inventory; do not mutate dashboard 194 under this step.
 
 1. prove that no live field chart references the old field-progress,
    field-risk, intervention-JSON, or size calculation path;

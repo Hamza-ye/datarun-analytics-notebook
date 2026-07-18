@@ -580,6 +580,9 @@ composed AS (
 )
 SELECT
     composed.*,
+    bool_or(composed.submission_count > 0) OVER (
+        PARTITION BY composed.workday_option_uid
+    ) AS campaign_observed_workday_flag,
     max(composed.daily_reached_location_count) OVER (
         PARTITION BY
             composed.assignment_uid,
@@ -631,7 +634,7 @@ CREATE INDEX lsm_village_workday_status_reporting_idx
 ANALYZE lsm_work.lsm_village_workday_status;
 
 COMMENT ON MATERIALIZED VIEW lsm_work.lsm_village_workday_status IS
-    'Materialized LSM field target/workday management and export surface; complete zero-report population plus planned/actual workdays, accepted repeated production reports, target progress, and minimal additive field-output inputs sourced from the exact event fact; no stored ratios.';
+    'Materialized LSM field target/workday management and export surface; complete zero-report population plus planned/actual workdays, observed-workday selection, accepted repeated production reports, target progress, and minimal additive field-output inputs sourced from the exact event fact; no stored ratios.';
 
 COMMIT;
 \timing off

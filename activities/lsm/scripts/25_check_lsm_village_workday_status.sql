@@ -359,6 +359,20 @@ WHERE target_membership_status <> 'reported_outside_target_scope'
 
 INSERT INTO lsm25_failure
 SELECT
+    'campaign_observed_workday',
+    count(*)
+FROM lsm_work.lsm_village_workday_status target
+WHERE target.campaign_observed_workday_flag IS DISTINCT FROM (
+    EXISTS (
+        SELECT 1
+        FROM lsm_work.lsm_village_workday_status peer
+        WHERE peer.workday_option_uid = target.workday_option_uid
+          AND peer.submission_count > 0
+    )
+);
+
+INSERT INTO lsm25_failure
+SELECT
     'observed_group_conservation',
     (
         SELECT count(*)

@@ -27,8 +27,8 @@ EXPECTED = {
     },
     201: {
         "name": "lsm_village_workday_status",
-        "columns": 72,
-        "managed_metrics": 34,
+        "columns": 73,
+        "managed_metrics": 35,
         "main_dttm_col": "workday_date",
         "datetime_columns": {
             "workday_date",

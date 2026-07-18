@@ -57,6 +57,9 @@ CHARTS = {
     668: "Community Support Reported By Supervisor",
     669: "Tires Collected By Supervisor",
     670: "Breeding Sources By Length And Width",
+    677: "Target Reporting Status By Workday",
+    678: "Planned And Actual Workdays",
+    679: "Target Reporting And Field Results",
 }
 
 ACCEPTED_EMPTY_CHARTS = {}

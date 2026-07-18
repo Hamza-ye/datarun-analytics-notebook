@@ -46,7 +46,7 @@ EXPECTED = {
     },
     201: {
         "name": "lsm_village_workday_status",
-        "column_count": 72,
+        "column_count": 73,
         "metric_names": {
             "campaign_start_locations",
             "current_target_locations",
@@ -57,6 +57,7 @@ EXPECTED = {
             "campaign_locations_reached_ratio",
             "current_target_locations_reached_ratio",
             "daily_locations_reached",
+            "Daily Locations Reached",
             "configured_field_teams",
             "field_teams_reporting",
             "field_reporting_coverage_ratio",

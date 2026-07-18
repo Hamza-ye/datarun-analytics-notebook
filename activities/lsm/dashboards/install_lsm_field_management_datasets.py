@@ -306,6 +306,10 @@ DATASETS = {
                 "SUM(daily_reached_location_count)",
                 "Target locations reached during the displayed workday; group or filter by Workday.",
             ),
+            "Daily Locations Reached": metric(
+                "SUM(daily_reached_location_count)",
+                "Presentation alias for native target/workday heatmaps; calculation matches daily_locations_reached.",
+            ),
             "configured_field_teams": metric(
                 "COUNT(DISTINCT field_team_uid) FILTER "
                 "(WHERE current_target_list_key IS NOT NULL)",
@@ -486,6 +490,7 @@ LABEL_ACRONYMS = {
 LABEL_OVERRIDES = {
     "workday_name": "Workday",
     "workday_date": "Workday Date",
+    "campaign_observed_workday_flag": "Observed Workday",
     "planned_workday_name": "Planned Workday",
     "planned_workday_date": "Planned Workday Date",
     "governorate_name": "Governorate",
@@ -576,6 +581,7 @@ COLUMN_DESCRIPTIONS = {
     "source_date": "Date or time selected in the submitted field form where applicable.",
     "workday_name": "Campaign workday selected by the field team in the submitted form.",
     "workday_date": "Operational date derived from the activity start date and selected Workday order.",
+    "campaign_observed_workday_flag": "Whether the Workday has any accepted production field-team report in the current materialization; used only to select the latest observed campaign day without removing zero-report targets.",
     "planned_workday_name": "Campaign workday planned on the target assignment.",
     "planned_workday_date": "Planned calendar date derived from the activity start date and assignment day order.",
     "is_planned_workday": "Whether this target/workday row is the day planned on the assignment.",

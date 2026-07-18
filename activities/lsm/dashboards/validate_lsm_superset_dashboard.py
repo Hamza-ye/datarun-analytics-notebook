@@ -203,6 +203,7 @@ EXPECTED_DATASETS = {
             "daily_locations_reached",
         },
         {
+            "campaign_observed_workday_flag",
             "operational_supervisor_person_filter_label",
             "field_team_person_filter_label",
             "governorate_name",
@@ -225,21 +226,21 @@ EXPECTED_DATASETS = {
 }
 
 EXPECTED_CHARTS = {
-    "O01": (635, "Campaign Locations Reached (%)", "big_number", 194),
-    "O02": (636, "Campaign Locations Reached", "big_number", 194),
-    "O03": (637, "Latest Workday Locations Reached", "big_number", 194),
-    "O04": (638, "Field Team Reporting Coverage", "big_number", 194),
+    "O01": (635, "Campaign Locations Reached (%)", "big_number", 201),
+    "O02": (636, "Campaign Locations Reached", "big_number", 201),
+    "O03": (637, "Latest Workday Locations Reached", "big_number", 201),
+    "O04": (638, "Field Team Reporting Coverage", "big_number", 201),
     "O05": (639, "Teams Covered By Supervisor Reports", "big_number", 194),
     "O06": (640, "Hours Since Latest Progress Report", "big_number", 194),
-    "O07": (641, "Daily Locations Reached And Campaign Progress", "mixed_timeseries", 194),
-    "O08": (664, "Campaign Start Locations", "big_number", 194),
-    "O09": (665, "Campaign Locations Remaining", "big_number", 194),
+    "O07": (641, "Daily Locations Reached And Campaign Progress", "mixed_timeseries", 201),
+    "O08": (664, "Campaign Start Locations", "big_number", 201),
+    "O09": (665, "Campaign Locations Remaining", "big_number", 201),
     "O10": (666, "Latest Operational Report Time", "table", 194),
     "S02": (621, "Supervisor Report And Field Team Progress", "table", 187),
     "S06": (667, "Supervisor-Reported Breeding-Source Management", "echarts_timeseries_bar", 187),
     "S07": (668, "Community Support Reported By Supervisor", "echarts_timeseries_bar", 187),
     "S08": (669, "Tires Collected By Supervisor", "echarts_timeseries_bar", 187),
-    "T01": (642, "Locations Reached By Team And Workday", "heatmap_v2", 194),
+    "T01": (642, "Locations Reached By Team And Workday", "heatmap_v2", 201),
     "F04": (617, "Field Workload And Reported Outputs", "mixed_timeseries", 200),
     "S04": (623, "Team Progress For Management Feedback", "table", 187),
     "FR01": (643, "Breeding Sources Inspected", "echarts_timeseries_bar", 200),
@@ -263,6 +264,9 @@ EXPECTED_CHARTS = {
     "Q01": (632, "Open Data Quality Issues", "echarts_timeseries_bar", 190),
     "Q02": (633, "Data Quality Drill-Through", "table", 190),
     "RAW01": (673, "مصادر التوالد الكبيرة", "table", 196),
+    "TP02": (677, "Target Reporting Status By Workday", "echarts_timeseries_bar", 201),
+    "TP03": (678, "Planned And Actual Workdays", "heatmap_v2", 201),
+    "TP04": (679, "Target Reporting And Field Results", "table", 201),
 }
 
 # Headline cards and compact drill/lineage tables receive compatible filters
@@ -292,6 +296,9 @@ EMIT_FILTER_REQUIRED_CHART_IDS = {
     667,
     668,
     669,
+    677,
+    678,
+    679,
 }
 
 # Superset's dashboard editor persists Big Number and native heatmap charts as
@@ -321,7 +328,10 @@ EXPECTED_TABS = {
         "Supervisor Progress",
         {621, 667, 668, 669},
     ),
-    "TAB-lsm-team-progress": ("Team Progress", {642, 617, 623}),
+    "TAB-lsm-team-progress": (
+        "Team Progress",
+        {642, 617, 623, 677, 678, 679},
+    ),
     "TAB-lsm-field-risk-response": (
         "Breeding Sources And Field Interventions",
         {643, 644, 645, 646, 647, 648, 649, 661, 662, 663, 670},
@@ -357,17 +367,20 @@ EXPECTED_FILTER_TARGETS = {
         (191, "governorate_name"),
         (194, "governorate_name"),
         (200, "governorate_name"),
+        (201, "governorate_name"),
         (202, "governorate_name"),
     },
     "District": {
         (191, "district_name"),
         (194, "district_name"),
         (200, "district_name"),
+        (201, "district_name"),
         (202, "district_name"),
     },
     "Operational Supervisor": {
         (185, "operational_supervisor_person_filter_label"),
         (200, "operational_supervisor_person_filter_label"),
+        (201, "operational_supervisor_person_filter_label"),
         (202, "operational_supervisor_person_filter_label"),
     },
     "Team": {
@@ -376,6 +389,7 @@ EXPECTED_FILTER_TARGETS = {
         (188, "field_team_person_filter_label"),
         (194, "field_team_person_filter_label"),
         (200, "field_team_person_filter_label"),
+        (201, "field_team_person_filter_label"),
         (202, "field_team_person_filter_label"),
     },
     "Workday": {
@@ -385,6 +399,7 @@ EXPECTED_FILTER_TARGETS = {
         (190, "workday_date"),
         (194, "workday_date"),
         (200, "workday_date"),
+        (201, "workday_date"),
         (202, "workday_date"),
     },
 }
@@ -440,6 +455,12 @@ def query_filter_pairs(query):
 
 
 SAVED_METRIC_LABELS = {
+    "campaign_locations_reached": "Campaign Locations Reached",
+    "campaign_locations_reached_ratio": "Campaign Locations Reached (%)",
+    "campaign_locations_remaining": "Campaign Locations Remaining",
+    "campaign_start_locations": "Campaign Start Locations",
+    "daily_locations_reached": "Daily Locations Reached",
+    "field_reporting_coverage_ratio": "Field Team Reporting Coverage (%)",
     "breeding_source_inspections": "Breeding-Source Inspections",
     "growth_regulator_applied_inspections": (
         "Growth-Regulator-Applied Inspections"
@@ -683,6 +704,12 @@ with app.app_context():
             "length_band_axis_label",
             "breeding_source_inspections",
         ),
+        (
+            678,
+            "workday_name",
+            "planned_workday_name",
+            "Daily Locations Reached",
+        ),
     ):
         params = json.loads(db.session.get(Slice, chart_id).params)
         if (
@@ -703,6 +730,32 @@ with app.app_context():
         != ["Inspections"]
     ):
         raise SystemExit("multi-select intervention types changed or were stacked")
+
+    target_status = json.loads(db.session.get(Slice, 677).params)
+    if (
+        target_status.get("stack") != "Stack"
+        or target_status.get("groupby") != ["reporting_status_label"]
+        or target_status.get("metrics") != ["campaign_start_locations"]
+    ):
+        raise SystemExit("target reporting-status presentation changed")
+
+    target_table = json.loads(db.session.get(Slice, 679).params)
+    if target_table.get("groupby") != [
+        "operational_supervisor_person_filter_label",
+        "field_team_person_filter_label",
+        "target_org_unit_name",
+        "planned_workday_name",
+        "workday_name",
+        "reporting_status_label",
+    ] or target_table.get("metrics") != [
+        "field_submissions",
+        "reported_breeding_sources",
+        "breeding_source_inspections",
+        "larval_positive_inspections",
+        "larval_positivity_ratio",
+        "intervention_recorded_inspections",
+    ]:
+        raise SystemExit("target reporting/results table changed")
 
     team_table = json.loads(db.session.get(Slice, 623).params)
     team_metric_labels = {
@@ -815,7 +868,7 @@ with app.app_context():
     ]
     component_chart_ids = [item.get("meta", {}).get("chartId") for item in chart_components]
     if (
-        len(component_chart_ids) != 38
+        len(component_chart_ids) != 41
         or set(component_chart_ids) != expected_chart_ids
     ):
         raise SystemExit("layout does not contain every target chart exactly once")
@@ -845,7 +898,7 @@ with app.app_context():
         for chart_id in installed_ids:
             chart_tab[chart_id] = tab_id
 
-    for principal_table_id in (621, 623):
+    for principal_table_id in (621, 623, 679):
         component = next(
             item
             for item in chart_components
@@ -923,8 +976,8 @@ with app.app_context():
         raise SystemExit("one or more cross-filter scopes are not global")
 
     print(
-        f"dashboard_id={dashboard.id}|tabs=8|active_charts=38|"
-        f"layout_charts=38|filters=5|"
+        f"dashboard_id={dashboard.id}|tabs=8|active_charts=41|"
+        f"layout_charts=41|filters=5|"
         f"owners=adel,admin|published={dashboard.published}|refresh_frequency=0"
     )
     print(

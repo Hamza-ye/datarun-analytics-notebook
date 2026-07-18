@@ -490,10 +490,12 @@ carry its contracted additive field-event rollup so the complete target export
 does not require a separate composition. After the accepted field-chart
 rebase, field output, risk, intervention-type, product-application, and
 categorical-size charts read the promoted field event or intervention
-selection datasets directly. The old field-risk, intervention-category, and
-size paths remain only as temporary refresh dependencies pending their bounded
-removal. Field-progress and campaign compositions remain chart sources only
-for target-progress, cross-form, or supervision claims not yet rebased.
+selection datasets directly. Target progress, field-team reporting coverage,
+planned-versus-actual workdays, target reporting status, and target
+drill/export read the promoted target/workday dataset directly. The old
+field-risk, intervention-category, size, field-progress, and campaign paths
+remain only where an existing non-field or mixed field/supervision claim still
+consumes them; no further migration is made on dashboard 194 under this slice.
 
 The public names retain their contracted columns, grains, stable keys, metric
 semantics, and Superset mappings. Refresh them sequentially after each

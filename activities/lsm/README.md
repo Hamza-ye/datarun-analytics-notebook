@@ -141,6 +141,10 @@ when reassessing LSM configuration.
   exact old-value preservation, direct event/selection chart sources,
   sequential saved-query acceptance, and unchanged live presentation,
   filters, layout, and Raw Data tab.
+- [Direct target-progress checkpoint](provenance/lsm023_direct_target_progress_2026-07-18.md):
+  single target/workday metric owner, planned/actual and zero-report
+  presentation, target drill/export, sequential chart acceptance, and the
+  explicit stop boundary for the existing dashboard.
 - [Operational refresh control](operations/README.md): current manual campaign
   refresh procedure; timer artifacts remain parked pending an explicit later
   operating decision.
