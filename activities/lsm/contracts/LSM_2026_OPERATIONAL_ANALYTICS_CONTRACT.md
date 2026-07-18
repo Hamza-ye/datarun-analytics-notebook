@@ -487,9 +487,13 @@ lsm_field_intervention_selection
 Do not add a BI-facing regular view above them, a view-over-view composition,
 or a fourth aggregate that repeats their measures. The target/workday owner may
 carry its contracted additive field-event rollup so the complete target export
-does not require a separate composition. The old field-progress, field-risk,
-intervention-category, size, and campaign compositions remain temporary chart
-sources only until each affected chart passes exact migration acceptance.
+does not require a separate composition. After the accepted field-chart
+rebase, field output, risk, intervention-type, product-application, and
+categorical-size charts read the promoted field event or intervention
+selection datasets directly. The old field-risk, intervention-category, and
+size paths remain only as temporary refresh dependencies pending their bounded
+removal. Field-progress and campaign compositions remain chart sources only
+for target-progress, cross-form, or supervision claims not yet rebased.
 
 The public names retain their contracted columns, grains, stable keys, metric
 semantics, and Superset mappings. Refresh them sequentially after each

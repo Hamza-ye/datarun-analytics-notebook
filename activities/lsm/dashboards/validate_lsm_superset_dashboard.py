@@ -167,6 +167,61 @@ EXPECTED_DATASETS = {
             "width_band_axis_label",
         },
     ),
+    "lsm_field_event_fact": (
+        200,
+        "workday_date",
+        {
+            "breeding_source_inspections",
+            "reported_breeding_sources",
+            "larval_result_inspections",
+            "larval_positive_inspections",
+            "larval_positivity_ratio",
+            "intervention_recorded_inspections",
+            "positive_inspections_with_intervention",
+            "positive_source_intervention_coverage_ratio",
+            "temphos_applied_inspections",
+            "growth_regulator_applied_inspections",
+        },
+        {
+            "operational_supervisor_person_filter_label",
+            "field_team_person_filter_label",
+            "governorate_name",
+            "district_name",
+            "breeding_source_type_name",
+            "length_band_axis_label",
+            "width_band_axis_label",
+        },
+    ),
+    "lsm_village_workday_status": (
+        201,
+        "workday_date",
+        {
+            "campaign_start_locations",
+            "campaign_locations_reached",
+            "campaign_locations_remaining",
+            "campaign_locations_reached_ratio",
+            "daily_locations_reached",
+        },
+        {
+            "operational_supervisor_person_filter_label",
+            "field_team_person_filter_label",
+            "governorate_name",
+            "district_name",
+            "target_org_unit_name",
+        },
+    ),
+    "lsm_field_intervention_selection": (
+        202,
+        "workday_date",
+        {"intervention_type_selections"},
+        {
+            "operational_supervisor_person_filter_label",
+            "field_team_person_filter_label",
+            "governorate_name",
+            "district_name",
+            "intervention_type_display_name",
+        },
+    ),
 }
 
 EXPECTED_CHARTS = {
@@ -180,26 +235,24 @@ EXPECTED_CHARTS = {
     "O08": (664, "Campaign Start Locations", "big_number", 194),
     "O09": (665, "Campaign Locations Remaining", "big_number", 194),
     "O10": (666, "Latest Operational Report Time", "table", 194),
-    "R02": (611, "Reporting Teams By Form And Workday", "echarts_timeseries_bar", 185),
-    "S01": (620, "Supervisor Reporting Coverage", "echarts_timeseries_bar", 187),
     "S02": (621, "Supervisor Report And Field Team Progress", "table", 187),
     "S06": (667, "Supervisor-Reported Breeding-Source Management", "echarts_timeseries_bar", 187),
     "S07": (668, "Community Support Reported By Supervisor", "echarts_timeseries_bar", 187),
     "S08": (669, "Tires Collected By Supervisor", "echarts_timeseries_bar", 187),
     "T01": (642, "Locations Reached By Team And Workday", "heatmap_v2", 194),
-    "F04": (617, "Field Workload And Reported Outputs", "mixed_timeseries", 186),
+    "F04": (617, "Field Workload And Reported Outputs", "mixed_timeseries", 200),
     "S04": (623, "Team Progress For Management Feedback", "table", 187),
-    "FR01": (643, "Breeding Sources Inspected", "echarts_timeseries_bar", 192),
-    "FR02": (644, "Positivity By Breeding Source", "echarts_timeseries_bar", 192),
-    "FR03": (645, "Positive Sources With Intervention (%)", "echarts_timeseries_bar", 192),
-    "FR04": (646, "Positive Sources By Supervisor And Type", "heatmap_v2", 192),
-    "FR05": (647, "Intervention Types By Workday", "echarts_timeseries_bar", 193),
-    "FR06": (648, "Field-Applied Temphos (mL)", "echarts_timeseries_bar", 192),
-    "FR07": (649, "Field-Applied Growth Regulator (g)", "echarts_timeseries_bar", 192),
-    "FR08": (661, "Larval Positivity Counts By Breeding Source", "echarts_timeseries_bar", 192),
-    "FR09": (662, "Intervention Counts By Breeding Source", "echarts_timeseries_bar", 192),
-    "FR10": (663, "Product-Applied Inspections By Workday", "echarts_timeseries_bar", 192),
-    "FR11": (670, "Breeding Sources By Length And Width", "heatmap_v2", 195),
+    "FR01": (643, "Breeding Sources Inspected", "echarts_timeseries_bar", 200),
+    "FR02": (644, "Positivity By Breeding Source", "echarts_timeseries_bar", 200),
+    "FR03": (645, "Positive Sources With Intervention (%)", "echarts_timeseries_bar", 200),
+    "FR04": (646, "Positive Sources By Supervisor And Type", "heatmap_v2", 200),
+    "FR05": (647, "Intervention Types By Workday", "echarts_timeseries_bar", 202),
+    "FR06": (648, "Field-Applied Temphos (mL)", "echarts_timeseries_bar", 200),
+    "FR07": (649, "Field-Applied Growth Regulator (g)", "echarts_timeseries_bar", 200),
+    "FR08": (661, "Larval Positivity Counts By Breeding Source", "echarts_timeseries_bar", 200),
+    "FR09": (662, "Intervention Counts By Breeding Source", "echarts_timeseries_bar", 200),
+    "FR10": (663, "Product-Applied Inspections By Workday", "echarts_timeseries_bar", 200),
+    "FR11": (670, "Breeding Sources By Length And Width", "heatmap_v2", 200),
     "E01": (628, "Entomology Visits And Observations", "echarts_timeseries_bar", 191),
     "E02": (629, "Entomology Positivity Measures", "echarts_timeseries_bar", 191),
     "E04": (631, "Collected Adults And Habitat Observations", "echarts_timeseries_bar", 191),
@@ -209,6 +262,7 @@ EXPECTED_CHARTS = {
     "L02": (626, "Larvicide Movement Reporting Context", "table", 188),
     "Q01": (632, "Open Data Quality Issues", "echarts_timeseries_bar", 190),
     "Q02": (633, "Data Quality Drill-Through", "table", 190),
+    "RAW01": (673, "مصادر التوالد الكبيرة", "table", 196),
 }
 
 # Headline cards and compact drill/lineage tables receive compatible filters
@@ -216,9 +270,7 @@ EXPECTED_CHARTS = {
 # selectable dimension plus the two principal supervisor/team tables must emit
 # cross-filters.
 EMIT_FILTER_REQUIRED_CHART_IDS = {
-    611,
     617,
-    620,
     621,
     623,
     628,
@@ -263,11 +315,11 @@ RECEIVE_ONLY_CROSS_FILTER_CHART_IDS = {
 EXPECTED_TABS = {
     "TAB-lsm-campaign-overview": (
         "Campaign Overview",
-        {635, 636, 637, 638, 639, 640, 641, 664, 665, 666, 611},
+        {635, 636, 637, 638, 639, 640, 641, 664, 665, 666},
     ),
     "TAB-lsm-supervisor-progress": (
         "Supervisor Progress",
-        {620, 621, 667, 668, 669},
+        {621, 667, 668, 669},
     ),
     "TAB-lsm-team-progress": ("Team Progress", {642, 617, 623}),
     "TAB-lsm-field-risk-response": (
@@ -286,6 +338,10 @@ EXPECTED_TABS = {
         "Data Quality And Lineage",
         {632, 633},
     ),
+    "TAB-IfyW7-eM8kpFiGC_N098H": (
+        "Raw Data",
+        {673},
+    ),
 }
 EXPECTED_TAB_ORDER = list(EXPECTED_TABS)
 
@@ -298,57 +354,43 @@ EXPECTED_FILTER_ORDER = [
 ]
 EXPECTED_FILTER_TARGETS = {
     "Governorate": {
-        (186, "governorate_name"),
         (191, "governorate_name"),
-        (192, "governorate_name"),
-        (193, "governorate_name"),
         (194, "governorate_name"),
-        (195, "governorate_name"),
+        (200, "governorate_name"),
+        (202, "governorate_name"),
     },
     "District": {
-        (186, "district_name"),
         (191, "district_name"),
-        (192, "district_name"),
-        (193, "district_name"),
         (194, "district_name"),
-        (195, "district_name"),
+        (200, "district_name"),
+        (202, "district_name"),
     },
     "Operational Supervisor": {
         (185, "operational_supervisor_person_filter_label"),
-        (186, "operational_supervisor_person_filter_label"),
-        (187, "operational_supervisor_person_filter_label"),
-        (188, "operational_supervisor_person_filter_label"),
-        (190, "operational_supervisor_person_filter_label"),
-        (191, "operational_supervisor_person_filter_label"),
-        (192, "operational_supervisor_person_filter_label"),
-        (193, "operational_supervisor_person_filter_label"),
-        (194, "operational_supervisor_person_filter_label"),
-        (195, "operational_supervisor_person_filter_label"),
+        (200, "operational_supervisor_person_filter_label"),
+        (202, "operational_supervisor_person_filter_label"),
     },
     "Team": {
         (185, "field_team_person_filter_label"),
-        (186, "field_team_person_filter_label"),
         (187, "field_team_person_filter_label"),
         (188, "field_team_person_filter_label"),
-        (192, "field_team_person_filter_label"),
-        (193, "field_team_person_filter_label"),
         (194, "field_team_person_filter_label"),
-        (195, "field_team_person_filter_label"),
+        (200, "field_team_person_filter_label"),
+        (202, "field_team_person_filter_label"),
     },
     "Workday": {
         (185, "workday_date"),
-        (186, "workday_date"),
         (187, "workday_date"),
         (188, "workday_date"),
         (190, "workday_date"),
-        (192, "workday_date"),
-        (193, "workday_date"),
         (194, "workday_date"),
-        (195, "workday_date"),
+        (200, "workday_date"),
+        (202, "workday_date"),
     },
 }
 EXPECTED_CASCADE_PARENTS = {
     "District": {"NATIVE_FILTER-LSM-governorate"},
+    "Operational Supervisor": {"NATIVE_FILTER-LSM-governorate"},
     "Team": {"NATIVE_FILTER-LSM-supervisor"},
 }
 
@@ -397,8 +439,29 @@ def query_filter_pairs(query):
     }
 
 
+SAVED_METRIC_LABELS = {
+    "breeding_source_inspections": "Breeding-Source Inspections",
+    "growth_regulator_applied_inspections": (
+        "Growth-Regulator-Applied Inspections"
+    ),
+    "indoor_lsm_inspections": "Indoor LSM Inspections",
+    "intervention_recorded_inspections": "Inspections With Intervention",
+    "intervention_type_selections": "Inspections",
+    "larval_positive_inspections": "Larval-Positive Inspections",
+    "larval_result_inspections": "Inspections With Larval Result",
+    "positive_inspections_with_intervention": (
+        "Positive Inspections With Intervention"
+    ),
+    "reported_breeding_sources": "Reported Breeding Sources",
+    "sample_collected_inspections": "Inspections With Sample Collected",
+    "temphos_applied_inspections": "Temphos-Applied Inspections",
+}
+
+
 def metric_label(metric):
-    return metric if isinstance(metric, str) else metric.get("label")
+    if isinstance(metric, str):
+        return SAVED_METRIC_LABELS.get(metric, metric)
+    return metric.get("label")
 
 
 app = create_app()
@@ -416,7 +479,7 @@ with app.app_context():
         dashboard.dashboard_title != DASHBOARD_TITLE
         or dashboard.slug != DASHBOARD_SLUG
         or not dashboard.published
-        or owner_names(dashboard) != {"admin"}
+        or owner_names(dashboard) != {"adel", "admin"}
     ):
         raise SystemExit("dashboard identity/publication/ownership mismatch")
 
@@ -476,7 +539,8 @@ with app.app_context():
             chart.datasource_type,
         ) != (title, viz_type, dataset_id, "table"):
             raise SystemExit(f"chart boundary mismatch: {chart_id}|{title}")
-        if owner_names(chart) != {"admin"}:
+        expected_owners = {"adel"} if chart_id == 673 else {"admin"}
+        if owner_names(chart) != expected_owners:
             raise SystemExit(f"chart owner mismatch: {chart_id}")
         params = json.loads(chart.params or "{}")
         serialized = json.dumps(params).lower()
@@ -750,7 +814,10 @@ with app.app_context():
         if isinstance(item, dict) and item.get("type") == "CHART"
     ]
     component_chart_ids = [item.get("meta", {}).get("chartId") for item in chart_components]
-    if len(component_chart_ids) != 39 or set(component_chart_ids) != expected_chart_ids:
+    if (
+        len(component_chart_ids) != 38
+        or set(component_chart_ids) != expected_chart_ids
+    ):
         raise SystemExit("layout does not contain every target chart exactly once")
 
     tabs = [
@@ -796,10 +863,6 @@ with app.app_context():
     if [item.get("name") for item in filters] != EXPECTED_FILTER_ORDER:
         raise SystemExit("native filter order changed")
     filter_by_name = {item["name"]: item for item in filters}
-    dataset_by_chart_id = {
-        chart_id: dataset_id
-        for chart_id, _, _, dataset_id in EXPECTED_CHARTS.values()
-    }
     scope_errors = []
     for filter_name, expected_targets in EXPECTED_FILTER_TARGETS.items():
         item = filter_by_name[filter_name]
@@ -817,11 +880,8 @@ with app.app_context():
             filter_name, set()
         ):
             raise SystemExit(f"native filter cascade changed: {filter_name}")
-        target_dataset_ids = {dataset_id for dataset_id, _ in expected_targets}
         expected_scope = {
-            chart_id
-            for chart_id, dataset_id in dataset_by_chart_id.items()
-            if dataset_id in target_dataset_ids
+            chart_id for chart_id, _, _, _ in EXPECTED_CHARTS.values()
         }
         actual_scope = set(item.get("chartsInScope", []))
         if actual_scope != expected_scope:
@@ -830,9 +890,7 @@ with app.app_context():
                 f"missing={sorted(expected_scope - actual_scope)}|"
                 f"unexpected={sorted(actual_scope - expected_scope)}"
             )
-        expected_tab_scope = {
-            chart_tab[chart_id] for chart_id in expected_scope
-        }
+        expected_tab_scope = set(EXPECTED_TABS)
         actual_tab_scope = set(item.get("tabsInScope", []))
         if actual_tab_scope != expected_tab_scope:
             scope_errors.append(
@@ -865,8 +923,9 @@ with app.app_context():
         raise SystemExit("one or more cross-filter scopes are not global")
 
     print(
-        f"dashboard_id={dashboard.id}|tabs=7|charts=39|filters=5|"
-        f"owners=admin|published={dashboard.published}|refresh_frequency=0"
+        f"dashboard_id={dashboard.id}|tabs=8|active_charts=38|"
+        f"layout_charts=38|filters=5|"
+        f"owners=adel,admin|published={dashboard.published}|refresh_frequency=0"
     )
     print(
         "validation_status=ok|live_counts="

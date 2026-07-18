@@ -10,8 +10,8 @@ from superset.app import create_app
 EXPECTED = {
     200: {
         "name": "lsm_field_event_fact",
-        "columns": 133,
-        "managed_metrics": 24,
+        "columns": 135,
+        "managed_metrics": 25,
         "main_dttm_col": "workday_date",
         "datetime_columns": {
             "activity_start_date",

@@ -61,6 +61,37 @@ DATASETS = {
             "workday_date",
             "planned_workday_date",
         },
+        "calculated_columns": {
+            "length_band_axis_label": {
+                "expression": (
+                    "CASE breeding_source_length_code "
+                    "WHEN 'less than_one_meter' THEN '1 · Under 1 m' "
+                    "WHEN 'less_than_one_meter' THEN '1 · Under 1 m' "
+                    "WHEN 'one_to_ten_meters' THEN '2 · 1–10 m' "
+                    "WHEN 'greater_than_ten_meters' THEN '3 · Over 10 m' "
+                    "END"
+                ),
+                "description": (
+                    "Operationally ordered categorical length-band label for "
+                    "the native size heatmap; not an exact measurement."
+                ),
+                "verbose_name": "Length Band",
+            },
+            "width_band_axis_label": {
+                "expression": (
+                    "CASE breeding_source_width_code "
+                    "WHEN 'less_than_one_meter' THEN '1 · Under 1 m' "
+                    "WHEN 'one_to_ten_meters' THEN '2 · 1–10 m' "
+                    "WHEN 'greater_than_ten_meters' THEN '3 · Over 10 m' "
+                    "END"
+                ),
+                "description": (
+                    "Operationally ordered categorical width-band label for "
+                    "the native size heatmap; not an exact measurement."
+                ),
+                "verbose_name": "Width Band",
+            },
+        },
         "metrics": {
             "field_submissions": metric(
                 f"COUNT(DISTINCT submission_uid) FILTER (WHERE {ROOT_PRODUCTION})",
@@ -110,6 +141,10 @@ DATASETS = {
             "larval_positive_inspections": metric(
                 f"COUNT(*) FILTER (WHERE {INSPECTION_PRODUCTION} AND larval_presence_flag)",
                 "Production inspections with recorded larval presence.",
+            ),
+            "Larval-Positive Inspections": metric(
+                f"COUNT(*) FILTER (WHERE {INSPECTION_PRODUCTION} AND larval_presence_flag)",
+                "Readable saved-metric alias required by the native supervisor/source heatmap; calculation matches larval_positive_inspections.",
             ),
             "larval_positivity_ratio": metric(
                 "COUNT(*) FILTER (WHERE "
@@ -465,6 +500,8 @@ LABEL_OVERRIDES = {
     "breeding_source_length_name": "Length Band",
     "breeding_source_width_name": "Width Band",
     "breeding_source_depth_name": "Depth Band",
+    "length_band_axis_label": "Length Band",
+    "width_band_axis_label": "Width Band",
     "intervention_type_name_en": "Intervention Type (English)",
     "intervention_type_name_ar": "Intervention Type (Arabic)",
     "intervention_type_display_name": "Intervention Type",
@@ -484,6 +521,8 @@ LABEL_OVERRIDES = {
     "field_reporting_coverage_ratio": "Field Team Reporting Coverage (%)",
     "breeding_source_inspections": "Breeding-Source Inspections",
     "reported_breeding_sources": "Reported Breeding Sources",
+    "indoor_lsm_inspections": "Indoor LSM Inspections",
+    "sample_collected_inspections": "Inspections With Sample Collected",
     "larval_result_inspections": "Inspections With Larval Result",
     "larval_positive_inspections": "Larval-Positive Inspections",
     "larval_positivity_ratio": "Larval Positivity (%)",
@@ -501,7 +540,7 @@ LABEL_OVERRIDES = {
     "targets_planned_for_workday": "Locations Planned For Workday",
     "planned_targets_reported": "Planned Locations Reported",
     "planned_target_reporting_ratio": "Planned Locations Reported (%)",
-    "intervention_type_selections": "Intervention Type Selections",
+    "intervention_type_selections": "Inspections",
     "inspections_with_selected_intervention": "Inspections With Intervention Type",
 }
 

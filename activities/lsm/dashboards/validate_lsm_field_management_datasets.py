@@ -15,7 +15,7 @@ MCP_URL = os.environ.get("SUPERSET_MCP_URL", "http://127.0.0.1:5008/mcp")
 EXPECTED = {
     200: {
         "name": "lsm_field_event_fact",
-        "column_count": 133,
+        "column_count": 135,
         "metric_names": {
             "field_submissions",
             "field_teams_reporting",
@@ -29,6 +29,7 @@ EXPECTED = {
             "sample_collected_inspections",
             "larval_result_inspections",
             "larval_positive_inspections",
+            "Larval-Positive Inspections",
             "larval_positivity_ratio",
             "intervention_type_selected_inspections",
             "intervention_recorded_inspections",

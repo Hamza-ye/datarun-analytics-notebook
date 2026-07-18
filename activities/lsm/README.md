@@ -137,6 +137,10 @@ when reassessing LSM configuration.
 - [Direct field-management Superset checkpoint](provenance/lsm021_field_management_superset_datasets_2026-07-18.md):
   three physical datasets, complete metadata, curated event/target/selection
   metrics, common dimensions, and bounded Superset query acceptance.
+- [Direct field-chart rebase checkpoint](provenance/lsm022_direct_field_chart_rebase_2026-07-18.md):
+  exact old-value preservation, direct event/selection chart sources,
+  sequential saved-query acceptance, and unchanged live presentation,
+  filters, layout, and Raw Data tab.
 - [Operational refresh control](operations/README.md): current manual campaign
   refresh procedure; timer artifacts remain parked pending an explicit later
   operating decision.

@@ -1280,6 +1280,17 @@ Acceptance requires exact old/new measures at full scope and representative
 Workday, geography, supervisor, team, target, source-type, and intervention-
 type filters.
 
+Step 19D passed remotely on 2026-07-18. `F04`, `FR01-FR04`, and
+`FR06-FR11` now read the direct field-event dataset; `FR05` reads the direct
+intervention-selection dataset. The old field-risk and intervention groups
+matched exactly. Every nonzero workload and size cell from the older
+materializations was preserved; the direct fact also exposed one newer
+10-inspection team/workday group that those two stale materializations had not
+yet reached. All 12 saved chart queries completed sequentially in 154-366 ms.
+Chart types, axes, labels, units, horizontal filters, scopes, layout, and the
+manual Raw Data tab were preserved. The dated evidence is
+[lsm022](provenance/lsm022_direct_field_chart_rebase_2026-07-18.md).
+
 #### 19E - Rebase target and team progress
 
 Rebase `O01-O04`, `O07-O09`, and `T01` to the target/workday dataset. Add the

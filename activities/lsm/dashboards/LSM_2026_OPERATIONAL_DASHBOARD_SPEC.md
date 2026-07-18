@@ -74,7 +74,7 @@ chart acceptance. Saved asset IDs belong only in
   positive field-applied product quantity. Do not label that evidence
   `response`.
 
-## Virtual Dataset Contract
+## Superset Dataset Contract
 
 The field-management rebase installs direct datasets over the materialized
 `lsm_field_event_fact`, `lsm_village_workday_status`, and
@@ -94,8 +94,7 @@ the three direct physical datasets declared above; they do not replace a live
 chart until that chart passes exact migration acceptance. Dataset names
 intentionally match their checked source relations. The existing
 `lsm_field_intervention_workday` dataset remains available only while the live
-dashboard migrates; target intervention charts use the source-type-aware
-companion below.
+dashboard migrates.
 
 | dataset | SQL | declared grain | datetime columns |
 | --- | --- | --- | --- |
@@ -456,7 +455,7 @@ Chart codes are stable specification identifiers, not Superset IDs.
 | O09 | `Campaign Locations Remaining` | Big Number with trend | campaign pulse | campaign-start locations minus cumulative locations reached; no pace grade |
 | O10 | `Latest Operational Report Time` | exact single-value time | campaign pulse | maximum field-team/supervisor submission creation time in scope |
 | R02 | `Reporting Teams By Form And Workday` | grouped bar | submission status | workday + form; configured and observed reporting teams |
-| F04 | `Field Workload And Reported Outputs` | mixed time series | field progress | workday; detail count, reported habitats, larval positive/answered, indoor/sample counts |
+| F04 | `Field Workload And Reported Outputs` | mixed time series | direct field event fact | workday; inspection count, reported sources, larval positive/answered, indoor/sample counts |
 | S01 | `Supervisor Reporting Coverage` | grouped bar | supervision | supervisor + workday; expected, reported, missing managed teams |
 | S02 | `Supervisor Report And Field Team Progress` | full-width aggregate table | supervision | supervisor + workday; expected/reported/missing teams, source-reported covered ratio, field-team campaign progress and submissions, latest report times |
 | S04 | `Team Progress For Management Feedback` | table | supervision | supervisor, team, workday, reporting/reconciliation status, campaign-start/reached/remaining/percentage, latest supervisor/field-team reports, quality |
@@ -464,17 +463,17 @@ Chart codes are stable specification identifiers, not Superset IDs.
 | S07 | `Community Support Reported By Supervisor` | grouped bar | supervision | supervisor; field teams reporting support, supporting community teams, and participants |
 | S08 | `Tires Collected By Supervisor` | horizontal bar | supervision | supervisor; source-reported tires collected |
 | T01 | `Locations Reached By Team And Workday` | native heatmap | campaign pulse | field team + workday; distinct daily locations |
-| FR01 | `Breeding Sources Inspected` | horizontal bar | field risk/intervention | breeding-source type; inspection records |
-| FR02 | `Positivity By Breeding Source` | horizontal bar | field risk/intervention | breeding-source type; ratio-of-sums larval positivity |
-| FR03 | `Positive Sources With Intervention (%)` | horizontal bar | field risk/intervention | breeding-source type; positive inspections with intervention / positive inspections |
-| FR04 | `Positive Sources By Supervisor And Type` | native heatmap | field risk/intervention | supervisor + breeding-source type; larval-positive inspections |
-| FR05 | `Intervention Types By Workday` | non-stacked grouped bar | intervention type | workday + resolved type; distinct inspection count; types are multi-select |
-| FR06 | `Field-Applied Temphos (mL)` | bar | field risk/intervention | workday; field-applied Temphos millilitres |
-| FR07 | `Field-Applied Growth Regulator (g)` | bar | field risk/intervention | workday; field-applied growth-regulator grams |
-| FR08 | `Larval Positivity Counts By Breeding Source` | grouped bar | field risk/intervention | breeding-source type; answered and larval-positive inspection counts |
-| FR09 | `Intervention Counts By Breeding Source` | grouped bar | field risk/intervention | breeding-source type; inspected, intervention-recorded, positive, and positive-with-intervention counts |
-| FR10 | `Product-Applied Inspections By Workday` | grouped bar | field risk/intervention | workday; Temphos-applied and growth-regulator-applied inspection counts |
-| FR11 | `Breeding Sources By Length And Width` | native heatmap | breeding-source size detail | ordered width band + ordered length band; size-applicable production inspection count |
+| FR01 | `Breeding Sources Inspected` | horizontal bar | direct field event fact | breeding-source type; inspection records |
+| FR02 | `Positivity By Breeding Source` | horizontal bar | direct field event fact | breeding-source type; ratio-of-sums larval positivity |
+| FR03 | `Positive Sources With Intervention (%)` | horizontal bar | direct field event fact | breeding-source type; positive inspections with intervention / positive inspections |
+| FR04 | `Positive Sources By Supervisor And Type` | native heatmap | direct field event fact | supervisor + breeding-source type; larval-positive inspections |
+| FR05 | `Intervention Types By Workday` | non-stacked grouped bar | direct intervention selection | workday + resolved type; distinct inspection count; types are multi-select |
+| FR06 | `Field-Applied Temphos (mL)` | bar | direct field event fact | workday; field-applied Temphos millilitres |
+| FR07 | `Field-Applied Growth Regulator (g)` | bar | direct field event fact | workday; field-applied growth-regulator grams |
+| FR08 | `Larval Positivity Counts By Breeding Source` | grouped bar | direct field event fact | breeding-source type; answered and larval-positive inspection counts |
+| FR09 | `Intervention Counts By Breeding Source` | grouped bar | direct field event fact | breeding-source type; inspected, intervention-recorded, positive, and positive-with-intervention counts |
+| FR10 | `Product-Applied Inspections By Workday` | grouped bar | direct field event fact | workday; Temphos-applied and growth-regulator-applied inspection counts |
+| FR11 | `Breeding Sources By Length And Width` | native heatmap | direct field event fact | ordered width band + ordered length band; size-applicable production inspection count |
 | L04 | `Reported Supply Movements - Grams` | grouped bar | larvicide | workday + product + movement; normalized quantity fixed to grams |
 | L05 | `Reported Supply Movements - mL` | grouped bar | larvicide | workday + product + movement; normalized quantity fixed to millilitres; truthful empty state is valid |
 | L02 | `Larvicide Movement Reporting Context` | table | larvicide | supervisor, applicable selected team or explicit not-applicable status, workday, product/unit/movement, raw components, normalized values, quality |
