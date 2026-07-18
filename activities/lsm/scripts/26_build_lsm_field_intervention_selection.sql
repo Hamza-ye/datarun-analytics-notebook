@@ -172,6 +172,9 @@ SELECT
     fact.workday_name,
     fact.workday_sort_order,
     fact.workday_date,
+    fact.planned_workday_order,
+    fact.planned_workday_name,
+    fact.planned_workday_date,
     fact.recorded_assignment_uid,
     fact.operational_supervisor_team_uid,
     fact.operational_supervisor_team_code,
@@ -231,6 +234,7 @@ CREATE UNIQUE INDEX lsm_field_intervention_selection_event_choice_uidx
 CREATE INDEX lsm_field_intervention_selection_scope_idx
     ON lsm_work.lsm_field_intervention_selection (
         workday_date,
+        planned_workday_date,
         operational_supervisor_team_uid,
         field_team_uid,
         target_org_unit_uid,

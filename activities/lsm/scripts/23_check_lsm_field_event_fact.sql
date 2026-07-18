@@ -63,7 +63,8 @@ SELECT
     value.value_ref_uid,
     value.value_ref_type,
     option_value.code AS resolved_option_code,
-    option_value.name AS resolved_option_name
+    option_value.name AS resolved_option_name,
+    option_value.sort_order AS resolved_option_sort_order
 FROM public.tall_canonical value
 JOIN lsm23_event event
     ON event.submission_uid = value.submission_uid
@@ -339,6 +340,8 @@ WHERE lower(source.safe_name) IN (
               IS NOT DISTINCT FROM source.resolved_option_code
           AND fact.breeding_source_length_name
               IS NOT DISTINCT FROM source.resolved_option_name
+          AND fact.breeding_source_length_sort_order
+              IS NOT DISTINCT FROM source.resolved_option_sort_order
       WHEN 'breeding_habitat_width_meter' THEN
           fact.breeding_source_width_canonical_element_id
               IS NOT DISTINCT FROM source.canonical_element_id
@@ -348,6 +351,8 @@ WHERE lower(source.safe_name) IN (
               IS NOT DISTINCT FROM source.resolved_option_code
           AND fact.breeding_source_width_name
               IS NOT DISTINCT FROM source.resolved_option_name
+          AND fact.breeding_source_width_sort_order
+              IS NOT DISTINCT FROM source.resolved_option_sort_order
       WHEN 'breeding_habitat_depth_meter' THEN
           fact.breeding_source_depth_canonical_element_id
               IS NOT DISTINCT FROM source.canonical_element_id
@@ -357,6 +362,8 @@ WHERE lower(source.safe_name) IN (
               IS NOT DISTINCT FROM source.resolved_option_code
           AND fact.breeding_source_depth_name
               IS NOT DISTINCT FROM source.resolved_option_name
+          AND fact.breeding_source_depth_sort_order
+              IS NOT DISTINCT FROM source.resolved_option_sort_order
       WHEN 'breeding_habitats_count' THEN
           fact.reported_breeding_source_count_canonical_element_id
               IS NOT DISTINCT FROM source.canonical_element_id
@@ -545,6 +552,36 @@ WHERE workday_date IS DISTINCT FROM CASE
     WHEN workday_sort_order IS NOT NULL
         THEN activity_start_date::date + workday_sort_order::integer - 1
 END;
+
+INSERT INTO lsm23_failure
+WITH workday AS (
+    SELECT DISTINCT
+        option_value.sort_order AS workday_sort_order,
+        option_value.name AS workday_name
+    FROM public.canonical_element element
+    JOIN public.option_set option_set
+        ON option_set.uid = element.option_set_uid
+    JOIN public.option_value option_value
+        ON option_value.option_set_id = option_set.id
+       AND option_value.deleted_at IS NULL
+    WHERE element.template_uid = 'Eelt7ZePvz0'
+      AND lower(element.safe_name) = 'workdays'
+)
+SELECT
+    'planned_workday_derivation',
+    count(*)
+FROM lsm_work.lsm_field_event_fact fact
+LEFT JOIN public.assignment assignment
+    ON assignment.uid = fact.recorded_assignment_uid
+LEFT JOIN workday
+    ON workday.workday_sort_order = assignment.start_day
+WHERE fact.planned_workday_order IS DISTINCT FROM assignment.start_day
+   OR fact.planned_workday_name IS DISTINCT FROM workday.workday_name
+   OR fact.planned_workday_date IS DISTINCT FROM CASE
+       WHEN assignment.start_day IS NOT NULL
+           THEN fact.activity_start_date::date
+                + assignment.start_day::integer - 1
+   END;
 
 INSERT INTO lsm23_failure
 SELECT

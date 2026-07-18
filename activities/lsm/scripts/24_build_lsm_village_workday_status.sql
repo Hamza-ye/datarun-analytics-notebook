@@ -144,6 +144,9 @@ target_context AS (
             AS operational_supervisor_occupant_user_uids,
         supervisor.person_filter_label
             AS operational_supervisor_person_filter_label,
+        assignment.start_day AS planned_workday_order,
+        planned_workday.workday_name AS planned_workday_name,
+        planned_workday.workday_date AS planned_workday_date,
         org_unit.path AS target_org_unit_path,
         geography.governorate_uid,
         geography.governorate_code,
@@ -164,6 +167,10 @@ target_context AS (
     LEFT JOIN lsm_work.lsm_team_identity_rollup supervisor
         ON supervisor.team_uid =
            manager.operational_supervisor_team_uid
+    LEFT JOIN public.assignment assignment
+        ON assignment.uid = target.assignment_uid
+    LEFT JOIN workday planned_workday
+        ON planned_workday.workday_sort_order = assignment.start_day
     LEFT JOIN public.org_unit org_unit
         ON org_unit.uid = target.target_org_unit_uid
     LEFT JOIN LATERAL (
@@ -203,7 +210,9 @@ target_workday AS (
         workday.workday_code,
         workday.workday_name,
         workday.workday_sort_order,
-        workday.workday_date
+        workday.workday_date,
+        workday.workday_sort_order = target.planned_workday_order
+            AS is_planned_workday
     FROM target_context target
     CROSS JOIN workday
 ),
@@ -237,6 +246,12 @@ observed AS (
         min(fact.workday_name) AS workday_name,
         min(fact.workday_sort_order) AS workday_sort_order,
         min(fact.workday_date) AS workday_date,
+        min(fact.planned_workday_order) AS planned_workday_order,
+        min(fact.planned_workday_name) AS planned_workday_name,
+        min(fact.planned_workday_date) AS planned_workday_date,
+        bool_or(
+            fact.workday_sort_order = fact.planned_workday_order
+        ) AS is_planned_workday,
         fact.operational_supervisor_team_uid,
         min(fact.operational_supervisor_team_code)
             AS operational_supervisor_team_code,
@@ -396,6 +411,10 @@ population AS (
         target.workday_name,
         target.workday_sort_order,
         target.workday_date,
+        target.planned_workday_order,
+        target.planned_workday_name,
+        target.planned_workday_date,
+        target.is_planned_workday,
         target.operational_supervisor_team_uid,
         target.operational_supervisor_team_code,
         target.operational_supervisor_team_name,
@@ -438,6 +457,10 @@ population AS (
         outside.workday_name,
         outside.workday_sort_order,
         outside.workday_date,
+        outside.planned_workday_order,
+        outside.planned_workday_name,
+        outside.planned_workday_date,
+        outside.is_planned_workday,
         outside.operational_supervisor_team_uid,
         outside.operational_supervisor_team_code,
         outside.operational_supervisor_team_name,
@@ -612,6 +635,7 @@ CREATE UNIQUE INDEX lsm_village_workday_status_grain_uidx
 CREATE INDEX lsm_village_workday_status_filter_idx
     ON lsm_work.lsm_village_workday_status (
         workday_date,
+        planned_workday_date,
         governorate_uid,
         district_uid,
         operational_supervisor_team_uid,

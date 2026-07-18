@@ -415,6 +415,13 @@ SELECT
             THEN event.activity_start_date::date
                  + workday.workday_sort_order::integer - 1
     END AS workday_date,
+    assignment.start_day AS planned_workday_order,
+    planned_workday.workday_name AS planned_workday_name,
+    CASE
+        WHEN assignment.start_day IS NOT NULL
+            THEN event.activity_start_date::date
+                 + assignment.start_day::integer - 1
+    END AS planned_workday_date,
     value.workday_canonical_element_id,
     value.visitdate_canonical_element_id,
     event.recorded_assignment_uid,
@@ -481,14 +488,17 @@ SELECT
     value.breeding_source_length_option_uid,
     value.breeding_source_length_code,
     value.breeding_source_length_name,
+    length_option.sort_order AS breeding_source_length_sort_order,
     value.breeding_source_width_canonical_element_id,
     value.breeding_source_width_option_uid,
     value.breeding_source_width_code,
     value.breeding_source_width_name,
+    width_option.sort_order AS breeding_source_width_sort_order,
     value.breeding_source_depth_canonical_element_id,
     value.breeding_source_depth_option_uid,
     value.breeding_source_depth_code,
     value.breeding_source_depth_name,
+    depth_option.sort_order AS breeding_source_depth_sort_order,
     value.reported_breeding_source_count_canonical_element_id,
     value.reported_breeding_source_count,
     value.larval_presence_canonical_element_id,
@@ -534,6 +544,10 @@ LEFT JOIN intervention_rollup intervention
    AND intervention.event_id = event.event_id
 LEFT JOIN workday_option workday
     ON workday.workday_option_uid = event.workday_option_uid
+LEFT JOIN public.assignment assignment
+    ON assignment.uid = event.recorded_assignment_uid
+LEFT JOIN workday_option planned_workday
+    ON planned_workday.workday_sort_order = assignment.start_day
 LEFT JOIN ref_core.app_user creator
     ON creator.app_user_login = event.created_by
 LEFT JOIN lsm_work.lsm_team_identity_rollup field_team
@@ -545,10 +559,19 @@ LEFT JOIN snapshot_target snapshot
    AND snapshot.target_org_unit_uid = event.recorded_target_org_unit_uid
 LEFT JOIN live_target live
     ON live.assignment_uid = event.recorded_assignment_uid
-   AND live.target_org_unit_uid = event.recorded_target_org_unit_uid;
+   AND live.target_org_unit_uid = event.recorded_target_org_unit_uid
+LEFT JOIN public.option_value length_option
+    ON length_option.uid = value.breeding_source_length_option_uid
+   AND length_option.deleted_at IS NULL
+LEFT JOIN public.option_value width_option
+    ON width_option.uid = value.breeding_source_width_option_uid
+   AND width_option.deleted_at IS NULL
+LEFT JOIN public.option_value depth_option
+    ON depth_option.uid = value.breeding_source_depth_option_uid
+   AND depth_option.deleted_at IS NULL;
 
 COMMENT ON VIEW lsm_work.lsm_field_event_fact_source IS
-    'One active July 2026 field submission/event with explicit root or breeding-source-inspection role, submitted typed values, recorded creator, current team occupants, target-derived geography, target-list membership, and lineage.';
+    'One active July 2026 field submission/event with explicit root or breeding-source-inspection role, actual and planned workdays, submitted typed values and size-option order, recorded creator, current team occupants, target-derived geography, target-list membership, and lineage.';
 
 CREATE MATERIALIZED VIEW lsm_work.lsm_field_event_fact AS
 SELECT *
@@ -562,6 +585,7 @@ CREATE INDEX lsm_field_event_fact_scope_idx
     ON lsm_work.lsm_field_event_fact (
         production_classification,
         workday_option_uid,
+        planned_workday_date,
         operational_supervisor_team_uid,
         field_team_uid,
         target_org_unit_uid,

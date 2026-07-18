@@ -78,8 +78,19 @@ membership AS (
        AND current_scope.target_org_unit_uid =
            campaign.target_org_unit_uid
 )
-SELECT membership.*, workday.*
+SELECT
+    membership.*,
+    assignment.start_day AS planned_workday_order,
+    planned_workday.workday_name AS planned_workday_name,
+    planned_workday.workday_date AS planned_workday_date,
+    workday.*,
+    workday.workday_sort_order = assignment.start_day
+        AS is_planned_workday
 FROM membership
+JOIN public.assignment assignment
+    ON assignment.uid = membership.assignment_uid
+LEFT JOIN lsm25_workday planned_workday
+    ON planned_workday.workday_sort_order = assignment.start_day
 CROSS JOIN lsm25_workday workday;
 
 CREATE UNIQUE INDEX lsm25_expected_target_uidx
@@ -304,6 +315,14 @@ SELECT
            OR actual.workday_sort_order
                 IS DISTINCT FROM expected.workday_sort_order
            OR actual.workday_date IS DISTINCT FROM expected.workday_date
+           OR actual.planned_workday_order
+                IS DISTINCT FROM expected.planned_workday_order
+           OR actual.planned_workday_name
+                IS DISTINCT FROM expected.planned_workday_name
+           OR actual.planned_workday_date
+                IS DISTINCT FROM expected.planned_workday_date
+           OR actual.is_planned_workday
+                IS DISTINCT FROM expected.is_planned_workday
     ) + (
         SELECT count(*)
         FROM lsm_work.lsm_village_workday_status actual
@@ -316,6 +335,27 @@ SELECT
           AND actual.target_membership_status <>
               'reported_outside_target_scope'
     );
+
+INSERT INTO lsm25_failure
+SELECT
+    'accepted_target_planned_workday',
+    count(*)
+FROM lsm_work.lsm_village_workday_status
+WHERE target_membership_status <> 'reported_outside_target_scope'
+  AND (
+      planned_workday_order NOT BETWEEN 1 AND 6
+      OR planned_workday_name IS NULL
+      OR planned_workday_date IS DISTINCT FROM
+          (
+              (
+                  SELECT activity.start_date::date
+                  FROM public.activity activity
+                  WHERE activity.uid = 'GipTtuKF85W'
+              ) + planned_workday_order::integer - 1
+          )
+      OR is_planned_workday IS DISTINCT FROM
+          (workday_sort_order = planned_workday_order)
+  );
 
 INSERT INTO lsm25_failure
 SELECT
@@ -572,7 +612,8 @@ SELECT
     count(DISTINCT target_org_unit_uid) AS target_locations,
     count(DISTINCT field_team_uid) AS field_teams,
     count(DISTINCT operational_supervisor_team_uid) AS supervisors,
-    count(DISTINCT workday_option_uid) AS workdays
+    count(DISTINCT workday_option_uid) AS workdays,
+    count(DISTINCT planned_workday_order) AS planned_workdays
 FROM lsm_work.lsm_village_workday_status;
 
 \echo 'LSM25-02 reporting status by workday'

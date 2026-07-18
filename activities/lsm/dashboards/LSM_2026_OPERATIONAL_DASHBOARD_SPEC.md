@@ -39,6 +39,10 @@ chart acceptance. Saved asset IDs belong only in
 - Use team-selected workday/source date, submission creation, and form
   start/finish as operational time. Never expose or calculate with Airbyte or
   event/tall transformation timestamps.
+- Keep the assignment's planned campaign day separate from the team-selected
+  actual Workday. Derive its date from the activity start date and day order.
+  Planned-versus-actual reporting is descriptive and does not create a
+  behind/on-track grade.
 - Keep the Campaign Start Target List and Current Target List side by side. The
   campaign-start list is the headline progress denominator; current-list
   change is context.
@@ -71,6 +75,16 @@ chart acceptance. Saved asset IDs belong only in
   `response`.
 
 ## Virtual Dataset Contract
+
+The field-management rebase installs direct datasets over the materialized
+`lsm_field_event_fact`, `lsm_village_workday_status`, and
+`lsm_field_intervention_selection` owners. Do not place a BI-facing regular
+view or another aggregate between those materializations and Superset.
+Inspection outputs and ratios belong to the field-event dataset, target zero
+state and progress belong to the target/workday dataset, and selected
+intervention categories belong to the intervention-selection dataset. The
+legacy field datasets below remain live only until their affected saved charts
+pass exact migration acceptance.
 
 The accepted target uses ten virtual datasets on the active `datarun_meta`
 database connection. Dataset names intentionally match their checked source

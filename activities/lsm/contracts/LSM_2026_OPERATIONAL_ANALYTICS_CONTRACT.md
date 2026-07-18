@@ -60,6 +60,14 @@ derived date preserves the team-selected workday for BI charts; it is not
 submission time, a technical transformation time, or a substitute for
 production classification.
 
+For field target assignments, `assignment.start_day` is the planned campaign-
+day order. `planned_workday_date` is derived as
+`activity.start_date::date + (planned_workday_order - 1)`. Planned Workday and
+the team-selected actual Workday remain separate dimensions. The complete
+target by configured-workday population is a campaign timeline, not an
+expectation that every target reports on every workday. Planned-versus-actual
+reporting is descriptive and does not define a behind/on-track grade.
+
 ### Field, supervision, and larvicide
 
 Field and supervision submissions are `production` when their selected source
@@ -188,8 +196,10 @@ They are not a universal activity fact and do not mix other LSM form families.
 `lsm_work.lsm_field_event_fact` has one row per active field submission UID +
 active event ID. `event_role` distinguishes the submission root from one
 breeding-source inspection. It retains exact current submitted values and
-source identity before management aggregation. Root answers never count as
-inspections.
+source identity before management aggregation. It carries the assignment's
+planned workday alongside the submitted actual Workday and stable option order
+for submitted length, width, and depth categories. These dimensions do not
+change its atomic grain. Root answers never count as inspections.
 
 `lsm_work.lsm_supervision_event_fact` has one row per active supervision
 submission UID + active event ID. `event_role` distinguishes the submission
@@ -219,13 +229,22 @@ Target membership states are
 `campaign_start_and_current_target`, `removed_after_campaign_start`,
 `added_after_campaign_start`, and `reported_outside_target_scope`.
 
-The target/workday surface retains submissions, inspections, reported-source
-counts, larval-answer and positive counts, intervention counts, positive-source
-intervention counts, separate Temphos millilitres and growth-regulator grams,
-first/latest source and submission times, and daily/cumulative reached
-indicators. Positivity and intervention ratios use their applicable
-denominators and remain null when no denominator exists. Reporting no breeding
-sources produces zero inspections, not a fabricated 0% positivity result.
+Field management measures have one serving owner:
+
+- the field event fact owns submissions, inspection outputs, reported-source
+  totals, positivity inputs, intervention inputs, product quantities, and
+  field times;
+- the target/workday status owns target denominators, zero state, reporting
+  status, target-level report context, and daily/cumulative progress; and
+- `lsm_work.lsm_field_intervention_selection` owns the selected-inspection
+  count at inspection + intervention-option grain.
+
+The target/workday status retains only the root/inspection counts required to
+establish its reporting state. It does not duplicate reported-source,
+positivity, intervention, or product measures owned by the atomic event fact.
+Reporting no breeding sources produces zero inspections, not a fabricated 0%
+positivity result. Ordinary counts, sums, distinct counts, maxima, and ratio-
+of-sums are curated Superset dataset metrics over their owning materialization.
 
 ## Day-1 Metrics
 
@@ -450,6 +469,21 @@ lsm_larvicide_reported_workday
 lsm_entomology_observation_summary
 lsm_data_quality_issue
 ```
+
+The promoted field-management datasets read these materialized owners
+directly:
+
+```text
+lsm_field_event_fact
+lsm_village_workday_status
+lsm_field_intervention_selection
+```
+
+Do not add a BI-facing regular view above them, a view-over-view composition,
+or a fourth aggregate that repeats their measures. The old field-progress,
+field-risk, intervention-category, size, and campaign compositions remain
+temporary chart sources only until each affected chart passes exact migration
+acceptance.
 
 The public names retain their contracted columns, grains, stable keys, metric
 semantics, and Superset mappings. Refresh them sequentially after each

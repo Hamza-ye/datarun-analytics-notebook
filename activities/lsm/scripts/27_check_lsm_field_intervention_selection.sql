@@ -64,6 +64,12 @@ WHERE fact.field_event_key IS NULL
    OR selection.submission_uid IS DISTINCT FROM fact.submission_uid
    OR selection.event_id IS DISTINCT FROM fact.event_id
    OR selection.workday_option_uid IS DISTINCT FROM fact.workday_option_uid
+   OR selection.planned_workday_order
+        IS DISTINCT FROM fact.planned_workday_order
+   OR selection.planned_workday_name
+        IS DISTINCT FROM fact.planned_workday_name
+   OR selection.planned_workday_date
+        IS DISTINCT FROM fact.planned_workday_date
    OR selection.recorded_assignment_uid
         IS DISTINCT FROM fact.recorded_assignment_uid
    OR selection.operational_supervisor_team_uid
