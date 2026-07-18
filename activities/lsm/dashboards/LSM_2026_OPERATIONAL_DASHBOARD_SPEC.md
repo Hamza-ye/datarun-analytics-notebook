@@ -80,11 +80,13 @@ The field-management rebase installs direct datasets over the materialized
 `lsm_field_event_fact`, `lsm_village_workday_status`, and
 `lsm_field_intervention_selection` owners. Do not place a BI-facing regular
 view or another aggregate between those materializations and Superset.
-Inspection outputs and ratios belong to the field-event dataset, target zero
-state and progress belong to the target/workday dataset, and selected
-intervention categories belong to the intervention-selection dataset. The
-legacy field datasets below remain live only until their affected saved charts
-pass exact migration acceptance.
+Exact inspection evidence and inspection-grain analytics belong to the
+field-event dataset. Target zero state, progress, and the minimal additive
+field-event rollup needed for a complete target export belong to the
+target/workday dataset. Ratios remain dataset metrics rather than stored
+columns. Selected intervention categories belong to the intervention-selection
+dataset. The legacy field datasets below remain live only until their affected
+saved charts pass exact migration acceptance.
 
 The accepted target uses ten virtual datasets on the active `datarun_meta`
 database connection. Dataset names intentionally match their checked source

@@ -1094,7 +1094,10 @@ the three materialized owners
 Superset must read these materialized owners directly. Do not add a BI-facing
 regular view, a view-over-view composition, or a fourth aggregate that repeats
 their measures. Shared dimensional columns are intentionally conformed across
-the three grains; measure ownership is exclusive.
+the three grains. Exact field-event evidence has one canonical calculation
+path; the target/workday materialization may carry only its contracted
+additive rollup so unreported and reported target rows can share one
+management/export surface.
 
 ### Metric ownership
 
@@ -1117,12 +1120,15 @@ the three grains; measure ownership is exclusive.
 - daily and cumulative reached targets, remaining targets, and target progress;
 - configured and reporting field-team coverage;
 - target-level first/latest field-report context; and
-- planned-versus-actual workday analysis.
+- planned-versus-actual workday analysis; and
+- the minimal target/workday rollup of reported-source, larval-result,
+  intervention, and product additive measures sourced from the field event
+  fact for the complete target export.
 
-It retains only the root/inspection counts needed to establish the reporting
-status. It must not remain a second source for reported-source totals,
-positivity, intervention coverage, product quantities, or other inspection
-output measures owned by `lsm_field_event_fact`.
+It must not independently resolve submitted values or store ratios. Its
+additive output inputs are computed only from `lsm_field_event_fact` while
+joining the target zero state. The event fact remains the exact evidence and
+inspection-grain analytical owner.
 
 `lsm_field_intervention_selection` owns only one additive selected-inspection
 count at inspection + intervention-option grain. No event measure may be copied
@@ -1204,20 +1210,24 @@ conserved. All 38 blocking checks passed before the atomic deployment committed.
 The dated evidence is
 [lsm018](provenance/lsm018_planned_workday_field_context_2026-07-18.md).
 
-#### 19B - Slim the target/workday materialization
+#### 19B - Bound the target/workday management materialization
 
 1. retain target membership, common dimensions, planned/actual workdays,
-   reporting status, its minimum supporting root/inspection counts, first/latest
-   report context, and daily/cumulative target reach;
-2. remove its duplicate reported-source, positivity, intervention, and product
-   calculations;
-3. update its checks to prove target-list conservation, repeated-report status,
+   reporting status, first/latest report context, and daily/cumulative target
+   reach;
+2. carry only the additive target/workday field-event inputs required to put
+   unreported status, reported sources, positivity inputs, intervention inputs,
+   and product use in one target management/export row;
+3. keep positivity and intervention ratios out of SQL as curated Superset
+   ratio-of-sums metrics;
+4. update its checks to prove target-list conservation, repeated-report status,
    null-safe zero state, cumulative distinct-target behavior, and outside-target
    preservation; and
-4. rebuild it after the field event fact through the manual refresh sequence.
+5. rebuild it after the field event fact through the manual refresh sequence.
 
-Acceptance requires that target/progress results remain exactly equivalent
-while no inspection-output measure has two serving owners.
+Acceptance requires one complete target-level export surface, exact
+field-event-to-target-rollup conservation, no stored ratios, and unchanged
+target/progress results.
 
 Step 19B passed remotely on 2026-07-18. The slim materialization retained all
 53,826 target/workday rows, 8,971 targets, 4,728 production submissions, 4,054
@@ -1225,6 +1235,12 @@ inspection events required for status, and 4,353 cumulatively reached targets.
 All 15 blocking checks passed, including the required absence of the 12
 duplicated inspection-output/ratio/product columns. The dated evidence is
 [lsm019](provenance/lsm019_slim_target_workday_status_2026-07-18.md).
+
+The management/export boundary was then tightened without adding a surface:
+nine additive field-event measures were restored to the existing
+target/workday materialization and the three stored ratios remained removed.
+The event fact remains their canonical evidence and selector path. Step 19C
+must attach target-export ratios as dataset metrics over these additive inputs.
 
 #### 19C - Install the three direct Superset datasets
 

@@ -130,6 +130,10 @@ when reassessing LSM configuration.
 - [Slim target/workday checkpoint](provenance/lsm019_slim_target_workday_status_2026-07-18.md):
   accepted target denominator, zero state, reporting status, and progress after
   removing duplicated inspection-output, ratio, and product measures.
+- [Target/workday management/export checkpoint](provenance/lsm020_target_management_export_surface_2026-07-18.md):
+  the current materialization restores only the minimal additive field-event
+  rollup needed beside unreported targets; stored ratios and any additional
+  composition surface remain excluded.
 - [Operational refresh control](operations/README.md): current manual campaign
   refresh procedure; timer artifacts remain parked pending an explicit later
   operating decision.

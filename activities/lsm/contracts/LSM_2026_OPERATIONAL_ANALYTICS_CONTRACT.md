@@ -229,22 +229,27 @@ Target membership states are
 `campaign_start_and_current_target`, `removed_after_campaign_start`,
 `added_after_campaign_start`, and `reported_outside_target_scope`.
 
-Field management measures have one serving owner:
+Field management evidence has one canonical calculation path:
 
 - the field event fact owns submissions, inspection outputs, reported-source
   totals, positivity inputs, intervention inputs, product quantities, and
   field times;
 - the target/workday status owns target denominators, zero state, reporting
-  status, target-level report context, and daily/cumulative progress; and
+  status, target-level report context, daily/cumulative progress, and the
+  minimal additive rollup of field-event measures needed for one complete
+  target management/export surface; and
 - `lsm_work.lsm_field_intervention_selection` owns the selected-inspection
   count at inspection + intervention-option grain.
 
-The target/workday status retains only the root/inspection counts required to
-establish its reporting state. It does not duplicate reported-source,
-positivity, intervention, or product measures owned by the atomic event fact.
-Reporting no breeding sources produces zero inspections, not a fabricated 0%
-positivity result. Ordinary counts, sums, distinct counts, maxima, and ratio-
-of-sums are curated Superset dataset metrics over their owning materialization.
+The target/workday additive measures are derived only from the atomic event
+fact in the same build that adds unreported target rows. They are not a second
+canonical selector or calculation path. They consist of reported-source,
+larval-result, intervention, and product numerator/count/quantity inputs needed
+to export one target row without another composition surface. Ratios are not
+stored. Reporting no breeding sources produces zero additive measures and a
+null ratio through the Superset denominator formula, not a fabricated 0%
+result. Ordinary counts, sums, distinct counts, maxima, and ratio-of-sums are
+curated Superset dataset metrics over the applicable direct materialization.
 
 ## Day-1 Metrics
 
@@ -480,10 +485,11 @@ lsm_field_intervention_selection
 ```
 
 Do not add a BI-facing regular view above them, a view-over-view composition,
-or a fourth aggregate that repeats their measures. The old field-progress,
-field-risk, intervention-category, size, and campaign compositions remain
-temporary chart sources only until each affected chart passes exact migration
-acceptance.
+or a fourth aggregate that repeats their measures. The target/workday owner may
+carry its contracted additive field-event rollup so the complete target export
+does not require a separate composition. The old field-progress, field-risk,
+intervention-category, size, and campaign compositions remain temporary chart
+sources only until each affected chart passes exact migration acceptance.
 
 The public names retain their contracted columns, grains, stable keys, metric
 semantics, and Superset mappings. Refresh them sequentially after each

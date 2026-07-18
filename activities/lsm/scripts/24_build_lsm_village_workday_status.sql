@@ -290,6 +290,47 @@ observed AS (
         count(*) FILTER (
             WHERE fact.event_role = 'breeding_source_inspection'
         ) AS breeding_source_inspection_count,
+        sum(fact.reported_breeding_source_count) FILTER (
+            WHERE fact.event_role = 'breeding_source_inspection'
+        ) AS reported_breeding_source_count,
+        count(fact.larval_presence_flag) FILTER (
+            WHERE fact.event_role = 'breeding_source_inspection'
+        ) AS larval_answered_inspection_count,
+        count(*) FILTER (
+            WHERE fact.event_role = 'breeding_source_inspection'
+              AND fact.larval_presence_flag
+        ) AS larval_positive_inspection_count,
+        count(*) FILTER (
+            WHERE fact.event_role = 'breeding_source_inspection'
+              AND (
+                  fact.intervention_type_item_count > 0
+                  OR COALESCE(fact.temphos_ml, 0) > 0
+                  OR COALESCE(fact.growth_regulator_grams, 0) > 0
+              )
+        ) AS intervention_recorded_inspection_count,
+        count(*) FILTER (
+            WHERE fact.event_role = 'breeding_source_inspection'
+              AND fact.larval_presence_flag
+              AND (
+                  fact.intervention_type_item_count > 0
+                  OR COALESCE(fact.temphos_ml, 0) > 0
+                  OR COALESCE(fact.growth_regulator_grams, 0) > 0
+              )
+        ) AS positive_with_intervention_inspection_count,
+        count(*) FILTER (
+            WHERE fact.event_role = 'breeding_source_inspection'
+              AND COALESCE(fact.temphos_ml, 0) > 0
+        ) AS temphos_applied_inspection_count,
+        sum(fact.temphos_ml) FILTER (
+            WHERE fact.event_role = 'breeding_source_inspection'
+        ) AS reported_temphos_ml,
+        count(*) FILTER (
+            WHERE fact.event_role = 'breeding_source_inspection'
+              AND COALESCE(fact.growth_regulator_grams, 0) > 0
+        ) AS growth_regulator_applied_inspection_count,
+        sum(fact.growth_regulator_grams) FILTER (
+            WHERE fact.event_role = 'breeding_source_inspection'
+        ) AS reported_growth_regulator_grams,
         min(fact.source_date) FILTER (
             WHERE fact.event_role = 'submission_root'
         ) AS first_source_date,
@@ -458,6 +499,28 @@ composed AS (
             AS no_sources_report_count,
         COALESCE(observed.breeding_source_inspection_count, 0)
             AS breeding_source_inspection_count,
+        COALESCE(observed.reported_breeding_source_count, 0)
+            AS reported_breeding_source_count,
+        COALESCE(observed.larval_answered_inspection_count, 0)
+            AS larval_answered_inspection_count,
+        COALESCE(observed.larval_positive_inspection_count, 0)
+            AS larval_positive_inspection_count,
+        COALESCE(observed.intervention_recorded_inspection_count, 0)
+            AS intervention_recorded_inspection_count,
+        COALESCE(
+            observed.positive_with_intervention_inspection_count,
+            0
+        ) AS positive_with_intervention_inspection_count,
+        COALESCE(observed.temphos_applied_inspection_count, 0)
+            AS temphos_applied_inspection_count,
+        COALESCE(observed.reported_temphos_ml, 0)
+            AS reported_temphos_ml,
+        COALESCE(
+            observed.growth_regulator_applied_inspection_count,
+            0
+        ) AS growth_regulator_applied_inspection_count,
+        COALESCE(observed.reported_growth_regulator_grams, 0)
+            AS reported_growth_regulator_grams,
         observed.first_source_date,
         observed.latest_source_date,
         observed.first_submission_created_date,
@@ -528,7 +591,7 @@ SELECT
 FROM composed;
 
 COMMENT ON VIEW lsm_work.lsm_village_workday_status_source IS
-    'One July 2026 field assignment, target location, and configured workday with complete target-list zero state, planned and actual workdays, all repeated production reports, operational reporting status, target membership, responsibility, target-derived geography, and report times; inspection-output measures remain owned by lsm_field_event_fact.';
+    'One July 2026 field assignment, target location, and configured workday with complete target-list zero state, planned and actual workdays, repeated production reports, additive field-output inputs sourced from lsm_field_event_fact, reporting status, responsibility, target-derived geography, and report times; ratios remain Superset metrics.';
 
 CREATE MATERIALIZED VIEW lsm_work.lsm_village_workday_status AS
 SELECT *
@@ -568,7 +631,7 @@ CREATE INDEX lsm_village_workday_status_reporting_idx
 ANALYZE lsm_work.lsm_village_workday_status;
 
 COMMENT ON MATERIALIZED VIEW lsm_work.lsm_village_workday_status IS
-    'Materialized LSM field target/workday operational status; complete zero-report population plus planned/actual workdays, accepted repeated production reports, and target progress without duplicated inspection-output measures.';
+    'Materialized LSM field target/workday management and export surface; complete zero-report population plus planned/actual workdays, accepted repeated production reports, target progress, and minimal additive field-output inputs sourced from the exact event fact; no stored ratios.';
 
 COMMIT;
 \timing off
