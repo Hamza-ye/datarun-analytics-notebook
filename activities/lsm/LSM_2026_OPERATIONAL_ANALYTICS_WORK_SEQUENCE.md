@@ -1260,6 +1260,14 @@ Acceptance requires complete column/metric metadata, fast representative
 queries, correct units and null denominators, and filter-value compatibility
 across the three datasets.
 
+Step 19C passed remotely on 2026-07-18. The three direct physical datasets
+expose the 133-column exact field event fact, 72-column target
+management/export surface, and 56-column intervention-selection bridge with
+24, 34, and 2 repository-managed metrics respectively. Full read-only Superset
+metadata acceptance and compact MCP listing/query acceptance passed. No chart
+or dashboard asset changed. The dated evidence is
+[lsm021](provenance/lsm021_field_management_superset_datasets_2026-07-18.md).
+
 #### 19D - Rebase field output and risk
 
 Rebase `F04` and `FR01-FR11` to the field event and intervention-selection

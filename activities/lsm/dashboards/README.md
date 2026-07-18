@@ -7,6 +7,9 @@ Start with:
 
 - [LSM 2026 operational dashboard specification](LSM_2026_OPERATIONAL_DASHBOARD_SPEC.md)
 - [MCP work registry](MCP_WORK_REGISTRY.md)
+- [direct field-management dataset installer](install_lsm_field_management_datasets.py)
+- [direct dataset metadata validator](validate_lsm_field_management_metadata.py)
+- [MCP dataset/query validator](validate_lsm_field_management_datasets.py)
 - [scoped dataset metadata automation](apply_lsm_superset_dataset_metadata.py)
 - [LSM operational analytics contract](../contracts/LSM_2026_OPERATIONAL_ANALYTICS_CONTRACT.md)
 - [local operational metric checkpoint](../provenance/lsm003_operational_metric_build_2026-07-15.md)

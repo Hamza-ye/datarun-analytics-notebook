@@ -134,6 +134,9 @@ when reassessing LSM configuration.
   the current materialization restores only the minimal additive field-event
   rollup needed beside unreported targets; stored ratios and any additional
   composition surface remain excluded.
+- [Direct field-management Superset checkpoint](provenance/lsm021_field_management_superset_datasets_2026-07-18.md):
+  three physical datasets, complete metadata, curated event/target/selection
+  metrics, common dimensions, and bounded Superset query acceptance.
 - [Operational refresh control](operations/README.md): current manual campaign
   refresh procedure; timer artifacts remain parked pending an explicit later
   operating decision.

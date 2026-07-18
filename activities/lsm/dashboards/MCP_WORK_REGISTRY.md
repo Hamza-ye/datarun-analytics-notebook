@@ -7,7 +7,7 @@ Preview-only charts are not listed. Every saved virtual dataset, chart,
 dashboard, or saved SQL query must be added after Superset returns its ID or
 UUID.
 
-Current standing: ten target datasets, 39 charts, and the published
+Current standing: thirteen target datasets, 39 charts, and the published
 daily-operations dashboard are saved on the active `datarun_meta` connection.
 The dashboard and every target dataset/chart are owned by `admin`. Exact native
 query contexts preserve the headline `LAST_VALUE`, mixed-axis, heatmap, and
@@ -115,3 +115,6 @@ one Airbyte job according to the current operator configuration.
 | 2026-07-17 | create | chart | 670 | Breeding Sources By Length And Width | dataset 195 / FR11 | active | native `heatmap_v2`; ordered categorical length × width bands; saved query returned eight populated cells in 440 ms |
 | 2026-07-17 | bounded additive update | dashboard | 194 | LSM July 2026 - Daily Operations | chart 670 / dataset 195 | active | one full-width heatmap row added to the existing breeding-source tab; all prior layout/chart state and horizontal filter orientation preserved |
 | 2026-07-17 | bounded filter repair | dashboard | 194 | LSM July 2026 - Daily Operations | five native filters | active | restored exact compatible dataset/chart/tab targets after the horizontal UI save; horizontal orientation, O10 height 22, layout, charts, cross-filter configuration, ownership, and publication preserved; 39-chart validator passed |
+| 2026-07-18 | create | physical dataset | 200 | `lsm_field_event_fact` | `lsm_work.lsm_field_event_fact` | active | direct exact field root/inspection fact; owned by `admin`; 133 fully described columns and 24 curated metrics; no chart attached yet |
+| 2026-07-18 | create | physical dataset | 201 | `lsm_village_workday_status` | `lsm_work.lsm_village_workday_status` | active | single complete target management/export surface; owned by `admin`; 72 fully described columns and 34 curated metrics; no stored ratios; no chart attached yet |
+| 2026-07-18 | create | physical dataset | 202 | `lsm_field_intervention_selection` | `lsm_work.lsm_field_intervention_selection` | active | multi-select intervention bridge; owned by `admin`; 56 fully described columns including operational display label and 2 curated metrics; no chart attached yet |

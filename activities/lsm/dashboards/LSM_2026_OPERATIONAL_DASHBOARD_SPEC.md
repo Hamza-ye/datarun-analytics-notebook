@@ -88,11 +88,14 @@ columns. Selected intervention categories belong to the intervention-selection
 dataset. The legacy field datasets below remain live only until their affected
 saved charts pass exact migration acceptance.
 
-The accepted target uses ten virtual datasets on the active `datarun_meta`
-database connection. Dataset names intentionally match their checked source
-views. The existing `lsm_field_intervention_workday` dataset remains available
-only while the live dashboard migrates; target intervention charts use the
-source-type-aware companion below.
+The live dashboard retains ten virtual datasets on the active `datarun_meta`
+connection while its charts migrate in bounded slices. The field rebase adds
+the three direct physical datasets declared above; they do not replace a live
+chart until that chart passes exact migration acceptance. Dataset names
+intentionally match their checked source relations. The existing
+`lsm_field_intervention_workday` dataset remains available only while the live
+dashboard migrates; target intervention charts use the source-type-aware
+companion below.
 
 | dataset | SQL | declared grain | datetime columns |
 | --- | --- | --- | --- |
