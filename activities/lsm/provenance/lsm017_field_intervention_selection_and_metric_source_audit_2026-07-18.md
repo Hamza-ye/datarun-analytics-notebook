@@ -105,28 +105,24 @@ refresh. It currently supports:
 | `T01` | daily locations reached by team and workday, including zero-state cells |
 | target drill | reported/not-reported/no-sources/sources-with-inspections statuses, repeated-report totals, first/latest report times, and target membership |
 
-The next field-management pass will use both accepted inputs:
+The accepted field-management inputs are:
 
 ```text
 event/transaction fact
   one row per submitted root or inspection event
 
 periodic target/workday status fact
-  one row per expected target and workday, including zero state
+  one row per accepted target and configured campaign workday, including zero state
 ```
 
-The promoted event-facing analytical path will include the complete
-target/workday zero state with explicit record roles for target status,
-submission root, and breeding-source inspection. Metrics will declare their
-applicable role, while old aggregate paths are demoted after equivalence. The
-target/workday materialization remains a checked construction input rather than
-a competing source exposed beside the promoted fact for the same metric.
-
-This opens a simpler field BI path:
+They support this field BI boundary:
 
 ```text
-field event fact + complete target/workday status
-  -> promoted target-complete field analytical fact
+field event fact
+  -> field output, risk, product, and freshness metrics
+
+complete target/workday status
+  -> target denominator, zero state, status, and progress metrics
 
 intervention selection
   -> intervention-type metrics and category filtering
@@ -134,6 +130,11 @@ intervention selection
 old field progress/risk/size/campaign aggregates
   -> demoted after metric, filter, query and presentation equivalence
 ```
+
+This checkpoint does not authorize a combined field analytical fact or a
+regular view above the three materialized owners. The active rebase and
+planned-day sequence is owned by
+[Step 19](../LSM_2026_OPERATIONAL_ANALYTICS_WORK_SEQUENCE.md#step-19---promote-the-three-field-management-sources).
 
 Representative remote query execution times were:
 

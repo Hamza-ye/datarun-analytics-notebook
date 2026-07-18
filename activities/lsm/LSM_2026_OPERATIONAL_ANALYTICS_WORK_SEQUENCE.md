@@ -1065,35 +1065,238 @@ dated evidence and metric map are
 [lsm017](provenance/lsm017_field_intervention_selection_and_metric_source_audit_2026-07-18.md).
 No Superset asset changed; the rebase remains a separate targeted slice.
 
-### Next field-management pass
+## Step 19 - Promote The Three Field Management Sources
 
-The checked field event fact is the promoted field analytics path. The existing
-field-progress, field-risk, intervention JSON rollup, size calculation, and
-campaign compositions are demoted only after their useful measures are
-reproduced from the promoted path and each affected dashboard query passes
-exact equivalence. `lsm_village_workday_status` supplies the accepted target
-zero state and statuses for that construction; it does not replace the event
-fact as a competing management calculation path.
+This step lands the checked field management surface before supervision work
+resumes. It does not create a combined field analytical fact, add synthetic
+target rows to the atomic event fact, or place another regular view above the
+materialized serving sources.
 
-Before that rebase:
+The fixed field BI boundary is:
 
-1. profile the newly populated `assignment.start_day` field and its option
-   metadata;
-2. preserve its submitted planned-day label and derive
-   `planned_workday_date` from the activity start date plus the accepted option
-   order, using the same date-only convention as `workday_date`;
-3. extend the promoted field event path with the complete target/workday
-   population and explicit, exclusive record roles for zero-state status,
-   submission root, and breeding-source inspection;
-4. add the planned-day label/date without replacing the team-selected actual
-   Workday;
-5. prove target, event, and measure conservation; planned-versus-actual day
-   behavior; and role-safe Superset aggregation; and
-6. rebase overlapping field metrics one vertical slice at a time before
-   demoting any old aggregate or Superset dataset.
+```text
+public submissions/events/tall canonical
+-> lsm_work.lsm_field_event_fact
+   -> field output, risk, intervention-coverage, product, and freshness metrics
 
-This planned-day work is deliberately parked for the next targeted pass and is
-not part of the accepted intervention-selection slice.
+accepted target lists + assignment.start_day + field event fact
+-> lsm_work.lsm_village_workday_status
+   -> target denominator, zero state, reporting status, and progress metrics
+
+lsm_work.lsm_field_event_fact
+-> lsm_work.lsm_field_intervention_selection
+   -> selected intervention-type metrics
+
+the three materialized owners
+-> direct Superset datasets with dataset metrics
+```
+
+Superset must read these materialized owners directly. Do not add a BI-facing
+regular view, a view-over-view composition, or a fourth aggregate that repeats
+their measures. Shared dimensional columns are intentionally conformed across
+the three grains; measure ownership is exclusive.
+
+### Metric ownership
+
+`lsm_field_event_fact` owns:
+
+- production field submissions and reporting field teams from
+  `submission_root` rows;
+- breeding-source inspections, reported source totals, indoor LSM, sample
+  collection, and larval results from `breeding_source_inspection` rows;
+- positivity and intervention-coverage numerators and denominators;
+- Temphos millilitres, growth-regulator grams, and product-applied inspection
+  counts;
+- exact field submission/form times; and
+- submitted length, width, and depth categories.
+
+`lsm_village_workday_status` owns:
+
+- Campaign Start and Current Target List denominators;
+- target/workday zero state and repeated-report-aware reporting status;
+- daily and cumulative reached targets, remaining targets, and target progress;
+- configured and reporting field-team coverage;
+- target-level first/latest field-report context; and
+- planned-versus-actual workday analysis.
+
+It retains only the root/inspection counts needed to establish the reporting
+status. It must not remain a second source for reported-source totals,
+positivity, intervention coverage, product quantities, or other inspection
+output measures owned by `lsm_field_event_fact`.
+
+`lsm_field_intervention_selection` owns only one additive selected-inspection
+count at inspection + intervention-option grain. No event measure may be copied
+onto this multi-select grain.
+
+Ordinary counts, sums, distinct counts, maxima, and ratio-of-sums are Superset
+dataset metrics. SQL retains only typed-value resolution, target zero-state
+construction, repeated-report status, daily/cumulative reached state,
+planned-day derivation, and multi-select expansion.
+
+### Planned and actual workdays
+
+The accepted remote profile found `public.assignment.start_day` to be a
+non-null integer from 1 through 6 for all 8,971 accepted field targets. It is a
+planned campaign-day order, not a date or an option UID.
+
+Add these conformed planned-day columns to the field event fact and target
+status:
+
+- `planned_workday_order`;
+- `planned_workday_name`;
+- `planned_workday_date`, derived as
+  `activity.start_date::date + planned_workday_order - 1`; and
+- `is_planned_workday` on the target/workday grain.
+
+The submitted Workday remains the actual operational workday. The existing
+target by six-workday population is a campaign timeline; it must not be
+described as six expected reports for every target. Planned-versus-actual
+reporting is descriptive only. This step does not add a behind/on-track grade.
+
+### Current chart map
+
+The following current charts are fully mappable to the three field owners:
+
+| charts | owner |
+| --- | --- |
+| `O01-O04`, `O07-O09`, `T01` | target/workday status |
+| `F04`, `FR01-FR04`, `FR06-FR10` | field event fact |
+| `FR05` | intervention selection |
+| `FR11` | field event fact plus stable size-option ordering |
+
+The following charts have a field-owned part and a separately parked part:
+
+| chart | field-owned part | parked part |
+| --- | --- | --- |
+| `O06` | hours since latest field report | supervisor-report freshness |
+| `O10` | latest field report time | latest supervisor report time |
+| `S02` | target progress, submissions, and field freshness grouped by supervisor | supervisor reporting and source-reported comparison |
+| `S04` | target progress, submissions, and field freshness by team | supervision report context |
+| `S06` | temporary, permanent, and larvicide interventions from field inspections | initiative-led and local-authority management |
+| `R02` | field-form reporting teams | full cross-form readiness |
+
+`O05`, `S01`, `S07`, `S08`, community-team/person counts, heavy-equipment
+needs, tires collected, and named executing/supporting parties are not
+calculable from field-team evidence. Larvicide movement, entomology, and
+quality charts remain on their separate accepted domain sources.
+
+### Bounded execution
+
+Continue automatically through these slices after each acceptance passes.
+Review, stage explicit paths, and commit every slice before starting the next.
+
+#### 19A - Lock contracts and planned-day dimensions
+
+1. patch the operational contract, dashboard specification, and current checks
+   with the three exclusive metric owners and the no-view-stack boundary;
+2. add the four planned-day columns to the field event fact and target status;
+3. add stable length/width/depth option ordering needed by `FR11`; and
+4. rebuild and validate remotely.
+
+Acceptance requires unchanged event grain, submission/event and canonical-value
+conservation, all accepted target assignments resolving one planned day, date-
+only planned/actual semantics, and unchanged existing field measures.
+
+#### 19B - Slim the target/workday materialization
+
+1. retain target membership, common dimensions, planned/actual workdays,
+   reporting status, its minimum supporting root/inspection counts, first/latest
+   report context, and daily/cumulative target reach;
+2. remove its duplicate reported-source, positivity, intervention, and product
+   calculations;
+3. update its checks to prove target-list conservation, repeated-report status,
+   null-safe zero state, cumulative distinct-target behavior, and outside-target
+   preservation; and
+4. rebuild it after the field event fact through the manual refresh sequence.
+
+Acceptance requires that target/progress results remain exactly equivalent
+while no inspection-output measure has two serving owners.
+
+#### 19C - Install the three direct Superset datasets
+
+Create or update curated datasets directly over:
+
+1. `lsm_work.lsm_field_event_fact`;
+2. `lsm_work.lsm_village_workday_status`; and
+3. `lsm_work.lsm_field_intervention_selection`.
+
+Attach the ordinary field metrics to the datasets, including explicit root or
+inspection role predicates and ratio-of-sums formulas. Configure identical
+Workday, Governorate, District, Operational Supervisor, Field Team, Target
+Location, and applicable Planned Workday semantics. Do not change charts or
+dashboard layout in this slice.
+
+Acceptance requires complete column/metric metadata, fast representative
+queries, correct units and null denominators, and filter-value compatibility
+across the three datasets.
+
+#### 19D - Rebase field output and risk
+
+Rebase `F04` and `FR01-FR11` to the field event and intervention-selection
+datasets. Preserve every chart type, axis, unit, label, saved filter, query
+context, and cross-filter behavior. `FR11` must remain the specified native
+heatmap; unsupported automation produces a named manual handoff, not a weaker
+chart.
+
+Acceptance requires exact old/new measures at full scope and representative
+Workday, geography, supervisor, team, target, source-type, and intervention-
+type filters.
+
+#### 19E - Rebase target and team progress
+
+Rebase `O01-O04`, `O07-O09`, and `T01` to the target/workday dataset. Add the
+planned-versus-actual day analysis and the deferred target drill with one
+compact status visual and one full-width table. Target Location remains a
+cross-filter and drill dimension rather than a permanent sixth native control.
+
+Preserve the user's horizontal native-filter orientation, dashboard layout,
+chart heights, publication, ownership, and manual edits. Do not run or replay
+the full-dashboard creation script.
+
+Acceptance requires correct zero-report visibility, selected-day and
+campaign-to-date progress, target export, common filters, cross-filtering, and
+no behind/on-track claim.
+
+#### 19F - Rebase field-owned mixed-chart measures
+
+Move the field-owned portions of `O06`, `O10`, `S02`, `S04`, `S06`, and `R02`
+to the new field sources without coalescing supervisor evidence into missing
+field evidence. Keep the separately parked claims visibly distinct and on
+their current source until the supervisor or cross-form pass supplies their
+replacement.
+
+Acceptance requires that grouping field evidence by Operational Supervisor
+does not turn supervisor submissions into the metric source or fabricate
+team geography.
+
+#### 19G - Demote replaced paths and shorten refresh
+
+1. prove that no live field chart references the old field-progress,
+   field-risk, intervention-JSON, or size calculation path;
+2. remove only those replaced field calculations and refresh steps;
+3. retain mixed campaign, cross-form, or supervision surfaces only for
+   still-parked non-field claims;
+4. run the shortened manual refresh and all field/Superset acceptance checks;
+   and
+5. update README routing, dataset/chart registry, user guides, and dated
+   acceptance evidence.
+
+The final field refresh chain is the field event fact followed by the
+target/workday status and intervention-selection materializations. It contains
+no new BI-facing regular view and no duplicated field metric owner.
+
+Pause only for a failed source-conservation or exact-equivalence invariant, an
+ambiguous planned-day/source semantic, a required presentation that automation
+cannot preserve, a live patch that would overwrite a user edit, or an
+unavailable remote service after all repository work has been completed. A
+newly advancing source, a target with no report, a repeated report, or missing
+supervisor-only evidence does not block unrelated field slices.
+
+Step 19 is accepted when the three direct materialized datasets own every
+mappable field metric, planned and actual workdays remain distinct, all
+affected charts and filters pass, replaced field calculations no longer run,
+and the unresolved supervisor/cross-form metrics remain narrowly parked rather
+than approximated.
 
 ## Completion
 
