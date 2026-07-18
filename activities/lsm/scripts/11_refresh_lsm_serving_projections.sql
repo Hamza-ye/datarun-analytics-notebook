@@ -28,6 +28,11 @@ REFRESH MATERIALIZED VIEW CONCURRENTLY
     lsm_work.lsm_field_event_fact;
 ANALYZE lsm_work.lsm_field_event_fact;
 
+\echo 'refresh=field_intervention_selection'
+REFRESH MATERIALIZED VIEW CONCURRENTLY
+    lsm_work.lsm_field_intervention_selection;
+ANALYZE lsm_work.lsm_field_intervention_selection;
+
 \echo 'refresh=village_workday_status'
 REFRESH MATERIALIZED VIEW CONCURRENTLY
     lsm_work.lsm_village_workday_status;
@@ -90,6 +95,9 @@ FROM lsm_work.lsm_submission_status_workday
 UNION ALL
 SELECT 'field_event_fact', count(*)
 FROM lsm_work.lsm_field_event_fact
+UNION ALL
+SELECT 'field_intervention_selection', count(*)
+FROM lsm_work.lsm_field_intervention_selection
 UNION ALL
 SELECT 'village_workday_status', count(*)
 FROM lsm_work.lsm_village_workday_status

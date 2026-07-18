@@ -1022,8 +1022,78 @@ population, conserved every current production report and inspection, and
 contains no general audit/quality columns. The manual refresh now rebuilds the
 field event fact before this dependent target status. The dated evidence is
 [lsm016](provenance/lsm016_village_workday_status_acceptance_2026-07-18.md).
-Per the explicit operating pause, supervision event facts and all new Superset
-work remain parked until the field-team/target surfaces are reviewed.
+
+### Field intervention selection and metric-source review
+
+Continue the field-only path before supervision:
+
+1. materialize one row per production breeding-source inspection + selected
+   intervention choice from the checked field event fact;
+2. retain the stable option UID/code and current English/Arabic names when
+   option metadata is available; a newly observed raw choice remains visible
+   under a deterministic code until its separately synced metadata resolves,
+   without blocking field-data refresh;
+3. retain Workday, target geography, Operational Supervisor, Field Team,
+   Target Location, and breeding-source type;
+4. expose only an additive selected-inspection count on the expanded grain;
+   do not copy habitat, positivity, submission, or product-quantity measures
+   that a multi-select expansion could multiply;
+5. prove selected-item conservation, unique event/choice grain, bilingual
+   option resolution, common-dimension preservation, and exact equivalence to
+   the currently served intervention-type count;
+6. add the expansion to the sequential manual refresh immediately after the
+   field event fact; and
+7. inventory every currently visible non-supervision dashboard measure and
+   classify it as a direct field-fact Superset metric, an intervention-
+   selection metric, a complete target/workday metric, or a separate form/
+   domain metric. Benchmark representative queries before deciding whether an
+   existing aggregate can become a thin projection or be retired.
+
+This review changes no current Superset dataset, chart, filter, or dashboard.
+Existing metric sources remain live until a separately tracked rebase proves
+exact equivalence. Supervisor facts, supervisor-reported metrics, and the
+field-versus-supervisor comparison remain parked until this field-only review
+is accepted.
+
+This field-only continuation passed remote acceptance on 2026-07-18. The
+selection companion conserved 3,698 selected choices, matched the existing
+intervention metric exactly, and tolerates separately synced option metadata
+without blocking current field data. The metric-source profile proved exact
+field-risk equivalence and confirmed the event fact, intervention selection,
+and complete target/workday fact as the three clean field BI sources. The
+dated evidence and metric map are
+[lsm017](provenance/lsm017_field_intervention_selection_and_metric_source_audit_2026-07-18.md).
+No Superset asset changed; the rebase remains a separate targeted slice.
+
+### Next field-management pass
+
+The checked field event fact is the promoted field analytics path. The existing
+field-progress, field-risk, intervention JSON rollup, size calculation, and
+campaign compositions are demoted only after their useful measures are
+reproduced from the promoted path and each affected dashboard query passes
+exact equivalence. `lsm_village_workday_status` supplies the accepted target
+zero state and statuses for that construction; it does not replace the event
+fact as a competing management calculation path.
+
+Before that rebase:
+
+1. profile the newly populated `assignment.start_day` field and its option
+   metadata;
+2. preserve its submitted planned-day label and derive
+   `planned_workday_date` from the activity start date plus the accepted option
+   order, using the same date-only convention as `workday_date`;
+3. extend the promoted field event path with the complete target/workday
+   population and explicit, exclusive record roles for zero-state status,
+   submission root, and breeding-source inspection;
+4. add the planned-day label/date without replacing the team-selected actual
+   Workday;
+5. prove target, event, and measure conservation; planned-versus-actual day
+   behavior; and role-safe Superset aggregation; and
+6. rebase overlapping field metrics one vertical slice at a time before
+   demoting any old aggregate or Superset dataset.
+
+This planned-day work is deliberately parked for the next targeted pass and is
+not part of the accepted intervention-selection slice.
 
 ## Completion
 

@@ -302,6 +302,25 @@ visible as its own category. The category companion contains distinct-
 inspection type counts only and must not expose habitat, positivity-
 denominator, or product-quantity measures that type expansion could multiply.
 
+`lsm_work.lsm_field_intervention_selection` is the field-fact companion for
+multi-select analysis. Its grain is one production breeding-source inspection
+event + distinct selected intervention choice. It retains the field event key,
+stable option UID/code/order and current English/Arabic names when metadata is
+available. If field observations advance before separately scheduled option
+metadata, the raw selected value remains visible under a deterministic code
+and resolves on a later refresh; the field refresh is not blocked. The
+companion carries the same Workday, target-derived geography, Operational
+Supervisor, Field Team, Target Location, and breeding-source-type dimensions
+as the owning inspection. Its only additive measure is
+`selected_inspection_count = 1`.
+
+The selection companion contains no unselected option rows and no copied
+submission, habitat, larval-result, positivity, Temphos, or growth-regulator
+measures. Counts by intervention type sum its selected-inspection count; other
+field measures remain on the one-row-per-event fact so one inspection selecting
+multiple interventions cannot multiply them. A new option may add rows without
+adding a fact column.
+
 ### Pace and timeliness
 
 Team pace is the observed daily set of distinct targets, submissions,

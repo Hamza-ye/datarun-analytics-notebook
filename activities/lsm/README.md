@@ -116,6 +116,14 @@ when reassessing LSM configuration.
   [remote checkpoint](provenance/lsm016_village_workday_status_acceptance_2026-07-18.md):
   complete target-list zero state, repeated-report-aware field status, target
   outputs, ratios, times, and manual-refresh integration.
+- [Intervention-selection build](scripts/26_build_lsm_field_intervention_selection.sql),
+  [acceptance check](scripts/27_check_lsm_field_intervention_selection.sql),
+  [field metric-source profile](scripts/28_profile_lsm_field_metric_sources.sql),
+  and [remote checkpoint](provenance/lsm017_field_intervention_selection_and_metric_source_audit_2026-07-18.md):
+  one production field inspection plus selected intervention choice, with
+  metadata-lag-tolerant English/Arabic option resolution, shared dimensions,
+  no multiplicable event measures, and a read-only comparison of current field
+  dashboard sources.
 - [Operational refresh control](operations/README.md): current manual campaign
   refresh procedure; timer artifacts remain parked pending an explicit later
   operating decision.

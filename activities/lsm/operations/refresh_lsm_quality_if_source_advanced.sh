@@ -56,6 +56,10 @@ psql -X -v ON_ERROR_STOP=1 \
     -d "$database_name" \
     -f "${sql_directory}/25_check_lsm_village_workday_status.sql"
 
+psql -X -v ON_ERROR_STOP=1 \
+    -d "$database_name" \
+    -f "${sql_directory}/27_check_lsm_field_intervention_selection.sql"
+
 temporary_signature_file="$(mktemp "${state_directory}/.last_source_signature.XXXXXX")"
 printf '%s\n' "$source_signature" >"$temporary_signature_file"
 chmod 0600 "$temporary_signature_file"
