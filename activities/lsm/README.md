@@ -115,7 +115,7 @@ when reassessing LSM configuration.
   [acceptance check](scripts/25_check_lsm_village_workday_status.sql), and
   [remote checkpoint](provenance/lsm016_village_workday_status_acceptance_2026-07-18.md):
   complete target-list zero state, repeated-report-aware field status, target
-  outputs, ratios, times, and manual-refresh integration.
+  progress, times, and manual-refresh integration.
 - [Intervention-selection build](scripts/26_build_lsm_field_intervention_selection.sql),
   [acceptance check](scripts/27_check_lsm_field_intervention_selection.sql),
   [field metric-source profile](scripts/28_profile_lsm_field_metric_sources.sql),
@@ -127,6 +127,9 @@ when reassessing LSM configuration.
 - [Planned-workday field checkpoint](provenance/lsm018_planned_workday_field_context_2026-07-18.md):
   accepted assignment planned-day order/date and size-option ordering on the
   three materialized field owners without changing event grain or Superset.
+- [Slim target/workday checkpoint](provenance/lsm019_slim_target_workday_status_2026-07-18.md):
+  accepted target denominator, zero state, reporting status, and progress after
+  removing duplicated inspection-output, ratio, and product measures.
 - [Operational refresh control](operations/README.md): current manual campaign
   refresh procedure; timer artifacts remain parked pending an explicit later
   operating decision.

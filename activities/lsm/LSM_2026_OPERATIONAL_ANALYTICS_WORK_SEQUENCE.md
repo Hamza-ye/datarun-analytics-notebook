@@ -1219,6 +1219,13 @@ The dated evidence is
 Acceptance requires that target/progress results remain exactly equivalent
 while no inspection-output measure has two serving owners.
 
+Step 19B passed remotely on 2026-07-18. The slim materialization retained all
+53,826 target/workday rows, 8,971 targets, 4,728 production submissions, 4,054
+inspection events required for status, and 4,353 cumulatively reached targets.
+All 15 blocking checks passed, including the required absence of the 12
+duplicated inspection-output/ratio/product columns. The dated evidence is
+[lsm019](provenance/lsm019_slim_target_workday_status_2026-07-18.md).
+
 #### 19C - Install the three direct Superset datasets
 
 Create or update curated datasets directly over:
