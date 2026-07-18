@@ -1364,6 +1364,33 @@ affected charts and filters pass, replaced field calculations no longer run,
 and the unresolved supervisor/cross-form metrics remain narrowly parked rather
 than approximated.
 
+## Step 20 - Select The Separate Management Dashboard
+
+Status: paper-prototype selection pending; no new Superset asset exists
+
+The existing dashboard is frozen at the Step 19E boundary. The next management
+surface begins with the three alternatives in
+[LSM July 2026 Management Dashboard Design Options](dashboards/LSM_2026_MANAGEMENT_DASHBOARD_DESIGN_OPTIONS.md):
+
+1. campaign-first `Campaign Control Room`;
+2. responsibility-first `Responsibility Explorer`; and
+3. question-first `Operational Evidence Trail`.
+
+The user may select one option or a bounded combination. Do not turn all three
+inventories into one dashboard. After selection, replace this decision stage
+with an implementation sequence that owns the exact chart inventory, saved
+metrics, filter scopes, cross-filter behavior, manual handoffs, validation,
+and publication acceptance.
+
+Until that selection:
+
+- do not create or change a Superset dashboard, chart, dataset, filter, or
+  layout;
+- do not modify dashboard 194;
+- do not add supervisor-form evidence to the field-management design; and
+- do not claim cost-effectiveness, causal impact, full within-location
+  coverage, a large-source classification, or behind/on-track performance.
+
 ## Completion
 
 The sequence is complete when the remote `lsm_work` path, selected metrics,

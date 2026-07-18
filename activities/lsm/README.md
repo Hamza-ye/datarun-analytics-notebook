@@ -145,6 +145,10 @@ when reassessing LSM configuration.
   single target/workday metric owner, planned/actual and zero-report
   presentation, target drill/export, sequential chart acceptance, and the
   explicit stop boundary for the existing dashboard.
+- [Management dashboard design options](dashboards/LSM_2026_MANAGEMENT_DASHBOARD_DESIGN_OPTIONS.md):
+  campaign-first, responsibility-first, and operational-evidence paper
+  prototypes for the separate three-dataset management dashboard; selection
+  remains pending and the existing dashboard is unchanged.
 - [Operational refresh control](operations/README.md): current manual campaign
   refresh procedure; timer artifacts remain parked pending an explicit later
   operating decision.
