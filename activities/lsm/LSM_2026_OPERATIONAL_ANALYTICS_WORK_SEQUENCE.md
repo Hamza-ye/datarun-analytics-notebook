@@ -1197,6 +1197,13 @@ Acceptance requires unchanged event grain, submission/event and canonical-value
 conservation, all accepted target assignments resolving one planned day, date-
 only planned/actual semantics, and unchanged existing field measures.
 
+Step 19A passed remotely on 2026-07-18. The atomic fact retained 8,795 events
+and 64,335 canonical values; all 8,971 accepted targets resolved one planned
+day; the 53,826 target/workday rows and 3,698 intervention selections
+conserved. All 38 blocking checks passed before the atomic deployment committed.
+The dated evidence is
+[lsm018](provenance/lsm018_planned_workday_field_context_2026-07-18.md).
+
 #### 19B - Slim the target/workday materialization
 
 1. retain target membership, common dimensions, planned/actual workdays,

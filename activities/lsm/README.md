@@ -124,6 +124,9 @@ when reassessing LSM configuration.
   metadata-lag-tolerant English/Arabic option resolution, shared dimensions,
   no multiplicable event measures, and a read-only comparison of current field
   dashboard sources.
+- [Planned-workday field checkpoint](provenance/lsm018_planned_workday_field_context_2026-07-18.md):
+  accepted assignment planned-day order/date and size-option ordering on the
+  three materialized field owners without changing event grain or Superset.
 - [Operational refresh control](operations/README.md): current manual campaign
   refresh procedure; timer artifacts remain parked pending an explicit later
   operating decision.
