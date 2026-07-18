@@ -6,6 +6,10 @@ traceability.
 Start with:
 
 - [LSM 2026 operational dashboard specification](LSM_2026_OPERATIONAL_DASHBOARD_SPEC.md)
+- [LSM 2026 campaign performance dashboard specification](LSM_2026_CAMPAIGN_PERFORMANCE_DASHBOARD_SPEC.md):
+  selected three-tab draft management surface over direct datasets 200–202
+- [management dashboard design options](LSM_2026_MANAGEMENT_DASHBOARD_DESIGN_OPTIONS.md):
+  evaluated paper prototypes and selection evidence
 - [MCP work registry](MCP_WORK_REGISTRY.md)
 - [direct field-management dataset installer](install_lsm_field_management_datasets.py)
 - [direct dataset metadata validator](validate_lsm_field_management_metadata.py)

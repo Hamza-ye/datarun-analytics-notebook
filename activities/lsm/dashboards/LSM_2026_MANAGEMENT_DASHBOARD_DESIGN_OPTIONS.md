@@ -2,8 +2,8 @@
 
 Date: 2026-07-18
 
-Status: paper prototypes for management selection; no Superset asset is
-authorized by this document
+Status: selected; the safe three-tab combination is implemented through the
+[Campaign Performance Dashboard Specification](LSM_2026_CAMPAIGN_PERFORMANCE_DASHBOARD_SPEC.md)
 
 ## Decision
 
@@ -20,13 +20,16 @@ understand the campaign state
 → inspect or export the underlying target evidence
 ```
 
-This document offers three different paths through that evidence:
+This document offered three different paths through that evidence:
 
 1. campaign-first: `Campaign Control Room`;
 2. responsibility-first: `Responsibility Explorer`; and
 3. question-first: `Operational Evidence Trail`.
 
-They are alternatives, but selected parts can be combined after review.
+The accepted selection is the bounded `Campaign Brief` + `Responsibility` +
+`Risk And Action` combination. This paper remains the evaluated design
+evidence; the exact asset, chart, filter, layout, validation, and draft-state
+authority now lives in the implementation specification linked above.
 
 ## Available Analytical Surface
 

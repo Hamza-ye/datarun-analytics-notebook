@@ -1364,32 +1364,103 @@ affected charts and filters pass, replaced field calculations no longer run,
 and the unresolved supervisor/cross-form metrics remain narrowly parked rather
 than approximated.
 
-## Step 20 - Select The Separate Management Dashboard
+## Step 20 - Build The Separate Campaign Performance Dashboard
 
-Status: paper-prototype selection pending; no new Superset asset exists
+Status: selected and in progress; dashboard 194 remains frozen
 
-The existing dashboard is frozen at the Step 19E boundary. The next management
-surface begins with the three alternatives in
-[LSM July 2026 Management Dashboard Design Options](dashboards/LSM_2026_MANAGEMENT_DASHBOARD_DESIGN_OPTIONS.md):
+The accepted design is the bounded three-tab combination documented in the
+[Campaign Performance Dashboard Specification](dashboards/LSM_2026_CAMPAIGN_PERFORMANCE_DASHBOARD_SPEC.md):
 
-1. campaign-first `Campaign Control Room`;
-2. responsibility-first `Responsibility Explorer`; and
-3. question-first `Operational Evidence Trail`.
+1. `Campaign Brief`;
+2. `Responsibility`; and
+3. `Risk And Action`.
 
-The user may select one option or a bounded combination. Do not turn all three
-inventories into one dashboard. After selection, replace this decision stage
-with an implementation sequence that owns the exact chart inventory, saved
-metrics, filter scopes, cross-filter behavior, manual handoffs, validation,
-and publication acceptance.
+It creates one new draft dashboard from physical datasets 200–202. It does not
+modify the existing dashboard, add supervisor-form evidence, or claim
+freshness, cost-effectiveness, causal impact, full within-location coverage, a
+large-source classification, or behind/on-track performance.
 
-Until that selection:
+### 20A - Lock the exact presentation and source contracts
 
-- do not create or change a Superset dashboard, chart, dataset, filter, or
-  layout;
-- do not modify dashboard 194;
-- do not add supervisor-form evidence to the field-management design; and
-- do not claim cost-effectiveness, causal impact, full within-location
-  coverage, a large-source classification, or behind/on-track performance.
+1. map every selected visual to one of datasets 200–202 and an existing
+   curated metric;
+2. confirm its chart type and limitations against Superset 6.1.0, installed
+   native examples, and the underlying ECharts behavior;
+3. define the horizontal native filters, independent cascades, cross-filter
+   roles, deferred-tab layout, draft state, and named manual-handoff rule; and
+4. retain one full-width target table as the only permanent table.
+
+Acceptance is the checked implementation specification with no unresolved
+metric, grain, unit, time, or role ambiguity.
+
+### 20B - Profile the exact chart queries
+
+Run the bounded
+[campaign-performance profile](scripts/32_profile_lsm_campaign_performance_dashboard.sql)
+over the three remote physical sources:
+
+1. reconcile campaign reach, remaining, reporting, daily progress, and status;
+2. reconcile supervisor, team, governorate, and district denominators before
+   calculating ratios;
+3. reconcile planned-versus-actual days and zero-report target rows;
+4. reconcile source-type positivity and positive-source intervention
+   coverage, categorical size, multi-select intervention counts, and product
+   units; and
+5. record query runtime without a concurrent dashboard load or broad
+   benchmark.
+
+Pause if a selected metric cannot be conserved from its declared source or if
+the remote database becomes unavailable. Slowness alone does not authorize a
+new dataset or weaker metric.
+
+### 20C - Prepare one-time creation and validation controls
+
+Create repository-owned app-context automation that:
+
+1. is a dry run unless its explicit apply environment variable is set;
+2. refuses an existing dashboard title, slug, or stable chart title;
+3. requires physical datasets 200–202 and their checked columns/metrics;
+4. creates persisted native query contexts, a deferred three-tab layout, five
+   horizontal filters, compatible cross-filter scopes, and the selected
+   owners;
+5. always leaves the new dashboard unpublished;
+6. has no update/replay mode; and
+7. fingerprints dashboard 194 before and after without mutating it.
+
+Create a separate read-only validator that discovers the new asset by stable
+slug, checks the exact metadata contract, and executes chart queries one at a
+time.
+
+### 20D - Create and accept the remote draft
+
+Proceed only while the database, Superset web deployment, and MCP/application
+path are stable enough for bounded commands.
+
+1. run the creation script in rollback-only mode;
+2. create the draft once;
+3. query each saved chart sequentially and stop after a connection failure
+   rather than retrying the full set;
+4. validate numerator/denominator, common filters, both cascades,
+   cross-filter roles, units, target-table search/export access, deferred tabs,
+   ownership, and unpublished state; and
+5. leave any unsupported exact chart as the named manual handoff declared in
+   the specification.
+
+Dashboard 194 and its current charts must have unchanged fingerprints.
+
+### 20E - Record the review handoff
+
+Record the dashboard and chart IDs in the LSM MCP work registry and create one
+dated acceptance checkpoint containing:
+
+- the live asset inventory and draft URL;
+- exact source datasets and successful chart-query results;
+- dashboard 194 preservation evidence;
+- any named manual UI action still required; and
+- the explicit statement that publication remains with the user.
+
+Update only the necessary activity/dashboard routing indexes. Commit the
+specification, automation, and live acceptance in bounded slices.
 
 ## Completion
 

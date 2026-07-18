@@ -147,8 +147,9 @@ when reassessing LSM configuration.
   explicit stop boundary for the existing dashboard.
 - [Management dashboard design options](dashboards/LSM_2026_MANAGEMENT_DASHBOARD_DESIGN_OPTIONS.md):
   campaign-first, responsibility-first, and operational-evidence paper
-  prototypes for the separate three-dataset management dashboard; selection
-  remains pending and the existing dashboard is unchanged.
+  prototypes for the separate management dashboard; the selected combination
+  is governed by the
+  [Campaign Performance Dashboard Specification](dashboards/LSM_2026_CAMPAIGN_PERFORMANCE_DASHBOARD_SPEC.md).
 - [Operational refresh control](operations/README.md): current manual campaign
   refresh procedure; timer artifacts remain parked pending an explicit later
   operating decision.
