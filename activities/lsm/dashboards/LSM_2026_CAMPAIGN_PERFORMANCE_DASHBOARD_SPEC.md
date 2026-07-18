@@ -25,6 +25,12 @@ Creation automation is one-time only. It must refuse to run if the dashboard
 title, slug, or any stable chart title already exists. It has no update mode,
 so later UI polishing cannot be overwritten by a repository replay.
 
+Some clean display titles already belong to charts attached to dashboard 194.
+Each new saved chart therefore uses the stable stored name
+`<code> · <display title>` while its dashboard-layout title remains the clean
+display title declared below. This keeps the new assets isolated without
+showing implementation qualifiers in the management presentation.
+
 ## Purpose
 
 The dashboard supports a progressive management investigation:
