@@ -386,18 +386,31 @@ The initial management map set is:
 
 1. intervention-type distribution by target location, sourced only from
    `lsm_field_intervention_selection`;
-2. submitted breeding-source size-band distribution by target location,
-   sourced only from size-applicable inspection rows in
-   `lsm_field_event_fact`; and
+2. potential large-source review by target location, sourced only from
+   size-applicable inspection rows in `lsm_field_event_fact`; and
 3. breeding-source-type concentration by target location, sourced only from
    inspection rows in `lsm_field_event_fact`.
 
 Length, width, and depth remain the submitted categorical bands. No area,
-volume, continuous size, or large-source classification is inferred. Map
-counts use the owning event or selection key. Point color, density, or marker
-size is presentation metadata; it does not create another SQL metric owner.
-Temphos and growth-regulator quantities are not copied through the
-intervention-selection grain.
+volume, or continuous size is inferred. The potential-large-source map may
+derive one mutually exclusive presentation category from the highest submitted
+bands:
+
+```text
+Multiple large dimensions = at least two of length >10 m, width >10 m,
+                            and depth >2 m
+Large footprint           = length >10 m or width >10 m, after the first class
+Deep source               = depth >2 m, after the first two classes
+No large dimension        = none of those highest bands
+```
+
+This is an operational review screen, not a confirmation that a wheel loader
+or other heavy equipment is required. The separate supervisor-reported
+heavy-equipment count remains at supervisor/team/Workday grain and must not be
+attributed to target coordinates. Map counts use the owning event or selection
+key. Point color, density, or marker size is presentation metadata; it does not
+create another SQL metric owner. Temphos and growth-regulator quantities are
+not copied through the intervention-selection grain.
 
 Common Workday, target-derived Governorate/District, Operational Supervisor,
 and Field Team filters may target the map datasets. Map-originated cross

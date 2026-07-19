@@ -15,6 +15,8 @@ Start with:
 - [target-location map dataset installer](install_lsm_geospatial_datasets.py)
 - [unattached target-location map chart creator](create_lsm_geospatial_charts_once.py)
 - [target-location map acceptance](../provenance/lsm027_target_location_maps_2026-07-19.md)
+- [map refinement replay](refine_lsm_geospatial_maps_once.py)
+- [map refinement acceptance](../provenance/lsm028_geospatial_map_refinement_2026-07-19.md)
 - [direct dataset metadata validator](validate_lsm_field_management_metadata.py)
 - [MCP dataset/query validator](validate_lsm_field_management_datasets.py)
 - [scoped dataset metadata automation](apply_lsm_superset_dataset_metadata.py)

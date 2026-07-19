@@ -27,6 +27,13 @@ not imply source-level GPS. The maps use the OpenStreetMap fallback because the
 configured Yemen tile endpoint presented an expired TLS certificate during
 acceptance. Existing dashboards remain unchanged.
 
+Step 24 refined only dataset `205` metadata and draft charts `728`–`729`.
+LM02 uses a four-class screening of submitted size bands for potential
+large-source review without claiming an equipment requirement. LM03 uses flat
+5-km Hex cells and keeps Breeding Source Type as a filter instead of an
+aggregated-cell tooltip. All three map queries replay, and the charts remain
+unattached with every dashboard unchanged.
+
 Runtime standing: the dashboard uses seven native deferred tabs; every retained
 chart is present once, exactly five prominent native filters have checked
 cross-dataset targets/cascades, and no markdown component exists. All seven
@@ -163,3 +170,6 @@ job according to the current operator configuration.
 | 2026-07-19 | create | chart | 727 | `LM01 · Intervention Types By Target Location` | virtual dataset 206 | draft/unattached | Deck.gl Scatter; intervention category color and selection-count point size; OpenStreetMap base; receive-only |
 | 2026-07-19 | create | chart | 728 | `LM02 · Submitted Breeding-Source Size Bands By Target Location` | virtual dataset 205 | draft/unattached | Deck.gl Scatter; submitted length-band color, width/depth tooltip and filtering; no inferred area, volume, or large-source class; OpenStreetMap base; receive-only |
 | 2026-07-19 | create | chart | 729 | `LM03 · Breeding-Source-Type Concentration Across Target Locations` | virtual dataset 205 | draft/unattached | flat Deck.gl Hex; inspection-count weight; Breeding Source Type intended as a filter; OpenStreetMap base; receive-only |
+| 2026-07-19 | update | virtual dataset | 205 | `lsm_field_observation_location_map` | Superset calculated metadata over the unchanged virtual SQL | active/unattached | one mutually exclusive large-source screening category derived from submitted size bands; review aid only, not an equipment requirement |
+| 2026-07-19 | update | chart | 728 | `LM02 · Potential Large-Source Review By Target Location` | virtual dataset 205 | draft/unattached | Deck.gl Scatter; four-class screening color, exact submitted bands retained in tooltip; OpenStreetMap base; receive-only |
+| 2026-07-19 | update | chart | 729 | `LM03 · Breeding-Source-Type Concentration Across Target Locations` | virtual dataset 205 | draft/unattached | flat Deck.gl Hex with 5-km cells; source type remains a filter and is removed from the aggregated-cell tooltip; receive-only |

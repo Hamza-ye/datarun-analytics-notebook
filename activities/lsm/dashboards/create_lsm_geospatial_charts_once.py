@@ -59,16 +59,17 @@ CHARTS = {
         "color_scheme": "googleCategory10c",
     },
     "LM02": {
-        "title": "Submitted Breeding-Source Size Bands By Target Location",
+        "title": "Potential Large-Source Review By Target Location",
         "dataset": FIELD_DATASET,
         "viz_type": "deck_scatter",
         "description": (
-            "Distribution of submitted breeding-source size bands at campaign "
-            "target locations. Color represents the submitted length band; "
-            "width and depth remain available in the tooltip and as filters. "
-            "No area, volume, or large-source class is inferred."
+            "Operational screening of submitted breeding-source size bands "
+            "at campaign target locations. Color separates multiple large "
+            "dimensions, a large footprint, a deep source, and no large "
+            "dimension. This does not confirm an exact size or a need for "
+            "heavy equipment."
         ),
-        "dimension": "breeding_source_length_name",
+        "dimension": "large_source_screening_category",
         "radius_metric": "mapped_size_applicable_inspections",
         "tooltip": [
             "target_org_unit_name",
@@ -106,7 +107,7 @@ CHARTS = {
             "Coordinates are target locations, not source-level GPS."
         ),
         "size_metric": "mapped_breeding_source_inspections",
-        "tooltip": ["breeding_source_type_name"],
+        "tooltip": [],
         "adhoc_filters": [],
         "color_scheme": "bnbColors",
     },
@@ -211,7 +212,7 @@ def chart_params(spec, dataset_id):
         params.update(
             {
                 "extruded": False,
-                "grid_size": 20,
+                "grid_size": 5000,
                 "js_agg_function": "sum",
                 "size": spec["size_metric"],
             }
@@ -436,6 +437,20 @@ with app.app_context():
                 ):
                     raise SystemExit(
                         f"Existing chart {chart.id} map behavior changed"
+                    )
+                expected_params = chart_params(spec, dataset.id)
+                checked_keys = (
+                    ("dimension", "grid_size", "tooltip_contents")
+                    if code in {"LM02", "LM03"}
+                    else ("dimension", "tooltip_contents")
+                )
+                if any(
+                    params.get(key) != expected_params.get(key)
+                    for key in checked_keys
+                ):
+                    raise SystemExit(
+                        f"Existing chart {chart.id} accepted presentation "
+                        "changed"
                     )
                 rows = validate_context(
                     ChartDataQueryContextSchema,

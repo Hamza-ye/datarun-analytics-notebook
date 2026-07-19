@@ -7,6 +7,10 @@ dashboards, native filters, layouts, or saved queries.
 Required environment variable:
 
 LSM_SUPERSET_DATABASE_ID=<confirmed datarun_meta database ID>
+
+Optional bounded update:
+
+LSM_GEOSPATIAL_FIELD_ONLY=1
 """
 
 import os
@@ -19,6 +23,7 @@ SCHEMA = "lsm_work"
 
 FIELD_DATASET = "lsm_field_observation_location_map"
 INTERVENTION_DATASET = "lsm_intervention_location_map"
+FIELD_ONLY = os.environ.get("LSM_GEOSPATIAL_FIELD_ONLY") == "1"
 
 FIELD_SQL = """
 SELECT
@@ -153,9 +158,40 @@ DATASETS = {
             "breeding_source_width_name",
             "breeding_source_depth_code",
             "breeding_source_depth_name",
+            "large_source_screening_category",
             "larval_presence_flag",
         },
-        "calculated_columns": {},
+        "calculated_columns": {
+            "large_source_screening_category": {
+                "expression": (
+                    "CASE "
+                    "WHEN ("
+                    "(CASE WHEN breeding_source_length_sort_order = 3 "
+                    "THEN 1 ELSE 0 END) + "
+                    "(CASE WHEN breeding_source_width_sort_order = 3 "
+                    "THEN 1 ELSE 0 END) + "
+                    "(CASE WHEN breeding_source_depth_sort_order = 3 "
+                    "THEN 1 ELSE 0 END)"
+                    ") >= 2 THEN 'Multiple large dimensions' "
+                    "WHEN breeding_source_length_sort_order = 3 "
+                    "OR breeding_source_width_sort_order = 3 "
+                    "THEN 'Large footprint' "
+                    "WHEN breeding_source_depth_sort_order = 3 "
+                    "THEN 'Deep source' "
+                    "WHEN breeding_source_length_sort_order IS NOT NULL "
+                    "AND breeding_source_width_sort_order IS NOT NULL "
+                    "AND breeding_source_depth_sort_order IS NOT NULL "
+                    "THEN 'No large dimension' "
+                    "END"
+                ),
+                "description": (
+                    "Operational screening from the submitted categorical "
+                    "size bands. It identifies sources for review and does "
+                    "not confirm an exact size or heavy-equipment need."
+                ),
+                "verbose_name": "Large-Source Screening",
+            },
+        },
         "metrics": {
             "mapped_breeding_source_inspections": metric(
                 "COUNT(DISTINCT field_event_key)",
@@ -409,7 +445,12 @@ def main():
             raise RuntimeError("Superset admin user not found")
 
         saved = {}
-        for dataset_name, spec in DATASETS.items():
+        selected_datasets = (
+            {FIELD_DATASET: DATASETS[FIELD_DATASET]}
+            if FIELD_ONLY
+            else DATASETS
+        )
+        for dataset_name, spec in selected_datasets.items():
             matches = (
                 db.session.query(SqlaTable)
                 .filter(
@@ -451,7 +492,9 @@ def main():
 
             metadata_result = dataset.fetch_metadata()
             physical_columns = {
-                column.column_name for column in dataset.columns
+                column.column_name
+                for column in dataset.columns
+                if not column.expression
             }
             expected_physical = spec["expected_columns"]
             if len(physical_columns) != expected_physical:

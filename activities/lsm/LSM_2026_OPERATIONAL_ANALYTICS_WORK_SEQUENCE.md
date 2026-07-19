@@ -1971,6 +1971,66 @@ governorate boundary-part reference may be built as a separate continuation.
 It does not consume an initial management chart slot unless a reviewed
 polygon metric adds value beyond the target-location maps.
 
+## Step 24 - Refine Source-Size Screening And Concentration Maps
+
+Status: accepted on 2026-07-19. Dataset `205` owns the calculated screening
+category, chart `728` uses it without implying an equipment decision, and
+chart `729` uses readable 5-km flat Hex cells. Category conservation, exact
+saved-query replay, draft isolation, and unchanged dashboard fingerprints are
+recorded in
+[lsm028](provenance/lsm028_geospatial_map_refinement_2026-07-19.md).
+
+This step changes only virtual dataset `205` metadata and draft charts `728`
+and `729`. It does not change a physical SQL surface, LM01, a dashboard,
+native filters, or chart attachment state.
+
+### 24A - Curate the size-screening category
+
+Add one Superset calculated column to
+`lsm_field_observation_location_map`. Categorize each size-applicable
+inspection as:
+
+1. `Multiple large dimensions` when at least two submitted bands are
+   length greater than 10 m, width greater than 10 m, or depth greater than
+   2 m;
+2. `Large footprint` when length or width is in its highest band after the
+   first category;
+3. `Deep source` when depth is in its highest band after the first two
+   categories; or
+4. `No large dimension` otherwise.
+
+The category is a screening aid. It must not be named or described as
+`Wheel Loader Required`, an exact measurement, area, volume, or confirmed
+equipment need. Retain the exact submitted length, width, and depth bands in
+the LM02 tooltip.
+
+### 24B - Correct the Hex concentration presentation
+
+Keep LM03 as a flat Deck.gl Hex map. Set its cell radius to 5,000 metres and
+remove Breeding Source Type from the aggregated cell tooltip. Breeding Source
+Type remains a dataset/native-filter dimension for selecting one or a small
+group of types. Do not replace the concentration cells with points or add 3D
+extrusion.
+
+### 24C - Apply and accept the bounded update
+
+Use guarded repository automation to:
+
+1. update LM02's title, description, color dimension, params, and exact saved
+   query context;
+2. update only LM03's radius, tooltip, params, and exact saved query context;
+3. execute both saved queries;
+4. prove the four LM02 categories are mutually exclusive and conserve every
+   mapped size-applicable inspection;
+5. confirm both charts remain draft/unattached and every dashboard fingerprint
+   is unchanged; and
+6. record the accepted dataset/chart state in dated provenance and the asset
+   registry.
+
+Step 24 is accepted when dataset `205` owns the checked calculated metadata,
+LM02 and LM03 render their intended saved query grains, and no dashboard or
+unrelated chart changes.
+
 ## Completion
 
 The sequence is complete when the remote `lsm_work` path, selected metrics,
