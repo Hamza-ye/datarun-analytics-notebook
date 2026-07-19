@@ -3,10 +3,10 @@
 Date: 2026-07-15
 
 Status: active execution sequence for the July 2026 LSM activity. Steps 15
-through 20 have landed and passed their recorded remote database and Superset
+through 22 have landed and passed their recorded remote database and Superset
 acceptance. Step 16's optional pace/behind-target classification remains
-deferred until operations asks for it or supplies a pace rule. Step 21 is the
-active, unblocked field-fact and assignment/workday semantics correction.
+deferred until operations asks for it or supplies a pace rule. Step 23 is the
+active organization-unit geospatial and LSM location-map slice.
 
 ## Goal
 
@@ -1862,6 +1862,112 @@ in
 [lsm026](provenance/lsm026_supervision_event_fact_acceptance_2026-07-19.md).
 Submitting-assignment geography is exposed only as explicitly named source
 context; selected-team target geography remains outside this event grain.
+
+## Step 23 - Add Reusable Organization-Unit Geography And LSM Location Maps
+
+Status: active.
+
+This step adds one shared organization-unit point reference and three bounded
+LSM map charts. It does not add coordinates to LSM facts, infer individual
+breeding-source GPS positions, change an existing dashboard, create a
+governorate progress choropleth, or introduce a new physical LSM metric table.
+
+### 23A - Build the shared point reference
+
+Create a materialized `ref_core.platform_org_unit_point` at one platform
+organization-unit UID. Join `ref_core.platform_org_unit.org_unit_code` to
+`dims.m_villages_locations.location_ppc_code`, retain WGS84 longitude and
+latitude plus a Point geometry, and accept only coordinates within the Yemen
+source extent. The source code and platform org-unit code are unique; the
+build must not multiply organization units.
+
+Add a unique UID index, code index, spatial index, a parity check, and a
+separate concurrent refresh script. This reference refresh is manual and
+independent from the hourly LSM observation refresh.
+
+The accepted point companion is reusable by future activities that target the
+same organization units. LSM virtual datasets join it by target org-unit UID.
+
+### 23B - Create the two virtual LSM map datasets
+
+Create:
+
+```text
+LSM Field Observation Location Map
+LSM Intervention Location Map
+```
+
+The field-observation map dataset is a virtual SQL projection over production
+`breeding_source_inspection` rows from
+`lsm_work.lsm_field_event_fact` plus the shared point companion. It retains
+the event key, Workday, target, target-derived geography, Operational
+Supervisor, Field Team, source type, submitted length/width/depth bands,
+larval result, intervention-presence count, and person-readable responsibility
+columns. Its principal metric is distinct inspected event count.
+
+The intervention map dataset is a virtual SQL projection over
+`lsm_work.lsm_field_intervention_selection` plus the shared point companion.
+It retains one inspection/intervention choice, bilingual labels, common
+dimensions, source type, and `selected_inspection_count`. It contains no
+copied event quantities or positivity measures.
+
+Both datasets use numeric longitude and latitude, filter null locations, and
+keep the established common dimension names. Curated calculations remain
+Superset dataset metrics or calculated columns unless the map plugin cannot
+express a required post-group category safely.
+
+### 23C - Create three draft map charts
+
+Create these charts without attaching them to any existing dashboard:
+
+1. `LM01 · Intervention Types By Target Location`
+   - Deck.gl Scatterplot;
+   - categorical color by the three intervention types;
+   - location tooltip with intervention count, target, Workday, source type,
+     Team, and Supervisor;
+   - an Intervention Type filter can isolate overlapping multi-select choices.
+2. `LM02 · Breeding-Source Size Bands By Target Location`
+   - use the submitted categorical length, width, and depth bands;
+   - no derived area, volume, or large-source grade;
+   - choose Scatter or a flat Hex concentration presentation only after the
+     saved query proves which one remains readable with repeated sources at
+     the same village coordinate.
+3. `LM03 · Breeding-Source-Type Concentration`
+   - flat Deck.gl Hex map;
+   - summed distinct inspection weight;
+   - source-type filtering and target/location tooltip context;
+   - no 3D extrusion.
+
+Use the existing Yemen tile URL. OSM is only a tested fallback. Configure map
+charts as native-filter receivers and not cross-filter emitters. Superset MCP
+does not advertise Deck.gl chart schemas; use the supported Superset UI/save
+path or an exact repository-owned chart definition. Do not substitute a
+weaker non-map chart because of automation.
+
+### 23D - Validate and close
+
+Validate:
+
+1. exact point-reference uniqueness and source-coordinate parity;
+2. current LSM target/event/selection coordinate coverage;
+3. event and selection counts before and after the virtual joins;
+4. Workday, Governorate, District, Supervisor, and Team filter semantics;
+5. intervention-type, source-type, and size-band category parity;
+6. row limits, query runtime, tile loading, viewport, legends, and tooltips;
+7. no implication of source-level GPS precision;
+8. no chart query that multiplies intervention selections or event measures;
+   and
+9. unchanged fingerprints for existing dashboards.
+
+Record the dynamic acceptance counts, dataset/chart IDs, query runtimes, and
+any manual visual handoff in dated provenance and the Superset asset registry.
+Review the diff, stage explicit paths, and commit the shared reference and LSM
+map slices in bounded commits.
+
+After the three point/concentration maps are accepted, the reusable
+governorate boundary-part reference may be built as a separate continuation.
+It does not consume an initial management chart slot unless a reviewed
+polygon metric adds value beyond the target-location maps.
 
 ## Completion
 

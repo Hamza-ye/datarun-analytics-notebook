@@ -368,6 +368,43 @@ field measures remain on the one-row-per-event fact so one inspection selecting
 multiple interventions cannot multiply them. A new option may add rows without
 adding a fact column.
 
+### Target-location geospatial presentation
+
+LSM maps locate the recorded or planned target organization unit. The current
+accepted coordinates are target village/location coordinates; they are not the
+GPS position of an individual breeding source or intervention. Titles,
+tooltips, and descriptions must say that observations were reported at or for
+the target location and must not imply source-level GPS precision.
+
+Organization-unit coordinates and administrative boundaries are shared
+reference attributes keyed by `ref_core.platform_org_unit`. LSM consumes the
+shared geospatial companions and does not copy `dims.m_villages_locations` or
+Yemen boundary selectors into the field event, intervention-selection, or
+target/workday materializations.
+
+The initial management map set is:
+
+1. intervention-type distribution by target location, sourced only from
+   `lsm_field_intervention_selection`;
+2. submitted breeding-source size-band distribution by target location,
+   sourced only from size-applicable inspection rows in
+   `lsm_field_event_fact`; and
+3. breeding-source-type concentration by target location, sourced only from
+   inspection rows in `lsm_field_event_fact`.
+
+Length, width, and depth remain the submitted categorical bands. No area,
+volume, continuous size, or large-source classification is inferred. Map
+counts use the owning event or selection key. Point color, density, or marker
+size is presentation metadata; it does not create another SQL metric owner.
+Temphos and growth-regulator quantities are not copied through the
+intervention-selection grain.
+
+Common Workday, target-derived Governorate/District, Operational Supervisor,
+and Field Team filters may target the map datasets. Map-originated cross
+filtering is disabled while the installed Superset map plugins emit coordinate
+or geometry filters rather than organization-unit identity. Native filters and
+tooltips remain available.
+
 ### Pace and timeliness
 
 Team pace is the observed daily set of distinct targets, submissions,

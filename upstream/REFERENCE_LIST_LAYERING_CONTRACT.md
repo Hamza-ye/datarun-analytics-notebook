@@ -672,6 +672,8 @@ Current candidate implementation checkpoint:
 | `ref_core.team_position` | one platform team | Operational persona/position registry. |
 | `ref_core.team_user_occupancy` | one team-user row | Current account occupancy/enrichment. |
 | `ref_core.platform_org_unit` | one platform org unit | Raw platform place/jurisdiction/target registry without over-typing. |
+| `ref_core.platform_org_unit_point` | one platform org unit with an accepted point location | Reusable WGS84 point companion for organization units; domain activities join it by platform org-unit identity instead of copying coordinate sources. |
+| `ref_core.platform_org_unit_boundary_part` | one platform org unit and polygon component | Reusable WGS84 administrative-boundary components; multipart boundaries remain complete and display geometry is kept separate from activity metrics. |
 | `ref_core.admin_area` | one admin area/code entity | Conformed district/governorate/code-system mapping. |
 | `ref_core.health_facility` | one health facility | Conformed facility profile. |
 | `ref_core.identifier_bridge` | one source identifier mapping | Facility/admin/CHV/platform crosswalks. |
@@ -755,13 +757,16 @@ CHV domain contract declares legacy/code-prefix admin authority.
 1. Create `source_authority_registry`.
 2. Create core registry views: activity, team_position, platform_org_unit,
    admin_area, health_facility.
-3. Create identifier bridges for facility, admin-area, CHV, and platform
+3. Build optional geospatial companions from accepted shared coordinate and
+   boundary sources when a reviewed consumer requires them. Keep their refresh
+   separate from activity observation refreshes.
+4. Create identifier bridges for facility, admin-area, CHV, and platform
    org-unit mappings.
-4. Create relationship registry views for assignment scope and team occupancy.
-5. Add curated relationship override tables for only the unresolved or
+5. Create relationship registry views for assignment scope and team occupancy.
+6. Add curated relationship override tables for only the unresolved or
    ambiguous cases.
-6. Create target-list views for supply and ICCM from the relationship registry.
-7. Rebuild existing domain rosters/facts to consume target lists and profiles.
+7. Create target-list views for supply and ICCM from the relationship registry.
+8. Rebuild existing domain rosters/facts to consume target lists and profiles.
 
 ## Questions for Hamza
 

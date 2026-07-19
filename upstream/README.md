@@ -85,6 +85,12 @@ SQL checks and builds:
 - `12_refresh_ref_core_target_list.sql`: separate manual concurrent refresh
   after settled assignment, team-permission, or form-eligibility changes; not
   part of routine activity observation refreshes.
+- `13_build_ref_core_org_unit_geospatial.sql`: reusable organization-unit
+  WGS84 point companion from the accepted shared village/location dimension.
+- `14_check_ref_core_org_unit_geospatial.sql`: point-grain uniqueness,
+  coordinate parity, extent, and geometry acceptance.
+- `15_refresh_ref_core_org_unit_geospatial.sql`: separate manual concurrent
+  point-reference refresh after a settled shared coordinate-source advance.
 
 ## Working Boundary
 
