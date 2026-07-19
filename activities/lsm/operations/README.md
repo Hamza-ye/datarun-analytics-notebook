@@ -90,6 +90,54 @@ ssh nmcp@postgresql.lab \
    source and serving totals differ, wait for the Airbyte job to finish and
    replay the full refresh; do not refresh one serving table independently.
 
+## PostgreSQL OOM Recovery
+
+Use this only when a refresh or dashboard request fails because PostgreSQL is
+shutting down. Close dashboard tabs and stop retrying the refresh first.
+
+Check the unit, readiness, and kernel evidence:
+
+```bash
+ssh nmcp@postgresql.lab '
+systemctl --no-pager --full status postgresql@18-main
+sudo -u postgres pg_isready -d datarun_meta
+sudo journalctl -k --since "15 minutes ago" --no-pager \
+  | grep -E "oom-kill|Out of memory: Killed process"
+free -h
+'
+```
+
+If the unit is merely `failed` or `inactive`, try the normal recovery first:
+
+```bash
+ssh nmcp@postgresql.lab '
+sudo systemctl reset-failed postgresql@18-main
+sudo systemctl start postgresql@18-main
+'
+```
+
+If it remains stuck in `deactivating (stop-sigterm)` after an OOM and
+`pg_isready` reports that the database is shutting down, terminate only the
+already-stuck PostgreSQL unit and start it cleanly:
+
+```bash
+ssh nmcp@postgresql.lab '
+sudo systemctl kill --kill-who=all --signal=SIGKILL postgresql@18-main
+sudo systemctl reset-failed postgresql@18-main
+sudo systemctl start postgresql@18-main
+sudo -u postgres pg_isready -d datarun_meta
+sudo -u postgres psql -X -d datarun_meta -Atqc \
+  "SELECT current_database(), pg_is_in_recovery();"
+systemctl --no-pager --full status postgresql@18-main
+'
+```
+
+Acceptance is `accepting connections`, `datarun_meta|f`, and
+`active (running)`. Use `nmcp@192.168.1.210` if the hostname is unavailable.
+Do not reboot the VM for this known stuck-unit state. Do not use the kill path
+when PostgreSQL is still serving normally, and do not rerun the refresh until
+the service is accepted and dashboard query pressure has stopped.
+
 ## Optional Scheduled Refresh
 
 The simplest campaign schedule is the existing source-signature wrapper. Its
