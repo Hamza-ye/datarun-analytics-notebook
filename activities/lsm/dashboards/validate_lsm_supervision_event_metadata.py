@@ -44,10 +44,13 @@ FORBIDDEN_METRICS = {
     "derived_covered_ratio",
 }
 
-SUBMISSION_CONTEXT_GEOGRAPHY = {
+SUBMISSION_CONTEXT_GOVERNORATE = {
     "submission_context_governorate_uid",
     "submission_context_governorate_code",
     "submission_context_governorate_name",
+}
+
+FORBIDDEN_SUBMISSION_CONTEXT_COLUMNS = {
     "submission_context_district_uid",
     "submission_context_district_code",
     "submission_context_district_name",
@@ -94,10 +97,10 @@ with app.app_context():
         )
     if not dataset.description:
         raise SystemExit(f"Dataset {DATASET_ID} is missing its description")
-    if len(dataset.columns) != 95:
+    if len(dataset.columns) != 89:
         raise SystemExit(
             f"Dataset {DATASET_ID} columns={len(dataset.columns)}, "
-            "expected=95"
+            "expected=89"
         )
 
     metric_names = {metric.metric_name for metric in dataset.metrics}
@@ -139,7 +142,7 @@ with app.app_context():
         )
     invalid_source_context_dimensions = [
         name
-        for name in SUBMISSION_CONTEXT_GEOGRAPHY
+        for name in SUBMISSION_CONTEXT_GOVERNORATE
         if not (
             column_by_name[name].groupby
             and column_by_name[name].filterable
@@ -150,6 +153,15 @@ with app.app_context():
             "Submitting-assignment geography is not available as explicitly "
             "named source context: "
             f"{sorted(invalid_source_context_dimensions)}"
+        )
+    stale_submission_context = (
+        FORBIDDEN_SUBMISSION_CONTEXT_COLUMNS & set(column_by_name)
+    )
+    if stale_submission_context:
+        raise SystemExit(
+            "Dataset exposes district/subdistrict context that does not "
+            "belong to the submitting supervision assignment: "
+            f"{sorted(stale_submission_context)}"
         )
     fabricated_target_geography = {
         "governorate_uid",
@@ -214,8 +226,8 @@ with app.app_context():
     db.session.rollback()
     print(
         f"dataset={DATASET_ID}|name={DATASET_NAME}|virtual=true|"
-        "columns=95|managed_metrics=12|builtin_metrics=0|owner=admin|"
-        "submission_context_geography=dimension|"
+        "columns=89|managed_metrics=12|builtin_metrics=0|owner=admin|"
+        "submission_assignment_governorate=dimension|"
         "selected_team_target_geography=absent|charts=0|"
         "missing_metadata=0"
     )

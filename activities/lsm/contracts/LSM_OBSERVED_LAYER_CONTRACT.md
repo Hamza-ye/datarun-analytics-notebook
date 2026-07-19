@@ -163,13 +163,15 @@ submitting supervisor, and recorded creator context repeat onto every
 reported-team entry. Selected Team and submitted management outputs remain
 local to their own detail event.
 
-The fact retains recorded assignment and submission org-unit context,
-submitting supervisor and selected-team UID/code/name, current team-position
-occupants and logins, consumed canonical element IDs, source-reported
-cumulative fields, per-workday source-management outputs, community teams and
-participants, tires, heavy-equipment needs, and the submitted free-text
-official/community supporting parties. The latter is a canonical text value,
-not JSON or an option set.
+The fact retains the recorded assignment and submission organization unit,
+its explicitly named governorate context, submitting supervisor and
+selected-team UID/code/name, current team-position occupants and logins,
+consumed canonical element IDs, source-reported cumulative fields,
+per-workday source-management outputs, community teams and participants,
+tires, heavy-equipment needs, and the submitted free-text official/community
+supporting parties. District and subdistrict are not attributes of the
+governorate-level supervision assignment and are not exposed. The supporting
+parties field is a canonical text value, not JSON or an option set.
 
 This is the pay-once current supervision-template fact. It reads the accepted
 observed submission/value path plus active events, not

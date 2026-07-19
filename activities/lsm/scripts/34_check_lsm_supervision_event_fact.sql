@@ -543,18 +543,26 @@ INSERT INTO lsm34_failure
 SELECT
     'forbidden_fact_columns',
     count(*)
-FROM information_schema.columns
-WHERE table_schema = 'lsm_work'
-  AND table_name = 'lsm_supervision_event_fact'
+FROM pg_attribute column_attribute
+WHERE column_attribute.attrelid =
+      'lsm_work.lsm_supervision_event_fact'::regclass
+  AND column_attribute.attnum > 0
+  AND NOT column_attribute.attisdropped
   AND (
-      column_name IN (
+      column_attribute.attname IN (
           'canonical_values_json',
           'event_value_count',
           'official_initiative_parties_json',
           'derived_covered_ratio',
-          'latest_report_rank'
+          'latest_report_rank',
+          'submission_context_district_uid',
+          'submission_context_district_code',
+          'submission_context_district_name',
+          'submission_context_subdistrict_uid',
+          'submission_context_subdistrict_code',
+          'submission_context_subdistrict_name'
       )
-      OR column_name LIKE '%quality%'
+      OR column_attribute.attname LIKE '%quality%'
   );
 
 INSERT INTO lsm34_failure

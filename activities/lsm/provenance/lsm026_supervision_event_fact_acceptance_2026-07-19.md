@@ -62,10 +62,10 @@ supervision event
 ```
 
 This path is single-valued for the event. The fact and dataset expose it as
-`submission_context_governorate_*`,
-`submission_context_district_*`, and
-`submission_context_subdistrict_*`. These are filterable source-context
-dimensions.
+the recorded `submission_org_unit_*` fields and
+`submission_context_governorate_*`. Current supervision assignments are
+governorate-level, so district and subdistrict are not attributes of this
+source context and are not exposed.
 
 ```text
 reported field team
@@ -81,8 +81,9 @@ target-geography bridge, if needed, must keep its distinct exploration grain
 and must not be used to sum supervisor outputs.
 
 The conformed event dimensions remain Workday, Operational Supervisor, and
-Team. The source-context geography columns are available for direct analysis
-but are not presented as the selected team's operational target geography.
+Team. The submitting-assignment organization unit and governorate are
+available for direct analysis but are not presented as the selected team's
+operational target geography.
 
 ## Superset Acceptance
 
@@ -93,7 +94,7 @@ SELECT * FROM lsm_work.lsm_supervision_event_fact
 ```
 
 It is owned by `admin`, has `workday_date` as its primary datetime, and exposes
-95 fully labelled and described columns. Twelve curated metrics cover:
+89 fully labelled and described columns. Twelve curated metrics cover:
 
 - supervision submissions and submitted reported-team entries;
 - reporting supervisors and reported field teams;

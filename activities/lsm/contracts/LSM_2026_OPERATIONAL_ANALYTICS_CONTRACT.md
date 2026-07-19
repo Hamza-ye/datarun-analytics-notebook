@@ -215,11 +215,13 @@ keeps every detail event and does not perform the later management latest-
 report selection.
 
 The conformed dimensions on the supervision event fact are Workday,
-Operational Supervisor, and Team. Recorded submission org-unit hierarchy is
-separately named source context. It is not the selected Team's target
-geography, and Governorate, District, and Target Location are not conformed
-supervision filters. No reported-team entry is duplicated across target
-assignments to acquire those axes.
+Operational Supervisor, and Team. The recorded submitting-assignment
+organization unit and its governorate remain separately named source context.
+District and subdistrict context are not provided because they are not
+attributes of a governorate-level supervision assignment. This source context
+is not the selected Team's target geography, and Governorate, District, and
+Target Location are not conformed supervision filters. No reported-team entry
+is duplicated across target assignments to acquire those axes.
 
 `lsm_work.lsm_village_workday_status` has one row per field assignment UID +
 configured Workday UID. The assignment determines its field team and target

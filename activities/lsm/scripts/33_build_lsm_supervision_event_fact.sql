@@ -241,12 +241,6 @@ SELECT
     event.governorate_uid AS submission_context_governorate_uid,
     event.governorate_code AS submission_context_governorate_code,
     event.governorate_name AS submission_context_governorate_name,
-    event.district_uid AS submission_context_district_uid,
-    event.district_code AS submission_context_district_code,
-    event.district_name AS submission_context_district_name,
-    event.subdistrict_uid AS submission_context_subdistrict_uid,
-    event.subdistrict_code AS submission_context_subdistrict_code,
-    event.subdistrict_name AS submission_context_subdistrict_name,
     value.selected_field_team_canonical_element_id,
     value.selected_field_team_uid,
     value.selected_field_team_code,
@@ -298,7 +292,7 @@ LEFT JOIN lsm_work.lsm_team_identity_rollup selected_team
     ON selected_team.team_uid = value.selected_field_team_uid;
 
 COMMENT ON VIEW lsm_work.lsm_supervision_event_fact_source IS
-    'One active July 2026 supervision submission/event with explicit root or reported-team-entry role, repeated root Workday/date and supervisor context, exact submitted team-summary values, free-text supporting parties, person labels, recorded submission org-unit context, and no latest-report or field reconciliation.';
+    'One active July 2026 supervision submission/event with explicit root or reported-team-entry role, repeated root Workday/date and supervisor context, exact submitted team-summary values, free-text supporting parties, person labels, recorded submitting-assignment org unit and governorate context, and no latest-report or field reconciliation.';
 
 CREATE MATERIALIZED VIEW lsm_work.lsm_supervision_event_fact AS
 SELECT *

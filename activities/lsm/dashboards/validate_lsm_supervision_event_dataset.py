@@ -185,7 +185,7 @@ if field(dataset, "schema") != "lsm_work":
     raise RuntimeError("dataset listing returned an unexpected schema")
 print(
     f"dataset={DATASET_ID}|name={DATASET_NAME}|"
-    "expected_columns=95|expected_managed_metrics=12|listing=passed"
+    "expected_columns=89|expected_managed_metrics=12|listing=passed"
 )
 
 for request_id, (name, sql) in enumerate(QUERIES.items(), start=100):

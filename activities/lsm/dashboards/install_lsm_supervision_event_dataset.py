@@ -129,12 +129,6 @@ DIMENSION_COLUMNS = {
     "submission_context_governorate_uid",
     "submission_context_governorate_code",
     "submission_context_governorate_name",
-    "submission_context_district_uid",
-    "submission_context_district_code",
-    "submission_context_district_name",
-    "submission_context_subdistrict_uid",
-    "submission_context_subdistrict_code",
-    "submission_context_subdistrict_name",
     "selected_field_team_uid",
     "selected_field_team_code",
     "selected_field_team_name",
@@ -158,12 +152,6 @@ LABEL_OVERRIDES = {
     "submission_org_unit_name": "Submitting Assignment Organization Unit",
     "submission_context_governorate_name": (
         "Submitting Assignment Governorate Context"
-    ),
-    "submission_context_district_name": (
-        "Submitting Assignment District Context"
-    ),
-    "submission_context_subdistrict_name": (
-        "Submitting Assignment Subdistrict Context"
     ),
     "official_initiative_parties_text": (
         "Official/Community Supporting Parties"
@@ -236,14 +224,6 @@ COLUMN_DESCRIPTIONS = {
     "submission_context_governorate_name": (
         "Governorate resolved from the submitting assignment's recorded "
         "organization unit; not a conformed field-target geography filter."
-    ),
-    "submission_context_district_name": (
-        "District resolved from the submitting assignment's recorded "
-        "organization unit; not the selected team's complete target scope."
-    ),
-    "submission_context_subdistrict_name": (
-        "Subdistrict resolved from the submitting assignment's recorded "
-        "organization unit; not the selected team's complete target scope."
     ),
     "cumulative_covered_villages": (
         "Supervisor-submitted cumulative covered locations for one team and "
@@ -402,9 +382,9 @@ def main():
 
         metadata_result = dataset.fetch_metadata()
         column_names = {column.column_name for column in dataset.columns}
-        if len(column_names) != 95:
+        if len(column_names) != 89:
             raise RuntimeError(
-                f"{DATASET_NAME} columns={len(column_names)}, expected=95"
+                f"{DATASET_NAME} columns={len(column_names)}, expected=89"
             )
         missing_datetime = DATETIME_COLUMNS - column_names
         if missing_datetime:

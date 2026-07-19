@@ -1800,12 +1800,14 @@ Operational Supervisor
 Team
 ```
 
-The recorded submitting assignment org unit and its hierarchy remain
-explicitly named source context. They are not the selected field team's target
-geography. A field team may span multiple districts or governorates, so the
-fact and Superset dataset must not expose Governorate, District, or Target
-Location as conformed supervision filters, infer one from team identity, or
-duplicate a reported-team entry across target assignments.
+The recorded submitting-assignment organization unit and its governorate
+remain explicitly named source context. District and subdistrict context are
+not provided because they are not attributes of a governorate-level
+supervision assignment. This source context is not the selected field team's
+target geography. A field team may span multiple districts or governorates,
+so the fact and Superset dataset must not expose Governorate, District, or
+Target Location as conformed supervision filters, infer one from team
+identity, or duplicate a reported-team entry across target assignments.
 
 No multi-select bridge is built in this step. The current form has one
 SelectOne Workday, one Team reference, numeric fields, and free-text supporting
