@@ -16,6 +16,11 @@ presentations; no weaker chart or dashboard note/markdown replaced them. The
 tracked validator keeps live dataset counts behind the explicit
 `LSM_VALIDATE_LIVE_COUNTS=1` opt-in.
 
+Step 22 added virtual dataset `204` over the exact supervision event fact.
+Its submitting-assignment geography is explicit source context rather than
+selected-team target geography. It has complete metadata, 12 source-grain
+metrics, and no attached chart; no dashboard asset was changed.
+
 Runtime standing: the dashboard uses seven native deferred tabs; every retained
 chart is present once, exactly five prominent native filters have checked
 cross-dataset targets/cascades, and no markdown component exists. All seven
@@ -144,3 +149,4 @@ one Airbyte job according to the current operator configuration.
 | 2026-07-19 | update | virtual datasets | 200–202 | LSM field-management datasets | minimal `SELECT *` from the three materialized owners | active | IDs preserved; 135/74/57 columns and 26/39/2 curated metrics; all prior and user-created saved queries execute sequentially |
 | 2026-07-19 | create | chart | 720 | `TL01 · Target Location Summary` | virtual dataset 201 | unattached | one row per target UID; observed-Workday default; server pagination, cross-filtering, and grouped export; user placement pending |
 | 2026-07-19 | create | chart | 721 | `AR01 · Assignment Responsibility Summary` | virtual dataset 201 | unattached | one row per assignment UID; responsibility, planned day, reporting and field outputs; user placement pending |
+| 2026-07-19 | create | virtual dataset | 204 | `lsm_supervision_event_fact` | `SELECT * FROM lsm_work.lsm_supervision_event_fact` | active/unattached | owned by `admin`; 95 described columns; 12 curated submitted-entry metrics; submitting-assignment geography exposed as source context; selected-team target geography absent; zero charts and no dashboard mutation |

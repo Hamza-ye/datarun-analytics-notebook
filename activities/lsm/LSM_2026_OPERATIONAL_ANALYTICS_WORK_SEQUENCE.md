@@ -1855,6 +1855,14 @@ visible, the virtual dataset exposes complete metadata and safe metrics, the
 manual refresh replays the fact in dependency order, and all dashboard assets
 remain unchanged.
 
+Accepted on 2026-07-19. The remote materialization, 16-check parity suite,
+concurrent refresh, virtual Superset dataset `204`, 95-column metadata,
+12 curated metrics, bounded MCP queries, and zero-chart isolation are recorded
+in
+[lsm026](provenance/lsm026_supervision_event_fact_acceptance_2026-07-19.md).
+Submitting-assignment geography is exposed only as explicitly named source
+context; selected-team target geography remains outside this event grain.
+
 ## Completion
 
 The sequence is complete when the remote `lsm_work` path, selected metrics,
