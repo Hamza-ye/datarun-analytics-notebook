@@ -1730,6 +1730,131 @@ unambiguous, unsafe metric names and expressions are absent, the two unattached
 drill charts pass, every dashboard remains unchanged, and the
 standalone semantics guide describes the accepted implementation exactly.
 
+## Step 22 - Materialize The Supervision Event Fact
+
+This step completes the supervision half of the event-fact boundary accepted
+in Step 18. It creates one exact source projection for the supervision form,
+one virtual Superset dataset over that materialization, and only metrics that
+remain truthful on the un-reconciled submitted-entry grain. It does not change
+a dashboard, attach a chart, select a latest report, reconcile supervisor
+values against field evidence, or replace the field fact as the canonical
+source for field-calculable results.
+
+### 22A - Lock the supervision event grain and source fields
+
+`lsm_work.lsm_supervision_event_fact` has one row per active supervision
+submission UID + active event ID. `event_role` is `submission_root` or
+`reported_team_entry`. Root Workday, visit date, submission/form times,
+submitting supervisor, and creator context repeat onto the reported-team
+entries. A selected field team is present only on a reported-team entry
+because one submission may contain several teams.
+
+The fact reads the accepted observed submission/value path plus active events.
+It does not read `lsm_supervision_observed_detail`, `pivot`, raw form JSON, or a
+metric projection. Preserve the submitted typed values for cumulative covered,
+cumulative remaining, source-reported performance, temporary/permanent/
+initiative/local-authority source management, sources requiring heavy
+equipment, tires collected, supporting community teams and participants, and
+official/community supporting parties. The supporting-parties field is
+mandatory free text and must be read from the canonical text value, not JSON.
+
+Retain submission/event/version identity, consumed canonical element IDs,
+recorded assignment and explicitly named submission org-unit context,
+submitting supervisor and selected-team UID/code/name, recorded creator, and
+current supervisor/team occupant first names, logins, and user UIDs. Add no
+canonical-value JSON payload, generic audit columns, derived SQL ratio, latest
+row, or fabricated target context.
+
+### 22B - Build and accept the materialized fact
+
+Add the build and parity check as the next numbered LSM SQL scripts. The check
+snapshots active source submissions, events, and canonical values once and
+proves:
+
+1. exact source-event conservation and unique fact/submission-event keys;
+2. one root per active submission and exact root/reported-team roles;
+3. exact typed-value parity for every consumed field, including supporting
+   parties from `value_text`;
+4. root Workday/date context repeated without changing detail values;
+5. selected Team retained exactly on reported-team entries and absent on roots;
+6. recorded creator and current occupant enrichment preserves every event row;
+7. separate submissions for the same supervisor/team/Workday remain separate;
+8. no dependency on `pivot`, raw form JSON, the old supervision detail view,
+   or a metric projection; and
+9. bounded build and representative filtered-query runtime.
+
+Add the fact to the repository-owned manual refresh after team identity and
+before dependent supervision serving projections. The reference target-list
+refresh remains separate.
+
+Pause only for failed event/value conservation, a newly observed incompatible
+template version, a source field that no longer has the profiled type or event
+role, or an unavailable remote database after repository work is complete.
+
+### 22C - Preserve only applicable common dimensions
+
+The conformed supervision dimensions are:
+
+```text
+Workday
+Operational Supervisor
+Team
+```
+
+The recorded submitting assignment org unit and its hierarchy remain
+explicitly named source context. They are not the selected field team's target
+geography. A field team may span multiple districts or governorates, so the
+fact and Superset dataset must not expose Governorate, District, or Target
+Location as conformed supervision filters, infer one from team identity, or
+duplicate a reported-team entry across target assignments.
+
+No multi-select bridge is built in this step. The current form has one
+SelectOne Workday, one Team reference, numeric fields, and free-text supporting
+parties; it has no SelectMany field.
+
+### 22D - Create one virtual Superset dataset and safe metrics
+
+Create one virtual Superset dataset whose SQL is only:
+
+```sql
+SELECT *
+FROM lsm_work.lsm_supervision_event_fact
+```
+
+Curate source-grain counts for supervision submissions, reported-team entries,
+supervisors reporting, and distinct field teams reported. Curate explicitly
+named submitted-entry sums for temporary, permanent, initiative, local-
+authority, heavy-equipment, tires, supporting-community-team, and community-
+participant outputs. Keep official/community parties as submitted text.
+
+Cumulative covered, remaining, and source-reported performance stay available
+as columns but receive no default additive metric: they are team/Workday
+snapshots and must not be summed across Workdays. Repeated team/Workday reports
+remain source-visible and are not silently collapsed. Any latest-report
+selection, multi-team cumulative composition, field comparison, or
+reconciliation remains a later targeted projection.
+
+Apply complete column/metric descriptions, primary Workday datetime, and only
+the three applicable common filter mappings. Validate the saved virtual SQL,
+metadata, bounded queries, raw-text export, person labels, and metric
+expressions. Create or update no chart, dashboard, layout, native filter,
+owner, publication state, or presentation asset.
+
+### 22E - Close the bounded slice
+
+Record current dynamic counts, conservation results, build/query runtime,
+virtual dataset ID, curated metric set, and the deliberate geography/latest-
+report exclusions in dated provenance. Update only the owning contracts,
+README route, refresh operations text, and Superset asset registry. Review the
+diff, stage explicit paths, and commit the database and Superset/acceptance
+slices separately.
+
+Step 22 is accepted when the materialized fact conserves every active
+supervision event and consumed typed value, the supporting-parties text is
+visible, the virtual dataset exposes complete metadata and safe metrics, the
+manual refresh replays the fact in dependency order, and all dashboard assets
+remain unchanged.
+
 ## Completion
 
 The sequence is complete when the remote `lsm_work` path, selected metrics,
