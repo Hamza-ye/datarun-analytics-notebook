@@ -21,6 +21,12 @@ Its submitting-assignment geography is explicit source context rather than
 selected-team target geography. It has complete metadata, 12 source-grain
 metrics, and no attached chart; no dashboard asset was changed.
 
+Step 23 added shared organization-unit point reference data, virtual datasets
+`205`–`206`, and three unattached target-location maps. Target coordinates do
+not imply source-level GPS. The maps use the OpenStreetMap fallback because the
+configured Yemen tile endpoint presented an expired TLS certificate during
+acceptance. Existing dashboards remain unchanged.
+
 Runtime standing: the dashboard uses seven native deferred tabs; every retained
 chart is present once, exactly five prominent native filters have checked
 cross-dataset targets/cascades, and no markdown component exists. All seven
@@ -152,3 +158,8 @@ job according to the current operator configuration.
 | 2026-07-19 | create | chart | 720 | `TL01 · Target Location Summary` | virtual dataset 201 | unattached | one row per target UID; observed-Workday default; server pagination, cross-filtering, and grouped export; user placement pending |
 | 2026-07-19 | create | chart | 721 | `AR01 · Assignment Responsibility Summary` | virtual dataset 201 | unattached | one row per assignment UID; responsibility, planned day, reporting and field outputs; user placement pending |
 | 2026-07-19 | create | virtual dataset | 204 | `lsm_supervision_event_fact` | `SELECT * FROM lsm_work.lsm_supervision_event_fact` | active/unattached | owned by `admin`; 95 described columns; 12 curated submitted-entry metrics; submitting-assignment geography exposed as source context; selected-team target geography absent; zero charts and no dashboard mutation |
+| 2026-07-19 | create | virtual dataset | 205 | `lsm_field_observation_location_map` | production inspection rows from `lsm_work.lsm_field_event_fact` plus `ref_core.platform_org_unit_point` | active/unattached | one mapped inspection event; 36 physical columns; 5 curated metrics; target-location coordinates do not represent individual breeding-source GPS |
+| 2026-07-19 | create | virtual dataset | 206 | `lsm_intervention_location_map` | `lsm_work.lsm_field_intervention_selection` plus `ref_core.platform_org_unit_point` | active/unattached | one inspection/intervention selection; 31 physical plus 1 calculated column; 3 curated metrics; no inspection quantities copied |
+| 2026-07-19 | create | chart | 727 | `LM01 · Intervention Types By Target Location` | virtual dataset 206 | draft/unattached | Deck.gl Scatter; intervention category color and selection-count point size; OpenStreetMap base; receive-only |
+| 2026-07-19 | create | chart | 728 | `LM02 · Submitted Breeding-Source Size Bands By Target Location` | virtual dataset 205 | draft/unattached | Deck.gl Scatter; submitted length-band color, width/depth tooltip and filtering; no inferred area, volume, or large-source class; OpenStreetMap base; receive-only |
+| 2026-07-19 | create | chart | 729 | `LM03 · Breeding-Source-Type Concentration Across Target Locations` | virtual dataset 205 | draft/unattached | flat Deck.gl Hex; inspection-count weight; Breeding Source Type intended as a filter; OpenStreetMap base; receive-only |

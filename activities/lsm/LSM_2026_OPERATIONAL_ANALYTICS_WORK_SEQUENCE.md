@@ -3,10 +3,9 @@
 Date: 2026-07-15
 
 Status: active execution sequence for the July 2026 LSM activity. Steps 15
-through 22 have landed and passed their recorded remote database and Superset
+through 23 have landed and passed their recorded remote database and Superset
 acceptance. Step 16's optional pace/behind-target classification remains
-deferred until operations asks for it or supplies a pace rule. Step 23 is the
-active organization-unit geospatial and LSM location-map slice.
+deferred until operations asks for it or supplies a pace rule.
 
 ## Goal
 
@@ -1865,7 +1864,10 @@ context; selected-team target geography remains outside this event grain.
 
 ## Step 23 - Add Reusable Organization-Unit Geography And LSM Location Maps
 
-Status: active.
+Status: accepted on 2026-07-19. The shared point reference, two virtual map
+datasets, and three unattached draft charts passed the recorded acceptance.
+The existing Yemen tile endpoint had an expired TLS certificate, so the charts
+use Superset's built-in OpenStreetMap fallback pending visual review.
 
 This step adds one shared organization-unit point reference and three bounded
 LSM map charts. It does not add coordinates to LSM facts, infer individual
