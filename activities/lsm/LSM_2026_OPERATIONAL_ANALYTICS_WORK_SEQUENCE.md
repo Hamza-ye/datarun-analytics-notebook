@@ -1472,7 +1472,8 @@ recorded in
 
 ## Step 21 - Correct Field Context And Assignment/Workday Semantics
 
-Status: accepted plan; implementation not started
+Status: accepted on remote; see
+[lsm025](provenance/lsm025_field_context_and_assignment_workday_acceptance_2026-07-19.md)
 
 This step resolves the evidence collected after Steps 19 and 20 without adding
 another database fact, weakening the three accepted source grains, or changing

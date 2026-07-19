@@ -156,6 +156,10 @@ when reassessing LSM configuration.
   draft dashboard 197, isolated charts 696–711, exact three-tab/filter
   acceptance, sequential saved-query results, and the user publication
   boundary.
+- [Assignment/Workday usage guide](LSM_VILLAGE_WORKDAY_STATUS_USAGE_GUIDE.md)
+  and [Step 21 acceptance](provenance/lsm025_field_context_and_assignment_workday_acceptance_2026-07-19.md):
+  final field-context, assignment-versus-location, virtual-dataset, metric,
+  sequential chart-query, and unattached target/assignment summary acceptance.
 - [Operational refresh control](operations/README.md): current manual campaign
   refresh procedure; timer artifacts remain parked pending an explicit later
   operating decision.
