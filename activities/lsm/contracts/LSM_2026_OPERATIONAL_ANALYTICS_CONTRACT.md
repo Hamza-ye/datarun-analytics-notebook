@@ -206,9 +206,20 @@ its atomic grain. Root answers never count as inspections.
 
 `lsm_work.lsm_supervision_event_fact` has one row per active supervision
 submission UID + active event ID. `event_role` distinguishes the submission
-root from one reported-team entry. The submission-level reported-team
-projection keeps every detail event and does not perform the later management
-latest-report selection.
+root from one reported-team entry. Root Workday/date, submitting supervisor,
+creator, and form-time context repeat onto reported-team entries; selected
+Team and submitted management outputs remain event-local. The fact retains
+official/community supporting parties from the canonical text value because
+the current form field is mandatory free text, not JSON or an option set. It
+keeps every detail event and does not perform the later management latest-
+report selection.
+
+The conformed dimensions on the supervision event fact are Workday,
+Operational Supervisor, and Team. Recorded submission org-unit hierarchy is
+separately named source context. It is not the selected Team's target
+geography, and Governorate, District, and Target Location are not conformed
+supervision filters. No reported-team entry is duplicated across target
+assignments to acquire those axes.
 
 `lsm_work.lsm_village_workday_status` has one row per field assignment UID +
 configured Workday UID. The assignment determines its field team and target
@@ -387,6 +398,12 @@ team/workday grain:
 - tires collected;
 - supporting community teams and their participants; and
 - named official/community supporting parties when submitted.
+
+The exact event fact exposes these values before latest-report selection.
+Submitted-entry sums over temporary, permanent, initiative, local-authority,
+heavy-equipment, tires, community-team, and community-participant values must
+state that grain. Cumulative covered, remaining, and performance snapshots
+receive no default additive metric on the event-fact dataset.
 
 The form labels omit a cumulative qualifier, and observed values can decrease
 between consecutive team workdays while explicitly cumulative covered/remaining

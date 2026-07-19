@@ -26,6 +26,7 @@ install -m 0644 \
     "${scripts_directory}/20_check_lsm_management_story.sql" \
     "${scripts_directory}/25_check_lsm_village_workday_status.sql" \
     "${scripts_directory}/27_check_lsm_field_intervention_selection.sql" \
+    "${scripts_directory}/34_check_lsm_supervision_event_fact.sql" \
     /usr/local/share/datarun-analytics/activities/lsm/scripts/
 install -m 0644 \
     "${operations_directory}/systemd/datarun-lsm-quality-refresh.service" \

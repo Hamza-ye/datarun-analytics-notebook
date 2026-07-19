@@ -154,6 +154,29 @@ accepted canonical source path as the live observed views. It does not use
 `pivot`, combine values from different event instances, select a latest
 submission, or manufacture an inspection for a root-only submission.
 
+### `lsm_work.lsm_supervision_event_fact`
+
+One materialized row per active supervision submission UID + active event ID.
+An explicit `event_role` separates `submission_root` from
+`reported_team_entry`. Root Workday, visit date, submission/form times,
+submitting supervisor, and recorded creator context repeat onto every
+reported-team entry. Selected Team and submitted management outputs remain
+local to their own detail event.
+
+The fact retains recorded assignment and submission org-unit context,
+submitting supervisor and selected-team UID/code/name, current team-position
+occupants and logins, consumed canonical element IDs, source-reported
+cumulative fields, per-workday source-management outputs, community teams and
+participants, tires, heavy-equipment needs, and the submitted free-text
+official/community supporting parties. The latter is a canonical text value,
+not JSON or an option set.
+
+This is the pay-once current supervision-template fact. It reads the accepted
+observed submission/value path plus active events, not
+`lsm_supervision_observed_detail`, `pivot`, raw form JSON, or a metric
+projection. It selects no latest report, derives no ratio, reconciles no field
+evidence, and manufactures no target geography.
+
 ### `lsm_work.lsm_supervision_observed_detail`
 
 One row per active supervision `details` event. It preserves submitting

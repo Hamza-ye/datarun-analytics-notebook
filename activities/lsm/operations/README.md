@@ -1,16 +1,16 @@
 # LSM Operational Refresh Control
 
 This directory retains the replayable host control for the materialized field
-event fact, its intervention-selection companion, the target/workday status,
-and all eight exact public LSM dashboard serving projections. During the July
-2026 campaign the timer is parked and refresh is an explicit manual operation
-through repository SQL.
+and supervision event facts, the field intervention-selection companion, the
+target/workday status, and all eight exact public LSM dashboard serving
+projections. During the July 2026 campaign the timer is parked and refresh is
+an explicit manual operation through repository SQL.
 
 Run `scripts/11_refresh_lsm_serving_projections.sql` after a completed Airbyte
 source advance. It refreshes the small current team-identity dimension, the
-field event fact, its intervention-selection companion, the target/workday
-status, and the eight metric projections sequentially. The manual operator
-verifies its row-count footer before opening the dashboard.
+field and supervision event facts, the intervention-selection companion, the
+target/workday status, and the eight metric projections sequentially. The
+manual operator verifies its row-count footer before opening the dashboard.
 
 `Completed` means the Airbyte job has finished applying `data_submission`,
 `events`, and `tall_canonical`; matching record totals alone do not prove that
@@ -80,9 +80,13 @@ ssh nmcp@postgresql.lab \
 ssh nmcp@postgresql.lab \
   "sudo -u postgres psql -X -d datarun_meta -v ON_ERROR_STOP=1" \
   < activities/lsm/scripts/27_check_lsm_field_intervention_selection.sql
+
+ssh nmcp@postgresql.lab \
+  "sudo -u postgres psql -X -d datarun_meta -v ON_ERROR_STOP=1" \
+  < activities/lsm/scripts/34_check_lsm_supervision_event_fact.sql
 ```
 
-4. Reload the dashboard after all three commands pass. If a check reports that
+4. Reload the dashboard after all four commands pass. If a check reports that
    source and serving totals differ, wait for the Airbyte job to finish and
    replay the full refresh; do not refresh one serving table independently.
 

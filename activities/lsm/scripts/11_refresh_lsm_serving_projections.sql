@@ -1,4 +1,4 @@
--- Refresh the LSM materialized field facts and exact Superset projections
+-- Refresh the LSM materialized event facts and exact Superset projections
 -- after source advance.
 --
 -- The unique indexes created by the owning build scripts let each materialized
@@ -27,6 +27,11 @@ ANALYZE lsm_work.lsm_team_identity_rollup;
 REFRESH MATERIALIZED VIEW CONCURRENTLY
     lsm_work.lsm_field_event_fact;
 ANALYZE lsm_work.lsm_field_event_fact;
+
+\echo 'refresh=supervision_event_fact'
+REFRESH MATERIALIZED VIEW CONCURRENTLY
+    lsm_work.lsm_supervision_event_fact;
+ANALYZE lsm_work.lsm_supervision_event_fact;
 
 \echo 'refresh=field_intervention_selection'
 REFRESH MATERIALIZED VIEW CONCURRENTLY
@@ -95,6 +100,9 @@ FROM lsm_work.lsm_submission_status_workday
 UNION ALL
 SELECT 'field_event_fact', count(*)
 FROM lsm_work.lsm_field_event_fact
+UNION ALL
+SELECT 'supervision_event_fact', count(*)
+FROM lsm_work.lsm_supervision_event_fact
 UNION ALL
 SELECT 'field_intervention_selection', count(*)
 FROM lsm_work.lsm_field_intervention_selection
