@@ -1634,9 +1634,11 @@ an unavailable remote database after repository work is complete.
 
 ### 21F - Curate safe virtual Superset semantics
 
-Keep datasets 200–202 directly backed by their three materialized database
-owners. Apply all applicable calculations as virtual Superset metrics or
-calculated columns; create no physical SQL object for presentation.
+Convert datasets 200–202 in place to virtual Superset datasets whose SQL is
+only `SELECT *` from their three materialized database owners. Preserve the
+dataset IDs so their existing charts remain attached. Apply all applicable
+calculations as virtual Superset metrics or calculated columns; create no
+physical SQL object for presentation.
 
 For the assignment/Workday dataset:
 
@@ -1660,12 +1662,15 @@ type label and remove the dropped JSON metadata. Validate every managed metric
 through Superset and its rendered SQL. Certification or metric folders are not
 required and no Superset feature flag or runtime setting changes in this step.
 
-### 21G - Add the two bounded drill summaries to the draft
+### 21G - Create the two bounded drill charts without dashboard mutation
 
-Change only draft dashboard 197 after fingerprinting its current state. Do not
-change dashboard 194 or replay either full-dashboard creation script.
+Do not update any dashboard layout, metadata, native filter, tab, ownership, or
+publication state. Inspect the user's current charts and dashboard additions
+read-only and validate their semantics where they consume a changed
+column/metric. Patch an existing chart only when the Step 21 dataset correction
+would otherwise leave its saved query semantically wrong or broken.
 
-Add one compact `Operational Drilldown` area containing:
+Create these two unattached charts for the user to place manually:
 
 1. a full-width Target Location Summary grouped by
    `target_org_unit_uid`, with readable geography, assignment/team context,
@@ -1679,13 +1684,15 @@ Add one compact `Operational Drilldown` area containing:
 Both tables use the existing horizontal filters, support target/team
 cross-filtering where semantically applicable, and export the grouped result.
 Do not add another permanent target filter, decorative indicators, generic
-audit information, dashboard notes, or a weaker substitute chart. Preserve the
-draft state and the user's current layout edits.
+audit information, dashboard notes, or a weaker substitute chart. Do not add
+either chart to a dashboard; report their stable titles and IDs for manual
+placement.
 
 Acceptance requires one row per target in the first summary, one row per
 assignment in the second, exact filtered totals, correct shared-target
 behavior, correct selected/all-Workday semantics, successful exports, and
-sequential saved-query acceptance.
+sequential saved-query acceptance. All dashboards must have unchanged
+fingerprints.
 
 ### 21H - Publish the standalone dataset semantics guide last
 
@@ -1718,8 +1725,8 @@ flow.
 
 Step 21 is accepted when the three field datasets conserve their declared
 sources, the assignment/Workday grain and unique-location distinction are
-unambiguous, unsafe metric names and expressions are absent, the two draft
-drill summaries pass, the existing dashboard remains unchanged, and the
+unambiguous, unsafe metric names and expressions are absent, the two unattached
+drill charts pass, every dashboard remains unchanged, and the
 standalone semantics guide describes the accepted implementation exactly.
 
 ## Completion
