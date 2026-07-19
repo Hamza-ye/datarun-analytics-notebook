@@ -193,9 +193,12 @@ GROUP BY
 EXPLAIN (ANALYZE, BUFFERS, TIMING OFF)
 SELECT
     workday_date,
-    sum(daily_reached_location_count) AS daily_locations_reached,
-    sum(cumulative_reached_location_count)
-        AS cumulative_locations_reached,
+    count(DISTINCT target_org_unit_uid) FILTER (
+        WHERE assignment_daily_reported_flag = 1
+    ) AS daily_locations_reached,
+    count(DISTINCT target_org_unit_uid) FILTER (
+        WHERE target_cumulative_reached_flag = 1
+    ) AS cumulative_locations_reached,
     count(DISTINCT field_team_uid) FILTER (
         WHERE submission_count > 0
     ) AS field_teams_reporting,

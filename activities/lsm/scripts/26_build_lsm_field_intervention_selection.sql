@@ -205,6 +205,7 @@ SELECT
     fact.breeding_source_type_option_uid,
     fact.breeding_source_type_code,
     fact.breeding_source_type_name,
+    fact.breeding_source_type_name_ar,
     selection.intervention_type_option_uid,
     selection.intervention_type_code,
     selection.intervention_type_sort_order,
@@ -216,7 +217,7 @@ JOIN lsm_work.lsm_field_event_fact fact
     ON fact.field_event_key = selection.field_event_key;
 
 COMMENT ON VIEW lsm_work.lsm_field_intervention_selection_source IS
-    'One production LSM field inspection plus selected intervention choice, with metadata-lag-tolerant bilingual labels, conformed field dimensions, and no multiplicable event measures.';
+    'One production LSM field inspection plus selected intervention choice, with bilingual intervention and breeding-source-type labels, conformed field dimensions, and no multiplicable event measures.';
 
 CREATE MATERIALIZED VIEW lsm_work.lsm_field_intervention_selection AS
 SELECT *

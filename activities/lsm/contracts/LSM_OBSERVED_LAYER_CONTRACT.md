@@ -139,12 +139,15 @@ manufactured as a detail.
 One materialized row per active field submission UID + active event ID. An
 explicit `event_role` separates `submission_root` from
 `breeding_source_inspection`. It preserves the root answer to
-`presence_of_breeding_sites` and every applicable inspection value at its own
-event instance, together with typed values, stable option identity, readable
-labels, submission/form times, workday metadata, recorded assignment/team/
-target context, target-derived geography, current supervisor context, recorded
-creator identity, current team-position occupants, target-list membership, and
-source lineage.
+`presence_of_breeding_sites` as submission context on the root and every
+inspection row. Every inspection-specific value remains on its own event
+instance. The fact retains the consumed typed values, stable option identity,
+bilingual breeding-source-type labels, submission/form times, workday
+metadata, recorded assignment/team/target context, target-derived geography,
+current supervisor context, recorded creator identity, current team-position
+occupants, target-list membership, and source lineage. The complete
+non-pivoted canonical value set remains authoritative in
+`lsm_work.lsm_observed_value`; the fact does not duplicate it as JSON.
 
 This is the pay-once current field-template fact. It is rebuilt from the same
 accepted canonical source path as the live observed views. It does not use

@@ -910,17 +910,17 @@ The projection exposes these management reporting states:
 
 | status | meaning |
 | --- | --- |
-| `not_reported` | no accepted production field submission for the target/workday |
+| `not_reported` | no accepted production field submission for the assignment/Workday |
 | `reported_no_breeding_sources` | every accepted root answer says no and there are no inspection events |
 | `reported_sources_with_inspections` | a root answer says sources are present and at least one inspection is preserved |
 | `reported_sources_without_inspection_details` | a root answer says sources are present but no inspection event is available |
 | `multiple_reports_mixed_source_answers` | repeated submissions contain conflicting yes/no root answers |
-| `reported_source_presence_not_recorded` | a report exists but its required root source-presence answer is unavailable |
 
 The first four are operational reporting states. The mixed state is necessary
 to prevent conflicting submissions from being silently simplified. Other
-root/detail contradictions remain in the existing quality surface rather than
-expanding the management projection with generic flags.
+root/detail contradictions remain in the blocking acceptance or existing
+quality surface rather than expanding the management projection with generic
+flags.
 
 Target membership uses:
 

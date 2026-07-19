@@ -269,14 +269,16 @@ WHERE namespace.nspname = 'lsm_work'
 SELECT
     workday_date,
     operational_supervisor_person_filter_label,
-    count(DISTINCT assignment_uid) FILTER (
+    count(DISTINCT target_org_unit_uid) FILTER (
         WHERE campaign_start_target_list_key IS NOT NULL
     ) AS campaign_start_locations,
-    count(DISTINCT assignment_uid) FILTER (
+    count(DISTINCT target_org_unit_uid) FILTER (
         WHERE campaign_start_target_list_key IS NOT NULL
-          AND cumulative_reached_location_count = 1
+          AND target_cumulative_reached_flag = 1
     ) AS campaign_locations_reached,
-    sum(daily_reached_location_count) AS daily_locations_reached,
+    count(DISTINCT target_org_unit_uid) FILTER (
+        WHERE assignment_daily_reported_flag = 1
+    ) AS daily_locations_reached,
     sum(larval_positive_inspection_count)::numeric
         / NULLIF(sum(larval_answered_inspection_count), 0)
         AS larval_positivity_ratio,

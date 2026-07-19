@@ -15,29 +15,31 @@ SET transaction_read_only = on;
 \echo CAMPAIGN_BY_OBSERVED_WORKDAY
 SELECT
     workday_date,
-    count(DISTINCT assignment_uid) FILTER (
+    count(DISTINCT target_org_unit_uid) FILTER (
         WHERE campaign_start_target_list_key IS NOT NULL
     ) AS campaign_start_locations,
-    count(DISTINCT assignment_uid) FILTER (
+    count(DISTINCT target_org_unit_uid) FILTER (
         WHERE campaign_start_target_list_key IS NOT NULL
-          AND cumulative_reached_location_count = 1
+          AND target_cumulative_reached_flag = 1
     ) AS campaign_locations_reached,
-    count(DISTINCT assignment_uid) FILTER (
+    count(DISTINCT target_org_unit_uid) FILTER (
         WHERE campaign_start_target_list_key IS NOT NULL
-    ) - count(DISTINCT assignment_uid) FILTER (
+    ) - count(DISTINCT target_org_unit_uid) FILTER (
         WHERE campaign_start_target_list_key IS NOT NULL
-          AND cumulative_reached_location_count = 1
+          AND target_cumulative_reached_flag = 1
     ) AS campaign_locations_remaining,
     round(
-        100 * count(DISTINCT assignment_uid) FILTER (
+        100 * count(DISTINCT target_org_unit_uid) FILTER (
             WHERE campaign_start_target_list_key IS NOT NULL
-              AND cumulative_reached_location_count = 1
-        )::numeric / NULLIF(count(DISTINCT assignment_uid) FILTER (
+              AND target_cumulative_reached_flag = 1
+        )::numeric / NULLIF(count(DISTINCT target_org_unit_uid) FILTER (
             WHERE campaign_start_target_list_key IS NOT NULL
         ), 0),
         2
     ) AS campaign_locations_reached_pct,
-    sum(daily_reached_location_count) AS daily_locations_reached,
+    count(DISTINCT target_org_unit_uid) FILTER (
+        WHERE assignment_daily_reported_flag = 1
+    ) AS daily_locations_reached,
     count(DISTINCT field_team_uid) FILTER (
         WHERE current_target_list_key IS NOT NULL
           AND submission_count > 0
@@ -99,18 +101,18 @@ FROM population;
 \echo SUPERVISOR_PROGRESS
 SELECT
     operational_supervisor_person_filter_label AS supervisor,
-    count(DISTINCT assignment_uid) FILTER (
+    count(DISTINCT target_org_unit_uid) FILTER (
         WHERE campaign_start_target_list_key IS NOT NULL
     ) AS campaign_start_locations,
-    count(DISTINCT assignment_uid) FILTER (
+    count(DISTINCT target_org_unit_uid) FILTER (
         WHERE campaign_start_target_list_key IS NOT NULL
-          AND cumulative_reached_location_count = 1
+          AND target_cumulative_reached_flag = 1
     ) AS locations_reached,
     round(
-        100 * count(DISTINCT assignment_uid) FILTER (
+        100 * count(DISTINCT target_org_unit_uid) FILTER (
             WHERE campaign_start_target_list_key IS NOT NULL
-              AND cumulative_reached_location_count = 1
-        )::numeric / NULLIF(count(DISTINCT assignment_uid) FILTER (
+              AND target_cumulative_reached_flag = 1
+        )::numeric / NULLIF(count(DISTINCT target_org_unit_uid) FILTER (
             WHERE campaign_start_target_list_key IS NOT NULL
         ), 0),
         2
@@ -130,12 +132,16 @@ ORDER BY reached_pct, supervisor;
 SELECT
     planned_workday_name,
     workday_name,
-    sum(daily_reached_location_count) AS locations_reached
+    count(DISTINCT target_org_unit_uid) FILTER (
+        WHERE assignment_daily_reported_flag = 1
+    ) AS locations_reached
 FROM lsm_work.lsm_village_workday_status
 WHERE campaign_observed_workday_flag
 GROUP BY planned_workday_order, planned_workday_name, workday_sort_order,
          workday_name
-HAVING sum(daily_reached_location_count) > 0
+HAVING count(DISTINCT target_org_unit_uid) FILTER (
+    WHERE assignment_daily_reported_flag = 1
+) > 0
 ORDER BY planned_workday_order, workday_sort_order;
 
 \echo TARGET_TABLE_POPULATION
@@ -143,7 +149,8 @@ SELECT
     count(*) AS target_workday_rows,
     count(*) FILTER (WHERE submission_count = 0) AS unreported_rows,
     count(*) FILTER (WHERE submission_count > 0) AS reported_rows,
-    count(DISTINCT assignment_uid) AS target_locations,
+    count(DISTINCT assignment_uid) AS assignments,
+    count(DISTINCT target_org_unit_uid) AS target_locations,
     count(DISTINCT field_team_uid) AS field_teams
 FROM lsm_work.lsm_village_workday_status;
 

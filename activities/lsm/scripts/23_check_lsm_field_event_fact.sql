@@ -81,34 +81,6 @@ CREATE INDEX lsm23_value_event_idx
     ON lsm23_value (submission_uid, event_id);
 ANALYZE lsm23_value;
 
-CREATE TEMP TABLE lsm23_fact_json_value ON COMMIT DROP AS
-SELECT
-    fact.submission_uid,
-    fact.event_id,
-    (item.value ->> 'tall_id')::bigint AS tall_id,
-    item.value ->> 'canonical_element_id' AS canonical_element_id,
-    item.value ->> 'canonical_path' AS canonical_path,
-    item.value ->> 'safe_name' AS safe_name,
-    item.value ->> 'data_type' AS data_type,
-    item.value ->> 'semantic_type' AS semantic_type,
-    item.value ->> 'parent_repeat_id' AS parent_repeat_id,
-    item.value ->> 'value_text' AS value_text,
-    (item.value ->> 'value_number')::numeric AS value_number,
-    (item.value ->> 'value_bool')::boolean AS value_bool,
-    item.value ->> 'value_json' AS value_json,
-    item.value ->> 'value_ref_uid' AS value_ref_uid,
-    item.value ->> 'value_ref_type' AS value_ref_type,
-    item.value ->> 'resolved_option_code' AS resolved_option_code,
-    item.value ->> 'resolved_option_name' AS resolved_option_name
-FROM lsm_work.lsm_field_event_fact fact
-CROSS JOIN LATERAL jsonb_array_elements(
-    fact.canonical_values_json
-) item(value);
-
-CREATE UNIQUE INDEX lsm23_fact_json_value_tall_uidx
-    ON lsm23_fact_json_value (tall_id);
-ANALYZE lsm23_fact_json_value;
-
 CREATE TEMP TABLE lsm23_failure (
     check_name text PRIMARY KEY,
     failure_count bigint NOT NULL
@@ -187,57 +159,12 @@ FROM (
 
 INSERT INTO lsm23_failure
 SELECT
-    'field_canonical_value_conservation',
-    abs(source.source_values - fact.fact_values)
-FROM (SELECT count(*) AS source_values FROM lsm23_value) source
-CROSS JOIN (
-    SELECT count(*) AS fact_values
-    FROM lsm23_fact_json_value
-) fact;
-
-INSERT INTO lsm23_failure
-SELECT
-    'event_value_count_and_payload_length',
+    'removed_duplicate_canonical_payload_columns',
     count(*)
-FROM lsm_work.lsm_field_event_fact
-WHERE event_value_count IS DISTINCT FROM
-      jsonb_array_length(canonical_values_json);
-
-INSERT INTO lsm23_failure
-SELECT
-    'canonical_value_payload_equivalence',
-    (
-        SELECT count(*)
-        FROM lsm23_value source
-        LEFT JOIN lsm23_fact_json_value fact
-            ON fact.tall_id = source.tall_id
-        WHERE fact.tall_id IS NULL
-           OR fact.submission_uid IS DISTINCT FROM source.submission_uid
-           OR fact.event_id IS DISTINCT FROM source.event_id
-           OR fact.canonical_element_id
-                IS DISTINCT FROM source.canonical_element_id
-           OR fact.canonical_path IS DISTINCT FROM source.canonical_path
-           OR fact.safe_name IS DISTINCT FROM source.safe_name
-           OR fact.data_type IS DISTINCT FROM source.data_type
-           OR fact.semantic_type IS DISTINCT FROM source.semantic_type
-           OR fact.parent_repeat_id IS DISTINCT FROM source.parent_repeat_id
-           OR fact.value_text IS DISTINCT FROM source.value_text
-           OR fact.value_number IS DISTINCT FROM source.value_number
-           OR fact.value_bool IS DISTINCT FROM source.value_bool
-           OR fact.value_json IS DISTINCT FROM source.value_json
-           OR fact.value_ref_uid IS DISTINCT FROM source.value_ref_uid
-           OR fact.value_ref_type IS DISTINCT FROM source.value_ref_type
-           OR fact.resolved_option_code
-                IS DISTINCT FROM source.resolved_option_code
-           OR fact.resolved_option_name
-                IS DISTINCT FROM source.resolved_option_name
-    ) + (
-        SELECT count(*)
-        FROM lsm23_fact_json_value fact
-        LEFT JOIN lsm23_value source
-            ON source.tall_id = fact.tall_id
-        WHERE source.tall_id IS NULL
-    );
+FROM information_schema.columns
+WHERE table_schema = 'lsm_work'
+  AND table_name = 'lsm_field_event_fact'
+  AND column_name IN ('canonical_values_json', 'event_value_count');
 
 INSERT INTO lsm23_failure
 SELECT
@@ -420,7 +347,7 @@ WHERE lower(source.safe_name) IN (
 
 INSERT INTO lsm23_failure
 SELECT
-    'root_and_inspection_field_separation',
+    'root_and_inspection_local_field_separation',
     count(*)
 FROM lsm_work.lsm_field_event_fact
 WHERE (
@@ -432,11 +359,114 @@ WHERE (
             OR larval_presence_canonical_element_id IS NOT NULL
             OR intervention_type_canonical_element_id IS NOT NULL
         )
-    )
-   OR (
-        event_role = 'breeding_source_inspection'
-        AND breeding_source_presence_canonical_element_id IS NOT NULL
     );
+
+INSERT INTO lsm23_failure
+WITH root_presence AS (
+    SELECT
+        event.submission_uid,
+        max(value.canonical_element_id)
+            AS breeding_source_presence_canonical_element_id,
+        bool_or(value.value_bool) FILTER (
+            WHERE value.value_bool IS NOT NULL
+        ) AS breeding_source_presence_flag
+    FROM lsm23_event event
+    JOIN lsm23_value value
+        ON value.submission_uid = event.submission_uid
+       AND value.event_id = event.event_id
+       AND lower(value.safe_name) = 'presence_of_breeding_sites'
+    WHERE event.parent_event_id IS NULL
+    GROUP BY event.submission_uid
+)
+SELECT
+    'root_presence_propagated_to_every_event',
+    count(*)
+FROM lsm_work.lsm_field_event_fact fact
+LEFT JOIN root_presence root
+    ON root.submission_uid = fact.submission_uid
+WHERE fact.breeding_source_presence_canonical_element_id
+          IS DISTINCT FROM root.breeding_source_presence_canonical_element_id
+   OR fact.breeding_source_presence_flag
+          IS DISTINCT FROM root.breeding_source_presence_flag;
+
+INSERT INTO lsm23_failure
+SELECT
+    'inspection_under_false_or_missing_root',
+    count(*)
+FROM lsm_work.lsm_field_event_fact
+WHERE event_role = 'breeding_source_inspection'
+  AND breeding_source_presence_flag IS DISTINCT FROM true;
+
+INSERT INTO lsm23_failure
+WITH expected AS (
+    SELECT
+        root.submission_uid,
+        CASE
+            WHEN root.breeding_source_presence_flag
+             AND NOT EXISTS (
+                 SELECT 1
+                 FROM lsm_work.lsm_field_event_fact detail
+                 WHERE detail.submission_uid = root.submission_uid
+                   AND detail.event_role = 'breeding_source_inspection'
+             )
+                THEN 1::bigint
+            ELSE 0::bigint
+        END AS expected_flag
+    FROM lsm_work.lsm_field_event_fact root
+    WHERE root.event_role = 'submission_root'
+)
+SELECT
+    'sources_present_without_inspection_flag',
+    count(*)
+FROM lsm_work.lsm_field_event_fact fact
+JOIN expected
+    ON expected.submission_uid = fact.submission_uid
+WHERE fact.sources_present_without_inspection_flag IS DISTINCT FROM CASE
+    WHEN fact.event_role = 'submission_root' THEN expected.expected_flag
+    ELSE 0::bigint
+END;
+
+INSERT INTO lsm23_failure
+WITH source_type AS (
+    SELECT
+        option_value.uid AS breeding_source_type_option_uid,
+        COALESCE(
+            max(translation.value ->> 'value') FILTER (
+                WHERE translation.value ->> 'property' = 'name'
+                  AND translation.value ->> 'locale' = 'ar'
+            ),
+            option_value.name,
+            option_value.code
+        ) AS breeding_source_type_name_ar
+    FROM public.canonical_element element
+    JOIN public.option_set option_set
+        ON option_set.uid = element.option_set_uid
+    JOIN public.option_value option_value
+        ON option_value.option_set_id = option_set.id
+       AND option_value.deleted_at IS NULL
+    LEFT JOIN LATERAL jsonb_array_elements(
+        COALESCE(
+            NULLIF(option_value.translations, '')::jsonb,
+            '[]'::jsonb
+        )
+    ) translation(value) ON true
+    WHERE element.template_uid = 'Eelt7ZePvz0'
+      AND lower(element.safe_name) = 'breeding_habitat_type'
+    GROUP BY option_value.uid, option_value.name, option_value.code
+)
+SELECT
+    'breeding_source_type_arabic_label',
+    count(*)
+FROM lsm_work.lsm_field_event_fact fact
+LEFT JOIN source_type
+    ON source_type.breeding_source_type_option_uid =
+       fact.breeding_source_type_option_uid
+WHERE fact.breeding_source_type_option_uid IS NOT NULL
+  AND (
+      source_type.breeding_source_type_option_uid IS NULL
+      OR fact.breeding_source_type_name_ar
+            IS DISTINCT FROM source_type.breeding_source_type_name_ar
+  );
 
 INSERT INTO lsm23_failure
 WITH manager_rollup AS (
@@ -615,6 +645,8 @@ FROM lsm_work.lsm_field_event_fact;
 SELECT
     breeding_source_presence_flag,
     count(*) AS root_rows,
+    sum(sources_present_without_inspection_flag)
+        AS roots_with_presence_but_no_inspection,
     count(*) FILTER (
         WHERE EXISTS (
             SELECT 1

@@ -1,9 +1,10 @@
 -- Materialize the current July 2026 LSM field form at its event grain.
 --
 -- One row is one active submission UID + active event ID. Root answers and
--- breeding-source inspections remain separate event roles. Values are pivoted
--- only within their own event instance; no target/workday aggregation or
--- latest-submission selection occurs here.
+-- breeding-source inspections remain separate event roles. Inspection fields
+-- are pivoted only within their own event instance; the mandatory root
+-- source-presence answer is repeated as submission context. No target/workday
+-- aggregation or latest-submission selection occurs here.
 
 \set ON_ERROR_STOP on
 \pset pager off
@@ -32,6 +33,33 @@ WITH workday_option AS (
        AND option_value.deleted_at IS NULL
     WHERE element.template_uid = 'Eelt7ZePvz0'
       AND lower(element.safe_name) = 'workdays'
+),
+breeding_source_type_option AS (
+    SELECT
+        option_value.uid AS breeding_source_type_option_uid,
+        COALESCE(
+            max(translation.value ->> 'value') FILTER (
+                WHERE translation.value ->> 'property' = 'name'
+                  AND translation.value ->> 'locale' = 'ar'
+            ),
+            option_value.name,
+            option_value.code
+        ) AS breeding_source_type_name_ar
+    FROM public.canonical_element element
+    JOIN public.option_set option_set
+        ON option_set.uid = element.option_set_uid
+    JOIN public.option_value option_value
+        ON option_value.option_set_id = option_set.id
+       AND option_value.deleted_at IS NULL
+    LEFT JOIN LATERAL jsonb_array_elements(
+        COALESCE(
+            NULLIF(option_value.translations, '')::jsonb,
+            '[]'::jsonb
+        )
+    ) translation(value) ON true
+    WHERE element.template_uid = 'Eelt7ZePvz0'
+      AND lower(element.safe_name) = 'breeding_habitat_type'
+    GROUP BY option_value.uid, option_value.name, option_value.code
 ),
 intervention_label AS (
     WITH intervention_element AS (
@@ -127,29 +155,7 @@ event_value AS (
     SELECT
         event.submission_uid,
         event.event_id,
-        count(value.tall_id) AS event_value_count,
         min(value.value_repeat_index) AS event_repeat_index,
-        jsonb_agg(
-            jsonb_build_object(
-                'tall_id', value.tall_id,
-                'canonical_element_id', value.canonical_element_id,
-                'canonical_path', value.canonical_path,
-                'safe_name', value.safe_name,
-                'data_type', value.data_type,
-                'semantic_type', value.semantic_type,
-                'parent_repeat_id', value.parent_repeat_id,
-                'value_text', value.value_text,
-                'value_number', value.value_number,
-                'value_bool', value.value_bool,
-                'value_json', value.value_json,
-                'value_ref_uid', value.value_ref_uid,
-                'value_ref_type', value.value_ref_type,
-                'resolved_option_code', value.resolved_option_code,
-                'resolved_option_name', value.resolved_option_name
-            )
-            ORDER BY value.canonical_path, value.tall_id
-        ) FILTER (WHERE value.tall_id IS NOT NULL)
-            AS canonical_values_json,
         max(value.canonical_element_id) FILTER (
             WHERE lower(value.safe_name) = 'workdays'
         ) AS workday_canonical_element_id,
@@ -288,6 +294,23 @@ event_value AS (
        AND value.event_id = event.event_id
     GROUP BY event.submission_uid, event.event_id
 ),
+submission_root_context AS (
+    SELECT
+        event.submission_uid,
+        max(value.breeding_source_presence_canonical_element_id)
+            AS breeding_source_presence_canonical_element_id,
+        bool_or(value.breeding_source_presence_flag) FILTER (
+            WHERE value.breeding_source_presence_flag IS NOT NULL
+        ) AS breeding_source_presence_flag,
+        count(*) FILTER (
+            WHERE event.event_role = 'breeding_source_inspection'
+        ) AS breeding_source_inspection_count
+    FROM field_event event
+    LEFT JOIN event_value value
+        ON value.submission_uid = event.submission_uid
+       AND value.event_id = event.event_id
+    GROUP BY event.submission_uid
+),
 intervention_item AS (
     SELECT
         value.submission_uid,
@@ -377,9 +400,6 @@ SELECT
     event.parent_event_id,
     event.event_ce_id,
     value.event_repeat_index,
-    value.event_value_count,
-    COALESCE(value.canonical_values_json, '[]'::jsonb)
-        AS canonical_values_json,
     event.observed_submission_key,
     event.activity_uid,
     event.template_uid,
@@ -476,14 +496,22 @@ SELECT
             THEN 'added_after_campaign_start'
         ELSE 'reported_outside_target_scope'
     END AS target_membership_status,
-    value.breeding_source_presence_canonical_element_id,
-    value.breeding_source_presence_flag,
+    root.breeding_source_presence_canonical_element_id,
+    root.breeding_source_presence_flag,
+    CASE
+        WHEN event.event_role = 'submission_root'
+         AND root.breeding_source_presence_flag
+         AND root.breeding_source_inspection_count = 0
+            THEN 1::bigint
+        ELSE 0::bigint
+    END AS sources_present_without_inspection_flag,
     value.breeding_source_description_canonical_element_id,
     value.breeding_source_description,
     value.breeding_source_type_canonical_element_id,
     value.breeding_source_type_option_uid,
     value.breeding_source_type_code,
     value.breeding_source_type_name,
+    breeding_source_type.breeding_source_type_name_ar,
     value.breeding_source_length_canonical_element_id,
     value.breeding_source_length_option_uid,
     value.breeding_source_length_code,
@@ -539,6 +567,8 @@ FROM field_event event
 JOIN event_value value
     ON value.submission_uid = event.submission_uid
    AND value.event_id = event.event_id
+JOIN submission_root_context root
+    ON root.submission_uid = event.submission_uid
 LEFT JOIN intervention_rollup intervention
     ON intervention.submission_uid = event.submission_uid
    AND intervention.event_id = event.event_id
@@ -568,10 +598,13 @@ LEFT JOIN public.option_value width_option
    AND width_option.deleted_at IS NULL
 LEFT JOIN public.option_value depth_option
     ON depth_option.uid = value.breeding_source_depth_option_uid
-   AND depth_option.deleted_at IS NULL;
+   AND depth_option.deleted_at IS NULL
+LEFT JOIN breeding_source_type_option breeding_source_type
+    ON breeding_source_type.breeding_source_type_option_uid =
+       value.breeding_source_type_option_uid;
 
 COMMENT ON VIEW lsm_work.lsm_field_event_fact_source IS
-    'One active July 2026 field submission/event with explicit root or breeding-source-inspection role, actual and planned workdays, submitted typed values and size-option order, recorded creator, current team occupants, target-derived geography, target-list membership, and lineage.';
+    'One active July 2026 field submission/event with explicit root or breeding-source-inspection role, root source-presence context repeated onto inspections, actual and planned workdays, submitted typed values and bilingual source-type labels, recorded creator, current team occupants, target-derived geography, target-list membership, and lineage.';
 
 CREATE MATERIALIZED VIEW lsm_work.lsm_field_event_fact AS
 SELECT *

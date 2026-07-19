@@ -109,13 +109,15 @@ when reassessing LSM configuration.
 - [Field-event-fact build](scripts/22_build_lsm_field_event_fact.sql),
   [acceptance check](scripts/23_check_lsm_field_event_fact.sql), and
   [remote checkpoint](provenance/lsm015_field_event_fact_acceptance_2026-07-18.md):
-  pay-once current field root/inspection events with exact canonical-value,
-  identity, target, responsibility, and geography conservation.
+  pay-once current field root/inspection events with consumed typed-value,
+  identity, target, responsibility, geography, and root-context conservation;
+  the exact complete long value set remains in `lsm_observed_value`.
 - [Village/workday build](scripts/24_build_lsm_village_workday_status.sql),
   [acceptance check](scripts/25_check_lsm_village_workday_status.sql), and
   [remote checkpoint](provenance/lsm016_village_workday_status_acceptance_2026-07-18.md):
-  complete target-list zero state, repeated-report-aware field status, target
-  progress, times, and manual-refresh integration.
+  one assignment per configured Workday, complete current eligible zero state,
+  repeated-report-aware field status, assignment responsibility, deduplicated
+  target reach, times, and manual-refresh integration.
 - [Intervention-selection build](scripts/26_build_lsm_field_intervention_selection.sql),
   [acceptance check](scripts/27_check_lsm_field_intervention_selection.sql),
   [field metric-source profile](scripts/28_profile_lsm_field_metric_sources.sql),

@@ -82,6 +82,8 @@ WHERE fact.field_event_key IS NULL
    OR selection.subdistrict_uid IS DISTINCT FROM fact.subdistrict_uid
    OR selection.breeding_source_type_option_uid
         IS DISTINCT FROM fact.breeding_source_type_option_uid
+   OR selection.breeding_source_type_name_ar
+        IS DISTINCT FROM fact.breeding_source_type_name_ar
    OR (
         selection.intervention_type_option_uid IS NOT NULL
     AND NOT (
@@ -106,9 +108,17 @@ WHERE (
             IS DISTINCT FROM option_value.code
     )
 )
+   OR selection.intervention_type_option_uid IS NULL
    OR NULLIF(trim(selection.intervention_type_code), '') IS NULL
    OR NULLIF(trim(selection.intervention_type_name_en), '') IS NULL
-   OR NULLIF(trim(selection.intervention_type_name_ar), '') IS NULL;
+   OR NULLIF(trim(selection.intervention_type_name_ar), '') IS NULL
+   OR (
+       selection.breeding_source_type_option_uid IS NOT NULL
+       AND NULLIF(
+           trim(selection.breeding_source_type_name_ar),
+           ''
+       ) IS NULL
+   );
 
 INSERT INTO lsm27_failure
 WITH existing AS (

@@ -45,14 +45,15 @@ SELECT
     target.field_team_uid,
     target.governorate_uid,
     target.district_uid,
-    count(DISTINCT target.assignment_uid) FILTER (
+    count(DISTINCT target.target_org_unit_uid) FILTER (
         WHERE target.campaign_start_target_list_key IS NOT NULL
     )::bigint AS campaign_start_locations,
-    sum(target.daily_reached_location_count)::bigint
-        AS daily_locations_reached,
-    count(DISTINCT target.assignment_uid) FILTER (
+    count(DISTINCT target.target_org_unit_uid) FILTER (
+        WHERE target.assignment_daily_reported_flag = 1
+    )::bigint AS daily_locations_reached,
+    count(DISTINCT target.target_org_unit_uid) FILTER (
         WHERE target.campaign_start_target_list_key IS NOT NULL
-          AND target.cumulative_reached_location_count = 1
+          AND target.target_cumulative_reached_flag = 1
     )::bigint AS campaign_locations_reached,
     count(DISTINCT target.field_team_uid) FILTER (
         WHERE target.current_target_list_key IS NOT NULL
@@ -216,7 +217,7 @@ BEGIN
     WHERE target.submission_count = 0
       AND (
           target.reporting_status <> 'not_reported'
-          OR target.daily_reached_location_count <> 0
+          OR target.assignment_daily_reported_flag <> 0
           OR target.breeding_source_inspection_count <> 0
           OR target.reported_breeding_source_count <> 0
           OR target.larval_answered_inspection_count <> 0
@@ -277,13 +278,15 @@ FROM lsm_work.lsm_village_workday_status;
 EXPLAIN (ANALYZE, BUFFERS, TIMING OFF)
 SELECT
     workday_date,
-    sum(daily_reached_location_count) AS daily_locations_reached,
-    count(DISTINCT assignment_uid) FILTER (
+    count(DISTINCT target_org_unit_uid) FILTER (
+        WHERE assignment_daily_reported_flag = 1
+    ) AS daily_locations_reached,
+    count(DISTINCT target_org_unit_uid) FILTER (
         WHERE campaign_start_target_list_key IS NOT NULL
-          AND cumulative_reached_location_count = 1
+          AND target_cumulative_reached_flag = 1
     )::numeric
     / NULLIF(
-        count(DISTINCT assignment_uid) FILTER (
+        count(DISTINCT target_org_unit_uid) FILTER (
             WHERE campaign_start_target_list_key IS NOT NULL
         ),
         0
@@ -296,7 +299,9 @@ EXPLAIN (ANALYZE, BUFFERS, TIMING OFF)
 SELECT
     planned_workday_name,
     workday_name,
-    sum(daily_reached_location_count) AS reported_locations
+    count(DISTINCT target_org_unit_uid) FILTER (
+        WHERE assignment_daily_reported_flag = 1
+    ) AS reported_locations
 FROM lsm_work.lsm_village_workday_status
 GROUP BY
     planned_workday_order,

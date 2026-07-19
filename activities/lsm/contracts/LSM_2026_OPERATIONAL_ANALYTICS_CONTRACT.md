@@ -195,11 +195,14 @@ They are not a universal activity fact and do not mix other LSM form families.
 
 `lsm_work.lsm_field_event_fact` has one row per active field submission UID +
 active event ID. `event_role` distinguishes the submission root from one
-breeding-source inspection. It retains exact current submitted values and
-source identity before management aggregation. It carries the assignment's
-planned workday alongside the submitted actual Workday and stable option order
-for submitted length, width, and depth categories. These dimensions do not
-change its atomic grain. Root answers never count as inspections.
+breeding-source inspection. It retains the consumed current typed values and
+source identity before management aggregation; the complete exact canonical
+value set remains in `lsm_work.lsm_observed_value`. The mandatory root
+source-presence answer is repeated as submission context on inspection rows,
+but inspection fields remain event-local. It carries the assignment's planned
+workday alongside the submitted actual Workday and stable option order for
+submitted length, width, and depth categories. These dimensions do not change
+its atomic grain. Root answers never count as inspections.
 
 `lsm_work.lsm_supervision_event_fact` has one row per active supervision
 submission UID + active event ID. `event_role` distinguishes the submission
@@ -207,11 +210,14 @@ root from one reported-team entry. The submission-level reported-team
 projection keeps every detail event and does not perform the later management
 latest-report selection.
 
-`lsm_work.lsm_village_workday_status` has one row per field assignment + target
-location + configured workday, with observed outside-target keys added rather
-than discarded. It begins from the union of the Campaign Start and Current
-Target Lists so an unreported target remains visible. All accepted production
-submissions for a key contribute; repeated reports are not collapsed to the
+`lsm_work.lsm_village_workday_status` has one row per field assignment UID +
+configured Workday UID. The assignment determines its field team and target
+location; team, target, geography, supervisor, and planned day are attributes,
+not additional key fields. It begins from denominator-eligible Current Target
+List assignments so current unreported responsibility remains visible.
+Accepted observed work from a later inactive or outside-scope assignment is
+added rather than discarded. All accepted production submissions for an
+assignment/Workday contribute; repeated reports are not collapsed to the
 latest.
 
 The reporting states are:
@@ -223,7 +229,6 @@ The reporting states are:
 | `reported_sources_with_inspections` | reported sources and preserved at least one inspection |
 | `reported_sources_without_inspection_details` | reported sources but no inspection event is available |
 | `multiple_reports_mixed_source_answers` | repeated submissions conflict on the root source-presence answer |
-| `reported_source_presence_not_recorded` | a report exists but its required root answer is unavailable |
 
 Target membership states are
 `campaign_start_and_current_target`, `removed_after_campaign_start`,
@@ -235,9 +240,10 @@ Field management evidence has one canonical calculation path:
   totals, positivity inputs, intervention inputs, product quantities, and
   field times;
 - the target/workday status owns target denominators, zero state, reporting
-  status, target-level report context, daily/cumulative progress, and the
-  minimal additive rollup of field-event measures needed for one complete
-  target management/export surface; and
+  status, target-level report context, assignment reporting flags, unique
+  target cumulative reach across assignments, and the minimal additive rollup
+  of field-event measures needed for one complete target management/export
+  surface; and
 - `lsm_work.lsm_field_intervention_selection` owns the selected-inspection
   count at inspection + intervention-option grain.
 
@@ -250,6 +256,12 @@ stored. Reporting no breeding sources produces zero additive measures and a
 null ratio through the Superset denominator formula, not a fabricated 0%
 result. Ordinary counts, sums, distinct counts, maxima, and ratio-of-sums are
 curated Superset dataset metrics over the applicable direct materialization.
+`assignment_daily_reported_flag` and
+`assignment_cumulative_reported_flag` describe assignment responsibility and
+are additive only where assignment credit is intended.
+`target_cumulative_reached_flag` supports a distinct
+`target_org_unit_uid` count; it is not itself summed because one target may
+belong to multiple assignments.
 
 ## Day-1 Metrics
 

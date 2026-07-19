@@ -1,8 +1,9 @@
 -- Build the complete July 2026 LSM target/workday operational status.
 --
--- One row is one field assignment + target location + configured workday.
--- Accepted target-list rows create the zero-report population; production
--- field events add observed work, including repeated submissions.
+-- One row is one field assignment + configured workday. The assignment
+-- determines its team and target location; those remain readable attributes.
+-- Accepted target-list rows create the zero-report population, while
+-- production field events add observed work, including repeated submissions.
 
 \set ON_ERROR_STOP on
 \pset pager off
@@ -48,6 +49,7 @@ campaign_start_target AS (
         target.target_org_unit_level
     FROM ref_core.target_list target
     WHERE target.source_authority_key = 'lsm_2026_field_go_live_scope'
+      AND target.denominator_eligible_flag
 ),
 current_target AS (
     SELECT
@@ -61,48 +63,27 @@ current_target AS (
         target.target_org_unit_level
     FROM ref_core.target_list target
     WHERE target.source_authority_key = 'lsm_2026_field_live_scope'
+      AND target.denominator_eligible_flag
 ),
 target_membership AS (
     SELECT
-        COALESCE(
-            campaign.assignment_uid,
-            current_scope.assignment_uid
-        ) AS assignment_uid,
-        COALESCE(campaign.team_uid, current_scope.team_uid) AS field_team_uid,
-        COALESCE(campaign.team_code, current_scope.team_code)
-            AS field_team_code,
-        COALESCE(
-            campaign.target_org_unit_uid,
-            current_scope.target_org_unit_uid
-        ) AS target_org_unit_uid,
-        COALESCE(
-            campaign.target_org_unit_code,
-            current_scope.target_org_unit_code
-        ) AS target_org_unit_code,
-        COALESCE(
-            campaign.target_org_unit_name,
-            current_scope.target_org_unit_name
-        ) AS target_org_unit_name,
-        COALESCE(
-            campaign.target_org_unit_level,
-            current_scope.target_org_unit_level
-        ) AS target_org_unit_level,
+        current_scope.assignment_uid,
+        current_scope.team_uid AS field_team_uid,
+        current_scope.team_code AS field_team_code,
+        current_scope.target_org_unit_uid,
+        current_scope.target_org_unit_code,
+        current_scope.target_org_unit_name,
+        current_scope.target_org_unit_level,
         campaign.target_list_key AS campaign_start_target_list_key,
         current_scope.target_list_key AS current_target_list_key,
         CASE
             WHEN campaign.target_list_key IS NOT NULL
-             AND current_scope.target_list_key IS NOT NULL
                 THEN 'campaign_start_and_current_target'
-            WHEN campaign.target_list_key IS NOT NULL
-                THEN 'removed_after_campaign_start'
             ELSE 'added_after_campaign_start'
         END AS target_membership_status
-    FROM campaign_start_target campaign
-    FULL JOIN current_target current_scope
-        ON current_scope.assignment_uid = campaign.assignment_uid
-       AND current_scope.team_uid = campaign.team_uid
-       AND current_scope.target_org_unit_uid =
-           campaign.target_org_unit_uid
+    FROM current_target current_scope
+    LEFT JOIN campaign_start_target campaign
+        ON campaign.assignment_uid = current_scope.assignment_uid
 ),
 manager_rollup AS (
     SELECT
@@ -219,7 +200,7 @@ target_workday AS (
 observed AS (
     SELECT
         fact.recorded_assignment_uid AS assignment_uid,
-        fact.field_team_uid,
+        min(fact.field_team_uid) AS field_team_uid,
         min(fact.field_team_code) AS field_team_code,
         min(fact.field_team_name) AS field_team_name,
         min(fact.field_team_occupant_count)
@@ -232,7 +213,7 @@ observed AS (
             AS field_team_occupant_user_uids,
         min(fact.field_team_person_filter_label)
             AS field_team_person_filter_label,
-        fact.target_org_unit_uid,
+        min(fact.target_org_unit_uid) AS target_org_unit_uid,
         min(fact.target_org_unit_code) AS target_org_unit_code,
         min(fact.target_org_unit_name) AS target_org_unit_name,
         min(fact.target_org_unit_level) AS target_org_unit_level,
@@ -252,7 +233,8 @@ observed AS (
         bool_or(
             fact.workday_sort_order = fact.planned_workday_order
         ) AS is_planned_workday,
-        fact.operational_supervisor_team_uid,
+        min(fact.operational_supervisor_team_uid)
+            AS operational_supervisor_team_uid,
         min(fact.operational_supervisor_team_code)
             AS operational_supervisor_team_code,
         min(fact.operational_supervisor_team_name)
@@ -370,10 +352,7 @@ observed AS (
       AND fact.workday_option_uid IS NOT NULL
     GROUP BY
         fact.recorded_assignment_uid,
-        fact.field_team_uid,
-        fact.target_org_unit_uid,
-        fact.workday_option_uid,
-        fact.operational_supervisor_team_uid
+        fact.workday_option_uid
 ),
 outside_target_workday AS (
     SELECT observed.*
@@ -382,8 +361,6 @@ outside_target_workday AS (
         SELECT 1
         FROM target_workday target
         WHERE target.assignment_uid = observed.assignment_uid
-          AND target.field_team_uid = observed.field_team_uid
-          AND target.target_org_unit_uid = observed.target_org_unit_uid
           AND target.workday_option_uid = observed.workday_option_uid
     )
 ),
@@ -451,7 +428,7 @@ population AS (
         outside.target_org_unit_path,
         outside.campaign_start_target_list_key,
         outside.current_target_list_key,
-        'reported_outside_target_scope'::text,
+        outside.target_membership_status,
         outside.workday_option_uid,
         outside.workday_code,
         outside.workday_name,
@@ -485,8 +462,6 @@ composed AS (
         md5(
             'lsm_village_workday_status:' ||
             COALESCE(population.assignment_uid, 'missing_assignment') || ':' ||
-            COALESCE(population.field_team_uid, 'missing_team') || ':' ||
-            COALESCE(population.target_org_unit_uid, 'missing_target') || ':' ||
             COALESCE(population.workday_option_uid, 'missing_workday')
         ) AS village_workday_status_key,
         'GipTtuKF85W'::text AS activity_uid,
@@ -541,7 +516,7 @@ composed AS (
                 THEN 'reported_sources_without_inspection_details'
             WHEN observed.no_sources_report_count > 0
                 THEN 'reported_no_breeding_sources'
-            ELSE 'reported_source_presence_not_recorded'
+            ELSE NULL::text
         END AS reporting_status,
         CASE
             WHEN COALESCE(observed.submission_count, 0) = 0
@@ -555,7 +530,7 @@ composed AS (
                 THEN 'Reported — Sources Without Inspection Details'
             WHEN observed.no_sources_report_count > 0
                 THEN 'Reported — No Breeding Sources'
-            ELSE 'Reported — Source Presence Not Recorded'
+            ELSE NULL::text
         END AS reporting_status_label,
         CASE population.target_membership_status
             WHEN 'campaign_start_and_current_target'
@@ -570,31 +545,49 @@ composed AS (
             WHEN COALESCE(observed.submission_count, 0) > 0
                 THEN 1::bigint
             ELSE 0::bigint
-        END AS daily_reached_location_count
+        END AS assignment_daily_reported_flag
     FROM population
     LEFT JOIN observed
         ON observed.assignment_uid = population.assignment_uid
-       AND observed.field_team_uid = population.field_team_uid
-       AND observed.target_org_unit_uid = population.target_org_unit_uid
        AND observed.workday_option_uid = population.workday_option_uid
+),
+target_daily AS (
+    SELECT
+        target_org_unit_uid,
+        workday_sort_order,
+        max(assignment_daily_reported_flag) AS target_daily_reached_flag
+    FROM composed
+    GROUP BY target_org_unit_uid, workday_sort_order
+),
+target_cumulative AS (
+    SELECT
+        target_org_unit_uid,
+        workday_sort_order,
+        max(target_daily_reached_flag) OVER (
+            PARTITION BY target_org_unit_uid
+            ORDER BY workday_sort_order
+            ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+        ) AS target_cumulative_reached_flag
+    FROM target_daily
 )
 SELECT
     composed.*,
     bool_or(composed.submission_count > 0) OVER (
         PARTITION BY composed.workday_option_uid
     ) AS campaign_observed_workday_flag,
-    max(composed.daily_reached_location_count) OVER (
-        PARTITION BY
-            composed.assignment_uid,
-            composed.field_team_uid,
-            composed.target_org_unit_uid
+    max(composed.assignment_daily_reported_flag) OVER (
+        PARTITION BY composed.assignment_uid
         ORDER BY composed.workday_sort_order
         ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
-    ) AS cumulative_reached_location_count
-FROM composed;
+    ) AS assignment_cumulative_reported_flag,
+    target_cumulative.target_cumulative_reached_flag
+FROM composed
+JOIN target_cumulative
+    ON target_cumulative.target_org_unit_uid = composed.target_org_unit_uid
+   AND target_cumulative.workday_sort_order = composed.workday_sort_order;
 
 COMMENT ON VIEW lsm_work.lsm_village_workday_status_source IS
-    'One July 2026 field assignment, target location, and configured workday with complete target-list zero state, planned and actual workdays, repeated production reports, additive field-output inputs sourced from lsm_field_event_fact, reporting status, responsibility, target-derived geography, and report times; ratios remain Superset metrics.';
+    'One July 2026 field assignment plus configured workday; assignment determines team and target. Includes complete eligible target-list zero state, planned and actual workdays, repeated production reports, additive field-output inputs sourced from lsm_field_event_fact, assignment reporting flags, target-level cumulative reach across assignments, responsibility, target-derived geography, and report times; ratios and distinct-location measures remain Superset metrics.';
 
 CREATE MATERIALIZED VIEW lsm_work.lsm_village_workday_status AS
 SELECT *
@@ -607,8 +600,6 @@ CREATE UNIQUE INDEX lsm_village_workday_status_key_uidx
 CREATE UNIQUE INDEX lsm_village_workday_status_grain_uidx
     ON lsm_work.lsm_village_workday_status (
         assignment_uid,
-        field_team_uid,
-        target_org_unit_uid,
         workday_option_uid
     );
 CREATE INDEX lsm_village_workday_status_filter_idx

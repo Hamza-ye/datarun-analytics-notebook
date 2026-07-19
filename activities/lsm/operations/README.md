@@ -34,8 +34,24 @@ fails the run and does not acknowledge the source advance.
 Airbyte extraction metadata is private controller input only. Dashboard time,
 freshness, ordering, and tie-breaking continue to use the operational columns
 defined by the LSM contract. Reference/configuration changes outside the three
-canonical observation tables must explicitly run the tracked serving refresh
-as part of their owning deployment.
+canonical observation tables use their owning refresh before the tracked
+serving refresh.
+
+## Target-List Refresh
+
+Assignment, team-form permission, and form-eligibility metadata changes much
+less often than submissions. After such a change has settled, refresh only the
+dynamic reference target list first:
+
+```bash
+ssh nmcp@postgresql.lab \
+  "sudo -u postgres psql -X -d datarun_meta -v ON_ERROR_STOP=1" \
+  < upstream/12_refresh_ref_core_target_list.sql
+```
+
+Then run the ordinary LSM serving refresh below. Do not add the target-list
+refresh to the hourly field-data path. The fixed campaign-start membership is
+not changed by this command.
 
 ## Manual Campaign Refresh
 

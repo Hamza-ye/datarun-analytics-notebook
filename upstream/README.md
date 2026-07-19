@@ -82,6 +82,9 @@ SQL checks and builds:
 - `09_profile_amdd_campaign_pivot_context.sql`
 - `10_build_ref_core_activity_template_semantics.sql`
 - `11_check_ref_core_activity_template_semantics.sql`
+- `12_refresh_ref_core_target_list.sql`: separate manual concurrent refresh
+  after settled assignment, team-permission, or form-eligibility changes; not
+  part of routine activity observation refreshes.
 
 ## Working Boundary
 

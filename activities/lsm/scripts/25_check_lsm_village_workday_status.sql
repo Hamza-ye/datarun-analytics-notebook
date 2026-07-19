@@ -42,6 +42,7 @@ WITH campaign AS (
         target.target_org_unit_uid
     FROM ref_core.target_list target
     WHERE target.source_authority_key = 'lsm_2026_field_go_live_scope'
+      AND target.denominator_eligible_flag
 ),
 current_scope AS (
     SELECT
@@ -51,32 +52,23 @@ current_scope AS (
         target.target_org_unit_uid
     FROM ref_core.target_list target
     WHERE target.source_authority_key = 'lsm_2026_field_live_scope'
+      AND target.denominator_eligible_flag
 ),
 membership AS (
     SELECT
-        COALESCE(campaign.assignment_uid, current_scope.assignment_uid)
-            AS assignment_uid,
-        COALESCE(campaign.team_uid, current_scope.team_uid) AS field_team_uid,
-        COALESCE(
-            campaign.target_org_unit_uid,
-            current_scope.target_org_unit_uid
-        ) AS target_org_unit_uid,
+        current_scope.assignment_uid,
+        current_scope.team_uid AS field_team_uid,
+        current_scope.target_org_unit_uid,
         campaign.target_list_key AS campaign_start_target_list_key,
         current_scope.target_list_key AS current_target_list_key,
         CASE
             WHEN campaign.target_list_key IS NOT NULL
-             AND current_scope.target_list_key IS NOT NULL
                 THEN 'campaign_start_and_current_target'
-            WHEN campaign.target_list_key IS NOT NULL
-                THEN 'removed_after_campaign_start'
             ELSE 'added_after_campaign_start'
         END AS target_membership_status
-    FROM campaign
-    FULL JOIN current_scope
-        ON current_scope.assignment_uid = campaign.assignment_uid
-       AND current_scope.team_uid = campaign.team_uid
-       AND current_scope.target_org_unit_uid =
-           campaign.target_org_unit_uid
+    FROM current_scope
+    LEFT JOIN campaign
+        ON campaign.assignment_uid = current_scope.assignment_uid
 )
 SELECT
     membership.*,
@@ -96,8 +88,6 @@ CROSS JOIN lsm25_workday workday;
 CREATE UNIQUE INDEX lsm25_expected_target_uidx
     ON lsm25_expected_target (
         assignment_uid,
-        field_team_uid,
-        target_org_unit_uid,
         workday_option_uid
     );
 ANALYZE lsm25_expected_target;
@@ -105,8 +95,8 @@ ANALYZE lsm25_expected_target;
 CREATE TEMP TABLE lsm25_observed ON COMMIT DROP AS
 SELECT
     fact.recorded_assignment_uid AS assignment_uid,
-    fact.field_team_uid,
-    fact.target_org_unit_uid,
+    min(fact.field_team_uid) AS field_team_uid,
+    min(fact.target_org_unit_uid) AS target_org_unit_uid,
     fact.workday_option_uid,
     count(*) FILTER (
         WHERE fact.event_role = 'submission_root'
@@ -202,15 +192,11 @@ WHERE fact.production_classification = 'production'
   AND fact.workday_option_uid IS NOT NULL
 GROUP BY
     fact.recorded_assignment_uid,
-    fact.field_team_uid,
-    fact.target_org_unit_uid,
     fact.workday_option_uid;
 
 CREATE UNIQUE INDEX lsm25_observed_uidx
     ON lsm25_observed (
         assignment_uid,
-        field_team_uid,
-        target_org_unit_uid,
         workday_option_uid
     );
 ANALYZE lsm25_observed;
@@ -219,6 +205,65 @@ CREATE TEMP TABLE lsm25_failure (
     check_name text PRIMARY KEY,
     failure_count bigint NOT NULL
 ) ON COMMIT DROP;
+
+INSERT INTO lsm25_failure
+WITH eligible_source AS (
+    SELECT
+        assignment.uid AS assignment_uid,
+        team.uid AS team_uid,
+        org_unit.uid AS target_org_unit_uid
+    FROM public.assignment assignment
+    JOIN public.team team
+        ON team.id = assignment.team_id
+    JOIN public.activity activity
+        ON activity.id = team.activity_id
+    JOIN public.org_unit org_unit
+        ON org_unit.id = assignment.org_unit_id
+    WHERE activity.uid = 'GipTtuKF85W'
+      AND NOT COALESCE(assignment.deleted, false)
+      AND assignment.deleted_at IS NULL
+      AND NOT COALESCE(team.disabled, false)
+      AND COALESCE(NULLIF(assignment.forms, '')::jsonb, '[]'::jsonb)
+          ? 'Eelt7ZePvz0'
+      AND EXISTS (
+          SELECT 1
+          FROM jsonb_array_elements(
+              COALESCE(
+                  NULLIF(team.form_permissions, '')::jsonb,
+                  '[]'::jsonb
+              )
+          ) permission(value)
+          WHERE permission.value ->> 'form' = 'Eelt7ZePvz0'
+            AND COALESCE(
+                    permission.value -> 'permissions',
+                    '[]'::jsonb
+                ) ? 'ADD_SUBMISSIONS'
+      )
+),
+current_reference AS (
+    SELECT
+        target.assignment_uid,
+        target.team_uid,
+        target.target_org_unit_uid
+    FROM ref_core.target_list target
+    WHERE target.source_authority_key = 'lsm_2026_field_live_scope'
+      AND target.denominator_eligible_flag
+)
+SELECT
+    'live_target_list_eligible_source_parity',
+    (
+        SELECT count(*)
+        FROM eligible_source source
+        LEFT JOIN current_reference target
+            USING (assignment_uid, team_uid, target_org_unit_uid)
+        WHERE target.assignment_uid IS NULL
+    ) + (
+        SELECT count(*)
+        FROM current_reference target
+        LEFT JOIN eligible_source source
+            USING (assignment_uid, team_uid, target_org_unit_uid)
+        WHERE source.assignment_uid IS NULL
+    );
 
 INSERT INTO lsm25_failure
 SELECT
@@ -242,29 +287,6 @@ CROSS JOIN (
 
 INSERT INTO lsm25_failure
 SELECT
-    'active_field_value_source_conservation',
-    abs(source.source_rows - fact.fact_rows)
-FROM (
-    SELECT count(*) AS source_rows
-    FROM public.data_submission submission
-    JOIN public.events event
-        ON event.submission_uid = submission.uid
-       AND event.deleted_at IS NULL
-    JOIN public.tall_canonical value
-        ON value.submission_uid = submission.uid
-       AND value.instance_key = event.event_id
-    WHERE submission.activity_uid = 'GipTtuKF85W'
-      AND submission.template_uid = 'Eelt7ZePvz0'
-      AND NOT COALESCE(submission.deleted, false)
-      AND submission.deleted_at IS NULL
-) source
-CROSS JOIN (
-    SELECT sum(event_value_count) AS fact_rows
-    FROM lsm_work.lsm_field_event_fact
-) fact;
-
-INSERT INTO lsm25_failure
-SELECT
     'unique_village_workday_key',
     count(*)
 FROM (
@@ -276,19 +298,15 @@ FROM (
 
 INSERT INTO lsm25_failure
 SELECT
-    'unique_assignment_target_workday_grain',
+    'unique_assignment_workday_grain',
     count(*)
 FROM (
     SELECT
         assignment_uid,
-        field_team_uid,
-        target_org_unit_uid,
         workday_option_uid
     FROM lsm_work.lsm_village_workday_status
     GROUP BY
         assignment_uid,
-        field_team_uid,
-        target_org_unit_uid,
         workday_option_uid
     HAVING count(*) <> 1
 ) duplicate;
@@ -301,10 +319,11 @@ SELECT
         FROM lsm25_expected_target expected
         LEFT JOIN lsm_work.lsm_village_workday_status actual
             ON actual.assignment_uid = expected.assignment_uid
-           AND actual.field_team_uid = expected.field_team_uid
-           AND actual.target_org_unit_uid = expected.target_org_unit_uid
            AND actual.workday_option_uid = expected.workday_option_uid
         WHERE actual.village_workday_status_key IS NULL
+           OR actual.field_team_uid IS DISTINCT FROM expected.field_team_uid
+           OR actual.target_org_unit_uid
+                IS DISTINCT FROM expected.target_org_unit_uid
            OR actual.campaign_start_target_list_key
                 IS DISTINCT FROM expected.campaign_start_target_list_key
            OR actual.current_target_list_key
@@ -328,12 +347,9 @@ SELECT
         FROM lsm_work.lsm_village_workday_status actual
         LEFT JOIN lsm25_expected_target expected
             ON expected.assignment_uid = actual.assignment_uid
-           AND expected.field_team_uid = actual.field_team_uid
-           AND expected.target_org_unit_uid = actual.target_org_unit_uid
            AND expected.workday_option_uid = actual.workday_option_uid
         WHERE expected.assignment_uid IS NULL
-          AND actual.target_membership_status <>
-              'reported_outside_target_scope'
+          AND actual.submission_count = 0
     );
 
 INSERT INTO lsm25_failure
@@ -379,10 +395,11 @@ SELECT
         FROM lsm25_observed expected
         LEFT JOIN lsm_work.lsm_village_workday_status actual
             ON actual.assignment_uid = expected.assignment_uid
-           AND actual.field_team_uid = expected.field_team_uid
-           AND actual.target_org_unit_uid = expected.target_org_unit_uid
            AND actual.workday_option_uid = expected.workday_option_uid
         WHERE actual.village_workday_status_key IS NULL
+           OR actual.field_team_uid IS DISTINCT FROM expected.field_team_uid
+           OR actual.target_org_unit_uid
+                IS DISTINCT FROM expected.target_org_unit_uid
            OR actual.submission_count
                 IS DISTINCT FROM expected.submission_count
            OR actual.sources_present_report_count
@@ -435,8 +452,6 @@ SELECT
         FROM lsm_work.lsm_village_workday_status actual
         LEFT JOIN lsm25_observed expected
             ON expected.assignment_uid = actual.assignment_uid
-           AND expected.field_team_uid = actual.field_team_uid
-           AND expected.target_org_unit_uid = actual.target_org_unit_uid
            AND expected.workday_option_uid = actual.workday_option_uid
         WHERE actual.submission_count > 0
           AND expected.assignment_uid IS NULL
@@ -486,8 +501,17 @@ WHERE reporting_status IS DISTINCT FROM CASE
         THEN 'reported_sources_without_inspection_details'
     WHEN no_sources_report_count > 0
         THEN 'reported_no_breeding_sources'
-    ELSE 'reported_source_presence_not_recorded'
+    ELSE NULL::text
 END;
+
+INSERT INTO lsm25_failure
+SELECT
+    'mandatory_source_presence_for_reported_assignment_workday',
+    count(*)
+FROM lsm_work.lsm_village_workday_status
+WHERE submission_count > 0
+  AND sources_present_report_count = 0
+  AND no_sources_report_count = 0;
 
 INSERT INTO lsm25_failure
 SELECT
@@ -523,36 +547,58 @@ WHERE (
             OR reported_temphos_ml <> 0
             OR growth_regulator_applied_inspection_count <> 0
             OR reported_growth_regulator_grams <> 0
-            OR daily_reached_location_count <> 0
+            OR assignment_daily_reported_flag <> 0
         )
     );
 
 INSERT INTO lsm25_failure
-WITH expected AS (
+WITH assignment_expected AS (
     SELECT
         village_workday_status_key,
-        max(daily_reached_location_count) OVER (
-            PARTITION BY
-                assignment_uid,
-                field_team_uid,
-                target_org_unit_uid
+        max(assignment_daily_reported_flag) OVER (
+            PARTITION BY assignment_uid
             ORDER BY workday_sort_order
             ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
-        ) AS expected_cumulative
+        ) AS expected_assignment_cumulative
     FROM lsm_work.lsm_village_workday_status
+),
+target_daily AS (
+    SELECT
+        target_org_unit_uid,
+        workday_sort_order,
+        max(assignment_daily_reported_flag)
+            AS expected_target_daily_reached
+    FROM lsm_work.lsm_village_workday_status
+    GROUP BY target_org_unit_uid, workday_sort_order
+),
+target_expected AS (
+    SELECT
+        target_org_unit_uid,
+        workday_sort_order,
+        max(expected_target_daily_reached) OVER (
+            PARTITION BY target_org_unit_uid
+            ORDER BY workday_sort_order
+            ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+        ) AS expected_target_cumulative
+    FROM target_daily
 )
 SELECT
-    'daily_and_cumulative_reached',
+    'assignment_reporting_and_target_reach_flags',
     count(*)
-FROM expected
+FROM assignment_expected expected
 JOIN lsm_work.lsm_village_workday_status actual
     USING (village_workday_status_key)
-WHERE actual.daily_reached_location_count IS DISTINCT FROM CASE
+JOIN target_expected target
+    ON target.target_org_unit_uid = actual.target_org_unit_uid
+   AND target.workday_sort_order = actual.workday_sort_order
+WHERE actual.assignment_daily_reported_flag IS DISTINCT FROM CASE
           WHEN actual.submission_count > 0 THEN 1::bigint
           ELSE 0::bigint
       END
-   OR actual.cumulative_reached_location_count
-          IS DISTINCT FROM expected.expected_cumulative;
+   OR actual.assignment_cumulative_reported_flag
+          IS DISTINCT FROM expected.expected_assignment_cumulative
+   OR actual.target_cumulative_reached_flag
+          IS DISTINCT FROM target.expected_target_cumulative;
 
 INSERT INTO lsm25_failure
 SELECT
@@ -583,6 +629,23 @@ WHERE status.target_membership_status <>
       OR status.field_team_uid IS NULL
       OR status.target_org_unit_uid IS NULL
   );
+
+INSERT INTO lsm25_failure
+SELECT
+    'assignment_determines_team_and_target',
+    count(*)
+FROM lsm_work.lsm_village_workday_status status
+LEFT JOIN public.assignment assignment
+    ON assignment.uid = status.assignment_uid
+LEFT JOIN public.team team
+    ON team.id = assignment.team_id
+LEFT JOIN public.org_unit target
+    ON target.id = assignment.org_unit_id
+WHERE assignment.uid IS NULL
+   OR status.field_team_uid IS DISTINCT FROM team.uid
+   OR status.target_org_unit_uid IS DISTINCT FROM target.uid
+   OR status.target_org_unit_code IS DISTINCT FROM target.code
+   OR status.target_org_unit_name IS DISTINCT FROM target.name;
 
 INSERT INTO lsm25_failure
 SELECT
@@ -673,7 +736,8 @@ SELECT
     workday_name,
     workday_sort_order,
     reporting_status_label,
-    count(*) AS target_locations,
+    count(*) AS assignments,
+    count(DISTINCT target_org_unit_uid) AS target_locations,
     sum(submission_count) AS submissions,
     sum(breeding_source_inspection_count) AS inspections
 FROM lsm_work.lsm_village_workday_status
@@ -685,15 +749,15 @@ ORDER BY workday_sort_order, reporting_status_label;
 
 \echo 'LSM25-03 campaign target reporting summary'
 SELECT
-    count(*) FILTER (
-        WHERE cumulative_reached_location_count = 1
+    count(DISTINCT target_org_unit_uid) FILTER (
+        WHERE target_cumulative_reached_flag = 1
           AND workday_sort_order = (
               SELECT max(workday_sort_order)
               FROM lsm25_workday
           )
     ) AS campaign_locations_reached,
-    count(*) FILTER (
-        WHERE cumulative_reached_location_count = 0
+    count(DISTINCT target_org_unit_uid) FILTER (
+        WHERE target_cumulative_reached_flag = 0
           AND workday_sort_order = (
               SELECT max(workday_sort_order)
               FROM lsm25_workday
