@@ -34,6 +34,13 @@ large-source review without claiming an equipment requirement. LM03 uses flat
 aggregated-cell tooltip. All three map queries replay, and the charts remain
 unattached with every dashboard unchanged.
 
+Step 25 added scalar English/Arabic screening labels and rules to dataset
+`205`, plus unattached bilingual glossary table `734` and inspection-share
+donut `735`. Inspection counts conserve the map population; target-location
+counts remain non-additive across categories. The companions emit a safe
+category filter, LM02/LM03 receive category and Workday filters, and every
+dashboard remains unchanged.
+
 Runtime standing: the dashboard uses seven native deferred tabs; every retained
 chart is present once, exactly five prominent native filters have checked
 cross-dataset targets/cascades, and no markdown component exists. All seven
@@ -173,3 +180,6 @@ job according to the current operator configuration.
 | 2026-07-19 | update | virtual dataset | 205 | `lsm_field_observation_location_map` | Superset calculated metadata over the unchanged virtual SQL | active/unattached | one mutually exclusive large-source screening category derived from submitted size bands; review aid only, not an equipment requirement |
 | 2026-07-19 | update | chart | 728 | `LM02 · Potential Large-Source Review By Target Location` | virtual dataset 205 | draft/unattached | Deck.gl Scatter; four-class screening color, exact submitted bands retained in tooltip; OpenStreetMap base; receive-only |
 | 2026-07-19 | update | chart | 729 | `LM03 · Breeding-Source-Type Concentration Across Target Locations` | virtual dataset 205 | draft/unattached | flat Deck.gl Hex with 5-km cells; source type remains a filter and is removed from the aggregated-cell tooltip; receive-only |
+| 2026-07-20 | update | virtual dataset | 205 | `lsm_field_observation_location_map` | Superset calculated metadata over unchanged virtual SQL | active/unattached | English/Arabic screening categories and rules; categories filterable, glossary rules groupable but not redundant filters |
+| 2026-07-20 | create | chart | 734 | `LM04 · Potential Large-Source Screening Guide And Counts` | virtual dataset 205 | draft/unattached | four-row bilingual table; distinct mapped inspections and target locations; no misleading location total; emits safe category cross-filter |
+| 2026-07-20 | create | chart | 735 | `LM05 · Potential Large-Source Inspection Share` | virtual dataset 205 | draft/unattached | inspection-only donut with category, count, and percentage labels; emits safe category cross-filter |

@@ -2031,6 +2031,59 @@ Step 24 is accepted when dataset `205` owns the checked calculated metadata,
 LM02 and LM03 render their intended saved query grains, and no dashboard or
 unrelated chart changes.
 
+## Step 25 - Add Bilingual Size-Screening Companions
+
+Status: accepted on 2026-07-20. Dataset `205` now exposes scalar English and
+Arabic category/rule metadata. Unattached charts `734` and `735` provide the
+four-row bilingual glossary/count table and inspection-share donut. Saved
+queries, category conservation, distinct-location semantics, common filter
+metadata, categorical cross-filter emission, LM02/LM03 filter reception, and
+unchanged dashboard fingerprints are recorded in
+[lsm029](provenance/lsm029_geospatial_screening_companions_2026-07-20.md).
+
+This step does not change virtual SQL, a physical database surface, an
+existing chart, or a dashboard.
+
+### 25A - Add bilingual calculated metadata
+
+Retain `large_source_screening_category` as the English category and add:
+
+```text
+large_source_screening_category_ar
+large_source_screening_rule_en
+large_source_screening_rule_ar
+```
+
+Use scalar Superset calculated columns rather than JSON. Both categories are
+groupable and filterable. The rule columns are groupable for the glossary and
+not exposed as redundant filters.
+
+### 25B - Create the two unattached companions
+
+Create:
+
+1. `LM04 · Potential Large-Source Screening Guide And Counts`
+   - four-row aggregate table;
+   - English and Arabic category/rule columns;
+   - distinct mapped inspection and target-location counts;
+   - no totals because locations can appear in multiple categories.
+2. `LM05 · Potential Large-Source Inspection Share`
+   - donut grouped by the mutually exclusive English category;
+   - mapped size-applicable inspection count only;
+   - category, count, and percentage labels;
+   - no location measure.
+
+Once attached and included in filter scope, both charts can receive compatible
+native filters and emit the scalar screening category as a cross-filter. Keep
+them unattached for reviewed placement.
+
+### 25C - Validate and close
+
+Prove that the table and donut contain the same four inspection categories,
+their counts conserve the mapped size-applicable population, bilingual labels
+and rules are non-null, common dimensions remain filterable, LM02 and LM03
+accept category and Workday filters, and every dashboard remains unchanged.
+
 ## Completion
 
 The sequence is complete when the remote `lsm_work` path, selected metrics,

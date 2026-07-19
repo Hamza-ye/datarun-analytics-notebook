@@ -159,6 +159,9 @@ DATASETS = {
             "breeding_source_depth_code",
             "breeding_source_depth_name",
             "large_source_screening_category",
+            "large_source_screening_category_ar",
+            "large_source_screening_rule_en",
+            "large_source_screening_rule_ar",
             "larval_presence_flag",
         },
         "calculated_columns": {
@@ -190,6 +193,96 @@ DATASETS = {
                     "not confirm an exact size or heavy-equipment need."
                 ),
                 "verbose_name": "Large-Source Screening",
+            },
+            "large_source_screening_category_ar": {
+                "expression": (
+                    "CASE "
+                    "WHEN ("
+                    "(CASE WHEN breeding_source_length_sort_order = 3 "
+                    "THEN 1 ELSE 0 END) + "
+                    "(CASE WHEN breeding_source_width_sort_order = 3 "
+                    "THEN 1 ELSE 0 END) + "
+                    "(CASE WHEN breeding_source_depth_sort_order = 3 "
+                    "THEN 1 ELSE 0 END)"
+                    ") >= 2 THEN 'أكثر من بُعد كبير' "
+                    "WHEN breeding_source_length_sort_order = 3 "
+                    "OR breeding_source_width_sort_order = 3 "
+                    "THEN 'طول أو عرض كبير' "
+                    "WHEN breeding_source_depth_sort_order = 3 "
+                    "THEN 'مصدر عميق' "
+                    "WHEN breeding_source_length_sort_order IS NOT NULL "
+                    "AND breeding_source_width_sort_order IS NOT NULL "
+                    "AND breeding_source_depth_sort_order IS NOT NULL "
+                    "THEN 'لا توجد أبعاد كبيرة' "
+                    "END"
+                ),
+                "description": (
+                    "Arabic operational label for the mutually exclusive "
+                    "large-source screening category."
+                ),
+                "verbose_name": "Large-Source Screening (Arabic)",
+            },
+            "large_source_screening_rule_en": {
+                "expression": (
+                    "CASE "
+                    "WHEN ("
+                    "(CASE WHEN breeding_source_length_sort_order = 3 "
+                    "THEN 1 ELSE 0 END) + "
+                    "(CASE WHEN breeding_source_width_sort_order = 3 "
+                    "THEN 1 ELSE 0 END) + "
+                    "(CASE WHEN breeding_source_depth_sort_order = 3 "
+                    "THEN 1 ELSE 0 END)"
+                    ") >= 2 THEN "
+                    "'At least two of: length >10 m, width >10 m, "
+                    "depth >2 m' "
+                    "WHEN breeding_source_length_sort_order = 3 "
+                    "OR breeding_source_width_sort_order = 3 "
+                    "THEN 'Length >10 m or width >10 m' "
+                    "WHEN breeding_source_depth_sort_order = 3 "
+                    "THEN 'Depth >2 m, without a large footprint' "
+                    "WHEN breeding_source_length_sort_order IS NOT NULL "
+                    "AND breeding_source_width_sort_order IS NOT NULL "
+                    "AND breeding_source_depth_sort_order IS NOT NULL "
+                    "THEN 'None of those highest bands' "
+                    "END"
+                ),
+                "description": (
+                    "Concise English rule explaining the assigned "
+                    "large-source screening category."
+                ),
+                "verbose_name": "Screening Rule (English)",
+                "filterable": False,
+            },
+            "large_source_screening_rule_ar": {
+                "expression": (
+                    "CASE "
+                    "WHEN ("
+                    "(CASE WHEN breeding_source_length_sort_order = 3 "
+                    "THEN 1 ELSE 0 END) + "
+                    "(CASE WHEN breeding_source_width_sort_order = 3 "
+                    "THEN 1 ELSE 0 END) + "
+                    "(CASE WHEN breeding_source_depth_sort_order = 3 "
+                    "THEN 1 ELSE 0 END)"
+                    ") >= 2 THEN "
+                    "'بُعدان كبيران أو أكثر: الطول أكبر من 10 م، أو العرض "
+                    "أكبر من 10 م، أو العمق أكبر من 2 م' "
+                    "WHEN breeding_source_length_sort_order = 3 "
+                    "OR breeding_source_width_sort_order = 3 "
+                    "THEN 'الطول أو العرض أكبر من 10 م' "
+                    "WHEN breeding_source_depth_sort_order = 3 "
+                    "THEN 'العمق أكبر من 2 م، دون طول أو عرض أكبر من 10 م' "
+                    "WHEN breeding_source_length_sort_order IS NOT NULL "
+                    "AND breeding_source_width_sort_order IS NOT NULL "
+                    "AND breeding_source_depth_sort_order IS NOT NULL "
+                    "THEN 'لا يقع أي بُعد ضمن الفئات الكبيرة أعلاه' "
+                    "END"
+                ),
+                "description": (
+                    "Concise Arabic rule explaining the assigned "
+                    "large-source screening category."
+                ),
+                "verbose_name": "Screening Rule (Arabic)",
+                "filterable": False,
             },
         },
         "metrics": {
@@ -522,21 +615,22 @@ def main():
                 set_if_present(
                     column, "verbose_name", column_spec["verbose_name"]
                 )
-                column.groupby = True
-                column.filterable = True
+                column.groupby = column_spec.get("groupby", True)
+                column.filterable = column_spec.get("filterable", True)
                 column.is_dttm = False
 
             for column in dataset.columns:
-                if column.column_name not in spec["calculated_columns"]:
-                    column.description = description_for(
-                        column.column_name, spec["grain"]
-                    )
-                    set_if_present(
-                        column, "verbose_name", label_for(column.column_name)
-                    )
-                    column.is_dttm = (
-                        column.column_name in spec["datetime_columns"]
-                    )
+                if column.column_name in spec["calculated_columns"]:
+                    continue
+                column.description = description_for(
+                    column.column_name, spec["grain"]
+                )
+                set_if_present(
+                    column, "verbose_name", label_for(column.column_name)
+                )
+                column.is_dttm = (
+                    column.column_name in spec["datetime_columns"]
+                )
                 is_dimension = column.column_name in spec["dimensions"]
                 column.groupby = is_dimension
                 column.filterable = is_dimension

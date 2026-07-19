@@ -412,6 +412,19 @@ key. Point color, density, or marker size is presentation metadata; it does not
 create another SQL metric owner. Temphos and growth-regulator quantities are
 not copied through the intervention-selection grain.
 
+The map dataset may expose the four screening labels and their concise rules
+as scalar Superset calculated columns in English and Arabic. JSON is not used
+for presentation labels because scalar columns remain directly groupable,
+filterable where applicable, and exportable.
+
+A compact bilingual glossary table may group by the category and rule and show
+distinct inspection and target-location counts. It must not show a summed
+location total because one target location can contain inspections in more
+than one category. A companion donut may show inspection share only because
+the inspection categories are mutually exclusive. Both use the same
+size-applicable inspection population as the map and remain subject to the
+same compatible native filters.
+
 Common Workday, target-derived Governorate/District, Operational Supervisor,
 and Field Team filters may target the map datasets. Map-originated cross
 filtering is disabled while the installed Superset map plugins emit coordinate

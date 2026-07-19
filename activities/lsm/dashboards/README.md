@@ -17,6 +17,8 @@ Start with:
 - [target-location map acceptance](../provenance/lsm027_target_location_maps_2026-07-19.md)
 - [map refinement replay](refine_lsm_geospatial_maps_once.py)
 - [map refinement acceptance](../provenance/lsm028_geospatial_map_refinement_2026-07-19.md)
+- [bilingual screening companion creator](create_lsm_geospatial_screening_companions_once.py)
+- [bilingual screening companion acceptance](../provenance/lsm029_geospatial_screening_companions_2026-07-20.md)
 - [direct dataset metadata validator](validate_lsm_field_management_metadata.py)
 - [MCP dataset/query validator](validate_lsm_field_management_datasets.py)
 - [scoped dataset metadata automation](apply_lsm_superset_dataset_metadata.py)
