@@ -3,10 +3,10 @@
 Date: 2026-07-15
 
 Status: active execution sequence for the July 2026 LSM activity. Steps 15
-through 17 have landed and passed remote database plus Superset acceptance.
-Step 16's optional pace/behind-target classification remains deferred until
-operations asks for it or supplies a pace rule. Step 18 is the active,
-unblocked target-level observed-fact and village-progress sequence.
+through 20 have landed and passed their recorded remote database and Superset
+acceptance. Step 16's optional pace/behind-target classification remains
+deferred until operations asks for it or supplies a pace rule. Step 21 is the
+active, unblocked field-fact and assignment/workday semantics correction.
 
 ## Goal
 
@@ -1470,6 +1470,258 @@ presentation handoff was required. The live evidence and review boundary are
 recorded in
 [lsm024](provenance/lsm024_campaign_performance_dashboard_2026-07-18.md).
 
+## Step 21 - Correct Field Context And Assignment/Workday Semantics
+
+Status: accepted plan; implementation not started
+
+This step resolves the evidence collected after Steps 19 and 20 without adding
+another database fact, weakening the three accepted source grains, or changing
+dashboard 194. It keeps `safe_name` as the readable selector inside the fixed
+field template because the current template has no duplicate safe names or
+paths and every consumed field resolves to one observed canonical element.
+Canonical element identity remains available on consumed typed fields and the
+accepted long observed-value surface remains the complete canonical value
+source.
+
+The target/workday surface is a periodic responsibility panel:
+
+```text
+one assignment UID
+x one configured campaign Workday
+= one assignment/Workday status row
+```
+
+An assignment already determines its activity, field team, and target org
+unit. Team and target are therefore row attributes and validation
+relationships, not additional grain keys. `assignment.start_day` is the
+planned Workday attribute; the configured/selected Workday is the daily status
+axis. All accepted submissions and inspection events for one assignment and
+selected Workday aggregate into that row. The other configured Workdays retain
+zero-report state.
+
+The same target org unit may validly have multiple active assignment UIDs under
+different teams. Assignment metrics describe responsibility and count
+assignment UID. Location metrics describe the physical target and count
+distinct `target_org_unit_uid`. A target shared by teams may appear in each
+responsibility group, so grouped unique-location results are non-additive
+across those groups.
+
+### 21A - Refresh dynamic target membership separately
+
+Keep `ref_core.target_list` refresh outside the hourly/manual LSM serving
+refresh. Add one upstream-owned, repository-replayable manual refresh command
+for use only after a settled assignment, team-permission, or form-eligibility
+source change. Use the existing unique target-list key to replace the
+materialization concurrently and analyze it; do not run the full reference
+build or couple this refresh to every field-data advance.
+
+Run the separate refresh once for the currently observed 142 intentional
+second-team assignment memberships before rebuilding the dependent target
+surface. At the profiled source state, acceptance expects 9,113 active eligible
+assignment memberships over 8,971 distinct target org-unit UIDs. Do not
+hardcode those counts.
+
+Acceptance requires exact equality between active, form-eligible source
+assignments and current target-list membership after the reference source has
+settled. Soft-deleted assignments leave current membership. The fixed
+campaign-start snapshot remains unchanged, and accepted submissions recorded
+against a later inactive assignment remain available from the field fact.
+
+### 21B - Slim and correct the field event fact
+
+Patch `22_build_lsm_field_event_fact.sql` and its contract/checks as one bounded
+slice:
+
+1. keep one row per active field submission UID + active event ID and preserve
+   `submission_root` versus `breeding_source_inspection`;
+2. keep the accepted per-template `safe_name` selectors;
+3. remove `canonical_values_json` and any event-value-count column used only to
+   validate that duplicate JSON payload;
+4. retain the consumed typed values, their existing canonical element IDs,
+   event/submission lineage, and the long `lsm_observed_value` path for exact
+   canonical values not projected into the fact;
+5. resolve the root `presence_of_breeding_sites` once per submission and repeat
+   that answer in the existing presence column on the root and every child
+   inspection, without copying root tall values into the child event;
+6. add only `sources_present_without_inspection_flag`, equal to one on a root
+   answering yes with no inspection child and zero otherwise;
+7. add the current Arabic breeding-source-type label from option metadata
+   alongside UID, code, and the existing readable label; and
+8. add no generic uncertainty, warning, quality, or audit columns.
+
+Acceptance compares every consumed typed column directly with its canonical
+source, proves root-answer propagation to every child, proves that no child
+belongs to a false root, dynamically reconciles the known yes-without-detail
+state, and preserves event, submission, creator, assignment, responsibility,
+geography, Workday, and unit semantics. The observed count of 174
+yes-without-detail submissions is evidence, not an expected constant.
+
+### 21C - Make assignment and location measures explicit
+
+Patch `24_build_lsm_village_workday_status.sql` and its checks without creating
+another target composition:
+
+1. declare and uniquely index the functional grain as assignment UID +
+   configured Workday UID;
+2. retain team, supervisor, target UID/code/name, geography, and planned day as
+   attributes validated through the assignment relationship;
+3. use denominator-eligible campaign-start/current memberships for zero-state
+   population and retain accepted observed work from assignments no longer in
+   current scope;
+4. keep only the additive submission, inspection, positive, intervention,
+   product, and operational-time inputs needed for target drill/export;
+5. rename the current daily/cumulative assignment flags so they state
+   assignment reporting rather than unique-location reach;
+6. derive the minimal target-level cumulative reached flag across assignment
+   UIDs sharing one `target_org_unit_uid`, while retaining assignment-level
+   reporting credit for the team that submitted;
+7. retain the evidenced reporting states, including mixed repeated answers and
+   sources reported without inspection details; and
+8. remove the visible source-presence-missing fallback after settled-source
+   acceptance proves the mandatory answer invariant. An invariant failure
+   belongs in the blocking check, not as a management status.
+
+No ratio, percentage, remaining-total calculation, or other expression that
+Superset can safely calculate from these base values is stored in SQL.
+
+Acceptance proves:
+
+- one live assignment creates one row for each of the six configured Workdays;
+- only the matching selected Workday receives a submission's additive values;
+- repeated submissions and inspections aggregate once into their
+  assignment/Workday row;
+- assignment reporting never credits another team;
+- campaign unique-location reach deduplicates target UID across assignments;
+- soft deletion removes unreported live zero state without discarding valid
+  recorded work; and
+- target codes repeated across Workdays or valid assignment memberships are
+  attributes of the same target, not duplicate org-unit identities.
+
+### 21D - Revalidate the intervention-selection bridge
+
+Rebuild `lsm_field_intervention_selection` after the corrected field fact.
+Keep its one inspection + one selected intervention-option grain and its
+English/Arabic intervention labels. Add the Arabic breeding-source-type label
+inherited from the owning inspection. Copy no inspection count, product
+quantity, ratio, or other multiplicable measure into the bridge.
+
+Acceptance requires exact event/choice conservation, zero duplicate
+event/choice keys, complete current option resolution, nonblank available
+Arabic labels, and unchanged selected-intervention totals.
+
+### 21E - Rebuild and validate the database path
+
+Run the separate target-list refresh first only when reference configuration
+has advanced. Then rebuild, in dependency order:
+
+```text
+team identity
+-> field event fact
+-> intervention selection
+-> assignment/Workday status
+-> still-dependent serving projections
+```
+
+Update `23`, `25`, `27`, and the three-source checks to validate the corrected
+grains and measures against one settled Airbyte source snapshot. Source
+advancement during a run requires replay after settlement, not a new data
+quality flag. Record bounded build and representative query times without a
+whole-dashboard load.
+
+Pause only for failed source conservation, a consumed-field semantic
+incompatibility, a mandatory-answer violation after the source has settled, or
+an unavailable remote database after repository work is complete.
+
+### 21F - Curate safe virtual Superset semantics
+
+Keep datasets 200–202 directly backed by their three materialized database
+owners. Apply all applicable calculations as virtual Superset metrics or
+calculated columns; create no physical SQL object for presentation.
+
+For the assignment/Workday dataset:
+
+1. make every location metric count distinct `target_org_unit_uid`;
+2. make every responsibility metric explicitly count assignment UID, team UID,
+   or supervisor UID according to its name;
+3. calculate daily unique reach from targets with reporting in the selected
+   Workday and cumulative unique reach from the target cumulative flag;
+4. keep positivity and intervention coverage as ratios of summed numerators
+   and denominators, never averages of row ratios;
+5. keep Temphos millilitres and growth-regulator grams separate;
+6. remove or stop exposing vague `Count`, `Reached`, raw cumulative, and generic
+   row-count choices;
+7. make only valid dimensions groupable/filterable and keep technical lineage
+   unavailable as ordinary chart dimensions; and
+8. add concise metric/column descriptions that name their entity, period,
+   denominator, and non-additive behavior where applicable.
+
+Update the field and intervention datasets with the Arabic breeding-source
+type label and remove the dropped JSON metadata. Validate every managed metric
+through Superset and its rendered SQL. Certification or metric folders are not
+required and no Superset feature flag or runtime setting changes in this step.
+
+### 21G - Add the two bounded drill summaries to the draft
+
+Change only draft dashboard 197 after fingerprinting its current state. Do not
+change dashboard 194 or replay either full-dashboard creation script.
+
+Add one compact `Operational Drilldown` area containing:
+
+1. a full-width Target Location Summary grouped by
+   `target_org_unit_uid`, with readable geography, assignment/team context,
+   reported Workdays, submissions, inspections, positivity inputs and ratio,
+   interventions, separately unitized product quantities, campaign reach, and
+   latest report time; and
+2. a full-width Assignment Responsibility Summary grouped by
+   `assignment_uid`, with target, team, supervisor, planned day, actual
+   reporting days, reporting status, outputs, and latest report time.
+
+Both tables use the existing horizontal filters, support target/team
+cross-filtering where semantically applicable, and export the grouped result.
+Do not add another permanent target filter, decorative indicators, generic
+audit information, dashboard notes, or a weaker substitute chart. Preserve the
+draft state and the user's current layout edits.
+
+Acceptance requires one row per target in the first summary, one row per
+assignment in the second, exact filtered totals, correct shared-target
+behavior, correct selected/all-Workday semantics, successful exports, and
+sequential saved-query acceptance.
+
+### 21H - Publish the standalone dataset semantics guide last
+
+Only after the final SQL names, Superset metrics, and two summaries pass,
+create a concise standalone
+`activities/lsm/LSM_VILLAGE_WORKDAY_STATUS_USAGE_GUIDE.md`. It stays outside
+the Superset dashboard and is suitable for the user to distribute or retain
+separately.
+
+The guide must explain:
+
+- what one assignment/Workday row means and why each live assignment has six
+  rows;
+- planned Workday versus selected/actual Workday;
+- which context repeats and which submitted measures aggregate once;
+- assignment responsibility versus unique target-location identity;
+- how shared targets and soft-deleted/reassigned assignments behave;
+- safe additive, distinct-entity, cumulative, ratio, status, product-unit, and
+  intervention-selection metric use;
+- which groupings are non-additive or require a selected/as-of Workday; and
+- one short worked example showing a single assignment across six days and a
+  target shared by two teams.
+
+It must use the final visible metric names, remain operational rather than
+audit-oriented, and link to the owning contract instead of becoming a second
+semantic authority. Add only the necessary README route after the guide
+exists. Review and stage explicit paths, record dated acceptance, and commit
+the bounded database, Superset, and guide slices with normal repository commit
+flow.
+
+Step 21 is accepted when the three field datasets conserve their declared
+sources, the assignment/Workday grain and unique-location distinction are
+unambiguous, unsafe metric names and expressions are absent, the two draft
+drill summaries pass, the existing dashboard remains unchanged, and the
+standalone semantics guide describes the accepted implementation exactly.
+
 ## Completion
 
 The sequence is complete when the remote `lsm_work` path, selected metrics,
@@ -1478,4 +1730,6 @@ canonical/version field roles, conformed native filters, team-position occupant
 presentation, and saved-asset registry are all live and mutually consistent;
 every unresolved item is visible and narrowly owned; and management/M&E can use
 person-readable team/supervisor progress views for normal operational feedback
-from Day 1 through closeout.
+from Day 1 through closeout. The assignment/Workday dataset must also have
+accepted unique-location and responsibility semantics plus its standalone
+usage guide.
