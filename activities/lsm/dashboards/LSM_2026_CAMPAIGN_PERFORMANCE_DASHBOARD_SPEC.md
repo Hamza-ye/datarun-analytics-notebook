@@ -54,16 +54,17 @@ not a dashboard story.
 
 ## Source And Metric Boundary
 
-Only the three promoted physical datasets are runtime dependencies:
+Only the three promoted virtual datasets are runtime dependencies. Each uses a
+minimal `SELECT *` from its materialized database owner:
 
-| Superset dataset | physical source | role |
+| Superset dataset | materialized source | role |
 | --- | --- | --- |
 | 200, `lsm_field_event_fact` | `lsm_work.lsm_field_event_fact` | exact production field submissions and breeding-source inspections |
 | 201, `lsm_village_workday_status` | `lsm_work.lsm_village_workday_status` | complete campaign target/workday population, including unreported targets |
 | 202, `lsm_field_intervention_selection` | `lsm_work.lsm_field_intervention_selection` | one inspection and selected intervention type |
 
-No virtual dataset, regular BI view, stored ratio, or copied metric source is
-introduced. Existing curated ratio-of-sums metrics remain the calculation
+No regular BI view, stored ratio, copied database fact, or second metric source
+is introduced. Curated Superset ratio-of-sums metrics remain the calculation
 authority. Field-team submissions are the source of every displayed field
 result; grouping by Operational Supervisor does not make the supervisor form
 the source.

@@ -76,10 +76,11 @@ chart acceptance. Saved asset IDs belong only in
 
 ## Superset Dataset Contract
 
-The field-management rebase installs direct datasets over the materialized
-`lsm_field_event_fact`, `lsm_village_workday_status`, and
-`lsm_field_intervention_selection` owners. Do not place a BI-facing regular
-view or another aggregate between those materializations and Superset.
+The field-management rebase installs virtual datasets whose SQL is a minimal
+`SELECT *` from the materialized `lsm_field_event_fact`,
+`lsm_village_workday_status`, and `lsm_field_intervention_selection` owners.
+Do not place a BI-facing regular view or another aggregate between those
+materializations and Superset.
 Exact inspection evidence and inspection-grain analytics belong to the
 field-event dataset. Target zero state, progress, and the minimal additive
 field-event rollup needed for a complete target export belong to the
@@ -88,13 +89,12 @@ columns. Selected intervention categories belong to the intervention-selection
 dataset. The legacy field datasets below remain live only until their affected
 saved charts pass exact migration acceptance.
 
-The live dashboard retains ten virtual datasets on the active `datarun_meta`
-connection while its charts migrate in bounded slices. The field rebase adds
-the three direct physical datasets declared above; they do not replace a live
-chart until that chart passes exact migration acceptance. Dataset names
-intentionally match their checked source relations. The existing
-`lsm_field_intervention_workday` dataset remains available only while the live
-dashboard migrates.
+The live dashboard retains its established virtual datasets on the active
+`datarun_meta` connection. The field rebase adds the three virtual datasets
+declared above; they do not replace a live chart until that chart passes exact
+migration acceptance. Dataset names intentionally match their checked source
+relations. The existing `lsm_field_intervention_workday` dataset remains
+available only while the live dashboard migrates.
 
 | dataset | SQL | declared grain | datetime columns |
 | --- | --- | --- | --- |

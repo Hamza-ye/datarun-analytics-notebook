@@ -1,4 +1,4 @@
-"""Validate saved Superset metadata for the direct LSM field datasets.
+"""Validate saved Superset metadata for the LSM field virtual datasets.
 
 Run inside the Superset application container. This script is read-only and
 does not fetch source metadata or alter any Superset asset.
@@ -11,7 +11,7 @@ EXPECTED = {
     200: {
         "name": "lsm_field_event_fact",
         "columns": 135,
-        "managed_metrics": 25,
+        "managed_metrics": 26,
         "main_dttm_col": "workday_date",
         "datetime_columns": {
             "activity_start_date",
@@ -27,8 +27,8 @@ EXPECTED = {
     },
     201: {
         "name": "lsm_village_workday_status",
-        "columns": 73,
-        "managed_metrics": 35,
+        "columns": 74,
+        "managed_metrics": 39,
         "main_dttm_col": "workday_date",
         "datetime_columns": {
             "workday_date",
@@ -43,7 +43,7 @@ EXPECTED = {
     },
     202: {
         "name": "lsm_field_intervention_selection",
-        "columns": 56,
+        "columns": 57,
         "managed_metrics": 2,
         "main_dttm_col": "workday_date",
         "datetime_columns": {
@@ -73,9 +73,13 @@ with app.app_context():
                 f"Dataset {dataset_id} has unexpected boundary: "
                 f"{dataset.database_id}|{dataset.schema}|{dataset.table_name}"
             )
-        if dataset.sql and dataset.sql.strip():
+        expected_sql = (
+            f"SELECT * FROM lsm_work.{expected['name']}"
+        )
+        if dataset.sql != expected_sql or not dataset.is_sqllab_view:
             raise SystemExit(
-                f"Dataset {dataset_id} is virtual; expected direct physical"
+                f"Dataset {dataset_id} has unexpected virtual SQL: "
+                f"{dataset.sql!r}"
             )
         if dataset.main_dttm_col != expected["main_dttm_col"]:
             raise SystemExit(
@@ -97,14 +101,14 @@ with app.app_context():
                 f"expected={expected['columns']}"
             )
         metric_names = {metric.metric_name for metric in dataset.metrics}
-        if "count" not in metric_names:
+        if "count" in metric_names:
             raise SystemExit(
-                f"Dataset {dataset_id} is missing Superset's count metric"
+                f"Dataset {dataset_id} exposes vague count metric"
             )
-        if len(dataset.metrics) != expected["managed_metrics"] + 1:
+        if len(dataset.metrics) != expected["managed_metrics"]:
             raise SystemExit(
                 f"Dataset {dataset_id} total metrics={len(dataset.metrics)}, "
-                f"expected={expected['managed_metrics'] + 1}"
+                f"expected={expected['managed_metrics']}"
             )
 
         actual_datetime_columns = {
@@ -131,8 +135,7 @@ with app.app_context():
         incomplete_metrics = [
             metric.metric_name
             for metric in dataset.metrics
-            if metric.metric_name != "count"
-            and (not metric.expression or not metric.description)
+            if not metric.expression or not metric.description
         ]
         if (
             missing_column_descriptions
@@ -148,9 +151,9 @@ with app.app_context():
 
         print(
             f"dataset={dataset_id}|name={dataset.table_name}|"
-            f"physical=true|columns={len(dataset.columns)}|"
+            f"virtual=true|columns={len(dataset.columns)}|"
             f"managed_metrics={expected['managed_metrics']}|"
-            f"builtin_metrics=1|owner=admin|"
+            f"builtin_metrics=0|owner=admin|"
             "missing_metadata=0"
         )
 

@@ -1,7 +1,8 @@
-"""Install the three direct LSM field-management Superset datasets.
+"""Curate the three LSM field-management Superset virtual datasets.
 
 Run inside the Superset application container. The script is idempotent and
-touches only the three exact physical datasets declared below. It does not
+touches only the existing dataset IDs 200–202. Each dataset SQL remains a
+minimal SELECT * from its materialized database owner. It does not
 create or update charts, dashboards, native filters, layout, or saved queries.
 
 Required environment variable:
@@ -42,6 +43,7 @@ def metric(expression, description, d3format=""):
 
 DATASETS = {
     "lsm_field_event_fact": {
+        "dataset_id": 200,
         "description": (
             "Exact active July 2026 field-form event fact. One row is one "
             "submission root or one breeding-source inspection. Submitted "
@@ -60,6 +62,38 @@ DATASETS = {
             "source_date",
             "workday_date",
             "planned_workday_date",
+        },
+        "dimension_columns": {
+            "event_role",
+            "production_classification",
+            "workday_option_uid",
+            "workday_code",
+            "workday_name",
+            "workday_date",
+            "planned_workday_name",
+            "planned_workday_date",
+            "recorded_creator_first_name",
+            "recorded_creator_login",
+            "recorded_assignment_uid",
+            "operational_supervisor_person_filter_label",
+            "field_team_person_filter_label",
+            "target_org_unit_uid",
+            "target_org_unit_code",
+            "target_org_unit_name",
+            "governorate_name",
+            "district_name",
+            "subdistrict_name",
+            "target_membership_status",
+            "breeding_source_presence_flag",
+            "breeding_source_type_code",
+            "breeding_source_type_name",
+            "breeding_source_type_name_ar",
+            "breeding_source_length_name",
+            "breeding_source_width_name",
+            "breeding_source_depth_name",
+            "larval_presence_flag",
+            "indoor_lsm_flag",
+            "larval_sample_collected_flag",
         },
         "calculated_columns": {
             "length_band_axis_label": {
@@ -102,8 +136,13 @@ DATASETS = {
                 "Field teams with an accepted production field-work submission.",
             ),
             "reported_target_locations": metric(
-                f"COUNT(DISTINCT recorded_assignment_uid) FILTER (WHERE {ROOT_PRODUCTION})",
-                "Distinct target assignments with accepted production field work.",
+                f"COUNT(DISTINCT target_org_unit_uid) FILTER (WHERE {ROOT_PRODUCTION})",
+                "Distinct target locations with accepted production field work; non-additive across grouped responsibility scopes.",
+            ),
+            "sources_present_without_inspection_submissions": metric(
+                "SUM(sources_present_without_inspection_flag) FILTER "
+                f"(WHERE {ROOT_PRODUCTION})",
+                "Production submissions answering that sources are present but containing no breeding-source inspection row.",
             ),
             "latest_field_submission_time": metric(
                 f"MAX(submission_created_date) FILTER (WHERE {ROOT_PRODUCTION})",
@@ -224,14 +263,17 @@ DATASETS = {
         },
     },
     "lsm_village_workday_status": {
+        "dataset_id": 201,
         "description": (
-            "Complete July 2026 target and workday management/export surface. "
-            "One row is one field assignment, target location, and configured "
-            "workday, including unreported targets, reporting status, planned "
-            "and actual day, progress, report times, and the minimal additive "
-            "field-output rollup sourced from the exact event fact."
+            "Complete July 2026 assignment and Workday management/export "
+            "surface. One row is one field assignment and configured Workday; "
+            "the assignment determines its team and target location. Includes "
+            "current unreported responsibility, reporting status, planned and "
+            "actual day, assignment reporting, unique-location reach, report "
+            "times, and the minimal additive field-output rollup sourced from "
+            "the exact event fact."
         ),
-        "grain": "field assignment, target location, and configured workday",
+        "grain": "field assignment and configured Workday",
         "main_dttm_col": "workday_date",
         "datetime_columns": {
             "workday_date",
@@ -243,72 +285,122 @@ DATASETS = {
             "latest_form_start_time",
             "latest_form_finish_time",
         },
+        "dimension_columns": {
+            "assignment_uid",
+            "field_team_uid",
+            "field_team_code",
+            "field_team_person_filter_label",
+            "target_org_unit_uid",
+            "target_org_unit_code",
+            "target_org_unit_name",
+            "workday_option_uid",
+            "workday_code",
+            "workday_name",
+            "workday_date",
+            "planned_workday_name",
+            "planned_workday_date",
+            "is_planned_workday",
+            "campaign_observed_workday_flag",
+            "operational_supervisor_team_uid",
+            "operational_supervisor_person_filter_label",
+            "governorate_name",
+            "district_name",
+            "subdistrict_name",
+            "reporting_status",
+            "reporting_status_label",
+            "target_membership_status",
+            "target_membership_label",
+            "latest_submitter_first_name",
+            "latest_submitter_login",
+        },
         "metrics": {
             "campaign_start_locations": metric(
-                "COUNT(DISTINCT assignment_uid) FILTER "
+                "COUNT(DISTINCT target_org_unit_uid) FILTER "
                 "(WHERE campaign_start_target_list_key IS NOT NULL)",
-                "Distinct locations in the fixed Campaign Start Target List.",
+                "Distinct target locations in the fixed Campaign Start Target List; non-additive across grouped responsibility scopes.",
             ),
             "current_target_locations": metric(
-                "COUNT(DISTINCT assignment_uid) FILTER "
+                "COUNT(DISTINCT target_org_unit_uid) FILTER "
                 "(WHERE current_target_list_key IS NOT NULL)",
-                "Distinct locations in the Current Target List.",
+                "Distinct target locations in the Current Target List; non-additive across grouped responsibility scopes.",
             ),
             "campaign_locations_reached": metric(
-                "COUNT(DISTINCT assignment_uid) FILTER "
+                "COUNT(DISTINCT target_org_unit_uid) FILTER "
                 "(WHERE campaign_start_target_list_key IS NOT NULL "
-                "AND cumulative_reached_location_count = 1)",
-                "Campaign-start locations reached through the displayed workday.",
+                "AND target_cumulative_reached_flag = 1)",
+                "Distinct Campaign Start target locations reached through the displayed Workday, deduplicated across assignments.",
             ),
             "current_target_locations_reached": metric(
-                "COUNT(DISTINCT assignment_uid) FILTER "
+                "COUNT(DISTINCT target_org_unit_uid) FILTER "
                 "(WHERE current_target_list_key IS NOT NULL "
-                "AND cumulative_reached_location_count = 1)",
-                "Current-list locations reached through the displayed workday.",
+                "AND target_cumulative_reached_flag = 1)",
+                "Distinct Current Target List locations reached through the displayed Workday, deduplicated across assignments.",
             ),
             "campaign_locations_remaining": metric(
                 "GREATEST("
-                "COUNT(DISTINCT assignment_uid) FILTER "
+                "COUNT(DISTINCT target_org_unit_uid) FILTER "
                 "(WHERE campaign_start_target_list_key IS NOT NULL) - "
-                "COUNT(DISTINCT assignment_uid) FILTER "
+                "COUNT(DISTINCT target_org_unit_uid) FILTER "
                 "(WHERE campaign_start_target_list_key IS NOT NULL "
-                "AND cumulative_reached_location_count = 1), 0)",
+                "AND target_cumulative_reached_flag = 1), 0)",
                 "Campaign-start locations not yet reached through the displayed workday; not a behind-target grade.",
             ),
             "current_target_locations_remaining": metric(
                 "GREATEST("
-                "COUNT(DISTINCT assignment_uid) FILTER "
+                "COUNT(DISTINCT target_org_unit_uid) FILTER "
                 "(WHERE current_target_list_key IS NOT NULL) - "
-                "COUNT(DISTINCT assignment_uid) FILTER "
+                "COUNT(DISTINCT target_org_unit_uid) FILTER "
                 "(WHERE current_target_list_key IS NOT NULL "
-                "AND cumulative_reached_location_count = 1), 0)",
+                "AND target_cumulative_reached_flag = 1), 0)",
                 "Current-list locations not yet reached through the displayed workday.",
             ),
             "campaign_locations_reached_ratio": metric(
-                "COUNT(DISTINCT assignment_uid) FILTER "
+                "COUNT(DISTINCT target_org_unit_uid) FILTER "
                 "(WHERE campaign_start_target_list_key IS NOT NULL "
-                "AND cumulative_reached_location_count = 1)::numeric / "
-                "NULLIF(COUNT(DISTINCT assignment_uid) FILTER "
+                "AND target_cumulative_reached_flag = 1)::numeric / "
+                "NULLIF(COUNT(DISTINCT target_org_unit_uid) FILTER "
                 "(WHERE campaign_start_target_list_key IS NOT NULL), 0)",
-                "Campaign-start locations reached divided by the Campaign Start Target List.",
+                "Distinct Campaign Start locations reached divided by distinct Campaign Start locations in the displayed scope.",
                 ".2%",
             ),
             "current_target_locations_reached_ratio": metric(
-                "COUNT(DISTINCT assignment_uid) FILTER "
+                "COUNT(DISTINCT target_org_unit_uid) FILTER "
                 "(WHERE current_target_list_key IS NOT NULL "
-                "AND cumulative_reached_location_count = 1)::numeric / "
-                "NULLIF(COUNT(DISTINCT assignment_uid) FILTER "
+                "AND target_cumulative_reached_flag = 1)::numeric / "
+                "NULLIF(COUNT(DISTINCT target_org_unit_uid) FILTER "
                 "(WHERE current_target_list_key IS NOT NULL), 0)",
-                "Current-list locations reached divided by the Current Target List.",
+                "Distinct Current Target List locations reached divided by distinct current locations in the displayed scope.",
                 ".2%",
             ),
             "daily_locations_reached": metric(
-                "SUM(daily_reached_location_count)",
-                "Target locations reached during the displayed workday; group or filter by Workday.",
+                "COUNT(DISTINCT target_org_unit_uid) FILTER "
+                "(WHERE assignment_daily_reported_flag = 1)",
+                "Distinct target locations with accepted reporting in the displayed Workday; deduplicated across assignments.",
             ),
             "Daily Locations Reached": metric(
-                "SUM(daily_reached_location_count)",
+                "COUNT(DISTINCT target_org_unit_uid) FILTER "
+                "(WHERE assignment_daily_reported_flag = 1)",
                 "Presentation alias for native target/workday heatmaps; calculation matches daily_locations_reached.",
+            ),
+            "current_assignments": metric(
+                "COUNT(DISTINCT assignment_uid) FILTER "
+                "(WHERE current_target_list_key IS NOT NULL)",
+                "Distinct current field assignments in the displayed scope; this is a responsibility count, not a unique-location count.",
+            ),
+            "assignments_reporting": metric(
+                "COUNT(DISTINCT assignment_uid) FILTER "
+                "(WHERE current_target_list_key IS NOT NULL "
+                "AND assignment_daily_reported_flag = 1)",
+                "Distinct current assignments with accepted reporting in the displayed Workday or Workday selection.",
+            ),
+            "assignment_reporting_coverage_ratio": metric(
+                "COUNT(DISTINCT assignment_uid) FILTER "
+                "(WHERE current_target_list_key IS NOT NULL "
+                "AND assignment_daily_reported_flag = 1)::numeric / "
+                "NULLIF(COUNT(DISTINCT assignment_uid) FILTER "
+                "(WHERE current_target_list_key IS NOT NULL), 0)",
+                "Reporting current assignments divided by current assignments in the displayed Workday or Workday selection.",
+                ".2%",
             ),
             "configured_field_teams": metric(
                 "COUNT(DISTINCT field_team_uid) FILTER "
@@ -333,30 +425,34 @@ DATASETS = {
                 "SUM(submission_count)",
                 "Accepted production field-team work-form submissions.",
             ),
-            "target_workdays_reported": metric(
+            "assignment_workdays_reported": metric(
                 "COUNT(*) FILTER (WHERE submission_count > 0)",
-                "Target/workday rows with at least one accepted field report.",
+                "Assignment/Workday rows with at least one accepted field report.",
             ),
-            "target_workdays_not_reported": metric(
+            "assignment_workdays_not_reported": metric(
                 "COUNT(*) FILTER (WHERE reporting_status = 'not_reported')",
-                "Target/workday rows with no accepted field report; this is not a lateness grade.",
+                "Assignment/Workday rows with no accepted field report; this is not a lateness grade.",
             ),
-            "targets_planned_for_workday": metric(
+            "assignments_planned_for_workday": metric(
                 "COUNT(DISTINCT assignment_uid) FILTER (WHERE is_planned_workday)",
-                "Target locations planned for the displayed Workday.",
+                "Distinct assignments planned for the displayed Workday.",
             ),
-            "planned_targets_reported": metric(
+            "planned_assignments_reported": metric(
                 "COUNT(DISTINCT assignment_uid) FILTER "
                 "(WHERE is_planned_workday AND submission_count > 0)",
-                "Targets reported on their planned Workday.",
+                "Distinct assignments reported on their planned Workday.",
             ),
-            "planned_target_reporting_ratio": metric(
+            "planned_assignment_reporting_ratio": metric(
                 "COUNT(DISTINCT assignment_uid) FILTER "
                 "(WHERE is_planned_workday AND submission_count > 0)::numeric / "
                 "NULLIF(COUNT(DISTINCT assignment_uid) FILTER "
                 "(WHERE is_planned_workday), 0)",
-                "Targets reported on their planned Workday divided by targets planned for that Workday; descriptive only.",
+                "Assignments reported on their planned Workday divided by assignments planned for that Workday; descriptive only.",
                 ".2%",
+            ),
+            "assignment_workday_rows": metric(
+                "COUNT(*)",
+                "Assignment/Workday rows in the displayed scope. Use only when this exact periodic-fact row count is intended.",
             ),
             "breeding_source_inspections": metric(
                 "SUM(breeding_source_inspection_count)",
@@ -433,6 +529,7 @@ DATASETS = {
         },
     },
     "lsm_field_intervention_selection": {
+        "dataset_id": 202,
         "description": (
             "July 2026 multi-select intervention bridge. One row is one "
             "production breeding-source inspection and one selected "
@@ -445,6 +542,29 @@ DATASETS = {
         "datetime_columns": {
             "workday_date",
             "planned_workday_date",
+        },
+        "dimension_columns": {
+            "workday_option_uid",
+            "workday_code",
+            "workday_name",
+            "workday_date",
+            "planned_workday_name",
+            "planned_workday_date",
+            "recorded_assignment_uid",
+            "operational_supervisor_person_filter_label",
+            "field_team_person_filter_label",
+            "target_org_unit_uid",
+            "target_org_unit_code",
+            "target_org_unit_name",
+            "governorate_name",
+            "district_name",
+            "subdistrict_name",
+            "breeding_source_type_code",
+            "breeding_source_type_name",
+            "breeding_source_type_name_ar",
+            "intervention_type_code",
+            "intervention_type_name_en",
+            "intervention_type_name_ar",
         },
         "calculated_columns": {
             "intervention_type_display_name": {
@@ -502,6 +622,7 @@ LABEL_OVERRIDES = {
     "reporting_status_label": "Reporting Status",
     "target_membership_label": "Target List Status",
     "breeding_source_type_name": "Breeding Source Type",
+    "breeding_source_type_name_ar": "Breeding Source Type (Arabic)",
     "breeding_source_length_name": "Length Band",
     "breeding_source_width_name": "Width Band",
     "breeding_source_depth_name": "Depth Band",
@@ -522,6 +643,15 @@ LABEL_OVERRIDES = {
     "campaign_locations_reached_ratio": "Campaign Locations Reached (%)",
     "current_target_locations_reached_ratio": "Current Target List Locations Reached (%)",
     "daily_locations_reached": "Daily Locations Reached",
+    "current_assignments": "Current Assignments",
+    "assignments_reporting": "Assignments Reporting",
+    "assignment_reporting_coverage_ratio": "Assignment Reporting Coverage (%)",
+    "assignment_workdays_reported": "Assignment Workdays Reported",
+    "assignment_workdays_not_reported": "Assignment Workdays Not Reported",
+    "assignments_planned_for_workday": "Assignments Planned For Workday",
+    "planned_assignments_reported": "Planned Assignments Reported",
+    "planned_assignment_reporting_ratio": "Planned Assignments Reported (%)",
+    "assignment_workday_rows": "Assignment Workday Rows",
     "configured_field_teams": "Configured Field Teams",
     "field_reporting_coverage_ratio": "Field Team Reporting Coverage (%)",
     "breeding_source_inspections": "Breeding-Source Inspections",
@@ -542,37 +672,14 @@ LABEL_OVERRIDES = {
     "latest_field_submission_time": "Latest Field Team Report Time",
     "latest_field_form_start_time": "Latest Field Form Start Time",
     "latest_field_form_finish_time": "Latest Field Form Finish Time",
-    "targets_planned_for_workday": "Locations Planned For Workday",
-    "planned_targets_reported": "Planned Locations Reported",
-    "planned_target_reporting_ratio": "Planned Locations Reported (%)",
     "intervention_type_selections": "Inspections",
     "inspections_with_selected_intervention": "Inspections With Intervention Type",
-}
-
-COMMON_FILTER_COLUMNS = {
-    "workday_name",
-    "workday_date",
-    "planned_workday_name",
-    "planned_workday_date",
-    "governorate_name",
-    "district_name",
-    "subdistrict_name",
-    "operational_supervisor_person_filter_label",
-    "field_team_person_filter_label",
-    "target_org_unit_name",
-    "reporting_status_label",
-    "target_membership_label",
-    "breeding_source_type_name",
-    "intervention_type_name_en",
-    "intervention_type_name_ar",
-    "intervention_type_display_name",
 }
 
 COLUMN_DESCRIPTIONS = {
     "activity_uid": "Fixed DataRun activity UID for the July 2026 LSM activity.",
     "template_uid": "DataRun template UID owning the submitted field record.",
     "event_role": "Exact row role: submission root or breeding-source inspection.",
-    "canonical_values_json": "Exact active canonical values for the event in long-source-preserving JSON; technical drill context, not a measure.",
     "production_classification": "Accepted classification separating production field evidence from confirmed training records.",
     "submission_created_date": "Operational submission creation time used for reporting freshness.",
     "submission_last_modified_date": "Source submission modification time retained for lineage; not the reporting-freshness clock.",
@@ -584,32 +691,35 @@ COLUMN_DESCRIPTIONS = {
     "campaign_observed_workday_flag": "Whether the Workday has any accepted production field-team report in the current materialization; used only to select the latest observed campaign day without removing zero-report targets.",
     "planned_workday_name": "Campaign workday planned on the target assignment.",
     "planned_workday_date": "Planned calendar date derived from the activity start date and assignment day order.",
-    "is_planned_workday": "Whether this target/workday row is the day planned on the assignment.",
+    "is_planned_workday": "Whether this assignment/Workday row is the day planned on the assignment.",
     "field_team_person_filter_label": "Management-readable field-team label with current occupant first names and stable team code.",
     "operational_supervisor_person_filter_label": "Management-readable operational-supervisor label with current occupant first names and stable team code.",
     "target_org_unit_name": "Readable target location recorded or assigned for field work.",
     "target_membership_status": "Stable code describing Campaign Start and Current Target List membership.",
     "target_membership_label": "Readable Campaign Start and Current Target List membership.",
-    "reporting_status": "Stable target/workday reporting-status code derived from all accepted repeated reports.",
-    "reporting_status_label": "Readable target/workday reporting status.",
-    "breeding_source_presence_flag": "Submitted root answer indicating whether breeding sources were present.",
+    "reporting_status": "Stable assignment/Workday reporting-status code derived from all accepted repeated reports.",
+    "reporting_status_label": "Readable assignment/Workday reporting status.",
+    "breeding_source_presence_flag": "Mandatory submission-root answer indicating whether breeding sources were present; repeated as submission context on inspection rows.",
+    "sources_present_without_inspection_flag": "One only on a submission root that reports sources present but has no breeding-source inspection row; zero otherwise.",
     "breeding_source_type_name": "Readable submitted breeding-source type.",
+    "breeding_source_type_name_ar": "Arabic label for the submitted breeding-source type from current option metadata.",
     "breeding_source_length_name": "Readable submitted categorical length band; not an exact measurement.",
     "breeding_source_width_name": "Readable submitted categorical width band; not an exact measurement.",
     "breeding_source_depth_name": "Readable submitted categorical depth band; not an exact measurement.",
-    "reported_breeding_source_count": "Breeding-source count entered for the inspection or target/workday.",
+    "reported_breeding_source_count": "Breeding-source count entered for the inspection or assignment/Workday.",
     "larval_presence_flag": "Submitted inspection result indicating whether larvae were present.",
     "intervention_type_raw_json": "Exact submitted multi-select intervention value retained for technical drill context.",
     "intervention_type_name_en": "Checked English label for the selected intervention option.",
     "intervention_type_name_ar": "Checked Arabic label for the selected intervention option.",
     "temphos_ml": "Field-applied Temphos quantity in millilitres for the exact inspection.",
-    "reported_temphos_ml": "Field-applied Temphos quantity in millilitres for the target/workday.",
+    "reported_temphos_ml": "Field-applied Temphos quantity in millilitres for the assignment/Workday.",
     "growth_regulator_grams": "Field-applied growth-regulator quantity in grams for the exact inspection.",
-    "reported_growth_regulator_grams": "Field-applied growth-regulator quantity in grams for the target/workday.",
-    "submission_count": "Accepted production field submissions for the target/workday.",
-    "breeding_source_inspection_count": "Production breeding-source inspections for the target/workday.",
-    "daily_reached_location_count": "One when the target has accepted field reporting on this Workday; otherwise zero.",
-    "cumulative_reached_location_count": "One when the target has accepted field reporting by this Workday; otherwise zero.",
+    "reported_growth_regulator_grams": "Field-applied growth-regulator quantity in grams for the assignment/Workday.",
+    "submission_count": "Accepted production field submissions for the assignment/Workday.",
+    "breeding_source_inspection_count": "Production breeding-source inspections for the assignment/Workday.",
+    "assignment_daily_reported_flag": "One when this assignment has accepted field reporting on this Workday; otherwise zero.",
+    "assignment_cumulative_reported_flag": "One when this assignment has accepted field reporting by this Workday; otherwise zero.",
+    "target_cumulative_reached_flag": "One when this target location has accepted reporting through any assignment by this Workday; use only with a distinct target UID count, never as a sum.",
     "selected_inspection_count": "Additive value of one for this inspection and selected intervention option.",
 }
 
@@ -716,27 +826,20 @@ def main():
                     f"{[dataset.id for dataset in matches]}"
                 )
 
-            created = not matches
-            if created:
-                dataset = SqlaTable(
-                    database_id=database_id,
-                    schema=SCHEMA,
-                    table_name=dataset_name,
-                    created_by_fk=admin.id,
-                    changed_by_fk=admin.id,
+            if not matches:
+                raise RuntimeError(
+                    f"expected existing dataset {spec['dataset_id']} "
+                    f"for {SCHEMA}.{dataset_name}"
                 )
-                db.session.add(dataset)
-                db.session.flush()
-            else:
-                dataset = matches[0]
-                if dataset.sql and dataset.sql.strip():
-                    raise RuntimeError(
-                        f"dataset {dataset.id} for {dataset_name} is virtual; "
-                        "refusing to weaken the direct physical boundary"
-                    )
+            dataset = matches[0]
+            if dataset.id != spec["dataset_id"]:
+                raise RuntimeError(
+                    f"{SCHEMA}.{dataset_name} has dataset ID {dataset.id}; "
+                    f"expected {spec['dataset_id']}"
+                )
 
-            dataset.sql = None
-            dataset.is_sqllab_view = False
+            dataset.sql = f"SELECT * FROM {SCHEMA}.{dataset_name}"
+            dataset.is_sqllab_view = True
             dataset.description = spec["description"]
             dataset.main_dttm_col = spec["main_dttm_col"]
             dataset.changed_by_fk = admin.id
@@ -793,16 +896,14 @@ def main():
                     column.is_dttm = (
                         column.column_name in spec["datetime_columns"]
                     )
-                if column.column_name in COMMON_FILTER_COLUMNS:
-                    column.groupby = True
-                    column.filterable = True
-                if (
-                    column.column_name.endswith("_canonical_element_id")
-                    or column.column_name.endswith("_json")
-                    or column.column_name == "canonical_values_json"
-                ):
-                    column.groupby = False
-                    column.filterable = False
+                is_dimension = (
+                    column.column_name in spec["dimension_columns"]
+                    or column.column_name in spec.get(
+                        "calculated_columns", {}
+                    )
+                )
+                column.groupby = is_dimension
+                column.filterable = is_dimension
                 if not column.description:
                     missing_descriptions.append(column.column_name)
                 if (
@@ -814,6 +915,9 @@ def main():
             existing_metrics = {
                 item.metric_name: item for item in dataset.metrics
             }
+            for metric_name, item in existing_metrics.items():
+                if metric_name not in spec["metrics"]:
+                    db.session.delete(item)
             for metric_name, metric_spec in spec["metrics"].items():
                 item = existing_metrics.get(metric_name)
                 if item is None:
@@ -837,8 +941,8 @@ def main():
             saved[dataset_name] = dataset.id
             print(
                 f"dataset={dataset_name}|id={dataset.id}|"
-                f"action={'created' if created else 'updated'}|"
-                f"physical=true|columns={len(dataset.columns)}|"
+                "action=updated|virtual=true|"
+                f"sql={dataset.sql}|columns={len(dataset.columns)}|"
                 f"managed_metrics={len(spec['metrics'])}|"
                 f"metadata_added={len(metadata_result.added)}|"
                 f"metadata_removed={len(metadata_result.removed)}|"

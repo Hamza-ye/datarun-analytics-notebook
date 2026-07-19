@@ -1,4 +1,4 @@
-"""Validate the three direct LSM field-management datasets through MCP.
+"""Validate the three virtual LSM field-management datasets through MCP.
 
 This client is read-only. It checks saved dataset metadata and runs three
 bounded SELECT queries through Superset SQL Lab. It does not create or update
@@ -20,6 +20,7 @@ EXPECTED = {
             "field_submissions",
             "field_teams_reporting",
             "reported_target_locations",
+            "sources_present_without_inspection_submissions",
             "latest_field_submission_time",
             "latest_field_form_start_time",
             "latest_field_form_finish_time",
@@ -46,7 +47,7 @@ EXPECTED = {
     },
     201: {
         "name": "lsm_village_workday_status",
-        "column_count": 73,
+        "column_count": 74,
         "metric_names": {
             "campaign_start_locations",
             "current_target_locations",
@@ -58,15 +59,19 @@ EXPECTED = {
             "current_target_locations_reached_ratio",
             "daily_locations_reached",
             "Daily Locations Reached",
+            "current_assignments",
+            "assignments_reporting",
+            "assignment_reporting_coverage_ratio",
             "configured_field_teams",
             "field_teams_reporting",
             "field_reporting_coverage_ratio",
             "field_submissions",
-            "target_workdays_reported",
-            "target_workdays_not_reported",
-            "targets_planned_for_workday",
-            "planned_targets_reported",
-            "planned_target_reporting_ratio",
+            "assignment_workdays_reported",
+            "assignment_workdays_not_reported",
+            "assignments_planned_for_workday",
+            "planned_assignments_reported",
+            "planned_assignment_reporting_ratio",
+            "assignment_workday_rows",
             "breeding_source_inspections",
             "reported_breeding_sources",
             "larval_result_inspections",
@@ -87,7 +92,7 @@ EXPECTED = {
     },
     202: {
         "name": "lsm_field_intervention_selection",
-        "column_count": 56,
+        "column_count": 57,
         "metric_names": {
             "intervention_type_selections",
             "inspections_with_selected_intervention",
@@ -99,18 +104,18 @@ QUERIES = {
     "target": """
         SELECT
             workday_date,
-            COUNT(DISTINCT assignment_uid) FILTER (
+            COUNT(DISTINCT target_org_unit_uid) FILTER (
                 WHERE campaign_start_target_list_key IS NOT NULL
             ) AS campaign_start_locations,
-            COUNT(DISTINCT assignment_uid) FILTER (
+            COUNT(DISTINCT target_org_unit_uid) FILTER (
                 WHERE campaign_start_target_list_key IS NOT NULL
-                  AND cumulative_reached_location_count = 1
+                  AND target_cumulative_reached_flag = 1
             ) AS campaign_locations_reached,
-            COUNT(DISTINCT assignment_uid) FILTER (
+            COUNT(DISTINCT target_org_unit_uid) FILTER (
                 WHERE campaign_start_target_list_key IS NOT NULL
-                  AND cumulative_reached_location_count = 1
+                  AND target_cumulative_reached_flag = 1
             )::numeric
-                / NULLIF(COUNT(DISTINCT assignment_uid) FILTER (
+                / NULLIF(COUNT(DISTINCT target_org_unit_uid) FILTER (
                     WHERE campaign_start_target_list_key IS NOT NULL
                 ), 0) AS campaign_locations_reached_ratio,
             COUNT(DISTINCT field_team_uid) FILTER (

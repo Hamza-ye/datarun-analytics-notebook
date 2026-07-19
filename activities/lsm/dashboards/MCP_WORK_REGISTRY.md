@@ -7,9 +7,9 @@ Preview-only charts are not listed. Every saved virtual dataset, chart,
 dashboard, or saved SQL query must be added after Superset returns its ID or
 UUID.
 
-Current standing: the published daily-operations dashboard remains frozen with
-its 41 charts. A separate unpublished campaign-performance dashboard uses
-sixteen isolated charts over physical datasets 200–202 and is owned by `admin`
+Current standing: Step 21 left the published daily-operations dashboard-owned
+state unchanged. A separate unpublished campaign-performance dashboard uses
+its selected charts over virtual datasets 200–202 and is owned by `admin`
 and `adel`. Exact native query contexts preserve the gauge, `LAST_VALUE`,
 mixed-axis, bubble, heatmap, server-paginated table, and unit-safe
 presentations; no weaker chart or dashboard note/markdown replaced them. The
@@ -141,3 +141,6 @@ one Airbyte job according to the current operator configuration.
 | 2026-07-18 | create | chart | 709 | `RS04 · District Campaign Progress` | dataset 201 / RS04 | draft | lowest-25 horizontal district comparison before Governorate selection |
 | 2026-07-18 | create | chart | 710 | `RS05 · Planned And Actual Workdays` | dataset 201 / RS05 | draft | native planned × actual Workday heatmap; receive-only |
 | 2026-07-18 | create | chart | 711 | `RS06 · Target Reporting And Field Results` | dataset 201 / RS06 | draft | only permanent table; full width; 100-row server pages; full-population filtered export limit |
+| 2026-07-19 | update | virtual datasets | 200–202 | LSM field-management datasets | minimal `SELECT *` from the three materialized owners | active | IDs preserved; 135/74/57 columns and 26/39/2 curated metrics; all prior and user-created saved queries execute sequentially |
+| 2026-07-19 | create | chart | 720 | `TL01 · Target Location Summary` | virtual dataset 201 | unattached | one row per target UID; observed-Workday default; server pagination, cross-filtering, and grouped export; user placement pending |
+| 2026-07-19 | create | chart | 721 | `AR01 · Assignment Responsibility Summary` | virtual dataset 201 | unattached | one row per assignment UID; responsibility, planned day, reporting and field outputs; user placement pending |

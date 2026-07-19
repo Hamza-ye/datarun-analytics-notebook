@@ -33,7 +33,8 @@ authority now lives in the implementation specification linked above.
 
 ## Available Analytical Surface
 
-The design uses only the three promoted physical datasets:
+The design uses only the three promoted datasets, exposed in Superset as
+minimal virtual `SELECT *` wrappers over their materialized owners:
 
 | dataset | analytical role |
 | --- | --- |
