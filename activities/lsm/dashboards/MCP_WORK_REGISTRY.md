@@ -38,9 +38,11 @@ charts retain explicit global cross-filter emission.
 
 Freshness standing: the timer is parked. During the campaign, operators run the
 repository-owned manual refresh after a completed Airbyte source advance. It
-refreshes the team-identity dimension once and eight metric projections
-sequentially. `data_submission`, `events`, and `tall_canonical` now advance in
-one Airbyte job according to the current operator configuration.
+refreshes the team-identity dimension, event facts, field companions, and seven
+operational projections sequentially. The quality projection is excluded and
+retains its last successful materialization pending a separate optimization
+pass. `data_submission`, `events`, and `tall_canonical` advance in one Airbyte
+job according to the current operator configuration.
 
 | date | action | asset type | Superset ID/UUID | title/name | source | status | note |
 | --- | --- | --- | --- | --- | --- | --- | --- |

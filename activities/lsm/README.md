@@ -74,10 +74,10 @@ when reassessing LSM configuration.
   version/field, reference, and visible-quality review without stale/fresh or
   performance thresholds.
 - [Serving projection refresh](scripts/11_refresh_lsm_serving_projections.sql):
-  sequential concurrent refresh of the current team-identity dimension and all
-  eight exact materialized metric surfaces after a completed canonical source
-  advance; the last successful rows stay readable until each replacement
-  succeeds.
+  sequential concurrent refresh of the current team-identity dimension,
+  field/supervision facts, field companions, and seven operational projections
+  after a completed canonical source advance; quality remains at its last
+  successful materialization pending a separate optimization pass.
 - [Canonical compatibility profile](scripts/13_profile_lsm_metric_field_compatibility.sql)
   and [filter/team composition profile](scripts/14_profile_lsm_filter_and_team_identity_composition.sql):
   rollback-only evidence for observed template versions, shared dimensions,

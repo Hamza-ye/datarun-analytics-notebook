@@ -78,16 +78,9 @@ REFRESH MATERIALIZED VIEW CONCURRENTLY
     lsm_work.lsm_entomology_observation_summary;
 ANALYZE lsm_work.lsm_entomology_observation_summary;
 
--- The quality surface evaluates all visible issue families over the current
--- source state. During campaign-volume bursts it is materially slower than
--- the metric projections, while concurrent refresh still preserves the last
--- accepted rows for readers. Keep the wider guard local to this projection.
-SET statement_timeout = '15min';
-\echo 'refresh=quality_issue'
-REFRESH MATERIALIZED VIEW CONCURRENTLY
-    lsm_work.lsm_data_quality_issue;
-ANALYZE lsm_work.lsm_data_quality_issue;
-SET statement_timeout = '5min';
+-- The data-quality projection is deliberately excluded from the campaign
+-- refresh. It retains its last successful materialization until a separate
+-- optimized quality-refresh path is accepted.
 
 SELECT pg_advisory_unlock(
     hashtextextended('lsm_work:serving_projections:refresh', 0)
@@ -127,9 +120,6 @@ FROM lsm_work.lsm_larvicide_reported_workday
 UNION ALL
 SELECT 'entomology_summary', count(*)
 FROM lsm_work.lsm_entomology_observation_summary
-UNION ALL
-SELECT 'quality_issue', count(*)
-FROM lsm_work.lsm_data_quality_issue
 UNION ALL
 SELECT 'team_identity', count(*)
 FROM lsm_work.lsm_team_identity_rollup

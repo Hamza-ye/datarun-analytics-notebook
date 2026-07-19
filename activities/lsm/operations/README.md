@@ -2,14 +2,16 @@
 
 This directory retains the replayable host control for the materialized field
 and supervision event facts, the field intervention-selection companion, the
-target/workday status, and all eight exact public LSM dashboard serving
-projections. During the July 2026 campaign the timer is parked and refresh is
-an explicit manual operation through repository SQL.
+target/workday status, and seven current operational dashboard projections.
+During the July 2026 campaign the timer is parked and refresh is an explicit
+manual operation through repository SQL. The data-quality projection is
+excluded and retains its last successful materialization pending a separate
+optimization pass.
 
 Run `scripts/11_refresh_lsm_serving_projections.sql` after a completed Airbyte
 source advance. It refreshes the small current team-identity dimension, the
 field and supervision event facts, the intervention-selection companion, the
-target/workday status, and the eight metric projections sequentially. The
+target/workday status, and the seven operational projections sequentially. The
 manual operator verifies its row-count footer before opening the dashboard.
 
 `Completed` means the Airbyte job has finished applying `data_submission`,
@@ -19,17 +21,16 @@ those inputs advanced during the refresh, wait for the Airbyte job to finish
 and replay this same full repository script. Do not patch individual dashboard
 tables on the host.
 
-The refresh computes the supporting identity dimension and eight projections
-sequentially so only one layered calculation consumes PostgreSQL memory at a
-time. Each concurrent replacement keeps its previous successful rows readable
-until the new exact result is ready.
+The refresh computes the supporting identity dimension, facts, companions,
+and seven operational projections sequentially so only one layered
+calculation consumes PostgreSQL memory at a time. Each concurrent replacement
+keeps its previous successful rows readable until the new exact result is
+ready.
 
-The regular projections retain a five-minute statement guard. The full
-data-quality diagnostic rebuild has a projection-local 15-minute guard because
-it evaluates all visible issue families and grows more quickly during campaign
-submission bursts. The command prints each projection name and elapsed time;
-an error therefore identifies the exact step that stopped. A timeout still
-fails the run and does not acknowledge the source advance.
+The refresh retains a five-minute statement guard. The command prints each
+projection name and elapsed time; an error therefore identifies the exact step
+that stopped. A timeout still fails the run and does not acknowledge the
+source advance.
 
 Airbyte extraction metadata is private controller input only. Dashboard time,
 freshness, ordering, and tie-breaking continue to use the operational columns
