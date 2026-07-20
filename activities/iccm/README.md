@@ -18,6 +18,8 @@ defines the accepted current ICCM analytical boundary.
   accepted grains, meanings, source roles, exclusions, and BI boundary.
 - [Scripts](scripts/): replayable current-path profiles, builds, checks, and
   cleanup.
+- [Operations](operations/README.md): replayable refresh entry points and the
+  optional scheduling playbook.
 - [Dashboards](dashboards/README.md): current ICCM Superset work.
 - [Provenance](provenance/README.md): dated evidence and investigation notes.
 - [Archive](archive/): superseded pre-contract work and retired surfaces.
