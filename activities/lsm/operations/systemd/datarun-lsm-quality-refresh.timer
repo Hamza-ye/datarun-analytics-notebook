@@ -1,11 +1,11 @@
 [Unit]
-Description=Check every 15 minutes for source advancement requiring LSM serving refresh
+Description=Check hourly during daytime for source advancement requiring LSM serving refresh
 
 [Timer]
-OnCalendar=*-*-* *:00/15:00
+OnCalendar=*-*-* 06..19:00:00 Asia/Aden
 AccuracySec=30s
 RandomizedDelaySec=30s
-Persistent=true
+Persistent=false
 Unit=datarun-lsm-quality-refresh.service
 
 [Install]

@@ -3,10 +3,11 @@
 This directory retains the replayable host control for the materialized field
 and supervision event facts, the field intervention-selection companion, the
 target/workday status, and seven current operational dashboard projections.
-During the July 2026 campaign the timer is parked and refresh is an explicit
-manual operation through repository SQL. The data-quality projection is
-excluded and retains its last successful materialization pending a separate
-optimization pass.
+The tracked timer checks hourly from 06:00 through 19:00 Asia/Aden time and
+runs only when the source signature advances after the settle window. It does
+not run missed daytime checks as night catch-up runs. The data-quality
+projection is excluded and retains its last successful materialization pending
+a separate optimization pass.
 
 Run `scripts/11_refresh_lsm_serving_projections.sql` after a completed Airbyte
 source advance. It refreshes the small current team-identity dimension, the
@@ -142,8 +143,9 @@ the service is accepted and dashboard query pressure has stopped.
 ## Optional Scheduled Refresh
 
 The simplest campaign schedule is the existing source-signature wrapper. Its
-timer checks every 15 minutes, skips unchanged source state, waits at least 10
-minutes after the latest Airbyte extraction timestamp, runs the same sequential
+timer checks hourly from 06:00 through 19:00 Asia/Aden time, skips unchanged
+source state, waits at least 10 minutes after the latest Airbyte extraction
+timestamp, runs the same sequential
 refresh, and accepts it with `20_check_lsm_management_story.sql`,
 `25_check_lsm_village_workday_status.sql`, and
 `27_check_lsm_field_intervention_selection.sql` before saving the source

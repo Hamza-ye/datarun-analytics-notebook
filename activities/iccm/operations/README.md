@@ -82,9 +82,10 @@ sudo activities/iccm/operations/install_iccm_refresh_timer.sh
 ```
 
 This copies the tracked ICCM refresh artifacts into `/usr/local`, installs the
-systemd unit/timer, reloads systemd, and enables the timer. The timer runs only
-the source-aware event-source refresh; reference/context refresh remains a
-manual or separately scheduled operation.
+systemd unit/timer, reloads systemd, and enables the daily 19:30 Asia/Aden
+timer with up to 5 minutes randomized delay. The timer runs only the
+source-aware event-source refresh; reference/context refresh remains a manual or
+separately scheduled operation.
 
 ## Check Status
 
