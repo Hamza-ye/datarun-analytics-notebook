@@ -248,7 +248,7 @@ It should confirm:
 | indoor pesticide/fuel use | root EW/EC, diesel, petrol, workers, and sprayer measures plus repeat pesticide type | source-supported raw quantities; aggregation and labels need a metric contract |
 | outdoor reported area fogged | repeat fields explicitly labelled sprayed-area length and width | source-supported rectangular estimate `length × width`; retain both submitted components and do not claim overlap-deduplicated physical coverage |
 | outdoor pesticide/fuel use | repeat EW/EC, diesel, petrol, workers, and sprayer measures | source-supported raw quantities |
-| larval sources recorded, positive, and treated | repeat habitat count, larval presence, intervention type, and product quantities | source-supported as separate measures: recorded count, larval-positive count, and count with a selected control intervention |
+| larval sources recorded, positive, and treated | repeat habitat count, larval presence, intervention type, and product quantities | source-supported as separate measures: recorded count, larval-positive count, and count with a selected control intervention; report by submitted date and recorded dimensions, not fogging cycle |
 | HI, CI, and BI | indoor house roots plus explored/positive habitat counts | metadata-supported definitions: positive houses / inspected houses, positive habitats / explored habitats, and positive habitats / inspected houses |
 | mosquito species distribution | indoor adult/larval options and outdoor multiselect species values | source-supported with separate adult, indoor-larval, and outdoor-larval grains |
 | female mosquitoes per room | no explicit female-total field; collected, fed, and gravid counts are present | unsupported as currently labelled; use source-faithful adult counts or approve a narrower derived label |
@@ -275,35 +275,32 @@ belong in the dengue operational analytics contract.
 | reported outdoor area is length multiplied by width | repeat instance | fields are explicitly labelled sprayed-area length and width | no overlap identity exists, so the measure is reported rectangular area rather than unique physical coverage | `candidate_domain_interpretation` |
 | a larval habitat count with a selected control intervention is treated-source output | repeat instance | habitat count plus source-reduction/larviciding selection | partial treatment is not separately represented | `candidate_domain_interpretation` |
 | HI/CI/BI use house roots and positive/explored habitat counts | activity/date/area | the required building type and explored/positive counts are structurally present | source nulls and invalid denominators remain visible quality states | `candidate_domain_interpretation` |
-| larval work has the same three-cycle management dimension shown in the HTML | campaign/larval lane | the HTML shows three larval cycles | the larval form has a date but no cycle element | `requires_owner_confirmation` |
 | complete target maps can be built now | target | 9 accepted/current points | 30 targets lack coordinates | `unresolved_source_gap` |
 
-## Narrow Owner Decisions Still Needed
+## Narrow Owner Decision Still Needed
 
 1. **Planned denominators:** what source contains the planned number of
    buildings/houses, outdoor square metres, and any planned larval-source count
    by target and iteration? If no such source exists, the first dashboard can
    show assignment/iteration reporting coverage and observed output totals, but
    it must not claim percentage completion against synthetic targets.
-2. **Larval cycle presentation:** the HTML shows larval work across three
-   cycles, but `outdoor_lsm_103v2` has no cycle element. Is larval work repeated
-   on the same three-day schedule and therefore classified by its submitted
-   date, or should it remain a daily/overall intervention lane independent of
-   fogging cycles?
 
 The synthetic HTML's team split, totals, example villages, thresholds, and
 female-density label require no separate confirmation because they are not
-being adopted as source semantics. Entomology will default to observed daily
-sample reporting with no invented completeness denominator. Both entomology
-teams remain eligible at 13 targets, but eligibility will not be converted
-into a requirement for two reports per target. Maps will default to the 9
-source-backed points with explicit coverage, while non-map tables retain all
-39 targets.
+being adopted as source semantics. Its larval section contains an isolated
+`one team · three cycles` badge, but no larval chart or metric is grouped by
+cycle. That badge is presentation copy, not an analytical requirement, and is
+not adopted because the larval template has no cycle element. Entomology will
+default to observed daily sample reporting with no invented completeness
+denominator. Both entomology teams remain eligible at 13 targets, but
+eligibility will not be converted into a requirement for two reports per
+target. Maps will default to the 9 source-backed points with explicit coverage,
+while non-map tables retain all 39 targets.
 
 ## Recommended Next Owning Layers
 
 Zero submissions do not block this sequence. Work can proceed metadata-first
-while the two narrow owner decisions above are resolved:
+while the narrow denominator decision above is resolved:
 
 1. Land a dengue observed-layer contract and an operational-analytics contract
    that fix selectors, business dates, cycle precedence, grains, metrics,

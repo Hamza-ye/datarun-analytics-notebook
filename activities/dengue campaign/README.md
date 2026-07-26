@@ -26,5 +26,5 @@ and
 
 Contracts, builds, checks, deterministic metadata-shaped fixtures, provenance,
 and dashboard specifications can now proceed before production submissions
-arrive. The Step 0 profile retains only the narrow planning-denominator and
-larval-cycle decisions that source metadata cannot settle.
+arrive. The Step 0 profile retains only the narrow planning-denominator
+decision that source metadata cannot settle.
