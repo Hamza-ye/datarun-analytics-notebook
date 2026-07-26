@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة تحكم حملة مكافحة الضنك - متكاملة (جميع المؤشرات)</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        :root {
+            --primary: #0d6efd;
+            --success: #198754;
+            --warning: #ffc107;
+            --danger: #dc3545;
+            --info: #0dcaf0;
+            --dark-bg: #0b1a2d;
+            --card-bg: #132a3f;
+            --text-light: #e6f1ff;
+            --border-color: #2a4055;
+            --gray: #6c8aa8;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background: var(--dark-bg); color: var(--text-light); padding: 20px; min-height: 100vh; direction: rtl; }
+        .container { max-width: 1600px; margin: 0 auto; }
+
+        /* HEADER */
+        .header {
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+            background: var(--card-bg); padding: 15px 25px; border-radius: 16px;
+            border: 1px solid var(--border-color); margin-bottom: 25px;
+        }
+        .header h1 { font-size: 24px; font-weight: 700; }
+        .header h1 i { color: var(--info); margin-left: 10px; }
+        .header .badge-date { background: var(--primary); padding: 8px 18px; border-radius: 30px; font-size: 14px; }
+        .header .meta { display: flex; gap: 20px; flex-wrap: wrap; align-items: center; }
+        .header .meta span i { margin-left: 6px; color: var(--info); }
+
+        /* KPI عامة */
+        .kpi-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 25px;
+        }
+        .kpi-card {
+            background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 14px;
+            padding: 14px 16px; border-right: 4px solid var(--info);
+        }
+        .kpi-card .label { font-size: 12px; color: var(--gray); }
+        .kpi-card .value { font-size: 24px; font-weight: 700; }
+        .kpi-card .sub { font-size: 11px; color: var(--gray); }
+
+        /* أربعة أقسام رئيسية */
+        .campaign-section {
+            background: var(--card-bg); border: 1px solid var(--border-color);
+            border-radius: 18px; padding: 20px; margin-bottom: 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+        .campaign-section .section-header {
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+            border-bottom: 2px solid var(--border-color); padding-bottom: 12px; margin-bottom: 18px;
+        }
+        .campaign-section .section-header h2 {
+            font-size: 20px; font-weight: 700; display: flex; align-items: center; gap: 10px;
+        }
+        .campaign-section .section-header h2 i { color: var(--info); }
+        .campaign-section .section-header .badge-day {
+            background: rgba(13,202,240,0.15); padding: 4px 16px; border-radius: 30px;
+            font-size: 13px; border: 1px solid rgba(13,202,240,0.2);
+        }
+
+        .section-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .section-grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; }
+        @media (max-width: 992px) { .section-grid { grid-template-columns: 1fr; } .section-grid-3 { grid-template-columns: 1fr 1fr; } }
+        @media (max-width: 600px) { .section-grid-3 { grid-template-columns: 1fr; } }
+
+        .card-inner {
+            background: rgba(255,255,255,0.02); border-radius: 14px; padding: 14px;
+            border: 1px solid rgba(255,255,255,0.04);
+        }
+        .card-inner h4 {
+            font-size: 14px; margin-bottom: 10px; color: var(--gray);
+            display: flex; align-items: center; gap: 8px;
+        }
+        .card-inner h4 i { color: var(--info); }
+
+        .chart-container { height: 180px; width: 100%; }
+        .chart-container-sm { height: 140px; width: 100%; }
+        .map-container { height: 260px; border-radius: 12px; overflow: hidden; }
+
+        .mini-table { width: 100%; font-size: 12px; border-collapse: collapse; }
+        .mini-table th { text-align: right; padding: 5px 4px; color: var(--gray); font-weight: 400; border-bottom: 1px solid var(--border-color); }
+        .mini-table td { padding: 5px 4px; border-bottom: 1px solid rgba(255,255,255,0.03); }
+        .table-scroll { max-height: 180px; overflow-y: auto; }
+        .table-scroll::-webkit-scrollbar { width: 4px; }
+        .table-scroll::-webkit-scrollbar-track { background: #1f3a52; }
+        .table-scroll::-webkit-scrollbar-thumb { background: var(--info); border-radius: 4px; }
+
+        .tag { display: inline-block; padding: 1px 10px; border-radius: 30px; font-size: 10px; }
+        .tag-success { background: #0a3622; color: #75b798; }
+        .tag-danger { background: #3b141a; color: #ea868f; }
+        .tag-warning { background: #332d15; color: #ffda6a; }
+        .tag-info { background: #0a2a3a; color: #6edff6; }
+        .tag-primary { background: #0a2a4a; color: #6ea8fe; }
+
+        .progress-bar-bg { height: 5px; background: #1f3a52; border-radius: 10px; overflow: hidden; margin-top: 4px; }
+        .progress-fill { height: 100%; border-radius: 10px; }
+
+        .indicator-box {
+            display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px;
+        }
+        .indicator-item {
+            background: rgba(255,255,255,0.04); padding: 3px 12px; border-radius: 20px;
+            font-size: 12px; border: 1px solid rgba(255,255,255,0.04);
+        }
+        .indicator-item strong { color: var(--info); }
+
+        .flex-between { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px; }
+
+        .footer-note {
+            margin-top: 25px; text-align: center; color: var(--gray); font-size: 12px;
+            border-top: 1px solid var(--border-color); padding-top: 15px;
+        }
+        .badge-source { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 10px; }
+        .badge-source.positive { background: #dc3545; color: #fff; }
+        .badge-source.negative { background: #198754; color: #fff; }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <!-- ===== HEADER ===== -->
+    <div class="header">
+        <div>
+            <h1><i class="fas fa-virus"></i> غرفة عمليات مكافحة الضنك</h1>
+            <div style="font-size: 13px; color: var(--gray); margin-top: 4px;">حملة استجابة طارئة · محافظة واحدة · 5 مديريات · 9 أيام (3 دورات)</div>
+        </div>
+        <div class="meta">
+            <span><i class="fas fa-calendar-day"></i> اليوم السادس (الدورة 2 - اليوم 3)</span>
+            <span><i class="fas fa-percent"></i> الإنجاز الكلي: 67%</span>
+            <span class="badge-date"><i class="fas fa-sync-alt fa-spin"></i> محدّث: 12:30</span>
+        </div>
+    </div>
+
+    <!-- ===== KPI عامة ===== -->
+    <div class="kpi-grid">
+        <div class="kpi-card" style="border-right-color: var(--info);"><div class="label"><i class="fas fa-home"></i> المنازل المستهدفة</div><div class="value">12,840</div><div class="sub">تم تنفيذ 8,450</div></div>
+        <div class="kpi-card" style="border-right-color: var(--success);"><div class="label"><i class="fas fa-bolt"></i> الرش الداخلي</div><div class="value">6,200</div><div class="sub">منزل / 78%</div></div>
+        <div class="kpi-card" style="border-right-color: var(--warning);"><div class="label"><i class="fas fa-tree"></i> الرش الخارجي (م²)</div><div class="value">142,500</div><div class="sub">من أصل 210,000</div></div>
+        <div class="kpi-card" style="border-right-color: var(--danger);"><div class="label"><i class="fas fa-skull"></i> مصادر التوالد المعالجة</div><div class="value">3,280</div><div class="sub">مصدر / 72%</div></div>
+        <div class="kpi-card" style="border-right-color: #6f42c1;"><div class="label"><i class="fas fa-microscope"></i> نقاط الترصد الحشري</div><div class="value">420</div><div class="sub">منزل تم فحصه</div></div>
+        <div class="kpi-card" style="border-right-color: #fd7e14;"><div class="label"><i class="fas fa-users"></i> الفرق الميدانية</div><div class="value">10</div><div class="sub">7 رش داخلي + 2 رش خارجي + 1 يرقات</div></div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- القسم 1: الرش الضبابي داخل المنازل (ISS) -->
+    <!-- ============================================================ -->
+    <div class="campaign-section">
+        <div class="section-header">
+            <h2><i class="fas fa-house-chimney"></i> الرش الضبابي داخل المنازل (ISS)</h2>
+            <span class="badge-day"><i class="fas fa-flag"></i> 7 فرق · 3 دورات</span>
+        </div>
+        <div class="section-grid">
+            <div class="card-inner">
+                <h4><i class="fas fa-table"></i> أداء الفرق اليومي (اليوم السادس)</h4>
+                <div class="table-scroll">
+                    <table class="mini-table">
+                        <tr><th>الفريق</th><th>المديرية</th><th>القرية</th><th>المستهدف</th><th>منجز</th><th>%</th></tr>
+                        <tr><td>ف1</td><td>أ</td><td>الروضة</td><td>450</td><td>390</td><td><span class="tag tag-success">87%</span></td></tr>
+                        <tr><td>ف2</td><td>أ</td><td>النزهة</td><td>380</td><td>310</td><td><span class="tag tag-warning">82%</span></td></tr>
+                        <tr><td>ف3</td><td>ب</td><td>الوادي</td><td>220</td><td>145</td><td><span class="tag tag-danger">66%</span></td></tr>
+                        <tr><td>ف4</td><td>ب</td><td>المنارة</td><td>510</td><td>480</td><td><span class="tag tag-success">94%</span></td></tr>
+                        <tr><td>ف5</td><td>ج</td><td>البساتين</td><td>300</td><td>260</td><td><span class="tag tag-success">87%</span></td></tr>
+                        <tr><td>ف6</td><td>د</td><td>الزهراء</td><td>180</td><td>120</td><td><span class="tag tag-warning">67%</span></td></tr>
+                        <tr><td>ف7</td><td>هـ</td><td>الفيحاء</td><td>400</td><td>340</td><td><span class="tag tag-success">85%</span></td></tr>
+                        <tr style="font-weight:600; background:rgba(255,255,255,0.04);"><td colspan="2">المجموع</td><td></td><td>2,440</td><td>2,045</td><td><span class="tag tag-info">84%</span></td></tr>
+                    </table>
+                </div>
+                <div class="progress-bar-bg"><div style="width:84%; height:100%; background:var(--info);"></div></div>
+            </div>
+            <div class="card-inner">
+                <h4><i class="fas fa-chart-bar"></i> الإنجاز حسب الدورة</h4>
+                <div class="chart-container"><canvas id="issChart"></canvas></div>
+                <div style="margin-top:6px; font-size:11px; color:var(--gray); text-align:center;">
+                    <i class="fas fa-circle" style="color:var(--info);"></i> المستهدف ·
+                    <i class="fas fa-circle" style="color:var(--success);"></i> المنجز
+                </div>
+            </div>
+        </div>
+        <div style="margin-top:15px;">
+            <h4 style="font-size:14px; margin-bottom:8px; color:var(--gray);"><i class="fas fa-map-marked-alt"></i> خريطة التغطية (أحمر: لم يبدأ، أصفر: قيد، أخضر: مكتمل)</h4>
+            <div class="map-container" id="issMap"></div>
+            <div style="display:flex; gap:15px; flex-wrap:wrap; margin-top:8px; font-size:12px;">
+                <span><span style="background:#dc3545; display:inline-block; width:12px; height:12px; border-radius:50%;"></span> لم يبدأ (&lt;40%)</span>
+                <span><span style="background:#ffc107; display:inline-block; width:12px; height:12px; border-radius:50%;"></span> قيد (40-79%)</span>
+                <span><span style="background:#198754; display:inline-block; width:12px; height:12px; border-radius:50%;"></span> مكتمل (≥80%)</span>
+            </div>
+        </div>
+        <!-- شارت دائري إضافي: المستهدف vs المنجز -->
+        <div style="margin-top:15px; display:grid; grid-template-columns: 1fr 1fr; gap:15px;">
+            <div class="card-inner">
+                <h4><i class="fas fa-chart-pie"></i> نسبة الإنجاز الكلي (ISS)</h4>
+                <div class="chart-container-sm"><canvas id="issPieChart"></canvas></div>
+            </div>
+            <div class="card-inner">
+                <h4><i class="fas fa-chart-bar"></i> توزيع المبيد المستخدم (بارد/ساخن)</h4>
+                <div class="chart-container-sm"><canvas id="issPesticideChart"></canvas></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- القسم 2: الرش الضبابي خارج المنازل (OSS) -->
+    <!-- ============================================================ -->
+    <div class="campaign-section">
+        <div class="section-header">
+            <h2><i class="fas fa-spray-can"></i> الرش الضبابي خارج المنازل (OSS) – مضخة كبيرة</h2>
+            <span class="badge-day"><i class="fas fa-flag"></i> فريقان · 3 دورات</span>
+        </div>
+        <div class="section-grid">
+            <div class="card-inner">
+                <h4><i class="fas fa-table"></i> التغطية اليومية حسب المديرية/القرية</h4>
+                <div class="table-scroll">
+                    <table class="mini-table">
+                        <tr><th>المديرية</th><th>القرية</th><th>المستهدف (م²)</th><th>منجز (م²)</th><th>%</th><th>المتبقي</th></tr>
+                        <tr><td>أ</td><td>الروضة</td><td>25,000</td><td>22,000</td><td><span class="tag tag-success">88%</span></td><td>3,000</td></tr>
+                        <tr><td>أ</td><td>النزهة</td><td>20,000</td><td>16,500</td><td><span class="tag tag-warning">82%</span></td><td>3,500</td></tr>
+                        <tr><td>ب</td><td>الوادي</td><td>15,000</td><td>9,000</td><td><span class="tag tag-danger">60%</span></td><td>6,000</td></tr>
+                        <tr><td>ج</td><td>البساتين</td><td>18,000</td><td>15,500</td><td><span class="tag tag-success">86%</span></td><td>2,500</td></tr>
+                        <tr><td>د</td><td>الزهراء</td><td>12,000</td><td>8,500</td><td><span class="tag tag-warning">71%</span></td><td>3,500</td></tr>
+                        <tr style="font-weight:600; background:rgba(255,255,255,0.04);"><td colspan="2">المجموع</td><td>90,000</td><td>71,500</td><td><span class="tag tag-info">79%</span></td><td>18,500</td></tr>
+                    </table>
+                </div>
+                <div class="progress-bar-bg"><div style="width:79%; height:100%; background:var(--warning);"></div></div>
+            </div>
+            <div class="card-inner">
+                <h4><i class="fas fa-chart-line"></i> الإنجاز التراكمي حسب الدورة</h4>
+                <div class="chart-container"><canvas id="ossChart"></canvas></div>
+                <div style="margin-top:6px; font-size:11px; color:var(--gray); text-align:center;">
+                    <i class="fas fa-circle" style="color:var(--info);"></i> المستهدف ·
+                    <i class="fas fa-circle" style="color:var(--success);"></i> المنجز
+                </div>
+            </div>
+        </div>
+        <div style="margin-top:15px;">
+            <h4 style="font-size:14px; margin-bottom:8px; color:var(--gray);"><i class="fas fa-map-marked-alt"></i> خريطة القرى المستهدفة (أحمر) والمنجزة (أخضر)</h4>
+            <div class="map-container" id="ossMap"></div>
+            <div style="display:flex; gap:15px; flex-wrap:wrap; margin-top:8px; font-size:12px;">
+                <span><span style="background:#dc3545; display:inline-block; width:12px; height:12px; border-radius:50%;"></span> مستهدف (لم يبدأ)</span>
+                <span><span style="background:#198754; display:inline-block; width:12px; height:12px; border-radius:50%;"></span> منجز (≥80%)</span>
+                <span><span style="background:#ffc107; display:inline-block; width:12px; height:12px; border-radius:50%;"></span> قيد التنفيذ</span>
+            </div>
+        </div>
+        <!-- شارتات إضافية -->
+        <div style="margin-top:15px; display:grid; grid-template-columns: 1fr 1fr; gap:15px;">
+            <div class="card-inner">
+                <h4><i class="fas fa-chart-pie"></i> نسبة الإنجاز الكلي (OSS)</h4>
+                <div class="chart-container-sm"><canvas id="ossPieChart"></canvas></div>
+            </div>
+            <div class="card-inner">
+                <h4><i class="fas fa-flask"></i> استهلاك المبيد (EC vs EW)</h4>
+                <div class="chart-container-sm"><canvas id="ossPesticideChart"></canvas></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- القسم 3: المكافحة اليرقية وإزالة مصادر التوالد -->
+    <!-- ============================================================ -->
+    <div class="campaign-section">
+        <div class="section-header">
+            <h2><i class="fas fa-bug"></i> المكافحة اليرقية وإزالة مصادر التوالد</h2>
+            <span class="badge-day"><i class="fas fa-flag"></i> فريق واحد · 3 دورات</span>
+        </div>
+        <div class="section-grid">
+            <div class="card-inner">
+                <h4><i class="fas fa-table"></i> مصادر التوالد المكتشفة والمعالجة</h4>
+                <div class="table-scroll">
+                    <table class="mini-table">
+                        <tr><th>المديرية</th><th>القرية</th><th>نوع المصدر</th><th>مكتشفة</th><th>معالجة</th><th>نوع التدخل</th></tr>
+                        <tr><td>أ</td><td>الروضة</td><td>بركة</td><td>15</td><td>12</td><td>مكافحة يرقية</td></tr>
+                        <tr><td>أ</td><td>النزهة</td><td>خزان</td><td>8</td><td>7</td><td>هندسي</td></tr>
+                        <tr><td>ب</td><td>الوادي</td><td>إطارات</td><td>22</td><td>18</td><td>مثبط نمو</td></tr>
+                        <tr><td>ج</td><td>البساتين</td><td>بركة</td><td>10</td><td>6</td><td>مكافحة يرقية</td></tr>
+                        <tr><td>د</td><td>الزهراء</td><td>خزان</td><td>12</td><td>9</td><td>هندسي</td></tr>
+                        <tr style="font-weight:600; background:rgba(255,255,255,0.04);"><td colspan="2">المجموع</td><td></td><td>67</td><td>52</td><td><span class="tag tag-info">78%</span></td></tr>
+                    </table>
+                </div>
+                <div class="progress-bar-bg"><div style="width:78%; height:100%; background:#6f42c1;"></div></div>
+            </div>
+            <div class="card-inner">
+                <h4><i class="fas fa-chart-pie"></i> توزيع المصادر حسب النوع</h4>
+                <div class="chart-container"><canvas id="larvalSourceTypeChart"></canvas></div>
+            </div>
+        </div>
+        <div style="margin-top:15px; display:grid; grid-template-columns: 1fr 1fr; gap:15px;">
+            <div class="card-inner">
+                <h4><i class="fas fa-chart-bar"></i> نوع التدخل المنفذ</h4>
+                <div class="chart-container-sm"><canvas id="larvalInterventionChart"></canvas></div>
+            </div>
+            <div class="card-inner">
+                <h4><i class="fas fa-chart-pie"></i> نسبة الإنجاز الكلي (يرقات)</h4>
+                <div class="chart-container-sm"><canvas id="larvalPieChart"></canvas></div>
+            </div>
+        </div>
+        <div style="margin-top:15px;">
+            <h4 style="font-size:14px; margin-bottom:8px; color:var(--gray);"><i class="fas fa-map-marked-alt"></i> خريطة القرى ونوع التدخل</h4>
+            <div class="map-container" id="larvalMap"></div>
+            <div style="display:flex; gap:15px; flex-wrap:wrap; margin-top:8px; font-size:12px;">
+                <span><span style="background:#6f42c1; display:inline-block; width:12px; height:12px; border-radius:50%;"></span> مكافحة يرقية</span>
+                <span><span style="background:#ffc107; display:inline-block; width:12px; height:12px; border-radius:50%;"></span> هندسي</span>
+                <span><span style="background:#0dcaf0; display:inline-block; width:12px; height:12px; border-radius:50%;"></span> مثبط نمو</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- القسم 4: الترصد الحشري (داخل وخارج المنازل) -->
+    <!-- ============================================================ -->
+    <div class="campaign-section">
+        <div class="section-header">
+            <h2><i class="fas fa-microscope"></i> الترصد الحشري – عينات ممثلة</h2>
+            <span class="badge-day"><i class="fas fa-flag"></i> يومياً · عينات من القرى</span>
+        </div>
+        <div class="section-grid">
+            <div class="card-inner">
+                <h4><i class="fas fa-table"></i> نتائج الترصد اليومي (داخل المنازل)</h4>
+                <div class="table-scroll">
+                    <table class="mini-table">
+                        <tr><th>المديرية</th><th>القرية</th><th>منازل</th><th>غرف</th><th>إناث</th><th>متغذية</th><th>نوع البعوض</th></tr>
+                        <tr><td>أ</td><td>الروضة</td><td>5</td><td>22</td><td>8.2</td><td>3.1</td><td>الزاعجة</td></tr>
+                        <tr><td>أ</td><td>النزهة</td><td>4</td><td>17</td><td>12.5</td><td>5.2</td><td>الزاعجة</td></tr>
+                        <tr><td>ب</td><td>الوادي</td><td>3</td><td>12</td><td>5.3</td><td>1.8</td><td>الزاعجة</td></tr>
+                        <tr><td>ج</td><td>البساتين</td><td>4</td><td>18</td><td>9.7</td><td>3.8</td><td>الزاعجة</td></tr>
+                        <tr><td>د</td><td>الزهراء</td><td>3</td><td>10</td><td>6.1</td><td>2.0</td><td>الزاعجة</td></tr>
+                        <tr><td>هـ</td><td>الفيحاء</td><td>4</td><td>16</td><td>7.4</td><td>2.9</td><td>الزاعجة</td></tr>
+                    </table>
+                </div>
+                <div class="indicator-box">
+                    <span class="indicator-item"><strong>HI (House Index):</strong> 18.2%</span>
+                    <span class="indicator-item"><strong>CI (Container Index):</strong> 12.5%</span>
+                    <span class="indicator-item"><strong>BI (Breteau Index):</strong> 24.3</span>
+                    <span class="indicator-item"><strong>الناقل:</strong> الزاعجة المصرية</span>
+                </div>
+            </div>
+            <div class="card-inner">
+                <h4><i class="fas fa-chart-bar"></i> House Index حسب المديرية</h4>
+                <div class="chart-container"><canvas id="hiChart"></canvas></div>
+            </div>
+        </div>
+        <div style="margin-top:15px; display:grid; grid-template-columns: 1fr 1fr 1fr; gap:15px;">
+            <div class="card-inner">
+                <h4><i class="fas fa-chart-bar"></i> كثافة الإناث/غرفة</h4>
+                <div class="chart-container-sm"><canvas id="femaleDensityChart"></canvas></div>
+            </div>
+            <div class="card-inner">
+                <h4><i class="fas fa-chart-bar"></i> مصادر اليرقات الإيجابية (خارجي)</h4>
+                <div class="chart-container-sm"><canvas id="externalLarvalChart"></canvas></div>
+            </div>
+            <div class="card-inner">
+                <h4><i class="fas fa-chart-pie"></i> توزيع أنواع البعوض</h4>
+                <div class="chart-container-sm"><canvas id="mosquitoTypeChart"></canvas></div>
+            </div>
+        </div>
+        <div style="margin-top:15px;">
+            <h4 style="font-size:14px; margin-bottom:8px; color:var(--gray);"><i class="fas fa-map-marked-alt"></i> خريطة القرى الإيجابية ونقاط الترصد</h4>
+            <div class="map-container" id="survMap"></div>
+            <div style="display:flex; gap:15px; flex-wrap:wrap; margin-top:8px; font-size:12px;">
+                <span><span style="background:#dc3545; display:inline-block; width:12px; height:12px; border-radius:50%;"></span> إيجابي (HI>20%)</span>
+                <span><span style="background:#ffc107; display:inline-block; width:12px; height:12px; border-radius:50%;"></span> تحت المراقبة (HI 10-20%)</span>
+                <span><span style="background:#198754; display:inline-block; width:12px; height:12px; border-radius:50%;"></span> سلبي (&lt;10%)</span>
+                <span><span style="background:#0d6efd; display:inline-block; width:12px; height:12px; border-radius:50%;"></span> نقطة ترصد</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== FOOTER ===== -->
+    <div class="footer-note">
+        <i class="fas fa-database"></i> يعتمد على نماذج (الترصد الحشري 1-1، 1-2، المكافحة اليرقية 1-3، الرش الضبابي 1-6)
+        <span style="margin-right:20px;"><i class="fas fa-sync-alt"></i> تحديث لحظي من غرفة العمليات</span>
+    </div>
+
+</div>
+
+<script>
+    (function() {
+        // ============================================================
+        // 1. ISS CHARTS
+        // ============================================================
+        // أعمدة الدورة
+        new Chart(document.getElementById('issChart'), {
+            type: 'bar',
+            data: {
+                labels: ['الدورة 1', 'الدورة 2', 'الدورة 3'],
+                datasets: [
+                    { label: 'المستهدف', data: [2100, 2400, 2600], backgroundColor: 'rgba(13,202,240,0.3)', borderColor: '#0dcaf0', borderWidth: 2 },
+                    { label: 'المنجز', data: [1850, 2045, 1200], backgroundColor: 'rgba(25,135,84,0.5)', borderColor: '#198754', borderWidth: 2 }
+                ]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#e6f1ff', boxWidth: 12, font: { size: 10 } } } }, scales: { y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#9bb5d4' } }, x: { grid: { display: false }, ticks: { color: '#9bb5d4' } } } }
+        });
+
+        // Pie: نسبة الإنجاز ISS
+        new Chart(document.getElementById('issPieChart'), {
+            type: 'doughnut',
+            data: {
+                labels: ['منجز', 'متبقي'],
+                datasets: [{ data: [78, 22], backgroundColor: ['#198754', '#dc3545'], borderColor: ['#198754', '#dc3545'], borderWidth: 2 }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#e6f1ff', font: { size: 10 } } } } }
+        });
+
+        // Pesticide type (بارد/ساخن)
+        new Chart(document.getElementById('issPesticideChart'), {
+            type: 'bar',
+            data: {
+                labels: ['بارد (EW)', 'ساخن (EC)'],
+                datasets: [{ label: 'عدد المباني', data: [3800, 2400], backgroundColor: ['#0dcaf0', '#ffc107'], borderRadius: 4 }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#e6f1ff', font: { size: 10 } } } }, scales: { y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#9bb5d4' } }, x: { grid: { display: false }, ticks: { color: '#9bb5d4' } } } }
+        });
+
+        // ============================================================
+        // 2. OSS CHARTS
+        // ============================================================
+        new Chart(document.getElementById('ossChart'), {
+            type: 'bar',
+            data: {
+                labels: ['الدورة 1', 'الدورة 2', 'الدورة 3'],
+                datasets: [
+                    { label: 'المستهدف (م²)', data: [30000, 30000, 30000], backgroundColor: 'rgba(255,193,7,0.3)', borderColor: '#ffc107', borderWidth: 2 },
+                    { label: 'المنجز (م²)', data: [25000, 22500, 15000], backgroundColor: 'rgba(25,135,84,0.5)', borderColor: '#198754', borderWidth: 2 }
+                ]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#e6f1ff', boxWidth: 12, font: { size: 10 } } } }, scales: { y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#9bb5d4' } }, x: { grid: { display: false }, ticks: { color: '#9bb5d4' } } } }
+        });
+
+        new Chart(document.getElementById('ossPieChart'), {
+            type: 'doughnut',
+            data: {
+                labels: ['منجز', 'متبقي'],
+                datasets: [{ data: [79, 21], backgroundColor: ['#198754', '#dc3545'], borderColor: ['#198754', '#dc3545'], borderWidth: 2 }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#e6f1ff', font: { size: 10 } } } } }
+        });
+
+        new Chart(document.getElementById('ossPesticideChart'), {
+            type: 'bar',
+            data: {
+                labels: ['EC (ساخن)', 'EW (بارد)'],
+                datasets: [{ label: 'الاستهلاك (لتر)', data: [320, 180], backgroundColor: ['#ffc107', '#0dcaf0'], borderRadius: 4 }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#e6f1ff', font: { size: 10 } } } }, scales: { y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#9bb5d4' } }, x: { grid: { display: false }, ticks: { color: '#9bb5d4' } } } }
+        });
+
+        // ============================================================
+        // 3. LARVAL CHARTS
+        // ============================================================
+        new Chart(document.getElementById('larvalSourceTypeChart'), {
+            type: 'bar',
+            data: {
+                labels: ['برك', 'خزانات', 'إطارات', 'أخرى'],
+                datasets: [
+                    { label: 'مكتشفة', data: [25, 20, 22, 10], backgroundColor: 'rgba(111,66,193,0.5)', borderColor: '#6f42c1', borderWidth: 2 },
+                    { label: 'معالجة', data: [18, 16, 18, 8], backgroundColor: 'rgba(25,135,84,0.5)', borderColor: '#198754', borderWidth: 2 }
+                ]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#e6f1ff', boxWidth: 12, font: { size: 10 } } } }, scales: { y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#9bb5d4' } }, x: { grid: { display: false }, ticks: { color: '#9bb5d4' } } } }
+        });
+
+        new Chart(document.getElementById('larvalInterventionChart'), {
+            type: 'bar',
+            data: {
+                labels: ['مكافحة يرقية', 'هندسي', 'مثبط نمو'],
+                datasets: [{ label: 'عدد المصادر', data: [18, 16, 18], backgroundColor: ['#6f42c1', '#ffc107', '#0dcaf0'], borderRadius: 4 }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#e6f1ff', font: { size: 10 } } } }, scales: { y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#9bb5d4' } }, x: { grid: { display: false }, ticks: { color: '#9bb5d4' } } } }
+        });
+
+        new Chart(document.getElementById('larvalPieChart'), {
+            type: 'doughnut',
+            data: {
+                labels: ['معالج', 'متبقي'],
+                datasets: [{ data: [78, 22], backgroundColor: ['#6f42c1', '#dc3545'], borderColor: ['#6f42c1', '#dc3545'], borderWidth: 2 }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#e6f1ff', font: { size: 10 } } } } }
+        });
+
+        // ============================================================
+        // 4. SURVEILLANCE CHARTS
+        // ============================================================
+        new Chart(document.getElementById('hiChart'), {
+            type: 'bar',
+            data: {
+                labels: ['الروضة', 'النزهة', 'الوادي', 'البساتين', 'الزهراء', 'الفيحاء'],
+                datasets: [{ label: 'House Index %', data: [12, 25, 18, 15, 20, 10], backgroundColor: '#dc3545', borderRadius: 4 }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#e6f1ff', font: { size: 10 } } } }, scales: { y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#9bb5d4' } }, x: { grid: { display: false }, ticks: { color: '#9bb5d4' } } } }
+        });
+
+        new Chart(document.getElementById('femaleDensityChart'), {
+            type: 'bar',
+            data: {
+                labels: ['الروضة', 'النزهة', 'الوادي', 'البساتين', 'الزهراء', 'الفيحاء'],
+                datasets: [
+                    { label: 'إناث/غرفة', data: [8.2, 12.5, 5.3, 9.7, 6.1, 7.4], backgroundColor: '#0dcaf0', borderRadius: 4 },
+                    { label: 'متغذية/غرفة', data: [3.1, 5.2, 1.8, 3.8, 2.0, 2.9], backgroundColor: '#ffc107', borderRadius: 4 }
+                ]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#e6f1ff', boxWidth: 12, font: { size: 10 } } } }, scales: { y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#9bb5d4' } }, x: { grid: { display: false }, ticks: { color: '#9bb5d4' } } } }
+        });
+
+        // مصادر اليرقات الخارجية
+        new Chart(document.getElementById('externalLarvalChart'), {
+            type: 'bar',
+            data: {
+                labels: ['برك', 'خزانات', 'إطارات', 'أخرى'],
+                datasets: [
+                    { label: 'إيجابي', data: [12, 7, 18, 6], backgroundColor: '#dc3545', borderRadius: 4 },
+                    { label: 'سلبي', data: [3, 1, 4, 2], backgroundColor: '#198754', borderRadius: 4 }
+                ]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#e6f1ff', boxWidth: 12, font: { size: 10 } } } }, scales: { y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#9bb5d4' } }, x: { grid: { display: false }, ticks: { color: '#9bb5d4' } } } }
+        });
+
+        // أنواع البعوض
+        new Chart(document.getElementById('mosquitoTypeChart'), {
+            type: 'pie',
+            data: {
+                labels: ['الزاعجة المصرية', 'الزاعجة البيضاء', 'الكيوليكس', 'أخرى'],
+                datasets: [{ data: [55, 20, 15, 10], backgroundColor: ['#dc3545', '#ffc107', '#0dcaf0', '#6f42c1'], borderColor: ['#dc3545', '#ffc107', '#0dcaf0', '#6f42c1'], borderWidth: 2 }]
+            },
+            options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { color: '#e6f1ff', font: { size: 10 } } } } }
+        });
+
+        // ============================================================
+        // 5. MAPS (Leaflet)
+        // ============================================================
+        const villages = [
+            { name: 'الروضة', lat: 15.55, lng: 44.15, status: 'completed', houses: 450, hi: 12, source: 'بركة', intervention: 'مكافحة يرقية' },
+            { name: 'النزهة', lat: 15.45, lng: 44.25, status: 'ongoing', houses: 380, hi: 25, source: 'خزان', intervention: 'هندسي' },
+            { name: 'الوادي', lat: 15.65, lng: 44.10, status: 'pending', houses: 220, hi: 18, source: 'إطارات', intervention: 'مثبط نمو' },
+            { name: 'المنارة', lat: 15.35, lng: 44.30, status: 'completed', houses: 510, hi: 8, source: 'بركة', intervention: 'مكافحة يرقية' },
+            { name: 'البساتين', lat: 15.70, lng: 44.35, status: 'ongoing', houses: 300, hi: 15, source: 'بركة', intervention: 'مكافحة يرقية' },
+            { name: 'الزهراء', lat: 15.48, lng: 44.05, status: 'pending', houses: 180, hi: 20, source: 'خزان', intervention: 'هندسي' },
+            { name: 'النهضة', lat: 15.60, lng: 44.40, status: 'ongoing', houses: 270, hi: 14, source: 'إطارات', intervention: 'مثبط نمو' },
+            { name: 'الفيحاء', lat: 15.30, lng: 44.20, status: 'completed', houses: 400, hi: 10, source: 'أخرى', intervention: 'مكافحة يرقية' },
+        ];
+
+        // ISS Map
+        const issMap = L.map('issMap').setView([15.5, 44.2], 10);
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { attribution: '© OpenStreetMap, © CartoDB' }).addTo(issMap);
+        villages.forEach(v => {
+            let color = '#198754';
+            if (v.status === 'pending') color = '#dc3545';
+            else if (v.status === 'ongoing') color = '#ffc107';
+            L.circleMarker([v.lat, v.lng], { radius: v.houses/30 + 4, fillColor: color, color: '#fff', weight: 1, fillOpacity: 0.8 })
+                .addTo(issMap).bindPopup(`<b>${v.name}</b><br>منازل: ${v.houses}<br>الحالة: ${v.status}`);
+        });
+
+        // OSS Map
+        const ossMap = L.map('ossMap').setView([15.5, 44.2], 10);
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { attribution: '© OpenStreetMap, © CartoDB' }).addTo(ossMap);
+        villages.forEach(v => {
+            const isCompleted = v.status === 'completed';
+            L.circleMarker([v.lat, v.lng], { radius: 8, fillColor: isCompleted ? '#198754' : '#dc3545', color: '#fff', weight: 1, fillOpacity: 0.9 })
+                .addTo(ossMap).bindPopup(`<b>${v.name}</b><br>${isCompleted ? 'منجز' : 'مستهدف'}`);
+        });
+
+        // Larval Map
+        const larvalMap = L.map('larvalMap').setView([15.5, 44.2], 10);
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { attribution: '© OpenStreetMap, © CartoDB' }).addTo(larvalMap);
+        villages.forEach(v => {
+            let color = '#6f42c1';
+            if (v.intervention === 'هندسي') color = '#ffc107';
+            else if (v.intervention === 'مثبط نمو') color = '#0dcaf0';
+            L.circleMarker([v.lat, v.lng], { radius: 7, fillColor: color, color: '#fff', weight: 1, fillOpacity: 0.8 })
+                .addTo(larvalMap).bindPopup(`<b>${v.name}</b><br>المصدر: ${v.source}<br>التدخل: ${v.intervention}`);
+        });
+
+        // Surveillance Map
+        const survMap = L.map('survMap').setView([15.5, 44.2], 10);
+        L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', { attribution: '© OpenStreetMap, © CartoDB' }).addTo(survMap);
+        villages.forEach(v => {
+            let color = '#198754';
+            if (v.hi > 20) color = '#dc3545';
+            else if (v.hi > 12) color = '#ffc107';
+            L.circleMarker([v.lat, v.lng], { radius: 7, fillColor: color, color: '#fff', weight: 1, fillOpacity: 0.8 })
+                .addTo(survMap).bindPopup(`<b>${v.name}</b><br>HI: ${v.hi}%<br>${v.hi > 20 ? 'إيجابي' : v.hi > 12 ? 'مراقبة' : 'سلبي'}`);
+            if (v.name === 'الروضة' || v.name === 'المنارة') {
+                L.circleMarker([v.lat + 0.03, v.lng + 0.03], { radius: 3, fillColor: '#0d6efd', color: '#fff', weight: 1, fillOpacity: 1 })
+                    .addTo(survMap).bindPopup('نقطة ترصد حشري');
+            }
+        });
+
+    })();
+</script>
+</body>
+</html>

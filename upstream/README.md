@@ -69,6 +69,10 @@ contract is deliberately patched.
 
 - [LSM_20260124_ACTIVITY_OPERATIONAL_TOPOLOGY_PROFILE_2026-07-15.md](/home/hamza/datarun_analytics/upstream/LSM_20260124_ACTIVITY_OPERATIONAL_TOPOLOGY_PROFILE_2026-07-15.md): Step 0 source/configuration standing for the July 2026 LSM activity, including planned eligibility, supervisor/field-team topology, template structure, training/test observations, and the next observed-extraction boundary.
 
+2026-07-26:
+
+- [DENGUE_OUTBREAK_INVESTIGATION_ALJAWF_JUL_AUG_2026_ACTIVITY_OPERATIONAL_TOPOLOGY_PROFILE_2026-07-26.md](/home/hamza/datarun_analytics/upstream/DENGUE_OUTBREAK_INVESTIGATION_ALJAWF_JUL_AUG_2026_ACTIVITY_OPERATIONAL_TOPOLOGY_PROFILE_2026-07-26.md): Step 0 source/configuration standing for the Al Jawf dengue emergency campaign, including target/team/form topology, three-cycle capability, proposed-BI feasibility, source gaps, and the next observed-extraction boundary.
+
 SQL checks and builds:
 
 - `01_check_platform_canonical_contract.sql`
