@@ -26,5 +26,7 @@ and
 
 Contracts, builds, checks, deterministic metadata-shaped fixtures, provenance,
 and dashboard specifications can now proceed before production submissions
-arrive. The Step 0 profile retains only the narrow planning-denominator
-decision that source metadata cannot settle.
+arrive. The Step 0 profile records the owner-confirmed dynamic nine-day
+calendar, unavailable physical-plan denominators, one atomic materialized-fact
+boundary, and separate quality surface. No owner question currently blocks the
+next contract and build steps.

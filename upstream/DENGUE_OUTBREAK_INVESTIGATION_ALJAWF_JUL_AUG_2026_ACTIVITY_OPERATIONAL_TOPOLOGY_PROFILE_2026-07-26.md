@@ -21,15 +21,22 @@ The supplied project identifier is DataRun's internal project ID. The stable
 platform selector is `project_uid=lOFNXGnsxzr`; the activity selector is
 `activity_uid=VtTAdEjwDOb`.
 
-The activity owner states that emergency dengue work begins on the morning of
-2026-07-26 and lasts nine calendar days through 2026-08-03. Fogging revisits
-the same target through three iterations:
+The activity owner states that emergency dengue work lasts nine calendar days.
+Its operational calendar is driven by the current
+`activity.start_date::date`, so a later source change to the activity start
+date shifts every derived campaign date. The nine-day window is
+`[start_date::date, start_date::date + 9 days)`: day 1 is the start date and
+day 9 is start date plus 8 days. Fogging revisits the same target through three
+iterations:
 
-| iteration | campaign days | owner-stated dates |
+| iteration | campaign days | date derivation |
 | --- | --- | --- |
-| 1 | 1–3 | 2026-07-26 through 2026-07-28 |
-| 2 | 4–6 | 2026-07-29 through 2026-07-31 |
-| 3 | 7–9 | 2026-08-01 through 2026-08-03 |
+| 1 | 1–3 | start date through start date + 2 days |
+| 2 | 4–6 | start date + 3 days through start date + 5 days |
+| 3 | 7–9 | start date + 6 days through start date + 8 days |
+
+At the current configured start date of 2026-07-26, the inclusive campaign
+dates are 2026-07-26 through 2026-08-03.
 
 The management-provided
 [`dashboard_data.html`](../activities/dengue%20campaign/suggested%20initial%20bi%20facing%20by%20managment/dashboard_data.html)
@@ -63,10 +70,11 @@ requested synchronization diagnostic.
 
 DataRun records the activity as enabled under the enabled emergency project.
 Its configured `start_date` is `2026-07-26 21:00:00`; `end_date` and
-`planned_duration_days` are null. The owner-stated local campaign boundary
-above is therefore the current business evidence for the nine-day calendar.
-The configured platform timestamp remains source metadata and must not silently
-replace the owner-stated business day.
+`planned_duration_days` are null. The source start date supplies the calendar
+anchor; neither the null end date nor null planned duration supplies the
+campaign length. Analytics derives the owner-confirmed nine-day window from
+the current source start date rather than persisting the currently calculated
+end date as an independent rule.
 
 ## Operational Picture
 
@@ -154,7 +162,10 @@ a blocker for UID-based target identity or district rollup.
 Assignments establish target-location eligibility. They do not contain planned
 house counts, planned square metres, planned larval-source counts, or an
 entomology sampling quota. Those denominators are not present in the profiled
-DataRun topology.
+DataRun topology. The owner confirms there is currently no separate
+authoritative planning source for any of those quantities or quotas. Their
+absence does not block observed outputs or assignment-based reporting
+coverage, but no physical-work completion percentage may be claimed from them.
 
 ## Persona Occupancy And Reachability
 
@@ -253,7 +264,7 @@ It should confirm:
 | mosquito species distribution | indoor adult/larval options and outdoor multiselect species values | source-supported with separate adult, indoor-larval, and outdoor-larval grains |
 | female mosquitoes per room | no explicit female-total field; collected, fed, and gravid counts are present | unsupported as currently labelled; use source-faithful adult counts or approve a narrower derived label |
 | target maps | only 9 of 39 targets have a reusable or raw point; the other 30 have no source point | ship mapped targets with visible `9/39` coverage and retain complete non-map tables; do not invent coordinates |
-| planned houses, planned outdoor area, or planned larval-source totals | not present in assignments or the five templates | unresolved source gap; requires a declared planning source |
+| planned houses, planned outdoor area, planned larval-source totals, or entomology quotas | not present in assignments or the five templates, and the owner confirms no separate planning source | unavailable by owner decision; omit dependent targets, remaining quantities, and completion percentages while retaining observed outputs |
 
 Dashboard completion colours and percentages cannot be copied from the
 synthetic HTML. Their numerator, denominator, threshold, and zero-state rules
@@ -277,13 +288,37 @@ belong in the dengue operational analytics contract.
 | HI/CI/BI use house roots and positive/explored habitat counts | activity/date/area | the required building type and explored/positive counts are structurally present | source nulls and invalid denominators remain visible quality states | `candidate_domain_interpretation` |
 | complete target maps can be built now | target | 9 accepted/current points | 30 targets lack coordinates | `unresolved_source_gap` |
 
-## Narrow Owner Decision Still Needed
+## Owner Decisions Recorded
 
-1. **Planned denominators:** what source contains the planned number of
-   buildings/houses, outdoor square metres, and any planned larval-source count
-   by target and iteration? If no such source exists, the first dashboard can
-   show assignment/iteration reporting coverage and observed output totals, but
-   it must not claim percentage completion against synthetic targets.
+1. **Campaign calendar:** derive the complete nine-day window from the current
+   `activity.start_date::date`. If the source start changes, all derived day,
+   iteration, and closing-boundary dates change with it. The end boundary is
+   start date plus 9 days, exclusive.
+2. **Fogging iterations:** the same eligible fogging target is expected in
+   three iterations of three days each. The submitted fogging-cycle option
+   remains the fact dimension; the date-derived iteration is QA context.
+3. **Unavailable physical plans:** there is no current authoritative source
+   for planned indoor houses/buildings, planned outdoor square metres, planned
+   larval-source counts, or entomology sampling quotas/cadence. Metrics that
+   require those values are deferred, not estimated.
+4. **Available coverage:** assignment-based target/iteration reporting
+   coverage may be shown for the two fogging lanes. It must be labelled
+   reporting coverage rather than physical-work completion. Larval control and
+   entomology remain observed daily output without invented iterations or
+   completeness percentages.
+5. **Serving shape:** the primary analytical materialization must remain at
+   the lowest shared operational grain—one active submission event—not at a
+   dashboard aggregation. Dashboard groupings and cross-filtered summaries are
+   derived from that atomic surface.
+6. **Minimal active surface:** do not create a family of materialized
+   dashboard aggregates. Keep source identity, operational dimensions, and
+   event-local submitted measures in one atomic materialized fact. Add a
+   derived regular view only when a BI shape cannot be expressed safely from
+   the fact, such as selected-option expansion.
+7. **Quality isolation:** audit metadata, contradictions, conformance flags,
+   and quality findings do not belong as convenience columns on the primary
+   fact. They use a separate quality surface and owning checks. A primary-fact
+   column must have an accepted operational or analytical consumer.
 
 The synthetic HTML's team split, totals, example villages, thresholds, and
 female-density label require no separate confirmation because they are not
@@ -299,33 +334,41 @@ while non-map tables retain all 39 targets.
 
 ## Recommended Next Owning Layers
 
-Zero submissions do not block this sequence. Work can proceed metadata-first
-while the narrow denominator decision above is resolved:
+Zero submissions do not block this sequence. The accepted implementation path
+minimizes materialized serving state:
 
-1. Land a dengue observed-layer contract and an operational-analytics contract
-   that fix selectors, business dates, cycle precedence, grains, metrics,
-   denominators, null behavior, and quality states.
+1. Land one dengue atomic-fact contract that fixes selectors, the dynamic
+   nine-day calendar, event roles, event-local measures, allowed propagated
+   dimensions, null behavior, and source identity. Every proposed column must
+   name an accepted BI, metric, join, or drill-through consumer.
 2. Keep the generic `ref_core.activity_template_scope` current through its
-   tracked concurrent refresh, and capture named go-live target-membership
-   snapshots for each accepted denominator lane. Preserve a separate
-   current-live scope for later assignment changes.
-3. Build zero-row-safe, source-faithful observed interfaces for submission/root
-   context, indoor building details, outdoor fogged-area details, larval
-   habitats, indoor habitats/adult classifications, and outdoor habitats.
-4. Add deterministic metadata-shaped fixtures that exercise empty and non-empty
-   paths without entering production source or serving totals.
-5. Build checked target/iteration readiness and management projections. Keep
-   planned membership, observed work, dates/cycles, and metric calculations
-   separate.
-6. Specify and implement the management dashboard using the four-section visual
-   story from the HTML, but only with accepted metrics, truthful zero states,
-   source-backed filters, and visible map/data-quality coverage.
-7. Validate the first real fogging rows as a source-conformance acceptance
-   check; fix actual drift without treating their arrival as permission to
-   finish the already-defined assets.
-8. Install a short campaign operations check for source advancement,
-   conservation, assignment changes, missing targets/cycles, corrections,
-   option/version drift, and dashboard reconciliation through closeout.
+   tracked concurrent refresh, and capture named go-live membership in the
+   shared reference layer. The reference layer, rather than another dengue
+   aggregate MV, owns fixed/current target eligibility.
+3. Build one zero-row-safe materialized `dengue_event_fact` at active
+   `(submission_uid, event_id)` grain. Root, indoor-building, outdoor-area,
+   larval-habitat, indoor-habitat, indoor-adult-classification, and
+   outdoor-habitat rows coexist through explicit event roles. Root measures
+   remain on root rows; repeat measures remain on their own event rows so
+   joins and dashboard grouping cannot multiply them.
+4. Keep audit and conformance findings in a separate
+   `dengue_quality_issue` surface and owning checks. Start it as a regular view
+   unless measured query cost proves materialization is necessary.
+5. Add only thin regular views needed for safe BI operations, such as
+   multi-select option expansion or a target/iteration zero-state query.
+   These views derive from the atomic fact plus shared reference membership;
+   they do not persist dashboard aggregates.
+6. Add deterministic metadata-shaped fixtures that exercise empty, root,
+   repeat, multi-select, correction, null, and out-of-scope behavior without
+   entering production source or serving totals.
+7. Implement the management dashboard using query-time aggregation from the
+   atomic fact and thin views. Omit plan-dependent percentages, invented
+   thresholds, and unsupported labels; retain complete non-map tables beside
+   the source-backed 9/39 map coverage.
+8. Refresh the one atomic materialization in place, run its conservation
+   checks and the isolated quality check, then validate dashboard queries.
+   The first real submissions are source-conformance and drift evidence, not a
+   reason to redesign already metadata-defined assets.
 
 No new generic reference object, dashboard, metric, denominator, map, or
 database mutation belongs in Step 0.
@@ -336,6 +379,9 @@ database mutation belongs in Step 0.
 - using codes, names, pivots, raw form JSON, or sync timestamps as durable
   selectors or business time;
 - deriving house/area/source denominators from observed numerator rows;
+- persisting dashboard-level aggregate materialized views;
+- copying audit timestamps or convenience quality flags onto the primary fact
+  without an accepted analytical consumer;
 - treating current occupancy as historical staffing;
 - retroactively applying current reassignment to earlier submissions;
 - inventing target coordinates;
