@@ -23,7 +23,7 @@ install -m 0755 \
 install -m 0644 \
     "${scripts_directory}/11_refresh_lsm_serving_projections.sql" \
     "${scripts_directory}/12_lsm_operational_source_signature.sql" \
-    "${scripts_directory}/20_check_lsm_management_story.sql" \
+    "${scripts_directory}/23_check_lsm_field_event_fact.sql" \
     "${scripts_directory}/25_check_lsm_village_workday_status.sql" \
     "${scripts_directory}/27_check_lsm_field_intervention_selection.sql" \
     "${scripts_directory}/34_check_lsm_supervision_event_fact.sql" \

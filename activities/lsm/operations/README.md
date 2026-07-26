@@ -1,49 +1,49 @@
 # LSM Operational Refresh Control
 
-This directory retains the replayable host control for the materialized field
-and supervision event facts, the field intervention-selection companion, the
-target/workday status, and seven current operational dashboard projections.
-The tracked timer checks hourly from 06:00 through 19:00 Asia/Aden time and
-runs only when the source signature advances after the settle window. It does
-not run missed daytime checks as night catch-up runs. The data-quality
-projection is excluded and retains its last successful materialization pending
-a separate optimization pass.
+The single operational refresh door is
+`scripts/11_refresh_lsm_serving_projections.sql`. It refreshes exactly four
+active, finalized materialized surfaces:
 
-Run `scripts/11_refresh_lsm_serving_projections.sql` after a completed Airbyte
-source advance. It refreshes the small current team-identity dimension, the
-field and supervision event facts, the intervention-selection companion, the
-target/workday status, and the seven operational projections sequentially. The
-manual operator verifies its row-count footer before opening the dashboard.
+```text
+lsm_field_event_fact
+lsm_supervision_event_fact
+lsm_field_intervention_selection
+lsm_village_workday_status
+```
 
-`Completed` means the Airbyte job has finished applying `data_submission`,
-`events`, and `tall_canonical`; matching record totals alone do not prove that
-their values are settled. If the post-refresh conservation checks show that
-those inputs advanced during the refresh, wait for the Airbyte job to finish
-and replay this same full repository script. Do not patch individual dashboard
-tables on the host.
+They refresh sequentially in dependency order. Regular views evaluate live and
+need no refresh. Every other existing LSM materialization is deliberately
+outside this door and retains its last accepted rows until it is separately
+migrated or removed.
 
-The refresh computes the supporting identity dimension, facts, companions,
-and seven operational projections sequentially so only one layered
-calculation consumes PostgreSQL memory at a time. Each concurrent replacement
-keeps its previous successful rows readable until the new exact result is
-ready.
+Run the door after the source state you want to serve has settled. Each
+concurrent replacement keeps its previous successful rows readable until the
+new exact result is ready. Do not patch or refresh one of the four objects
+independently.
 
 The refresh retains a five-minute statement guard. The command prints each
-projection name and elapsed time; an error therefore identifies the exact step
+surface name and elapsed time; an error therefore identifies the exact step
 that stopped. A timeout still fails the run and does not acknowledge the
 source advance.
 
-Airbyte extraction metadata is private controller input only. Dashboard time,
-freshness, ordering, and tie-breaking continue to use the operational columns
-defined by the LSM contract. Reference/configuration changes outside the three
-canonical observation tables use their owning refresh before the tracked
-serving refresh.
+The optional scheduled controller may use transport metadata only to detect
+and settle a source advance. Dashboard time, ordering, and tie-breaking use the
+operational source columns defined by the LSM contract.
 
-## Target-List Refresh
+## Configuration-Time Reference Refreshes
+
+After settled activity, assignment, permission, template, or canonical-field
+configuration changes, refresh the shared activity/template family first:
+
+```bash
+ssh nmcp@postgresql.lab \
+  "sudo -u postgres psql -X -d datarun_meta -v ON_ERROR_STOP=1" \
+  < upstream/16_refresh_ref_core_activity_template_semantics.sql
+```
 
 Assignment, team-form permission, and form-eligibility metadata changes much
-less often than submissions. After such a change has settled, refresh only the
-dynamic reference target list first:
+less often than submissions. When an accepted LSM target-list rule is affected,
+refresh the dynamic target list next:
 
 ```bash
 ssh nmcp@postgresql.lab \
@@ -51,14 +51,14 @@ ssh nmcp@postgresql.lab \
   < upstream/12_refresh_ref_core_target_list.sql
 ```
 
-Then run the ordinary LSM serving refresh below. Do not add the target-list
-refresh to the hourly field-data path. The fixed campaign-start membership is
-not changed by this command.
+Then run the ordinary four-surface LSM refresh below. Neither shared reference
+refresh belongs in the routine observation-data path. The fixed campaign-start
+membership is not changed by the target-list refresh.
 
 ## Manual Campaign Refresh
 
-1. Confirm the hourly Airbyte job has finished, not merely that its three table
-   totals look equal.
+1. Confirm the source rows you want served have settled in
+   `data_submission`, `events`, and `tall_canonical`.
 2. From the repository checkout on the operator workstation, stream the tracked
    SQL to `postgresql.lab` (use `192.168.1.210` if hostname resolution fails):
 
@@ -68,16 +68,16 @@ ssh nmcp@postgresql.lab \
   < activities/lsm/scripts/11_refresh_lsm_serving_projections.sql
 ```
 
-3. Run the current management-story and target/workday acceptance checks:
+3. Run the four owning acceptance checks:
 
 ```bash
 ssh nmcp@postgresql.lab \
   "sudo -u postgres psql -X -d datarun_meta -v ON_ERROR_STOP=1" \
-  < activities/lsm/scripts/20_check_lsm_management_story.sql
+  < activities/lsm/scripts/23_check_lsm_field_event_fact.sql
 
 ssh nmcp@postgresql.lab \
   "sudo -u postgres psql -X -d datarun_meta -v ON_ERROR_STOP=1" \
-  < activities/lsm/scripts/25_check_lsm_village_workday_status.sql
+  < activities/lsm/scripts/34_check_lsm_supervision_event_fact.sql
 
 ssh nmcp@postgresql.lab \
   "sudo -u postgres psql -X -d datarun_meta -v ON_ERROR_STOP=1" \
@@ -85,12 +85,15 @@ ssh nmcp@postgresql.lab \
 
 ssh nmcp@postgresql.lab \
   "sudo -u postgres psql -X -d datarun_meta -v ON_ERROR_STOP=1" \
-  < activities/lsm/scripts/34_check_lsm_supervision_event_fact.sql
+  < activities/lsm/scripts/25_check_lsm_village_workday_status.sql
 ```
 
 4. Reload the dashboard after all four commands pass. If a check reports that
-   source and serving totals differ, wait for the Airbyte job to finish and
-   replay the full refresh; do not refresh one serving table independently.
+   source and serving totals differ, wait for the source state to settle and
+   replay the full four-surface refresh. The field-event check also prints
+   source-review contradictions separately. Those findings preserve conflicting
+   submitted statements for investigation and do not rewrite or reject an
+   otherwise source-faithful fact.
 
 ## PostgreSQL OOM Recovery
 
@@ -142,14 +145,13 @@ the service is accepted and dashboard query pressure has stopped.
 
 ## Optional Scheduled Refresh
 
-The simplest campaign schedule is the existing source-signature wrapper. Its
-timer checks hourly from 06:00 through 19:00 Asia/Aden time, skips unchanged
-source state, waits at least 10 minutes after the latest Airbyte extraction
-timestamp, runs the same sequential
-refresh, and accepts it with `20_check_lsm_management_story.sql`,
-`25_check_lsm_village_workday_status.sql`, and
-`27_check_lsm_field_intervention_selection.sql` before saving the source
-signature.
+The optional source-signature wrapper checks hourly from 06:00 through 19:00
+Asia/Aden time, skips unchanged source state, waits for its configured settle
+window, runs the same four-surface refresh, and accepts it with
+`23_check_lsm_field_event_fact.sql`,
+`34_check_lsm_supervision_event_fact.sql`,
+`27_check_lsm_field_intervention_selection.sql`, and
+`25_check_lsm_village_workday_status.sql` before saving the source signature.
 A refresh that overlaps advancing source fails acceptance without acknowledging
 that signature and is retried on a later timer run. This gives one controlled
 refresh per settled hourly source advance without coupling dashboard time

@@ -50,11 +50,11 @@ psql -X -v ON_ERROR_STOP=1 \
 
 psql -X -v ON_ERROR_STOP=1 \
     -d "$database_name" \
-    -f "${sql_directory}/20_check_lsm_management_story.sql"
+    -f "${sql_directory}/23_check_lsm_field_event_fact.sql"
 
 psql -X -v ON_ERROR_STOP=1 \
     -d "$database_name" \
-    -f "${sql_directory}/25_check_lsm_village_workday_status.sql"
+    -f "${sql_directory}/34_check_lsm_supervision_event_fact.sql"
 
 psql -X -v ON_ERROR_STOP=1 \
     -d "$database_name" \
@@ -62,7 +62,7 @@ psql -X -v ON_ERROR_STOP=1 \
 
 psql -X -v ON_ERROR_STOP=1 \
     -d "$database_name" \
-    -f "${sql_directory}/34_check_lsm_supervision_event_fact.sql"
+    -f "${sql_directory}/25_check_lsm_village_workday_status.sql"
 
 temporary_signature_file="$(mktemp "${state_directory}/.last_source_signature.XXXXXX")"
 printf '%s\n' "$source_signature" >"$temporary_signature_file"

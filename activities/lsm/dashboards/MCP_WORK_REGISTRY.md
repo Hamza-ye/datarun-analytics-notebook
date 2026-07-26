@@ -43,10 +43,9 @@ dashboard remains unchanged.
 
 Runtime standing: the dashboard uses seven native deferred tabs; every retained
 chart is present once, exactly five prominent native filters have checked
-cross-dataset targets/cascades, and no markdown component exists. All seven
-materialized metric names remain exact projections. A small one-row-per-team
-identity dimension is paid once per manual refresh, and thin management views
-add readable current occupants without changing metric rows or grains. The
+cross-dataset targets/cascades, and no markdown component exists. Legacy
+materialized metrics, their dashboard views, and the current team-identity
+rollup remain installed but are outside the active refresh boundary. The
 bounded metadata/layout validator and sequential data acceptance for all 30
 changed or newly created charts passed. Native heatmaps retain their required
 presentation through readable saved-metric aliases with the same checked
@@ -56,13 +55,13 @@ and user polish remain. The installed editor normalizes Big Number and native
 heatmap charts as compatible filter receivers; supported bar, mixed, and table
 charts retain explicit global cross-filter emission.
 
-Freshness standing: the timer is parked. During the campaign, operators run the
-repository-owned manual refresh after a completed Airbyte source advance. It
-refreshes the team-identity dimension, event facts, field companions, and seven
-operational projections sequentially. The quality projection is excluded and
-retains its last successful materialization pending a separate optimization
-pass. `data_submission`, `events`, and `tall_canonical` advance in one Airbyte
-job according to the current operator configuration.
+Refresh standing: the timer is parked. During the campaign, operators run the
+repository-owned manual refresh after the source state they want to serve has
+settled. It refreshes only `lsm_field_event_fact`,
+`lsm_supervision_event_fact`, `lsm_field_intervention_selection`, and
+`lsm_village_workday_status`, sequentially; each operation uses concurrent
+refresh. Other existing LSM materializations retain their last accepted rows
+outside the active refresh boundary.
 
 | date | action | asset type | Superset ID/UUID | title/name | source | status | note |
 | --- | --- | --- | --- | --- | --- | --- | --- |

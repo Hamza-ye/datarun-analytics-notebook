@@ -6,6 +6,10 @@
 -- entry; selected-team values and submitted management outputs remain local to
 -- their own detail event. No latest-report selection or field reconciliation
 -- occurs here.
+--
+-- Installation/schema-migration only: this script replaces relation
+-- identities and is not the operational refresh path. Use
+-- 11_refresh_lsm_serving_projections.sql for in-place concurrent refresh.
 
 \set ON_ERROR_STOP on
 \pset pager off

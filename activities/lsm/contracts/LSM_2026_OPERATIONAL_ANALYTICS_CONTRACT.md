@@ -555,52 +555,33 @@ lineage key. Required issue families include:
 Issues do not remove otherwise valid observed rows. No blended quality score is
 defined.
 
-Each declared public dashboard surface is an exact materialized serving
-projection of an internal calculation view with the same name plus `_source`:
-
-```text
-lsm_submission_status_workday
-lsm_field_progress_workday
-lsm_field_risk_response_workday
-lsm_breeding_source_size_detail
-lsm_supervision_progress_workday
-lsm_larvicide_reported_workday
-lsm_entomology_observation_summary
-lsm_data_quality_issue
-```
-
-The promoted field-management datasets read these materialized owners
-directly:
+The active operational refresh boundary contains exactly four finalized
+materialized surfaces:
 
 ```text
 lsm_field_event_fact
-lsm_village_workday_status
+lsm_supervision_event_fact
 lsm_field_intervention_selection
+lsm_village_workday_status
 ```
 
-Do not add a BI-facing regular view above them, a view-over-view composition,
-or a fourth aggregate that repeats their measures. The target/workday owner may
-carry its contracted additive field-event rollup so the complete target export
-does not require a separate composition. After the accepted field-chart
-rebase, field output, risk, intervention-type, product-application, and
-categorical-size charts read the promoted field event or intervention
-selection datasets directly. Target progress, field-team reporting coverage,
-planned-versus-actual workdays, target reporting status, and target
-drill/export read the promoted target/workday dataset directly. The old
-field-risk, intervention-category, size, field-progress, and campaign paths
-remain only where an existing non-field or mixed field/supervision claim still
-consumes them; no further migration is made on dashboard 194 under this slice.
+The field-management and supervision datasets read these materialized owners
+directly. Do not add another aggregate that repeats their measures. The
+target/workday owner may carry its contracted additive field-event rollup so
+the complete target export does not require a separate composition.
 
 The public names retain their contracted columns, grains, stable keys, metric
 semantics, and Superset mappings. Refresh them sequentially after each
-completed canonical source advance with
-`11_refresh_lsm_serving_projections.sql`; the repository-owned operational
-controller may invoke that script only after the relevant source signature has
-changed and settled. Concurrent refresh keeps the last successful result for
-each projection readable until its replacement is complete; a failed refresh
-must not expose partial rows. Airbyte extraction metadata is private controller
-state only and does not become operational dashboard time, ordering, or a
-tie-breaker.
+operator-selected settled source state with
+`11_refresh_lsm_serving_projections.sql`. Concurrent refresh keeps the last
+successful result for each surface readable until its replacement is complete;
+a failed refresh must not expose partial rows.
+
+Every other existing LSM materialization and its dependent dashboard view is
+outside the active refresh boundary. It retains its last accepted rows until a
+deliberate migration or deletion. An existing chart that still reads one of
+those excluded objects is not evidence that the object remains an active
+metric source.
 
 Management-facing dashboard compositions may add current team-occupant identity
 to these checked projections through a one-row-per-team rollup. The underlying

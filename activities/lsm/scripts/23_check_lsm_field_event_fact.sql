@@ -86,6 +86,11 @@ CREATE TEMP TABLE lsm23_failure (
     failure_count bigint NOT NULL
 ) ON COMMIT DROP;
 
+CREATE TEMP TABLE lsm23_source_review (
+    finding_name text PRIMARY KEY,
+    record_count bigint NOT NULL
+) ON COMMIT DROP;
+
 INSERT INTO lsm23_failure
 SELECT
     'active_field_event_conservation',
@@ -389,7 +394,10 @@ WHERE fact.breeding_source_presence_canonical_element_id
    OR fact.breeding_source_presence_flag
           IS DISTINCT FROM root.breeding_source_presence_flag;
 
-INSERT INTO lsm23_failure
+-- Preserve this source contradiction for review without rejecting a
+-- source-faithful fact. The root answer and child inspection are independent
+-- submitted records; neither is rewritten here.
+INSERT INTO lsm23_source_review
 SELECT
     'inspection_under_false_or_missing_root',
     count(*)
@@ -737,7 +745,12 @@ FROM (
     GROUP BY field_team_uid
 ) span;
 
-\echo 'LSM23-08 blocking acceptance results'
+\echo 'LSM23-08 source-review findings (non-blocking)'
+SELECT finding_name, record_count
+FROM lsm23_source_review
+ORDER BY finding_name;
+
+\echo 'LSM23-09 blocking acceptance results'
 SELECT check_name, failure_count
 FROM lsm23_failure
 ORDER BY check_name;

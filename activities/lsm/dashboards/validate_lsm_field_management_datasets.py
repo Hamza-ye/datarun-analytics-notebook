@@ -335,7 +335,7 @@ def validate_query(request_id, name, sql):
                 "database_id": 1,
                 "schema": "lsm_work",
                 "sql": sql,
-                "limit": 100,
+                "limit": 20,
             }
         },
     )

@@ -4,6 +4,10 @@
 -- determines its team and target location; those remain readable attributes.
 -- Accepted target-list rows create the zero-report population, while
 -- production field events add observed work, including repeated submissions.
+--
+-- Installation/schema-migration only: this script replaces relation
+-- identities and is not the operational refresh path. Use
+-- 11_refresh_lsm_serving_projections.sql for in-place concurrent refresh.
 
 \set ON_ERROR_STOP on
 \pset pager off

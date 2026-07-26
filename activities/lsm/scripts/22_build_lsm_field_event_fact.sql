@@ -5,6 +5,10 @@
 -- are pivoted only within their own event instance; the mandatory root
 -- source-presence answer is repeated as submission context. No target/workday
 -- aggregation or latest-submission selection occurs here.
+--
+-- Installation/schema-migration only: this script replaces relation
+-- identities and is not the operational refresh path. Use
+-- 11_refresh_lsm_serving_projections.sql for in-place concurrent refresh.
 
 \set ON_ERROR_STOP on
 \pset pager off
