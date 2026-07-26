@@ -95,6 +95,10 @@ SQL checks and builds:
   coordinate parity, extent, and geometry acceptance.
 - `15_refresh_ref_core_org_unit_geospatial.sql`: separate manual concurrent
   point-reference refresh after a settled shared coordinate-source advance.
+- `16_refresh_ref_core_activity_template_semantics.sql`: operational
+  concurrent refresh of the generic activity/template scope and declared
+  semantic-role family. Use this after settled activity/configuration changes;
+  keep script `10` for installation or schema migration only.
 
 ## Working Boundary
 

@@ -110,11 +110,11 @@ facts must retain their recorded assignment and team context.
 All five templates are enabled. Assignment forms and team permissions reconcile
 without missing-permission rows.
 
-`ref_core.activity_template_scope` has not refreshed since
-`2026-07-15 00:36:55+00`, before this activity was created, and currently has
-zero dengue rows. The source eligibility above is valid current evidence; the
-existing generic materialized scope needs a normal tracked refresh before
-downstream work consumes it. No dengue row currently exists in
+`ref_core.activity_template_scope` was refreshed in place through the tracked
+operational path at `2026-07-26 01:53:16+00`. It contains the five dengue
+activity/template rows above; all have
+`assignment_and_permission_eligible / valid` standing. No dengue row currently
+exists in
 `ref_core.activity_semantic_role`,
 `ref_core.activity_template_semantic_role`, or `ref_core.target_list`.
 
@@ -305,9 +305,10 @@ while the narrow denominator decision above is resolved:
 1. Land a dengue observed-layer contract and an operational-analytics contract
    that fix selectors, business dates, cycle precedence, grains, metrics,
    denominators, null behavior, and quality states.
-2. Refresh the existing generic `ref_core.activity_template_scope` and capture
-   named go-live target-membership snapshots for each accepted denominator
-   lane. Preserve a separate current-live scope for later assignment changes.
+2. Keep the generic `ref_core.activity_template_scope` current through its
+   tracked concurrent refresh, and capture named go-live target-membership
+   snapshots for each accepted denominator lane. Preserve a separate
+   current-live scope for later assignment changes.
 3. Build zero-row-safe, source-faithful observed interfaces for submission/root
    context, indoor building details, outdoor fogged-area details, larval
    habitats, indoor habitats/adult classifications, and outdoor habitats.

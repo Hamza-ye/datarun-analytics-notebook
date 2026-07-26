@@ -12,6 +12,11 @@
 -- generic surfaces. AMDD holder classification, stocktake selection, movement
 -- signs, product/unit, and accountability decisions stay in downstream AMDD
 -- supply contracts.
+--
+-- Installation/schema-migration boundary:
+-- this script drops and recreates relation identities. Do not use it for an
+-- operational refresh after downstream dependencies exist. Use
+-- 16_refresh_ref_core_activity_template_semantics.sql for in-place refresh.
 
 \pset null 'NULL'
 \pset pager off
