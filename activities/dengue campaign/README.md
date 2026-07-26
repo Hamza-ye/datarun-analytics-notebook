@@ -16,17 +16,16 @@ and
 
 - [Activity note](dengue-campaign-activity.md): supplied activity and project
   identifiers.
-- [Step 0 topology profile](../../upstream/DENGUE_OUTBREAK_INVESTIGATION_ALJAWF_JUL_AUG_2026_ACTIVITY_OPERATIONAL_TOPOLOGY_PROFILE_2026-07-26.md):
-  dated source/configuration standing, proposed-BI feasibility, unresolved
-  owner questions, and next-layer boundary.
+- [Current topology profile](../../upstream/DENGUE_OUTBREAK_INVESTIGATION_ALJAWF_JUL_AUG_2026_ACTIVITY_OPERATIONAL_TOPOLOGY_PROFILE_2026-07-27.md):
+  current source/reference/repeat-tree standing, proposed-BI feasibility,
+  owner questions, and the minimal next-layer boundary.
 - [Topology profiling SQL](scripts/00_profile_dengue_campaign_operational_topology.sql):
   replayable read-only queries for `postgresql.lab / datarun_meta`.
 - [Management presentation concept](suggested%20initial%20bi%20facing%20by%20managment/dashboard_data.html):
   synthetic dashboard-facing layout intent, not source or metric authority.
 
-Contracts, builds, checks, deterministic metadata-shaped fixtures, provenance,
-and dashboard specifications can now proceed before production submissions
-arrive. The Step 0 profile records the owner-confirmed dynamic nine-day
-calendar, unavailable physical-plan denominators, one atomic materialized-fact
-boundary, and separate quality surface. No owner question currently blocks the
-next contract and build steps.
+The current profile records the owner-confirmed dynamic nine-day calendar,
+unavailable physical-plan denominators, one atomic materialized-fact boundary,
+parent-answer propagation onto repeat rows, and a separate quality surface.
+It also records the two source decisions that must be settled before declaring
+fixed indoor reporting scope or production campaign totals.

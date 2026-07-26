@@ -3,7 +3,7 @@
 --
 -- This script reads current DataRun configuration, canonical projections, and
 -- existing shared reference surfaces. It creates no objects. Run it on the
--- intended analytics database after a completed source sync.
+-- intended analytics database when a fresh topology checkpoint is needed.
 
 \set activity_uid 'VtTAdEjwDOb'
 \set project_uid 'lOFNXGnsxzr'
@@ -128,7 +128,7 @@ SELECT
         ) AS duplicate_active_team_target_form_grain
 FROM assignment_scope;
 
-\echo '3) Activity/template eligibility from assignment forms and team permissions'
+\echo '3) Activity/template scope from assignment forms and team permissions'
 WITH activity_scope AS (
     SELECT id
     FROM public.activity
@@ -174,38 +174,94 @@ team_permissions AS (
     CROSS JOIN LATERAL jsonb_array_elements(
         COALESCE(NULLIF(team.form_permissions, '')::jsonb, '[]'::jsonb)
     ) AS permission
+),
+candidate_templates AS (
+    SELECT template_uid
+    FROM assignment_forms
+    UNION
+    SELECT template_uid
+    FROM team_permissions
+),
+assignment_summary AS (
+    SELECT
+        template_uid,
+        count(*) AS assignment_form_rows,
+        count(DISTINCT assignment_uid) AS assignments,
+        count(DISTINCT team_id) AS teams,
+        count(DISTINCT org_unit_id) AS target_org_units
+    FROM assignment_forms
+    GROUP BY template_uid
+),
+permission_summary AS (
+    SELECT
+        template_uid,
+        count(*) AS team_permission_rows,
+        count(*) FILTER (
+            WHERE can_add_submission
+        ) AS team_add_permission_rows,
+        count(DISTINCT team_id) FILTER (
+            WHERE can_add_submission
+        ) AS teams_with_add_permission
+    FROM team_permissions
+    GROUP BY template_uid
+),
+assignment_permission_summary AS (
+    SELECT
+        assignment_form.template_uid,
+        count(*) FILTER (
+            WHERE permission.can_add_submission
+        ) AS assignment_rows_with_add_permission,
+        count(*) FILTER (
+            WHERE permission.template_uid IS NULL
+               OR NOT permission.can_add_submission
+        ) AS assignment_rows_without_add_permission
+    FROM assignment_forms assignment_form
+    LEFT JOIN team_permissions permission
+        ON permission.team_id = assignment_form.team_id
+       AND permission.template_uid = assignment_form.template_uid
+    GROUP BY assignment_form.template_uid
 )
 SELECT
-    assignment_form.template_uid,
+    candidate.template_uid,
     template.code AS template_code,
     template.name AS template_name,
     template.version_uid AS current_template_version_uid,
     template.version_number AS current_template_version_number,
     template.deleted AS template_deleted,
-    count(*) AS assignment_form_rows,
-    count(DISTINCT assignment_form.assignment_uid) AS assignments,
-    count(DISTINCT assignment_form.team_id) AS teams,
-    count(DISTINCT assignment_form.org_unit_id) AS target_org_units,
-    count(*) FILTER (
-        WHERE permission.can_add_submission
-    ) AS rows_with_add_permission,
-    count(*) FILTER (
-        WHERE permission.template_uid IS NULL
-           OR NOT permission.can_add_submission
-    ) AS rows_without_add_permission
-FROM assignment_forms assignment_form
-LEFT JOIN team_permissions permission
-    ON permission.team_id = assignment_form.team_id
-   AND permission.template_uid = assignment_form.template_uid
+    COALESCE(assignment.assignment_form_rows, 0) AS assignment_form_rows,
+    COALESCE(assignment.assignments, 0) AS assignments,
+    COALESCE(assignment.teams, 0) AS assignment_teams,
+    COALESCE(assignment.target_org_units, 0) AS target_org_units,
+    COALESCE(permission.team_permission_rows, 0) AS team_permission_rows,
+    COALESCE(permission.team_add_permission_rows, 0)
+        AS team_add_permission_rows,
+    COALESCE(permission.teams_with_add_permission, 0)
+        AS teams_with_add_permission,
+    COALESCE(alignment.assignment_rows_with_add_permission, 0)
+        AS assignment_rows_with_add_permission,
+    COALESCE(alignment.assignment_rows_without_add_permission, 0)
+        AS assignment_rows_without_add_permission,
+    CASE
+        WHEN COALESCE(assignment.assignment_form_rows, 0) > 0
+         AND COALESCE(alignment.assignment_rows_without_add_permission, 0) = 0
+            THEN 'assignment_and_permission_eligible'
+        WHEN COALESCE(assignment.assignment_form_rows, 0) > 0
+         AND COALESCE(alignment.assignment_rows_with_add_permission, 0) = 0
+            THEN 'assignment_without_add_permission'
+        WHEN COALESCE(assignment.assignment_form_rows, 0) = 0
+         AND COALESCE(permission.team_add_permission_rows, 0) > 0
+            THEN 'permission_without_assignment'
+        ELSE 'partial_or_unresolved'
+    END AS scope_status
+FROM candidate_templates candidate
 LEFT JOIN public.data_template template
-    ON template.uid = assignment_form.template_uid
-GROUP BY
-    assignment_form.template_uid,
-    template.code,
-    template.name,
-    template.version_uid,
-    template.version_number,
-    template.deleted
+    ON template.uid = candidate.template_uid
+LEFT JOIN assignment_summary assignment
+    ON assignment.template_uid = candidate.template_uid
+LEFT JOIN permission_summary permission
+    ON permission.template_uid = candidate.template_uid
+LEFT JOIN assignment_permission_summary alignment
+    ON alignment.template_uid = candidate.template_uid
 ORDER BY template.code;
 
 \echo '4) Activity teams, assigned templates, targets, and current capability'
@@ -237,6 +293,31 @@ assignment_forms AS (
     CROSS JOIN LATERAL jsonb_array_elements_text(
         COALESCE(NULLIF(assignment.forms, '')::jsonb, '[]'::jsonb)
     ) AS form(template_uid)
+),
+team_permission_templates AS (
+    SELECT
+        team.id AS team_id,
+        permission ->> 'form' AS template_uid
+    FROM activity_teams team
+    CROSS JOIN LATERAL jsonb_array_elements(
+        COALESCE(NULLIF(team.form_permissions, '')::jsonb, '[]'::jsonb)
+    ) AS permission
+    WHERE COALESCE(
+            permission -> 'permissions',
+            '[]'::jsonb
+        ) ? 'ADD_SUBMISSIONS'
+),
+team_permission_summary AS (
+    SELECT
+        permission.team_id,
+        string_agg(
+            DISTINCT template.code,
+            ', ' ORDER BY template.code
+        ) AS add_permission_templates
+    FROM team_permission_templates permission
+    LEFT JOIN public.data_template template
+        ON template.uid = permission.template_uid
+    GROUP BY permission.team_id
 )
 SELECT
     team.uid AS team_uid,
@@ -249,6 +330,7 @@ SELECT
         DISTINCT template.code,
         ', ' ORDER BY template.code
     ) AS assigned_templates,
+    permission_summary.add_permission_templates,
     team.form_permissions,
     team.properties_map
 FROM activity_teams team
@@ -258,11 +340,14 @@ LEFT JOIN assignment_forms assignment_form
     ON assignment_form.team_id = team.id
 LEFT JOIN public.data_template template
     ON template.uid = assignment_form.template_uid
+LEFT JOIN team_permission_summary permission_summary
+    ON permission_summary.team_id = team.id
 GROUP BY
     team.uid,
     team.code,
     team.name,
     team.disabled,
+    permission_summary.add_permission_templates,
     team.form_permissions,
     team.properties_map
 ORDER BY team.code;
@@ -544,6 +629,7 @@ ORDER BY source_class;
 WITH configured_template(template_uid) AS (
     VALUES
         ('kU2nFDxt3IK'),
+        ('YJ1Gc0rxZty'),
         ('Jz1s5O9J5CF'),
         ('ONIaOpzoYAe'),
         ('Ls9TW9eSlYH'),
@@ -635,6 +721,7 @@ LEFT JOIN public.data_submission submission
     ON submission.template_uid = template.uid
 WHERE template.uid IN (
     'kU2nFDxt3IK',
+    'YJ1Gc0rxZty',
     'Jz1s5O9J5CF',
     'ONIaOpzoYAe',
     'Ls9TW9eSlYH',
@@ -662,6 +749,7 @@ LEFT JOIN public.canonical_element parent
     ON parent.id = element.parent_repeat_id
 WHERE element.template_uid IN (
         'kU2nFDxt3IK',
+        'YJ1Gc0rxZty',
         'Jz1s5O9J5CF',
         'ONIaOpzoYAe',
         'Ls9TW9eSlYH',
@@ -702,6 +790,21 @@ JOIN public.option_value option_value
 WHERE option_set.uid = 'MUmQQD7Ne5c'
 ORDER BY option_value.sort_order;
 
+\echo '12a) Indoor daily-performance campaign-day option contract'
+SELECT
+    option_set.uid AS option_set_uid,
+    option_set.name AS option_set_name,
+    option_value.uid AS option_uid,
+    option_value.code AS day_code,
+    option_value.name AS day_name,
+    option_value.sort_order,
+    option_value.deleted_at
+FROM public.option_set option_set
+JOIN public.option_value option_value
+    ON option_value.option_set_id = option_set.id
+WHERE option_set.uid = 'U9MjwDcNXMG'
+ORDER BY option_value.sort_order;
+
 \echo '13) Current reusable reference-surface standing'
 SELECT
     max(activity_template_scope_build_timestamp) AS scope_build_timestamp,
@@ -725,6 +828,23 @@ SELECT
     count(*) AS dengue_target_list_rows
 FROM ref_core.target_list
 WHERE activity_uid = :'activity_uid';
+
+SELECT
+    relationship_type,
+    count(*) AS relationship_rows,
+    count(*) FILTER (
+        WHERE current_flag
+    ) AS current_relationship_rows,
+    count(DISTINCT team_uid) FILTER (
+        WHERE current_flag
+    ) AS current_teams,
+    count(DISTINCT target_org_unit_uid) FILTER (
+        WHERE current_flag
+    ) AS current_targets
+FROM ref_core.relationship
+WHERE activity_uid = :'activity_uid'
+GROUP BY relationship_type
+ORDER BY relationship_type;
 
 \echo '14) Current target point/geometry coverage'
 WITH activity_scope AS (
@@ -864,7 +984,41 @@ SELECT
     ) AS events_without_tall_values,
     (SELECT count(*) FROM duplicate_value_keys) AS duplicate_value_keys;
 
-\echo '17) Observed contexts outside current planned eligibility'
+\echo '16a) Current event-role tree'
+WITH active_submissions AS (
+    SELECT submission.*
+    FROM public.data_submission submission
+    WHERE submission.activity_uid = :'activity_uid'
+      AND NOT COALESCE(submission.deleted, false)
+      AND submission.deleted_at IS NULL
+)
+SELECT
+    template.code AS template_code,
+    event.event_type,
+    CASE
+        WHEN event.parent_event_id IS NULL THEN 'submission_root'
+        ELSE repeat_element.safe_name
+    END AS event_role,
+    count(*) AS event_rows,
+    count(DISTINCT event.submission_uid) AS submissions
+FROM public.events event
+JOIN active_submissions submission
+    ON submission.uid = event.submission_uid
+LEFT JOIN public.data_template template
+    ON template.uid = event.template_uid
+LEFT JOIN public.canonical_element repeat_element
+    ON repeat_element.id = event.event_ce_id
+WHERE event.deleted_at IS NULL
+GROUP BY
+    template.code,
+    event.event_type,
+    CASE
+        WHEN event.parent_event_id IS NULL THEN 'submission_root'
+        ELSE repeat_element.safe_name
+    END
+ORDER BY template.code, event.event_type, event_role;
+
+\echo '17) Recorded submission context versus current assignment/permission scope'
 WITH active_submissions AS (
     SELECT submission.*
     FROM public.data_submission submission
@@ -891,17 +1045,53 @@ current_eligibility AS (
     ) AS form(template_uid)
     WHERE NOT COALESCE(assignment.deleted, false)
       AND assignment.deleted_at IS NULL
+),
+team_permission AS (
+    SELECT
+        team.uid AS team_uid,
+        permission ->> 'form' AS template_uid
+    FROM public.team team
+    JOIN public.activity activity
+        ON activity.id = team.activity_id
+       AND activity.uid = :'activity_uid'
+    CROSS JOIN LATERAL jsonb_array_elements(
+        COALESCE(NULLIF(team.form_permissions, '')::jsonb, '[]'::jsonb)
+    ) AS permission
+    WHERE COALESCE(
+            permission -> 'permissions',
+            '[]'::jsonb
+        ) ? 'ADD_SUBMISSIONS'
 )
 SELECT
+    submission.template_uid,
+    template.code AS template_code,
     count(*) AS active_submissions,
     count(*) FILTER (
-        WHERE eligibility.assignment_uid IS NULL
-    ) AS observations_outside_current_eligibility
+        WHERE recorded_assignment.uid IS NOT NULL
+    ) AS recorded_assignment_uid_resolves,
+    count(*) FILTER (
+        WHERE eligibility.assignment_uid IS NOT NULL
+    ) AS current_team_target_form_matches,
+    count(*) FILTER (
+        WHERE permission.team_uid IS NOT NULL
+    ) AS current_team_add_permission_matches,
+    count(*) FILTER (
+        WHERE eligibility.assignment_uid IS NOT NULL
+          AND permission.team_uid IS NOT NULL
+    ) AS current_team_target_template_eligible
 FROM active_submissions submission
+LEFT JOIN public.data_template template
+    ON template.uid = submission.template_uid
+LEFT JOIN public.assignment recorded_assignment
+    ON recorded_assignment.uid = submission.assignment_uid
 LEFT JOIN current_eligibility eligibility
-    ON eligibility.assignment_uid = submission.assignment_uid
-   AND eligibility.team_uid = submission.team_uid
+    ON eligibility.team_uid = submission.team_uid
    AND eligibility.org_unit_uid = submission.org_unit_uid
-   AND eligibility.template_uid = submission.template_uid;
+   AND eligibility.template_uid = submission.template_uid
+LEFT JOIN team_permission permission
+    ON permission.team_uid = submission.team_uid
+   AND permission.template_uid = submission.template_uid
+GROUP BY submission.template_uid, template.code
+ORDER BY template.code;
 
 COMMIT;
