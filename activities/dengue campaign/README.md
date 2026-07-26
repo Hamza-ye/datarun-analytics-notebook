@@ -24,8 +24,9 @@ and
 - [Management presentation concept](suggested%20initial%20bi%20facing%20by%20managment/dashboard_data.html):
   synthetic dashboard-facing layout intent, not source or metric authority.
 
-The current profile records the owner-confirmed dynamic nine-day calendar,
-unavailable physical-plan denominators, one atomic materialized-fact boundary,
-parent-answer propagation onto repeat rows, and a separate quality surface.
-It also records the two source decisions that must be settled before declaring
-fixed indoor reporting scope or production campaign totals.
+The current profile records the owner-confirmed dynamic nine-day calendar, the
+supplied indoor house plan, the still-unavailable outdoor/larval/entomology
+plan quantities, one atomic materialized-fact boundary, parent-answer
+propagation, and a separate quality surface. It also records the
+owner-declared test submissions and the two plan-scope/cycle decisions that
+remain before the implementation plan is fixed.

@@ -2,9 +2,9 @@
 
 Date: 2026-07-27
 
-Status: current source, reference, repeat-tree, and proposed-BI feasibility
-profile. This defines the boundary for the next dengue contract. It is not the
-fact build, a target-list declaration, an aggregate metric table, or a
+Status: current source, reference, repeat-tree, planning-input, and proposed-BI
+feasibility profile. This defines the boundary for the next dengue contract.
+It is not the fact build, target-plan load, aggregate metric table, or
 dashboard specification.
 
 ## Scope And Authority
@@ -23,340 +23,351 @@ Shared source and reference semantics remain governed by:
 - `ACTIVITY_OPERATIONAL_TOPOLOGY_DISCOVERY_PLAYBOOK.md`.
 
 The management-provided `dashboard_data.html` is presentation intent with
-synthetic data. It helps prioritize the initial BI story, but its values,
-teams, targets, thresholds, coordinates, and formulas are not source
-authority.
+synthetic data. It prioritizes the initial BI story, but its values, teams,
+targets, thresholds, coordinates, and formulas are not source authority.
 
-## Settled Campaign Rules
+## Settled Owner Rules
 
-The campaign calendar is driven by the current
-`activity.start_date::date`. The configured source value is
-`2026-07-26 21:00:00`, so the current operational date anchor is
-`2026-07-26`.
+### Campaign calendar
 
-The owner-defined campaign window is nine calendar days:
+The campaign has not yet started operationally. The current configured
+`activity.start_date` is `2026-07-26 21:00:00`, but it may still change.
+
+All campaign dates must be derived at refresh/query time from the current
+`activity.start_date::date`; no independently maintained end date is allowed.
+The campaign window is:
 
 ```text
 [activity.start_date::date, activity.start_date::date + 9 days)
 ```
 
-The inclusive current dates are 2026-07-26 through 2026-08-03. Fogging uses
-three cycles:
+Fogging cycles are:
 
-| cycle | campaign days | date offsets |
+| cycle | campaign days | offsets from start date |
 | --- | --- | --- |
 | 1 | 1–3 | 0–2 |
 | 2 | 4–6 | 3–5 |
 | 3 | 7–9 | 6–8 |
 
-The submitted fogging-cycle option is the fact dimension. The expected cycle
-derived from the calendar is quality evidence only.
+The submitted fogging-cycle option is the fact dimension. The date-derived
+expected cycle is separate quality evidence.
 
-There is no current source for planned indoor houses, planned outdoor square
-metres, planned larval-source totals, or entomology quota/cadence. Those gaps
-do not block observed reporting. They do block physical-work completion
-percentages.
+### Active templates
 
-## Current Source Checkpoint
-
-The replayable read-only profile completed against
-`postgresql.lab / datarun_meta` at:
+A template is active for this activity only when it is present on both:
 
 ```text
-database timestamp: 2026-07-26 23:21:43.026045+00
+active assignment.forms
+AND
+the assigned team's ADD_SUBMISSIONS form permission
+```
+
+Repository text from an earlier source state does not keep a removed template
+active. Current source configuration always wins after the source is
+reconciled.
+
+### Event rows
+
+The primary analytical grain is one active `(submission_uid, event_id)`.
+Root and repeat events remain in one table, distinguished by `event_type` and
+`event_role`.
+
+Every repeat row receives:
+
+- all answers from its parent root;
+- all applicable common dimensions; and
+- its own repeat-local answers.
+
+Parent answers are not replaced with nulls. Sibling-repeat answers are not
+copied across roles. Root-level measures are counted with
+`event_type = 'root'`; repeat measures are counted only through their matching
+`event_role`.
+
+### Test observations
+
+The activity owner directed three users to submit free-form test entries:
+
+```text
+777184249
+777700164
+773347456
+```
+
+All six current active submissions are declared tests:
+
+```text
+BLaj6WKwCHg
+Pw6IPUIMllh
+g0QfrZYgkMu
+lqO2r2vk0tM
+doaQ6bHMDQV
+PvPrsNg54va
+```
+
+They may be used to validate field layout, repeat behavior, option resolution,
+and output parity. They are not campaign observations or BI totals. Production
+extraction will exclude these exact submission UIDs; it will not permanently
+exclude the three users or infer test state from free text.
+
+## Post-Sync Source Checkpoint
+
+The source was manually synchronized by the owner. The replayable profile then
+completed against `postgresql.lab / datarun_meta` at:
+
+```text
+database timestamp: 2026-07-26 23:52:45.221822+00
 database timezone:  Etc/UTC
 ```
 
-Airbyte columns are not business time or activity freshness authority. This
-profile uses source identities, source-created/modified lifecycle evidence,
-configured activity dates, and submitted operational dates.
+Airbyte columns are transport metadata. They are not business time, template
+authority, or campaign freshness evidence.
 
 Current platform counts:
 
 | source | current standing |
 | --- | ---: |
-| assignments | 83 total; 78 active; 5 deleted |
+| assignments | 222 total; 204 active; 18 deleted |
 | activity teams | 10 |
-| active assignment targets | 39 |
-| active submissions | 6 |
-| active events | 20: 6 roots and 14 repeats |
-| active canonical values | 186 |
-| event instances without canonical values | 0 |
-| duplicate active canonical value keys | 0 |
+| active assignment targets | 68 |
+| declared test submissions | 6 |
+| test events | 20: 6 roots and 14 repeats |
+| test canonical values | 186 |
+| test event instances without canonical values | 0 |
+| duplicate active test value keys | 0 |
 
-All 39 assignment targets resolve through their parent, district, and Al Jawf
-governorate hierarchy. Nine have a reusable point; 30 do not.
+All six test submissions now resolve to active assignments and exact current
+team/target/template eligibility.
 
-## Current Planned Topology
+## Current Active Topology
 
-| teams | assignment capability | targets |
-| --- | --- | ---: |
-| 101–102 | indoor and outdoor entomology | 13 shared targets |
-| 201 | outdoor fogging | 13 |
-| 301–307 | old indoor fogging form and larval control | 39 |
+`ref_core.activity_template_scope` was refreshed in place after the manual
+source sync at `2026-07-26 23:51:17.593641+00`.
+
+Exactly five current templates are active:
+
+| lane | template UID | template code | assignment rows | teams | targets | reference status |
+| --- | --- | --- | ---: | ---: | ---: | --- |
+| indoor daily fogging performance | `YJ1Gc0rxZty` | `fog_spray_1060101_indoor_daily_team_performance` | 68 | 7 | 68 | `assignment_and_permission_eligible / valid` |
+| outdoor fogging | `Jz1s5O9J5CF` | `fog_spray_10602_outdoor` | 68 | 1 | 68 | `assignment_and_permission_eligible / valid` |
+| indoor entomology | `ONIaOpzoYAe` | `indoor_ent_surveillance_101` | 68 | 2 | 68 | `assignment_and_permission_eligible / valid` |
+| outdoor entomology | `Ls9TW9eSlYH` | `outdoor_ent_surveillance_102` | 68 | 2 | 68 | `assignment_and_permission_eligible / valid` |
+| larval control | `BoEmHvJUEpb` | `outdoor_lsm_103v2` | 68 | 7 | 68 | `assignment_and_permission_eligible / valid` |
+
+Team/target allocation:
+
+| teams | current capability | target allocation |
+| --- | --- | --- |
+| 101–102 | both entomology templates | 34 targets each; 68 unique |
+| 201 | outdoor fogging | 68 |
+| 301–307 | indoor daily fogging and larval control | 10, 10, 14, 7, 7, 4, and 16 targets |
 
 There are no activity-scoped managed-team relationships and no Team or OrgUnit
-selection fields in the six candidate templates. The source therefore does
-not provide a supervisor relationship. Team UID/code remains the operational
-persona dimension; current user occupancy does not create supervision or merge
-teams.
+selection fields in the five active templates. The source therefore does not
+provide a supervisor relationship. Team UID/code remains the operational
+persona dimension.
 
-### Template Scope
+The 68 assignment targets have complete platform hierarchy resolution. Twenty
+have a shared/reusable point; 48 do not.
 
-`ref_core.activity_template_scope` was refreshed in place at
-`2026-07-26 23:13:18.753495+00` and now exposes six activity/template rows:
+## Supplied Target Workbook
 
-| role candidate | template UID | template code | assignment rows / teams / targets | add-permission teams | reference status |
-| --- | --- | --- | --- | ---: | --- |
-| indoor daily worker performance | `YJ1Gc0rxZty` | `fog_spray_1060101_indoor_daily_team_performance` | 0 / 0 / 0 | 7 | `permission_without_assignment` |
-| old indoor building execution | `kU2nFDxt3IK` | `fog_spray_10601_indoor` | 39 / 7 / 39 | 0 | `assignment_without_add_permission` |
-| outdoor fogging | `Jz1s5O9J5CF` | `fog_spray_10602_outdoor` | 13 / 1 / 13 | 1 | `assignment_and_permission_eligible` |
-| indoor entomology | `ONIaOpzoYAe` | `indoor_ent_surveillance_101` | 26 / 2 / 13 | 2 | `assignment_and_permission_eligible` |
-| outdoor entomology | `Ls9TW9eSlYH` | `outdoor_ent_surveillance_102` | 26 / 2 / 13 | 2 | `assignment_and_permission_eligible` |
-| larval control | `BoEmHvJUEpb` | `outdoor_lsm_103v2` | 39 / 7 / 39 | 7 | `assignment_and_permission_eligible` |
-
-The source changed after the 2026-07-26 zero-row profile. Teams 301–307 lost
-permission for the assigned old indoor form and gained permission for a new
-daily worker-performance form that has not been added to the assignments.
-This is a source configuration transition, not an analytics role decision.
-
-## What The Shared Reference Layer Does Here
-
-No new dengue-specific reference table is needed.
-
-| existing surface | dengue use |
-| --- | --- |
-| `ref_core.activity_template_scope` | Shows current assignment/form/permission alignment and template structure. It does not select or discard observed facts. |
-| `ref_core.relationship` | Supplies current assignment scope and current team occupancy. It does not rewrite the team, target, or assignment recorded on a submission. |
-| `ref_core.platform_org_unit` and shared admin references | Supply stable target identity and target → local area → district → governorate context. |
-| `ref_core.platform_org_unit_point` | Supplies the nine reusable target points without copying or inventing coordinates. |
-| `ref_core.target_list_snapshot_membership` | Will hold insert-once fogging go-live target membership once the indoor form configuration is resolved. |
-| `ref_core.target_list` | Will expose named current and go-live target membership used for fogging reporting coverage. It currently has zero dengue rows. |
-
-The target list holds target membership only. Three cycle expectations are
-derived by crossing each accepted fogging target with cycle options 1–3; they
-do not require another reference table.
-
-Larval and entomology target lists are not required for the initial observed
-output because the owner has not declared a quota or completeness
-denominator.
-
-## Observed Participation And Event Trees
-
-The first six active submissions are now available:
-
-| template | roots | repeat roles and rows |
-| --- | ---: | --- |
-| indoor daily worker performance | 1 | `spray_workers`: 2 |
-| old indoor building execution | 0 | none observed |
-| outdoor fogging | 1 | `fogged_area`: 2 |
-| larval control | 2 | `larvalHabitats`: 4 |
-| indoor entomology | 1 | `habitats`: 2; `adultClassification`: 2 |
-| outdoor entomology | 1 | `habitats`: 2 |
-
-The platform lineage is unambiguous:
+The owner promoted the `target` sheet in:
 
 ```text
-root event:
-    event_type = 'root'
-    event_id = submission_uid
-    parent_event_id IS NULL
-
-repeat event:
-    event_type = 'repeat'
-    event_ce_id identifies the repeat canonical element
-    parent_event_id = root event_id
+.review/خط سير الرش الضبابي الجوف 2026.xlsx
 ```
 
-All six submissions carry a recorded assignment UID, team UID, org-unit UID,
-and template UID. The recorded assignment UIDs no longer resolve to
-`public.assignment`, and none of the three observed target org units appears
-in the activity's 39 current assignment targets. All recorded teams still have
-current add permission for their submitted templates.
+as planning evidence from which the required columns may be selected and
+loaded into the campaign schema. The `.review` workbook itself will not become
+a runtime database dependency. The accepted columns will first be extracted
+into a tracked activity input with a reproducible loader.
 
-Three of the six submitted operational dates precede the campaign start date.
-Several free-text values explicitly say `test`, but the source has no durable
-test-submission flag. These rows are useful conformance evidence; their
-campaign-total treatment needs the owner decision recorded below.
+Workbook standing:
 
-## Repeat Meaning And Parent Context
+| check | result |
+| --- | ---: |
+| target rows | 57 |
+| distinct target codes | 57 |
+| target codes resolving exactly to `public.org_unit.code` | 57 |
+| duplicate or unresolved target codes | 0 |
+| planned houses | 7,421 |
+| planned population | 45,922 |
 
-| template/event role | row meaning | parent context copied onto the row |
+Indoor route distribution:
+
+| team | targets | planned houses | planned population |
+| --- | ---: | ---: | ---: |
+| 301 | 10 | 1,104 | 5,720 |
+| 302 | 10 | 1,097 | 5,712 |
+| 303 | 14 | 1,615 | 15,272 |
+| 304 | 7 | 468 | 2,593 |
+| 305 | 7 | 1,066 | 6,311 |
+| 306 | 4 | 941 | 4,759 |
+| 307 | 5 | 1,130 | 5,555 |
+
+All 57 workbook targets are present in the 68 current assignments. The 11
+additional assignments are the complete `معميره` group under Al Maton, all
+assigned to team 307:
+
+```text
+16062110600 through 16062110610
+```
+
+One outdoor test submission uses `16062110601`.
+
+The smallest proposed planning input is one
+`dengue_work.dengue_target_plan` row per activity and target, carrying only:
+
+- activity UID;
+- resolved target org-unit UID and source code;
+- planned houses; and
+- planned population.
+
+Team, name, administrative hierarchy, and point context come from current
+DataRun/reference sources rather than being duplicated from the workbook.
+Cycle rows are derived by crossing the accepted target plan with cycles 1–3;
+they are not stored as another planning table.
+
+## Manual Pivot Evidence
+
+The five matching `pivot.fact_{template.code}` tables currently contain the
+same six test submissions and 20 event rows as the canonical source:
+
+| pivot example | roots | repeats |
+| --- | ---: | ---: |
+| indoor daily fogging | 1 | 2 |
+| outdoor fogging | 1 | 2 |
+| indoor entomology | 1 | 4 |
+| outdoor entomology | 1 | 2 |
+| larval control | 2 | 4 |
+
+The pivots demonstrate the desired wide-row behavior: root answers, recorded
+team/target context, and option labels/UIDs are copied onto repeat rows.
+
+They remain example and parity evidence only because:
+
+- refresh is manually requested;
+- canonical dates are often rendered as text;
+- they include transport/audit columns not wanted in the dengue fact; and
+- canonical active-source filtering and typed values still come from
+  `data_submission + events + tall_canonical`.
+
+No build or refresh depends on the pivot tables.
+
+## Active Event Trees
+
+| template/event role | event-row meaning | parent answers copied onto repeats |
 | --- | --- | --- |
-| old indoor root | one indoor fogging submission | submission/team/target and root fogging answers |
-| `foggingDetails` | one recorded building detail | date, cycle, control type, location label, workers, pumps, pesticide and fuel totals |
-| indoor daily root | one team/day/cycle performance submission | submission/team/target, spray date, submitted campaign day, cycle |
+| indoor daily root | one team/day/cycle performance submission | spray date, submitted campaign day, cycle, team, target |
 | `spray_workers` | one worker-performance detail | all indoor-daily root answers |
-| outdoor fogging root | one outdoor fogging submission | submission/team/target, date, cycle, control type, location label |
+| outdoor fogging root | one outdoor fogging submission | date, cycle, control type, location, team, target |
 | `fogged_area` | one reported sprayed-area detail | all outdoor-fogging root answers |
-| larval root | one larval-control submission | submission/team/target, date/time, control type, location label |
+| larval root | one larval-control submission | date/time, control type, location, team, target |
 | `larvalHabitats` | one habitat/source-type observation carrying a submitted source count | all larval root answers |
-| indoor-entomology root | one inspected building/sampling submission | building, date, rooms, people, collection method, conditions, adult-presence and surveillance context |
+| indoor-entomology root | one inspected building/sampling submission | building, date, rooms, people, method, conditions, surveillance context, team, target |
 | indoor `habitats` | one indoor habitat-type count group | all indoor-entomology root answers |
 | `adultClassification` | one adult-species classification group | all indoor-entomology root answers |
-| outdoor-entomology root | one outdoor sampling submission | date and surveillance context |
+| outdoor-entomology root | one outdoor sampling submission | date, surveillance context, team, target |
 | outdoor `habitats` | one outdoor habitat observation/count group | all outdoor-entomology root answers |
 
-The first indoor-entomology observation settles the earlier
-`HabitatsExplored` question. A `habitats` repeat contains an
-`IndoorHabitatType` plus numeric `HabitatsExplored` and `HabitatsPositive`
-answers. The two current repeats report `2 explored / 1 positive` and
-`5 explored / 2 positive`. Therefore:
+The test observations confirm that an indoor `habitats` repeat contains an
+`IndoorHabitatType` plus numeric `HabitatsExplored` and
+`HabitatsPositive` answers. The repeat row is not one individually inspected
+container.
 
-- the repeat row is not one individually inspected container;
-- `HabitatsExplored` is the submitted count for the habitat type represented
-  by that repeat; and
-- `HabitatsPositive` is the submitted positive count for any mosquito larvae,
-  as confirmed by the owner.
+`HabitatsPositive` means positive for any mosquito larvae. Species fields may
+classify a record as containing an Aedes/dengue-vector selection, but they
+cannot allocate an undivided positive count among multiple selected species.
 
-Species fields can classify a record as containing an Aedes/dengue-vector
-selection. They cannot allocate an undivided positive count among multiple
-selected species. BI labels must preserve that distinction.
+## Reference And Analytical Boundary
 
-## Atomic Fact Shape
+Existing shared reference surfaces provide:
 
-The primary fact grain is:
+- active activity/template eligibility from
+  `ref_core.activity_template_scope`;
+- current assignment and occupancy relationships from
+  `ref_core.relationship`;
+- stable platform target identity and hierarchy;
+- reusable target points; and
+- option/reference identity.
+
+The supplied workbook adds activity-owned planning values, not observed facts.
+Its selected rows will live once in `dengue_work.dengue_target_plan`; the same
+57 rows will not be copied into another dengue reference table. If a future
+shared consumer requires named `ref_core.target_list` exposure, it can be
+derived from the owning plan without duplicating membership storage.
+
+## Minimal Physical Model
 
 ```text
-one active (submission_uid, event_id)
+tracked selected target-plan input
+             |
+             v
+dengue_work.dengue_target_plan
+  regular table, one activity + target
+  planned houses and population
+
+public.data_submission
++ public.events
++ public.tall_canonical
++ canonical metadata
++ existing ref_core context
+             |
+             v
+dengue_work.dengue_event_fact
+  one materialized view
+  one active non-test submission event
+  root answers copied onto repeat rows
+  all source fields available at their applicable role
+  only accepted row-level derived measures
+             |
+             +--> optional regular species-expansion view
+             +--> separate regular dengue_quality_issue view
+             |
+             v
+Superset datasets and query-time aggregation
 ```
 
-Root and repeat events coexist in one wide materialized fact. The row contract
-is:
+Physical additions:
 
-1. A root row contains its root answers.
-2. Every repeat row receives a copy of all answers from its parent root.
-3. A repeat row also contains its own repeat-local answers.
-4. Sibling repeat answers are not copied across repeat roles.
-5. Repeat-container JSON is not an analytical measure; typed canonical child
-   values are used.
-6. `event_type` and `event_role` make every count and calculation an explicit
-   filter.
-
-This deliberately prevents the null-parent-answer problem. It also means a
-root measure must be aggregated only with `event_type = 'root'`; repeat-local
-measures must be aggregated only with their matching `event_role`.
-
-### Common Dimensions
-
-These dimensions are copied to every applicable root and repeat row:
-
-- project and activity identity;
-- template UID, template version UID, operational lane, `event_type`, and
-  `event_role`;
-- submission UID, event ID, parent event ID, and repeat index;
-- recorded assignment UID, team UID/code/name, and target org-unit UID/code/name;
-- target local area, district, and governorate;
-- submitted operational date, derived campaign day, and campaign-window
-  context; and
-- submitted cycle on fogging rows, plus submitted campaign day on the new
-  indoor daily form.
-
-The recorded assignment UID is retained as lineage but is not used to replace
-the recorded team or target with a current assignment. Supervisor is omitted
-because no source relationship exists. It can be added later if a real
-relationship is configured.
-
-Form-specific fields remain available on their applicable event roles. The
-primary fact does not add Airbyte columns, source audit timestamps, convenience
-quality flags, or dashboard aggregates.
+- one new schema: `dengue_work`;
+- one small regular target-plan table;
+- one materialized atomic event fact;
+- no materialized dashboard aggregates;
+- at most one regular species-expansion view; and
+- one separate regular quality view, with no quality flags on the fact.
 
 ## Source-Exact Measures Available
 
 | lane | safe initial measures |
 | --- | --- |
-| indoor daily performance | reported houses sprayed, worker-detail rows, pump units, diesel litres, petrol litres; sliced by team/date/day/cycle/target/admin geography |
-| old indoor execution, if retained | recorded building rows, rooms, population, root worker/pump/pesticide/fuel quantities |
+| indoor daily fogging | reported houses sprayed, worker-detail rows, pump units, diesel litres, petrol litres; sliced by team/date/day/cycle/target/geography |
 | outdoor fogging | sprayed-area detail rows, submitted length and width, reported rectangular area `length × width`, pumps, workers, pesticide and fuel quantities |
 | larval control | submitted breeding-habitat count, larval-stage presence, species, intervention type, product quantities, dimensions, community participation |
 | indoor entomology | inspected building roots, rooms, people slept, explored habitat count, positive habitat count for any mosquito larvae, adult collected/fed/gravid counts, adult and larval species |
 | outdoor entomology | habitat rows and submitted habitat count, size, larval presence, L4/pupa density per dip, species, wetness/environment context, sample-to-lab status |
 
 Species expansion and WHO-style HI/CI/BI calculations belong in a thin
-derived/BI layer. The atomic fact retains all required source answers; no
-aggregate materialization is needed.
+derived/BI layer. The atomic fact retains their source inputs; no aggregate
+materialization is required.
 
-Plan-dependent totals, remaining quantities, physical completion percentages,
-traffic-light thresholds, and complete maps remain unavailable. Fogging
-target/cycle reporting coverage becomes available after the target-list
-configuration is resolved and snapshotted.
+Plan-dependent outdoor-area, larval, and entomology quotas remain unavailable.
+Traffic-light thresholds and complete maps remain unsupported.
 
-## Minimal Active Model
+## Remaining Owner Questions
 
-```text
-public.data_submission
-+ public.events
-+ public.tall_canonical
-+ canonical template metadata
-             |
-             v
-existing ref_core identity/scope/geography
-             |
-             v
-one materialized dengue_event_fact
-  one row per active submission event
-  parent root answers copied to repeat rows
-  all source fields available at their applicable role
-  only a small accepted set of derived metric columns
-             |
-             +--> optional regular species-expansion view
-             +--> separate regular dengue_quality_issue view
-             |
-             v
-Superset datasets and query-time dashboard aggregation
-```
+1. **Workbook scope and the 11 additional assignments:** does the 57-row
+   workbook define only the indoor-fogging house plan, or should it also limit
+   the target scope for outdoor fogging, larval control, and entomology? Are
+   the 11 `معميره` assignments valid campaign scope but outside the indoor
+   house plan, or should they be removed/excluded?
+2. **House-plan cycle meaning:** should each target's workbook `houses` value
+   be applied independently to each of the three fogging cycles? The
+   recommended interpretation is 7,421 planned house visits per cycle and
+   22,263 planned target-house-cycle visits across the campaign, while still
+   reporting 7,421 unique planned houses.
 
-Physical additions:
-
-- no new dengue reference table;
-- one materialized atomic fact;
-- no materialized aggregate tables or views;
-- at most one regular species-expansion view if required by the management
-  species chart; and
-- one separate regular quality view, not quality columns on the fact.
-
-The operational refresh door will refresh `ref_core` only when reference
-configuration changes, refresh the one dengue fact in place, run conservation
-and role checks, then validate BI queries.
-
-## Owner Questions Before The Build
-
-1. **Indoor form transition:** is
-   `fog_spray_1060101_indoor_daily_team_performance` intended to replace
-   `fog_spray_10601_indoor` for the same 39 team/target assignments, or should
-   both forms remain active? The source currently assigns the old form but
-   permits and records the new form.
-2. **First six submissions:** are the six current submissions deliberate test
-   entries? All three observed targets are outside the 39 current assignment
-   targets, three operational dates precede campaign day 1, and several values
-   say `test`.
-
-Recommended source correction:
-
-- if the new indoor form replaces the old form, replace the old UID in the 39
-  assignment form arrays;
-- if both are required, add the new UID to the 39 assignments and restore old
-  form permission; and
-- remove or durably identify test submissions upstream rather than teaching BI
-  to recognize free-text test values.
-
-Until those answers are settled, extraction can include both indoor templates
-and preserve all six observations, but a fixed indoor reporting denominator
-and production campaign totals must not be declared.
-
-## Next Sequence
-
-1. Record the two owner answers and reconcile the source configuration.
-2. Refresh `ref_core.activity_template_scope`.
-3. Add named indoor/outdoor fogging current and go-live target-list rules to
-   the existing reference layer and capture the go-live membership once.
-4. Land the atomic fact contract with the parent-answer propagation rule and
-   exact field aliases.
-5. Build the single materialized fact and separate regular quality view.
-6. Validate event/value conservation, all event roles, out-of-window rows,
-   target membership, and source option resolution.
-7. Add the minimum Superset dataset calculations and dashboard charts needed
-   to approach the management HTML without unsupported claims.
+No other source question blocks the contract and implementation plan.
 
 ## Verification Artifact
 
@@ -364,5 +375,5 @@ Replayable read-only queries:
 
 `activities/dengue campaign/scripts/00_profile_dengue_campaign_operational_topology.sql`
 
-The script completed successfully against `postgresql.lab / datarun_meta` on
-2026-07-27 and creates no objects.
+The script completed successfully against the fully synchronized
+`postgresql.lab / datarun_meta` source on 2026-07-27 and creates no objects.

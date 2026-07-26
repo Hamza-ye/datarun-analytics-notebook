@@ -387,7 +387,7 @@ SELECT
     local_area.name AS local_area_name,
     count(DISTINCT target.uid) AS all_targets,
     count(DISTINCT target.uid) FILTER (
-        WHERE assignment_form.template_uid = 'kU2nFDxt3IK'
+        WHERE assignment_form.template_uid = 'YJ1Gc0rxZty'
     ) AS indoor_fog_targets,
     count(DISTINCT target.uid) FILTER (
         WHERE assignment_form.template_uid = 'Jz1s5O9J5CF'
@@ -628,7 +628,6 @@ ORDER BY source_class;
 \echo '10) Template version and structural capability'
 WITH configured_template(template_uid) AS (
     VALUES
-        ('kU2nFDxt3IK'),
         ('YJ1Gc0rxZty'),
         ('Jz1s5O9J5CF'),
         ('ONIaOpzoYAe'),
@@ -720,7 +719,6 @@ FROM public.data_template template
 LEFT JOIN public.data_submission submission
     ON submission.template_uid = template.uid
 WHERE template.uid IN (
-    'kU2nFDxt3IK',
     'YJ1Gc0rxZty',
     'Jz1s5O9J5CF',
     'ONIaOpzoYAe',
@@ -748,7 +746,6 @@ JOIN public.data_template template
 LEFT JOIN public.canonical_element parent
     ON parent.id = element.parent_repeat_id
 WHERE element.template_uid IN (
-        'kU2nFDxt3IK',
         'YJ1Gc0rxZty',
         'Jz1s5O9J5CF',
         'ONIaOpzoYAe',
@@ -1093,5 +1090,73 @@ LEFT JOIN team_permission permission
    AND permission.template_uid = submission.template_uid
 GROUP BY submission.template_uid, template.code
 ORDER BY template.code;
+
+\echo '18) Manual pivot examples for shape/parity evidence only'
+SELECT
+    pivot_table,
+    count(*) AS rows,
+    count(DISTINCT submission_uid) AS submissions,
+    count(*) FILTER (
+        WHERE event_type = 'root'
+    ) AS root_rows,
+    count(*) FILTER (
+        WHERE event_type = 'repeat'
+    ) AS repeat_rows,
+    count(*) FILTER (
+        WHERE event_type = 'repeat'
+          AND parent_event_id IS NULL
+    ) AS repeat_rows_without_parent
+FROM (
+    SELECT
+        'fact_fog_spray_1060101_indoor_daily_team_performance'
+            AS pivot_table,
+        submission_uid,
+        event_type,
+        parent_event_id
+    FROM pivot.fact_fog_spray_1060101_indoor_daily_team_performance
+    WHERE activity_uid = :'activity_uid'
+
+    UNION ALL
+
+    SELECT
+        'fact_fog_spray_10602_outdoor',
+        submission_uid,
+        event_type,
+        parent_event_id
+    FROM pivot.fact_fog_spray_10602_outdoor
+    WHERE activity_uid = :'activity_uid'
+
+    UNION ALL
+
+    SELECT
+        'fact_indoor_ent_surveillance_101',
+        submission_uid,
+        event_type,
+        parent_event_id
+    FROM pivot.fact_indoor_ent_surveillance_101
+    WHERE activity_uid = :'activity_uid'
+
+    UNION ALL
+
+    SELECT
+        'fact_outdoor_ent_surveillance_102',
+        submission_uid,
+        event_type,
+        parent_event_id
+    FROM pivot.fact_outdoor_ent_surveillance_102
+    WHERE activity_uid = :'activity_uid'
+
+    UNION ALL
+
+    SELECT
+        'fact_outdoor_lsm_103v2',
+        submission_uid,
+        event_type,
+        parent_event_id
+    FROM pivot.fact_outdoor_lsm_103v2
+    WHERE activity_uid = :'activity_uid'
+) pivot_example
+GROUP BY pivot_table
+ORDER BY pivot_table;
 
 COMMIT;
