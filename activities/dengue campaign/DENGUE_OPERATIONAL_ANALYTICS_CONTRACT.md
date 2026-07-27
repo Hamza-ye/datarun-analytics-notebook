@@ -152,7 +152,7 @@ WHO-style indices and species-expanded measures may be added as thin
 query/view expressions after the required display is selected. They do not
 justify another materialized aggregate.
 
-## Physical Surface And Refresh Door
+## Physical Surface And Refresh Doors
 
 Initial persistent objects:
 
@@ -165,13 +165,23 @@ There is no campaign-time audit or quality surface. Compact deployment checks
 validate only that the loader and materialized fact conserve their declared
 source rows and keys.
 
-The executable operational refresh door will:
+The frequent operational observation door will:
+
+1. refresh `dengue_event_fact` concurrently;
+2. run its compact acceptance checks; and
+3. leave Superset-facing relation identities unchanged.
+
+Assignment, team, target, permission, and user relations are regular views over
+the synced platform source; they are not materialized-refresh steps.
+
+The separate manual campaign-scope/reference door is used after settled
+configuration, coordinate, or tracked plan changes. It will:
 
 1. refresh shared activity/template reference semantics;
-2. load the tracked target plan in place;
-3. refresh `dengue_event_fact` concurrently;
-4. run compact acceptance checks; and
-5. leave Superset-facing relation identities unchanged.
+2. refresh shared organization-unit points;
+3. load and check the tracked target plan in place; and
+4. invoke the operational observation door so reference values copied into the
+   fact are current.
 
 Build scripts are installation/schema-migration tools. Operational refreshes
 must not drop or recreate the live fact.
@@ -181,7 +191,7 @@ must not drop or recreate the live fact.
 1. Load and accept the 57-row population/indoor-house target input.
 2. Build the atomic event fact and validate it against canonical test shapes
    while production remains empty.
-3. Add the single in-place refresh script.
+3. Add separate in-place observation and manual reference refresh doors.
 4. Create one Superset dataset over the atomic fact, one indoor target-cycle
    dataset for planned houses, and one campaign-target dataset for shared
    population and coordinates.

@@ -1,7 +1,8 @@
 -- Refresh only the installed atomic dengue event fact in place.
 --
--- Operators use refresh_dengue_operational_analytics.sh, which runs the
--- shared reference refresh, plan load, this refresh, and both checks.
+-- The frequent operational door runs this refresh and the event-fact check.
+-- Rare campaign-scope/reference changes use the separate manual door, which
+-- refreshes its dependencies before invoking the operational door.
 
 \set ON_ERROR_STOP on
 \pset pager off

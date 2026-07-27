@@ -3,7 +3,7 @@
 -- One row is one active, non-test submission UID + active event ID. Root
 -- answers are repeated onto every child event. Repeat-local answers remain on
 -- their own event role. This script is installation/schema-migration only;
--- operational refresh uses 05_refresh_dengue_operational_analytics.sql.
+-- operational refresh uses refresh_dengue_operational_analytics.sh.
 
 \set ON_ERROR_STOP on
 \pset pager off

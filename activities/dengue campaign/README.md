@@ -29,8 +29,11 @@ and
   one-time installation or deliberate schema migration.
 - [Atomic event-fact check](scripts/04_check_dengue_event_fact.sql):
   compact source/event/root-propagation acceptance checks.
-- [Operational refresh door](scripts/refresh_dengue_operational_analytics.sh):
-  the one executable command for reference, plan, fact, and acceptance refresh.
+- [Operational observation refresh](scripts/refresh_dengue_operational_analytics.sh):
+  the frequent executable command for new or changed submissions/events.
+- [Manual scope/reference refresh](scripts/refresh_dengue_campaign_scope_and_references.sh):
+  the separate command for settled campaign configuration, coordinate, or
+  target-plan changes.
 - [Declared-test projection validation](scripts/06_validate_declared_test_projection.sql):
   optional one-time validation against the six current test submissions; not
   part of routine refresh.
@@ -51,11 +54,26 @@ Campaign-time auditing is outside the initial surface.
 
 ## Refresh
 
-From the repository root:
+After a source sync, the frequent campaign-time command is:
 
 ```bash
 ./activities/dengue\ campaign/scripts/refresh_dengue_operational_analytics.sh
 ```
 
-The command defaults to `nmcp@postgresql.lab / datarun_meta`, preserves both
-live relation identities, and stops on the first failed acceptance check.
+It refreshes only the atomic event fact and its acceptance checks. Assignment,
+team, target, permission, and user surfaces are regular views over the synced
+source and do not need a materialized refresh.
+
+After settled assignment/form eligibility, template metadata, coordinate, or
+tracked target-plan changes, run the separate manual door:
+
+```bash
+./activities/dengue\ campaign/scripts/refresh_dengue_campaign_scope_and_references.sh
+```
+
+The manual door refreshes the activity/template semantics, organization-unit
+points, and tracked plan, then invokes the observation refresh so copied
+reference values reach the fact. Both commands default to
+`nmcp@postgresql.lab / datarun_meta`, preserve live relation identities, and
+stop on the first failed acceptance check. Neither command initiates a source
+sync.

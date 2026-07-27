@@ -23,9 +23,10 @@ The database grain and metric boundary are owned by the parent
 The management HTML remains presentation intent, not metric authority.
 
 The dashboard build scripts are installation tools, not campaign refresh
-steps. Daily operation uses only the parent activity's single analytics
-refresh door; Superset reads the refreshed relations without rebuilding its
-datasets or charts.
+steps. Daily operation uses only the parent activity's observation refresh
+door. Settled scope/reference changes use its separate manual reference door.
+Superset reads the resulting relations without rebuilding its datasets or
+charts.
 
 Dashboard `202` is user-managed after its initial creation. Automation must
 not replay its layout, chart configuration, CSS, titles, or filter scopes.
