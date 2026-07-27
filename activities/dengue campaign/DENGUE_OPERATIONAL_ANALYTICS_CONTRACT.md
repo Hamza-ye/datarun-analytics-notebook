@@ -100,6 +100,12 @@ hierarchy, operation date, campaign day, and fogging cycle. No supervisor
 dimension is manufactured because the current source has no supervisor
 relationship.
 
+The Superset query layer may enrich both accepted datasets with current
+delimiter-joined team-user first names from
+`ref_core.team_user_occupancy`. This is current team occupancy used for
+management filtering, not historical attribution and not a new reference
+authority.
+
 The fact exposes source measures at their submitted grain plus only simple
 row-level derivations whose meaning is fixed, such as outdoor rectangular area
 `length × width`. It contains no aggregate totals, traffic-light thresholds,

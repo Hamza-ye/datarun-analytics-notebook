@@ -14,17 +14,27 @@ the separate indoor target plan.
 
 ## Dataset Boundary
 
-Only two Superset datasets are needed:
+Two analytical Superset datasets and one filter-domain dataset are used:
 
-1. `dengue_campaign_event`: direct access to the one-row-per-event
-   `dengue_work.dengue_event_fact`.
+1. `dengue_campaign_event`: one-row-per-event access to
+   `dengue_work.dengue_event_fact`, enriched at query time with the current
+   delimiter-joined `app_user.first_name` values attached through
+   `ref_core.team_user_occupancy`.
 2. `dengue_indoor_target_cycle`: a query-time target × cycle projection over
    the 57-row plan, current indoor assignment context, and observed indoor
-   worker rows.
+   worker rows, with the same joined team-user label.
+3. `dengue_campaign_filter_scope`: a filter-only virtual dataset over current
+   active assignments, active form permissions, the nine-day activity
+   calendar, event-role vocabulary, team-user occupancy, and geography.
 
 The second dataset is not a database table. It preserves zero-observation plan
 targets and gives each of the three cycles its independent 7,421-house
 denominator. It is the only planned-versus-observed join.
+
+The third dataset is also not a database table and is never used for measures.
+Its 68-target, 10-team assignment scope populates management filters before
+the first production submission. Selected values propagate to compatible
+chart datasets through consistently named common-dimension columns.
 
 ## Shared Filters
 
@@ -32,6 +42,7 @@ denominator. It is the only planned-versus-observed join.
 - fogging cycle, where applicable;
 - operation lane;
 - team;
+- delimiter-joined team-user first names;
 - governorate;
 - district;
 - local area;

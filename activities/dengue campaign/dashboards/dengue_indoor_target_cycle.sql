@@ -19,6 +19,23 @@ active_team_count AS (
         ON activity.activity_id = team.activity_id
     WHERE NOT COALESCE(team.disabled, false)
 ),
+team_identity AS (
+    SELECT
+        occupancy.team_uid,
+        string_agg(
+            NULLIF(btrim(occupancy.app_user_first_name), ''),
+            ' / '
+            ORDER BY occupancy.app_user_uid
+        ) FILTER (
+            WHERE NULLIF(
+                btrim(occupancy.app_user_first_name),
+                ''
+            ) IS NOT NULL
+        ) AS team_user_first_names
+    FROM ref_core.team_user_occupancy occupancy
+    WHERE occupancy.activity_uid = 'VtTAdEjwDOb'
+    GROUP BY occupancy.team_uid
+),
 indoor_scope AS (
     SELECT DISTINCT
         relationship.target_org_unit_uid,
@@ -97,6 +114,7 @@ SELECT
     scope.team_uid,
     scope.team_code,
     team.name AS team_name,
+    identity.team_user_first_names,
     plan.target_org_unit_uid,
     plan.target_org_unit_code,
     target.name AS target_org_unit_name,
@@ -139,6 +157,8 @@ JOIN indoor_scope scope
     ON scope.target_org_unit_uid = plan.target_org_unit_uid
 LEFT JOIN public.team team
     ON team.uid = scope.team_uid
+LEFT JOIN team_identity identity
+    ON identity.team_uid = scope.team_uid
 LEFT JOIN public.org_unit target
     ON target.uid = plan.target_org_unit_uid
 LEFT JOIN public.org_unit local_area

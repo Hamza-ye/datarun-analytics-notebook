@@ -6,6 +6,7 @@ asset registry for the Al Jawf dengue campaign.
 - [Management dashboard specification](DENGUE_MANAGEMENT_DASHBOARD_SPEC.md)
 - [Atomic event dataset SQL](dengue_campaign_event.sql)
 - [Indoor target-cycle dataset SQL](dengue_indoor_target_cycle.sql)
+- [Assignment-backed filter-domain SQL](dengue_campaign_filter_scope.sql)
 - [Dataset metadata installer](apply_dengue_superset_dataset_metadata.py)
 - [Dataset metadata validator](validate_dengue_superset_dataset_metadata.py)
 - [One-time dashboard creator](create_dengue_management_dashboard_once.py)
@@ -22,3 +23,9 @@ The dashboard build scripts are installation tools, not campaign refresh
 steps. Daily operation uses only the parent activity's single analytics
 refresh door; Superset reads the refreshed relations without rebuilding its
 datasets or charts.
+
+Dashboard `202` is user-managed after its initial creation. Automation must
+not replay its layout, chart configuration, CSS, titles, or filter scopes.
+Later automated work should create unattached charts or apply only a
+specifically requested, fingerprint-checked patch. A chart may also be left
+unattached for the user to configure or place manually.
