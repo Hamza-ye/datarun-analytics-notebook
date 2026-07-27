@@ -54,6 +54,18 @@ EXPECTED_FILTERS = {
     "NATIVE_FILTER-dengue-event-role",
 }
 
+EXPECTED_FILTER_TARGETS = {
+    "NATIVE_FILTER-dengue-operation-date": "operation_date",
+    "NATIVE_FILTER-dengue-cycle": "fogging_cycle",
+    "NATIVE_FILTER-dengue-lane": "operation_lane",
+    "NATIVE_FILTER-dengue-team": "team_user_first_names",
+    "NATIVE_FILTER-dengue-governorate": "governorate_name",
+    "NATIVE_FILTER-dengue-district": "district_name",
+    "NATIVE_FILTER-dengue-local-area": "local_area_name",
+    "NATIVE_FILTER-dengue-target": "target_org_unit_name",
+    "NATIVE_FILTER-dengue-event-role": "event_role",
+}
+
 
 def fail(message):
     raise SystemExit(message)
@@ -90,11 +102,12 @@ with app.app_context():
 
     datasets = {
         dataset_id: db.session.get(SqlaTable, dataset_id)
-        for dataset_id in (207, 208)
+        for dataset_id in (207, 208, 211)
     }
     expected_dataset_names = {
         207: "dengue_campaign_event",
         208: "dengue_indoor_target_cycle",
+        211: "dengue_campaign_filter_scope",
     }
     for dataset_id, dataset in datasets.items():
         if dataset is None:
@@ -203,6 +216,17 @@ with app.app_context():
     if filter_ids != EXPECTED_FILTERS:
         fail(f"Native filters changed: {sorted(filter_ids)}")
     for item in filters:
+        expected_target = {
+            "datasetId": 211,
+            "column": {
+                "name": EXPECTED_FILTER_TARGETS[item["id"]],
+            },
+        }
+        if item.get("targets") != [expected_target]:
+            fail(
+                f"Filter {item.get('id')} source changed: "
+                f"{item.get('targets')!r}"
+            )
         chart_scope = set(item.get("chartsInScope", []))
         if not chart_scope or not chart_scope <= expected_ids:
             fail(

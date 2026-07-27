@@ -1,4 +1,4 @@
-"""Read-only validation of dengue Superset datasets 207/208."""
+"""Read-only validation of the three dengue Superset datasets."""
 
 from superset.app import create_app
 
@@ -6,7 +6,7 @@ from superset.app import create_app
 EXPECTED = {
     207: {
         "name": "dengue_campaign_event",
-        "columns": 179,
+        "columns": 180,
         "metrics": 10,
         "main_dttm_col": "operation_timestamp",
         "datetime_columns": {
@@ -17,13 +17,23 @@ EXPECTED = {
     },
     208: {
         "name": "dengue_indoor_target_cycle",
-        "columns": 33,
+        "columns": 34,
         "metrics": 8,
         "main_dttm_col": "cycle_start_date",
         "datetime_columns": {
             "campaign_start_date",
             "cycle_start_date",
             "cycle_end_date",
+        },
+    },
+    211: {
+        "name": "dengue_campaign_filter_scope",
+        "columns": 25,
+        "metrics": 0,
+        "main_dttm_col": "operation_date",
+        "datetime_columns": {
+            "campaign_start_date",
+            "operation_date",
         },
     },
 }
@@ -108,4 +118,4 @@ with app.app_context():
         )
 
     db.session.rollback()
-    print("PASS|datasets=2|mode=read_only_metadata")
+    print("PASS|datasets=3|mode=read_only_metadata")

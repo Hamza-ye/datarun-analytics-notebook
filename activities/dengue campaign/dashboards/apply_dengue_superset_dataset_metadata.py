@@ -1,4 +1,4 @@
-"""Apply the checked metadata contract to dengue Superset datasets 207/208."""
+"""Apply the checked metadata contract to the three dengue Superset datasets."""
 
 from superset.app import create_app
 
@@ -10,7 +10,8 @@ DATASETS = {
         "description": (
             "Atomic Al Jawf dengue campaign observations: one active non-test "
             "submission event, with root answers copied onto repeat roles and "
-            "no aggregate materialization."
+            "no aggregate materialization. Current team-user first names are "
+            "joined at query time through ref_core.team_user_occupancy."
         ),
         "main_dttm_col": "operation_timestamp",
         "datetime_columns": {
@@ -109,7 +110,8 @@ DATASETS = {
         "description": (
             "Zero-row-safe indoor fogging plan and observed coverage: 57 "
             "planned targets crossed with cycles 1-3, current team context, "
-            "and query-time observed worker totals."
+            "query-time observed worker totals, and current team-user first "
+            "names."
         ),
         "main_dttm_col": "cycle_start_date",
         "datetime_columns": {
@@ -178,6 +180,22 @@ DATASETS = {
             ),
         ],
     },
+    211: {
+        "name": "dengue_campaign_filter_scope",
+        "grain": "one assignment, campaign day, and applicable event role",
+        "description": (
+            "Filter-only current assignment and reference domain for the "
+            "dengue management dashboard. It supplies selectable values "
+            "before production submissions exist and is never a measure "
+            "source."
+        ),
+        "main_dttm_col": "operation_date",
+        "datetime_columns": {
+            "campaign_start_date",
+            "operation_date",
+        },
+        "metrics": [],
+    },
 }
 
 
@@ -191,6 +209,7 @@ COLUMN_LABELS = {
     "event_role": "دور الحدث",
     "team_code": "رمز الفريق",
     "team_name": "الفريق",
+    "team_user_first_names": "أسماء مستخدمي الفريق",
     "target_org_unit_code": "رمز الهدف",
     "target_org_unit_name": "الهدف",
     "local_area_name": "العزلة",
@@ -226,6 +245,11 @@ COLUMN_DESCRIPTIONS = {
     ),
     "indoor_house_coverage_ratio": (
         "Observed sprayed houses divided by planned houses on one target-cycle row."
+    ),
+    "team_user_first_names": (
+        "Current app_user.first_name values attached through "
+        "ref_core.team_user_occupancy, ordered by app-user UID and joined "
+        "with ' / '."
     ),
 }
 

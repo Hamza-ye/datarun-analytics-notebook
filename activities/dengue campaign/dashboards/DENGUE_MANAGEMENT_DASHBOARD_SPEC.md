@@ -2,7 +2,7 @@
 
 Date: 2026-07-27
 
-Status: implemented and published; saved asset IDs are in
+Status: implemented, user-managed, and unpublished; saved asset IDs are in
 [the Superset registry](MCP_WORK_REGISTRY.md)
 
 ## Purpose
@@ -32,16 +32,21 @@ targets and gives each of the three cycles its independent 7,421-house
 denominator. It is the only planned-versus-observed join.
 
 The third dataset is also not a database table and is never used for measures.
-Its 68-target, 10-team assignment scope populates management filters before
-the first production submission. Selected values propagate to compatible
-chart datasets through consistently named common-dimension columns.
+Its current 68-target, 10-team assignment scope populates management filters
+before the first production submission. The target assignment is the scope of
+the whole campaign, not only indoor fogging. Selected values propagate to
+compatible chart datasets through consistently named common-dimension
+columns.
+
+The separate 57-row workbook remains the indoor house-plan denominator only.
+It does not remove targets from another campaign lane and does not manufacture
+a plan denominator for outdoor fogging, larval control, or entomology.
 
 ## Shared Filters
 
 - operation date;
 - fogging cycle, where applicable;
 - operation lane;
-- team;
 - delimiter-joined team-user first names;
 - governorate;
 - district;
@@ -145,3 +150,11 @@ WHO reference:
 
 These may be added at their query/view boundary without changing the event fact
 or target-plan table.
+
+## Deferred Bounded Target-Display Pass
+
+When management requests the next target/map pass, use the full current
+assignment-backed campaign target scope for every applicable lane. Patch only
+the relevant display/query boundary. Keep the 57-row house plan limited to
+indoor planned-house metrics, and do not add completion ratios to lanes that
+lack a source plan.
