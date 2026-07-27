@@ -6,7 +6,7 @@ from superset.app import create_app
 EXPECTED = {
     207: {
         "name": "dengue_campaign_event",
-        "columns": 180,
+        "columns": 183,
         "metrics": 10,
         "main_dttm_col": "operation_timestamp",
         "datetime_columns": {
@@ -28,12 +28,21 @@ EXPECTED = {
     },
     211: {
         "name": "dengue_campaign_filter_scope",
-        "columns": 25,
+        "columns": 28,
         "metrics": 0,
         "main_dttm_col": "operation_date",
         "datetime_columns": {
             "campaign_start_date",
             "operation_date",
+        },
+    },
+    213: {
+        "name": "dengue_campaign_target",
+        "columns": 17,
+        "metrics": 2,
+        "main_dttm_col": "campaign_start_date",
+        "datetime_columns": {
+            "campaign_start_date",
         },
     },
 }
@@ -118,4 +127,4 @@ with app.app_context():
         )
 
     db.session.rollback()
-    print("PASS|datasets=3|mode=read_only_metadata")
+    print("PASS|datasets=4|mode=read_only_metadata")

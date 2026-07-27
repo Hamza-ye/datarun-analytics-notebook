@@ -196,6 +196,36 @@ DATASETS = {
         },
         "metrics": [],
     },
+    213: {
+        "name": "dengue_campaign_target",
+        "grain": "one current campaign-assigned org-unit target",
+        "description": (
+            "Current campaign-wide target universe with the owner-supplied "
+            "population protection target stored once per org unit and "
+            "reusable ref_core coordinates. Indoor planned houses are "
+            "intentionally absent."
+        ),
+        "main_dttm_col": "campaign_start_date",
+        "datetime_columns": {
+            "campaign_start_date",
+        },
+        "metrics": [
+            (
+                "campaign_targets",
+                "COUNT(DISTINCT target_org_unit_uid)",
+                "Distinct current assignment-backed campaign target org units.",
+                ",d",
+                "أهداف الحملة",
+            ),
+            (
+                "known_population_protection_target",
+                "COALESCE(SUM(planned_population), 0)",
+                "Owner-supplied population protection target summed once per org unit; excludes targets without a supplied value.",
+                ",d",
+                "السكان المستهدفون بالحماية (القيم المتوفرة)",
+            ),
+        ],
+    },
 }
 
 
@@ -205,6 +235,9 @@ COLUMN_LABELS = {
     "operation_date": "تاريخ التنفيذ",
     "campaign_day": "يوم الحملة",
     "fogging_cycle": "دورة الرش",
+    "operation_lane_name_ar": "اسم مسار العمل بالعربية",
+    "operation_lane_name_en": "اسم مسار العمل بالإنجليزية",
+    "operation_lane_label": "مسار العمل",
     "event_type": "نوع الحدث",
     "event_role": "دور الحدث",
     "team_code": "رمز الفريق",
@@ -218,7 +251,7 @@ COLUMN_LABELS = {
     "cycle_start_date": "بداية الدورة",
     "cycle_end_date": "نهاية الدورة",
     "planned_houses": "المنازل المخططة",
-    "planned_population": "السكان المخططون",
+    "planned_population": "السكان المستهدفون بالحماية",
     "reported_submissions": "الاستمارات المرسلة",
     "observed_houses_sprayed": "المنازل المرشوشة",
     "planned_minus_observed_houses": "الفرق بين المخطط والمنفذ",
@@ -250,6 +283,20 @@ COLUMN_DESCRIPTIONS = {
         "Current app_user.first_name values attached through "
         "ref_core.team_user_occupancy, ordered by app-user UID and joined "
         "with ' / '."
+    ),
+    "operation_lane_name_ar": (
+        "Arabic template name read from data_template.translations."
+    ),
+    "operation_lane_name_en": (
+        "English template name read from data_template.translations."
+    ),
+    "operation_lane_label": (
+        "Available Arabic and English template names joined with ' / '; "
+        "no invented lane label."
+    ),
+    "planned_population": (
+        "Owner-supplied population protection target for the org unit, "
+        "shared by every campaign lane."
     ),
 }
 

@@ -34,7 +34,7 @@ EXPECTED_CHART_IDS = set(range(782, 800))
 FILTER_COLUMNS = {
     "NATIVE_FILTER-dengue-operation-date": "operation_date",
     "NATIVE_FILTER-dengue-cycle": "fogging_cycle",
-    "NATIVE_FILTER-dengue-lane": "operation_lane",
+    "NATIVE_FILTER-dengue-lane": "operation_lane_label",
     "NATIVE_FILTER-dengue-team": "team_user_first_names",
     "NATIVE_FILTER-dengue-governorate": "governorate_name",
     "NATIVE_FILTER-dengue-district": "district_name",

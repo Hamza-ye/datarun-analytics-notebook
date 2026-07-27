@@ -13,14 +13,35 @@ from superset.app import create_app
 DASHBOARD_ID = 202
 FILTER_DATASET_ID = 211
 DATASETS = {
-    207: ("dengue_campaign_event", 180, 10),
-    208: ("dengue_indoor_target_cycle", 34, 8),
-    211: ("dengue_campaign_filter_scope", 25, 0),
+    207: (
+        "dengue_campaign_event",
+        183,
+        10,
+        {"team_user_first_names", "operation_lane_label"},
+    ),
+    208: (
+        "dengue_indoor_target_cycle",
+        34,
+        8,
+        {"team_user_first_names"},
+    ),
+    211: (
+        "dengue_campaign_filter_scope",
+        28,
+        0,
+        {"team_user_first_names", "operation_lane_label"},
+    ),
+    213: (
+        "dengue_campaign_target",
+        17,
+        2,
+        {"target_org_unit_uid", "planned_population"},
+    ),
 }
 FILTER_COLUMNS = {
     "NATIVE_FILTER-dengue-operation-date": "operation_date",
     "NATIVE_FILTER-dengue-cycle": "fogging_cycle",
-    "NATIVE_FILTER-dengue-lane": "operation_lane",
+    "NATIVE_FILTER-dengue-lane": "operation_lane_label",
     "NATIVE_FILTER-dengue-team": "team_user_first_names",
     "NATIVE_FILTER-dengue-governorate": "governorate_name",
     "NATIVE_FILTER-dengue-district": "district_name",
@@ -57,7 +78,10 @@ with app.app_context():
         dataset_id: db.session.get(SqlaTable, dataset_id)
         for dataset_id in DATASETS
     }
-    for dataset_id, (name, column_count, metric_count) in DATASETS.items():
+    for (
+        dataset_id,
+        (name, column_count, metric_count, required_columns),
+    ) in DATASETS.items():
         dataset = datasets[dataset_id]
         if dataset is None:
             fail(f"Dataset {dataset_id} not found")
@@ -83,20 +107,33 @@ with app.app_context():
         columns = {
             column.column_name: column for column in dataset.columns
         }
-        if "team_user_first_names" not in columns:
+        missing_required_columns = sorted(
+            required_columns - set(columns)
+        )
+        if missing_required_columns:
             fail(
-                f"Dataset {dataset_id} lacks team_user_first_names"
+                f"Dataset {dataset_id} lacks required columns: "
+                f"{missing_required_columns}"
             )
-        user_column = columns["team_user_first_names"]
+        for column_name in required_columns:
+            column = columns[column_name]
+            if (
+                not column.description
+                or (
+                    hasattr(column, "verbose_name")
+                    and not column.verbose_name
+                )
+            ):
+                fail(
+                    f"Dataset {dataset_id} metadata is incomplete for "
+                    f"{column_name}"
+                )
         if (
-            not user_column.description
-            or (
-                hasattr(user_column, "verbose_name")
-                and not user_column.verbose_name
-            )
+            dataset_id == 213
+            and "planned_houses" in columns
         ):
             fail(
-                f"Dataset {dataset_id} user-name metadata is incomplete"
+                "Campaign-wide target dataset contains indoor planned houses"
             )
 
     dashboard = db.session.get(Dashboard, DASHBOARD_ID)
@@ -150,6 +187,7 @@ with app.app_context():
     filter_sql = virtual_sql(filter_dataset)
     target_sql = virtual_sql(datasets[208])
     event_sql = virtual_sql(datasets[207])
+    campaign_target_sql = virtual_sql(datasets[213])
     domain_query = text(
         "SELECT "
         "count(*) AS row_count, "
@@ -157,12 +195,16 @@ with app.app_context():
         "count(DISTINCT team_uid) AS teams, "
         "count(DISTINCT team_user_first_names) AS user_labels, "
         "count(DISTINCT operation_lane) AS lanes, "
+        "count(DISTINCT operation_lane_label) AS lane_labels, "
         "count(DISTINCT operation_date) AS dates, "
         "count(DISTINCT fogging_cycle) AS cycles, "
         "count(DISTINCT event_role) AS roles, "
         "count(*) FILTER ("
         "WHERE team_user_first_names IS NULL"
-        ") AS missing_user_labels "
+        ") AS missing_user_labels, "
+        "count(*) FILTER ("
+        "WHERE operation_lane_label IS NULL"
+        ") AS missing_lane_labels "
         f"FROM ({filter_sql}) AS filter_domain"
     )
     target_query = text(
@@ -195,6 +237,19 @@ with app.app_context():
         "WHERE team_user_first_names IS NOT NULL"
         ") AS missing_names"
     )
+    campaign_target_query = text(
+        "SELECT "
+        "count(*) AS targets, "
+        "count(planned_population) AS targets_with_population, "
+        "sum(planned_population) AS known_population_target, "
+        "count(*) FILTER ("
+        "WHERE longitude IS NOT NULL AND latitude IS NOT NULL"
+        ") AS targets_with_coordinates, "
+        "count(*) FILTER ("
+        "WHERE longitude IS NULL OR latitude IS NULL"
+        ") AS targets_without_coordinates "
+        f"FROM ({campaign_target_sql}) AS campaign_target"
+    )
     with filter_dataset.database.get_sqla_engine() as engine:
         with engine.connect() as connection:
             domain = connection.execute(domain_query).mappings().one()
@@ -203,16 +258,21 @@ with app.app_context():
             target_names_missing_from_filter = connection.execute(
                 cross_source_query
             ).scalar_one()
+            campaign_target = connection.execute(
+                campaign_target_query
+            ).mappings().one()
 
     if (
         domain["row_count"] == 0
         or domain["targets"] == 0
         or domain["teams"] == 0
         or domain["lanes"] != 5
+        or domain["lane_labels"] != 5
         or domain["dates"] != 9
         or domain["cycles"] != 3
         or domain["roles"] != 7
         or domain["missing_user_labels"] != 0
+        or domain["missing_lane_labels"] != 0
     ):
         fail(f"Unexpected filter domain: {dict(domain)}")
     if (
@@ -227,6 +287,17 @@ with app.app_context():
         )
     if event["assigned_rows_missing_user_labels"] != 0:
         fail(f"Event user-name join is incomplete: {dict(event)}")
+    if dict(campaign_target) != {
+        "targets": 68,
+        "targets_with_population": 57,
+        "known_population_target": 45922,
+        "targets_with_coordinates": 20,
+        "targets_without_coordinates": 48,
+    }:
+        fail(
+            f"Unexpected campaign target surface: "
+            f"{dict(campaign_target)}"
+        )
 
     db.session.rollback()
     print(
@@ -242,6 +313,15 @@ with app.app_context():
         "cross_source_missing_names=0"
     )
     print(
+        "campaign_target|"
+        + "|".join(
+            f"{key}={value}"
+            for key, value in campaign_target.items()
+        )
+        + "|planned_houses=absent"
+    )
+    print(
         "PASS|dashboard=202|published=false|"
-        "filters=9|user_display_charts=5|mode=read_only"
+        "filters=9|user_display_charts=5|"
+        "campaign_target_dataset=213|mode=read_only"
     )
