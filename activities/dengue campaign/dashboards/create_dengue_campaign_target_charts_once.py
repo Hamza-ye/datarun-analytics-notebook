@@ -11,6 +11,7 @@ import os
 from copy import deepcopy
 
 from flask import g
+from sqlalchemy import text
 from superset.app import create_app
 
 
@@ -312,10 +313,95 @@ with app.app_context():
         .all()
     )
     if existing:
-        raise SystemExit(
-            "Campaign target charts already exist: "
-            f"{[(chart.id, chart.slice_name) for chart in existing]}"
+        if (
+            len(existing) != len(CHART_SPECS)
+            or {chart.slice_name for chart in existing}
+            != set(titles.values())
+        ):
+            raise SystemExit(
+                "Partial campaign target chart boundary: "
+                f"{[(chart.id, chart.slice_name) for chart in existing]}"
+            )
+        existing_by_code = {
+            chart.slice_name.split(" · ", 1)[0]: chart
+            for chart in existing
+        }
+        with app.test_request_context():
+            g.user = admin
+            for code, chart in sorted(existing_by_code.items()):
+                if (
+                    chart.datasource_id != DATASET_ID
+                    or chart.datasource_type != "table"
+                    or chart.dashboards
+                    or not chart.query_context
+                ):
+                    raise SystemExit(
+                        f"Existing chart {chart.id} boundary changed"
+                    )
+                context = ChartDataQueryContextSchema().load(
+                    json.loads(chart.query_context)
+                )
+                command = ChartDataCommand(context)
+                command.validate()
+                result = command.run()
+                errors = [
+                    query.get("error")
+                    for query in result.get("queries", [])
+                    if query.get("error")
+                ]
+                if errors:
+                    raise SystemExit(
+                        f"Chart {code} query failed: {errors}"
+                    )
+                print(
+                    f"query_ok|code={code}|chart={chart.id}|"
+                    f"rows={[len(query.get('data') or []) for query in result.get('queries', [])]}"
+                )
+        db.session.rollback()
+        print(
+            "already_exists|"
+            + "|".join(
+                f"{code}={chart.id}"
+                for code, chart in sorted(existing_by_code.items())
+            )
+            + "|attached=false|dashboard_changed=false"
         )
+        raise SystemExit(0)
+
+    if not APPLY:
+        source_sql = dataset.sql.strip().rstrip(";")
+        preflight_sql = text(
+            "SELECT "
+            "count(*) AS targets, "
+            "count(planned_population) AS targets_with_population, "
+            "sum(planned_population) AS known_population_target, "
+            "count(*) FILTER ("
+            "WHERE longitude IS NOT NULL AND latitude IS NOT NULL"
+            ") AS targets_with_coordinates "
+            f"FROM ({source_sql}) AS campaign_target"
+        )
+        with dataset.database.get_sqla_engine() as engine:
+            with engine.connect() as connection:
+                preflight = connection.execute(
+                    preflight_sql
+                ).mappings().one()
+        if dict(preflight) != {
+            "targets": 68,
+            "targets_with_population": 57,
+            "known_population_target": 45922,
+            "targets_with_coordinates": 20,
+        }:
+            raise SystemExit(
+                f"Unexpected campaign target preflight: "
+                f"{dict(preflight)}"
+            )
+        db.session.rollback()
+        print(
+            "dry_run_ok|dataset=213|charts=3|"
+            "attached=false|dashboard_changed=false|"
+            "saved_rows_created=0"
+        )
+        raise SystemExit(0)
 
     before_dashboard_state = {
         dashboard.id: (
@@ -397,16 +483,6 @@ with app.app_context():
                 f"query_ok|code={code}|chart={chart.id}|"
                 f"rows={[len(query.get('data') or []) for query in result.get('queries', [])]}"
             )
-
-    if not APPLY:
-        ids = {code: chart.id for code, chart in charts.items()}
-        db.session.rollback()
-        print(
-            f"dry_run_ok|dataset={DATASET_ID}|"
-            f"charts={json.dumps(ids, sort_keys=True)}|"
-            "attached=false|dashboard_changed=false"
-        )
-        raise SystemExit(0)
 
     db.session.commit()
     print(
