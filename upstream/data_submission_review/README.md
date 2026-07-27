@@ -10,6 +10,8 @@ reviewing existing DataRun submissions.
 - `export_source.sql`: the read-only source extract executed internally by the
   Python command. It does not generate a second workbook or provide an
   alternative export path.
+- `IMPORT_HANDOFF.md`: the minimal validated starting contract for building
+  the importer after workbook auditing finishes.
 - `.gitignore`: keeps generated workbooks and temporary files out of Git
   because they can contain submitted personal data.
 
@@ -84,9 +86,5 @@ template across all activities.
 
 ## Later Import Boundary
 
-There is no import command yet. After the export format is audited, import work
-will remain in this folder and the same Python entry point will receive an
-`import` command. It will use `uid`, `event_type`, `event_id`,
-`parent_event_id`, and `event_ce_id`, re-read the live source before applying
-changes, update canonical answers or deletion state, and then rebuild affected
-generated projections from the resulting source state.
+There is no import command yet. Begin that work from
+[`IMPORT_HANDOFF.md`](IMPORT_HANDOFF.md) after the export format is audited.
