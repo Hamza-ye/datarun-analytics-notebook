@@ -149,7 +149,7 @@ There is no campaign-time audit or quality surface. Compact deployment checks
 validate only that the loader and materialized fact conserve their declared
 source rows and keys.
 
-The operational refresh door will:
+The executable operational refresh door will:
 
 1. refresh shared activity/template reference semantics;
 2. load the tracked target plan in place;

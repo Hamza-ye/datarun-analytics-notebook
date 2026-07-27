@@ -25,6 +25,15 @@ and
   idempotent load of the selected 57-row workbook input.
 - [Indoor target-plan check](scripts/02_check_dengue_target_plan.sql):
   compact acceptance check for the loaded plan.
+- [Atomic event-fact build](scripts/03_build_dengue_event_fact.sql):
+  one-time installation or deliberate schema migration.
+- [Atomic event-fact check](scripts/04_check_dengue_event_fact.sql):
+  compact source/event/root-propagation acceptance checks.
+- [Operational refresh door](scripts/refresh_dengue_operational_analytics.sh):
+  the one executable command for reference, plan, fact, and acceptance refresh.
+- [Declared-test projection validation](scripts/06_validate_declared_test_projection.sql):
+  optional one-time validation against the six current test submissions; not
+  part of routine refresh.
 - [Topology profiling SQL](scripts/00_profile_dengue_campaign_operational_topology.sql):
   replayable read-only queries for `postgresql.lab / datarun_meta`.
 - [Management presentation concept](suggested%20initial%20bi%20facing%20by%20managment/dashboard_data.html):
@@ -35,3 +44,14 @@ supplied indoor house plan, the still-unavailable outdoor/larval/entomology
 plan quantities, one atomic materialized-fact boundary, parent-answer
 propagation, and the owner-declared test exclusions. Campaign-time auditing is
 outside the initial surface.
+
+## Refresh
+
+From the repository root:
+
+```bash
+./activities/dengue\ campaign/scripts/refresh_dengue_operational_analytics.sh
+```
+
+The command defaults to `nmcp@postgresql.lab / datarun_meta`, preserves both
+live relation identities, and stops on the first failed acceptance check.
