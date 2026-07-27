@@ -19,6 +19,14 @@ DATASET_ID = os.environ.get("DENGUE_SUPERSET_DATASET_ID")
 DATASET_NAME = os.environ.get("DENGUE_SUPERSET_DATASET_NAME")
 DESCRIPTION = os.environ.get("DENGUE_SUPERSET_DATASET_DESCRIPTION", "")
 MAIN_DTTM_COL = os.environ.get("DENGUE_SUPERSET_MAIN_DTTM_COL")
+REQUIRED_COLUMNS = {
+    item.strip()
+    for item in os.environ.get(
+        "DENGUE_SUPERSET_REQUIRED_COLUMNS",
+        "team_user_first_names",
+    ).split(",")
+    if item.strip()
+}
 EXPECTED_COLUMNS = int(os.environ["DENGUE_SUPERSET_EXPECTED_COLUMNS"])
 EXPECTED_METRICS = int(os.environ["DENGUE_SUPERSET_EXPECTED_METRICS"])
 SQL = sys.stdin.read().strip().rstrip(";")
@@ -36,6 +44,9 @@ COLUMN_LABELS = {
     "operation_date": "تاريخ التنفيذ",
     "campaign_day": "يوم الحملة",
     "operation_lane": "مسار العمل",
+    "operation_lane_name_ar": "اسم مسار العمل بالعربية",
+    "operation_lane_name_en": "اسم مسار العمل بالإنجليزية",
+    "operation_lane_label": "مسار العمل",
     "template_uid": "معرف النموذج",
     "event_role": "دور الحدث",
     "fogging_cycle": "دورة الرش",
@@ -56,6 +67,9 @@ COLUMN_LABELS = {
     "governorate_uid": "معرف المحافظة",
     "governorate_code": "رمز المحافظة",
     "governorate_name": "المحافظة",
+    "planned_population": "السكان المستهدفون بالحماية",
+    "longitude": "خط الطول",
+    "latitude": "خط العرض",
 }
 
 
@@ -69,6 +83,30 @@ def column_description(name):
             "Current app_user.first_name values attached through "
             "ref_core.team_user_occupancy, ordered by app-user UID and "
             "joined with ' / '."
+        )
+    if name in {
+        "operation_lane_name_ar",
+        "operation_lane_name_en",
+        "operation_lane_label",
+    }:
+        return (
+            "Source data_template.translations name value for the active "
+            "template; the combined label joins the available ar and en "
+            "values with ' / '."
+        )
+    if (
+        DATASET_NAME == "dengue_campaign_target"
+        and name == "planned_population"
+    ):
+        return (
+            "Owner-supplied population protection target for this org unit; "
+            "shared by every campaign lane. Null where no source plan was "
+            "provided."
+        )
+    if DATASET_NAME == "dengue_campaign_target":
+        return (
+            f"Current assignment-backed campaign target "
+            f"{humanize(name)} at one-row-per-org-unit grain."
         )
     if DATASET_NAME == "dengue_campaign_filter_scope":
         return (
@@ -194,20 +232,30 @@ with app.app_context():
             f"before={sorted(before_metric_names)}, "
             f"after={sorted(metric_names)}"
         )
-    if "team_user_first_names" not in columns:
+    missing_required_columns = sorted(REQUIRED_COLUMNS - set(columns))
+    if missing_required_columns:
         raise SystemExit(
-            f"Dataset {dataset.id} lacks team_user_first_names"
+            f"Dataset {dataset.id} lacks required columns: "
+            f"{missing_required_columns}"
         )
 
     for column in dataset.columns:
-        if DATASET_NAME == "dengue_campaign_filter_scope":
+        if DATASET_NAME in {
+            "dengue_campaign_filter_scope",
+            "dengue_campaign_target",
+        }:
             column.description = column_description(column.column_name)
             if hasattr(column, "verbose_name"):
                 column.verbose_name = COLUMN_LABELS.get(
                     column.column_name,
                     humanize(column.column_name),
                 )
-        elif column.column_name == "team_user_first_names":
+        elif column.column_name in {
+            "team_user_first_names",
+            "operation_lane_name_ar",
+            "operation_lane_name_en",
+            "operation_lane_label",
+        }:
             column.description = column_description(column.column_name)
             if hasattr(column, "verbose_name"):
                 column.verbose_name = COLUMN_LABELS[column.column_name]

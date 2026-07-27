@@ -169,6 +169,19 @@ persona dimension.
 The 68 assignment targets have complete platform hierarchy resolution. Twenty
 have a shared/reusable point; 48 do not.
 
+The coordinate gap is exact at this checkpoint:
+
+| local area / district | targets without coordinates | exact target-code set |
+| --- | ---: | --- |
+| الغيل / Al Ghayl | 5 | `1608210010101`–`1608210010105` |
+| همدان / Al Hazm | 18 | `1605210010101`–`1605210010109` and `1605210010111`–`1605210010119` |
+| الروض / Al Khalq | 9 | `1609210010101`–`1609210010109` |
+| المصلوب / Al Maslub | 7 | `1607210010101`–`1607210010107` |
+| المتون / Al Maton | 9 | `1606210010101`–`1606210010109` |
+
+The two Al Hazm targets `1605210010110` and `1605210010120` have coordinates.
+All 11 additional `معميره` targets also have coordinates.
+
 ## Supplied Target Workbook
 
 The owner promoted the `target` sheet in:
@@ -205,15 +218,18 @@ Indoor route distribution:
 | 306 | 4 | 941 | 4,759 |
 | 307 | 5 | 1,130 | 5,555 |
 
-All 57 workbook targets are present in the 68 current assignments. The 11
-additional assignments are the complete `معميره` group under Al Maton, all
-assigned to team 307:
+All 57 workbook targets are present in the 68 current assignments. Their
+45,922 planned population is the shared population protection target for
+every operational lane, while their 7,421 planned houses are an indoor-only
+denominator. The 11 additional assignments are the complete `معميره` group
+under Al Maton, all assigned to team 307:
 
 ```text
 16062110600 through 16062110610
 ```
 
-One outdoor test submission uses `16062110601`.
+One outdoor test submission uses `16062110601`. The 11 targets have reusable
+coordinates but no supplied population or indoor-house values.
 
 The smallest proposed planning input is one
 `dengue_work.dengue_target_plan` row per activity and target, carrying only:
@@ -305,7 +321,8 @@ tracked selected target-plan input
              v
 dengue_work.dengue_target_plan
   regular table, one activity + target
-  planned houses and population
+  population shared across all lanes
+  planned houses limited to indoor fogging
 
 public.data_submission
 + public.events

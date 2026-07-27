@@ -21,9 +21,9 @@ and
 - [Operational analytics contract](DENGUE_OPERATIONAL_ANALYTICS_CONTRACT.md):
   accepted grains, selectors, planning boundary, source-to-BI model, and
   implementation sequence.
-- [Indoor target-plan loader](scripts/01_load_dengue_target_plan.sql):
-  idempotent load of the selected 57-row workbook input.
-- [Indoor target-plan check](scripts/02_check_dengue_target_plan.sql):
+- [Target-plan loader](scripts/01_load_dengue_target_plan.sql):
+  idempotent load of the selected 57-row population/indoor-house input.
+- [Target-plan check](scripts/02_check_dengue_target_plan.sql):
   compact acceptance check for the loaded plan.
 - [Atomic event-fact build](scripts/03_build_dengue_event_fact.sql):
   one-time installation or deliberate schema migration.
@@ -36,16 +36,18 @@ and
   part of routine refresh.
 - [Topology profiling SQL](scripts/00_profile_dengue_campaign_operational_topology.sql):
   replayable read-only queries for `postgresql.lab / datarun_meta`.
+- [Campaign target-scope profiling SQL](scripts/07_profile_dengue_campaign_target_scope.sql):
+  current assignment, population-plan, and coordinate reconciliation.
 - [Management presentation concept](suggested%20initial%20bi%20facing%20by%20managment/dashboard_data.html):
   synthetic dashboard-facing layout intent, not source or metric authority.
 - [Superset BI work](dashboards/README.md): management-dashboard specification,
   virtual-dataset SQL, and saved-asset registry.
 
-The contract records the owner-confirmed dynamic nine-day calendar, the
-supplied indoor house plan, the still-unavailable outdoor/larval/entomology
-plan quantities, one atomic materialized-fact boundary, parent-answer
-propagation, and the owner-declared test exclusions. Campaign-time auditing is
-outside the initial surface.
+The contract records the owner-confirmed dynamic nine-day calendar, the shared
+campaign population target, the indoor-only house plan, the still-unavailable
+outdoor/larval/entomology plan quantities, one atomic materialized-fact
+boundary, parent-answer propagation, and the owner-declared test exclusions.
+Campaign-time auditing is outside the initial surface.
 
 ## Refresh
 

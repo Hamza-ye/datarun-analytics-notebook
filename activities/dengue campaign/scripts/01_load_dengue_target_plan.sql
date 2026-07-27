@@ -1,8 +1,9 @@
--- Load the owner-supplied indoor-fogging target plan in place.
+-- Load the owner-supplied target planning values in place.
 --
 -- Source: .review/خط سير الرش الضبابي الجوف 2026.xlsx, sheet "target".
 -- The workbook code is an explicitly accepted bridge to public.org_unit.code.
 -- No team, hierarchy, label, cycle, or audit columns are copied into the plan.
+-- Population is shared campaign target context; houses are indoor-only.
 
 \set ON_ERROR_STOP on
 \pset pager off
@@ -23,11 +24,11 @@ CREATE TABLE IF NOT EXISTS dengue_work.dengue_target_plan (
 );
 
 COMMENT ON TABLE dengue_work.dengue_target_plan IS
-    'Activity-owned indoor-fogging house plan; one activity and target org unit.';
+    'Activity-owned target planning values; one activity and target org unit.';
 COMMENT ON COLUMN dengue_work.dengue_target_plan.planned_houses IS
     'Unique planned houses at the target; applies independently to each fogging cycle.';
 COMMENT ON COLUMN dengue_work.dengue_target_plan.planned_population IS
-    'Workbook population context for the target; not an observed measure.';
+    'Population protection target shared by every campaign lane; not an observed measure.';
 
 CREATE TEMP TABLE dengue_target_plan_input (
     target_org_unit_code text PRIMARY KEY,

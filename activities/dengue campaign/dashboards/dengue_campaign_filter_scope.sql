@@ -6,6 +6,30 @@ WITH selected_template(template_uid, operation_lane) AS (
         ('Ls9TW9eSlYH'::text, 'outdoor_entomology'::text),
         ('BoEmHvJUEpb'::text, 'larval_control'::text)
 ),
+template_translation AS (
+    SELECT
+        template.uid AS template_uid,
+        max(translation.item ->> 'value') FILTER (
+            WHERE translation.item ->> 'property' = 'name'
+              AND translation.item ->> 'locale' = 'ar'
+        ) AS operation_lane_name_ar,
+        max(translation.item ->> 'value') FILTER (
+            WHERE translation.item ->> 'property' = 'name'
+              AND translation.item ->> 'locale' = 'en'
+        ) AS operation_lane_name_en
+    FROM public.data_template template
+    LEFT JOIN LATERAL jsonb_array_elements(
+        COALESCE(
+            NULLIF(template.translations, '')::jsonb,
+            '[]'::jsonb
+        )
+    ) translation(item)
+        ON true
+    JOIN selected_template selected
+        ON selected.template_uid = template.uid
+    WHERE NOT COALESCE(template.deleted, false)
+    GROUP BY template.uid
+),
 template_event_role(template_uid, event_role) AS (
     VALUES
         ('YJ1Gc0rxZty'::text, 'submission_root'::text),
@@ -90,6 +114,16 @@ SELECT
     calendar.operation_date,
     calendar.campaign_day,
     assignment.operation_lane,
+    translation.operation_lane_name_ar,
+    translation.operation_lane_name_en,
+    NULLIF(
+        concat_ws(
+            ' / ',
+            translation.operation_lane_name_ar,
+            translation.operation_lane_name_en
+        ),
+        ''
+    ) AS operation_lane_label,
     assignment.template_uid,
     role.event_role,
     CASE
@@ -119,6 +153,8 @@ SELECT
 FROM active_assignment_template assignment
 CROSS JOIN activity_context activity
 CROSS JOIN campaign_calendar calendar
+LEFT JOIN template_translation translation
+    ON translation.template_uid = assignment.template_uid
 JOIN template_event_role role
     ON role.template_uid = assignment.template_uid
 LEFT JOIN public.team team

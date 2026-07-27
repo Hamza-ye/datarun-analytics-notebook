@@ -1,4 +1,4 @@
--- Compact acceptance check for the dengue indoor target plan.
+-- Compact acceptance check for the dengue target planning input.
 
 \set ON_ERROR_STOP on
 \pset pager off

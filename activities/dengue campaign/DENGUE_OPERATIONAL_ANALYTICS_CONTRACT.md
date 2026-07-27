@@ -64,21 +64,25 @@ No independent campaign end date is stored.
 `(activity_uid, target_org_unit_uid)` and stores only:
 
 - target code used by the supplied workbook bridge;
-- planned houses; and
-- planned population.
+- planned population protection target, shared by every campaign lane; and
+- planned houses, used only as the indoor-fogging denominator.
 
-The initial 57 rows are the indoor-fogging house plan. The 68 current DataRun
-targets remain independently eligible for the five operational lanes. The 11
-additional `معميره` targets have no indoor-house denominator yet; they are not
-excluded from observed work.
+The 68 current DataRun targets are the campaign target universe and all are
+eligible for the five operational lanes. The supplied 57 rows provide a
+45,922 population protection target across those targets and the indoor house
+plan. The 11 additional `معميره` targets currently have neither a source
+population target nor an indoor-house denominator; they remain campaign
+targets and are not excluded from observed work.
 
 Each target's planned houses apply independently to cycles 1, 2, and 3. The
 plan therefore represents 7,421 unique houses, 7,421 planned visits per cycle,
 and 22,263 target-house-cycle visits. Cycle rows are derived at query time and
 are not stored.
 
-The plan is not joined into the materialized event fact. A later decision about
-its scope changes the loader and plan-dependent BI calculations only.
+The plan is not joined into the materialized event fact. A one-row-per-current
+campaign-target Superset query surface left joins `planned_population` and
+reusable reference coordinates. It intentionally omits `planned_houses`;
+indoor houses remain confined to the target-cycle query.
 
 ## Observed Surface
 
@@ -128,7 +132,9 @@ The submitting users remain eligible for production data.
 
 Initial BI may derive source-exact counts and sums for indoor/outdoor fogging,
 larval work, and indoor/outdoor entomology from the atomic fact. Planned
-indoor-house coverage may join the target plan.
+indoor-house coverage may join the target plan. The campaign target query may
+sum known planned population once per org-unit target without event, lane, or
+cycle duplication.
 
 The following remain open, not blocking:
 
@@ -168,12 +174,13 @@ must not drop or recreate the live fact.
 
 ## Implementation Sequence
 
-1. Load and accept the 57-row indoor target plan.
+1. Load and accept the 57-row population/indoor-house target input.
 2. Build the atomic event fact and validate it against canonical test shapes
    while production remains empty.
 3. Add the single in-place refresh script.
-4. Create one Superset dataset over the atomic fact and one over the target
-   plan only if the planned-house denominator is required by a chart.
+4. Create one Superset dataset over the atomic fact, one indoor target-cycle
+   dataset for planned houses, and one campaign-target dataset for shared
+   population and coordinates.
 5. Reproduce the minimal management view using query-time calculations.
 6. Surface any newly discovered semantic question before adding another
    persistent dependency.
