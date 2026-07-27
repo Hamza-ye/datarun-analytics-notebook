@@ -17,7 +17,7 @@ EXPECTED = {
     },
     208: {
         "name": "dengue_indoor_target_cycle",
-        "columns": 34,
+        "columns": 33,
         "metrics": 8,
         "main_dttm_col": "cycle_start_date",
         "datetime_columns": {

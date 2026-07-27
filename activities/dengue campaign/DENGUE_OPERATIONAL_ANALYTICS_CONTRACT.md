@@ -67,6 +67,10 @@ No independent campaign end date is stored.
 - planned population protection target, shared by every campaign lane; and
 - planned houses, used only as the indoor-fogging denominator.
 
+The two values are independently nullable. A population-only target does not
+enter the indoor target-cycle query, and population is not repeated into that
+query. This preserves one table without coupling the two planning scopes.
+
 The 68 current DataRun targets are the campaign target universe and all are
 eligible for the five operational lanes. The supplied 57 rows provide a
 45,922 population protection target across those targets and the indoor house

@@ -8,7 +8,7 @@ Preview-only work is not recorded.
 | asset | ID | title | source | status |
 | --- | ---: | --- | --- | --- |
 | virtual dataset | 207 | `dengue_campaign_event` | tracked atomic-event SQL | ready; 183 columns, source-derived bilingual lane names, and 10 managed metrics validated |
-| virtual dataset | 208 | `dengue_indoor_target_cycle` | tracked target-cycle SQL | ready; 34 columns and 8 managed metrics validated |
+| virtual dataset | 208 | `dengue_indoor_target_cycle` | tracked target-cycle SQL | ready; 33 columns, no repeated population field, and 8 managed metrics validated |
 | filter dataset | 211 | `dengue_campaign_filter_scope` | tracked assignment-domain SQL | ready; 28 columns, bilingual source-template lane label, no metrics, and non-empty filter values validated |
 | virtual dataset | 213 | `dengue_campaign_target` | tracked campaign-target SQL | ready; 17 columns, 2 metrics, 68 target rows, and no planned-house field |
 | dashboard | 202 | `غرفة عمليات مكافحة الضنك - الجوف 2026` | analytical datasets 207/208; filters from 211 | unpublished and user-managed; 18 charts, five tabs, and nine filters validated |

@@ -17,11 +17,19 @@ CREATE TABLE IF NOT EXISTS dengue_work.dengue_target_plan (
     activity_uid text NOT NULL,
     target_org_unit_uid text NOT NULL,
     target_org_unit_code text NOT NULL,
-    planned_houses integer NOT NULL CHECK (planned_houses >= 0),
-    planned_population integer NOT NULL CHECK (planned_population >= 0),
+    planned_houses integer CHECK (
+        planned_houses IS NULL OR planned_houses >= 0
+    ),
+    planned_population integer CHECK (
+        planned_population IS NULL OR planned_population >= 0
+    ),
     PRIMARY KEY (activity_uid, target_org_unit_uid),
     UNIQUE (activity_uid, target_org_unit_code)
 );
+
+ALTER TABLE dengue_work.dengue_target_plan
+    ALTER COLUMN planned_houses DROP NOT NULL,
+    ALTER COLUMN planned_population DROP NOT NULL;
 
 COMMENT ON TABLE dengue_work.dengue_target_plan IS
     'Activity-owned target planning values; one activity and target org unit.';
@@ -32,8 +40,8 @@ COMMENT ON COLUMN dengue_work.dengue_target_plan.planned_population IS
 
 CREATE TEMP TABLE dengue_target_plan_input (
     target_org_unit_code text PRIMARY KEY,
-    planned_houses integer NOT NULL,
-    planned_population integer NOT NULL
+    planned_houses integer,
+    planned_population integer
 ) ON COMMIT DROP;
 
 INSERT INTO dengue_target_plan_input (

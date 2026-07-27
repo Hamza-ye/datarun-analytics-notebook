@@ -130,7 +130,6 @@ SELECT
     point.longitude,
     point.latitude,
     plan.planned_houses,
-    plan.planned_population,
     COALESCE(observed.reported_submissions, 0) AS reported_submissions,
     COALESCE(observed.observed_houses_sprayed, 0)
         AS observed_houses_sprayed,
@@ -172,3 +171,4 @@ LEFT JOIN ref_core.platform_org_unit_point point
 LEFT JOIN observed
     ON observed.target_org_unit_uid = plan.target_org_unit_uid
    AND observed.fogging_cycle = cycle.cycle_number
+WHERE plan.planned_houses IS NOT NULL

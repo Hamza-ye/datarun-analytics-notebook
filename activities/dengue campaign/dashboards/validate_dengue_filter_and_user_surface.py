@@ -21,7 +21,7 @@ DATASETS = {
     ),
     208: (
         "dengue_indoor_target_cycle",
-        34,
+        33,
         8,
         {"team_user_first_names"},
     ),
