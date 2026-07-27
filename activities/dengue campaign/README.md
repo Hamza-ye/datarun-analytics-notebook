@@ -38,6 +38,8 @@ and
   replayable read-only queries for `postgresql.lab / datarun_meta`.
 - [Management presentation concept](suggested%20initial%20bi%20facing%20by%20managment/dashboard_data.html):
   synthetic dashboard-facing layout intent, not source or metric authority.
+- [Superset BI work](dashboards/README.md): management-dashboard specification,
+  virtual-dataset SQL, and saved-asset registry.
 
 The contract records the owner-confirmed dynamic nine-day calendar, the
 supplied indoor house plan, the still-unavailable outdoor/larval/entomology
