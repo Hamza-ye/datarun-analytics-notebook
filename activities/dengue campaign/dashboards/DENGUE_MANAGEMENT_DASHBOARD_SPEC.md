@@ -2,7 +2,8 @@
 
 Date: 2026-07-27
 
-Status: accepted initial build specification
+Status: implemented and published; saved asset IDs are in
+[the Superset registry](MCP_WORK_REGISTRY.md)
 
 ## Purpose
 

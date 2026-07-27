@@ -8,8 +8,17 @@ asset registry for the Al Jawf dengue campaign.
 - [Indoor target-cycle dataset SQL](dengue_indoor_target_cycle.sql)
 - [Dataset metadata installer](apply_dengue_superset_dataset_metadata.py)
 - [Dataset metadata validator](validate_dengue_superset_dataset_metadata.py)
+- [One-time dashboard creator](create_dengue_management_dashboard_once.py)
+- [Chart query-context installer](apply_dengue_chart_query_context.py)
+- [Dashboard validator](validate_dengue_management_dashboard.py)
+- [One-time publication gate](publish_dengue_management_dashboard_once.py)
 - [Saved Superset asset registry](MCP_WORK_REGISTRY.md)
 
 The database grain and metric boundary are owned by the parent
 [operational analytics contract](../DENGUE_OPERATIONAL_ANALYTICS_CONTRACT.md).
 The management HTML remains presentation intent, not metric authority.
+
+The dashboard build scripts are installation tools, not campaign refresh
+steps. Daily operation uses only the parent activity's single analytics
+refresh door; Superset reads the refreshed relations without rebuilding its
+datasets or charts.
