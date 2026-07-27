@@ -222,7 +222,11 @@ with app.app_context():
         "count(*) FILTER ("
         "WHERE team_uid IS NOT NULL "
         "AND team_user_first_names IS NULL"
-        ") AS assigned_rows_missing_user_labels "
+        ") AS assigned_rows_missing_user_labels, "
+        "count(*) FILTER ("
+        "WHERE template_uid IS NOT NULL "
+        "AND operation_lane_label IS NULL"
+        ") AS rows_missing_lane_labels "
         f"FROM ({event_sql}) AS event_fact"
     )
     cross_source_query = text(
@@ -250,6 +254,14 @@ with app.app_context():
         ") AS targets_without_coordinates "
         f"FROM ({campaign_target_sql}) AS campaign_target"
     )
+    lane_label_query = text(
+        "SELECT array_agg(operation_lane_label ORDER BY operation_lane_label) "
+        "FROM ("
+        "SELECT DISTINCT operation_lane_label "
+        f"FROM ({filter_sql}) AS filter_domain "
+        "WHERE operation_lane_label IS NOT NULL"
+        ") AS labels"
+    )
     with filter_dataset.database.get_sqla_engine() as engine:
         with engine.connect() as connection:
             domain = connection.execute(domain_query).mappings().one()
@@ -261,6 +273,9 @@ with app.app_context():
             campaign_target = connection.execute(
                 campaign_target_query
             ).mappings().one()
+            lane_labels = connection.execute(
+                lane_label_query
+            ).scalar_one()
 
     if (
         domain["row_count"] == 0
@@ -285,8 +300,11 @@ with app.app_context():
             f"target={dict(target)}|"
             f"missing_names={target_names_missing_from_filter}"
         )
-    if event["assigned_rows_missing_user_labels"] != 0:
-        fail(f"Event user-name join is incomplete: {dict(event)}")
+    if (
+        event["assigned_rows_missing_user_labels"] != 0
+        or event["rows_missing_lane_labels"] != 0
+    ):
+        fail(f"Event common-dimension join is incomplete: {dict(event)}")
     if dict(campaign_target) != {
         "targets": 68,
         "targets_with_population": 57,
@@ -319,6 +337,10 @@ with app.app_context():
             for key, value in campaign_target.items()
         )
         + "|planned_houses=absent"
+    )
+    print(
+        "operation_lane_labels|"
+        + " || ".join(lane_labels)
     )
     print(
         "PASS|dashboard=202|published=false|"
