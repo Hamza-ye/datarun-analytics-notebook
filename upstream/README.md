@@ -72,6 +72,7 @@ contract is deliberately patched.
 2026-07-27:
 
 - [DENGUE_OUTBREAK_INVESTIGATION_ALJAWF_JUL_AUG_2026_ACTIVITY_OPERATIONAL_TOPOLOGY_PROFILE_2026-07-27.md](/home/hamza/datarun_analytics/upstream/DENGUE_OUTBREAK_INVESTIGATION_ALJAWF_JUL_AUG_2026_ACTIVITY_OPERATIONAL_TOPOLOGY_PROFILE_2026-07-27.md): post-sync source/reference/repeat-tree profile for the Al Jawf dengue emergency campaign, including the five active templates, declared test observations, supplied target plan, parent-answer propagation, minimal `dengue_work` surface, and remaining owner questions.
+- [data_submission_review](/home/hamza/datarun_analytics/upstream/data_submission_review/README.md): reusable source-only, one-sheet review export path for existing submissions; future import work remains in the same folder.
 
 SQL checks and builds:
 
