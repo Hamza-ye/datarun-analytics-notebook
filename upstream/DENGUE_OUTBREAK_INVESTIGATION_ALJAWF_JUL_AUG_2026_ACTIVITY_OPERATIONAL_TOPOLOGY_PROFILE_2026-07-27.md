@@ -3,9 +3,9 @@
 Date: 2026-07-27
 
 Status: current source, reference, repeat-tree, planning-input, and proposed-BI
-feasibility profile. This defines the boundary for the next dengue contract.
-It is not the fact build, target-plan load, aggregate metric table, or
-dashboard specification.
+feasibility profile. This is dated evidence for the owning dengue analytics
+contract. It is not the fact build, target-plan load, aggregate metric table,
+or dashboard specification.
 
 ## Scope And Authority
 
@@ -321,8 +321,7 @@ dengue_work.dengue_event_fact
   all source fields available at their applicable role
   only accepted row-level derived measures
              |
-             +--> optional regular species-expansion view
-             +--> separate regular dengue_quality_issue view
+             +--> optional regular species-expansion view, only if BI needs it
              |
              v
 Superset datasets and query-time aggregation
@@ -334,8 +333,8 @@ Physical additions:
 - one small regular target-plan table;
 - one materialized atomic event fact;
 - no materialized dashboard aggregates;
-- at most one regular species-expansion view; and
-- one separate regular quality view, with no quality flags on the fact.
+- at most one regular species-expansion view, only if BI needs it; and
+- no campaign-time audit or quality surface.
 
 ## Source-Exact Measures Available
 
@@ -354,20 +353,29 @@ materialization is required.
 Plan-dependent outdoor-area, larval, and entomology quotas remain unavailable.
 Traffic-light thresholds and complete maps remain unsupported.
 
-## Remaining Owner Questions
+## Settled Planning Boundary
 
-1. **Workbook scope and the 11 additional assignments:** does the 57-row
-   workbook define only the indoor-fogging house plan, or should it also limit
-   the target scope for outdoor fogging, larval control, and entomology? Are
-   the 11 `معميره` assignments valid campaign scope but outside the indoor
-   house plan, or should they be removed/excluded?
-2. **House-plan cycle meaning:** should each target's workbook `houses` value
-   be applied independently to each of the three fogging cycles? The
-   recommended interpretation is 7,421 planned house visits per cycle and
-   22,263 planned target-house-cycle visits across the campaign, while still
-   reporting 7,421 unique planned houses.
+The initial, deliberately patchable interpretation is:
 
-No other source question blocks the contract and implementation plan.
+- the 68 current assignment targets remain operationally eligible according to
+  their active template paths;
+- the workbook's 57 rows define only the initial indoor-fogging house plan;
+- the 11 additional `معميره` targets remain eligible but have no indoor-house
+  denominator until management supplies or confirms one;
+- the 57-row plan does not limit outdoor fogging, larval control, or
+  entomology;
+- each target's planned-house value applies independently to every fogging
+  cycle; and
+- this yields 7,421 unique planned houses, 7,421 planned house visits per
+  cycle, and 22,263 planned target-house-cycle visits across three cycles.
+
+The plan stays separate from observed events. A later scope decision therefore
+changes the target-plan input and dependent BI metrics without redefining or
+rebuilding event semantics.
+
+No source question currently blocks implementation. Any later ambiguity
+discovered while building must be surfaced to the activity owner before a new
+semantic dependency is introduced.
 
 ## Verification Artifact
 
