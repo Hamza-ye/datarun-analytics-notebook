@@ -1,0 +1,330 @@
+-- pivot.vw_fact_wh_stocktake_hf_901_tracking source
+
+CREATE OR REPLACE VIEW pivot.vw_fact_wh_stocktake_hf_901_tracking
+AS WITH commodity_dimension AS (
+         SELECT t.stock_item
+           FROM ( VALUES ('ACT80'::text), ('ACT60'::text), ('ACT40'::text), ('ACT20'::text), ('MRDT'::text), ('DRDT'::text), ('PMQ15'::text), ('PMQ75'::text), ('ARTINJ'::text)) t(stock_item)
+        ), stock_data_raw AS (
+         SELECT fact_wh_stocktake_hf_901.assigned_assignment_uid AS assignment_uid,
+            date_trunc('MONTH'::text, fact_wh_stocktake_hf_901.tx_date::date::timestamp with time zone)::date AS report_month,
+            to_char(date_trunc('MONTH'::text, fact_wh_stocktake_hf_901.tx_date::date::timestamp with time zone), 'YYYYMM'::text)::integer AS report_year_month,
+                CASE
+                    WHEN fact_wh_stocktake_hf_901.category::text = 'act80_tape'::text THEN 'ACT80'::character varying
+                    WHEN fact_wh_stocktake_hf_901.category::text = 'act60_tape'::text THEN 'ACT60'::character varying
+                    WHEN fact_wh_stocktake_hf_901.category::text = 'act40_tape'::text THEN 'ACT40'::character varying
+                    WHEN fact_wh_stocktake_hf_901.category::text = 'act20_tape'::text THEN 'ACT20'::character varying
+                    WHEN fact_wh_stocktake_hf_901.category::text = 'mrdt_cassette'::text THEN 'MRDT'::character varying
+                    WHEN fact_wh_stocktake_hf_901.category::text = 'drdt_cassette'::text THEN 'DRDT'::character varying
+                    WHEN fact_wh_stocktake_hf_901.category::text = 'Primaquin_15_mg_tablet'::text THEN 'PMQ15'::character varying
+                    WHEN fact_wh_stocktake_hf_901.category::text = 'Primaquin_7.5_mg_tablet'::text THEN 'PMQ75'::character varying
+                    WHEN fact_wh_stocktake_hf_901.category::text = 'Artesunate_60_mg_ampoule'::text THEN 'ARTINJ'::character varying
+                    ELSE fact_wh_stocktake_hf_901.category
+                END AS stock_item,
+            COALESCE(fact_wh_stocktake_hf_901.qty, 0::numeric) AS closing_quantity,
+            COALESCE(fact_wh_stocktake_hf_901.consumed_quantity, 0::numeric) AS quantity_consumed,
+            fact_wh_stocktake_hf_901.event_id,
+            fact_wh_stocktake_hf_901.tx_date::date AS tx_date,
+            fact_wh_stocktake_hf_901.created_at::timestamp with time zone AS created_at,
+            fact_wh_stocktake_hf_901.updated_at::timestamp with time zone AS updated_at,
+            fact_wh_stocktake_hf_901.deleted_at,
+            fact_wh_stocktake_hf_901.submission_uid,
+            fact_wh_stocktake_hf_901.submission_serial
+           FROM pivot.fact_wh_stocktake_hf_901
+          WHERE fact_wh_stocktake_hf_901.activity_uid::text = 'c1bnCUk9Ywi'::text AND fact_wh_stocktake_hf_901.template_uid::text = 'eKCIxhng48k'::text AND NOT fact_wh_stocktake_hf_901.category IS NULL AND NOT fact_wh_stocktake_hf_901.tx_date IS NULL
+        ), latest_stock_data AS (
+         SELECT x.assignment_uid,
+            x.report_month,
+            x.report_year_month,
+            x.stock_item,
+            x.closing_quantity,
+            x.quantity_consumed,
+            x.event_id,
+            x.tx_date,
+            x.created_at,
+            x.updated_at,
+            x.deleted_at,
+            x.submission_uid,
+            x.submission_serial,
+            x.rn,
+            x.duplicate_submission_count
+           FROM ( SELECT sdr.assignment_uid,
+                    sdr.report_month,
+                    sdr.report_year_month,
+                    sdr.stock_item,
+                    sdr.closing_quantity,
+                    sdr.quantity_consumed,
+                    sdr.event_id,
+                    sdr.tx_date,
+                    sdr.created_at,
+                    sdr.updated_at,
+                    sdr.deleted_at,
+                    sdr.submission_uid,
+                    sdr.submission_serial,
+                    row_number() OVER (PARTITION BY sdr.assignment_uid, sdr.report_year_month, sdr.stock_item ORDER BY sdr.submission_serial DESC NULLS LAST, (COALESCE(sdr.updated_at, sdr.created_at)) DESC, sdr.event_id DESC NULLS LAST) AS rn,
+                    count(*) OVER (PARTITION BY sdr.assignment_uid, sdr.report_year_month, sdr.stock_item) AS duplicate_submission_count
+                   FROM stock_data_raw sdr) x
+          WHERE x.rn = 1
+        ), date_range AS (
+         SELECT '2026-01-01'::date AS min_date,
+            GREATEST(date_trunc('MONTH'::text, CURRENT_DATE::timestamp with time zone)::date, COALESCE(( SELECT max(latest_stock_data.report_month) AS max
+                   FROM latest_stock_data), '2026-01-01'::date)) AS max_date
+        ), months AS (
+         SELECT gs.month_date::date AS month_start,
+            to_char(gs.month_date, 'YYYYMM'::text)::integer AS year_month,
+            to_char(gs.month_date, 'YYYY'::text)::integer AS year,
+            to_char(gs.month_date, 'MM'::text)::integer AS month_number,
+            to_char(gs.month_date, 'Month'::text) AS previous_month_name
+           FROM date_range,
+            LATERAL generate_series(date_range.min_date::timestamp with time zone, date_range.max_date::timestamp with time zone, '1 mon'::interval) gs(month_date)
+        ), assignment_data AS (
+         SELECT a.assignment_id,
+            a.assignment_uid,
+            a.start_day,
+            a.project_id,
+            a.project_uid,
+            a.project_code,
+            a.project_name,
+            a.project_name_ar,
+            a.activity_id,
+            a.activity_uid,
+            a.activity_code,
+            a.activity_name,
+            a.activity_name_ar,
+            a.activity_start_date,
+            a.activity_end_date,
+            a.gov_uid,
+            a.gov_name,
+            a.district_uid,
+            a.district_name,
+            a.org_unit_id,
+            a.org_unit_uid,
+            a.org_unit_code,
+            a.org_unit_name,
+            a.org_unit_level,
+            a.org_unit_path,
+            a.latitude,
+            a.longitude,
+            a.team_id,
+            a.team_uid,
+            a.team_code,
+            a.team_name,
+            a.team_description,
+            a.source_last_modified_at,
+            a.assigned_users,
+            a.template_uids,
+            a.assignment_properties,
+            a.gov_name AS assigned_org_unit_gov,
+            a.district_name AS assigned_org_unit_district,
+            a.org_unit_name AS assigned_org_unit_name,
+            a.org_unit_code AS assigned_org_unit_code,
+            to_char(date_trunc('MONTH'::text, CURRENT_DATE - '27 days'::interval), 'YYYYMM'::text)::integer AS last_expected_year_month
+           FROM dims.dim_assignment a
+          WHERE a.activity_uid::text = 'c1bnCUk9Ywi'::text AND a.template_uids::jsonb @> '"eKCIxhng48k"'::jsonb
+        ), reporting_matrix AS (
+         SELECT a.assignment_id,
+            a.assignment_uid,
+            a.start_day,
+            a.project_id,
+            a.project_uid,
+            a.project_code,
+            a.project_name,
+            a.project_name_ar,
+            a.activity_id,
+            a.activity_uid,
+            a.activity_code,
+            a.activity_name,
+            a.activity_name_ar,
+            a.activity_start_date,
+            a.activity_end_date,
+            a.gov_uid,
+            a.gov_name,
+            a.district_uid,
+            a.district_name,
+            a.org_unit_id,
+            a.org_unit_uid,
+            a.org_unit_code,
+            a.org_unit_name,
+            a.org_unit_level,
+            a.org_unit_path,
+            a.latitude,
+            a.longitude,
+            a.team_id,
+            a.team_uid,
+            a.team_code,
+            a.team_name,
+            a.team_description,
+            a.source_last_modified_at,
+            a.assigned_users,
+            a.template_uids,
+            a.assignment_properties,
+            a.assigned_org_unit_gov,
+            a.assigned_org_unit_district,
+            a.assigned_org_unit_name,
+            a.assigned_org_unit_code,
+            a.last_expected_year_month,
+            m.year_month,
+            m.year,
+            m.month_number,
+            m.previous_month_name,
+            m.month_start,
+            c.stock_item
+           FROM assignment_data a
+             CROSS JOIN months m
+             CROSS JOIN commodity_dimension c
+        ), last_report_date AS (
+         SELECT lsd.assignment_uid,
+            lsd.stock_item,
+            max(lsd.report_year_month) AS last_reported_year_month
+           FROM latest_stock_data lsd
+          GROUP BY lsd.assignment_uid, lsd.stock_item
+        ), final_data AS (
+         SELECT rm.assignment_id,
+            rm.assignment_uid,
+            rm.start_day,
+            rm.project_id,
+            rm.project_uid,
+            rm.project_code,
+            rm.project_name,
+            rm.project_name_ar,
+            rm.activity_id,
+            rm.activity_uid,
+            rm.activity_code,
+            rm.activity_name,
+            rm.activity_name_ar,
+            rm.activity_start_date,
+            rm.activity_end_date,
+            rm.gov_uid,
+            rm.gov_name,
+            rm.district_uid,
+            rm.district_name,
+            rm.org_unit_id,
+            rm.org_unit_uid,
+            rm.org_unit_code,
+            rm.org_unit_name,
+            rm.org_unit_level,
+            rm.org_unit_path,
+            rm.latitude,
+            rm.longitude,
+            rm.team_id,
+            rm.team_uid,
+            rm.team_code,
+            rm.team_name,
+            rm.team_description,
+            rm.source_last_modified_at,
+            rm.assigned_users,
+            rm.template_uids,
+            rm.assignment_properties,
+            rm.assigned_org_unit_gov,
+            rm.assigned_org_unit_district,
+            rm.assigned_org_unit_name,
+            rm.assigned_org_unit_code,
+            rm.last_expected_year_month,
+            rm.year_month,
+            rm.year,
+            rm.month_number,
+            rm.previous_month_name,
+            rm.month_start,
+            rm.stock_item,
+            lsd.closing_quantity,
+            lsd.quantity_consumed,
+            lsd.event_id,
+            lsd.tx_date,
+            lsd.created_at,
+            lsd.updated_at,
+            lsd.submission_uid,
+            lsd.submission_serial,
+            COALESCE(lsd.duplicate_submission_count, 0::bigint) AS duplicate_submission_count,
+            COALESCE(lsd.duplicate_submission_count, 0::bigint) > 1 AS has_duplicate_submissions,
+                CASE
+                    WHEN lsd.assignment_uid IS NULL THEN 'Missing'::text
+                    ELSE 'Reported'::text
+                END AS reporting_status,
+                CASE
+                    WHEN rm.year_month > rm.last_expected_year_month THEN 'Future Period'::text
+                    WHEN lsd.assignment_uid IS NULL THEN 'Overdue'::text
+                    ELSE 'Current'::text
+                END AS reporting_timeliness,
+                CASE
+                    WHEN rm.year_month < 202601 THEN 'Before Reporting Period'::text
+                    WHEN rm.year_month > rm.last_expected_year_month THEN 'Future Period'::text
+                    ELSE 'In Reporting Period'::text
+                END AS reporting_period_range,
+            rm.year_month >= 202601 AND rm.year_month <= rm.last_expected_year_month AS is_in_reporting_period,
+            NOT lsd.assignment_uid IS NULL AS has_report,
+            COALESCE(lsd.closing_quantity, 0::numeric) <= 0::numeric AND NOT lsd.assignment_uid IS NULL AS is_stockout,
+            NOT lsd.assignment_uid IS NULL AND rm.year_month = lrd.last_reported_year_month AS is_the_last_report
+           FROM reporting_matrix rm
+             LEFT JOIN latest_stock_data lsd ON rm.assignment_uid::text = lsd.assignment_uid::text AND rm.year_month = lsd.report_year_month AND rm.stock_item = lsd.stock_item::text
+             LEFT JOIN last_report_date lrd ON rm.assignment_uid::text = lrd.assignment_uid::text AND rm.stock_item = lrd.stock_item::text
+        )
+ SELECT assignment_id,
+    assignment_uid,
+    start_day,
+    project_id,
+    project_uid,
+    project_code,
+    project_name,
+    project_name_ar,
+    activity_id,
+    activity_uid,
+    activity_code,
+    activity_name,
+    activity_name_ar,
+    activity_start_date,
+    activity_end_date,
+    gov_uid,
+    gov_name,
+    district_uid,
+    district_name,
+    org_unit_id,
+    org_unit_uid,
+    org_unit_code,
+    org_unit_name,
+    org_unit_level,
+    org_unit_path,
+    latitude,
+    longitude,
+    team_id,
+    team_uid,
+    team_code,
+    team_name,
+    team_description,
+    source_last_modified_at,
+    assigned_users,
+    template_uids,
+    assignment_properties,
+    assigned_org_unit_gov,
+    assigned_org_unit_district,
+    assigned_org_unit_name,
+    assigned_org_unit_code,
+    last_expected_year_month,
+    year_month,
+    year,
+    month_number,
+    previous_month_name,
+    month_start,
+    stock_item,
+    closing_quantity,
+    quantity_consumed,
+    event_id,
+    tx_date,
+    created_at,
+    updated_at,
+    submission_uid,
+    submission_serial,
+    duplicate_submission_count,
+    has_duplicate_submissions,
+    reporting_status,
+    reporting_timeliness,
+    reporting_period_range,
+    is_in_reporting_period,
+    has_report,
+    is_stockout,
+    is_the_last_report,
+    count(*) OVER (PARTITION BY assignment_uid, year_month) AS expected_commodity_count,
+    count(stock_item) FILTER (WHERE has_report = true) OVER (PARTITION BY assignment_uid, year_month) AS reported_commodity_count,
+    count(stock_item) FILTER (WHERE has_report = true) OVER (PARTITION BY assignment_uid, year_month) = 0 AS is_month_unreported,
+    count(stock_item) FILTER (WHERE has_report = true) OVER (PARTITION BY assignment_uid, year_month) = count(*) OVER (PARTITION BY assignment_uid, year_month) AS is_month_fully_reported,
+    round(count(stock_item) FILTER (WHERE has_report = true) OVER (PARTITION BY assignment_uid, year_month)::numeric / NULLIF(count(*) OVER (PARTITION BY assignment_uid, year_month), 0)::numeric * 100::numeric, 2) AS reporting_completeness_pct
+   FROM final_data fd
+  WHERE year_month >= 202601 AND year_month <= last_expected_year_month OR has_report = true;

@@ -1,0 +1,3 @@
+--  pivot     | mv_fact_chv_monthly_data_tfc                  | dims                    | dim_assignment
+--  pivot     | mv_fact_iccm_cases_awareness_combined_summary | dims                    | dim_assignment
+-- 
