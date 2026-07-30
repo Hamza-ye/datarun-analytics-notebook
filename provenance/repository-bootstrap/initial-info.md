@@ -39,7 +39,7 @@ public.data_template
 public.org_unit
 public.team
 public.team_managed_teams
-public.team_user
+junction_relations.junction_team_user
 
 ---
 
@@ -72,7 +72,7 @@ Scope (for quick context; not part of current malaria catchment analytics work):
 - `public.org_unit`
 - `public.team`
 - `public.team_managed_teams`
-- `public.team_user`
+- `junction_relations.junction_team_user`
 - `iccm.chv_malaria_data`
 - `iccm.dim_chv_list`
 

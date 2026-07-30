@@ -86,7 +86,7 @@ Source:
 
 - `public.activity`
 - `public.team`
-- `public.team_user`
+- `junction_relations.junction_team_user`
 - `public.app_user`
 - `public.assignment`
 - `public.org_unit`

@@ -51,7 +51,7 @@ These are the upstream sources outside `iccm_work`.
 | --- | --- | --- |
 | `public.activity` | activity/workflow identity and activity scoping | roster, submitted work through events/submissions |
 | `public.team` | CHV team identity; team code is the current CHV code for CHV-submitted work | roster, submitted work fallback labels |
-| `public.team_user` | team-user assignment rows | roster user rollups, CHV/TFC display-name rollups |
+| `junction_relations.junction_team_user` | team-user assignment rows | roster user rollups, CHV/TFC display-name rollups |
 | `public.app_user` | user labels, login, mobile, activation, first-name display text | roster user rollups, CHV/TFC display-name rollups |
 | `public.assignment` | team-to-org-unit assignment | roster |
 | `public.org_unit` | catchment, district, governorate hierarchy | roster, submitted work fallback labels |
@@ -76,7 +76,7 @@ flowchart TB
   subgraph Public["public / dims sources"]
     ACT[public.activity]
     TEAM[public.team]
-    TU[public.team_user]
+    TU[junction_relations.junction_team_user]
     USER[public.app_user]
     ASG[public.assignment]
     OU[public.org_unit]
@@ -163,7 +163,7 @@ flowchart TB
 | item | detail |
 | --- | --- |
 | grain | one CHV assignment row, plus one synthetic `team_without_assignment` row for configured CHV teams with no assignment |
-| upstream outside `iccm_work` | `public.activity`, `public.team`, `public.assignment`, `public.org_unit`, `public.team_user`, `public.app_user` |
+| upstream outside `iccm_work` | `public.activity`, `public.team`, `public.assignment`, `public.org_unit`, `junction_relations.junction_team_user`, `public.app_user` |
 | source filter | `public.activity.uid = 'ukOZze4TzAU'` |
 | key | `assignment_scope_key` |
 | source cardinality | one CHV activity -> many teams; one team -> zero/many assignments; one assignment -> one catchment org unit; one catchment -> parent district/governorate through `public.org_unit`; one team -> zero/many users |
@@ -213,7 +213,7 @@ flowchart TB
 | item | detail |
 | --- | --- |
 | grain | one active current CHV team + Gregorian month |
-| upstream outside `iccm_work` | indirectly `public.events`, `public.data_submission`, `public.data_template`, `public.team`, `public.org_unit`, `public.team_user`, `public.app_user`, `pivot.fact_chv_monthly_data_tfc`; directly `dims.dim_calendar` |
+| upstream outside `iccm_work` | indirectly `public.events`, `public.data_submission`, `public.data_template`, `public.team`, `public.org_unit`, `junction_relations.junction_team_user`, `public.app_user`, `pivot.fact_chv_monthly_data_tfc`; directly `dims.dim_calendar` |
 | `iccm_work` dependency | starts from `chv_admin_context`; uses active roster geography from `chv_assignment_roster`; aggregates direct CHV submissions from `chv_submitted_work_fact`; aggregates TFC support from `chv_monthly_tfc_support_fact` |
 | key | `reporting_readiness_month_fact_key`; unique grain is `period_start_date`, `chv_team_uid` |
 | direct evidence cardinality | many direct CHV-submitted event rows -> one CHV/month direct evidence row by `chv_team_uid`, `business_month` |
@@ -266,7 +266,7 @@ flowchart TB
 | item | detail |
 | --- | --- |
 | grain | one active current CHV team |
-| upstream outside `iccm_work` | `public.assignment`, `public.activity`, `public.team`, `public.org_unit` for TFC assignment context; `public.team_user`, `public.app_user` for TFC first-name display text |
+| upstream outside `iccm_work` | `public.assignment`, `public.activity`, `public.team`, `public.org_unit` for TFC assignment context; `junction_relations.junction_team_user`, `public.app_user` for TFC first-name display text |
 | `iccm_work` dependency | starts from active CHVs in `chv_assignment_roster`; uses `chv_hf_catchment_support_slice` as HF evidence |
 | key | `chv_team_uid` |
 | HF cardinality rule | admin filtering expects one administering HF per CHV; when catchment evidence points to multiple HFs, `admin_hf_code` stays null and status becomes `MULTIPLE_HF_INFERRED` for review/filtering, not because the support-slice relationship is invalid |
@@ -454,9 +454,9 @@ the input columns and expression rule are included.
 | `catchment_root_org_unit_uid`, `catchment_root_org_unit_code`, `catchment_root_org_unit_name`, `catchment_root_org_unit_level` | fourth ancestor `public.org_unit` | direct ancestor org-unit fields |
 | `district_org_unit_uid`, `district_org_unit_code`, `district_org_unit_name` | catchment/ancestor `public.org_unit` | first org-unit in the catchment ancestor chain where `level = 3` |
 | `governorate_org_unit_uid`, `governorate_org_unit_code`, `governorate_org_unit_name` | catchment/ancestor `public.org_unit` | first org-unit in the catchment ancestor chain where `level = 2` |
-| `team_user_count`, `team_activated_user_count` | `public.team_user`, `public.app_user` | counts of team users and activated app users by team |
-| `team_user_ids`, `team_user_uids`, `team_user_logins`, `team_user_labels`, `team_user_mobiles` | `public.team_user`, `public.app_user` | `string_agg` rollups by team |
-| `team_user_first_names` | `public.team_user`, `public.app_user.first_name` | `string_agg(NULLIF(trim(app_user.first_name), ''), ' \| ' ORDER BY first_name)` by team; multiple linked users remain visible in one text field |
+| `team_user_count`, `team_activated_user_count` | `junction_relations.junction_team_user`, `public.app_user` | counts of team users and activated app users by team |
+| `team_user_ids`, `team_user_uids`, `team_user_logins`, `team_user_labels`, `team_user_mobiles` | `junction_relations.junction_team_user`, `public.app_user` | `string_agg` rollups by team |
+| `team_user_first_names` | `junction_relations.junction_team_user`, `public.app_user.first_name` | `string_agg(NULLIF(trim(app_user.first_name), ''), ' \| ' ORDER BY first_name)` by team; multiple linked users remain visible in one text field |
 | `team_assignment_count`, `team_active_assignment_count`, `team_deleted_assignment_count` | `public.assignment` | assignment counts by team; active means `deleted = false` |
 | `catchment_active_chv_assignment_count` | roster CTE from `public.assignment` and `public.org_unit` | active assignment count by catchment org unit |
 | `assignment_present_flag` | `assignment_uid` | `assignment_uid is not null` |
@@ -706,7 +706,7 @@ the input columns and expression rule are included.
 | `admin_hf_relation_source` | constant | `inferred_chv_catchment_hf` |
 | `tfc_relation_status` | active TFC assignments | `CLEAN_ONE_TFC`, `MULTIPLE_TFC_INFERRED`, `NO_TFC_MATCH`, or `UNRESOLVED_TFC` |
 | `tfc_team_uid`, `tfc_team_code`, `tfc_team_name`, `tfc_assignment_uid`, `tfc_target_org_unit_uid` | active TFC assignments in `public.assignment`, `public.team`, `public.org_unit` | populated only when the normalized TFC target CHV code resolves to one TFC team |
-| `tfc_app_user_first_names` | `public.team_user`, `public.app_user.first_name` for the inferred TFC team | first-name display text for the clean one-TFC team; multiple linked users remain visible with ` \| ` delimiter |
+| `tfc_app_user_first_names` | `junction_relations.junction_team_user`, `public.app_user.first_name` for the inferred TFC team | first-name display text for the clean one-TFC team; multiple linked users remain visible with ` \| ` delimiter |
 | `tfc_assignment_count`, `inferred_tfc_team_count` | active TFC assignment grouping | counts by normalized target CHV code |
 | `tfc_relation_source` | constant | `inferred_tfc_assignment_target_chv_code` |
 | `built_at` | build runtime | `now()` |

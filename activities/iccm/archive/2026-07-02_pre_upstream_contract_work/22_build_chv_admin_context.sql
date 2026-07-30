@@ -94,7 +94,7 @@ tfc_team_user_rows AS (
     JOIN public.activity act
         ON act.id = t.activity_id
         AND act.uid = 'XOfojOXGhhn'
-    LEFT JOIN public.team_user tu
+    LEFT JOIN junction_relations.junction_team_user tu
         ON tu.team_id = t.id
     LEFT JOIN public.app_user au
         ON au.id = tu.user_id

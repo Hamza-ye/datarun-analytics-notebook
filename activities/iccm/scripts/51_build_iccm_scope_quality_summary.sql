@@ -279,7 +279,7 @@ app_activity_rollup AS (
             ELSE 'app_user_seen_recently_30d'
         END AS app_activity_visibility_status
     FROM public.team t
-    LEFT JOIN public.team_user tu
+    LEFT JOIN junction_relations.junction_team_user tu
         ON tu.team_id = t.id
     LEFT JOIN public.user_last_seen uls
         ON uls.user_id = tu.user_id

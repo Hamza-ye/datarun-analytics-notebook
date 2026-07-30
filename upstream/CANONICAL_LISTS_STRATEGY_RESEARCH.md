@@ -79,7 +79,7 @@ Current public table inventory:
 | `public.project` | 15 | 15 | project/program anchor |
 | `public.activity` | 61 | 61 | workflow/activity/campaign scope |
 | `public.team` | 6,695 | 6,695 | operational persona/position/actor slot |
-| `public.team_user` | 6,859 | 6,859 team-user pairs | team occupancy/enrichment |
+| `junction_relations.junction_team_user` | 6,859 | 6,859 team-user pairs | team occupancy/enrichment |
 | `public.app_user` | 6,104 | 6,104 | person/account record |
 | `public.assignment` | 209,753 | 209,753 | activity/team/org-unit scope rows |
 | `public.org_unit` | 117,375 | 117,375 | geography, facilities, catchments, CHV targets, operational places |
@@ -391,7 +391,7 @@ Suggested surfaces:
 | --- | --- | --- | --- |
 | `platform_ref.activity_registry` | one row per activity | `public.activity` + `public.project` | activity/workflow/program/campaign scope |
 | `platform_ref.team_position_registry` | one row per team | `public.team` + activity | operational persona/position/actor slot |
-| `platform_ref.team_user_occupancy` | one row per team-user | `public.team_user` + `public.app_user` | current user/account occupancy and flags |
+| `platform_ref.team_user_occupancy` | one row per team-user | `junction_relations.junction_team_user` + `public.app_user` | current user/account occupancy and flags |
 | `platform_ref.org_unit_registry` | one row per org unit | `public.org_unit` | place/jurisdiction/facility/catchment/target registry |
 | `platform_ref.org_unit_hierarchy` | one row per org unit plus ancestors | `public.org_unit` parent/path | admin and geography rollups |
 | `platform_ref.org_unit_classification` | one row per org-unit group membership | `org_unit_group*` | type, group, curated list, program/campaign list overlays |

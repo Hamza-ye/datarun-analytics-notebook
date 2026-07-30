@@ -58,7 +58,7 @@ team_user_rows AS (
         au.activated AS app_user_activated,
         NULLIF(trim(au.first_name), '') AS app_user_first_name,
         NULLIF(trim(concat_ws(' ', au.first_name, au.last_name)), '') AS app_user_name
-    FROM public.team_user tu
+    FROM junction_relations.junction_team_user tu
     LEFT JOIN public.app_user au
         ON au.id = tu.user_id
 ),

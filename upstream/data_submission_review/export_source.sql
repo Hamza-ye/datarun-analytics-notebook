@@ -48,7 +48,7 @@ team_user AS (
               AND app_user.first_name <> ''
         ) AS user_first_name
     FROM public.team team
-    LEFT JOIN public.team_user occupancy
+    LEFT JOIN junction_relations.junction_team_user occupancy
         ON occupancy.team_id = team.id
     LEFT JOIN public.app_user app_user
         ON app_user.id = occupancy.user_id

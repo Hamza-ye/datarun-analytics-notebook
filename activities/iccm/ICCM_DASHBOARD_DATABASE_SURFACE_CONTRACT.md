@@ -283,7 +283,7 @@ Accepted app activity extension:
 - `public.user_last_seen` is accepted as current app interaction/adoption
   evidence inside `iccm_scope_quality_summary`.
 - Join path:
-  `public.team_user.user_id -> public.team.id -> public.team.uid`, with
+  `junction_relations.junction_team_user.user_id -> public.team.id -> public.team.uid`, with
   `public.user_last_seen.user_id` used to determine whether assigned users have
   ever interacted with the app and when they were last seen.
 - `iccm_scope_quality_summary.visibility_chv_team_uid` matched

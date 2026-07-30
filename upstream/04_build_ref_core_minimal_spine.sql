@@ -43,7 +43,7 @@ FROM (
             'routine_mu_hf_receipt',
             'Which MU/source org unit context does the routine receipt team-position represent?',
             'responsibility_context',
-            'public.team, public.team_user, public.app_user, public.user_group_users, public.user_group, public.org_unit_group',
+            'public.team, junction_relations.junction_team_user, public.app_user, public.user_group_users, public.user_group, public.org_unit_group',
             'enabled team-position for activity OKP7MWeEEZe where team.form_permissions allow template z0xxGWenaov, linked through team_user/user_group membership to MU org-unit groups whose properties_map declares ou_uid',
             'platform_org_unit',
             'team_position_source_mu_context',
@@ -302,12 +302,12 @@ COMMENT ON VIEW ref_core.team_position IS
 CREATE OR REPLACE VIEW ref_core.team_user_occupancy AS
 SELECT
     md5(
-        'public.team_user:' ||
+        'junction_relations.junction_team_user:' ||
         COALESCE(tu.team_id, '') || ':' ||
         COALESCE(tu.user_id, '')
     ) AS occupancy_key,
     'team_user_occupancy'::text AS relationship_type,
-    'public.team_user'::text AS source_table,
+    'junction_relations.junction_team_user'::text AS source_table,
     tu.team_id AS source_team_id,
     tu.user_id AS source_user_id,
     t.uid AS team_uid,
@@ -333,7 +333,7 @@ SELECT
         WHEN NOT COALESCE(au.activated, false) THEN 'app_user_inactive_or_unknown'
         ELSE 'current_occupancy'
     END AS quality_reason
-FROM public.team_user tu
+FROM junction_relations.junction_team_user tu
 LEFT JOIN public.team t
     ON t.id = tu.team_id
 LEFT JOIN public.activity a
@@ -662,8 +662,8 @@ SELECT
     tuo.app_user_uid AS right_entity_key,
     tuo.activity_uid,
     NULL::text AS template_uid,
-    'public.team_user'::text AS source_authority,
-    'public.team_user'::text AS source_table,
+    'junction_relations.junction_team_user'::text AS source_authority,
+    'junction_relations.junction_team_user'::text AS source_table,
     tuo.occupancy_key AS source_key,
     tuo.team_code AS source_code,
     tuo.team_name AS source_name,
@@ -853,7 +853,7 @@ FROM (
         JOIN public.team t
             ON t.activity_id = rs.activity_id
            AND NOT COALESCE(t.disabled, false)
-        LEFT JOIN public.team_user tu
+        LEFT JOIN junction_relations.junction_team_user tu
             ON tu.team_id = t.id
         LEFT JOIN public.app_user au
             ON au.id = tu.user_id
@@ -912,7 +912,7 @@ FROM (
         rs.template_uid,
         'supply_routine_receipt_source_mu_context'::text
             AS source_authority,
-        'public.team_user:user_group_users:user_group:org_unit_group'::text
+        'junction_relations.junction_team_user:user_group_users:user_group:org_unit_group'::text
             AS source_table,
         t.uid AS source_key,
         t.code AS source_code,

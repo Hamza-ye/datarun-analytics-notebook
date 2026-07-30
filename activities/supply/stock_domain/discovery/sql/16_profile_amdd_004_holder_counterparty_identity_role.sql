@@ -888,7 +888,7 @@ user_team AS (
         tc.used_by_target_work_assignment,
         tc.used_by_store_work_assignment
     FROM team_context tc
-    JOIN public.team_user tu
+    JOIN junction_relations.junction_team_user tu
         ON tu.team_id = tc.assigned_team_id
 ),
 user_context AS (

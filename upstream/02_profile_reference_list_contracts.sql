@@ -66,7 +66,7 @@ SELECT 'team_user',
        count(*) FILTER (WHERE team_id IS NULL OR user_id IS NULL),
        min(_airbyte_extracted_at),
        max(_airbyte_extracted_at)
-FROM public.team_user
+FROM junction_relations.junction_team_user
 ORDER BY table_name;
 
 \echo '2) Relationship integrity'
@@ -108,13 +108,13 @@ WHERE ou.parent_id IS NOT NULL
   AND p.id IS NULL
 UNION ALL
 SELECT 'team_user_missing_team', count(*)
-FROM public.team_user tu
+FROM junction_relations.junction_team_user tu
 LEFT JOIN public.team t
     ON t.id = tu.team_id
 WHERE t.id IS NULL
 UNION ALL
 SELECT 'team_user_missing_user', count(*)
-FROM public.team_user tu
+FROM junction_relations.junction_team_user tu
 LEFT JOIN public.app_user u
     ON u.id = tu.user_id
 WHERE u.id IS NULL;
@@ -427,7 +427,7 @@ WITH team_user_counts AS (
         count(tu.user_id) FILTER (WHERE COALESCE(au.activated, false))
             AS activated_user_count
     FROM public.team t
-    LEFT JOIN public.team_user tu
+    LEFT JOIN junction_relations.junction_team_user tu
         ON tu.team_id = t.id
     LEFT JOIN public.app_user au
         ON au.id = tu.user_id

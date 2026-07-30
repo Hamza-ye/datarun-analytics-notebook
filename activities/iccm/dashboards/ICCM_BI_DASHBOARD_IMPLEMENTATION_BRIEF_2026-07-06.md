@@ -344,7 +344,7 @@ Evidence:
 
 - table shape: `user_id`, `last_seen`, and Airbyte metadata columns.
 - row profile: 1,864 users, all with non-null `last_seen`.
-- join path: `public.team_user.user_id -> public.team.id ->
+- join path: `junction_relations.junction_team_user.user_id -> public.team.id ->
   public.team.uid`, with `public.user_last_seen.user_id` used as the
   interaction evidence.
 - `iccm_scope_quality_summary.visibility_chv_team_uid` matched

@@ -198,7 +198,7 @@ WITH parameters AS (
             ORDER BY nullif(btrim(concat_ws(' ', au.first_name, au.last_name)), '')
         ) AS current_team_user_names
     FROM public.team t
-    LEFT JOIN public.team_user tu ON tu.team_id = t.id
+    LEFT JOIN junction_relations.junction_team_user tu ON tu.team_id = t.id
     LEFT JOIN public.app_user au ON au.id = tu.user_id
     GROUP BY t.uid
 ), evidence AS (
@@ -208,7 +208,7 @@ WITH parameters AS (
         EXISTS (
             SELECT 1
             FROM public.team t
-            JOIN public.team_user x ON x.team_id = t.id
+            JOIN junction_relations.junction_team_user x ON x.team_id = t.id
             JOIN public.app_user au ON au.id = x.user_id
             WHERE t.uid = r.team_uid
               AND lower(regexp_replace(btrim(r.received_by), '\s+', ' ', 'g'))
@@ -319,7 +319,7 @@ WITH parameters AS (
             ORDER BY nullif(btrim(concat_ws(' ', au.first_name, au.last_name)), '')
         ) AS current_team_user_names
     FROM public.team t
-    LEFT JOIN public.team_user tu ON tu.team_id = t.id
+    LEFT JOIN junction_relations.junction_team_user tu ON tu.team_id = t.id
     LEFT JOIN public.app_user au ON au.id = tu.user_id
     GROUP BY t.uid
 ), detail AS (
@@ -364,7 +364,7 @@ SELECT
     EXISTS (
         SELECT 1
         FROM public.team t
-        JOIN public.team_user x ON x.team_id = t.id
+        JOIN junction_relations.junction_team_user x ON x.team_id = t.id
         JOIN public.app_user au ON au.id = x.user_id
         WHERE t.uid = r.team_uid
           AND lower(regexp_replace(btrim(r.received_by), '\s+', ' ', 'g'))
@@ -533,7 +533,7 @@ WITH parameters AS (
         EXISTS (
             SELECT 1
             FROM public.team t
-            JOIN public.team_user x ON x.team_id = t.id
+            JOIN junction_relations.junction_team_user x ON x.team_id = t.id
             JOIN public.app_user au ON au.id = x.user_id
             WHERE t.uid = r.team_uid
               AND lower(regexp_replace(btrim(r.received_by), '\s+', ' ', 'g'))

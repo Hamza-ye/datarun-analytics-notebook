@@ -119,7 +119,7 @@ iccm_app_user AS (
     FROM iccm_chv_team iccm_team
     JOIN public.team team
         ON team.uid = iccm_team.chv_team_uid
-    JOIN public.team_user team_user
+    JOIN junction_relations.junction_team_user team_user
         ON team_user.team_id = team.id
     WHERE team_user.user_id IS NOT NULL
 ),

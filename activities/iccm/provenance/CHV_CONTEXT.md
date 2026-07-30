@@ -40,7 +40,7 @@ objects.
 | `public.activity` | activity/workflow | Routes CHV reports, supervision visits, and district monthly reports. |
 | `public.data_template` | form/template identity | Routes each pivot fact to its form. |
 | `public.team` | work team | For CHV-submitted work, `team.code` is the current CHV code. |
-| `public.team_user` + `public.app_user` | users assigned to teams | Enrichment and history context, not canonical CHV grain. |
+| `junction_relations.junction_team_user` + `public.app_user` | users assigned to teams | Enrichment and history context, not canonical CHV grain. |
 | `public.assignment` | team-to-org-unit work assignment | Connects CHV team to catchment or supervisor team to target CHV org unit. |
 | `public.org_unit` | geography, catchments, and CHV-as-target workaround | Catchments in CHV work; target CHV org units in supervision/monthly support. |
 | `pivot.*` facts | pivoted business columns | Current analytical input, but check freshness against `public.events`. |
@@ -70,7 +70,7 @@ flowchart LR
   P[public.project<br/>uid H3aZm36ZGMF] --> A[public.activity]
   A --> DT[public.data_template]
   A --> T[public.team]
-  T --> TU[public.team_user]
+  T --> TU[junction_relations.junction_team_user]
   TU --> U[public.app_user]
   A --> ASG[public.assignment]
   T --> ASG

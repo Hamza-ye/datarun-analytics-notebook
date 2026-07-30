@@ -30,7 +30,7 @@ team_user_rows AS (
         au.login AS app_user_login,
         NULLIF(trim(au.first_name), '') AS app_user_first_name,
         COALESCE(au.activated, false) AS app_user_activated
-    FROM public.team_user tu
+    FROM junction_relations.junction_team_user tu
     LEFT JOIN public.app_user au
         ON au.id = tu.user_id
 ),

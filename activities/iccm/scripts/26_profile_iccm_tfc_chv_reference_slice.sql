@@ -92,7 +92,7 @@ team_user_counts AS (
         count(DISTINCT tu.user_id) FILTER (WHERE COALESCE(au.activated, false))
             AS activated_users
     FROM public.team t
-    LEFT JOIN public.team_user tu
+    LEFT JOIN junction_relations.junction_team_user tu
         ON tu.team_id = t.id
     LEFT JOIN public.app_user au
         ON au.id = tu.user_id

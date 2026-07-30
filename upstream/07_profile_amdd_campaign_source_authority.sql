@@ -786,7 +786,7 @@ WITH role_team AS (
 team_users AS (
     SELECT rt.*, tu.user_id
     FROM role_team rt
-    LEFT JOIN public.team_user tu
+    LEFT JOIN junction_relations.junction_team_user tu
         ON tu.team_id = rt.team_id
 ),
 user_role AS (
@@ -880,8 +880,8 @@ same_user_flags AS (
         tfv.*,
         EXISTS (
             SELECT 1
-            FROM public.team_user submit_user
-            JOIN public.team_user selected_user
+            FROM junction_relations.junction_team_user submit_user
+            JOIN junction_relations.junction_team_user selected_user
                 ON selected_user.user_id = submit_user.user_id
             WHERE submit_user.team_id = tfv.submitting_team_id
               AND selected_user.team_id = tfv.selected_team_id

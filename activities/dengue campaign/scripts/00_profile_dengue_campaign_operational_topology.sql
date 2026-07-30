@@ -533,7 +533,7 @@ occupancy AS (
         app_user.uid AS user_uid,
         app_user.activated
     FROM activity_teams team
-    LEFT JOIN public.team_user team_user
+    LEFT JOIN junction_relations.junction_team_user team_user
         ON team_user.team_id = team.id
     LEFT JOIN public.app_user app_user
         ON app_user.id = team_user.user_id

@@ -28,7 +28,7 @@ WITH team_norm AS (
     t.name AS team_name,
     NULLIF(BTRIM(CONCAT_WS(' ', u.first_name, u.last_name)), '') AS team_user_full_name
   FROM public.team t
-  LEFT JOIN public.team_user tu
+  LEFT JOIN junction_relations.junction_team_user tu
     ON tu.team_id = t.id
   LEFT JOIN public.app_user u
     ON u.id = tu.user_id

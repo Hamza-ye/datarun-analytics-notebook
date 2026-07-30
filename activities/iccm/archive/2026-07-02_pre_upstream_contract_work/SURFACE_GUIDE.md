@@ -102,7 +102,7 @@ Treat these counts as orientation only. Rebuild and recheck after upstream
 source refreshes when current values matter.
 
 CHV display names come from `public.app_user.first_name` through
-`public.team_user`. The service and stock surfaces expose
+`junction_relations.junction_team_user`. The service and stock surfaces expose
 `chv_app_user_first_names` as text; the admin context also exposes
 `tfc_app_user_first_names`. A normal one-user team shows one name. If a team has
 multiple linked app users, the names are preserved in the same text field with

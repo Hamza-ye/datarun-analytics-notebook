@@ -109,7 +109,7 @@ Candidate mapping inputs:
 | `dims.dim_malaria_unit_assigned_ous` | materialized view; 29,474 unique org units, 11 malaria-unit groups, covers 1,098 of 1,105 routine receipt target org units | Strong destination route/group evidence. Not automatically source-store identity. Freshness must be validated before authority. |
 | `dims.dim_malaria_unit_user_group` | table; 33 users, latest source modification `2025-10-31`, Airbyte extraction `2025-12-06`; routine receipt teams have 22 team-user rows, 21 match a malaria-unit user group across 11 groups | Strong team-user-to-MU evidence. Candidate source for routine submitting persona's MU context if approved or merged into a validated authority surface. |
 | `public.assignment.forms` + `public.team.form_permissions` | all 2,476 current `malariaunits_hfs` assignments are eligible for `hf_receipt_902`; team `1202` also has `ADD_SUBMISSIONS` for `hf_receipt_902` | Required form-scope guard. Activity alone is not enough to define a receipt slice. |
-| `public.team_user` | MU user-group rows join to 288 `team_user` rows across 280 teams and 22 activities; routine receipt has 22 team-user rows, 21 matched to MU groups | Required bridge from platform team-position to MU user-group evidence. Must be activity-scoped. |
+| `junction_relations.junction_team_user` | MU user-group rows join to 288 `team_user` rows across 280 teams and 22 activities; routine receipt has 22 team-user rows, 21 matched to MU groups | Required bridge from platform team-position to MU user-group evidence. Must be activity-scoped. |
 | `public.team.properties_map` | 0 of 22 routine receipt teams currently populated | Not usable for routine receipt now; can remain a future authority type. |
 | `public.team_managed_teams` | 0 rows touching the 22 routine receipt teams | Not usable for routine receipt now; can remain a future custody/supervision authority type. |
 
@@ -139,7 +139,7 @@ Therefore, the current routine path uses the fresher public source path for
 public.team
 -> public.team.form_permissions allows hf_receipt_902 ADD_SUBMISSIONS
 -> public.assignment.forms includes hf_receipt_902
--> public.team_user
+-> junction_relations.junction_team_user
 -> public.app_user
 -> public.user_group_users
 -> public.user_group
@@ -168,7 +168,7 @@ Overall `team_user` overlap:
 | `dim_malaria_unit_user_group` rows | 289 |
 | distinct MU users | 33 |
 | MU users matching `public.app_user.uid` | 33 |
-| MU users linked through `public.team_user` | 32 |
+| MU users linked through `junction_relations.junction_team_user` | 32 |
 | matched platform teams | 280 |
 | matched activities | 22 |
 | routine receipt teams with one team-user row | 22 |
@@ -249,7 +249,7 @@ quality_status: valid / ambiguous / unresolved
 
 Candidate authorities for `right_entity_key`:
 
-- `public.team_user` -> `public.app_user.uid` ->
+- `junction_relations.junction_team_user` -> `public.app_user.uid` ->
   `public.user_group_users` -> `public.user_group`, scoped to the
   activity/team.
 - `public.user_group` -> matched `public.org_unit_group` ->
@@ -389,7 +389,7 @@ Purpose:
 
 - Build evidence for which MU context each routine submitting team-position
   appears to represent.
-- Use `public.team_user` explicitly as the bridge from platform team-position
+- Use `junction_relations.junction_team_user` explicitly as the bridge from platform team-position
   to `public.user_group_users`, `public.user_group`, and MU
   `public.org_unit_group` metadata.
 

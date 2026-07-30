@@ -148,7 +148,7 @@ team_user_rollup AS (
             FILTER (WHERE NULLIF(trim(au.first_name), '') IS NOT NULL) AS app_user_first_names,
         string_agg(DISTINCT au.login, ' | ' ORDER BY au.login)
             FILTER (WHERE au.login IS NOT NULL) AS app_user_logins
-    FROM public.team_user tu
+    FROM junction_relations.junction_team_user tu
     LEFT JOIN public.app_user au
         ON au.id = tu.user_id
     GROUP BY tu.team_id

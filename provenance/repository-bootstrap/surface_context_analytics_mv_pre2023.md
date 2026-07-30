@@ -66,7 +66,7 @@ Scope: only tables from `provenance/repository-bootstrap/initial-info.md` plus `
 `public.org_unit | 117,374 | none`
 `public.team | 6,615 | none`
 `public.team_managed_teams | 1,807 | none`
-`public.team_user | 6,709 | none`
+`junction_relations.junction_team_user | 6,709 | none`
 `iccm.chv_malaria_data | 105,056 | UNIQUE(chv_code, year, month)`
 `iccm.dim_chv_list | 200 | PRIMARY KEY(chv_code)`
 
@@ -295,7 +295,7 @@ Minimal analytics contract (implemented):
   - `public.org_unit` (~117,374 rows)
   - `public.team` (~6,615 rows)
   - `public.team_managed_teams` (~1,807 rows)
-  - `public.team_user` (~6,709 rows)
+  - `junction_relations.junction_team_user` (~6,709 rows)
   - `iccm.chv_malaria_data` (~105,056 rows)
   - `iccm.dim_chv_list` (~200 rows): a legacy CHV directory from the 2018-2025 period.
     CHV operational identity in ICCM is now expressed through `public.team.code` and

@@ -61,7 +61,7 @@ understand:
 - `public.org_unit`
 - `public.team`
 - `public.team_managed_teams`
-- `public.team_user`
+- `junction_relations.junction_team_user`
 
 ### iccm
 
