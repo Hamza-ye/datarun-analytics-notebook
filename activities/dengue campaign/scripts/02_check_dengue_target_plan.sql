@@ -16,9 +16,9 @@ BEGIN
     FROM dengue_work.dengue_target_plan
     WHERE activity_uid = 'VtTAdEjwDOb';
 
-    IF plan_rows <> 57
-       OR plan_houses <> 7421
-       OR plan_population <> 45922 THEN
+    IF plan_rows <> 68
+       OR plan_houses <> 8070
+       OR plan_population <> 51154 THEN
         RAISE EXCEPTION
             'Target-plan acceptance failed: rows %, houses %, population %',
             plan_rows, plan_houses, plan_population;

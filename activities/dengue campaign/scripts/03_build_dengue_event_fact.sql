@@ -30,7 +30,11 @@ excluded_test_submission(submission_uid) AS (
         ('g0QfrZYgkMu'::text),
         ('lqO2r2vk0tM'::text),
         ('doaQ6bHMDQV'::text),
-        ('PvPrsNg54va'::text)
+        ('PvPrsNg54va'::text),
+        -- exclude submissions deleted from 1st day
+        ('P9RXApc0bVo'::text),
+        ('OFBmNodbt12'::text),
+        ('rDjBCbT9s0b'::text)
 ),
 option_dictionary AS (
     SELECT

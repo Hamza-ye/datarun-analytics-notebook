@@ -131,9 +131,9 @@ BEGIN
     INTO input_rows, input_houses, input_population
     FROM dengue_target_plan_input;
 
-    IF input_rows <> 57
-       OR input_houses <> 7421
-       OR input_population <> 45922 THEN
+    IF input_rows <> 68
+       OR input_houses <> 8070
+       OR input_population <> 51154 THEN
         RAISE EXCEPTION
             'Unexpected target-plan input: rows %, houses %, population %',
             input_rows, input_houses, input_population;
