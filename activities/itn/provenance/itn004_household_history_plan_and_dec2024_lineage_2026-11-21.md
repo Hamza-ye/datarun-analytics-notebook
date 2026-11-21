@@ -397,4 +397,6 @@ Recorded as is:
 - 10 visits whose households carry several codes, and 12 reports whose households carry a code other than the report's.
 - 1 phase 1 report with no type or status.
 
-**Next:** stage 6 (validate).
+**Stage 6 is done:** [itn008](itn008_dec2021_validation_2026-11-21.md).
+
+**Where the household histories stand.** Stages 1–6 are done for every campaign with household data: Dec 2024, Mar 2024, Dec 2023 and 2021–22. The earlier campaigns hold village reports only. **Next:** stage 7 (publish), whose decisions include the parked notes above.

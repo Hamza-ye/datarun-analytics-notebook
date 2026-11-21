@@ -24,6 +24,8 @@ the activity owner first.
   the Mar 2024 household history against report totals, warehouse movements and plan.
 - [Dec 2023 validation, 2026-11-21](provenance/itn007_dec2023_validation_2026-11-21.md):
   the Dec 2023 household history against report totals, warehouse reports and plan.
+- [2021–22 validation, 2026-11-21](provenance/itn008_dec2021_validation_2026-11-21.md):
+  the 2021–22 household history against report totals, warehouse reports and plan.
 - [Legacy sources, 2026-11-20](provenance/itn003_legacy_sources_2026-11-20.md):
   the 2018–2024 ITN sources and the 2026 planning workbooks: what each holds,
   how they relate, and where the cleaned TSV extracts live

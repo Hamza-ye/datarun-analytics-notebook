@@ -62,7 +62,10 @@ team–warehouse links. (owner)
   → district → subdistrict (العزلة) → locality. (documents, DataRun)
 - **Households.** Known across campaigns by the head's name within a
   locality; teams mostly select households by name. Coupon serials change
-  every campaign, so they identify a coupon, not a household. (owner)
+  every campaign, so they identify a coupon, not a household. The house code,
+  the coupon number and `house_uuid` are all created within one campaign; none
+  comes from a national list. They identify a row of that campaign and are
+  evidence only within it, never a key across campaigns. (owner)
 - **Workload.** A team covers about 1–12 localities a day; most teams have all
   6 days planned, some fewer. (documents)
 

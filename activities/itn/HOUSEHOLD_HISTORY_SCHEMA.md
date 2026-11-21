@@ -12,6 +12,7 @@ conformed. The data contains names, so it lives on the external drive under
 - **Every system-of-record row is kept.** Rows the review removed are kept with `removed_by_review = yes`.
 - **Raw values sit next to conformed values** wherever a value was renamed, recoded or filled from another source.
 - **Each row keeps its lineage** (`_src_file`, `_src_object`, `_src_row`) and its links to the raw record.
+- **Household identifiers are campaign-local.** `household_row_id` and `card_number` identify a row within its campaign and never link campaigns ([ITN_OPERATIONAL_CONTEXT](ITN_OPERATIONAL_CONTEXT.md)).
 
 ## `households.tsv`
 
