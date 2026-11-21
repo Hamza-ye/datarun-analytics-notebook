@@ -1,0 +1,6 @@
+# Read-only tools for the legacy ITN sources: mdbtools (Access) and unar (rar/zip).
+# Build: docker build -t legacy-tools:local -f Dockerfile.legacy-tools .
+FROM debian:stable-slim
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends mdbtools unar \
+ && rm -rf /var/lib/apt/lists/*

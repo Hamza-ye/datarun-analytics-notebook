@@ -1,0 +1,675 @@
+[
+  {
+    "uid": "cz06mCos84F",
+    "template_uid": "Tcf3Ks9ZRpB",
+    "version_number": 30,
+    "created_date": "2026-11-18T00:51:20.078711",
+    "fields": [
+      {
+        "id": "VQTpnEDHEkF",
+        "code": "workday",
+        "name": "workday",
+        "path": "mainSection.VQTpnEDHEkF",
+        "type": "SelectOne",
+        "label": {
+          "ar": "اليوم",
+          "en": "Work Day"
+        },
+        "order": 1,
+        "rules": [],
+        "parent": "mainSection",
+        "readOnly": false,
+        "isMeasure": true,
+        "mandatory": true,
+        "optionSet": "LT0LMYKsxhO",
+        "description": "Day of work for the campaign.",
+        "isDimension": false,
+        "showInSummary": true,
+        "aggregationType": "DEFAULT",
+        "valueTypeRendering": "DEFAULT"
+      },
+      {
+        "id": "GS3g685QfD3",
+        "code": "status",
+        "name": "status",
+        "path": "mainSection.GS3g685QfD3",
+        "type": "Progress",
+        "label": {
+          "ar": "حالة سير عملية التوزيع",
+          "en": "Select status"
+        },
+        "order": 2,
+        "rules": [],
+        "parent": "mainSection",
+        "readOnly": false,
+        "isMeasure": true,
+        "mandatory": true,
+        "description": "Distribution Status",
+        "isDimension": false,
+        "showInSummary": true,
+        "aggregationType": "DEFAULT",
+        "valueTypeRendering": "DEFAULT"
+      },
+      {
+        "id": "DA5O9dchfFi",
+        "code": "completionstatus",
+        "name": "completionstatus",
+        "path": "completion_details.DA5O9dchfFi",
+        "type": "SelectOne",
+        "label": {
+          "ar": "حالة الاكتمال",
+          "en": "Completion Status"
+        },
+        "order": 4,
+        "rules": [],
+        "parent": "completion_details",
+        "readOnly": false,
+        "isMeasure": true,
+        "mandatory": true,
+        "optionSet": "Jqv9zYnY4vv",
+        "description": "Completion Status",
+        "isDimension": false,
+        "showInSummary": false,
+        "aggregationType": "DEFAULT",
+        "valueTypeRendering": "DEFAULT"
+      },
+      {
+        "id": "mrtH6dqRjdM",
+        "code": "completionpercentage",
+        "name": "completionpercentage",
+        "path": "completion_details.mrtH6dqRjdM",
+        "type": "IntegerZeroOrPositive",
+        "label": {
+          "ar": "% نسبة الاكتمال بالمئة",
+          "en": "Completion Percentage"
+        },
+        "order": 5,
+        "rules": [
+          {
+            "action": "Show",
+            "message": null,
+            "expression": "#{completionstatus} == 'PARTIAL'",
+            "assignedValue": null
+          }
+        ],
+        "parent": "completion_details",
+        "readOnly": false,
+        "isMeasure": true,
+        "mandatory": false,
+        "isDimension": false,
+        "showInSummary": false,
+        "aggregationType": "DEFAULT",
+        "valueTypeRendering": "DEFAULT"
+      },
+      {
+        "id": "HxpC8NN7zTo",
+        "code": "targetedbyotherteamname",
+        "name": "targetedbyotherteamname",
+        "path": "status_reassigned_details.HxpC8NN7zTo",
+        "type": "Text",
+        "label": {
+          "ar": "اسم الفريق الذي قام بالتغطية",
+          "en": "Team name targeted by"
+        },
+        "order": 7,
+        "rules": [],
+        "parent": "status_reassigned_details",
+        "readOnly": false,
+        "isMeasure": true,
+        "mandatory": false,
+        "isDimension": false,
+        "showInSummary": false,
+        "aggregationType": "DEFAULT",
+        "valueTypeRendering": "DEFAULT"
+      },
+      {
+        "id": "GfWuMNoEP0n",
+        "code": "targetedbyotherteamnum",
+        "name": "targetedbyotherteamnum",
+        "path": "status_reassigned_details.GfWuMNoEP0n",
+        "type": "Text",
+        "label": {
+          "ar": "رقم الفريق الذي قام بالتغطية",
+          "en": "Team No. targeted by"
+        },
+        "order": 8,
+        "rules": [],
+        "parent": "status_reassigned_details",
+        "readOnly": false,
+        "isMeasure": true,
+        "mandatory": true,
+        "isDimension": false,
+        "showInSummary": false,
+        "aggregationType": "DEFAULT",
+        "valueTypeRendering": "DEFAULT"
+      },
+      {
+        "id": "wGG1vf3Vq9y",
+        "code": "notargetingreasons",
+        "name": "notargetingreasons",
+        "path": "status_cancelled_details.wGG1vf3Vq9y",
+        "type": "SelectOne",
+        "label": {
+          "ar": "سبب عدم الاستهداف",
+          "en": "no targeting Reason"
+        },
+        "order": 10,
+        "rules": [],
+        "parent": "status_cancelled_details",
+        "readOnly": false,
+        "isMeasure": true,
+        "mandatory": true,
+        "optionSet": "VwE0yGUJHFK",
+        "isDimension": false,
+        "showInSummary": false,
+        "aggregationType": "DEFAULT",
+        "valueTypeRendering": "DEFAULT"
+      },
+      {
+        "id": "G3yTtVQBBc6",
+        "code": "otherreasonfornotargeting",
+        "name": "otherreasonfornotargeting",
+        "path": "status_cancelled_details.G3yTtVQBBc6",
+        "type": "Text",
+        "label": {
+          "ar": "اذكر السبب الاخر",
+          "en": "UnTargetting Reason"
+        },
+        "order": 11,
+        "rules": [
+          {
+            "action": "Show",
+            "message": null,
+            "expression": "#{status} == 'CANCELLED' && #{notargetingreasons} == 'OTHER'",
+            "assignedValue": null
+          }
+        ],
+        "parent": "status_cancelled_details",
+        "readOnly": false,
+        "isMeasure": true,
+        "mandatory": true,
+        "isDimension": false,
+        "showInSummary": false,
+        "aggregationType": "DEFAULT",
+        "valueTypeRendering": "DEFAULT"
+      },
+      {
+        "id": "s2ucnJ5xmnG",
+        "code": "mergedwithothervillage",
+        "name": "mergedwithothervillage",
+        "path": "status_merged_details.s2ucnJ5xmnG",
+        "type": "Text",
+        "label": {
+          "ar": "اسم القرية الاخرى التي تم دمجها",
+          "en": "Merged with village"
+        },
+        "order": 13,
+        "rules": [],
+        "parent": "status_merged_details",
+        "readOnly": false,
+        "isMeasure": true,
+        "mandatory": true,
+        "isDimension": false,
+        "showInSummary": false,
+        "aggregationType": "DEFAULT",
+        "valueTypeRendering": "DEFAULT"
+      },
+      {
+        "id": "k9dX85fxHE3",
+        "code": "rescheduledto",
+        "name": "rescheduledto",
+        "path": "status_rescheduled_details.k9dX85fxHE3",
+        "type": "SelectOne",
+        "label": {
+          "ar": "جدولة إلى يوم:",
+          "en": "Rescheduled To"
+        },
+        "order": 15,
+        "rules": [],
+        "parent": "status_rescheduled_details",
+        "readOnly": false,
+        "isMeasure": true,
+        "mandatory": true,
+        "optionSet": "LT0LMYKsxhO",
+        "isDimension": false,
+        "showInSummary": false,
+        "aggregationType": "DEFAULT",
+        "valueTypeRendering": "DEFAULT"
+      },
+      {
+        "id": "lS3R4n8ywx9",
+        "code": "settlement",
+        "name": "settlement",
+        "path": "households_information.lS3R4n8ywx9",
+        "type": "SelectOne",
+        "label": {
+          "ar": "نوع التجمع",
+          "en": "Setllement Type"
+        },
+        "order": 17,
+        "rules": [],
+        "parent": "households_information",
+        "readOnly": false,
+        "isMeasure": true,
+        "mandatory": true,
+        "optionSet": "nkgnfzZXT6Y",
+        "isDimension": false,
+        "showInSummary": false,
+        "aggregationType": "DEFAULT",
+        "valueTypeRendering": "DEFAULT"
+      },
+      {
+        "id": "P1D5FiaiHFP",
+        "code": "householdheadserialnumber",
+        "name": "householdheadserialnumber",
+        "path": "households_information.householdnames.P1D5FiaiHFP",
+        "type": "IntegerPositive",
+        "label": {
+          "ar": "رقم المنزل",
+          "en": "Household Number (Card Number)"
+        },
+        "order": 19,
+        "rules": [],
+        "parent": "householdnames",
+        "readOnly": false,
+        "isMeasure": true,
+        "mandatory": true,
+        "description": "Household number or card number.",
+        "isDimension": false,
+        "showInSummary": false,
+        "aggregationType": "DEFAULT",
+        "valueTypeRendering": "DEFAULT"
+      },
+      {
+        "id": "ienPUzKOw5O",
+        "code": "householdreference",
+        "name": "householdreference",
+        "path": "households_information.householdnames.ienPUzKOw5O",
+        "type": "Reference",
+        "label": {
+          "ar": "مرجع رب المنزل",
+          "en": "Household Reference"
+        },
+        "order": 22,
+        "rules": [],
+        "parent": "householdnames",
+        "readOnly": false,
+        "isMeasure": true,
+        "mandatory": true,
+        "description": "Household Reference....",
+        "isDimension": false,
+        "resourceType": "OrgUnit",
+        "showInSummary": false,
+        "aggregationType": "DEFAULT",
+        "valueTypeRendering": "DEFAULT",
+        "resourceMetadataSchema": "yHRk5tsCEK4"
+      },
+      {
+        "id": "FqXaEwOeSpR",
+        "code": "population",
+        "name": "population",
+        "path": "households_information.householdnames.FqXaEwOeSpR",
+        "type": "IntegerPositive",
+        "label": {
+          "ar": "عدد السكان",
+          "en": "Total Population"
+        },
+        "order": 23,
+        "rules": [],
+        "parent": "householdnames",
+        "readOnly": false,
+        "isMeasure": true,
+        "mandatory": true,
+        "description": "Total population in the household.",
+        "isDimension": false,
+        "showInSummary": true,
+        "validationRule": {
+          "expression": "#{population} != #{femalepopulation} + #{malepopulation}",
+          "validationMessage": {
+            "ar": "مجموع الذكور والإناث يجب أن يساوي عدد السكان الكلي.",
+            "en": "Males + Females must equal Total Population."
+          }
+        },
+        "aggregationType": "DEFAULT",
+        "valueTypeRendering": "DEFAULT"
+      },
+      {
+        "id": "uwsavairFrb",
+        "code": "malepopulation",
+        "name": "malepopulation",
+        "path": "households_information.householdnames.uwsavairFrb",
+        "type": "IntegerZeroOrPositive",
+        "label": {
+          "ar": "سكان-ذكور",
+          "en": "Male Population"
+        },
+        "order": 24,
+        "rules": [],
+        "parent": "householdnames",
+        "readOnly": false,
+        "isMeasure": true,
+        "mandatory": true,
+        "description": "Number of males in the household.",
+        "isDimension": false,
+        "showInSummary": true,
+        "aggregationType": "DEFAULT",
+        "valueTypeRendering": "DEFAULT"
+      },
+      {
+        "id": "lWeb8u0G4tj",
+        "code": "femalepopulation",
+        "name": "femalepopulation",
+        "path": "households_information.householdnames.lWeb8u0G4tj",
+        "type": "IntegerZeroOrPositive",
+        "label": {
+          "ar": "سكان-إناث",
+          "en": "Female Population"
+        },
+        "order": 25,
+        "rules": [],
+        "parent": "householdnames",
+        "readOnly": false,
+        "isMeasure": true,
+        "mandatory": true,
+        "description": "Number of females in the household.",
+        "isDimension": false,
+        "showInSummary": true,
+        "aggregationType": "DEFAULT",
+        "valueTypeRendering": "DEFAULT"
+      },
+      {
+        "id": "XZSGQpXywog",
+        "code": "pregnantwomen",
+        "name": "pregnantwomen",
+        "path": "households_information.householdnames.XZSGQpXywog",
+        "type": "IntegerZeroOrPositive",
+        "label": {
+          "ar": "حوامل",
+          "en": "Pregnant Women"
+        },
+        "order": 26,
+        "rules": [],
+        "parent": "householdnames",
+        "readOnly": false,
+        "isMeasure": true,
+        "mandatory": true,
+        "description": "Number of pregnant women in the household.",
+        "isDimension": false,
+        "showInSummary": true,
+        "validationRule": {
+          "expression": "#{pregnantwomen} > #{femalepopulation}",
+          "validationMessage": {
+            "ar": "عدد الحوامل لا يمكن أن يتجاوز عدد الإناث.",
+            "en": "Pregnant women cannot exceed total females."
+          }
+        },
+        "aggregationType": "DEFAULT",
+        "valueTypeRendering": "DEFAULT"
+      },
+      {
+        "id": "r80KoQG1Hpj",
+        "code": "childrenmalecount",
+        "name": "childrenmalecount",
+        "path": "households_information.householdnames.r80KoQG1Hpj",
+        "type": "IntegerZeroOrPositive",
+        "label": {
+          "ar": "أطفال-ذكور",
+          "en": "Children (Male)"
+        },
+        "order": 27,
+        "rules": [],
+        "parent": "householdnames",
+        "readOnly": false,
+        "isMeasure": true,
+        "mandatory": true,
+        "description": "Number of male children.",
+        "isDimension": false,
+        "showInSummary": true,
+        "validationRule": {
+          "expression": "#{childrenmalecount} > #{malepopulation}",
+          "validationMessage": {
+            "ar": "عدد الأطفال الذكور لا يمكن أن يتجاوز عدد الذكور الكلي.",
+            "en": "Male children cannot exceed total males."
+          }
+        },
+        "aggregationType": "DEFAULT",
+        "valueTypeRendering": "DEFAULT"
+      },
+      {
+        "id": "bDByJMzYLy1",
+        "code": "childrenfemalecount",
+        "name": "childrenfemalecount",
+        "path": "households_information.householdnames.bDByJMzYLy1",
+        "type": "IntegerZeroOrPositive",
+        "label": {
+          "ar": "أطفال-إناث",
+          "en": "Children (Female)"
+        },
+        "order": 28,
+        "rules": [],
+        "parent": "householdnames",
+        "readOnly": false,
+        "isMeasure": true,
+        "mandatory": true,
+        "description": "Number of female children.",
+        "isDimension": false,
+        "showInSummary": true,
+        "validationRule": {
+          "expression": "#{childrenfemalecount} + #{pregnantwomen} > #{femalepopulation}",
+          "validationMessage": {
+            "ar": "عدد الأطفال الإناث والحوامل يجب أن يكون أصغر من أو يساوي عدد الإناث",
+            "en": "The number of female children and pregnant women must be less than or equal to the female population"
+          }
+        },
+        "aggregationType": "DEFAULT",
+        "valueTypeRendering": "DEFAULT"
+      },
+      {
+        "id": "MdpCkVH6KpG",
+        "code": "displacedresidentscount",
+        "name": "displacedresidentscount",
+        "path": "households_information.householdnames.MdpCkVH6KpG",
+        "type": "IntegerZeroOrPositive",
+        "label": {
+          "ar": "النازحين",
+          "en": "Number of Displaced Residents"
+        },
+        "order": 29,
+        "rules": [],
+        "parent": "householdnames",
+        "readOnly": false,
+        "isMeasure": true,
+        "mandatory": true,
+        "description": "Number of displaced residents in the household, if any.",
+        "isDimension": false,
+        "showInSummary": true,
+        "validationRule": {
+          "expression": "#{displacedresidentscount} > #{population}",
+          "validationMessage": {
+            "ar": "عدد النازحين لا يمكن أن يتجاوز عدد السكان الكلي.",
+            "en": "Displaced residents cannot exceed total population."
+          }
+        },
+        "aggregationType": "DEFAULT",
+        "valueTypeRendering": "DEFAULT"
+      },
+      {
+        "id": "vZLHmltcf4M",
+        "code": "itns",
+        "name": "itns",
+        "path": "households_information.householdnames.vZLHmltcf4M",
+        "type": "IntegerPositive",
+        "label": {
+          "ar": "الناموسيات",
+          "en": "Received Nets"
+        },
+        "order": 30,
+        "rules": [],
+        "parent": "householdnames",
+        "readOnly": false,
+        "isMeasure": true,
+        "mandatory": true,
+        "description": "Number of mosquito nets received.",
+        "isDimension": false,
+        "showInSummary": true,
+        "validationRule": {
+          "expression": "#{itns} > #{population}",
+          "validationMessage": {
+            "ar": "لايمكن ان يكون عدد الناموسيات اكبر من اجمالي عدد السكان",
+            "en": "The number of mosquito nets received cannot exceed the total population"
+          }
+        },
+        "aggregationType": "DEFAULT",
+        "valueTypeRendering": "DEFAULT"
+      }
+    ],
+    "sections": [
+      {
+        "id": "status_merged_details",
+        "name": "status_merged_details",
+        "path": "status_merged_details",
+        "label": {
+          "ar": "تفاصيل حالة دمج",
+          "en": "Status"
+        },
+        "order": 12,
+        "rules": [
+          {
+            "action": "Show",
+            "message": null,
+            "expression": "#{status} == 'MERGED'",
+            "assignedValue": null
+          }
+        ],
+        "repeatable": false,
+        "description": "location Status Details"
+      },
+      {
+        "id": "mainSection",
+        "name": "mainSection",
+        "path": "mainSection",
+        "label": {
+          "ar": "بيانات أساسية",
+          "en": "Work Date and Day"
+        },
+        "order": 0,
+        "rules": [],
+        "repeatable": false,
+        "description": "Main Section."
+      },
+      {
+        "id": "status_rescheduled_details",
+        "name": "status_rescheduled_details",
+        "path": "status_rescheduled_details",
+        "label": {
+          "ar": "تفاصيل حالة إعادة جدولة",
+          "en": "Status"
+        },
+        "order": 14,
+        "rules": [
+          {
+            "action": "Show",
+            "message": null,
+            "expression": "#{status} == 'RESCHEDULED'",
+            "assignedValue": null
+          }
+        ],
+        "repeatable": false,
+        "description": "status_rescheduled_details"
+      },
+      {
+        "id": "households_information",
+        "name": "households_information",
+        "path": "households_information",
+        "label": {
+          "ar": "معلومات المنازل",
+          "en": "Households Information"
+        },
+        "order": 16,
+        "rules": [
+          {
+            "action": "Show",
+            "message": null,
+            "expression": "#{status} == 'IN_PROGRESS' || #{status} == 'DONE'",
+            "assignedValue": null
+          }
+        ],
+        "repeatable": false
+      },
+      {
+        "id": "householdnames",
+        "name": "householdnames",
+        "path": "households_information.householdnames",
+        "label": {
+          "ar": "بيانات المنازل",
+          "en": "Household Data"
+        },
+        "order": 18,
+        "rules": [],
+        "parent": "households_information",
+        "repeatable": true,
+        "description": "Repeatable data for each household."
+      },
+      {
+        "id": "completion_details",
+        "name": "completion_details",
+        "path": "completion_details",
+        "label": {
+          "ar": "معلومات اكتمال التوزيع",
+          "en": "Completion Details"
+        },
+        "order": 3,
+        "rules": [
+          {
+            "action": "Show",
+            "message": null,
+            "expression": "#{status} == 'DONE'",
+            "assignedValue": null
+          }
+        ],
+        "repeatable": false,
+        "description": "Status"
+      },
+      {
+        "id": "status_reassigned_details",
+        "name": "status_reassigned_details",
+        "path": "status_reassigned_details",
+        "label": {
+          "ar": "معلومات إعادة تعيين فريق آخر",
+          "en": "Reassigning Details"
+        },
+        "order": 6,
+        "rules": [
+          {
+            "action": "Show",
+            "message": null,
+            "expression": "#{status} == 'REASSIGNED'",
+            "assignedValue": null
+          }
+        ],
+        "repeatable": false,
+        "description": "status_reassigned_details"
+      },
+      {
+        "id": "status_cancelled_details",
+        "name": "status_cancelled_details",
+        "path": "status_cancelled_details",
+        "label": {
+          "ar": "معلومات إلغاء التوزيع",
+          "en": "Cancelling Details"
+        },
+        "order": 9,
+        "rules": [
+          {
+            "action": "Show",
+            "message": null,
+            "expression": "#{status} == 'CANCELLED'",
+            "assignedValue": null
+          }
+        ],
+        "repeatable": false,
+        "description": "cancelling_details"
+      }
+    ]
+  }
+]

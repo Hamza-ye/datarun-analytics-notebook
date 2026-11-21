@@ -1,0 +1,561 @@
+[
+  {
+    "id": "01M7RFFFBM2SEZGJ0XJJY9R2Q0",
+    "serial_number": 129810,
+    "uid": "yBZvOqsBCk9",
+    "template_uid": "Tcf3Ks9ZRpB",
+    "template_version_uid": "cz06mCos84F",
+    "template_version_no": 30,
+    "submission_version": 1,
+    "assignment_uid": "A0236kXnbtG",
+    "activity_uid": "xuWrotiHywD",
+    "team_uid": "E0e6YvKG2LU",
+    "team_code": "573",
+    "org_unit_uid": "h5dtglLimzM",
+    "org_unit_code": "17062211903",
+    "org_unit_name": "السبيه-القرن",
+    "status": null,
+    "start_entry_time": "2026-11-18T23:22:01.426065",
+    "finished_entry_time": "2026-11-18T23:22:01.426065",
+    "form_data": {
+      "households_information": {
+        "householdnames": [
+          {
+            "_id": "01M7RFFF9RQGN12V0V3KRFMTZJ",
+            "_index": 1,
+            "_parentId": "yBZvOqsBCk9",
+            "_submissionUid": "yBZvOqsBCk9",
+            "householdreference": "HFSCVOhsOll",
+            "householdheadserialnumber": 7701
+          }
+        ]
+      }
+    },
+    "lock_version": 0,
+    "created_by": "staging-field",
+    "created_date": "2026-11-18T23:22:10.164938",
+    "last_modified_by": "staging-field",
+    "last_modified_date": "2026-11-18T23:22:10.164938",
+    "translations": [],
+    "deleted": false,
+    "deleted_at": null,
+    "properties_map": null
+  },
+  {
+    "id": "01M7RFG1W7ACEP6RBX59TN2T7F",
+    "serial_number": 129813,
+    "uid": "kRtwqOIAOCb",
+    "template_uid": "Tcf3Ks9ZRpB",
+    "template_version_uid": "cz06mCos84F",
+    "template_version_no": 30,
+    "submission_version": 1,
+    "assignment_uid": "A0236kXnbtG",
+    "activity_uid": "xuWrotiHywD",
+    "team_uid": "E0e6YvKG2LU",
+    "team_code": "573",
+    "org_unit_uid": "h5dtglLimzM",
+    "org_unit_code": "17062211903",
+    "org_unit_name": "السبيه-القرن",
+    "status": null,
+    "start_entry_time": "2026-11-18T23:22:01.426065",
+    "finished_entry_time": "2026-11-18T23:22:01.426065",
+    "form_data": {
+      "households_information": {
+        "householdnames": [
+          {
+            "_id": "01M7RFG1TV0N6VCGQB78HF9QD9",
+            "_index": 1,
+            "_parentId": "kRtwqOIAOCb",
+            "_submissionUid": "kRtwqOIAOCb",
+            "householdreference": "aundZkKOaJ1",
+            "householdheadserialnumber": 7703
+          }
+        ]
+      }
+    },
+    "lock_version": 0,
+    "created_by": "staging-field",
+    "created_date": "2026-11-18T23:22:29.128534",
+    "last_modified_by": "staging-field",
+    "last_modified_date": "2026-11-18T23:22:29.128534",
+    "translations": [],
+    "deleted": false,
+    "deleted_at": null,
+    "properties_map": null
+  },
+  {
+    "id": "01M7RFG2KHQQTQJH6KHXHRH03A",
+    "serial_number": 129814,
+    "uid": "ywwDgflmsg8",
+    "template_uid": "Tcf3Ks9ZRpB",
+    "template_version_uid": "cz06mCos84F",
+    "template_version_no": 30,
+    "submission_version": 1,
+    "assignment_uid": "A0236kXnbtG",
+    "activity_uid": "xuWrotiHywD",
+    "team_uid": "E0e6YvKG2LU",
+    "team_code": "573",
+    "org_unit_uid": "h5dtglLimzM",
+    "org_unit_code": "17062211903",
+    "org_unit_name": "السبيه-القرن",
+    "status": null,
+    "start_entry_time": "2026-11-18T23:22:01.426065",
+    "finished_entry_time": "2026-11-18T23:22:01.426065",
+    "form_data": {
+      "households_information": {
+        "householdnames": [
+          {
+            "_id": "01M7RFG2HRJNW3R8G4KXNSFAQC",
+            "_index": 1,
+            "_parentId": "ywwDgflmsg8",
+            "_submissionUid": "ywwDgflmsg8",
+            "householdreference": "tC9CoPwaXNH",
+            "householdheadserialnumber": 7704
+          }
+        ]
+      }
+    },
+    "lock_version": 0,
+    "created_by": "staging-field",
+    "created_date": "2026-11-18T23:22:29.873625",
+    "last_modified_by": "staging-field",
+    "last_modified_date": "2026-11-18T23:22:29.873625",
+    "translations": [],
+    "deleted": false,
+    "deleted_at": null,
+    "properties_map": null
+  },
+  {
+    "id": "01M7S57T5D7ZK6X2778X27WYYT",
+    "serial_number": 129815,
+    "uid": "IOXy7mrgdRF",
+    "template_uid": "Tcf3Ks9ZRpB",
+    "template_version_uid": "cz06mCos84F",
+    "template_version_no": 30,
+    "submission_version": 1,
+    "assignment_uid": "OPendq7BHCA",
+    "activity_uid": "xuWrotiHywD",
+    "team_uid": "E0e6YvKG2LU",
+    "team_code": "573",
+    "org_unit_uid": "Ivk5xYzIRqr",
+    "org_unit_code": "17062211709",
+    "org_unit_name": "شروخ رمادي-قر الخف",
+    "status": null,
+    "start_entry_time": "2026-11-19T05:34:56.710784",
+    "finished_entry_time": "2026-11-19T05:36:10.321812",
+    "form_data": {
+      "mainSection": {
+        "status": "IN_PROGRESS",
+        "workday": "1"
+      },
+      "households_information": {
+        "settlement": "resident",
+        "householdnames": [
+          {
+            "_id": "01m7s4w1wbmmgzh92cazb95fw2",
+            "itns": 1,
+            "_index": 1,
+            "_parentId": "IOXy7mrgdRF",
+            "population": 3,
+            "pregnantwomen": 0,
+            "_submissionUid": "IOXy7mrgdRF",
+            "malepopulation": 3,
+            "femalepopulation": 0,
+            "childrenmalecount": 0,
+            "householdreference": "QuowUFPWmSb",
+            "childrenfemalecount": 0,
+            "displacedresidentscount": 0,
+            "householdheadserialnumber": 3
+          }
+        ]
+      }
+    },
+    "lock_version": 0,
+    "created_by": "staging-field",
+    "created_date": "2026-11-19T05:42:27.758087",
+    "last_modified_by": "staging-field",
+    "last_modified_date": "2026-11-19T05:42:27.758087",
+    "translations": [],
+    "deleted": false,
+    "deleted_at": null,
+    "properties_map": null
+  },
+  {
+    "id": "01M7S57T7SWVWY47SEGKWQ8CZG",
+    "serial_number": 129816,
+    "uid": "S5whxtBYO7t",
+    "template_uid": "Tcf3Ks9ZRpB",
+    "template_version_uid": "cz06mCos84F",
+    "template_version_no": 30,
+    "submission_version": 1,
+    "assignment_uid": "OPendq7BHCA",
+    "activity_uid": "xuWrotiHywD",
+    "team_uid": "E0e6YvKG2LU",
+    "team_code": "573",
+    "org_unit_uid": "Ivk5xYzIRqr",
+    "org_unit_code": "17062211709",
+    "org_unit_name": "شروخ رمادي-قر الخف",
+    "status": null,
+    "start_entry_time": "2026-11-19T05:36:12.926079",
+    "finished_entry_time": "2026-11-19T05:37:41.052509",
+    "form_data": {
+      "mainSection": {
+        "status": "DONE",
+        "workday": "2"
+      },
+      "completion_details": {
+        "completionstatus": "FULL"
+      },
+      "households_information": {
+        "settlement": "camp",
+        "householdnames": [
+          {
+            "_id": "01m7s4ypk6nfyb7qh35am45r6p",
+            "itns": 15,
+            "_index": 1,
+            "_parentId": "S5whxtBYO7t",
+            "population": 30,
+            "pregnantwomen": 4,
+            "_submissionUid": "S5whxtBYO7t",
+            "malepopulation": 15,
+            "femalepopulation": 15,
+            "childrenmalecount": 1,
+            "householdreference": "T2WebJviBFH",
+            "childrenfemalecount": 3,
+            "displacedresidentscount": 3,
+            "householdheadserialnumber": 31
+          }
+        ]
+      }
+    },
+    "lock_version": 0,
+    "created_by": "staging-field",
+    "created_date": "2026-11-19T05:42:27.834061",
+    "last_modified_by": "staging-field",
+    "last_modified_date": "2026-11-19T05:42:27.834061",
+    "translations": [],
+    "deleted": false,
+    "deleted_at": null,
+    "properties_map": null
+  },
+  {
+    "id": "01M7S57TAFVKEENE20DWN4PA8B",
+    "serial_number": 129817,
+    "uid": "CSLmsh9OfeB",
+    "template_uid": "Tcf3Ks9ZRpB",
+    "template_version_uid": "cz06mCos84F",
+    "template_version_no": 30,
+    "submission_version": 1,
+    "assignment_uid": "OPendq7BHCA",
+    "activity_uid": "xuWrotiHywD",
+    "team_uid": "E0e6YvKG2LU",
+    "team_code": "573",
+    "org_unit_uid": "Ivk5xYzIRqr",
+    "org_unit_code": "17062211709",
+    "org_unit_name": "شروخ رمادي-قر الخف",
+    "status": null,
+    "start_entry_time": "2026-11-19T05:37:43.580529",
+    "finished_entry_time": "2026-11-19T05:39:28.052394",
+    "form_data": {
+      "mainSection": {
+        "status": "DONE",
+        "workday": "3"
+      },
+      "completion_details": {
+        "completionstatus": "PARTIAL",
+        "completionpercentage": 90
+      },
+      "households_information": {
+        "settlement": "resident",
+        "householdnames": [
+          {
+            "_id": "01m7s524yca5etdrnbd3sktbbr",
+            "itns": 3,
+            "_index": 1,
+            "_parentId": "CSLmsh9OfeB",
+            "population": 4,
+            "pregnantwomen": 0,
+            "_submissionUid": "CSLmsh9OfeB",
+            "malepopulation": 4,
+            "femalepopulation": 0,
+            "childrenmalecount": 1,
+            "householdreference": "qnsKmrVhHbS",
+            "childrenfemalecount": 0,
+            "displacedresidentscount": 1,
+            "householdheadserialnumber": 13
+          }
+        ]
+      }
+    },
+    "lock_version": 0,
+    "created_by": "staging-field",
+    "created_date": "2026-11-19T05:42:27.919634",
+    "last_modified_by": "staging-field",
+    "last_modified_date": "2026-11-19T05:42:27.919634",
+    "translations": [],
+    "deleted": false,
+    "deleted_at": null,
+    "properties_map": null
+  },
+  {
+    "id": "01M7S57TBFY8BNDM4BTH08M2K6",
+    "serial_number": 129818,
+    "uid": "S5CaSBhv5Z0",
+    "template_uid": "Tcf3Ks9ZRpB",
+    "template_version_uid": "cz06mCos84F",
+    "template_version_no": 30,
+    "submission_version": 1,
+    "assignment_uid": "OPendq7BHCA",
+    "activity_uid": "xuWrotiHywD",
+    "team_uid": "E0e6YvKG2LU",
+    "team_code": "573",
+    "org_unit_uid": "Ivk5xYzIRqr",
+    "org_unit_code": "17062211709",
+    "org_unit_name": "شروخ رمادي-قر الخف",
+    "status": null,
+    "start_entry_time": "2026-11-19T05:39:30.544566",
+    "finished_entry_time": "2026-11-19T05:39:45.00337",
+    "form_data": {
+      "mainSection": {
+        "status": "RESCHEDULED",
+        "workday": "1"
+      },
+      "status_rescheduled_details": {
+        "rescheduledto": "2"
+      }
+    },
+    "lock_version": 0,
+    "created_by": "staging-field",
+    "created_date": "2026-11-19T05:42:27.95144",
+    "last_modified_by": "staging-field",
+    "last_modified_date": "2026-11-19T05:42:27.95144",
+    "translations": [],
+    "deleted": false,
+    "deleted_at": null,
+    "properties_map": null
+  },
+  {
+    "id": "01M7S57TDSMHGXDCSPCFN3BEPH",
+    "serial_number": 129819,
+    "uid": "U7B0Oa3AixS",
+    "template_uid": "Tcf3Ks9ZRpB",
+    "template_version_uid": "cz06mCos84F",
+    "template_version_no": 30,
+    "submission_version": 1,
+    "assignment_uid": "OPendq7BHCA",
+    "activity_uid": "xuWrotiHywD",
+    "team_uid": "E0e6YvKG2LU",
+    "team_code": "573",
+    "org_unit_uid": "Ivk5xYzIRqr",
+    "org_unit_code": "17062211709",
+    "org_unit_name": "شروخ رمادي-قر الخف",
+    "status": null,
+    "start_entry_time": "2026-11-19T05:39:47.436503",
+    "finished_entry_time": "2026-11-19T05:40:41.594341",
+    "form_data": {
+      "mainSection": {
+        "status": "MERGED",
+        "workday": "3"
+      },
+      "status_merged_details": {
+        "mergedwithothervillage": "ou-code-test"
+      }
+    },
+    "lock_version": 0,
+    "created_by": "staging-field",
+    "created_date": "2026-11-19T05:42:28.025521",
+    "last_modified_by": "staging-field",
+    "last_modified_date": "2026-11-19T05:42:28.025521",
+    "translations": [],
+    "deleted": false,
+    "deleted_at": null,
+    "properties_map": null
+  },
+  {
+    "id": "01M7S57TGP8VSN95Y9M9HTTBT5",
+    "serial_number": 129820,
+    "uid": "axwL14cUNfB",
+    "template_uid": "Tcf3Ks9ZRpB",
+    "template_version_uid": "cz06mCos84F",
+    "template_version_no": 30,
+    "submission_version": 1,
+    "assignment_uid": "OPendq7BHCA",
+    "activity_uid": "xuWrotiHywD",
+    "team_uid": "E0e6YvKG2LU",
+    "team_code": "573",
+    "org_unit_uid": "Ivk5xYzIRqr",
+    "org_unit_code": "17062211709",
+    "org_unit_name": "شروخ رمادي-قر الخف",
+    "status": null,
+    "start_entry_time": "2026-11-19T05:40:43.891237",
+    "finished_entry_time": "2026-11-19T05:41:19.005113",
+    "form_data": {
+      "mainSection": {
+        "status": "REASSIGNED",
+        "workday": "3"
+      },
+      "status_reassigned_details": {
+        "targetedbyotherteamnum": "12",
+        "targetedbyotherteamname": "محمد احمد سالم"
+      }
+    },
+    "lock_version": 0,
+    "created_by": "staging-field",
+    "created_date": "2026-11-19T05:42:28.119248",
+    "last_modified_by": "staging-field",
+    "last_modified_date": "2026-11-19T05:42:28.119248",
+    "translations": [],
+    "deleted": false,
+    "deleted_at": null,
+    "properties_map": null
+  },
+  {
+    "id": "01M7S57TJWT8TZKESBJWBPY1GE",
+    "serial_number": 129821,
+    "uid": "iRrLH4AxwdL",
+    "template_uid": "Tcf3Ks9ZRpB",
+    "template_version_uid": "cz06mCos84F",
+    "template_version_no": 30,
+    "submission_version": 1,
+    "assignment_uid": "OPendq7BHCA",
+    "activity_uid": "xuWrotiHywD",
+    "team_uid": "E0e6YvKG2LU",
+    "team_code": "573",
+    "org_unit_uid": "Ivk5xYzIRqr",
+    "org_unit_code": "17062211709",
+    "org_unit_name": "شروخ رمادي-قر الخف",
+    "status": null,
+    "start_entry_time": "2026-11-19T05:41:23.405091",
+    "finished_entry_time": "2026-11-19T05:41:33.915741",
+    "form_data": {
+      "mainSection": {
+        "status": "CANCELLED",
+        "workday": "4"
+      },
+      "status_cancelled_details": {
+        "notargetingreasons": "DISPLACED"
+      }
+    },
+    "lock_version": 0,
+    "created_by": "staging-field",
+    "created_date": "2026-11-19T05:42:28.189855",
+    "last_modified_by": "staging-field",
+    "last_modified_date": "2026-11-19T05:42:28.189855",
+    "translations": [],
+    "deleted": false,
+    "deleted_at": null,
+    "properties_map": null
+  },
+  {
+    "id": "01M7S57TN7JTBBC0J2NWN6VP92",
+    "serial_number": 129822,
+    "uid": "H0QZrHUbCFB",
+    "template_uid": "Tcf3Ks9ZRpB",
+    "template_version_uid": "cz06mCos84F",
+    "template_version_no": 30,
+    "submission_version": 1,
+    "assignment_uid": "OPendq7BHCA",
+    "activity_uid": "xuWrotiHywD",
+    "team_uid": "E0e6YvKG2LU",
+    "team_code": "573",
+    "org_unit_uid": "Ivk5xYzIRqr",
+    "org_unit_code": "17062211709",
+    "org_unit_name": "شروخ رمادي-قر الخف",
+    "status": null,
+    "start_entry_time": "2026-11-19T05:41:36.341593",
+    "finished_entry_time": "2026-11-19T05:41:44.694869",
+    "form_data": {
+      "mainSection": {
+        "status": "CANCELLED",
+        "workday": "6"
+      },
+      "status_cancelled_details": {
+        "notargetingreasons": "DISPLACED"
+      }
+    },
+    "lock_version": 0,
+    "created_by": "staging-field",
+    "created_date": "2026-11-19T05:42:28.264301",
+    "last_modified_by": "staging-field",
+    "last_modified_date": "2026-11-19T05:42:28.264301",
+    "translations": [],
+    "deleted": false,
+    "deleted_at": null,
+    "properties_map": null
+  },
+  {
+    "id": "01M7S57TPTJ5RKXJQEF403F2E2",
+    "serial_number": 129823,
+    "uid": "NCs2mAOuQQm",
+    "template_uid": "Tcf3Ks9ZRpB",
+    "template_version_uid": "cz06mCos84F",
+    "template_version_no": 30,
+    "submission_version": 1,
+    "assignment_uid": "OPendq7BHCA",
+    "activity_uid": "xuWrotiHywD",
+    "team_uid": "E0e6YvKG2LU",
+    "team_code": "573",
+    "org_unit_uid": "Ivk5xYzIRqr",
+    "org_unit_code": "17062211709",
+    "org_unit_name": "شروخ رمادي-قر الخف",
+    "status": null,
+    "start_entry_time": "2026-11-19T05:41:48.944163",
+    "finished_entry_time": "2026-11-19T05:41:59.546017",
+    "form_data": {
+      "mainSection": {
+        "status": "CANCELLED",
+        "workday": "5"
+      },
+      "status_cancelled_details": {
+        "notargetingreasons": "DOESNOTEXIST"
+      }
+    },
+    "lock_version": 0,
+    "created_by": "staging-field",
+    "created_date": "2026-11-19T05:42:28.314745",
+    "last_modified_by": "staging-field",
+    "last_modified_date": "2026-11-19T05:42:28.314745",
+    "translations": [],
+    "deleted": false,
+    "deleted_at": null,
+    "properties_map": null
+  },
+  {
+    "id": "01M7S57TSS6DFR5T8QD5K205NJ",
+    "serial_number": 129824,
+    "uid": "DIGStDUCLCh",
+    "template_uid": "Tcf3Ks9ZRpB",
+    "template_version_uid": "cz06mCos84F",
+    "template_version_no": 30,
+    "submission_version": 1,
+    "assignment_uid": "OPendq7BHCA",
+    "activity_uid": "xuWrotiHywD",
+    "team_uid": "E0e6YvKG2LU",
+    "team_code": "573",
+    "org_unit_uid": "Ivk5xYzIRqr",
+    "org_unit_code": "17062211709",
+    "org_unit_name": "شروخ رمادي-قر الخف",
+    "status": null,
+    "start_entry_time": "2026-11-19T05:42:01.943745",
+    "finished_entry_time": "2026-11-19T05:42:21.353998",
+    "form_data": {
+      "mainSection": {
+        "status": "CANCELLED",
+        "workday": "3"
+      },
+      "status_cancelled_details": {
+        "notargetingreasons": "OTHER",
+        "otherreasonfornotargeting": "other reason test"
+      }
+    },
+    "lock_version": 0,
+    "created_by": "staging-field",
+    "created_date": "2026-11-19T05:42:28.409364",
+    "last_modified_by": "staging-field",
+    "last_modified_date": "2026-11-19T05:42:28.409364",
+    "translations": [],
+    "deleted": false,
+    "deleted_at": null,
+    "properties_map": null
+  }
+]

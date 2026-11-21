@@ -1,0 +1,140 @@
+# ITN campaign operations and their DataRun representation
+
+How an ITN (bednet) mass campaign is planned and run in the field, and how
+DataRun represents it. This is context for analytics design, not an analytics
+specification. The 2026 evidence behind it is in
+[itn002](provenance/itn002_planning_documents_vs_datarun_2026-11-19.md).
+
+Sources are marked: **owner** (stated by the activity owner), **documents**
+(2026 planning documents), **DataRun** (checked in DataRun data or code).
+Points marked "to confirm" are readings of the documents that the owner has
+not confirmed.
+
+## People and places
+
+| Field role | What they do | In DataRun |
+| --- | --- | --- |
+| Team leader (قائد فريق توزيع, FDTL) | Leads one team along a route of villages, records households and hands out coupons. The only role that submits distribution forms. | A team assigned the villages on its route (owner, DataRun) |
+| Distribution workers (عمال توزيع) | Two per team; hand nets to households from the team's vehicle (owner, documents) | Not represented; no submissions (owner) |
+| District team supervisor (مشرف فرق توزيع, DTS) | Supervises the teams of a field warehouse, usually 3–6 teams. Some supervisors also lead a team ("DTS & FDTL"). (documents) | A team that manages teams (`team_managed_teams`), is assigned the warehouse org unit and carries supervisor forms (owner; Dec 2024 precedent in DataRun) |
+| Field warehouse (المخزن الميداني) | A health facility or school that stores nets for its teams; run by a storekeeper (documents) | An org unit (owner) |
+| Operation room (غرفة العمليات) | Follows teams during the campaign and acts on problems (owner) | Not represented |
+| Health offices, porters, guards, drivers | Support roles in the budget (documents) | Not represented |
+
+## Planning documents and what each is for
+
+1. **Approved technical plan** (الخطة الفنية وموازنة التوزيع), one per
+   phase: totals per governorate and per field warehouse — villages, houses,
+   people, nets, staff, vehicles, budget, printing and supplies. Submitted for
+   approval and not updated afterwards. (owner, documents)
+2. **Route** (خط السير): one row per locality with phase, district,
+   subdistrict, field warehouse, supervisor number, team number, planned day,
+   people and nets, and planning notes. Several editions exist; staff clean
+   one and print it for supervisors and teams. (owner, documents)
+3. **Household lists** (ملفات التخطيط): one row per household carried from
+   earlier campaigns — head name, house code, people, nets, exclusion flags,
+   and the earlier campaign's coupon number — printed for team leaders. In
+   DataRun they become the household reference list. (owner, documents,
+   DataRun)
+4. **Coupons** (قسائم التوزيع): like a bank cheque for nets. The team leader
+   gives each visited household a coupon; the household redeems it for its
+   nets at the team's vehicle. Coupon numbers are serials, new each campaign.
+   (owner, documents)
+
+All four are planning snapshots. Once the campaign starts they are usually
+not updated, while DataRun keeps changing: quantities, team assignments and
+team–warehouse links. (owner)
+
+## How a campaign is structured
+
+- **Phases.** A campaign runs in phases; each phase covers whole districts, so
+  a village's phase follows from its district. (documents)
+- **Days.** Each phase has 6 distribution days, plus 1 training day, 1 field
+  coordination day and 2 travel days. The planned day (1–6) counts within
+  the phase. (documents) Calendar dates come from DataRun
+  (`activity.start_date`) once set; until then analytics works in planned
+  days. (owner)
+- **Hierarchy.** Governorate → district → field warehouse → supervisor → team
+  → planned day → locality → household. Each team belongs to one warehouse;
+  a warehouse has 1–3 supervisors. (documents)
+- **Places.** The route's unit is the locality (محلة); its 11-digit code
+  (`الكود`) is the DataRun village org-unit code. DataRun's tree is governorate
+  → district → subdistrict (العزلة) → locality. (documents, DataRun)
+- **Households.** Known across campaigns by the head's name within a
+  locality; teams mostly select households by name. Coupon serials change
+  every campaign, so they identify a coupon, not a household. (owner)
+- **Workload.** A team covers about 1–12 localities a day; most teams have all
+  6 days planned, some fewer. (documents)
+
+## Quantities
+
+- **People and nets per locality** appear to come from the household lists
+  where they exist and from population estimates (projections, census data)
+  elsewhere. The route carries several editions of both; the technical plans
+  used the `عدد_السكان22` / `ناموسيات22` pair. (documents, to confirm)
+- **Houses per locality** in the route match the household-list counts for
+  most localities. (documents, DataRun)
+- **Nets per household:** one net per two people, rounded down, minimum one;
+  households of three mostly get two. (documents, to confirm)
+- **Warehouse nets:** in the phase 2 and 3 plans, people ÷ 1.9, rounded up to
+  whole bales. A bale holds 50 nets. (documents)
+
+## In DataRun
+
+- In 2026 one activity holds all phases (in Dec 2024 each phase was its own
+  activity). The phase is not stored on the assignment. (DataRun)
+- Team leaders' routes are assignments: team × locality × planned day
+  (`assignment.start_day`), loaded from an edition of the route. (DataRun)
+- The route's team number is usually the last digits of `team.code`, or
+  district code + number (owner). Check it each campaign: in 2026 it doesn't
+  hold (see itn002), so the route number comes from
+  `assignment.properties_map` or a locality-based mapping.
+- DataRun is the operational authority. Route editions are snapshots; when
+  operations change the plan they update assignments or
+  `assignment.properties_map`, and analytics follows DataRun. (owner)
+- Household names live in `reference_entry`, one row per household on its
+  locality. The form records a household by picking it from that list by
+  name or adding it as new; the card number field holds the serial of the
+  coupon issued in this campaign. (DataRun, owner)
+- The handover at the vehicle has no record of its own, because workers don't
+  submit; recorded nets are what the team leader enters for each household.
+  (owner, to confirm)
+- The card number is typed by hand from the coupon serial, so the same number
+  entered for several houses is often an entry error. Two people can share a
+  name. To mark likely duplicates before investigating, reviewers use, in
+  order of certainty:
+  1. the same card number and name in one locality;
+  2. the same card number in one locality;
+  3. the same name in one locality;
+  4. the same card number and name for one team in another locality;
+  5. the same day, team and locality.
+
+  These criteria still miss cases. (owner)
+
+## Noise in the documents
+
+- Repeated totals, pivot copies, helper columns, and several editions of the
+  same value (population and nets).
+- Per-locality history and planning notes: previous campaign result, and
+  decisions such as exclude, keep, or needs confirmation.
+- Staff names and phone numbers: not needed for analytics; not to be copied.
+- Budget, printing and supply quantities: operational, not analytics inputs.
+- Typos and leftovers, such as a planned day "33" or a repeated locality code.
+
+## Glossary
+
+| Arabic | English | DataRun |
+| --- | --- | --- |
+| خط السير | route | team assignments |
+| خط السير اليومي | planned day (1–6 within the phase) | `assignment.start_day` |
+| المرحلة | phase | follows from the district |
+| المخزن الميداني | field warehouse | org unit |
+| مشرف فرق توزيع | district team supervisor (DTS) | team managing teams |
+| قائد فريق توزيع | team leader (FDTL) | team with locality assignments |
+| عمال توزيع | distribution workers | not represented |
+| المحلة | locality | level-5 org unit |
+| العزلة | subdistrict | level-4 org unit, parent of localities |
+| بيانات رب المنزل | household list | `reference_entry` |
+| قسيمة توزيع | coupon (distribution voucher); serial, new each campaign | card number `householdheadserialnumber` |
+| بالة | bale (50 nets) | unit in the barcode receipt form |
+| مستبعد | excluded (household or locality) | planning decision |

@@ -1,0 +1,34 @@
+# ITN mass campaigns
+
+Analytics for DataRun ITN (bednet) distribution campaigns. The 2026 campaign is
+activity `xuWrotiHywD` (`ITNS2026`).
+
+No contract, SQL or dashboard exists yet. Goals and scope are being agreed with
+the activity owner first.
+
+- [Operational context](ITN_OPERATIONAL_CONTEXT.md): how ITN campaigns are
+  planned and run in the field, and how DataRun represents them.
+- [Planning documents vs DataRun, 2026-11-19](provenance/itn002_planning_documents_vs_datarun_2026-11-19.md):
+  the 2026 comparison and the current open questions.
+- [Orientation checkpoint, 2026-11-18](provenance/itn001_orientation_checkpoint_2026-11-18.md):
+  earlier evidence, candidate questions and measures.
+- [Household history schema](HOUSEHOLD_HISTORY_SCHEMA.md): the draft common shape
+  of the per-campaign household histories (households and locality visits).
+- [Household history method and Dec 2024 lineage, 2026-11-21](provenance/itn004_household_history_plan_and_dec2024_lineage_2026-11-21.md):
+  the staged method for building one household history per campaign, the
+  owner's decisions on review flags, parked notes, the Dec 2024 and Mar 2024
+  lineage and conformed histories, and the Dec 2023 lineage and conformed history.
+- [Dec 2024 validation, 2026-11-21](provenance/itn005_dec2024_validation_2026-11-21.md):
+  the Dec 2024 household history against reviewer sums, paper totals, supply and plan.
+- [Mar 2024 validation, 2026-11-21](provenance/itn006_mar2024_validation_2026-11-21.md):
+  the Mar 2024 household history against report totals, warehouse movements and plan.
+- [Legacy sources, 2026-11-20](provenance/itn003_legacy_sources_2026-11-20.md):
+  the 2018–2024 ITN sources and the 2026 planning workbooks: what each holds,
+  how they relate, and where the cleaned TSV extracts live
+  ([scripts/legacy/](scripts/legacy/)).
+- [Staging test submissions, 2026-11-19](fixtures/staging_2026-11-19/README.md):
+  a test round of the distribution form, fetched with
+  [scripts/fetch_staging_test_submissions.sh](scripts/fetch_staging_test_submissions.sh).
+
+Earlier ITN planned-scope evidence:
+[supply task 19](../supply/provenance/task19_itn_phase3_campaign_planned_scope_2026-07-03.md).
