@@ -46,6 +46,7 @@ These are owner notes kept for the stage they belong to. They don't change the w
   - Planning exclusions are a grey area until confirmed; a wrong exclusion makes teams add the household as new.
 - **Stage 7:** households the review re-coded to a subdistrict attach to the assignment's locality, with a flag (default in [itn005](itn005_dec2024_validation_2026-11-21.md)).
 - **2026 operation-room metrics:** the reviewers' duplicate tiers, recorded in [ITN_OPERATIONAL_CONTEXT](../ITN_OPERATIONAL_CONTEXT.md), apply to the 2026 duplicate checks too.
+- **Stages 1 and 8 (source preservation):** the Excel extracts' lineage points to workbooks under the repository's `.review/legacy/`, not beside the extracts on the drive. The owner will raise whether copies should be kept there.
 
 ## Dec 2024 sources
 
@@ -360,4 +361,40 @@ Measured by [lineage_2021_22.py](../scripts/legacy/lineage_2021_22.py). The camp
 - Phase 1 has no removal flag, so every reviewed row is kept. `targeted` and the code-problem flag are carried as recorded.
 - The value differences in `houses_new_hamza` are not applied, including its other card numbers for phase 1.
 
-**Next:** stages 4–5 (link and conform).
+## 2021–22 linked and conformed (stages 4–5)
+
+The links and the conformed history are built by [conform_dec2021.py](../scripts/legacy/conform_dec2021.py) into `<drive>/itns-campaign-legacy-dbs/history/dec2021/` (`households.tsv`, `visits.tsv`). The campaign code is `2021-12`. The status mapping is in the [schema](../HOUSEHOLD_HISTORY_SCHEMA.md).
+
+| | Phase 1 | Phase 2 |
+| --- | --- | --- |
+| Households / kept | 119,277 / 119,277 | 151,129 / 148,655 |
+| Nets on kept rows | 438,709 | 606,600 |
+| People on kept rows | 863,624 | 1,233,604 |
+| Village reports | 4,690 | 4,445 (the sheet repeats 24 of them) |
+| Visits DONE / IN_PROGRESS | 4,267 / 345 | 3,873 / 416 |
+| Visits CANCELLED / REASSIGNED | 57 / 20 | 115 / 41 |
+| Visits without a village report | 139, with 8,143 households | 223, with 1,678 kept households |
+| Households linked to the 2024 working copy | 116,262 | 149,491 |
+
+What the data settled:
+
+- **`partial` maps to IN_PROGRESS.** The form offered only `full` and `partial`.
+  - Phase 1: 311 of 345 `partial` reports are followed by a later report from the same team for the same locality, 281 of them by a `full` report; 273 record houses remaining.
+  - Phase 2: 378 of 416 are followed by such a report, 355 of them by a `full` report; 334 record houses remaining.
+- **Not-targeting reasons.** Displaced maps to CANCELLED with DISPLACED, and war zone to CANCELLED with OTHER. Covered by another team maps to REASSIGNED.
+- **A household's locality is `ucode`.**
+  - Among households with a village report, it equals the report's code on 110,985 of 111,134 in phase 1 and 148,660 of 148,852 in phase 2. `ppcc` equals it on 110,949 and 145,455.
+  - The 2,288 phase 1 households with no `ucode` take `ppcc`.
+- **Repeated phase 2 household ids.** 2,759 rows share a `house_uuid`. In 1,136 households the review excluded the identical extra copies. The other repeats differ in their values and are kept as recorded.
+- **Visits without a village report.**
+  - 138 phase 1 and 222 phase 2 submissions are referenced by households but missing from the village sheets.
+  - The 2,107 phase 1 and 72 phase 2 households with no parent submission share one key-less visit per phase.
+
+Recorded as is:
+
+- The village sheets carry no review flag, so `visit_removed_by_review` is blank.
+- 11 phase 2 households have no locality code.
+- 10 visits whose households carry several codes, and 12 reports whose households carry a code other than the report's.
+- 1 phase 1 report with no type or status.
+
+**Next:** stage 6 (validate).

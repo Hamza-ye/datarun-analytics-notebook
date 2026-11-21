@@ -95,13 +95,24 @@ Kobo village reports (Dec 2023) carry a report type (`targeting` or `not_targeti
 | `merged` | MERGED |
 | none, with report type `not_targeting` | CANCELLED, with the reason from `other_report_type` |
 
+The 2021–22 Kobo village reports use the same form family. Their status is `full` or `partial`, and a not-targeting report carries only a reason. The evidence is in [itn004](provenance/itn004_household_history_plan_and_dec2024_lineage_2026-11-21.md):
+
+| Kobo report type / status or reason | Conformed `visit_status`, `completion_status`, reason |
+| --- | --- |
+| targeting / `full` | DONE, FULL |
+| targeting / `partial` | IN_PROGRESS |
+| not_targeting / `displaced` | CANCELLED, DISPLACED |
+| not_targeting / `war_zone` | CANCELLED, OTHER (`notargeting_other` = `war_zone`) |
+| not_targeting / `by_another_team` | REASSIGNED |
+
 Status meanings changed between campaigns (owner). The conformed value records the label, not a meaning that holds across campaigns.
 
 ## Campaign-specific columns
 
 Columns that apply only to some campaigns are blank elsewhere.
 
-- **Kobo campaigns have no DataRun assignments.** So `assignment_uid`, `team_uid` and `org_unit_matches_assignment` are blank, and `assignment_team_code` holds the planned team from the report. `input_method_raw` holds Kobo's `add_house`. A household's `org_unit_code` comes from its own row: `ppcc` in Mar 2024, `ucode` in Dec 2023.
+- **Kobo campaigns have no DataRun assignments.** So `assignment_uid`, `team_uid` and `org_unit_matches_assignment` are blank, and `assignment_team_code` holds the planned team from the report. `input_method_raw` holds Kobo's `add_house`. A household's `org_unit_code` comes from its own row: `ppcc` in Mar 2024, `ucode` in Dec 2023, and `ucode` (else `ppcc`) in 2021–22.
+- **2021–22** has campaign code `2021-12` (folder `dec2021/`) and phases 1 and 2. Its village reports carry no review flag, so `visit_removed_by_review` is blank.
 - **Dec 2023 has a single phase**, so `phase` is blank. Reports and households imported twice into Access appear once. The kept copy is used, and a row counts as removed only when every copy is excluded.
 - **Households (Dec 2024).** `visit_key_source` is `review`, or `raw item parent` when the review row has no submission id and its linked raw item supplies it. It is empty when neither has one.
 - **Households (Mar 2024).**
@@ -120,6 +131,14 @@ Columns that apply only to some campaigns are blank elsewhere.
   - `ppcc_raw`: the row's second locality code.
   - `access_src_row` and `access_copies` (2 = imported twice).
   - `in_2026_planning_copy`, `planning_exclude` and `planning_targeted`: membership of the 2026 Hajjah planning workbook built from Dec 2023, with its `exclude` code and `TARGETED` flag.
+- **Households (2021–22).**
+  - `ppcc_raw` and `kobo_index` (Kobo's repeat index).
+  - `house_uuid_rows`: phase 2 rows sharing the household id.
+  - Phase 1's review annotations: `review_coverage_status`, `review_targeted`, `review_code_problem` and `review_target_type`.
+  - `copy_2024_src_row`, `ppc2024` and `ppc2024target`: the matching row of the later working copy `houses_new_hamza` and its 2024 planning columns.
+- **Visits (2021–22).**
+  - `visit_source`: `village report`, or `households only` for a submission that households reference but no village sheet holds.
+  - `report_copies`, `submitted_at`, `houses_remaining`, `not_complete_reason` and `reported_*`.
 - **Visits (Dec 2023).**
   - As for Mar 2024: `houses_remaining`, `not_complete_reason`, `reported_*`, `visit_removed_by_review`, `in_monitoring_snapshot`, `access_src_row`.
   - Plus `submitted_at` (server time), `access_copies`, `sent_raw` (Access `sent`), `in_system_db` and `system_db_src_row` (the system database's copy of the report).
