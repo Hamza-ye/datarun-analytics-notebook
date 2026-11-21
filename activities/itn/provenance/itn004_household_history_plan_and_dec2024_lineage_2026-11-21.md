@@ -34,7 +34,7 @@ Source inventory and extraction are in
 | 8 | Close out | Superseded copies marked in the manifest |
 
 - **Order:** Dec 2024, Mar 2024, Dec 2023, then 2021–22.
-- **Context only:** 2018–2022 holds village reports only.
+- **Context only:** the campaigns from 2018 to Aug 2021, which hold village reports only.
 - **Out of scope:** IRS, malaria and CHV data, the DataRun development databases, pivots, and the monitoring summaries. The summaries serve only to cross-check totals.
 
 ## Parked notes
@@ -313,4 +313,51 @@ Recorded as is:
 
 **Stage 6 is done:** [itn007](itn007_dec2023_validation_2026-11-21.md).
 
-**Next:** 2021–22, from stage 2.
+## 2021–22 lineage and system of record (stages 2–3, 2026-11-21)
+
+Measured by [lineage_2021_22.py](../scripts/legacy/lineage_2021_22.py). The campaign ran in two phases:
+
+- **Phase 1:** Hudaydah and Mahwit. System-database campaign `202103`; village reports submitted 2021-12-28 to 2022-01-06.
+- **Phase 2:** Hudaydah and Taizz. Campaign `202201`; village reports submitted 2022-01-11 to 2022-01-28.
+
+**Sources.**
+
+| Source | What it holds |
+| --- | --- |
+| Access `ITNSDEC2024`, `houses_2021_reviewed` | Phase 1 households with review columns: reviewer, `coverage_status`, `targeted` and a code-problem flag. 119,277 rows. It has no `house_uuid`; rows are keyed by parent submission and repeat position. |
+| Phase 2 monitoring workbook, household sheet | Phase 2 households with review columns: the review team and `exclude`. 151,129 rows (149,560 households), entered in Jan 2022. |
+| Access `ITNSDEC2024`, `houses_new_hamza` | Both phases (268,323 rows), with 2024 planning columns (`ppc2024`, `ppc2024target`). `exclude` is 0 on every row. |
+| The two 2021 monitoring workbooks, village report sheets | Raw Kobo village reports: 4,690 for phase 1 and 4,472 for phase 2 |
+| System database `c_itns_data_old` | Village-level reports: 4,462 for phase 1 and 4,244 for phase 2 |
+
+**Measured links.**
+
+- **The system database's reports are aggregates of the household copies.**
+  - Phase 1: their nets (438,709) equal the reviewed households' nets. Per locality, they match the reviewed households grouped by `ppcc` in all 4,106 localities.
+  - Phase 2: their nets (615,989) equal the phase 2 sheet's nets over all its rows, including the 2,474 rows the sheet marks `exclude` = 1. Per locality, they match in 3,610 of 3,621 localities.
+- **`houses_new_hamza` is a later working copy of both phases.**
+  - Its phase 1 part has 117,117 rows, with no `house_uuid` and no entry times. It holds 116,265 of the reviewed rows. On shared rows, the card number differs on 15,267, the locality codes on about 2,400 and the nets on 476.
+  - Its phase 2 part has 151,206 rows. It holds 148,593 of the sheet's kept rows and 1,472 of its excluded rows, with `exclude` reset to 0. On shared households, the nets differ on 601, the population on 243 and the name on 187.
+- **Households link to village reports by parent submission.** Kobo's `_submission__uuid` equals the report's `_uuid` on 111,134 of the 119,277 phase 1 rows and 148,852 of the 151,129 phase 2 rows.
+  - The phase 1 village sheet is a snapshot that ends at 2022-01-06 23:31.
+  - 6,036 reviewed households belong to submissions missing from it (household submissions 2022-01-06 to 2022-02-22). Another 2,107 have no parent submission id.
+- **The workbooks' locality summaries are derived.** Phase 1's Facts sheet equals the raw village reports' totals: 113,191 houses and 415,685 nets.
+- **Review columns.**
+  - The reviewed phase 1 table has no removal flag: `exclude` is 0 on every row. `coverage_status`, `targeted` and the code-problem flag annotate rows.
+  - The phase 2 sheet marks 2,474 rows `exclude` = 1.
+- **Other campaigns in the new files.** The two 2020 workbooks hold village-level data only (campaigns `202001` and `202101`). They belong with the 2018–2022 village reports, which are context only.
+
+**System of record (by the agreed rule: reviewed data where it exists).**
+
+- **Phase 1 households:** `houses_2021_reviewed`, with every row kept.
+- **Phase 2 households:** the monitoring workbook's household sheet, with `exclude` as `removed_by_review`.
+- **Visits:** the monitoring workbooks' village reports. Submissions that households reference but the phase 1 snapshot lacks become visits without a report, carrying household totals only.
+- **Evidence only:** `houses_new_hamza`, the system database's village reports, and the Facts and other monitoring summaries.
+
+**Defaults carried until the owner says otherwise:**
+
+- `exclude` = 1 in the phase 2 sheet means removed by the review, as in Dec 2023 and Mar 2024.
+- Phase 1 has no removal flag, so every reviewed row is kept. `targeted` and the code-problem flag are carried as recorded.
+- The value differences in `houses_new_hamza` are not applied, including its other card numbers for phase 1.
+
+**Next:** stages 4–5 (link and conform).

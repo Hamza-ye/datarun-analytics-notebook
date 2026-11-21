@@ -17,7 +17,7 @@ the activity owner first.
 - [Household history method and Dec 2024 lineage, 2026-11-21](provenance/itn004_household_history_plan_and_dec2024_lineage_2026-11-21.md):
   the staged method for building one household history per campaign, the
   owner's decisions on review flags, parked notes, the Dec 2024 and Mar 2024
-  lineage and conformed histories, and the Dec 2023 lineage and conformed history.
+  lineage and conformed histories, the Dec 2023 lineage and conformed history, and the 2021–22 lineage.
 - [Dec 2024 validation, 2026-11-21](provenance/itn005_dec2024_validation_2026-11-21.md):
   the Dec 2024 household history against reviewer sums, paper totals, supply and plan.
 - [Mar 2024 validation, 2026-11-21](provenance/itn006_mar2024_validation_2026-11-21.md):

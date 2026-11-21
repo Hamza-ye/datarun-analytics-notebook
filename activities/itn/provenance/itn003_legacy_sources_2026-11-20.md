@@ -62,8 +62,10 @@ The DataRun v1 MongoDB exports in `/home/hamza/datarun/datarun-v1-data-exports/`
 | `2026/itns-2026-names/` planning file built from Mar 2024 | Household planning for Hajjah, Hudaydah and Taizz | 2026 target households (107,002), Mar 2024 households (228,700), supervisor villages (5,619), locality–warehouse map, annotated results, not reached |
 | `2026/itns-2026-names/` Amran and Hajjah 2026 file | Household planning for Amran and Hajjah | Household rows (63,522), household list with coupon ids (58,400), locality planning table (17,236), locality outcome with statuses (3,831) |
 | `2026/itns-2026-names/` Hajjah 2026 file from 2023 data | Household planning for Hajjah | Household rows (119,160), locality table (13,733), planned-locations sheet (6,613), team–village aggregate (1,880) |
+| `new-pre-2022-campains-data/`, the two 2020 files | Post-review village-level data: Sep 2020 (campaign `202001`) and the 2020 campaign run in Feb 2021 (`202101`) | Village reports (2,461 and 6,742), team and district-supervisor stock reports, last-day returns, matching, warehouse balances, review split, route (6,419) |
+| `new-pre-2022-campains-data/`, the two 2021 monitoring workbooks | Operation-room monitoring of the 2021–22 campaign: phase 1 (Hudaydah, Mahwit) and phase 2 (Hudaydah, Taizz) | Village reports (4,690 and 4,472); phase 2's household sheet (151,129, with review columns); coverage summaries; warehouse reports; matching; balances; locality facts (phase 2's sheet is named after a reviewer); operation-room split |
 
-All 112 sheets are listed in `inventory_xlsx.tsv`. 57 were extracted into 65 files. The other 55 were skipped with a measured reason:
+All 143 sheets are listed in `inventory_xlsx.tsv`. 87 were extracted into 95 files. The other 56 were skipped with a measured reason:
 
 - pivot outputs and pasted pivot aggregates;
 - budget and printing tables;
@@ -75,8 +77,8 @@ All 112 sheets are listed in `inventory_xlsx.tsv`. 57 were extracted into 65 fil
 
 | Campaign | Dates in the data | Governorates | Records held |
 | --- | --- | --- | --- |
-| 11 ITN campaigns, 2018-03 to 2022-01 | Per `m_campaign` | Hudaydah, Taizz, Amran, Hajjah, Mahwit, Raymah, Jawf, Sanaa, Ibb, Dhamar | Village reports only: `nmcpdb_staging.itns_data` (50,735) and `nmcpsysdb.c_itns_data_old` (50,639, with campaign ids) |
-| 2021–22 households | Device times up to 2022-02-16 | Hudaydah, Mahwit, Taizz | Kobo-export household tables in `ITNSDEC2024`: `houses_new_hamza` (268,323) and `houses_2021_reviewed` (119,277) |
+| 11 ITN campaigns, 2018-03 to 2022-01 | Per `m_campaign` | Hudaydah, Taizz, Amran, Hajjah, Mahwit, Raymah, Jawf, Sanaa, Ibb, Dhamar | Village reports: `nmcpdb_staging.itns_data` (50,735) and `nmcpsysdb.c_itns_data_old` (50,639, with campaign ids). The 2020 post-review workbooks hold the same number of village reports as campaigns `202001` and `202101`. |
+| 2021–22 campaign | Phase 1: 2021-12-28 to 2022-01-06 (campaign `202103`). Phase 2: 2022-01-11 to 2022-01-28 (`202201`). | Phase 1: Hudaydah, Mahwit. Phase 2: Hudaydah, Taizz | Households in `houses_2021_reviewed` (phase 1, 119,277 rows), the phase 2 monitoring household sheet (151,129) and `houses_new_hamza` (both phases, 268,323). Raw village reports are in the two monitoring workbooks. Lineage: [itn004](itn004_household_history_plan_and_dec2024_lineage_2026-11-21.md). |
 | Dec 2023 Hajjah (Kobo) | Village reports dated up to 2023-12-26 | Hajjah | Access `mainhouse` (7,240 village reports) and `houses` (120,781 households). Also warehouse reports, inventory and targets. The system database holds 6,375 of the village reports and daily targets (campaign id 1). |
 | Mar 2024 phases 2–3 (Kobo) | 2024-03-12 to 2024-04-03 | Phase 2: Hudaydah, Hajjah, Marib. Phase 3: Hudaydah, Taizz | Access `teammain` (6,943) and `teamhouses` (230,271). Also supervisor reports (1,544), supervisor village lines (5,693), team assignments, movements (2,789) and many target tables. The system database copies these and adds the review tables and daily targets (campaign id 16). |
 | Dec 2024 phase 1 (DataRun v1) | Access entries 2024-11-19 to 2024-12-13 | Dhamar, Raymah, Sanaa | Access exports (7,980 village submissions), plus post-review file phase 1 |
