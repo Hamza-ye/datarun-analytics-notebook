@@ -311,4 +311,6 @@ Recorded as is:
 - 196 visits without a workday.
 - Free-text reasons under OTHER. Several of them say that nets ran out, or that another team covered the locality.
 
-**Next:** stage 6 (validate).
+**Stage 6 is done:** [itn007](itn007_dec2023_validation_2026-11-21.md).
+
+**Next:** 2021–22, from stage 2.
