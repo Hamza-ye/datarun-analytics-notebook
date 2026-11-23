@@ -3,9 +3,11 @@
 Analytics for DataRun ITN (bednet) distribution campaigns. The 2026 campaign is
 activity `xuWrotiHywD` (`ITNS2026`).
 
-No contract, SQL or dashboard exists yet. Goals and scope are being agreed with
-the activity owner first.
+No contract, SQL or dashboard exists yet.
 
+- [Analytics roadmap](ITN_ANALYTICS_ROADMAP.md): the sequence, dependencies,
+  deliverables and acceptance criteria for ITN 2026 analytics, dashboards, live
+  Excel reports and presentations.
 - [Operational context](ITN_OPERATIONAL_CONTEXT.md): how ITN campaigns are
   planned and run in the field, and how DataRun represents them.
 - [Planning documents vs DataRun, 2026-11-19](provenance/itn002_planning_documents_vs_datarun_2026-11-19.md):
