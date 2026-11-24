@@ -290,6 +290,23 @@ with the clock.
 After the change, the same 20 officers at once finished in 0.8 s, about 0.74 s each, mostly connection start-up. The
 connection routes and Excel's own refresh still need the owner's and IT's test on an operation-room machine.
 
+## Owner's go (2026-11-24): timer, read-only login, dashboard draft
+
+The owner gave the go for every waiting step not blocked by an open question.
+
+- **Refresh timer:** `datarun-itn-refresh.timer` is installed on postgresql.lab and runs every 10 minutes. Its first run
+  logged `no_change` and refreshed progress.
+- **Read-only login `itn_reader`:**
+  - Settings: read-only sessions, 60-second statement timeout, 60 connections.
+  - Its password is random. It sits in a private file on the server
+    (`/home/nmcp/.config/datarun-analytics/itn_reader.password`, mode 600) and was set as a SCRAM hash only.
+  - Tested over TCP: it reads `itn_work`, a write is refused, and `public` is refused.
+  - The server's existing `pg_hba` rules already allow password logins from the WireGuard range and the LAN, so no
+    rule was added.
+- **Superset dashboard draft:** dashboard 209, unpublished, built with Python in the Superset app context, as the
+  owner asked (not the MCP). It has 4 datasets with 60 metrics, all of which run, 13 charts and 8 bilingual filters;
+  see [dashboards/](../dashboards/README.md).
+
 ## Parked (2026 analytics)
 
 - **Merged localities:** pair a merged locality with the village whose code the team typed, and compare their plans

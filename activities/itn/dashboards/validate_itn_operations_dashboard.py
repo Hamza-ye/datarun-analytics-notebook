@@ -1,0 +1,74 @@
+"""Validate the ITN 2026 operations dashboard draft in Superset (roadmap B7). Read-only.
+
+    ssh nmcp@k8s-api.lab "kubectl -n superset exec -i deploy/superset -- python -" \\
+        < activities/itn/dashboards/validate_itn_operations_dashboard.py
+
+Checks: the dashboard exists and is unpublished; the four datasets exist on itn_work with a 10-minute cache; every
+saved metric runs against its dataset; every chart is attached, points at an ITN dataset and parses; the eight shared
+native filters target the three operational datasets.
+"""
+import json
+
+from sqlalchemy import text
+from superset.app import create_app
+
+SLUG = 'itn-2026-operations'
+TABLES = {'itn_locality_progress', 'itn_visit_fact', 'itn_household_fact', 'itn_refresh_log'}
+FILTER_COLUMNS = ['phase', 'governorate', 'district', 'warehouse', 'supervisor_team', 'team_code', 'planned_day',
+                  'officer_code']
+
+app = create_app()
+with app.app_context():
+    from superset import db
+    from superset.connectors.sqla.models import SqlaTable
+    from superset.models.dashboard import Dashboard
+
+    problems = []
+    dash = db.session.query(Dashboard).filter(Dashboard.slug == SLUG).first()
+    if dash is None:
+        raise SystemExit('missing ITN operations dashboard draft')
+    if dash.published:
+        problems.append('dashboard must stay unpublished until the owner approves it')
+
+    datasets = {d.table_name: d for d in db.session.query(SqlaTable)
+                .filter(SqlaTable.schema == 'itn_work', SqlaTable.table_name.in_(TABLES))}
+    for table in TABLES - set(datasets):
+        problems.append(f'missing dataset {table}')
+    metric_count = 0
+    for name, d in datasets.items():
+        if d.cache_timeout != 600:
+            problems.append(f'{name}: cache timeout {d.cache_timeout}, expected 600')
+        with d.database.get_sqla_engine() as engine:
+            with engine.connect() as conn:
+                rows = conn.execute(text(f'SELECT count(*) FROM "itn_work"."{name}"')).scalar()
+                for m in d.metrics:
+                    metric_count += 1
+                    try:
+                        conn.execute(text(f'SELECT {m.expression} FROM "itn_work"."{name}"')).fetchall()
+                    except Exception as error:  # report every failing metric, not only the first
+                        problems.append(f'{name}.{m.metric_name} fails: {str(error).splitlines()[0]}')
+        print(f'dataset {name}: id {d.id}, {rows} rows, {len(d.metrics)} metrics')
+
+    ids = {d.id for d in datasets.values()}
+    for chart in dash.slices:
+        if chart.datasource_id not in ids:
+            problems.append(f'chart {chart.slice_name} points outside the ITN datasets')
+        try:
+            json.loads(chart.params)
+        except ValueError:
+            problems.append(f'chart {chart.slice_name} has unreadable params')
+    print(f'charts attached: {len(dash.slices)}; metrics run: {metric_count}')
+
+    meta = json.loads(dash.json_metadata or '{}')
+    filters = meta.get('native_filter_configuration', [])
+    names = [f['targets'][0]['column']['name'] for f in filters if f.get('targets')]
+    if names != FILTER_COLUMNS:
+        problems.append(f'native filters {names} != {FILTER_COLUMNS}')
+    for f in filters:
+        if len(f.get('targets', [])) != 3:
+            problems.append(f"filter {f['name']} does not target the three operational datasets")
+
+    for p in problems:
+        print(f'PROBLEM {p}')
+    print('ITN dashboard draft valid.' if not problems else f'{len(problems)} problem(s).')
+    raise SystemExit(1 if problems else 0)

@@ -38,10 +38,10 @@ No credential is stored: the service logs in as `postgres` through the local soc
 
 ## Read-only login for Excel (B8)
 
-[create_itn_reader_role.sql](create_itn_reader_role.sql) creates `itn_reader`. It is not run yet: it waits for the
-owner's go.
+[create_itn_reader_role.sql](create_itn_reader_role.sql) created `itn_reader` on 2026-11-24, on the owner's go. Its
+random password is in `/home/nmcp/.config/datarun-analytics/itn_reader.password` on postgresql.lab (mode 600).
 
 - Every session is read-only, with a 60-second statement timeout and a limit of 60 connections.
 - It reads `itn_work` only. Its views run with their owner's rights, so the role needs no access to `public`.
-- The owner sets the password on the server with `\password itn_reader`, never in a file or on a command line.
-- Remote access also needs a `pg_hba.conf` entry for the chosen route, which is IT's step.
+- The password was set as a SCRAM hash, so it never appeared on a command line or in a log.
+- The existing `pg_hba.conf` rules already allow password logins from the WireGuard range and the LAN.

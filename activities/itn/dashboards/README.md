@@ -4,10 +4,21 @@ This is the specification for the Superset dashboard the operation room uses whi
 rules come from the [contract](../ITN_OPERATIONAL_ANALYTICS_CONTRACT.md) and the [roadmap](../ITN_ANALYTICS_ROADMAP.md)
 (B2, B3, B7).
 
-**Status:** specified, with no Superset asset created yet. Assets are built preview-first through the Superset MCP
-(`superset-lab/USER_MCP_PLAYBOOK.md`). Each chart is saved only after the owner reviews its preview link, and
-everything stays unpublished until the owner approves. Saved assets are recorded here and in
-`superset-lab/MCP_WORK_REGISTRY.md`.
+**Status:** an unpublished review draft, created on 2026-11-24 by
+[apply_itn_operations_dashboard.py](apply_itn_operations_dashboard.py) and checked by
+[validate_itn_operations_dashboard.py](validate_itn_operations_dashboard.py).
+
+- **How it was built:** Python inside the Superset app context, like the other activities' dashboards. The owner
+  ruled out the Superset MCP, whose capabilities are incomplete.
+- **How to run it:**
+
+  ```bash
+  ssh nmcp@k8s-api.lab "kubectl -n superset exec -i deploy/superset -- python -" < activities/itn/dashboards/apply_itn_operations_dashboard.py
+  ssh nmcp@k8s-api.lab "kubectl -n superset exec -i deploy/superset -- python -" < activities/itn/dashboards/validate_itn_operations_dashboard.py
+  ```
+
+- **Publication:** the dashboard stays unpublished until the owner approves it. Changes go through the scripts,
+  which are idempotent.
 
 ## Datasets
 
@@ -86,4 +97,12 @@ Progress already leaves them out.
 
 | Asset | Superset id | Created | Notes |
 | --- | --- | --- | --- |
-| (none yet) | | | |
+| Dashboard `itn-2026-operations` | 209 | 2026-11-24 | Unpublished draft for review |
+| Dataset `itn_locality_progress` | 218 | 2026-11-24 | 28 metrics |
+| Dataset `itn_visit_fact` | 219 | 2026-11-24 | 5 metrics |
+| Dataset `itn_household_fact` | 220 | 2026-11-24 | 26 metrics: 8 named, plus one count per flag column |
+| Dataset `itn_refresh_log` | 221 | 2026-11-24 | 1 metric |
+| Charts | 880–892 | 2026-11-24 | As of, four KPIs, coverage, behind plan, quantities, expected and given by day, team pace, household checks and detail |
+
+The validator found all 60 metrics running and all 13 charts attached. The household facts are still empty, so most
+charts show the plan only until uploads arrive.
