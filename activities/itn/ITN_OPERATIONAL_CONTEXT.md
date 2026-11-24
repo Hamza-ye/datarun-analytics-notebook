@@ -102,9 +102,22 @@ team–warehouse links. (owner)
   team had a daily nets target in fixed steps (300–550, mostly 350–450). Each
   team's planned nets divided by its target gave 2.9 to 9.4 days, so plans are
   uneven by design. (documents, measured 2026-11-24)
-- **Uneven routes.** Some teams get large targets and others finish early.
-  Teams that finish early can cover other teams' localities, which DataRun
-  records as REASSIGNED. (owner)
+- **Uneven routes and cover between teams.** Some teams get large targets and
+  others finish early. How a team covers another's localities is not settled
+  and is shaped by DataRun's design: a team sees a locality only when it holds an
+  assignment for it. (owner) Cover can arrive in several ways:
+  - operations add an assignment for the helper team;
+  - the helper hands its records to the planned team to submit;
+  - a planned team finds its locality already covered by a nearby team and
+    reports REASSIGNED, naming that team.
+
+  In Dec 2024 (DataRun v1):
+  - 59, 52 and 18 localities in phases 1–3 had assignments for two or more
+    teams, most of them added during the campaign;
+  - REASSIGNED marked 95 of about 21,700 visits;
+  - only 13 of those 95 localities also held a visit from the named team.
+
+  (DataRun v1, measured 2026-11-24)
 
 ## In DataRun
 

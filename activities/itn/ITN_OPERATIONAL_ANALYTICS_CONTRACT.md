@@ -71,7 +71,8 @@ data.
 
 | Grain | Key | Where it lives |
 | --- | --- | --- |
-| Locality assignment (team × locality × planned day) | `assignment_uid` | `itn_assignment_context`, `itn_locality_progress` |
+| Locality assignment (team × locality × planned day) | `assignment_uid` | `itn_assignment_context` |
+| Locality: one assigned locality, however many teams it is assigned to | `locality_uid` | `itn_locality_progress` |
 | Visit: one active distribution submission | `submission_uid` | `itn_visit_fact` |
 | Household row: one active `householdnames` row | `household_row_id` (the repeat `_id`) | `itn_household_fact` |
 | Stock movement line (phase C) | the repeat row's event id | `itn_stock_movement_fact` |
@@ -113,6 +114,17 @@ can be replaced behind it; its columns, key and types stay fixed.
 
 DataRun holds no planned houses. Households are measured against
 `listed_households`.
+
+**The plan-carrying assignment.**
+
+- **Which assignment carries the plan.** The one whose `properties_map` holds
+  plan values. The locality's plan, planned team, start day and expected end
+  day come from it.
+- **Added assignments.** An assignment added during the campaign without plan
+  values, for example for a helper team, adds a team but not a second plan.
+  Route spacing for `expected_end_day` uses plan-carrying assignments only.
+- **Two plan-carrying assignments on one locality.** The check lists the
+  locality, and the earlier-created assignment is used.
 
 **Tracked inputs.** These are small tables loaded from files in the
 repository. They hold no personal data.
@@ -163,11 +175,19 @@ repository. They hold no personal data.
 - **Flags:** the check flags listed under the metric catalogue, with their
   group keys.
 
-**One current status per locality** (`itn_locality_progress`):
+**One current status per locality** (`itn_locality_progress`, one row per
+locality):
 
 - **Which visit counts.** The current status comes from the latest active
-  visit, ordered by `finished_at`, then `received_at`, then `submission_uid`.
-  No visit means `no report`.
+  visit on the locality by any team, ordered by `finished_at`, then
+  `received_at`, then `submission_uid`. No visit means `no report`.
+- **Credit follows the record.** Visits and households count for the team that
+  submitted them. The locality's planned team is a separate label. If a
+  helper's records were submitted by the planned team, the planned team is
+  credited, because that is what was recorded.
+- **REASSIGNED and MERGED are recorded states only.** They show the other
+  team's number and name as typed. No calculation depends on them, because
+  the process of cover between teams is not settled (operational context).
 - **Coverage states.**
 
   | State | Rule |
@@ -213,7 +233,7 @@ the relation named. Ratios divide sums.
 | Team pace | localities done, households, nets per team per workday | `itn_visit_fact`, `itn_household_fact` | Query time (group by team, workday) |
 | Forecast | Nets or households still expected, divided by the pace so far, against days left in the phase | `itn_locality_progress` | Query time |
 | Team daily target | The team's planned nets, and people, divided by its planned days (from its own assignments) | `itn_locality_progress` | Query time |
-| Spare or short days | Per team, days left in the phase minus the days its remaining planned nets need at its pace so far, or at its daily target before it has a pace. Grouped by supervisor, warehouse and district. REASSIGNED visits show cover between teams. | `itn_locality_progress`, `itn_visit_fact` | Query time |
+| Spare or short days | Per team, days left in the phase minus the days its remaining planned nets need at its pace so far, or at its daily target before it has a pace. Grouped by supervisor, warehouse and district. | `itn_locality_progress`, `itn_household_fact` | Query time |
 | People per net; household size; under-5, pregnant, female shares | sum ÷ sum; distribution of `population` | `itn_household_fact` | Superset metric |
 | Late reports; different day | `late_hours`, `different_day` | `itn_visit_fact` | Columns |
 | Plausibility flags | listed after this table | `itn_household_fact`, `itn_locality_progress` | Columns |
@@ -253,7 +273,10 @@ the result.
 - **Household rows:** they equal the active `householdnames` events whose `_id`
   is in the current `form_data`.
 - **Assignments:** every active locality assignment appears once in
-  `itn_assignment_context` and once in `itn_locality_progress`.
+  `itn_assignment_context`.
+- **Localities:** every assigned locality appears once in
+  `itn_locality_progress`.
+- **Plan-carrying assignments:** localities with two of them are listed.
 - **Totals across grains:** nets and people summed from households equal the
   locality sums at campaign, phase and team level.
 - **Officer list:** no team has two officers.
@@ -277,7 +300,7 @@ next to a recent refresh time.
 | `itn_assignment_context` | view | locality assignment |
 | `itn_visit_fact` | materialized view, unique index on `submission_uid` | visit |
 | `itn_household_fact` | materialized view, unique index on `household_row_id` | household row |
-| `itn_locality_progress` | view; materialized only if measured slow under the expected Excel and Superset load | locality assignment |
+| `itn_locality_progress` | view; materialized only if measured slow under the expected Excel and Superset load | locality |
 | `itn_parameter`, `itn_officer_team` | tables, tracked inputs | parameter; team |
 | `itn_refresh_log` | table | refresh run |
 | `itn_normalise_name()` | function, ported once from the validation scripts | — |
