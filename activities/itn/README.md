@@ -5,9 +5,9 @@ activity `xuWrotiHywD` (`ITNS2026`).
 
 No SQL or dashboard exists yet.
 
-- [Operational analytics contract](ITN_OPERATIONAL_ANALYTICS_CONTRACT.md) (draft for
-  review): grains, the input interface, calendar, status rules, metric catalogue,
-  checks and the physical surface.
+- [Operational analytics contract](ITN_OPERATIONAL_ANALYTICS_CONTRACT.md) (accepted
+  2026-11-24): grains, the input interface, calendar, status rules, metric
+  catalogue, checks, vague points and the physical surface.
 - [Analytics roadmap](ITN_ANALYTICS_ROADMAP.md): the sequence, dependencies,
   deliverables and acceptance criteria for ITN 2026 analytics, dashboards, live
   Excel reports and presentations.

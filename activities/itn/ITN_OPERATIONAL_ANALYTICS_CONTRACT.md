@@ -5,7 +5,7 @@ ITNS2026 (`xuWrotiHywD`) analytics, so that every output computes the same
 numbers from the same rows. It is roadmap item A2 in the
 [ITN analytics roadmap](ITN_ANALYTICS_ROADMAP.md).
 
-- **Status:** draft for the activity owner's review, 2026-11-24.
+- **Status:** accepted by the activity owner, 2026-11-24. Change it by editing this contract, not by adding notes beside it.
 - **Authority order:** the [platform source contract](../../upstream/PLATFORM_CANONICAL_SOURCE_CONTRACT.md),
   then the [reference layering contract](../../upstream/REFERENCE_LIST_LAYERING_CONTRACT.md),
   then this contract, then the roadmap.
@@ -121,7 +121,7 @@ can be replaced behind it; its columns, key and types stay fixed.
 | `warehouse` | The org unit of the team's level-4 assignment (receipt form) |
 | `governorate` … `locality_code`, `planned_day` | The assignment's org unit path and `start_day`, which is the day the locality starts |
 | `expected_end_day`, `end_day_source` | Derived from the route's spacing: the day before the team's next start day. With no gap it equals the start day, and the team's last start runs to day 6. Source: `route spacing`. An operations-provided duration replaces it behind the same column. |
-| `listed_households` | Count of `reference_entry` rows on the locality |
+| `listed_households` | Count of the locality's `reference_entry` rows that existed before the campaign (no first activity) |
 | `officer_code` | `itn_officer_team`, falling back to `supervisor_team` until the list exists |
 
 DataRun holds no planned houses. Households are measured against
@@ -143,8 +143,8 @@ repository. They hold no personal data.
 
 | Table | One row per | Columns |
 | --- | --- | --- |
-| `itn_parameter` | parameter, optionally per phase and day | `parameter`, `phase`, `day`, `value`. It holds the highlight thresholds and each phase's distribution-day dates. |
-| `itn_officer_team` | team | `team_uid`, `officer_code`. A supervisor or warehouse list is expanded to teams on load. A team with two officers fails the check. |
+| `itn_parameter` | parameter, optionally per phase and day | `parameter`, `phase`, `day`, `value`. It holds the highlight thresholds, each phase's distribution-day dates, and any submissions the owner declares as tests. |
+| `itn_officer_team` | team | `team_uid`, `officer_code`, and optionally `route_team_number` (the printed route's number, which differs from the DataRun team code for most teams, itn002). A supervisor or warehouse list is expanded to teams on load. A team with two officers fails the check. |
 
 ## Calendar
 
@@ -173,6 +173,13 @@ repository. They hold no personal data.
 - **`late_hours`:** `received_at` − `finished_at`. Phone clocks can be wrong,
   so negative values are kept and flagged.
 - **`different_day`:** the reported workday differs from the planned day.
+- **`before_start`:** the visit was received before its phase's first
+  distribution day, or the owner declared it a test. These are training and
+  test submissions; in Dec 2023 every report sent before day 1 was later
+  excluded. Dashboards and workbooks leave them out by default.
+- **Context:** the submitting team comes from the submission. The plan labels
+  (phase, planned team, start day) come from the locality's plan-carrying
+  assignment, so a helper's visit still carries them.
 
 **Household columns** (`itn_household_fact`):
 
@@ -210,6 +217,7 @@ locality):
   | `closed elsewhere` | MERGED or REASSIGNED |
   | `not targeted` | CANCELLED, with its reason |
   | `no report` | No visit |
+  | `unmapped` | Any other status value, such as `EXPIRED`, which a known app issue makes selectable |
 - **Late start.** The start day's date has passed and the locality has no
   report.
 - **Overrunning.** The expected end day's date has passed and the locality is
@@ -292,6 +300,11 @@ the result.
 - **Totals across grains:** nets and people summed from households equal the
   locality sums at campaign, phase and team level.
 - **Officer list:** no team has two officers.
+- **Form versions:** active submissions on a template version this contract
+  does not name are listed.
+- **Statuses:** statuses outside the six known values are listed.
+- **List entries:** entries whose locality differs from their visit's locality
+  are listed.
 - **Plan coverage:** assignments without plan fields are listed.
 
 ## As of
@@ -355,6 +368,32 @@ refresh.
 The build scripts install or migrate objects. Refreshes never drop or recreate a
 relation that Superset or Excel reads, and replacing a view keeps its column
 names, order and types.
+
+## Vague points, with how they are framed
+
+Each point is settled enough to build on. Each has one place to change if
+operations settle it differently.
+
+- **Time basis.** Stored times carry no time zone. Phone and server times are
+  on the same basis: they differ by seconds to minutes. Default: they are UTC,
+  and calendar days are compared in Yemen time (UTC+3). To confirm, check one
+  submission whose local time is known.
+- **Cover between teams.** As recorded; see the observed rules. No calculation
+  depends on REASSIGNED or MERGED.
+- **Expected end of multi-day localities.** Derived from the route's spacing
+  until operations supply planned days.
+- **Households outside the route.** DataRun shows a team only its assigned
+  localities, so such households arrive in one of two ways:
+  - under an assignment added without plan values, which appears as a locality
+    without a plan;
+  - under a nearby assigned locality, which shows only as a high ratio against
+    plan or list.
+
+  Every earlier campaign had them: Dec 2024 had 42 to 158 non-target localities
+  per phase, and 2021–22 had placeholder codes.
+- **Form changes during the campaign.** Field paths and codes are fixed per
+  version. A new version is mapped here before its values are used, and the
+  form-version check lists its submissions until then.
 
 ## Open items, with defaults
 
