@@ -27,7 +27,8 @@ root AS (  -- root fields by canonical path, from active events (platform contra
            max(tc.value_text) FILTER (WHERE ce.canonical_path = 'status') AS status,
            max(tc.value_text) FILTER (WHERE ce.canonical_path = 'workday') AS workday_raw,
            max(tc.value_text) FILTER (WHERE ce.canonical_path = 'completionstatus') AS completion_status,
-           max(tc.value_number) FILTER (WHERE ce.canonical_path = 'completionpercentage') AS completion_percentage,
+           round(max(tc.value_number) FILTER (WHERE ce.canonical_path = 'completionpercentage'))::int
+               AS completion_percentage,
            max(tc.value_text) FILTER (WHERE ce.canonical_path = 'notargetingreasons') AS notargeting_reason,
            max(tc.value_text) FILTER (WHERE ce.canonical_path = 'otherreasonfornotargeting') AS notargeting_other,
            max(tc.value_text) FILTER (WHERE ce.canonical_path = 'rescheduledto') AS rescheduled_to_raw,

@@ -81,7 +81,8 @@ WITH disposition AS (
             ('itn_work', 'itn_assignment_context', 'candidate', 'domain_projection_candidate'),
             ('itn_work', 'itn_refresh_log', 'candidate', 'downstream_contract_candidate'),
             ('itn_work', 'itn_visit_fact', 'candidate', 'observed_work_candidate'),
-            ('itn_work', 'itn_household_fact', 'candidate', 'observed_work_candidate')
+            ('itn_work', 'itn_household_fact', 'candidate', 'observed_work_candidate'),
+            ('itn_work', 'itn_fact_check', 'candidate', 'downstream_contract_candidate')
     ) AS v(schema_name, object_name, disposition, surface_lane)
 ),
 live_object AS (
@@ -197,7 +198,8 @@ WITH disposition AS (
             ('itn_work', 'itn_assignment_context', 'candidate', 'domain_projection_candidate'),
             ('itn_work', 'itn_refresh_log', 'candidate', 'downstream_contract_candidate'),
             ('itn_work', 'itn_visit_fact', 'candidate', 'observed_work_candidate'),
-            ('itn_work', 'itn_household_fact', 'candidate', 'observed_work_candidate')
+            ('itn_work', 'itn_household_fact', 'candidate', 'observed_work_candidate'),
+            ('itn_work', 'itn_fact_check', 'candidate', 'downstream_contract_candidate')
     ) AS v(schema_name, object_name, disposition, surface_lane)
 ),
 live_object AS (

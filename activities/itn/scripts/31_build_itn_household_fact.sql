@@ -5,6 +5,7 @@
 -- "fact" in the limited meaning of upstream/REFERENCE_LIST_LAYERING_CONTRACT.md: observed source-grain rows. Visit,
 -- place and plan columns are labels from itn_visit_fact, never measures.
 -- Psql variables: src, tgt, activity_uid. Depends on itn_visit_fact, which is refreshed first.
+-- Counts are integers: the source stores every number with nine decimals.
 
 \set ON_ERROR_STOP on
 BEGIN;
@@ -30,14 +31,14 @@ hh AS (  -- household fields by canonical path, from active detail events
     SELECT tc.submission_uid,
            tc.instance_key AS household_row_id,
            min(tc.repeat_instance_id) AS repeat_instance_id,
-           max(tc.value_number) FILTER (WHERE ce.canonical_path = 'householdnames.population') AS population,
-           max(tc.value_number) FILTER (WHERE ce.canonical_path = 'householdnames.malepopulation') AS male_population,
-           max(tc.value_number) FILTER (WHERE ce.canonical_path = 'householdnames.femalepopulation') AS female_population,
-           max(tc.value_number) FILTER (WHERE ce.canonical_path = 'householdnames.childrenmalecount') AS children_male,
-           max(tc.value_number) FILTER (WHERE ce.canonical_path = 'householdnames.childrenfemalecount') AS children_female,
-           max(tc.value_number) FILTER (WHERE ce.canonical_path = 'householdnames.pregnantwomen') AS pregnant_women,
-           max(tc.value_number) FILTER (WHERE ce.canonical_path = 'householdnames.displacedresidentscount') AS displaced,
-           max(tc.value_number) FILTER (WHERE ce.canonical_path = 'householdnames.itns') AS nets,
+           round(max(tc.value_number) FILTER (WHERE ce.canonical_path = 'householdnames.population'))::int AS population,
+           round(max(tc.value_number) FILTER (WHERE ce.canonical_path = 'householdnames.malepopulation'))::int AS male_population,
+           round(max(tc.value_number) FILTER (WHERE ce.canonical_path = 'householdnames.femalepopulation'))::int AS female_population,
+           round(max(tc.value_number) FILTER (WHERE ce.canonical_path = 'householdnames.childrenmalecount'))::int AS children_male,
+           round(max(tc.value_number) FILTER (WHERE ce.canonical_path = 'householdnames.childrenfemalecount'))::int AS children_female,
+           round(max(tc.value_number) FILTER (WHERE ce.canonical_path = 'householdnames.pregnantwomen'))::int AS pregnant_women,
+           round(max(tc.value_number) FILTER (WHERE ce.canonical_path = 'householdnames.displacedresidentscount'))::int AS displaced,
+           round(max(tc.value_number) FILTER (WHERE ce.canonical_path = 'householdnames.itns'))::int AS nets,
            max(tc.value_text) FILTER (WHERE ce.canonical_path = 'householdnames.householdheadserialnumber') AS card_number,
            max(tc.value_text) FILTER (WHERE ce.canonical_path = 'householdnames.householdreference') AS entry_uid
     FROM :"src".tall_canonical tc

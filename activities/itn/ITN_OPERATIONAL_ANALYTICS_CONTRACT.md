@@ -387,6 +387,8 @@ next to a recent refresh time.
 | `itn_parameter`, `itn_officer_team` | tables, tracked inputs | parameter; team |
 | `itn_distribution_day` | view | phase and distribution day |
 | `itn_refresh_log` | table | refresh run |
+| `itn_fact_check` | view: the fact checks, read by the build check and by the refresh | check |
+| `itn_refresh()` | procedure: the observation refresh | — |
 | `itn_normalise_name()` | function, ported once from the validation scripts | — |
 | `itn_stock_movement_fact` (phase C) | materialized view: holder (team or warehouse), other party, line type, nets (a bale is 50 nets) | movement or count line |
 
@@ -398,16 +400,18 @@ next to a recent refresh time.
 - Excel-only views;
 - copied plan tables.
 
-**The observation refresh** runs after each source sync. It:
+**The observation refresh** (`itn_refresh()`) runs after each source sync. It:
 
-1. takes an advisory lock, so overlapping runs skip;
+1. takes an advisory lock, so overlapping runs skip; without `force`, it ends early when no source row is newer
+   than the last refresh, or while a sync from the last 10 minutes may still be landing;
 2. refreshes the materialized views concurrently, so readers keep the previous
    data until it finishes;
 3. runs the checks;
 4. writes the log row: source time, finish time, check results and candidate
    counts.
 
-A failed check marks the run as failed and leaves the previous data readable.
+A failed integrity check rolls the refresh back, so the previous data stays
+readable, and marks the run as failed. Quality checks are logged and never block.
 
 **The input refresh** runs when a tracked input file changes. It reloads
 `itn_parameter` and `itn_officer_team`, checks them, then runs the observation

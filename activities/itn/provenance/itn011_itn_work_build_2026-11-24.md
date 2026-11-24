@@ -98,4 +98,53 @@ first run covered all phases, on lists synced by 2026-11-24.
   - A released upload takes its arrival time from `held_submission`.
 
 On the live source both facts are empty, because the go-live guard still holds every upload. All their checks pass
-(0 submissions, 0 visits, 0 household rows). They are tested on the A5 rehearsal set next.
+(0 submissions, 0 visits, 0 household rows). Counts are stored as integers, because the source keeps every number
+with nine decimals.
+
+## A5: rehearsal set
+
+`itn.py rehearsal` writes synthetic observations into `itn_rehearsal_src`, then builds `itn_rehearsal` with the same
+SQL files and checks every expected answer.
+
+- **Source:** `itn_rehearsal_src` holds views over the real configuration, plus helper assignments and new list
+  entries.
+- **Cases:** 42, from [inputs/rehearsal_cases.csv](../inputs/rehearsal_cases.csv), on real phase-1 localities:
+  - every status and reason, a status outside the six, and multi-day localities;
+  - cover between teams in both report orders, and the split locality;
+  - late uploads, a phone clock ahead, a wrong workday, and rows removed by an edit;
+  - repeated entries and card numbers, and listed, new, unknown and other-locality entries;
+  - a training upload, a declared test, a released held upload, and form versions 30 and 29;
+  - one outlier for each plausibility measure.
+- **Fixtures:** the 13 staging submissions are added too. Their expected states are computed independently from the
+  fixture files.
+
+**Result (2026-11-24):** all 78 expectations met, and all fixture expectations met.
+
+- **Counts:** 55 submissions and 74 household rows reconcile. The 2 rows removed by an edit are excluded.
+- **Quality rows,** matching the planted cases:
+  - 4 unmapped statuses (`EXPIRED`, and the 3 early fixtures with no status);
+  - 1 unknown entry;
+  - 1 entry from another locality;
+  - 1 unmapped form version (29).
+
+## A6: one refresh command
+
+`itn_refresh()` (`60_build_itn_refresh.sql`) reads the `itn_fact_check` view, which the build check reads too. It is
+run by `itn.py refresh`, or by the server timer in [operations/](../operations/README.md), which waits for the
+owner's go.
+
+Tests on the rehearsal:
+
+- **Forced refresh:** succeeded in 1.0 s.
+- **Run with no newer source rows:** `no_change`.
+- **Run while another session held the lock:** `skipped`.
+- **Run after one household's values were deleted from the source:** `failed`. The household fact kept its previous
+  rows.
+
+On the live surface, the first forced refresh succeeded in 0.2 s, with empty facts.
+
+## Owner settings seen at 2026-11-24 06:00 UTC
+
+- **Start date:** `activity.start_date` was set to 2026-11-28 21:00 UTC, which is 00:00 on 29 November in Yemen. So
+  phase 1 day 1 reads as Sunday 29 November.
+- **Go-live:** the rule still holds uploads until 2026-12-31 21:00 UTC.

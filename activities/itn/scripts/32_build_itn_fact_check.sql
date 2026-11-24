@@ -1,0 +1,67 @@
+-- The ITN fact checks as one view (roadmap A4, A6): one row per check with its severity and failing count.
+-- The build check (33_check_itn_facts.sql) and the refresh procedure (itn_refresh) both read it, so they can never
+-- disagree. Integrity checks gate a build or a refresh; quality checks only list rows (contract, Checks).
+-- Psql variables: src, tgt, activity_uid.
+
+\set ON_ERROR_STOP on
+BEGIN;
+SET LOCAL statement_timeout = '5min';
+
+CREATE OR REPLACE VIEW :"tgt".itn_fact_check AS
+WITH sub AS (
+    SELECT ds.uid AS submission_uid, ds.form_data
+    FROM :"src".data_submission ds
+    WHERE ds.activity_uid = :'activity_uid' AND ds.template_uid = 'Tcf3Ks9ZRpB'
+      AND NOT coalesce(ds.deleted, false) AND ds.deleted_at IS NULL
+),
+cur AS (  -- household row ids still in each current payload
+    SELECT s.submission_uid, r ->> '_id' AS household_row_id
+    FROM sub s
+    CROSS JOIN LATERAL (SELECT s.form_data::jsonb #> '{households_information,householdnames}' AS rows) x
+    CROSS JOIN LATERAL jsonb_array_elements(CASE WHEN jsonb_typeof(x.rows) = 'array' THEN x.rows ELSE '[]' END) r
+),
+counts AS (
+    SELECT (SELECT count(*) FROM sub) AS submissions,
+           (SELECT count(*) FROM :"tgt".itn_visit_fact) AS visits,
+           (SELECT count(*) FROM :"src".events ev
+            JOIN cur ON cur.submission_uid = ev.submission_uid AND cur.household_row_id = ev.event_id
+            WHERE ev.parent_event_id IS NOT NULL AND ev.deleted_at IS NULL) AS repeat_events,
+           (SELECT count(*) FROM :"tgt".itn_household_fact) AS household_rows
+)
+SELECT 'visits equal active distribution submissions'::text AS check_name, 'integrity'::text AS severity,
+       abs(submissions - visits) AS failing, format('submissions %s, visits %s', submissions, visits) AS sample
+FROM counts
+UNION ALL
+SELECT 'household rows equal active repeat events still in the payload', 'integrity',
+       abs(repeat_events - household_rows), format('events %s, household rows %s', repeat_events, household_rows)
+FROM counts
+UNION ALL
+SELECT 'household rows belong to visits in the visit fact', 'integrity', count(*), string_agg(DISTINCT h.submission_uid, ', ')
+FROM :"tgt".itn_household_fact h
+WHERE NOT EXISTS (SELECT 1 FROM :"tgt".itn_visit_fact v WHERE v.submission_uid = h.submission_uid)
+UNION ALL
+SELECT 'visits with an unmapped status', 'quality', count(*), string_agg(DISTINCT coalesce(status, '(none)'), ', ')
+FROM :"tgt".itn_visit_fact WHERE coverage_state = 'unmapped'
+UNION ALL
+SELECT 'visits on a form version the contract does not map', 'quality', count(*),
+       string_agg(DISTINCT template_version_no::text, ', ')
+FROM :"tgt".itn_visit_fact WHERE NOT version_mapped
+UNION ALL
+SELECT 'visits without a locality share', 'quality', count(*), string_agg(submission_uid, ', ')
+FROM :"tgt".itn_visit_fact WHERE share_assignment_uid IS NULL
+UNION ALL
+SELECT 'household rows whose instance and repeat ids differ', 'quality', count(*), string_agg(household_row_id, ', ')
+FROM :"tgt".itn_household_fact WHERE instance_mismatch
+UNION ALL
+SELECT 'household rows whose list entry is unknown', 'quality', count(*), string_agg(DISTINCT entry_uid, ', ')
+FROM :"tgt".itn_household_fact WHERE list_status = 'unknown entry'
+UNION ALL
+SELECT 'household rows whose list entry belongs to another locality', 'quality', count(*),
+       string_agg(DISTINCT locality_code, ', ')
+FROM :"tgt".itn_household_fact WHERE entry_locality_uid IS NOT NULL AND entry_locality_uid <> locality_uid;
+
+COMMENT ON VIEW :"tgt".itn_fact_check IS
+  'ITN fact checks, one row per check (severity integrity or quality, failing count, sample). Read by the build check '
+  'and by itn_refresh, which rolls a refresh back when an integrity check fails.';
+
+COMMIT;

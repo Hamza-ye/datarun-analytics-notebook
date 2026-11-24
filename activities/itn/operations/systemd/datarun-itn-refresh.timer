@@ -1,0 +1,12 @@
+[Unit]
+Description=Run the ITN analytics refresh every 10 minutes during the campaign
+
+[Timer]
+OnCalendar=*-*-* *:00/10:00
+AccuracySec=30s
+RandomizedDelaySec=30s
+Persistent=false
+Unit=datarun-itn-refresh.service
+
+[Install]
+WantedBy=timers.target

@@ -13,6 +13,8 @@ Usage:
     python3 activities/itn/scripts/itn.py load-inputs [--target live|rehearsal] [--dry-run]
     python3 activities/itn/scripts/itn.py check [--target live|rehearsal]
     python3 activities/itn/scripts/itn.py list-health [--phase 0|1|2|3] [--out DIR]
+    python3 activities/itn/scripts/itn.py rehearsal [--volume]
+    python3 activities/itn/scripts/itn.py refresh [--target live|rehearsal] [--force]
 
 Requires only the Python standard library, plus openpyxl for list-health (pip install openpyxl).
 """
@@ -42,7 +44,9 @@ BUILD_STEPS = [
     '21_check_itn_assignment_context.sql',
     '30_build_itn_visit_fact.sql',
     '31_build_itn_household_fact.sql',
-    '32_check_itn_facts.sql',
+    '32_build_itn_fact_check.sql',
+    '33_check_itn_facts.sql',
+    '60_build_itn_refresh.sql',
 ]
 CHECKS = [s for s in BUILD_STEPS if '_check_' in s]
 
@@ -379,13 +383,27 @@ def list_health(src, tgt, phase, out_dir):
     print(f'outside 2026 units: {outside_entries} entries on {len(outside)} units')
 
 
+def refresh(src, tgt, force=False):
+    """Run the refresh procedure once; return its log row."""
+    psql(f'CALL "{tgt}".itn_refresh(force => {str(force).lower()});', src, tgt)
+    return psql(f"""SELECT format('run %s: %s in %s s; newest submission %s; %s', run_id, outcome,
+       round(extract(epoch FROM finished_at - started_at)::numeric, 1), coalesce(newest_source_at::text, 'none'),
+       coalesce(message, check_results::text, '')) FROM "{tgt}".itn_refresh_log ORDER BY run_id DESC LIMIT 1;""",
+                src, tgt, tuples=True).strip()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest='command', required=True)
+    p = sub.add_parser('rehearsal', help='build itn_rehearsal from synthetic cases and fixtures, and check them')
+    p.add_argument('--volume', action='store_true', help='also generate a full campaign of visits (slow)')
     p = sub.add_parser('list-health')
     p.add_argument('--phase', type=int, choices=(0, 1, 2, 3), default=0, help='0 = every phase')
     p.add_argument('--out', type=Path, help='output folder (default: the external drive, else ~/itn_outputs)')
     p.add_argument('--target', choices=TARGETS, default='live')
+    p = sub.add_parser('refresh', help='run itn_refresh() once and show its log row')
+    p.add_argument('--target', choices=TARGETS, default='live')
+    p.add_argument('--force', action='store_true', help='refresh even without newer source rows or while a sync settles')
     for name in ('build', 'load-inputs', 'check'):
         p = sub.add_parser(name)
         p.add_argument('--target', choices=TARGETS, default='live')
@@ -394,14 +412,22 @@ def main():
         if name == 'load-inputs':
             p.add_argument('--dry-run', action='store_true', help='validate the files only')
     args = parser.parse_args()
+    if args.command == 'rehearsal':
+        import itn_rehearsal
+        itn_rehearsal.itn = sys.modules[__name__]  # share this run's settings with the helper module
+        sys.exit(0 if itn_rehearsal.rehearse(args.volume) else 1)
     src, tgt = TARGETS[args.target]
     global INPUTS
     if getattr(args, 'inputs', None):
         INPUTS = args.inputs.resolve()
-    if args.command == 'list-health':
+    if args.command == 'refresh':
+        print(refresh(src, tgt, args.force))
+    elif args.command == 'list-health':
         list_health(src, tgt, args.phase, args.out)
     elif args.command == 'load-inputs':
         load_inputs(src, tgt, args.dry_run)
+        if not args.dry_run:  # new labels reach the facts only through a refresh (contract, input refresh)
+            print(refresh(src, tgt, force=True))
     elif args.command == 'check':
         for name in CHECKS:
             run_file(name, src, tgt)
