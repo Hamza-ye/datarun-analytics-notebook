@@ -100,6 +100,22 @@ DATASETS = {
             ('new_household_share', ratio(count_if("list_status = 'new'"), 'COUNT(*)'), 'New households ÷ household rows.'),
         ],  # one count per flag column is added from the table's columns
     },
+    'teams': {
+        'table_name': 'itn_team_progress',
+        'main_dttm_col': None,
+        'description': 'ITN 2026 team progress and forecast, one row per field team with a plan share: pace so far, days '
+                       'left in the phase, days the remaining plan needs at that pace (or at the district\'s past pace '
+                       'before the team has one), and spare or short days.',
+        'metrics': [
+            ('teams', 'COUNT(*)', 'Field teams with a plan share.'),
+            ('teams_short', count_if('short_people'), 'Teams whose remaining people need more days than are left.'),
+            ('teams_short_nets', count_if('short_nets'), 'Teams short of days by nets at their pace so far.'),
+            ('spare_days', 'SUM(GREATEST(spare_days, 0))', 'Days teams can spare: room to cover others.'),
+            ('short_days', 'SUM(LEAST(spare_days, 0))', 'Days teams are short (negative).'),
+            ('remaining_people', 'SUM(remaining_people)', 'Planned people not yet reached on unfinished shares.'),
+            ('team_pace_people', ratio('SUM(people_reached)', 'SUM(workdays)'), 'People per team-workday so far.'),
+        ],
+    },
     'refresh': {
         'table_name': 'itn_refresh_log',
         'main_dttm_col': 'finished_at',
@@ -124,10 +140,11 @@ Progress per route share, quantities against plan, team pace and household check
 10 minutes). Training uploads and declared tests are left out. Rules: the ITN analytics contract.
 التقدم لكل حصة من خط السير، والكميات مقارنة بالخطة، ووتيرة الفرق، وفحوصات المنازل."""
 if REVIEW:
-    INTRO = """**REVIEW COPY ON GENERATED DATA — not real uploads / نسخة للمراجعة ببيانات مولّدة وليست حقيقية.**
-The real route and plan, with generated uploads showing phase 1 on its fourth day: days 1-3 reported, today partly,
-some villages late, overrunning or off plan. Built by `itn.py review-data` into `itn_review`; frozen at that time.
-الخطة وخط السير حقيقيان، أما الزيارات فمولّدة لتظهر المرحلة الأولى في يومها الرابع."""
+    INTRO = """**REVIEW COPY: past campaigns replayed on the 2026 route, not 2026 uploads / نسخة للمراجعة: بيانات حملات سابقة على خط سير 2026.**
+Household records of Mar 2024, Dec 2023 and 2021-22 (rows the past review removed included), each village reported by
+its 2026 team from its 2026 planned day; phase 1 on its fourth day. Villages without a past record show no report.
+Built by `itn.py review-data` into `itn_review`, frozen at that time.
+سجلات المنازل من حملات مارس 2024 وديسمبر 2023 و2021-2022، كل قرية يرفعها فريق 2026 من يومها المخطط."""
 
 
 def humanize(name):
@@ -166,10 +183,10 @@ def table_aggregate(dataset, groupby, metrics, filters=(), row_limit=500):
     return p
 
 
-def table_raw(dataset, columns, order_by, filters=(), row_limit=1000):
+def table_raw(dataset, columns, order_by, filters=(), row_limit=1000, ascending=False):
     p = base(dataset, 'table', filters)
     p.update({'query_mode': 'raw', 'all_columns': list(columns), 'groupby': [], 'metrics': [],
-              'order_by_cols': [json.dumps([c, False]) for c in order_by], 'row_limit': row_limit,
+              'order_by_cols': [json.dumps([c, ascending]) for c in order_by], 'row_limit': row_limit,
               'include_search': True, 'server_pagination': False, 'allow_rearrange_columns': True})
     return p
 
@@ -288,7 +305,8 @@ def metadata(charts, datasets):
     ids = [c.id for c in charts.values()]
     filters = []
     for column, label in FILTERS:
-        targets = [{'datasetId': datasets[k].id, 'column': {'name': column}} for k in ('progress', 'visits', 'households')]
+        keys = ['progress', 'visits', 'households'] + (['teams'] if column != 'planned_day' else [])
+        targets = [{'datasetId': datasets[k].id, 'column': {'name': column}} for k in keys]
         filters.append({
             'id': f'NATIVE_FILTER-{column}', 'type': 'NATIVE_FILTER', 'name': label, 'filterType': 'filter_select',
             'description': f'Filter by {column}.', 'targets': targets,
@@ -314,7 +332,7 @@ with app.app_context():
     admin = security_manager.find_user(username='admin')
     admin_id = admin.id if admin else None
     ds = {key: upsert_dataset(db, key, spec, admin_id) for key, spec in DATASETS.items()}
-    p, v, h, r = ds['progress'], ds['visits'], ds['households'], ds['refresh']
+    p, v, h, r, t = ds['progress'], ds['visits'], ds['households'], ds['refresh'], ds['teams']
     candidate_flags = ['rows_entry_repeated', 'rows_card_tier2', 'rows_name_tier3', 'rows_new_name_listed',
                        'rows_family_split', 'rows_nonsense_name', 'rows_identical', 'rows_nets_rule', 'rows_large']
     specs = {
@@ -355,6 +373,21 @@ with app.app_context():
         'given_by_day': ('ITN — Nets given by workday / الناموسيات الموزعة حسب اليوم', h,
                          bar(h, 'workday', ['nets'], groupby=['phase'], filters=[COUNTED]),
                          'Nets in household rows by reported workday.'),
+        'kpi_teams_short': ('ITN — Teams short of days / فرق لن تكمل في الأيام المتبقية', t, big_number(t, 'teams_short'),
+                            'Teams whose remaining planned people need more days than are left, at their pace so far.'),
+        'forecast_supervisor': ('ITN — Forecast by supervisor / التوقع حسب المشرف', t,
+                                table_aggregate(t, ['phase', 'supervisor_team', 'warehouse'],
+                                                ['teams', 'teams_short', 'spare_days', 'short_days',
+                                                 'remaining_people', 'team_pace_people'], row_limit=1000),
+                                'Spare and short days per supervisor: where teams that finish early can cover others.'),
+        'forecast_teams': ('ITN — Forecast by team / التوقع حسب الفريق', t,
+                           table_raw(t, ['phase', 'district', 'supervisor_team', 'team_code', 'officer_code',
+                                         'days_left', 'workdays', 'pace_people', 'past_pace_people', 'pace_source',
+                                         'pace_against_past', 'remaining_people', 'days_needed_people',
+                                         'days_needed_nets', 'days_needed_households', 'spare_days', 'short_people',
+                                         'short_nets', 'short_households'],
+                                     ['spare_days'], row_limit=2000, ascending=True),
+                           'Each team: pace so far against past pace, days its remaining plan needs, spare or short days.'),
         'team_pace': ('ITN — Team pace / وتيرة الفرق', h,
                       table_aggregate(h, ['supervisor_team', 'team_code', 'workday'], ['household_rows', 'nets', 'people'],
                                       filters=[COUNTED], row_limit=2000),
@@ -384,6 +417,8 @@ with app.app_context():
         [('behind_plan', 12, 60)],
         'Pace / الوتيرة',
         [('expected_by_day', 6, 30), ('given_by_day', 6, 30)],
+        [('kpi_teams_short', 3, 50), ('forecast_supervisor', 9, 50)],
+        [('forecast_teams', 12, 60)],
         [('team_pace', 12, 50)],
         'Household checks / فحوصات المنازل',
         [('checks', 12, 50)],

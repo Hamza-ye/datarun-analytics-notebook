@@ -20,8 +20,8 @@ row. A reload of unchanged files changes nothing.
 **Parameters.**
 
 - **Thresholds:** `plan_ratio_*` and `people_per_net_*`, the legacy workbook bands.
-- **Household and village checks:** size, shares, identical numbers and name reuse. Their values are proposals
-  measured on the legacy household histories, marked `[proposed]` until the owner confirms them.
+- **Household and village checks:** size, shares, identical numbers and name reuse, measured on the legacy
+  household histories and confirmed by the owner (2026-11-24 and 2026-11-25).
 - **Phase dates:** usually one `phase_start` row per phase, with its first day as `YYYY-MM-DD`, for example
   `phase_start,2,,2026-12-14`. The days that follow are consecutive.
   - Phase 1 needs no row: it follows the activity's start date in DataRun.

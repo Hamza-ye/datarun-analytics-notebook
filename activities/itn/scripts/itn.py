@@ -16,10 +16,11 @@ Usage:
     python3 activities/itn/scripts/itn.py officer-list
     python3 activities/itn/scripts/itn.py list-health [--phase 0|1|2|3] [--out DIR]
     python3 activities/itn/scripts/itn.py rehearsal [--volume]
-    python3 activities/itn/scripts/itn.py review-data
+    python3 activities/itn/scripts/itn.py review-data [--complete] [--generated] [--history DIR]
+    python3 activities/itn/scripts/itn.py briefing [--target live|review] [--phase 1|2|3] [--out DIR]
     python3 activities/itn/scripts/itn.py refresh [--target live|rehearsal|review] [--force]
 
-Requires only the Python standard library, plus openpyxl for list-health (pip install openpyxl).
+Requires only the Python standard library, plus openpyxl for list-health and python-pptx for briefing.
 """
 import argparse
 import csv
@@ -56,6 +57,8 @@ BUILD_STEPS = [
     '33_check_itn_facts.sql',
     '40_build_itn_locality_progress.sql',
     '41_check_itn_locality_progress.sql',
+    '42_build_itn_team_progress.sql',
+    '43_check_itn_team_progress.sql',
     '60_build_itn_refresh.sql',
 ]
 CHECKS = [s for s in BUILD_STEPS if '_check_' in s]
@@ -85,9 +88,10 @@ def psql(sql, src, tgt, tuples=False, readonly=False, unaligned=False, variables
         sql = 'SET default_transaction_read_only = on;\n' + sql
     remote = 'sudo -u postgres psql ' + ' '.join(shlex.quote(a) for a in args)
     result = None
+    # Large uploads (rehearsal and review rows) are mostly text: compress them, since the link, not the server, is slow.
+    ssh = ['ssh', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=10'] + (['-C'] if len(sql) > 1_000_000 else [])
     for host in HOSTS:
-        result = subprocess.run(['ssh', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=10', f'nmcp@{host}', remote],
-                                input=sql, capture_output=True, text=True)
+        result = subprocess.run(ssh + [f'nmcp@{host}', remote], input=sql, capture_output=True, text=True)
         if result.returncode == 255 and 'resolve' in result.stderr.lower():
             continue  # host name not resolved: try the address
         break
@@ -454,13 +458,21 @@ def main():
     sub = parser.add_subparsers(dest='command', required=True)
     p = sub.add_parser('rehearsal', help='build itn_rehearsal from synthetic cases and fixtures, and check them')
     p.add_argument('--volume', action='store_true', help='also generate a full campaign of visits (slow)')
-    sub.add_parser('review-data', help='build itn_review: phase 1 halfway through, for reviewing the dashboard')
+    p = sub.add_parser('review-data', help='build itn_review: past campaigns replayed on the 2026 route, phase 1 on '
+                                           'its fourth day, for reviewing the dashboard')
+    p.add_argument('--complete', action='store_true', help='keep every replayed upload, not only those received by now')
+    p.add_argument('--generated', action='store_true', help='hash-generated uploads instead of past campaigns')
+    p.add_argument('--history', type=Path, help='folder of the conformed household histories (default: the drive)')
     p = sub.add_parser('officer-list', help='rewrite inputs/itn_officer_team.csv from the current supervisors')
     p.add_argument('--inputs', type=Path, help='folder of input files (default: activities/itn/inputs)')
     p = sub.add_parser('list-health')
     p.add_argument('--phase', type=int, choices=(0, 1, 2, 3), default=0, help='0 = every phase')
     p.add_argument('--out', type=Path, help='output folder (default: the external drive, else ~/itn_outputs)')
     p.add_argument('--target', choices=TARGETS, default='live')
+    p = sub.add_parser('briefing', help='write the daily briefing deck (Arabic and English) for one phase')
+    p.add_argument('--target', choices=TARGETS, default='live')
+    p.add_argument('--phase', type=int, choices=(1, 2, 3), help='default: the latest phase with counted visits')
+    p.add_argument('--out', type=Path, help='output folder (default: the external drive, else ~/itn_outputs)')
     p = sub.add_parser('refresh', help='run itn_refresh() once and show its log row')
     p.add_argument('--target', choices=TARGETS, default='live')
     p.add_argument('--force', action='store_true', help='refresh even without newer source rows or while a sync settles')
@@ -477,9 +489,9 @@ def main():
         itn_rehearsal.itn = sys.modules[__name__]  # share this run's settings with the helper module
         sys.exit(0 if itn_rehearsal.rehearse(args.volume) else 1)
     if args.command == 'review-data':
-        import itn_rehearsal
-        itn_rehearsal.itn = sys.modules[__name__]
-        itn_rehearsal.review_data()
+        import itn_review
+        itn_review.itn = sys.modules[__name__]
+        itn_review.review_data('generated' if args.generated else 'legacy', args.complete, args.history)
         return
     src, tgt = TARGETS[getattr(args, 'target', 'live')]
     global INPUTS
@@ -487,6 +499,11 @@ def main():
         INPUTS = args.inputs.resolve()
     if args.command == 'officer-list':
         officer_list(src, tgt)
+    elif args.command == 'briefing':
+        import itn_briefing
+        itn_briefing.itn = sys.modules[__name__]
+        label = {'live': 'live', 'review': 'review data: past campaigns replayed', 'rehearsal': 'rehearsal'}[args.target]
+        itn_briefing.briefing(src, tgt, args.phase, args.out, label)
     elif args.command == 'refresh':
         print(refresh(src, tgt, args.force))
     elif args.command == 'list-health':

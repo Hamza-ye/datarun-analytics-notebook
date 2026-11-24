@@ -10,15 +10,14 @@ Steps:
    expected answers. Fixture expectations are computed here, independently, from the fixture files.
 
 The rehearsal calendar below is fictional and lives only in itn_rehearsal.itn_parameter and the go-live rules in
-itn_rehearsal_src. review_data() (`itn.py review-data`) builds the separate itn_review target instead: generated data
-with phase 1 halfway through, for reviewing the dashboard.
+itn_rehearsal_src. The dashboard's review data is built separately, by itn_review.py.
 """
 import csv
 import io
 import json
 import sys
 from collections import Counter, defaultdict
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime, timedelta
 
 import itn
 
@@ -37,10 +36,7 @@ ROOT = {'status': 'status', 'workday': 'workday', 'completion': 'completionstatu
         'merged_with': 'mergedwithothervillage', 'other_team': 'targetedbyotherteamnum',
         'other_team_name': 'targetedbyotherteamname', 'settlement': 'settlement'}
 NUMERIC_ROOT = {'completionpercentage'}
-BUILD = ['13_check_itn_inputs.sql', '20_build_itn_assignment_context.sql', '21_check_itn_assignment_context.sql',
-         '30_build_itn_visit_fact.sql', '31_build_itn_household_fact.sql', '32_build_itn_fact_check.sql',
-         '33_check_itn_facts.sql', '40_build_itn_locality_progress.sql', '41_check_itn_locality_progress.sql',
-         '60_build_itn_refresh.sql']
+BUILD = itn.BUILD_STEPS[itn.BUILD_STEPS.index('load-inputs') + 1:]  # the live build after its inputs
 COVERAGE = {'DONE': 'done', 'IN_PROGRESS': 'in progress', 'RESCHEDULED': 'rescheduled', 'MERGED': 'closed elsewhere',
             'REASSIGNED': 'closed elsewhere', 'CANCELLED': 'not targeted'}
 
@@ -288,7 +284,7 @@ class Generator:
                   'childrenmalecount': int(details.get('children_male', 1 if people >= 3 else 0)),
                   'childrenfemalecount': int(details.get('children_female', 1 if people >= 4 else 0)),
                   'pregnantwomen': int(details.get('pregnant', 0)), 'displacedresidentscount': 0,
-                  'itns': int(details.get('nets', max(1, people // 2)))}
+                  'itns': int(details.get('nets', 2 if people == 3 else max(1, people // 2)))}
         payload = []
         for i in range(n + removed):
             hid = f'{uid}H{i:03d}'
@@ -505,36 +501,6 @@ SELECT 'chk', failing FROM "{RTGT}".itn_fact_check WHERE check_name LIKE 'counte
     print('Calendar and go-live tests passed.' if not failures else f'{len(failures)} calendar test(s) failed.')
     return not failures
 
-
-def review_data():
-    """Build the itn_review target: generated data with phase 1 on its fourth day (days 1-3 past, today partly
-    reported), phases 2 and 3 ahead and no named cases, so the dashboard can be reviewed on a realistic picture
-    before real uploads exist. The Superset review copy reads it (dashboards/README.md)."""
-    src, tgt = itn.TARGETS['review']
-    now = datetime.now(timezone.utc).replace(microsecond=0, tzinfo=None)
-    today = (now + YEMEN).date()
-    day1 = {1: today - timedelta(days=3), 2: today + timedelta(days=11), 3: today + timedelta(days=25)}
-    print(f'== review data: phase 1 day 1 = {day1[1]}, uploads until {now:%Y-%m-%d %H:%M} UTC')
-    itn.run_file('50_build_itn_rehearsal_source.sql', 'public', src)
-    itn.psql(f"INSERT INTO \"{src}\".go_live_rule (id, uid, note, form_uid, live_from, activity_uid, org_unit_uid) "
-             f"VALUES (990000000001, 'RvGoLiveAll', 'review: campaign opens on phase 1 day 1', NULL, "
-             f"'{day1[1]} 00:00+03', '{itn.ACTIVITY_UID}', NULL);\n", 'public', src)
-    itn.run_file('52_load_itn_rehearsal_volume.sql', 'public', src, variables={
-        'day1_p1': day1[1], 'day1_p2': day1[2], 'day1_p3': day1[3], 'as_of': f'{now:%Y-%m-%d %H:%M:%S}',
-        'variety': 'true'})
-    itn.run_file('51_index_itn_rehearsal_source.sql', 'public', src)
-    itn.run_file('10_build_itn_work_inputs.sql', src, tgt)
-    itn.load_inputs(src, tgt)
-    cal = ''.join(f"INSERT INTO \"{tgt}\".itn_parameter (parameter, phase, day, scope, value, note) VALUES "
-                  f"('phase_start', {p}, 0, '', '{d}', 'review calendar') ON CONFLICT DO NOTHING;\n"
-                  for p, d in day1.items())
-    itn.psql('BEGIN;\n' + cal + 'COMMIT;\n', src, tgt)
-    for f in BUILD:
-        itn.run_file(f, src, tgt)
-    print(itn.refresh(src, tgt, force=True))
-    print(itn.psql(f"""SELECT phase, coverage_state, count(*) AS shares, sum(late_start::int) AS late_start,
-       sum(overrunning::int) AS overrunning, sum(left_behind::int) AS left_behind, sum(nets_given) AS nets_given
-FROM "{tgt}".itn_locality_progress GROUP BY 1, 2 ORDER BY 1, 3 DESC;""", src, tgt, readonly=True))
 
 
 def compare(gen, subs):

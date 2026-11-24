@@ -248,9 +248,19 @@ Works the post-phase review pass.
     read-only login serves everyone.
   - Household names never go into presentations or repository documents.
   - Officers appear as codes, not staff names.
+- **Test and review data.** Before real uploads arrive, test and review on past
+  campaigns' records replayed on the 2026 configuration (owner, 2026-11-25), so
+  that findings are realistic and come before the start.
+  - **Source:** the conformed household histories and extracted reviewed data on
+    the external drive. Past campaigns' configuration in DataRun has no
+    submissions.
+  - **Generated data** is used only where no past record fits.
+  - **Names** in replayed data stay on the analytics server. Past identifiers
+    stay inside the replay and never link households across campaigns.
 - **Superset.**
-  - Follow [superset-lab/START_HERE.md](../../superset-lab/START_HERE.md), the
-    MCP playbook and the dataset metadata workflow.
+  - Follow [superset-lab/START_HERE.md](../../superset-lab/START_HERE.md) and the
+    dataset metadata workflow. Build with Python scripts in the Superset app
+    context, not the MCP (owner, 2026-11-24; [dashboards/](dashboards/README.md)).
   - Preview before saving.
   - Dashboards stay unpublished until the owner decides, and are user-managed
     after creation.
@@ -340,15 +350,15 @@ proposed defaults for the owner or the operation room to confirm.
 | ID | Deliverable | Priority | Depends on | Acceptance criteria |
 | --- | --- | --- | --- | --- |
 | B1 | **Locality progress:** the view `itn_locality_progress` | Built 2026-11-24 ([itn011](provenance/itn011_itn_work_build_2026-11-24.md)); passes the rehearsal | A3, A4 | Every assigned locality appears once with its current status from any team's latest visit, including "no report yet". The view itself is listed after this table. Counts reconcile to the visit fact. |
-| B2 | **Quantities against plan** | P0 | B1 | Nets, people and households given against plan and list are Superset dataset metrics of the form SUM ÷ SUM, at every level. Remaining need is a locality column. Thresholds come from `itn_parameter` [90–105% and 80–120%, as in legacy workbooks]. |
-| B3 | **Team pace and forecast** | P0 | B1 | No object. Daily pace groups the facts by team and workday. The forecast divides sums from `itn_locality_progress` by phase days elapsed and left. All three units are shown side by side, and teams that will not finish are flagged by each unit. Spare or short days per team, grouped by supervisor, warehouse and district, show where teams that finish early can cover others. |
+| B2 | **Quantities against plan** | Metrics built 2026-11-24 on the dashboard datasets; the quantities table does not yet colour by band | B1 | Nets, people and households given against plan and list are Superset dataset metrics of the form SUM ÷ SUM, at every level. Remaining need is a locality column. Thresholds come from `itn_parameter` [90–105% and 80–120%, as in legacy workbooks]. |
+| B3 | **Team pace and forecast** | Built 2026-11-25: `itn_team_progress` and the forecast charts of dashboard 209 ([itn012](provenance/itn012_past_campaign_replay_2026-11-25.md)) | B1 | No object. Daily pace groups the facts by team and workday. The forecast divides sums from `itn_locality_progress` by phase days elapsed and left. All three units are shown side by side, and teams that will not finish are flagged by each unit. Spare or short days per team, grouped by supervisor, warehouse and district, show where teams that finish early can cover others. |
 | B4 | **Plausibility flags:** columns on `itn_household_fact` and `itn_locality_progress` | Built 2026-11-24 ([itn011](provenance/itn011_itn_work_build_2026-11-24.md)) | A4 | Covers people per net, household size, under-5, pregnant and female shares, zeros, and identical numbers. Thresholds are parameters [people per net 1.8–2.3, stronger below 1.5 or above 3, as the legacy workbooks used in the field]. |
 | B5 | **Household candidate flags:** columns and group keys on `itn_household_fact` | Built 2026-11-24 ([itn011](provenance/itn011_itn_work_build_2026-11-24.md)) | A4, A7 | Listed after this table. The candidates are simply the flagged rows, each carrying its lineage. Identifiers are used only within ITNS2026. PostgreSQL has no `COUNT(DISTINCT …) OVER`, so group keys come from grouped subqueries. |
 | B6 | **Officer list:** `itn_officer_team` | Ready 2026-11-24: the supervisor list waits for officer codes ([inputs](inputs/README.md)) | A6 | One row per team uid with an officer code. A supervisor or warehouse list is expanded to its teams on load. A team with two officers fails the check. Until the operation room provides the list, grouping falls back to supervisor. |
 | B7 | **Superset operations dashboard** | Unpublished draft 2026-11-24 (dashboard 209, [dashboards/](dashboards/README.md)), with a review copy on generated mid-phase data; waits for the owner's review | B1–B3, B5, B6 | Listed after this table. |
 | B8.0 | **Excel connection and load test** | Load part measured 2026-11-24 ([itn011](provenance/itn011_itn_work_build_2026-11-24.md)): progress materialized; routes wait for the owner and IT | Owner and IT for the routes; A4 and A5 for the load part | Two routes are tested: the direct IP over WireGuard for the operation room, and nginx access limited to Yemeni IPs for the head's file. On one operation-room machine it confirms the PostgreSQL driver (Npgsql 4.0.x, which Microsoft's connector requires, or ODBC), the SSL prompt and the right to install the driver ([Power Query PostgreSQL](https://learn.microsoft.com/en-us/power-query/connectors/postgresql)). On rehearsal data at full volume it measures one workbook's refresh time, its file size and opening time, and the database load when every officer refreshes at once. Those measurements set the refresh interval and decide whether `itn_locality_progress` is materialized. If a route fails, choose another mechanism then; don't hold the rest. |
 | B8 | **Live Excel workbooks:** officer follow-up (localities, teams by day, candidates) and phase overview | P0 | B1–B3, B5, B6, B8.0 | Listed after this table. |
-| B9 | **Daily briefing deck,** Arabic and English: coverage, behind plan, pace, quantities, candidate counts | P0 | B1–B3, B5 | Built from the same relations by a tracked script or template. No household names. Shows the "as of" time, and its numbers match the dashboard. |
+| B9 | **Daily briefing deck,** Arabic and English: coverage, behind plan, pace, quantities, candidate counts | Built 2026-11-25: `itn.py briefing` writes PowerPoint (PDF where LibreOffice is installed); tried on the review data | B1–B3, B5 | Built from the same relations by a tracked script or template. No household names. Shows the "as of" time, and its numbers match the dashboard. |
 
 **B1, the view `itn_locality_progress`:**
 
@@ -405,8 +415,10 @@ proposed defaults for the owner or the operation room to confirm.
 
 The forms are configured (itn009). Team nets by day and warehouse balances were
 followed in the field in earlier campaigns (itn001 section 5), so C1 and C2 are
-used while teams are in the field. Their only gate is data arriving in the
-forms.
+used while teams are in the field. Until data arrives in the forms, they are
+built and tested on earlier campaigns' stock and supervision records replayed
+on the 2026 configuration, as the test-data guardrail sets out (owner,
+2026-11-25).
 
 | ID | Deliverable | Priority | Depends on | Acceptance criteria |
 | --- | --- | --- | --- | --- |
@@ -458,9 +470,9 @@ The targets are proposals for the owner to confirm.
 | ID | Question | Who | Status or default |
 | --- | --- | --- | --- |
 | Q1 | Where do plan quantities live? | Owner | **Answered:** `assignment.properties_map` (`phase`, `itns`, `population`), read only through `itn_assignment_context` |
-| Q2 | Each phase's day-1 date | Owner | **Phase 1:** probably 2026-11-28, set on the activity's start date. **Phases 2 and 3:** in `itn_parameter`, once known |
+| Q2 | Each phase's day-1 date | Owner | **Not known** (2026-11-24: the start is postponed by the security situation). Phase 1 follows the activity's start date and go-live in DataRun; phases 2 and 3 take a `phase_start` row or an area go-live rule (contract, Calendar) |
 | Q3 | Which stock and supervision forms are used? | Owner | **Answered:** configured (itn009). The owner is checking the permissions on the warehouse movement form. |
-| Q4 | Is the nets-per-household rule one net per two people, rounded down, minimum one? | Owner | Default: the observed rule (itn002) |
+| Q4 | Is the nets-per-household rule one net per two people, rounded down, minimum one? | Owner | Default: that rule with 2 nets for 3 people, the latest past practice ([itn012](provenance/itn012_past_campaign_replay_2026-11-25.md)) |
 | Q5 | Are coupon serials unique campaign-wide or per booklet? | Owner | Default: check repeats within a locality |
 | Q6 | Do the "children" fields mean under 5? | Owner | Default: report them as recorded |
 | Q7 | How strict should name matching be? | Owner, operation room | Default: `itn_normalise_name()`, ported from the validation scripts |
@@ -473,8 +485,9 @@ The targets are proposals for the owner to confirm.
 
 ## Timeline considerations
 
-- **Day 1.** Probably 2026-11-28, not confirmed. It marks when real data starts
-  to arrive and does not cut scope. Phases run in sequence, each with six
+- **Day 1.** Not known: on 2026-11-24 management did not expect the start the
+  following week, because of the security situation. It marks when real data
+  starts to arrive and does not cut scope. Phases run in sequence, each with six
   distribution days plus training, coordination and travel days.
 - **Effort is not measured,** so deliverables carry no dates. Measure the time
   each build takes as it happens, and record it in checkpoints.

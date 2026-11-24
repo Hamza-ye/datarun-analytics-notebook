@@ -336,11 +336,11 @@ the relation named. Ratios divide sums.
 | Households against list | households reached ÷ `listed_households` | `itn_locality_progress` | Superset metric |
 | Remaining need | planned nets − nets given, localities not done | `itn_locality_progress` | Column |
 | Team pace | Localities done, households, people and nets per team per workday | `itn_visit_fact`, `itn_household_fact` | Query time (group by team, workday) |
-| Forecast | Nets or households still expected, divided by the pace so far, against days left in the phase | `itn_locality_progress` | Query time |
-| Team daily target | The team's planned nets, and people, divided by its planned days (from its own assignments) | `itn_assignment_context` | Query time |
-| Spare or short days | Per team, days left in the phase minus the days its remaining planned people need at its pace so far (people per workday), or at its district's past pace before it has a pace of its own. Grouped by supervisor, warehouse and district. | `itn_assignment_context`, `itn_locality_progress`, `itn_household_fact` | Query time |
-| Days at past pace | Planned people ÷ the district's past pace, per assignment and per team, shown beside the route's days | `itn_assignment_context` | Column |
-| Pace against past pace | A team's people reached per workday so far ÷ its district's past pace | `itn_household_fact`, `itn_assignment_context` | Query time |
+| Forecast | People, nets and households still expected on the team's unfinished shares, divided by its pace so far, against days left in the phase; a team short of days is flagged by each unit | `itn_team_progress` | Columns |
+| Team daily target | The team's planned nets, and people, divided by its planned days (from its own assignments) | `itn_team_progress` | Columns |
+| Spare or short days | Per team, days left in the phase minus the days its remaining planned people need at its pace so far (people per workday), or at its district's past pace before it has a pace of its own. Grouped by supervisor, warehouse and district. | `itn_team_progress` | Column; group sums as Superset metrics |
+| Days at past pace | Planned people ÷ the district's past pace, per assignment and per team, shown beside the route's days | `itn_assignment_context`, `itn_team_progress` | Column |
+| Pace against past pace | A team's people reached per workday so far ÷ its district's past pace | `itn_team_progress` | Column |
 | People per net; household size; under-5, pregnant, female shares | sum ÷ sum; distribution of `population` | `itn_household_fact` | Superset metric |
 | Late reports; different day | `late_hours`, `different_day` | `itn_visit_fact` | Columns |
 | Plausibility flags | listed after this table | `itn_household_fact`, `itn_locality_progress` | Columns |
@@ -363,7 +363,7 @@ the relation named. Ratios divide sums.
   card number in a locality, the same name in a locality, and the same card
   number, name and team in another locality;
 - a new household whose normalised name matches a listed name in the locality;
-- father–son split candidates;
+- father–son split candidates, where the son's household is new;
 - nonsense-name candidates.
 
 **Thresholds** come from `itn_parameter`. The defaults are the legacy values:
@@ -379,8 +379,13 @@ legacy households ([itn011](provenance/itn011_itn_work_build_2026-11-24.md)):
 - pregnant share: above 0.4;
 - no-female and all-female checks: from 3 people.
 
-The identical-numbers, village and name-reuse settings are proposed values in
-`inputs/itn_parameter.csv`.
+**Identical numbers, village checks and name reuse,** confirmed by the owner on
+2026-11-25:
+
+- identical numbers: households of 6 or more people, flagged when 5 or more in
+  one visit match;
+- village checks (no under-5, no female): from 5 households;
+- a name reused by one team in several localities: from 3 rows.
 
 ## Checks
 
@@ -427,6 +432,7 @@ next to a recent refresh time.
 | `itn_assignment_context` | view | locality assignment |
 | `itn_visit_fact` | materialized view, unique index on `submission_uid` | visit |
 | `itn_household_fact` | materialized view, unique index on `household_row_id` | household row |
+| `itn_team_progress` | materialized view, unique index on `team_uid`. The forecast aggregates per team before any grouping, so it is a relation rather than query-time metrics; refreshed with progress on every run. | field team with a plan share |
 | `itn_locality_progress` | materialized view, unique index on `share_key`. As a view it measured slow under concurrent Excel load (B8.0: 2.7 s per officer query, about 12 s each with 20 officers at once on the 2-core server). Every refresh run refreshes it, so dates are compared at refresh time. | route share |
 | `itn_parameter`, `itn_officer_team` | tables, tracked inputs | parameter; team |
 | `itn_distribution_day` | view | phase and distribution day |
@@ -509,7 +515,7 @@ operations settle it differently.
 
 | Item | Default |
 | --- | --- |
-| Nets per household in 2026 | One net per two people, rounded down, minimum one (observed, itn002) |
+| Nets per household in 2026 | One net per two people, rounded down, minimum one, and 2 for 3 people: the latest past practice (Mar 2024; 3 people got 2 nets in 77–82% of households in all three replayed campaigns, itn012) |
 | Scope of the card-number check | Within a locality (reviewers' tiers) |
 | "Children" fields | Reported as recorded |
 | Name matching | `itn_normalise_name()`: diacritics and tatweel removed, alef, yaa and taa marbuta forms unified, spaces collapsed |

@@ -6,8 +6,9 @@
 -- 2. Reads the newest ITNS2026 submission time and the newest source sync time; without force, a run that finds
 --    neither newer than the last successful run is logged as no_change, and one whose newest sync is younger than
 --    settle (default 10 minutes, so a sync never lands mid-refresh) is logged as settling; both end there.
--- 3. Refreshes itn_visit_fact, itn_household_fact and itn_locality_progress concurrently: readers keep the previous
---    data meanwhile. A no_change run still refreshes itn_locality_progress, whose date comparisons move with the clock.
+-- 3. Refreshes itn_visit_fact, itn_household_fact, itn_locality_progress and itn_team_progress concurrently: readers
+--    keep the previous data meanwhile. A no_change run still refreshes both progress views, whose date comparisons
+--    move with the clock.
 -- 4. Reads itn_fact_check. A failing integrity check rolls both refreshes back, so the previous data stays readable,
 --    and the run is logged as failed. Quality checks are logged, never blocking.
 -- 5. Writes the log row that every output reads for its "as of".
@@ -55,6 +56,7 @@ BEGIN
        AND v_last.source_synced_at IS NOT DISTINCT FROM v_synced_at THEN
         BEGIN  -- progress still refreshes, so its date comparisons move with the clock
             REFRESH MATERIALIZED VIEW CONCURRENTLY itn_locality_progress;
+            REFRESH MATERIALIZED VIEW CONCURRENTLY itn_team_progress;
         EXCEPTION WHEN OTHERS THEN
             INSERT INTO itn_refresh_log (outcome, finished_at, newest_source_at, source_synced_at, message)
             VALUES ('failed', clock_timestamp(), v_source_at, v_synced_at, 'progress refresh: ' || SQLERRM);
@@ -78,6 +80,7 @@ BEGIN
         REFRESH MATERIALIZED VIEW CONCURRENTLY itn_visit_fact;
         REFRESH MATERIALIZED VIEW CONCURRENTLY itn_household_fact;
         REFRESH MATERIALIZED VIEW CONCURRENTLY itn_locality_progress;
+        REFRESH MATERIALIZED VIEW CONCURRENTLY itn_team_progress;
         SELECT jsonb_object_agg(check_name, failing ORDER BY check_name),
                coalesce(bool_or(severity = 'integrity' AND failing > 0), false)
         INTO v_checks, v_failed

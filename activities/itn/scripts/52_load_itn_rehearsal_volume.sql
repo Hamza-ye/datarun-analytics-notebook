@@ -214,7 +214,7 @@ CROSS JOIN LATERAL (VALUES
     ('householdnames.childrenfemalecount', CASE WHEN h.people >= 4 THEN 1 ELSE 0 END::numeric),
     ('householdnames.pregnantwomen', CASE WHEN abs(hashtext(h.hid)) % 10 = 0 THEN 1 ELSE 0 END::numeric),
     ('householdnames.displacedresidentscount', 0::numeric),
-    ('householdnames.itns', CASE WHEN h.no_nets THEN 0 ELSE greatest(1, h.people / 2) END::numeric),
+    ('householdnames.itns', CASE WHEN h.no_nets THEN 0 WHEN h.people = 3 THEN 2 ELSE greatest(1, h.people / 2) END::numeric),
     ('householdnames.householdheadserialnumber', h.card::numeric)
 ) AS f(path, num)
 JOIN vol_ce ce ON ce.canonical_path = f.path

@@ -160,14 +160,16 @@ team_name AS (  -- one name reused by a team (itn001, nonsense names)
     GROUP BY 1, 2
 ),
 family AS (  -- one family split (itn001): the son's 2nd and 3rd names are the father's 1st and 2nd, same family name;
-             -- a candidate only with "small sizes, extra nets": one of the two is new or has 3 people or fewer
+             -- a candidate only when the son's household is new, registered beside a father's. The name pattern alone
+             -- matched 24% of replayed past households, and the earlier "new or 3 people or fewer" 9%; "son new" keeps
+             -- 84% of the past reviewers' removals that flag caught, with 79% fewer rows (itn012)
     SELECT s.household_row_id AS son_row, f.household_row_id AS father_row
     FROM named s
     JOIN named f
       ON f.locality_uid = s.locality_uid AND f.household_row_id <> s.household_row_id
      AND s.tok[2] = f.tok[1] AND s.tok[3] = f.tok[2] AND s.tok[s.ntok] = f.tok[f.ntok]
     WHERE s.ntok >= 4 AND f.ntok >= 4
-      AND (s.list_status = 'new' OR f.list_status = 'new' OR s.population <= 3 OR f.population <= 3)
+      AND s.list_status = 'new'
 ),
 family_row AS (  -- one row per household: a middle generation can be both a son and a father
     SELECT household_row_id, min(family_group) AS family_group
@@ -187,7 +189,9 @@ SELECT
     (coalesce(n.population, 0) = 0 OR coalesce(n.nets, 0) = 0) AS flag_zero,
     (n.population = 1) AS flag_one_person,
     coalesce(n.population > p.size_large, false) AS flag_large,
-    (n.population > 0 AND n.nets IS DISTINCT FROM greatest(1, n.population / 2)) AS flag_nets_rule,
+    (n.population > 0
+     AND n.nets IS DISTINCT FROM CASE WHEN n.population = 3 THEN 2 ELSE greatest(1, n.population / 2) END)
+        AS flag_nets_rule,
     coalesce(n.population > 0 AND (coalesce(n.children_male, 0) + coalesce(n.children_female, 0))::numeric
              / n.population > p.under5_high, false) AS flag_under5_high,
     coalesce(n.population > 0 AND coalesce(n.pregnant_women, 0)::numeric / n.population > p.pregnant_high, false)
@@ -243,10 +247,11 @@ COMMENT ON COLUMN :"tgt".itn_household_fact.list_status IS
   'listed: the entry existed before the campaign (no first activity); new: created during ITNS2026; '
   'no entry / unknown entry / other activity otherwise.';
 COMMENT ON COLUMN :"tgt".itn_household_fact.flag_nets_rule IS
-  'Nets differ from the 2026 rule: half the people rounded down, at least one (observed; to confirm, itn002).';
+  'Nets differ from the 2026 rule: half the people rounded down, at least one, and 2 for 3 people (the latest past '
+  'practice, itn012; to confirm).';
 COMMENT ON COLUMN :"tgt".itn_household_fact.flag_family_split IS
-  'Father–son name pattern within a locality (itn001), where one of the pair is new or has 3 people or fewer: '
-  'a candidate for one family split into households, not proof.';
+  'Father–son name pattern within a locality (itn001) where the son''s household is new: a candidate for one family '
+  'split into households, not proof.';
 COMMENT ON COLUMN :"tgt".itn_household_fact.entry_locality_uid IS
   'The list entry''s own locality, to check entries recorded under another locality (contract check).';
 

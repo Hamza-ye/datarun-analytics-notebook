@@ -19,10 +19,15 @@ rules come from the [contract](../ITN_OPERATIONAL_ANALYTICS_CONTRACT.md) and the
 
 - **Publication:** the dashboard stays unpublished until the owner approves it. Changes go through the scripts,
   which are idempotent.
-- **Review copy:** the same dashboard on generated data, so it can be reviewed before real uploads exist.
-  - `itn.py review-data` builds the `itn_review` schema: the real route and plan, with generated uploads showing phase
-    1 on its fourth day. Days 1–3 are reported, today partly, and some villages are late, overrunning, off plan or
-    raise household checks. The data is frozen when it is built; rerun it to move it to a new day.
+- **Review copy:** the same dashboard on past campaigns replayed on the 2026 route, so it can be reviewed before real
+  uploads exist (roadmap guardrail "Test and review data").
+  - `itn.py review-data` builds the `itn_review` schema from the conformed household histories on the external drive.
+    Each 2026 village replays its latest past campaign (Mar 2024, Dec 2023 or 2021-22): its 2026 team reports it from
+    its 2026 planned day, with the past statuses, days and households, including rows the past review removed.
+    Phase 1 shows on its fourth day. Villages without a past record show no report. How it maps:
+    [itn_review.py](../scripts/itn_review.py).
+  - The data is frozen when it is built; rerun it to move it to a new day. `--complete` keeps every upload (all phases
+    as if finished); `--generated` builds hash-generated uploads when the drive is absent.
   - `--review` after `python -` makes both scripts work on that copy: its own datasets on `itn_review`, charts marked
     `[review data]`, and the slug `itn-2026-operations-review`. Changes to the specification are applied to both.
 
@@ -35,6 +40,7 @@ Each dataset is a bare `SELECT *`, so filters and drill-down reach the rows. Eac
 | ITN progress | `SELECT * FROM itn_work.itn_locality_progress` | route share |
 | ITN visits | `SELECT * FROM itn_work.itn_visit_fact` | visit |
 | ITN households | `SELECT * FROM itn_work.itn_household_fact` | household row |
+| ITN teams | `SELECT * FROM itn_work.itn_team_progress` | field team with a plan share |
 | ITN refresh log | `SELECT * FROM itn_work.itn_refresh_log` | refresh run |
 
 **Cache timeout:** 600 s, no longer than the refresh interval.
@@ -66,6 +72,12 @@ Ratios divide sums.
 - **New households:** `SUM(CASE WHEN list_status = 'new' THEN 1 ELSE 0 END) / COUNT(*)`.
 - **Candidate counts:** one `SUM(CASE WHEN flag_… THEN 1 ELSE 0 END)` per flag column.
 
+**ITN teams**
+
+- **Counts:** teams `COUNT(*)`; short of days by people `SUM(CASE WHEN short_people THEN 1 ELSE 0 END)`, and by nets.
+- **Spare and short days:** `SUM(GREATEST(spare_days, 0))` and `SUM(LEAST(spare_days, 0))`.
+- **Remaining people:** `SUM(remaining_people)`; pace per team-workday `SUM(people_reached) / NULLIF(SUM(workdays), 0)`.
+
 **ITN visits**
 
 - **Counts:** visits `COUNT(*)`.
@@ -96,9 +108,11 @@ Progress already leaves them out.
 4. **Nets against expected:** expected nets by day against nets given by workday, per phase (B3).
 5. **Quantities against plan:** by district, warehouse, supervisor and team.
    - Ratios are highlighted by the 90–105% and 80–120% bands from `itn_parameter`.
-6. **Team pace and forecast:**
+6. **Team pace and forecast (B3):**
    - nets, households and people per team per workday;
-   - days left against days needed at the pace so far (or at past pace), grouped by supervisor and warehouse (B3).
+   - teams short of days, and spare and short days per supervisor and warehouse, from `itn_team_progress`;
+   - per team: days left against the days its remaining people, nets and households need at its pace so far (people
+     use the district's past pace before the team has one), shortest first.
 7. **Household checks:** candidate and plausibility counts by flag, built on the households dataset so Drill to
    Detail reaches the rows. Group keys list each group together.
 
@@ -110,8 +124,10 @@ Progress already leaves them out.
 | Dataset `itn_locality_progress` | 218 | 2026-11-24 | 29 metrics |
 | Dataset `itn_visit_fact` | 219 | 2026-11-24 | 5 metrics |
 | Dataset `itn_household_fact` | 220 | 2026-11-24 | 26 metrics: 8 named, plus one count per flag column |
+| Dataset `itn_team_progress` | 226 | 2026-11-25 | 7 metrics |
 | Dataset `itn_refresh_log` | 221 | 2026-11-24 | 1 metric |
-| Charts | 880–893 | 2026-11-24 | As of, uploads open, four KPIs, coverage, behind plan, quantities, expected and given by day, team pace, household checks and detail |
+| Charts | 880–893, 908–910 | 2026-11-24, 2026-11-25 | As of, uploads open, four KPIs, coverage, behind plan, quantities, expected and given by day, teams short of days, forecast by supervisor and by team, team pace, household checks and detail |
+| Review copy `itn-2026-operations-review` | 210 | 2026-11-24 | Unpublished; datasets 222–225 and 227 on `itn_review`; charts 894–907 and 911–913 |
 
-The validator found all 61 metrics running and all 14 charts attached. The live facts stay empty until uploads open,
+The validator found all 68 metrics running and all 17 charts attached. The live facts stay empty until uploads open,
 so the live draft shows the plan only; the review copy shows a phase in progress.

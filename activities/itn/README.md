@@ -5,11 +5,11 @@ activity `xuWrotiHywD` (`ITNS2026`).
 
 The `itn_work` surface is being built from [scripts/](scripts/) with
 [scripts/itn.py](scripts/itn.py): `build`, `load-inputs`, `check`, `refresh`, `rehearsal`, `review-data`,
-`officer-list`, and `list-health`, which writes the household list check outside the repository. It uses the
-tracked inputs in [inputs/](inputs/README.md). The refresh schedule is in [operations/](operations/README.md).
+`officer-list`, `briefing` (the daily deck) and `list-health`; the last two write outside the repository. It uses
+the tracked inputs in [inputs/](inputs/README.md). The refresh schedule is in [operations/](operations/README.md).
 The rehearsal schemas `itn_rehearsal_src` and `itn_rehearsal` are for tests only; `itn_review_src` and `itn_review`
-hold generated mid-phase data for reviewing the dashboard. The dashboard draft and its review copy are in
-[dashboards/](dashboards/README.md).
+hold past campaigns replayed on the 2026 route, for reviewing the dashboard and the deck. The dashboard draft and
+its review copy are in [dashboards/](dashboards/README.md).
 
 - [Operational analytics contract](ITN_OPERATIONAL_ANALYTICS_CONTRACT.md) (accepted
   2026-11-24): grains, the input interface, calendar, status rules, metric
@@ -17,6 +17,9 @@ hold generated mid-phase data for reviewing the dashboard. The dashboard draft a
 - [Analytics roadmap](ITN_ANALYTICS_ROADMAP.md): the sequence, dependencies,
   deliverables and acceptance criteria for ITN 2026 analytics, dashboards, live
   Excel reports and presentations.
+- [Past campaigns replayed on the 2026 route, 2026-11-25](provenance/itn012_past_campaign_replay_2026-11-25.md):
+  the review data, flags against past reviewers' decisions, the nets and family-split rule changes, and the team
+  forecast before uploads.
 - [itn_work build, 2026-11-24](provenance/itn011_itn_work_build_2026-11-24.md):
   what each build step created and what its checks measured.
 - [Synced configuration, 2026-11-24](provenance/itn009_itns2026_synced_configuration_2026-11-24.md):
