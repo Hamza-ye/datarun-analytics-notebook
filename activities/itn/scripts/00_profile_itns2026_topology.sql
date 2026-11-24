@@ -84,3 +84,18 @@ SELECT ce.template_uid,
 FROM public.canonical_element ce
 WHERE ce.template_uid IN ('Tcf3Ks9ZRpB', 'oHpNiSgUOT4', 'pBLU5LcKCVF', 'A3Ao5Dsxyac', 'Y1JQCmqCz33', 'Tfc3K9sZRpB', 'RtnmK39VXTY', 'X1xjDJwNDx4')
 GROUP BY 1 ORDER BY 1;
+
+\echo '10) Fields of the version in use per template (the field authority; canonical elements keep every version)'
+WITH latest AS (
+    SELECT DISTINCT ON (template_uid) template_uid, version_number, created_date, fields
+    FROM public.data_template_version
+    WHERE template_uid IN ('Tcf3Ks9ZRpB', 'oHpNiSgUOT4', 'pBLU5LcKCVF', 'A3Ao5Dsxyac', 'Y1JQCmqCz33', 'Tfc3K9sZRpB', 'RtnmK39VXTY', 'X1xjDJwNDx4')
+    ORDER BY template_uid, version_number DESC
+)
+SELECT l.template_uid, l.version_number, left(l.created_date::text, 10) AS created,
+       string_agg((f ->> 'name') || ':' || (f ->> 'type')
+                  || CASE WHEN f ->> 'optionSet' IS NOT NULL THEN '[' || (f ->> 'optionSet') || ']' ELSE '' END,
+                  ', ' ORDER BY f ->> 'path') AS fields
+FROM latest l CROSS JOIN LATERAL jsonb_array_elements(NULLIF(l.fields, '')::jsonb) f
+WHERE coalesce(f ->> 'type', '') NOT IN ('Section', 'Repeat')
+GROUP BY 1, 2, 3 ORDER BY 1;

@@ -73,11 +73,17 @@ teams hold permission to submit it.
   - The household is the `householdnames` repeat: `population`, `malepopulation`, `femalepopulation`, `childrenmalecount`, `childrenfemalecount`, `pregnantwomen`, `displacedresidentscount`, `itns`, `householdheadserialnumber` (card number) and `householdreference` (the list entry).
   - `householdname` and `inputmethod` remain from versions before 30.
 - **Team warehouse receipt (`oHpNiSgUOT4`).** It holds `workday` and a `transactions` repeat of `barcode`, `transactiontype` and `uom`. Nets received depend on those option values.
-- **Nets movement (`A3Ao5Dsxyac`).** It holds `transactiondate`, `workday` and a `dtsitnsledger` repeat: `team`, `transaction`, `from_to`, `itns`, `itns_wh_quantity` and `othersideinfo`.
+- **Nets movement (`A3Ao5Dsxyac`).** Version 3, in use since 2026-11-20, is a ledger from the warehouse's side.
+  - It holds `workday` and a `dtsitnsledger` repeat: `transaction` (opening count, IN, OUT, closing count), `from_to` (team or other side), `team`, `othersideinfo` and `itns_wh_quantity`, in single nets.
+  - `transactiondate`, `itns` and the receive/return codes belong to versions 1–2.
 - **Quantity matching (`pBLU5LcKCVF`).** It holds `workday` and a `dataReview` repeat per team: issued, distributed, remaining by records and remaining actual, differences, and two compliance items.
 - **Technical follow-up (`Tfc3K9sZRpB`).** The supervisor's view of each locality: status, completion, households, people, nets, workdays, arrival and approval.
 - **Field supervision (`RtnmK39VXTY`).** A spot check of three houses, with compliance items.
-- **Not synced yet:** `Y1JQCmqCz33` and `X1xjDJwNDx4` have no canonical fields in `datarun_meta`.
+- **No canonical fields synced:** `Y1JQCmqCz33` and `X1xjDJwNDx4` have none in `datarun_meta`. Their version 1, from 2025, defines older team-side fields.
+  - The daily-balance form `Y1JQCmqCz33` has opening, received, delivered, returned and closing quantities.
+  - The movement form `X1xjDJwNDx4` has a transaction date and receive/return quantities.
+
+`canonical_element` keeps the fields of every version, so the version in use (`data_template_version.fields`) is the field authority.
 
 ## Household names
 

@@ -49,12 +49,17 @@ Metadata first, then values, as the platform contract requires:
 
 ## Templates and fields
 
-| Template | Role | Fields used (canonical paths) |
+**Fields come from the template version in use** (`data_template_version.fields`).
+`canonical_element` keeps the fields of every version, so it can list fields
+the campaign's forms no longer have. Each submission keeps the version it
+recorded, as the platform contract requires.
+
+| Template (version in use) | Role | Fields used (canonical paths) |
 | --- | --- | --- |
-| `Tcf3Ks9ZRpB` | Distribution, one submission per locality visit | Root: `status`, `workday`, `completionstatus`, `completionpercentage`, `notargetingreasons`, `otherreasonfornotargeting`, `rescheduledto`, `mergedwithothervillage`, `targetedbyotherteamnum`, `targetedbyotherteamname`, `settlement`. Repeat `householdnames`: `population`, `malepopulation`, `femalepopulation`, `childrenmalecount`, `childrenfemalecount`, `pregnantwomen`, `displacedresidentscount`, `itns`, `householdheadserialnumber`, `householdreference` |
-| `oHpNiSgUOT4` | Team warehouse receipt (stock, phase C) | `workday`; repeat `transactions`: `barcode`, `transactiontype` (`receive`/`return`), `uom` (`pale50itns` = 50 nets, `itn` = 1 net) |
-| `A3Ao5Dsxyac` | Warehouse nets movement (stock, phase C) | `transactiondate`, `workday`; repeat `dtsitnsledger`: `team`, `transaction` (`receive`/`return`), `from_to` (`team`/`other`), `itns`, `itns_wh_quantity`, `othersideinfo` |
-| `pBLU5LcKCVF` | Supervisor's daily quantity matching (phase C) | `workday`; repeat `dataReview`: `teamnumber`, `itns_dispensed`, `itns_distributed`, `itns_remainingrecords`, `itns_remainingactual`, `itns_differences`, `instructionscompliance`, `recordscleanliness` |
+| `Tcf3Ks9ZRpB` (32) | Distribution, one submission per locality visit | Root: `status`, `workday`, `completionstatus`, `completionpercentage`, `notargetingreasons`, `otherreasonfornotargeting`, `rescheduledto`, `mergedwithothervillage`, `targetedbyotherteamnum`, `targetedbyotherteamname`, `settlement`. Repeat `householdnames`: `population`, `malepopulation`, `femalepopulation`, `childrenmalecount`, `childrenfemalecount`, `pregnantwomen`, `displacedresidentscount`, `itns`, `householdheadserialnumber`, `householdreference` |
+| `oHpNiSgUOT4` (3) | Team warehouse receipt, from the team's side (stock, phase C) | `workday`; repeat `transactions`: `barcode`, `transactiontype` (`receive` = received from the warehouse; `return` = returned to the warehouse at the end of the campaign), `uom` (`pale50itns` = 50 nets, `itn` = 1 net) |
+| `A3Ao5Dsxyac` (3, from 2026-11-20) | Warehouse nets ledger, from the warehouse's side (stock, phase C) | `workday`; repeat `dtsitnsledger`: `transaction` (`opening` = opening count, `IN` = into the warehouse, `OUT` = out of the warehouse, `closing` = closing count), `from_to` (`team`/`other`), `team`, `othersideinfo`, `itns_wh_quantity` (single nets). Versions 1–2 had `transactiondate`, `itns` and receive/return codes; they are not expected in this campaign. |
+| `pBLU5LcKCVF` (2) | Supervisor's daily quantity matching (phase C) | `workday`; repeat `dataReview`: `teamnumber`, `itns_dispensed`, `itns_distributed`, `itns_remainingrecords`, `itns_remainingactual`, `itns_differences`, `instructionscompliance`, `recordscleanliness` |
 
 **Option codes.**
 
@@ -64,8 +69,15 @@ Metadata first, then values, as the platform contract requires:
 - `settlement` is `resident` or `camp`.
 
 Fields from versions before 30 (`householdname`, `inputmethod`) are not used.
-Supervision forms that have no synced fields yet are added here when they carry
-data.
+
+**Other forms.**
+
+- **Supervision forms:** technical follow-up (`Tfc3K9sZRpB`, version 2) and
+  field supervision (`RtnmK39VXTY`, version 2) join this table with roadmap C3.
+- **Older forms not expected to carry values:** the 2025 movement form
+  `X1xjDJwNDx4` and the 2025 daily-balance form `Y1JQCmqCz33`, each at version
+  1. Both are still permitted to the supervisor teams, so they join this table
+  only if data shows up in them.
 
 ## Grains and keys
 
@@ -304,7 +316,7 @@ next to a recent refresh time.
 | `itn_parameter`, `itn_officer_team` | tables, tracked inputs | parameter; team |
 | `itn_refresh_log` | table | refresh run |
 | `itn_normalise_name()` | function, ported once from the validation scripts | — |
-| `itn_stock_movement_fact` (phase C) | materialized view; signed nets per line (receive +, return −; a bale is 50 nets) | movement line |
+| `itn_stock_movement_fact` (phase C) | materialized view: holder (team or warehouse), other party, line type, nets (a bale is 50 nets) | movement or count line |
 
 **Not built:**
 
@@ -328,6 +340,17 @@ A failed check marks the run as failed and leaves the previous data readable.
 **The input refresh** runs when a tracked input file changes. It reloads
 `itn_parameter` and `itn_officer_team`, checks them, then runs the observation
 refresh.
+
+**Stock lines** (phase C):
+
+- **Direction.** Lines that bring nets to their holder add: the team's
+  `receive`, the warehouse's `IN`. Lines that take nets away subtract: `return`,
+  `OUT`.
+- **Counts.** `opening` and `closing` are stock counts, kept apart from
+  movements. The warehouse balance check is opening + IN − OUT against closing.
+- **One handover, two sides.** A warehouse `OUT` to a team and that team's
+  `receive` describe the same handover from two sides. They are compared, never
+  added together.
 
 The build scripts install or migrate objects. Refreshes never drop or recreate a
 relation that Superset or Excel reads, and replacing a view keeps its column
