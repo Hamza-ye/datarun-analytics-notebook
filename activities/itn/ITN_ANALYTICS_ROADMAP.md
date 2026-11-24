@@ -278,7 +278,7 @@ proposed defaults for the owner or the operation room to confirm.
 | A4 | **Two facts:** `itn_visit_fact` and `itn_household_fact` | P0 | A2, A3 | See the A4 conditions after this table. |
 | A5 | **Rehearsal set:** a generator that writes contract-shaped rows into a rehearsal schema, never `public`, plus the 13 staging fixtures | P0 | A2 | The cases are listed after this table. Every metric has at least one case with a known answer. A cross-grain check confirms that campaign, locality and household sums agree. An officer list with a duplicated team must fail its check. |
 | A6 | **One refresh command and its schedule** | P0 | A4 | See the A6 conditions after this table. |
-| A7 | **Household list health:** a tracked read-only query per locality: names on the list, localities without names, repeated names after normalisation, names on units that are not 2026 assignments | P0 | A3 | Exported to Excel with a short summary for the owner, and run for each phase before its field work. No stored object. |
+| A7 | **Household list health:** a tracked read-only query per locality: names on the list, localities without names, repeated names after normalisation, names on units that are not 2026 assignments | Built 2026-11-24 ([itn011](provenance/itn011_itn_work_build_2026-11-24.md)); run per phase before its field work | A3 | Exported to Excel with a short summary for the owner, and run for each phase before its field work. No stored object. |
 
 **A5 cases:**
 

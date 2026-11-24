@@ -61,3 +61,25 @@ Reloading unchanged files changed no row.
 - **Dates:** phase 1 takes consecutive days from `activity.start_date`, which still holds 2026-11-08, so day 1 shows
   as 2026-11-08. Phase 1's dates are right once the activity's start date is set to the real day 1, or once
   `distribution_date` rows are added to `inputs/itn_parameter.csv`.
+- **Speed:** the view's first version took 49 s to compute, because the expected-end lookup scanned the team's start
+  days for every row. A window function brought it to 0.36 s, with identical results.
+
+## A7: household list health
+
+`itn.py list-health` runs `01_profile_itn_household_list_health.sql`, a read-only query. It writes an Excel file with
+names, as the owner chose, to the external drive (`itns-2026-outputs/list_health/`), never to the repository. The
+first run covered all phases, on lists synced by 2026-11-24.
+
+| Phase | Localities | With a list | Without a list | Listed entries | Repeated-name groups | Entries in them |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 2,805 | 2,689 | 116 | 135,896 | 679 | 1,377 |
+| 2 | 6,254 | 5,994 | 260 | 109,404 | 299 | 604 |
+| 3 | 4,802 | 4,673 | 129 | 79,217 | 250 | 503 |
+| All | 13,861 | 13,356 | 505 | 324,517 | 1,228 | 2,484 |
+
+- **Outside the route:** no list entry sits on a unit outside the 2026 assignments.
+- **Without a list:** expected for villages new to campaigns that recorded names (owner).
+- **Repeated names:** two or more entries in one locality share a normalised name. They are for checking, not
+  removal: two households can share a head's name.
+- **Check ratio:** each locality's row also carries planned people per listed household, for the ratio the owner
+  may use to judge list completeness.

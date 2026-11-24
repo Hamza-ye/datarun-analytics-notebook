@@ -12,8 +12,9 @@ Usage:
     python3 activities/itn/scripts/itn.py build [--target live|rehearsal]
     python3 activities/itn/scripts/itn.py load-inputs [--target live|rehearsal] [--dry-run]
     python3 activities/itn/scripts/itn.py check [--target live|rehearsal]
+    python3 activities/itn/scripts/itn.py list-health [--phase 0|1|2|3] [--out DIR]
 
-Requires only the Python standard library.
+Requires only the Python standard library, plus openpyxl for list-health (pip install openpyxl).
 """
 import argparse
 import csv
@@ -51,12 +52,16 @@ class InputError(Exception):
     pass
 
 
-def psql(sql, src, tgt, tuples=False, readonly=False):
+def psql(sql, src, tgt, tuples=False, readonly=False, unaligned=False, variables=None):
     """Run SQL text through psql on the analytics server; return stdout, or exit with psql's error."""
     args = ['-X', '-q', '-d', 'datarun_meta', '-v', 'ON_ERROR_STOP=1',
             '-v', f'src={src}', '-v', f'tgt={tgt}', '-v', f'activity_uid={ACTIVITY_UID}']
+    for name, value in (variables or {}).items():
+        args += ['-v', f'{name}={value}']
     if tuples:
         args += ['-A', '-t', '-F', '\t']
+    elif unaligned:
+        args += ['-A', '-F', '\t']
     if readonly:
         sql = 'SET default_transaction_read_only = on;\n' + sql
     remote = 'sudo -u postgres psql ' + ' '.join(shlex.quote(a) for a in args)
@@ -265,9 +270,119 @@ COMMIT;
     print(psql(sql, src, tgt, tuples=True).rstrip())
 
 
+DRIVE = Path('/media/hamza/69BF-4A2F/windows-d-files/recovered/nmcp-files-snt-and-db')
+# Only these columns become numbers in Excel; codes stay text so they keep every digit.
+NUMERIC_COLUMNS = {'phase', 'level', 'planned_people', 'planned_nets', 'listed_households', 'entries',
+                   'planned_people_per_listed_household', 'repeated_name_groups', 'entries_in_repeated_groups'}
+
+
+def sections(text):
+    """Split psql unaligned output into {section: (header, rows)} at the '@@name' marker lines."""
+    out, name, lines = {}, None, []
+    for line in text.splitlines() + ['@@end']:
+        if line.startswith('@@'):
+            if name:
+                out[name] = (lines[0].split('\t') if lines else [], [l.split('\t') for l in lines[1:]])
+            name, lines = line[2:].strip(), []
+        elif name is not None and line != '':
+            lines.append(line)
+    return out
+
+
+def list_health(src, tgt, phase, out_dir):
+    try:
+        from openpyxl import Workbook
+        from openpyxl.styles import Font, PatternFill
+    except ImportError:
+        sys.exit('list-health needs openpyxl: python3 -m pip install --user openpyxl')
+    print('== list-health')
+    text = psql((HERE / '01_profile_itn_household_list_health.sql').read_text(encoding='utf-8'), src, tgt,
+                unaligned=True, variables={'phase': phase})
+    data = sections(text)
+    loc_head, loc_rows = data['localities']
+    col = {c: i for i, c in enumerate(loc_head)}
+    num = lambda v: float(v) if v not in ('', None) else 0.0
+    summary = defaultdict(lambda: [0, 0, 0, 0.0, 0.0, 0.0])
+    for r in loc_rows:
+        for key in (r[col['phase']], 'all'):
+            s = summary[key]
+            s[0] += 1
+            s[1] += r[col['no_list']] != 'yes'
+            s[2] += r[col['no_list']] == 'yes'
+            s[3] += num(r[col['listed_households']])
+            s[4] += num(r[col['repeated_name_groups']])
+            s[5] += num(r[col['entries_in_repeated_groups']])
+    outside = data['outside_2026_units'][1]
+    outside_entries = sum(int(r[-1]) for r in outside)
+
+    wb = Workbook()
+    ws = wb.active
+    ws.title = 'Summary'
+    as_of = data['as_of'][1][0][0] if data['as_of'][1] else ''
+    ws.append(['ITN household list health', f'phase {phase}' if phase else 'all phases'])
+    ws.append(['Run on', date.today().isoformat(), 'List synced at (UTC)', as_of])
+    ws.append([])
+    ws.append(['Phase', 'Localities', 'With a list', 'Without a list', 'Listed entries', 'Repeated-name groups',
+               'Entries in repeated groups'])
+    for key in sorted(k for k in summary if k != 'all') + ['all']:
+        s = summary[key]
+        ws.append([key, s[0], s[1], s[2], int(s[3]), int(s[4]), int(s[5])])
+    ws.append([])
+    ws.append(['Listed entries on units that are not 2026 assignments', outside_entries, f'{len(outside)} units'])
+    ws.append([])
+    for note in ('Listed: list entries that existed before the campaign (no first activity).',
+                 'Repeated names: two or more entries in one locality with the same normalised name.',
+                 'Without a list is expected for villages new to campaigns that recorded names.',
+                 'This file carries household names: keep it outside the repository.'):
+        ws.append([note])
+    for cell in ws[1] + ws[4]:
+        cell.font = Font(bold=True)
+
+    sheets = [('Localities', 'localities', True), ('Repeated names', 'repeated_names', True),
+              ('Outside 2026 units', 'outside_2026_units', True)]
+    amber = PatternFill('solid', fgColor='FFE9B3')
+    for title, key, rtl in sheets:
+        head, rows = data[key]
+        sh = wb.create_sheet(title)
+        sh.sheet_view.rightToLeft = rtl
+        sh.append(head)
+        for r in rows:
+            sh.append([float(v) if h in NUMERIC_COLUMNS and NUMBER.match(v) else v for h, v in zip(head, r)])
+        for cell in sh[1]:
+            cell.font = Font(bold=True)
+        sh.freeze_panes = 'A2'
+        sh.auto_filter.ref = sh.dimensions
+        for i, h in enumerate(head, start=1):
+            width = max([len(h)] + [len(str(r[i - 1])) for r in rows[:500] if len(r) >= i]) + 2
+            sh.column_dimensions[sh.cell(1, i).column_letter].width = min(width, 60)
+        if key == 'localities' and 'no_list' in head:
+            c = head.index('no_list') + 1
+            for row in sh.iter_rows(min_row=2):
+                if row[c - 1].value == 'yes':
+                    for cell in row:
+                        cell.fill = amber
+
+    if out_dir is None:
+        out_dir = (DRIVE / 'itns-2026-outputs' / 'list_health') if DRIVE.exists() else \
+            (Path.home() / 'itn_outputs' / 'list_health')
+    out_dir.mkdir(parents=True, exist_ok=True)
+    path = out_dir / f'itn_list_health_{"phase" + str(phase) if phase else "all"}_{date.today().isoformat()}.xlsx'
+    wb.save(path)
+    print(f'Wrote {path}')
+    for key in sorted(k for k in summary if k != 'all') + ['all']:
+        s = summary[key]
+        print(f'phase {key}: {s[0]} localities, {s[1]} with a list, {s[2]} without, {int(s[3])} entries, '
+              f'{int(s[4])} repeated-name groups holding {int(s[5])} entries')
+    print(f'outside 2026 units: {outside_entries} entries on {len(outside)} units')
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest='command', required=True)
+    p = sub.add_parser('list-health')
+    p.add_argument('--phase', type=int, choices=(0, 1, 2, 3), default=0, help='0 = every phase')
+    p.add_argument('--out', type=Path, help='output folder (default: the external drive, else ~/itn_outputs)')
+    p.add_argument('--target', choices=TARGETS, default='live')
     for name in ('build', 'load-inputs', 'check'):
         p = sub.add_parser(name)
         p.add_argument('--target', choices=TARGETS, default='live')
@@ -280,7 +395,9 @@ def main():
     global INPUTS
     if getattr(args, 'inputs', None):
         INPUTS = args.inputs.resolve()
-    if args.command == 'load-inputs':
+    if args.command == 'list-health':
+        list_health(src, tgt, args.phase, args.out)
+    elif args.command == 'load-inputs':
         load_inputs(src, tgt, args.dry_run)
     elif args.command == 'check':
         for name in CHECKS:

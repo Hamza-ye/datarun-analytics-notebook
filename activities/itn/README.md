@@ -4,8 +4,9 @@ Analytics for DataRun ITN (bednet) distribution campaigns. The 2026 campaign is
 activity `xuWrotiHywD` (`ITNS2026`).
 
 The `itn_work` surface is being built from [scripts/](scripts/) with
-[scripts/itn.py](scripts/itn.py) (`build`, `load-inputs`, `check`), using the
-tracked inputs in [inputs/](inputs/README.md). No dashboard exists yet.
+[scripts/itn.py](scripts/itn.py) (`build`, `load-inputs`, `check`, and `list-health`,
+which writes the household list check outside the repository), using the tracked
+inputs in [inputs/](inputs/README.md). No dashboard exists yet.
 
 - [Operational analytics contract](ITN_OPERATIONAL_ANALYTICS_CONTRACT.md) (accepted
   2026-11-24): grains, the input interface, calendar, status rules, metric

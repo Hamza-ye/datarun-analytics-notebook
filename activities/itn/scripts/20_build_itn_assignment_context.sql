@@ -71,6 +71,10 @@ team_phase AS (  -- each team works in one phase (itn010); it dates an assignmen
 team_start AS (  -- route spacing uses plan-carrying assignments only
     SELECT DISTINCT team_id, start_day FROM plan WHERE has_plan AND start_day IS NOT NULL
 ),
+team_next AS (  -- each plan start day with the team's next one
+    SELECT team_id, start_day, lead(start_day) OVER (PARTITION BY team_id ORDER BY start_day) AS next_start
+    FROM team_start
+),
 supervisor AS (
     SELECT DISTINCT ON (l.managed_team_id)
            l.managed_team_id AS team_id, m.code AS supervisor_team, m.name AS supervisor_name
@@ -145,11 +149,15 @@ LEFT JOIN warehouse wh ON wh.team_id = p.team_id
 LEFT JOIN :"tgt".itn_officer_team o ON o.team_uid = t.uid
 LEFT JOIN listed ls ON ls.org_unit_id = p.org_unit_id
 LEFT JOIN pace pc ON pc.district_code = d.code
+LEFT JOIN team_next tn ON tn.team_id = p.team_id AND tn.start_day = p.start_day
 LEFT JOIN LATERAL (  -- the day before the team's next start; the team's last start runs to day 6
-    SELECT (coalesce(min(ts.start_day) - 1, 6))::smallint AS expected_end_day
-    FROM team_start ts
-    WHERE ts.team_id = p.team_id AND ts.start_day > p.start_day
-) ee ON p.start_day IS NOT NULL
+    SELECT CASE
+               WHEN p.start_day IS NULL THEN NULL
+               WHEN tn.team_id IS NOT NULL THEN (coalesce(tn.next_start - 1, 6))::smallint
+               ELSE (SELECT (coalesce(min(ts.start_day) - 1, 6))::smallint  -- a start day that is not a plan start
+                     FROM team_start ts WHERE ts.team_id = p.team_id AND ts.start_day > p.start_day)
+           END AS expected_end_day
+) ee ON true
 LEFT JOIN :"tgt".itn_distribution_day sdd
        ON sdd.phase = coalesce(p.plan_phase, tp.phase) AND sdd.day = p.start_day
 LEFT JOIN :"tgt".itn_distribution_day eed
