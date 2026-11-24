@@ -2,14 +2,24 @@
 -- has none (its first assignment stands for it). A share is a locality, except where the route splits one between
 -- teams; each team's DONE then covers its own share.
 -- Contract: activities/itn/ITN_OPERATIONAL_ANALYTICS_CONTRACT.md (One current status per route share, Metric
--- catalogue). A view over itn_assignment_context and the two facts; materialized only if measured slow (B8.0).
+-- catalogue). Materialized because B8.0 measured it slow as a view under concurrent Excel load (2.7 s per officer
+-- query alone, about 12 s each with 20 officers at once on the 2-core server). itn_refresh() refreshes it on every
+-- run, including runs without new source rows, so its date comparisons (late start, overrunning, left behind) are
+-- made at refresh time and move with the clock.
 -- Psql variables: tgt.
 
 \set ON_ERROR_STOP on
 BEGIN;
-SET LOCAL statement_timeout = '5min';
+SET LOCAL statement_timeout = '15min';
+SET LOCAL enable_nestloop = off;
 
-CREATE OR REPLACE VIEW :"tgt".itn_locality_progress AS
+-- It was first built as a plain view; drop whichever form exists before creating the materialized view.
+SELECT format('DROP %s IF EXISTS %I.itn_locality_progress CASCADE',
+              CASE c.relkind WHEN 'm' THEN 'MATERIALIZED VIEW' ELSE 'VIEW' END, n.nspname)
+FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+WHERE n.nspname = :'tgt' AND c.relname = 'itn_locality_progress' \gexec
+
+CREATE MATERIALIZED VIEW :"tgt".itn_locality_progress AS
 WITH ctx AS (
     SELECT c.*,
            count(*) FILTER (WHERE c.has_plan) OVER (PARTITION BY c.locality_uid) AS plan_shares,
@@ -172,11 +182,17 @@ CROSS JOIN LATERAL (
                 ELSE tl.last_workday > s.expected_end_day END AS end_passed
 ) st;
 
-COMMENT ON VIEW :"tgt".itn_locality_progress IS
+CREATE UNIQUE INDEX itn_locality_progress_share_key ON :"tgt".itn_locality_progress (share_key);
+CREATE INDEX itn_locality_progress_supervisor_idx ON :"tgt".itn_locality_progress (supervisor_team);
+CREATE INDEX itn_locality_progress_officer_idx ON :"tgt".itn_locality_progress (officer_code);
+CREATE INDEX itn_locality_progress_team_idx ON :"tgt".itn_locality_progress (team_code);
+
+COMMENT ON MATERIALIZED VIEW :"tgt".itn_locality_progress IS
   'ITN progress, one row per route share (key share_key, the share''s assignment uid): plan, quantities given, the '
   'current status from each team''s latest report, late start, overrunning, left behind, remaining need and nets and '
   'people expected by each day. Training uploads and declared tests are left out. Finished: done, not targeted or '
-  'MERGED. Dates are compared in Yemen time; before dates exist, the team''s latest reported workday is used.';
+  'MERGED. Dates are compared in Yemen time at refresh time (every refresh run); before dates exist, the team''s '
+  'latest reported workday is used.';
 COMMENT ON COLUMN :"tgt".itn_locality_progress.first_workday IS
   'The first reported workday on the share: the actual start day, as the legacy operation-room Facts sheets kept it.';
 COMMENT ON COLUMN :"tgt".itn_locality_progress.days_reported IS

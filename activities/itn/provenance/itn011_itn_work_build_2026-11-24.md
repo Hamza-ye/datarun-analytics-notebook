@@ -248,6 +248,48 @@ The owner confirmed the size and share thresholds on 2026-11-24. The other setti
 **Rehearsal:** 48 cases with 134 expectations, all met. Each flag has a case that raises it, and a normal case
 shows that the nets rule is not raised when it should not be.
 
+**Fixes found at full volume.**
+
+- **Family flag:** real list names include three generations, so one household could be both a son and a father and
+  get two rows, and the unique index refused the build. The flag now keeps one row per household. Following itn001's
+  "small sizes, extra nets", it also counts a pair only when one household is new or has 3 people or fewer.
+- **Identical numbers:** on legacy visits, the first proposal (4+ people, groups of 3+) would flag 10.08% of kept
+  households. The other settings tried:
+
+  | People | Group | Households flagged |
+  | --- | --- | --- |
+  | 4+ | 5+ | 3.76% |
+  | 6+ | 3+ | 5.52% |
+  | 6+ | 5+ | 1.78% |
+
+  The proposal is now 6+ people in groups of 5+.
+- **Flag counts at volume** are not evidence. The synthetic households repeat list entries and use formula-made
+  numbers, so 70% of them tripped the first identical-numbers rule.
+
+## B8.0 (load part): full-volume timings and the progress decision
+
+Measured on the full-volume rehearsal (14,446 visits, 461,329 household rows), with all flags:
+
+- **Builds:** the household fact builds in 73 s. A forced refresh of both facts with their checks takes 102 s, and
+  refreshing progress adds 5 s, all within the 5-minute target.
+- **Workbook queries,** server time with progress as a plain view:
+
+  | Query | Server time |
+  | --- | --- |
+  | An officer's shares (229 rows) | 2.7 s |
+  | All 13,862 shares | 2.4 s |
+  | An officer's household candidates | 0.27 s |
+  | An officer's team by day | 0.22 s |
+
+- **Concurrency:** 20 officers at once on the 2-core server took about 12 s each.
+
+Under the roadmap rule ("those measurements decide whether `itn_locality_progress` is materialized"), progress is now a
+materialized view. It is refreshed on every refresh run, including runs without new rows, so its date comparisons move
+with the clock.
+
+After the change, the same 20 officers at once finished in 0.8 s, about 0.74 s each, mostly connection start-up. The
+connection routes and Excel's own refresh still need the owner's and IT's test on an operation-room machine.
+
 ## Parked (2026 analytics)
 
 - **Merged localities:** pair a merged locality with the village whose code the team typed, and compare their plans

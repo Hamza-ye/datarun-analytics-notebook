@@ -4,9 +4,10 @@ The facts in `itn_work` are refreshed by one procedure, `itn_work.itn_refresh()`
 [scripts/60_build_itn_refresh.sql](../scripts/60_build_itn_refresh.sql)). On each run it:
 
 - skips if another run is going;
-- does nothing if no source row is newer than the last refresh;
+- does nothing if no source row is newer than the last refresh, except refresh progress, whose late-start and
+  overrunning flags move with the clock;
 - waits while a sync from the last 10 minutes may still be landing;
-- otherwise refreshes both facts concurrently, so readers keep the previous data meanwhile;
+- otherwise refreshes the two facts and the progress view concurrently, so readers keep the previous data meanwhile;
 - rolls back if an integrity check fails, and logs every run to `itn_work.itn_refresh_log`.
 
 **Run by hand** from this repository:
@@ -34,3 +35,13 @@ psql -d datarun_meta -c "SELECT run_id, outcome, finished_at, newest_source_at, 
 **Stop it** (the files stay): `sudo systemctl disable --now datarun-itn-refresh.timer`.
 
 No credential is stored: the service logs in as `postgres` through the local socket.
+
+## Read-only login for Excel (B8)
+
+[create_itn_reader_role.sql](create_itn_reader_role.sql) creates `itn_reader`. It is not run yet: it waits for the
+owner's go.
+
+- Every session is read-only, with a 60-second statement timeout and a limit of 60 connections.
+- It reads `itn_work` only. Its views run with their owner's rights, so the role needs no access to `public`.
+- The owner sets the password on the server with `\password itn_reader`, never in a file or on a command line.
+- Remote access also needs a `pg_hba.conf` entry for the chosen route, which is IT's step.

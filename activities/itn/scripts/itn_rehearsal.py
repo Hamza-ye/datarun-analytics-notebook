@@ -176,7 +176,8 @@ class Generator:
                 out.append(uid)
             return out
         if mode in ('family', 'nonsense'):  # synthetic names: a father and son, or a nonsense name
-            names = ['سالم ناجي قاسم الاختبار', 'فارس سالم ناجي الاختبار'] if mode == 'family' else ['ااا 123']
+            names = (['سالم ناجي قاسم الاختبار', 'فارس سالم ناجي الاختبار', 'نادر فارس سالم الاختبار'] if mode == 'family'
+                     else ['ااا 123'])
             org_id = self.info['ctx'][loc_uid][0]['org_unit_id']
             out = []
             for i in range(n):

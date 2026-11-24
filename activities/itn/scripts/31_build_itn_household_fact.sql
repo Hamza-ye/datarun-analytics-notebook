@@ -159,18 +159,22 @@ team_name AS (  -- one name reused by a team (itn001, nonsense names)
     WHERE normalised_name IS NOT NULL
     GROUP BY 1, 2
 ),
-family AS (  -- one family split (itn001): the son's 2nd and 3rd names are the father's 1st and 2nd, same family name
+family AS (  -- one family split (itn001): the son's 2nd and 3rd names are the father's 1st and 2nd, same family name;
+             -- a candidate only with "small sizes, extra nets": one of the two is new or has 3 people or fewer
     SELECT s.household_row_id AS son_row, f.household_row_id AS father_row
     FROM named s
     JOIN named f
       ON f.locality_uid = s.locality_uid AND f.household_row_id <> s.household_row_id
      AND s.tok[2] = f.tok[1] AND s.tok[3] = f.tok[2] AND s.tok[s.ntok] = f.tok[f.ntok]
     WHERE s.ntok >= 4 AND f.ntok >= 4
+      AND (s.list_status = 'new' OR f.list_status = 'new' OR s.population <= 3 OR f.population <= 3)
 ),
-family_row AS (
-    SELECT son_row AS household_row_id, min(father_row) AS family_group FROM family GROUP BY son_row
-    UNION
-    SELECT father_row, father_row FROM family
+family_row AS (  -- one row per household: a middle generation can be both a son and a father
+    SELECT household_row_id, min(family_group) AS family_group
+    FROM (SELECT son_row AS household_row_id, father_row AS family_group FROM family
+          UNION ALL
+          SELECT father_row, father_row FROM family) x
+    GROUP BY household_row_id
 )
 SELECT
     n.household_row_id, n.submission_uid, n.phase, n.governorate, n.district, n.subdistrict, n.locality_code,
@@ -241,7 +245,8 @@ COMMENT ON COLUMN :"tgt".itn_household_fact.list_status IS
 COMMENT ON COLUMN :"tgt".itn_household_fact.flag_nets_rule IS
   'Nets differ from the 2026 rule: half the people rounded down, at least one (observed; to confirm, itn002).';
 COMMENT ON COLUMN :"tgt".itn_household_fact.flag_family_split IS
-  'Father–son name pattern within a locality (itn001): a candidate for one family split into households, not proof.';
+  'Father–son name pattern within a locality (itn001), where one of the pair is new or has 3 people or fewer: '
+  'a candidate for one family split into households, not proof.';
 COMMENT ON COLUMN :"tgt".itn_household_fact.entry_locality_uid IS
   'The list entry''s own locality, to check entries recorded under another locality (contract check).';
 

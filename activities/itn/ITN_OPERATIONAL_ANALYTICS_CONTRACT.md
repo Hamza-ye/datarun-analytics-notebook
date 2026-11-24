@@ -403,7 +403,7 @@ next to a recent refresh time.
 | `itn_assignment_context` | view | locality assignment |
 | `itn_visit_fact` | materialized view, unique index on `submission_uid` | visit |
 | `itn_household_fact` | materialized view, unique index on `household_row_id` | household row |
-| `itn_locality_progress` | view; materialized only if measured slow under the expected Excel and Superset load | route share |
+| `itn_locality_progress` | materialized view, unique index on `share_key`. As a view it measured slow under concurrent Excel load (B8.0: 2.7 s per officer query, about 12 s each with 20 officers at once on the 2-core server). Every refresh run refreshes it, so dates are compared at refresh time. | route share |
 | `itn_parameter`, `itn_officer_team` | tables, tracked inputs | parameter; team |
 | `itn_distribution_day` | view | phase and distribution day |
 | `itn_refresh_log` | table | refresh run |
