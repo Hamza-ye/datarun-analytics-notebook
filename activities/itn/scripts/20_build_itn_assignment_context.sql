@@ -7,24 +7,37 @@
 BEGIN;
 SET LOCAL statement_timeout = '5min';
 
--- Each phase's distribution-day dates. Rows of itn_parameter win. With no phase-1 rows, phase 1 runs on
--- consecutive days from activity.start_date, which is stored in UTC and dated in Yemen time (UTC+3).
+-- Each phase's distribution-day dates. Per phase, the first source that exists wins: distribution_date rows of
+-- itn_parameter (one per day); a phase_start row (consecutive days from it); for phase 1 only, activity.start_date,
+-- stored in UTC and dated in Yemen time (UTC+3). A phase with none of them has no dates yet.
 CREATE OR REPLACE VIEW :"tgt".itn_distribution_day AS
-SELECT p.phase, p.day, p.value::date AS distribution_date, 'itn_parameter'::text AS date_source
-FROM :"tgt".itn_parameter p
-WHERE p.parameter = 'distribution_date'
+WITH explicit AS (
+    SELECT p.phase, p.day, p.value::date AS distribution_date, 'itn_parameter'::text AS date_source
+    FROM :"tgt".itn_parameter p
+    WHERE p.parameter = 'distribution_date'
+),
+first_day AS (
+    SELECT p.phase, p.value::date AS first_date, 'phase_start'::text AS date_source
+    FROM :"tgt".itn_parameter p
+    WHERE p.parameter = 'phase_start'
+    UNION ALL
+    SELECT 1::smallint, ((a.start_date AT TIME ZONE 'UTC') AT TIME ZONE 'Asia/Aden')::date, 'activity.start_date'
+    FROM :"src".activity a
+    WHERE a.uid = :'activity_uid'
+      AND a.start_date IS NOT NULL
+      AND NOT EXISTS (SELECT 1 FROM :"tgt".itn_parameter p WHERE p.parameter = 'phase_start' AND p.phase = 1)
+)
+SELECT phase, day, distribution_date, date_source FROM explicit
 UNION ALL
-SELECT 1::smallint, d::smallint, ((a.start_date AT TIME ZONE 'UTC') AT TIME ZONE 'Asia/Aden')::date + (d - 1),
-       'activity.start_date'
-FROM :"src".activity a
+SELECT f.phase, d::smallint, f.first_date + (d - 1), f.date_source
+FROM first_day f
 CROSS JOIN generate_series(1, 6) AS d
-WHERE a.uid = :'activity_uid'
-  AND a.start_date IS NOT NULL
-  AND NOT EXISTS (SELECT 1 FROM :"tgt".itn_parameter p WHERE p.parameter = 'distribution_date' AND p.phase = 1);
+WHERE NOT EXISTS (SELECT 1 FROM explicit e WHERE e.phase = f.phase);
 
 COMMENT ON VIEW :"tgt".itn_distribution_day IS
-  'ITN calendar: one row per phase and distribution day with its date. Rows of itn_parameter (distribution_date) '
-  'win; otherwise phase 1 runs on consecutive days from activity.start_date (contract, Calendar).';
+  'ITN calendar: one row per phase and distribution day with its date. Per phase: distribution_date rows of '
+  'itn_parameter, else consecutive days from its phase_start row, else (phase 1 only) from activity.start_date '
+  '(contract, Calendar). A phase without any has no dates yet.';
 
 CREATE OR REPLACE VIEW :"tgt".itn_assignment_context AS
 WITH act AS (
@@ -37,7 +50,7 @@ asg AS (  -- active assignments of the activity, at any level
            s.created_date,
            CASE WHEN s.properties_map ~ '^\s*\{.*\S.*\}\s*$' THEN s.properties_map::jsonb END AS pm,
            ou.level, ou.uid AS org_unit_uid, ou.code AS org_unit_code, ou.name AS org_unit_name, ou.parent_id,
-           act.activity_uid
+           ou.path AS org_unit_path, act.activity_uid
     FROM :"src".assignment s
     JOIN act ON act.activity_id = s.activity_id
     JOIN :"src".org_unit ou ON ou.id = s.org_unit_id
@@ -126,8 +139,8 @@ SELECT
     p.start_day AS planned_day,
     ee.expected_end_day,
     'route spacing'::text AS end_day_source,
-    sdd.distribution_date AS start_date,
-    eed.distribution_date AS expected_end_date,
+    coalesce(sdd.distribution_date + sh.shift_days, sh.area_day1 + (p.start_day - 1)) AS start_date,
+    coalesce(eed.distribution_date + sh.shift_days, sh.area_day1 + (ee.expected_end_day - 1)) AS expected_end_date,
     p.has_plan,
     CASE WHEN p.has_plan THEN 'properties_map' END AS plan_source,
     p.planned_nets,
@@ -137,7 +150,10 @@ SELECT
     CASE WHEN p.first_share THEN coalesce(ls.listed_households, 0) ELSE 0 END AS listed_households,
     pc.past_pace_people,
     round(p.planned_people / nullif(pc.past_pace_people, 0), 2) AS days_at_past_pace,
-    p.created_date AS assignment_created_at
+    p.created_date AS assignment_created_at,
+    gl.go_live_at,
+    gl.go_live_scope,
+    (gl.go_live_at IS NULL OR gl.go_live_at <= now()) AS uploads_open
 FROM ranked p
 JOIN :"src".team t ON t.id = p.team_id
 LEFT JOIN :"src".org_unit sd ON sd.id = p.parent_id
@@ -161,12 +177,47 @@ LEFT JOIN LATERAL (  -- the day before the team's next start; the team's last st
 LEFT JOIN :"tgt".itn_distribution_day sdd
        ON sdd.phase = coalesce(p.plan_phase, tp.phase) AND sdd.day = p.start_day
 LEFT JOIN :"tgt".itn_distribution_day eed
-       ON eed.phase = coalesce(p.plan_phase, tp.phase) AND eed.day = ee.expected_end_day;
+       ON eed.phase = coalesce(p.plan_phase, tp.phase) AND eed.day = ee.expected_end_day
+LEFT JOIN :"tgt".itn_distribution_day d1
+       ON d1.phase = coalesce(p.plan_phase, tp.phase) AND d1.day = 1
+LEFT JOIN LATERAL (  -- the go-live rule DataRun applies to the locality's distribution uploads (GoLivePolicy): the
+                     -- nearest area in the org unit path first, the whole campaign last; at one level, a rule for
+                     -- the form beats a rule for every form
+    SELECT r.live_from AS go_live_at,
+           CASE WHEN r.org_unit_uid IS NULL THEN 'campaign' ELSE 'area' END AS go_live_scope
+    FROM :"src".go_live_rule r
+    WHERE r.activity_uid = p.activity_uid
+      AND (r.form_uid IS NULL OR r.form_uid = 'Tcf3Ks9ZRpB')
+      AND (r.org_unit_uid IS NULL OR strpos(p.org_unit_path || ',', ',' || r.org_unit_uid || ',') > 0)
+    ORDER BY CASE WHEN r.org_unit_uid IS NULL THEN 0
+                  ELSE strpos(p.org_unit_path || ',', ',' || r.org_unit_uid || ',') END DESC,
+             (r.form_uid IS NULL), r.uid
+    LIMIT 1
+) gl ON true
+CROSS JOIN LATERAL (  -- a share never starts before uploads open for its area: its dates move later by the gap;
+                      -- a phase with no dates takes its first day from an area rule (never the campaign-wide one)
+    SELECT CASE WHEN d1.distribution_date IS NOT NULL
+                THEN greatest(coalesce((gl.go_live_at AT TIME ZONE 'Asia/Aden')::date - d1.distribution_date, 0), 0)
+           END AS shift_days,
+           CASE WHEN d1.distribution_date IS NULL AND gl.go_live_scope = 'area'
+                THEN (gl.go_live_at AT TIME ZONE 'Asia/Aden')::date END AS area_day1
+) sh;
 
 COMMENT ON VIEW :"tgt".itn_assignment_context IS
   'ITN input interface: one row per active locality assignment of ITNS2026 (key assignment_uid). Plan values come '
   'from assignment.properties_map (plan_source); supervisor from team_managed_teams; warehouse from the team''s '
-  'receipt-form assignment; expected end from route spacing; past pace and officers from the tracked inputs.';
+  'receipt-form assignment; expected end from route spacing; past pace and officers from the tracked inputs; '
+  'go-live from DataRun''s go-live rules.';
+COMMENT ON COLUMN :"tgt".itn_assignment_context.start_date IS
+  'The planned day''s date in the phase calendar, moved later by as many days as uploads open after the phase''s '
+  'first day for this area (go-live rule). A phase without dates uses the day an area rule opens uploads, if any.';
+COMMENT ON COLUMN :"tgt".itn_assignment_context.go_live_at IS
+  'When DataRun starts accepting this locality''s distribution uploads (UTC): the applicable go-live rule, as '
+  'GoLivePolicy picks it. Null when the campaign has no rule.';
+COMMENT ON COLUMN :"tgt".itn_assignment_context.go_live_scope IS
+  'area (a rule for an org unit in the locality''s path) or campaign (the campaign-wide rule).';
+COMMENT ON COLUMN :"tgt".itn_assignment_context.uploads_open IS
+  'The go-live time has passed, or there is no rule. Evaluated when read; lateness counts only while true.';
 COMMENT ON COLUMN :"tgt".itn_assignment_context.phase_source IS
   'properties_map, or team when the assignment has no plan values and its team''s phase is used.';
 COMMENT ON COLUMN :"tgt".itn_assignment_context.listed_households IS

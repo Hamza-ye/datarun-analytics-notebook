@@ -58,7 +58,15 @@ FROM :"tgt".itn_household_fact WHERE list_status = 'unknown entry'
 UNION ALL
 SELECT 'household rows whose list entry belongs to another locality', 'quality', count(*),
        string_agg(DISTINCT locality_code, ', ')
-FROM :"tgt".itn_household_fact WHERE entry_locality_uid IS NOT NULL AND entry_locality_uid <> locality_uid;
+FROM :"tgt".itn_household_fact WHERE entry_locality_uid IS NOT NULL AND entry_locality_uid <> locality_uid
+UNION ALL
+-- An admin released uploads early, or the synced go-live rules lag behind DataRun (a deleted rule can linger):
+-- either way the lateness of these shares is held back until the rules agree.
+SELECT 'counted visits where the go-live rule says uploads are not open', 'quality', count(*),
+       string_agg(DISTINCT c.locality_code, ', ')
+FROM :"tgt".itn_visit_fact v
+JOIN :"tgt".itn_assignment_context c ON c.assignment_uid = v.share_assignment_uid
+WHERE NOT v.before_start AND NOT c.uploads_open;
 
 COMMENT ON VIEW :"tgt".itn_fact_check IS
   'ITN fact checks, one row per check (severity integrity or quality, failing count, sample). Read by the build check '

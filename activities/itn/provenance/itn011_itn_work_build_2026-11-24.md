@@ -307,6 +307,47 @@ The owner gave the go for every waiting step not blocked by an open question.
   owner asked (not the MCP). It has 4 datasets with 60 metrics, all of which run, 13 charts and 8 bilingual filters;
   see [dashboards/](../dashboards/README.md).
 
+## Unknown dates and officers (2026-11-24, evening)
+
+The owner reported that management does not expect the campaign to start next week, because of the security
+situation, so the go-live time is unknown. The phase 2 and 3 dates and the officer list are unknown too, and the
+dashboard cannot be reviewed without data. Their request: everything should follow once the date is set on the
+activity, and anything that would be harder later should be handled now.
+
+- **Go-live followed as DataRun applies it** ([contract, Calendar](../ITN_OPERATIONAL_ANALYTICS_CONTRACT.md#calendar)):
+  - `itn_assignment_context` gains `go_live_at`, `go_live_scope` and `uploads_open`;
+  - a share's dates never start before uploads open for its area;
+  - lateness counts only while uploads are open;
+  - training and tests still follow the calendar alone;
+  - a new quality check lists counted visits where the rules say uploads are closed.
+
+  On live after the rebuild, phase 1's dates moved from 29 November–4 December (the start date) to 1–6 January 2027
+  (the go-live placeholder). Every share is closed and none is late. Phases 2 and 3 have no dates.
+- **Phase dates:** one `phase_start` row per phase replaces six date rows. Phase 1 still follows `activity.start_date`.
+- **Rehearsal:**
+  - all 49 cases (141 expectations) and the 13 fixtures met;
+  - calendar and go-live tests passed on seven groups of shares:
+    - a rule for the form beats an every-form rule at the same level, and keeps its locality closed;
+    - a rule for another form is ignored;
+    - a subdistrict opening two days late moved its 191 shares by two days;
+    - a phase-2 district without dates took its first day from its own rule (449 shares, closed);
+    - phase 3 followed its `phase_start` row;
+  - the new check counted the one early release;
+  - refresh tests passed.
+- **Officer list:** `itn.py officer-list` wrote 148 supervisor rows (phase 1: 50, phase 2: 58, phase 3: 40), and every
+  team has a supervisor. A loader test on a copy expanded three supervisors to their 14 teams and refused a
+  supervisor placed under two officers.
+- **Review data:** `itn.py review-data` built `itn_review` with phase 1 on its fourth day (day 1 = 21 November,
+  uploads until 20:14 UTC). It has 2,174 visits and 121,682 households, 33,229 of them new entries.
+  - Phase 1 shares: 1,640 done, 143 in progress, 49 rescheduled, 24 not targeted, 9 closed elsewhere and 941 with no
+    report.
+  - Lateness: 54 late to start, 115 overrunning and 55 left behind.
+- **Dashboards:**
+  - Dashboard 210 (`itn-2026-operations-review`, unpublished) shows the review data and validates with 14 charts and
+    61 metrics.
+  - Dashboard 209 gained the uploads-open panel and the dates in the behind-plan list, and validates the same way.
+  - The validator runs every metric and parses every chart; it does not render them.
+
 ## Parked (2026 analytics)
 
 - **Merged localities:** pair a merged locality with the village whose code the team typed, and compare their plans
@@ -323,3 +364,4 @@ The owner gave the go for every waiting step not blocked by an open question.
 - **Start date:** `activity.start_date` was set to 2026-11-28 21:00 UTC, which is 00:00 on 29 November in Yemen. So
   phase 1 day 1 reads as Sunday 29 November.
 - **Go-live:** the rule still holds uploads until 2026-12-31 21:00 UTC.
+- **Both are placeholders:** the owner said that evening that the start is not expected next week.

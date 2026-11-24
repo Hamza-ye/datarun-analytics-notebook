@@ -6,15 +6,18 @@ Everything runs against datarun_meta as postgres through psql over ssh, the repo
 The SQL files beside this script define the database objects and their checks; this script runs them in order
 and loads the plain-file inputs in ../inputs (see ../inputs/README.md). No database password is used.
 
-Targets: live (src=public, tgt=itn_work) or rehearsal (src=itn_rehearsal_src, tgt=itn_rehearsal).
+Targets: live (src=public, tgt=itn_work), rehearsal (src=itn_rehearsal_src, tgt=itn_rehearsal) and review
+(src=itn_review_src, tgt=itn_review: generated mid-phase data for reviewing the dashboard).
 
 Usage:
-    python3 activities/itn/scripts/itn.py build [--target live|rehearsal]
-    python3 activities/itn/scripts/itn.py load-inputs [--target live|rehearsal] [--dry-run]
-    python3 activities/itn/scripts/itn.py check [--target live|rehearsal]
+    python3 activities/itn/scripts/itn.py build [--target live|rehearsal|review]
+    python3 activities/itn/scripts/itn.py load-inputs [--target live|rehearsal|review] [--dry-run]
+    python3 activities/itn/scripts/itn.py check [--target live|rehearsal|review]
+    python3 activities/itn/scripts/itn.py officer-list
     python3 activities/itn/scripts/itn.py list-health [--phase 0|1|2|3] [--out DIR]
     python3 activities/itn/scripts/itn.py rehearsal [--volume]
-    python3 activities/itn/scripts/itn.py refresh [--target live|rehearsal] [--force]
+    python3 activities/itn/scripts/itn.py review-data
+    python3 activities/itn/scripts/itn.py refresh [--target live|rehearsal|review] [--force]
 
 Requires only the Python standard library, plus openpyxl for list-health (pip install openpyxl).
 """
@@ -33,7 +36,12 @@ HERE = Path(__file__).resolve().parent
 INPUTS = HERE.parent / 'inputs'  # --inputs overrides it, for testing files elsewhere
 HOSTS = ['postgresql.lab', '192.168.1.210']
 ACTIVITY_UID = 'xuWrotiHywD'
-TARGETS = {'live': ('public', 'itn_work'), 'rehearsal': ('itn_rehearsal_src', 'itn_rehearsal')}
+TARGETS = {'live': ('public', 'itn_work'), 'rehearsal': ('itn_rehearsal_src', 'itn_rehearsal'),
+           'review': ('itn_review_src', 'itn_review')}
+# The officer file: one row per supervisor (or team without one); only officer_code and code are read, the other
+# columns are labels for whoever fills it in (officer-list rewrites them).
+OFFICER_COLUMNS = ['officer_code', 'code', 'phase', 'supervisor', 'governorate', 'districts', 'teams', 'warehouses',
+                   'note']
 
 # Build order. 'load-inputs' is the input loader below; every other entry is an SQL file in this folder.
 BUILD_STEPS = [
@@ -89,9 +97,9 @@ def psql(sql, src, tgt, tuples=False, readonly=False, unaligned=False, variables
     return result.stdout
 
 
-def run_file(name, src, tgt):
+def run_file(name, src, tgt, variables=None):
     print(f'== {name}')
-    out = psql((HERE / name).read_text(encoding='utf-8'), src, tgt)
+    out = psql((HERE / name).read_text(encoding='utf-8'), src, tgt, variables=variables)
     if out.strip():
         print(out.rstrip())
 
@@ -153,14 +161,17 @@ def build_inputs(src, tgt):
             if phase or day or not NUMBER.match(value):
                 errors.append(f'{where}: {name} needs a number and no phase or day')
                 continue
-        elif name == 'distribution_date':
+        elif name in ('distribution_date', 'phase_start'):
             try:
                 date.fromisoformat(value)
             except ValueError:
-                errors.append(f'{where}: distribution_date needs a date as YYYY-MM-DD, not {value!r}')
+                errors.append(f'{where}: {name} needs a date as YYYY-MM-DD, not {value!r}')
                 continue
-            if not (phase and day):
+            if name == 'distribution_date' and not (phase and day):
                 errors.append(f'{where}: distribution_date needs a phase and a day')
+                continue
+            if name == 'phase_start' and (not phase or day):
+                errors.append(f'{where}: phase_start needs a phase and no day')
                 continue
         else:
             errors.append(f'{where}: unknown parameter {name!r}')
@@ -196,11 +207,15 @@ def build_inputs(src, tgt):
         add('itn_declared_tests.csv', row, ('declared_test', 0, 0, uid), '1', r.get('note') or None)
 
     team_officer, team_code = {}, {uid: code for code, uids in found['team'].items() for uid in uids}
+    waiting = 0  # rows without an officer yet: their teams keep the supervisor code as officer
     for row, r in read_csv('itn_officer_team.csv'):
         officer, code = r.get('officer_code', ''), r.get('code', '')
         where = f'itn_officer_team.csv row {row}'
-        if not officer or not code:
-            errors.append(f'{where}: officer_code and code are both required')
+        if not officer:
+            waiting += 1
+            continue
+        if not code:
+            errors.append(f'{where}: officer {officer!r} needs a code (supervisor, team or warehouse)')
             continue
         # A supervisor code stands for the teams it manages (supervisor teams are teams too, so check it first).
         teams = found['managed'].get(code) or found['team'].get(code) or found['warehouse'].get(code)
@@ -217,6 +232,9 @@ def build_inputs(src, tgt):
             errors.append(f'{where}: teams {", ".join(sorted(codes, key=lambda c: (len(c), c)))} of {code} are already '
                           f'under officer {other} (row {other_row})')
     officers = [(uid, o, c) for uid, (o, c, _) in sorted(team_officer.items())]
+    if waiting:
+        warnings.append(f'itn_officer_team.csv: {waiting} rows have no officer yet; their teams keep the supervisor '
+                        f'code as officer')
 
     if errors:
         raise InputError('\n'.join(errors))
@@ -285,6 +303,41 @@ DRIVE = Path('/media/hamza/69BF-4A2F/windows-d-files/recovered/nmcp-files-snt-an
 # Only these columns become numbers in Excel; codes stay text so they keep every digit.
 NUMERIC_COLUMNS = {'phase', 'level', 'planned_people', 'planned_nets', 'listed_households', 'entries',
                    'planned_people_per_listed_household', 'repeated_name_groups', 'entries_in_repeated_groups'}
+
+
+def officer_list(src, tgt):
+    """Rewrite inputs/itn_officer_team.csv with one row per current supervisor (and per team without one), keeping
+    every officer code and note already filled in, so the operation room only types officer codes next to them."""
+    sql = r"""
+SELECT coalesce(c.supervisor_team, c.team_code),
+       coalesce(c.supervisor_name, 'no supervisor: ' || c.team_name),
+       coalesce(min(c.phase)::text, ''),
+       coalesce(string_agg(DISTINCT c.governorate, ' / '), ''),
+       coalesce(string_agg(DISTINCT c.district, ' / '), ''),
+       count(DISTINCT c.team_code)::text,
+       coalesce(string_agg(DISTINCT c.warehouse, ' / '), '')
+FROM :"tgt".itn_assignment_context c
+GROUP BY 1, 2
+ORDER BY 3, 4, 5, length(coalesce(c.supervisor_team, c.team_code)), 1;
+"""
+    current = [line.split('\t') for line in psql(sql, src, tgt, tuples=True, readonly=True).splitlines() if line]
+    path = INPUTS / 'itn_officer_team.csv'
+    filled = {r['code']: r for _, r in read_csv('itn_officer_team.csv') if r.get('officer_code') or r.get('note')}
+    rows = []
+    for code, label, phase, governorate, districts, teams, warehouses in current:
+        old = filled.pop(code, {})
+        rows.append({'officer_code': old.get('officer_code', ''), 'code': code, 'phase': phase, 'supervisor': label,
+                     'governorate': governorate, 'districts': districts, 'teams': teams, 'warehouses': warehouses,
+                     'note': old.get('note', '')})
+    kept = [r for r in filled.values() if r.get('officer_code')]  # team or warehouse codes entered by hand
+    for r in kept:
+        rows.append({k: r.get(k, '') for k in OFFICER_COLUMNS})
+    with open(path, 'w', newline='', encoding='utf-8-sig') as f:  # the BOM lets Excel show Arabic labels
+        writer = csv.DictWriter(f, fieldnames=OFFICER_COLUMNS, lineterminator='\n')
+        writer.writeheader()
+        writer.writerows(rows)
+    print(f'{path}: {len(current)} supervisor and unsupervised-team rows, '
+          f'{sum(1 for r in rows if r["officer_code"])} with an officer; {len(kept)} hand-entered rows kept.')
 
 
 def sections(text):
@@ -401,6 +454,9 @@ def main():
     sub = parser.add_subparsers(dest='command', required=True)
     p = sub.add_parser('rehearsal', help='build itn_rehearsal from synthetic cases and fixtures, and check them')
     p.add_argument('--volume', action='store_true', help='also generate a full campaign of visits (slow)')
+    sub.add_parser('review-data', help='build itn_review: phase 1 halfway through, for reviewing the dashboard')
+    p = sub.add_parser('officer-list', help='rewrite inputs/itn_officer_team.csv from the current supervisors')
+    p.add_argument('--inputs', type=Path, help='folder of input files (default: activities/itn/inputs)')
     p = sub.add_parser('list-health')
     p.add_argument('--phase', type=int, choices=(0, 1, 2, 3), default=0, help='0 = every phase')
     p.add_argument('--out', type=Path, help='output folder (default: the external drive, else ~/itn_outputs)')
@@ -420,11 +476,18 @@ def main():
         import itn_rehearsal
         itn_rehearsal.itn = sys.modules[__name__]  # share this run's settings with the helper module
         sys.exit(0 if itn_rehearsal.rehearse(args.volume) else 1)
-    src, tgt = TARGETS[args.target]
+    if args.command == 'review-data':
+        import itn_rehearsal
+        itn_rehearsal.itn = sys.modules[__name__]
+        itn_rehearsal.review_data()
+        return
+    src, tgt = TARGETS[getattr(args, 'target', 'live')]
     global INPUTS
     if getattr(args, 'inputs', None):
         INPUTS = args.inputs.resolve()
-    if args.command == 'refresh':
+    if args.command == 'officer-list':
+        officer_list(src, tgt)
+    elif args.command == 'refresh':
         print(refresh(src, tgt, args.force))
     elif args.command == 'list-health':
         list_health(src, tgt, args.phase, args.out)

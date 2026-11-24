@@ -5,14 +5,18 @@
 
 Checks: the dashboard exists and is unpublished; the four datasets exist on itn_work with a 10-minute cache; every
 saved metric runs against its dataset; every chart is attached, points at an ITN dataset and parses; the eight shared
-native filters target the three operational datasets.
+native filters target the three operational datasets. With `--review` after `python -`, it checks the review copy on
+itn_review instead.
 """
 import json
+import sys
 
 from sqlalchemy import text
 from superset.app import create_app
 
-SLUG = 'itn-2026-operations'
+REVIEW = '--review' in sys.argv[1:]
+SCHEMA = 'itn_review' if REVIEW else 'itn_work'
+SLUG = 'itn-2026-operations' + ('-review' if REVIEW else '')
 TABLES = {'itn_locality_progress', 'itn_visit_fact', 'itn_household_fact', 'itn_refresh_log'}
 FILTER_COLUMNS = ['phase', 'governorate', 'district', 'warehouse', 'supervisor_team', 'team_code', 'planned_day',
                   'officer_code']
@@ -31,20 +35,20 @@ with app.app_context():
         problems.append('dashboard must stay unpublished until the owner approves it')
 
     datasets = {d.table_name: d for d in db.session.query(SqlaTable)
-                .filter(SqlaTable.schema == 'itn_work', SqlaTable.table_name.in_(TABLES))}
+                .filter(SqlaTable.schema == SCHEMA, SqlaTable.table_name.in_(TABLES))}
     for table in TABLES - set(datasets):
-        problems.append(f'missing dataset {table}')
+        problems.append(f'missing dataset {SCHEMA}.{table}')
     metric_count = 0
     for name, d in datasets.items():
         if d.cache_timeout != 600:
             problems.append(f'{name}: cache timeout {d.cache_timeout}, expected 600')
         with d.database.get_sqla_engine() as engine:
             with engine.connect() as conn:
-                rows = conn.execute(text(f'SELECT count(*) FROM "itn_work"."{name}"')).scalar()
+                rows = conn.execute(text(f'SELECT count(*) FROM "{SCHEMA}"."{name}"')).scalar()
                 for m in d.metrics:
                     metric_count += 1
                     try:
-                        conn.execute(text(f'SELECT {m.expression} FROM "itn_work"."{name}"')).fetchall()
+                        conn.execute(text(f'SELECT {m.expression} FROM "{SCHEMA}"."{name}"')).fetchall()
                     except Exception as error:  # report every failing metric, not only the first
                         problems.append(f'{name}.{m.metric_name} fails: {str(error).splitlines()[0]}')
         print(f'dataset {name}: id {d.id}, {rows} rows, {len(d.metrics)} metrics')

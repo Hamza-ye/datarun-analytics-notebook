@@ -3,19 +3,24 @@
 Runs inside the Superset app context, as the other activities' dashboard scripts do:
     ssh nmcp@k8s-api.lab "kubectl -n superset exec -i deploy/superset -- python -" \\
         < activities/itn/dashboards/apply_itn_operations_dashboard.py
+Add `--review` after `python -` to build the review copy instead: the same dashboard on the itn_review schema, whose
+generated data shows phase 1 halfway through (`itn.py review-data`), with its own datasets, charts and slug.
 Specification: activities/itn/dashboards/README.md. Datasets are the itn_work relations themselves, so filters and
 Drill to Detail reach the rows; every metric lives once, on its dataset. The dashboard stays unpublished until the
 owner approves it. Check it afterwards with validate_itn_operations_dashboard.py.
 """
 import json
+import sys
 from datetime import datetime
 
 from superset.app import create_app
 
+REVIEW = '--review' in sys.argv[1:]
 DATABASE_ID = 1  # datarun_meta
-SCHEMA = 'itn_work'
-DASHBOARD_TITLE = 'ITN 2026 — Operations room / غرفة العمليات'
-DASHBOARD_SLUG = 'itn-2026-operations'
+SCHEMA = 'itn_review' if REVIEW else 'itn_work'
+DASHBOARD_TITLE = 'ITN 2026 — Operations room / غرفة العمليات' + (' — REVIEW DATA / بيانات تجريبية' if REVIEW else '')
+DASHBOARD_SLUG = 'itn-2026-operations' + ('-review' if REVIEW else '')
+CHART_SUFFIX = ' [review data]' if REVIEW else ''
 CACHE_SECONDS = 600  # no longer than the refresh interval (contract, Physical surface and refresh)
 
 COUNTED = 'NOT before_start'  # training uploads and declared tests are left out by default
@@ -44,6 +49,8 @@ DATASETS = {
             ('shares_in_progress', count_if("coverage_state = 'in progress'"), 'Current status IN_PROGRESS.'),
             ('shares_no_report', count_if("coverage_state = 'no report'"), 'No counted visit yet.'),
             ('late_start', count_if('late_start'), 'Start day passed with no report.'),
+            ('shares_uploads_not_open', count_if('NOT uploads_open'),
+             'Shares whose area DataRun does not accept uploads from yet (go-live rule); no lateness counts there.'),
             ('overrunning', count_if('overrunning'), 'Expected end passed and not finished.'),
             ('left_behind', count_if('left_behind'), 'In progress, past its end, and the team reported elsewhere since.'),
             ('planned_nets', 'SUM(planned_nets)', 'Planned nets (route plan).'),
@@ -116,6 +123,11 @@ INTRO = """**ITN 2026 operations room — draft for review / مسودة للمر
 Progress per route share, quantities against plan, team pace and household checks, from `itn_work` (refreshed every
 10 minutes). Training uploads and declared tests are left out. Rules: the ITN analytics contract.
 التقدم لكل حصة من خط السير، والكميات مقارنة بالخطة، ووتيرة الفرق، وفحوصات المنازل."""
+if REVIEW:
+    INTRO = """**REVIEW COPY ON GENERATED DATA — not real uploads / نسخة للمراجعة ببيانات مولّدة وليست حقيقية.**
+The real route and plan, with generated uploads showing phase 1 on its fourth day: days 1-3 reported, today partly,
+some villages late, overrunning or off plan. Built by `itn.py review-data` into `itn_review`; frozen at that time.
+الخطة وخط السير حقيقيان، أما الزيارات فمولّدة لتظهر المرحلة الأولى في يومها الرابع."""
 
 
 def humanize(name):
@@ -210,6 +222,7 @@ def upsert_dataset(db, key, spec, admin_id):
 
 def upsert_chart(db, title, ds, params, admin_id, description):
     from superset.models.slice import Slice
+    title += CHART_SUFFIX
     chart = db.session.query(Slice).filter(Slice.slice_name == title).order_by(Slice.id).first()
     if chart is None:
         chart = Slice(slice_name=title, viz_type=params['viz_type'], datasource_id=ds.id, datasource_type='table',
@@ -309,6 +322,9 @@ with app.app_context():
                   table_raw(r, ['finished_at', 'outcome', 'newest_source_at', 'source_synced_at', 'message'], ['run_id'],
                             row_limit=5),
                   'Latest refresh runs: newest submission time (UTC) and when the refresh finished.'),
+        'go_live': ('ITN — Uploads open / بدء استقبال البيانات', p,
+                    table_aggregate(p, ['phase', 'go_live_at', 'uploads_open'], ['shares'], row_limit=50),
+                    'Go-live per phase as DataRun applies it (UTC): until uploads open, no share counts as late.'),
         'kpi_done': ('ITN — Share done / نسبة المنجز', p, big_number(p, 'share_done', number_format='.1%'),
                      'Done shares ÷ shares.'),
         'kpi_overrunning': ('ITN — Overrunning / متأخرة عن نهايتها', p, big_number(p, 'overrunning'),
@@ -323,7 +339,8 @@ with app.app_context():
         'behind_plan': ('ITN — Behind plan / المتأخرة عن الخطة', p,
                         table_raw(p, ['phase', 'district', 'locality_name', 'locality_code', 'team_code',
                                       'supervisor_team', 'officer_code', 'planned_day', 'expected_end_day',
-                                      'coverage_state', 'last_workday', 'remaining_nets', 'late_start',
+                                      'start_date', 'expected_end_date', 'coverage_state', 'last_workday',
+                                      'last_report_at', 'remaining_nets', 'late_start',
                                       'overrunning', 'left_behind'],
                                   ['remaining_nets'], filters=['late_start OR overrunning OR left_behind']),
                         'The officer\'s working list: shares late to start, overrunning, or left behind.'),
@@ -360,7 +377,7 @@ with app.app_context():
     charts = {key: upsert_chart(db, title, dset, params, admin_id, desc)
               for key, (title, dset, params, desc) in specs.items()}
     rows = [
-        [('as_of', 12, 18)],
+        [('as_of', 8, 18), ('go_live', 4, 18)],
         [('kpi_done', 3, 20), ('kpi_overrunning', 3, 20), ('kpi_late_start', 3, 20), ('kpi_nets', 3, 20)],
         'Coverage and plan / التغطية والخطة',
         [('coverage', 7, 50), ('quantities', 5, 50)],
@@ -380,7 +397,9 @@ with app.app_context():
         db.session.flush()
     dash.dashboard_title = DASHBOARD_TITLE
     dash.published = False
-    dash.description = 'Unpublished review draft of the ITN 2026 operations room dashboard (roadmap B7).'
+    dash.description = ('Review copy of the ITN 2026 operations room dashboard on generated data (itn_review).'
+                        if REVIEW else
+                        'Unpublished review draft of the ITN 2026 operations room dashboard (roadmap B7).')
     dash.position_json = json.dumps(layout(rows, charts))
     dash.json_metadata = json.dumps(metadata(charts, ds))
     dash.slices = list(charts.values())

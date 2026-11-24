@@ -132,6 +132,8 @@ can be replaced behind it; its columns, key and types stay fixed.
 | `past_pace_people`, `days_at_past_pace` | The district's past pace in people per team-day (`itn_parameter`), and planned people ÷ that pace |
 | `listed_households` | Count of the locality's `reference_entry` rows that existed before the campaign (no first activity), counted once per locality: on its first share, 0 on any other assignment there |
 | `officer_code` | `itn_officer_team`, falling back to `supervisor_team` until the list exists |
+| `start_date`, `expected_end_date` | The planned and expected end days dated by the [calendar](#calendar), moved later when uploads open later for the area |
+| `go_live_at`, `go_live_scope`, `uploads_open` | DataRun's go-live rule for the locality (`go_live_rule`), chosen as the platform chooses it (see [Calendar](#calendar)) |
 
 DataRun holds no planned houses. Households are measured against
 `listed_households`.
@@ -164,8 +166,8 @@ them before writing anything. They hold no personal data.
 
 | Table | One row per | Columns |
 | --- | --- | --- |
-| `itn_parameter` | parameter, optionally per phase, day or scope | `parameter`, `phase`, `day`, `scope` (a district code or a submission uid), `value`. It holds the highlight thresholds, each phase's distribution-day dates, any submissions the owner declares as tests, and each district's past pace. |
-| `itn_officer_team` | team | `team_uid`, `officer_code`. A supervisor or warehouse list is expanded to teams on load. A team with two officers fails the check. |
+| `itn_parameter` | parameter, optionally per phase, day or scope | `parameter`, `phase`, `day`, `scope` (a district code or a submission uid), `value`. It holds the highlight thresholds, each phase's first day or distribution-day dates, any submissions the owner declares as tests, and each district's past pace. |
+| `itn_officer_team` | team | `team_uid`, `officer_code`. The file lists every supervisor, written from DataRun by `itn.py officer-list`; the operation room types an officer code next to each, and the load expands it to the supervisor's teams. A row may also name a team or warehouse. Rows still empty keep the supervisor as officer. A team with two officers fails the check. |
 
 **Past pace.** Each district's median people served per team per reported day
 in earlier campaigns, computed by
@@ -189,13 +191,30 @@ Every 2026 district has a pace ([itn010](provenance/itn010_configuration_time_ba
 - **Days are counted within a phase.** The planned day (`assignment.start_day`,
   1–6) counts within its phase, and one activity holds all three phases. So one
   start date cannot date every phase.
-- **The dates are inputs.** Each phase's distribution-day dates are rows of
-  `itn_parameter` (phase, day, date). Phase 1 day 1 follows
-  `activity.start_date` once it is set.
-- **Days can be skipped.** Dates are listed per day rather than derived as
-  "day 1 + n", because distribution days are not always consecutive. Until
-  phase 1's dates are listed, it runs on consecutive days from
-  `activity.start_date`. `itn_distribution_day` resolves the dates.
+- **A phase's dates come from the first of these that exists**
+  (`itn_distribution_day`):
+  1. a date for each of its days (`distribution_date` rows of
+     `itn_parameter`), for when distribution days are not consecutive;
+  2. its first day (a `phase_start` row), followed by consecutive days;
+  3. for phase 1 only, `activity.start_date`. Phase 1 follows the activity
+     once its start date is set, and needs no row.
+- **Go-live.** DataRun holds uploads until the go-live rule that applies to
+  the locality. Analytics reads the same rules and picks one as `GoLivePolicy`
+  does: the nearest area in the locality's org-unit path first, the
+  campaign-wide rule last, and at one level a rule for the distribution form
+  before a rule for every form.
+  - **A share never starts before uploads open for its area.** Its dates move
+    later by the gap. So a postponement set only through the go-live, or a
+    district opened later by its own rule, moves those shares' dates with it.
+  - **A phase without dates** takes its first day from an area rule that
+    covers the share. It never takes it from the campaign-wide rule, which
+    dates phase 1.
+  - **Lateness counts only while uploads are open** (One current status, below).
+  - **Training and tests follow the calendar alone.** The go-live never marks
+    a visit as training, so a stale rule can delay lateness but never hide an
+    upload. Rules are deleted outright in DataRun, so a deleted rule may linger
+    in the synced copy; a counted visit in an area the rules still close is
+    listed by a check.
 - **Until dates are set,** analytics works in planned days, and "behind plan"
   compares planned day with reported workday.
 - **Time basis.** Stored times are UTC: the phone sends UTC and the server
@@ -286,6 +305,9 @@ In the rules below, "locality" means the share on a split locality.
   passed, and the team has reported on another locality since.
 - **Before dates are set,** each date comparison above uses the team's latest
   reported workday instead.
+- **Only while uploads are open.** Late start, overrunning and left behind
+  count only once the share's go-live has passed, so a postponed start shows
+  no lateness.
 - **Why the end is derived.** The planned day is a start day, and large
   localities are planned to take several days ([operational context](ITN_OPERATIONAL_CONTEXT.md)).
   The route encodes their length only by spacing, so the derived end has two
@@ -378,6 +400,8 @@ the result.
 - **Totals across grains:** nets and people summed from households equal the
   locality sums at campaign, phase and team level.
 - **Officer list:** no team has two officers.
+- **Go-live:** counted visits on shares whose go-live rule says uploads are
+  not open are listed: an early release, or synced rules behind DataRun.
 - **Form versions:** active submissions on a template version this contract
   does not map are listed.
 - **Statuses:** statuses outside the six known values are listed.
@@ -489,6 +513,6 @@ operations settle it differently.
 | Scope of the card-number check | Within a locality (reviewers' tiers) |
 | "Children" fields | Reported as recorded |
 | Name matching | `itn_normalise_name()`: diacritics and tatweel removed, alef, yaa and taa marbuta forms unified, spaces collapsed |
-| Officer split | By supervisor team until the operation room's list arrives |
+| Officer split | By supervisor until the operation room types officer codes into the supervisor list |
 | Thresholds | The legacy values above |
-| Phases 2 and 3 dates | Added to `itn_parameter` when known |
+| Phases 2 and 3 dates | A `phase_start` row each when known, or an area go-live rule in DataRun; until then planned days only |

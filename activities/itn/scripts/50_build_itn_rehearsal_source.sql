@@ -4,7 +4,8 @@
 --
 -- Configuration tables are views over public. assignment and reference_entry also union an *_extra table, where the
 -- rehearsal adds helper assignments (no plan values) and entries created during the campaign. The observation tables
--- (data_submission, events, tall_canonical, held_submission) are empty copies of public's columns.
+-- (data_submission, events, tall_canonical, held_submission) and go_live_rule are empty copies of public's columns,
+-- so each rehearsal sets its own go-live rules.
 
 \set ON_ERROR_STOP on
 BEGIN;
@@ -35,5 +36,6 @@ CREATE TABLE :"tgt".data_submission AS SELECT * FROM :"src".data_submission WITH
 CREATE TABLE :"tgt".events AS SELECT * FROM :"src".events WITH NO DATA;
 CREATE TABLE :"tgt".tall_canonical AS SELECT * FROM :"src".tall_canonical WITH NO DATA;
 CREATE TABLE :"tgt".held_submission AS SELECT * FROM :"src".held_submission WITH NO DATA;
+CREATE TABLE :"tgt".go_live_rule AS SELECT * FROM :"src".go_live_rule WITH NO DATA;
 
 COMMIT;

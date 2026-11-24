@@ -104,6 +104,8 @@ SELECT
     s.expected_end_day,
     s.start_date,
     s.expected_end_date,
+    s.go_live_at,
+    s.uploads_open,
     s.has_plan,
     (s.plan_shares > 1) AS split,
     s.planned_nets,
@@ -125,10 +127,11 @@ SELECT
     st.finished,
     l.last_report_at,
     l.last_workday,
-    coalesce(l.share_key IS NULL AND st.start_passed, false) AS late_start,
-    coalesce(NOT st.finished AND st.end_passed, false) AS overrunning,
-    coalesce(upper(l.status) = 'IN_PROGRESS' AND st.end_passed AND tl.last_report_at > l.last_report_at, false)
-        AS left_behind,
+    -- lateness counts only while uploads are open for the share's area (go-live rule)
+    coalesce(s.uploads_open AND l.share_key IS NULL AND st.start_passed, false) AS late_start,
+    coalesce(s.uploads_open AND NOT st.finished AND st.end_passed, false) AS overrunning,
+    coalesce(s.uploads_open AND upper(l.status) = 'IN_PROGRESS' AND st.end_passed
+             AND tl.last_report_at > l.last_report_at, false) AS left_behind,
     CASE WHEN st.finished THEN 0 ELSE greatest(coalesce(s.planned_nets, 0) - coalesce(q.nets_given, 0), 0) END
         AS remaining_nets,
     round(s.planned_nets * least(greatest((1 - s.planned_day + 1) / sp.span, 0), 1)) AS expected_nets_d1,
@@ -192,7 +195,9 @@ COMMENT ON MATERIALIZED VIEW :"tgt".itn_locality_progress IS
   'current status from each team''s latest report, late start, overrunning, left behind, remaining need and nets and '
   'people expected by each day. Training uploads and declared tests are left out. Finished: done, not targeted or '
   'MERGED. Dates are compared in Yemen time at refresh time (every refresh run); before dates exist, the team''s '
-  'latest reported workday is used.';
+  'latest reported workday is used. Lateness counts only while uploads are open for the share''s area.';
+COMMENT ON COLUMN :"tgt".itn_locality_progress.uploads_open IS
+  'DataRun accepts this share''s distribution uploads at refresh time (go-live rule passed, or no rule).';
 COMMENT ON COLUMN :"tgt".itn_locality_progress.first_workday IS
   'The first reported workday on the share: the actual start day, as the legacy operation-room Facts sheets kept it.';
 COMMENT ON COLUMN :"tgt".itn_locality_progress.days_reported IS

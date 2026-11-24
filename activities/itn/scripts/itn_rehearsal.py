@@ -9,20 +9,24 @@ Steps:
 3. Load everything with COPY, build itn_rehearsal with the same SQL files as the live build, and compare every case's
    expected answers. Fixture expectations are computed here, independently, from the fixture files.
 
-The rehearsal calendar below is fictional and lives only in itn_rehearsal.itn_parameter.
+The rehearsal calendar below is fictional and lives only in itn_rehearsal.itn_parameter and the go-live rules in
+itn_rehearsal_src. review_data() (`itn.py review-data`) builds the separate itn_review target instead: generated data
+with phase 1 halfway through, for reviewing the dashboard.
 """
 import csv
 import io
 import json
 import sys
 from collections import Counter, defaultdict
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 
 import itn
 
 RSRC, RTGT = itn.TARGETS['rehearsal']
 TEMPLATE = 'Tcf3Ks9ZRpB'
 # Rehearsal calendar, relative to today: phase 1 in the past so lateness can be tested, phases 2 and 3 ahead.
+# Phase 1 has a date per day, phase 3 a phase_start row, and phase 2 none: one phase-2 district gets its first day
+# from its own go-live rule (go_live_rules below).
 TODAY = date.today()
 DAY1 = {1: TODAY - timedelta(days=8), 2: TODAY + timedelta(days=6), 3: TODAY + timedelta(days=20)}
 FIXTURES = itn.HERE.parent / 'fixtures' / 'staging_2026-11-19'
@@ -384,6 +388,8 @@ def rehearse(volume=False):
     print(f"loading {len(rows['data_submission'])} submissions, {len(rows['events'])} events, "
           f"{len(rows['tall_canonical'])} values")
     itn.psql(copy_script(rows), 'public', RSRC)
+    rules_sql, rules = go_live_rules(gen, fixture_orgs)
+    itn.psql('BEGIN;\n' + rules_sql + 'COMMIT;\n', 'public', RSRC)
     if volume:
         itn.run_file('52_load_itn_rehearsal_volume.sql', 'public', RSRC)
     itn.run_file('51_index_itn_rehearsal_source.sql', 'public', RSRC)  # indexes and statistics, as public has
@@ -391,8 +397,10 @@ def rehearse(volume=False):
     itn.run_file('10_build_itn_work_inputs.sql', RSRC, RTGT)
     itn.load_inputs(RSRC, RTGT)
     cal = ''.join(f"INSERT INTO \"{RTGT}\".itn_parameter (parameter, phase, day, scope, value, note) VALUES "
-                  f"('distribution_date', {p}, {d}, '', '{DAY1[p] + timedelta(days=d - 1)}', 'rehearsal calendar') "
-                  f"ON CONFLICT DO NOTHING;\n" for p in DAY1 for d in range(1, 7))
+                  f"('distribution_date', 1, {d}, '', '{DAY1[1] + timedelta(days=d - 1)}', 'rehearsal calendar') "
+                  f"ON CONFLICT DO NOTHING;\n" for d in range(1, 7))
+    cal += (f"INSERT INTO \"{RTGT}\".itn_parameter (parameter, phase, day, scope, value, note) VALUES "
+            f"('phase_start', 3, 0, '', '{DAY1[3]}', 'rehearsal calendar') ON CONFLICT DO NOTHING;\n")
     cal += ''.join(f"INSERT INTO \"{RTGT}\".itn_parameter (parameter, phase, day, scope, value, note) VALUES "
                    f"('declared_test', 0, 0, '{u}', '1', 'rehearsal case') ON CONFLICT DO NOTHING;\n"
                    for u in gen.declared)
@@ -400,7 +408,133 @@ def rehearse(volume=False):
     for f in BUILD:
         itn.run_file(f, RSRC, RTGT)
     ok = compare(gen, subs)
+    ok = calendar_tests(rules) and ok
     return refresh_tests() and ok
+
+
+def go_live_rules(gen, fixture_orgs):
+    """The rehearsal's go-live rules, as SQL, and the places they test (see calendar_tests)."""
+    excluded = set(gen.taken) | set(gen.case_loc.values()) | set(fixture_orgs)
+    in_list = ', '.join(f"'{u}'" for u in sorted(excluded) if u.isalnum())
+    picks = {}
+    for line in itn.psql(f"""
+SELECT 'subdistrict', x.subdistrict_code, sd.uid
+FROM (SELECT subdistrict_code FROM itn_work.itn_assignment_context
+      WHERE phase = 1 AND has_plan AND planned_day IS NOT NULL
+      GROUP BY 1 HAVING bool_and(locality_uid NOT IN ({in_list})) AND count(*) >= 5
+      ORDER BY count(*) DESC, 1 LIMIT 1) x
+JOIN public.org_unit sd ON sd.code = x.subdistrict_code AND sd.level = 4;
+SELECT 'district', x.district_code, d.uid
+FROM (SELECT district_code FROM itn_work.itn_assignment_context WHERE phase = 2
+      GROUP BY 1 HAVING bool_and(locality_uid NOT IN ({in_list})) ORDER BY 1 LIMIT 1) x
+JOIN public.org_unit d ON d.code = x.district_code AND d.level = 3;
+""", 'public', 'itn_work', tuples=True, readonly=True).splitlines():
+        kind, code, uid = line.split('\t')
+        picks[kind] = (code, uid)
+    closed, other_form = gen.case_loc['uploads-not-open'], gen.case_loc['done-full']
+    later = TODAY + timedelta(days=3)
+    rules = [  # uid, note, form, Yemen date opening at 00:00, org unit
+        ('RhGoLiveAll', 'campaign opens on phase 1 day 1', None, DAY1[1], None),
+        ('RhGoLiveLoc', 'a rule for the form keeps one locality closed', TEMPLATE, later, closed),
+        ('RhGoLiveLo2', 'an every-form rule at the same level, already open', None, DAY1[1], closed),
+        ('RhGoLiveOth', 'a rule for another form, ignored', 'oHpNiSgUOT4', later, other_form),
+        ('RhGoLiveSub', 'a subdistrict opens two days late', None, DAY1[1] + timedelta(days=2), picks['subdistrict'][1]),
+        ('RhGoLiveDis', 'a phase-2 district dated by its own rule', None, DAY1[2], picks['district'][1]),
+    ]
+    def literal(value):
+        return f"'{value}'" if value else 'NULL'
+
+    sql = ''.join(
+        f"INSERT INTO \"{RSRC}\".go_live_rule (id, uid, note, form_uid, live_from, activity_uid, org_unit_uid) "
+        f"VALUES ({990_000_000_000 + i}, '{uid}', 'rehearsal: {note}', {literal(form)}, '{day} 00:00+03', "
+        f"'{itn.ACTIVITY_UID}', {literal(ou)});\n"
+        for i, (uid, note, form, day, ou) in enumerate(rules, start=1))
+    return sql, {'closed': closed, 'other_form': other_form, 'later': later,
+                 'subdistrict': picks['subdistrict'][0], 'district': picks['district'][0]}
+
+
+def calendar_tests(rules):
+    """Calendar sources and go-live rules: each group of plan shares gets the dates and the upload state it should."""
+    print('\n== calendar and go-live tests (itn_rehearsal)')
+    expected_date = {  # first distribution day of each group's shares; None: the share has no dates
+        'closed by a rule for the form': rules['later'], 'rule for another form ignored': DAY1[1],
+        'subdistrict opens two days late': DAY1[1] + timedelta(days=2), 'phase 1': DAY1[1],
+        'phase-2 district dated by its rule': DAY1[2], 'phase 2': None, 'phase 3': DAY1[3]}
+    closed_groups = {'closed by a rule for the form', 'phase-2 district dated by its rule'}
+    cases = ' '.join(f"WHEN '{g}' THEN date '{d}' + planned_day - 1" for g, d in expected_date.items() if d)
+    sql = f"""
+SELECT 'cal', phase, day, distribution_date, date_source FROM "{RTGT}".itn_distribution_day;
+WITH c AS (
+    SELECT c.*, CASE WHEN c.locality_uid = '{rules['closed']}' THEN 'closed by a rule for the form'
+                     WHEN c.locality_uid = '{rules['other_form']}' THEN 'rule for another form ignored'
+                     WHEN c.subdistrict_code = '{rules['subdistrict']}' THEN 'subdistrict opens two days late'
+                     WHEN c.district_code = '{rules['district']}' THEN 'phase-2 district dated by its rule'
+                     ELSE 'phase ' || c.phase END AS grp
+    FROM "{RTGT}".itn_assignment_context c
+    WHERE c.has_plan AND c.planned_day IS NOT NULL
+)
+SELECT 'grp', grp, count(*),
+       count(*) FILTER (WHERE start_date IS NOT DISTINCT FROM CASE grp {cases} END),
+       count(*) FILTER (WHERE uploads_open)
+FROM c GROUP BY grp;
+SELECT 'chk', failing FROM "{RTGT}".itn_fact_check WHERE check_name LIKE 'counted visits where the go-live rule%';
+"""
+    failures, calendar, groups = [], {}, set()
+    for line in itn.psql(sql, RSRC, RTGT, tuples=True, readonly=True).splitlines():
+        f = line.split('\t')
+        if f[0] == 'cal':
+            calendar[(int(f[1]), int(f[2]))] = (f[3], f[4])
+        elif f[0] == 'grp':
+            name, n, dated, opened = f[1], int(f[2]), int(f[3]), int(f[4])
+            groups.add(name)
+            print(f'{name}: {n} shares, {dated} dated as expected, {opened} open')
+            if dated != n:
+                failures.append(f'{name}: {n - dated} of {n} shares have unexpected dates')
+            if opened != (0 if name in closed_groups else n):
+                failures.append(f'{name}: {opened} of {n} shares open for uploads')
+        elif f[0] == 'chk' and f[1] != '1':
+            failures.append(f'the check on counted visits in closed areas should count 1, not {f[1]}')
+    want = {(1, d): (str(DAY1[1] + timedelta(days=d - 1)), 'itn_parameter') for d in range(1, 7)}
+    want.update({(3, d): (str(DAY1[3] + timedelta(days=d - 1)), 'phase_start') for d in range(1, 7)})
+    if calendar != want:
+        failures.append(f'calendar: expected {sorted(want.items())}, got {sorted(calendar.items())}')
+    if groups != set(expected_date):
+        failures.append(f'groups: expected {sorted(expected_date)}, got {sorted(groups)}')
+    for msg in failures:
+        print(f'FAIL {msg}')
+    print('Calendar and go-live tests passed.' if not failures else f'{len(failures)} calendar test(s) failed.')
+    return not failures
+
+
+def review_data():
+    """Build the itn_review target: generated data with phase 1 on its fourth day (days 1-3 past, today partly
+    reported), phases 2 and 3 ahead and no named cases, so the dashboard can be reviewed on a realistic picture
+    before real uploads exist. The Superset review copy reads it (dashboards/README.md)."""
+    src, tgt = itn.TARGETS['review']
+    now = datetime.now(timezone.utc).replace(microsecond=0, tzinfo=None)
+    today = (now + YEMEN).date()
+    day1 = {1: today - timedelta(days=3), 2: today + timedelta(days=11), 3: today + timedelta(days=25)}
+    print(f'== review data: phase 1 day 1 = {day1[1]}, uploads until {now:%Y-%m-%d %H:%M} UTC')
+    itn.run_file('50_build_itn_rehearsal_source.sql', 'public', src)
+    itn.psql(f"INSERT INTO \"{src}\".go_live_rule (id, uid, note, form_uid, live_from, activity_uid, org_unit_uid) "
+             f"VALUES (990000000001, 'RvGoLiveAll', 'review: campaign opens on phase 1 day 1', NULL, "
+             f"'{day1[1]} 00:00+03', '{itn.ACTIVITY_UID}', NULL);\n", 'public', src)
+    itn.run_file('52_load_itn_rehearsal_volume.sql', 'public', src, variables={
+        'day1_p1': day1[1], 'day1_p2': day1[2], 'day1_p3': day1[3], 'as_of': f'{now:%Y-%m-%d %H:%M:%S}',
+        'variety': 'true'})
+    itn.run_file('51_index_itn_rehearsal_source.sql', 'public', src)
+    itn.run_file('10_build_itn_work_inputs.sql', src, tgt)
+    itn.load_inputs(src, tgt)
+    cal = ''.join(f"INSERT INTO \"{tgt}\".itn_parameter (parameter, phase, day, scope, value, note) VALUES "
+                  f"('phase_start', {p}, 0, '', '{d}', 'review calendar') ON CONFLICT DO NOTHING;\n"
+                  for p, d in day1.items())
+    itn.psql('BEGIN;\n' + cal + 'COMMIT;\n', src, tgt)
+    for f in BUILD:
+        itn.run_file(f, src, tgt)
+    print(itn.refresh(src, tgt, force=True))
+    print(itn.psql(f"""SELECT phase, coverage_state, count(*) AS shares, sum(late_start::int) AS late_start,
+       sum(overrunning::int) AS overrunning, sum(left_behind::int) AS left_behind, sum(nets_given) AS nets_given
+FROM "{tgt}".itn_locality_progress GROUP BY 1, 2 ORDER BY 1, 3 DESC;""", src, tgt, readonly=True))
 
 
 def compare(gen, subs):

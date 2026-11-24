@@ -19,6 +19,12 @@ rules come from the [contract](../ITN_OPERATIONAL_ANALYTICS_CONTRACT.md) and the
 
 - **Publication:** the dashboard stays unpublished until the owner approves it. Changes go through the scripts,
   which are idempotent.
+- **Review copy:** the same dashboard on generated data, so it can be reviewed before real uploads exist.
+  - `itn.py review-data` builds the `itn_review` schema: the real route and plan, with generated uploads showing phase
+    1 on its fourth day. Days 1–3 are reported, today partly, and some villages are late, overrunning, off plan or
+    raise household checks. The data is frozen when it is built; rerun it to move it to a new day.
+  - `--review` after `python -` makes both scripts work on that copy: its own datasets on `itn_review`, charts marked
+    `[review data]`, and the slug `itn-2026-operations-review`. Changes to the specification are applied to both.
 
 ## Datasets
 
@@ -79,10 +85,13 @@ Progress already leaves them out.
 
 1. **As of:**
    - the newest submission time and the last successful refresh, from the refresh log;
-   - with a warning when the newest sync is older than 2 hours.
+   - with a warning when the newest sync is older than 2 hours;
+   - beside it, **uploads open:** the go-live per phase as DataRun applies it. Until it passes, nothing counts as
+     late.
 2. **Coverage:** shares by state, per phase and district (stacked bars), with drill-down to the shares.
 3. **Behind plan:** the shares that are late starting, overrunning or left behind.
-   - Columns: team, supervisor, locality, start and expected end, last report, remaining nets.
+   - Columns: team, supervisor, officer, locality, start and expected end (day and date), last report, remaining
+     nets.
    - This is the officer's working list.
 4. **Nets against expected:** expected nets by day against nets given by workday, per phase (B3).
 5. **Quantities against plan:** by district, warehouse, supervisor and team.
@@ -98,11 +107,11 @@ Progress already leaves them out.
 | Asset | Superset id | Created | Notes |
 | --- | --- | --- | --- |
 | Dashboard `itn-2026-operations` | 209 | 2026-11-24 | Unpublished draft for review |
-| Dataset `itn_locality_progress` | 218 | 2026-11-24 | 28 metrics |
+| Dataset `itn_locality_progress` | 218 | 2026-11-24 | 29 metrics |
 | Dataset `itn_visit_fact` | 219 | 2026-11-24 | 5 metrics |
 | Dataset `itn_household_fact` | 220 | 2026-11-24 | 26 metrics: 8 named, plus one count per flag column |
 | Dataset `itn_refresh_log` | 221 | 2026-11-24 | 1 metric |
-| Charts | 880–892 | 2026-11-24 | As of, four KPIs, coverage, behind plan, quantities, expected and given by day, team pace, household checks and detail |
+| Charts | 880–893 | 2026-11-24 | As of, uploads open, four KPIs, coverage, behind plan, quantities, expected and given by day, team pace, household checks and detail |
 
-The validator found all 60 metrics running and all 13 charts attached. The household facts are still empty, so most
-charts show the plan only until uploads arrive.
+The validator found all 61 metrics running and all 14 charts attached. The live facts stay empty until uploads open,
+so the live draft shows the plan only; the review copy shows a phase in progress.
