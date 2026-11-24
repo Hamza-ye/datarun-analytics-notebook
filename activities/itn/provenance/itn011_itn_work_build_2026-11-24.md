@@ -83,3 +83,19 @@ first run covered all phases, on lists synced by 2026-11-24.
   removal: two households can share a head's name.
 - **Check ratio:** each locality's row also carries planned people per listed household, for the ratio the owner
   may use to judge list completeness.
+
+## A4: visit and household facts (built; to be tested on A5)
+
+`itn_visit_fact` and `itn_household_fact` are materialized views with unique indexes on `submission_uid` and
+`household_row_id`. Both are registered in the disposition check as observed candidates.
+
+- **Source join:** the platform contract's active value join. Visit fields are the root canonical paths; household
+  fields are the `householdnames.*` paths.
+- **Removed rows:** a household row counts only while its `_id` is still in the current payload.
+- **Labels:**
+  - Team columns are the submitting team's.
+  - Place and plan columns come from the locality's share: the submitting team's own share, else the first one.
+  - A released upload takes its arrival time from `held_submission`.
+
+On the live source both facts are empty, because the go-live guard still holds every upload. All their checks pass
+(0 submissions, 0 visits, 0 household rows). They are tested on the A5 rehearsal set next.
