@@ -5,22 +5,28 @@ activity `xuWrotiHywD`). It covers what to build, in what order, what each piece
 depends on, and how to know it is done. It covers analytics only: dashboards,
 live Excel reports, presentations and the tools behind them.
 
+**Status, 2026-11-24.** This revision follows a review against standard practice
+and the A1 configuration profile
+([itn009](provenance/itn009_itns2026_synced_configuration_2026-11-24.md)). Day 1
+is probably Saturday 2026-11-28 and may move, so the P0 set targets that date.
+
 - **Who it is for:** agents building ITN analytics in this repository, and the
   activity owner reviewing scope.
 - **How it relates to other documents:** durable rules belong in the activity
-  contract (deliverable A2), not here. Measured progress goes into dated
-  checkpoints under [provenance/](provenance/). When a deliverable is done,
-  update this file in place; do not append to it.
-- **Sources of the needs:** the question catalogue and operation-room needs in
-  [itn001](provenance/itn001_orientation_checkpoint_2026-11-18.md) (sections 5,
-  7 and 8), the open questions in
-  [itn002](provenance/itn002_planning_documents_vs_datarun_2026-11-19.md), and
-  [ITN_OPERATIONAL_CONTEXT](ITN_OPERATIONAL_CONTEXT.md).
+  contract (A2), not here. Measured progress goes into dated checkpoints under
+  [provenance/](provenance/). When a deliverable is done, update this file in
+  place; do not append to it.
+- **Sources of the needs:**
+  - the question catalogue and operation-room needs in [itn001](provenance/itn001_orientation_checkpoint_2026-11-18.md), sections 5, 7 and 8;
+  - the open questions in [itn002](provenance/itn002_planning_documents_vs_datarun_2026-11-19.md);
+  - [ITN_OPERATIONAL_CONTEXT](ITN_OPERATIONAL_CONTEXT.md);
+  - the owner's design principles below.
 
 ## Problem statement
 
-The campaign runs in three phases across about 13,860 localities and 604 teams;
-these are the counts documented on 2026-11-19, and A1 re-measures them. The
+The campaign runs in three phases: 13,862 locality assignments for 604 field
+teams, supervised by 148 supervisor teams from 107 warehouses
+([itn009](provenance/itn009_itns2026_synced_configuration_2026-11-24.md)). The
 operation room has to see while teams are still in the field:
 
 - which localities are left behind;
@@ -28,48 +34,157 @@ operation room has to see while teams are still in the field:
 - where quantities are off plan;
 - which household records look doubtful.
 
-In earlier campaigns this depended on hand-built Excel workbooks whose
-highlight rules broke (`#REF!`). Problems such as nonsense names surfaced only
-after the campaign. No ITN contract, SQL, dashboard or report exists yet.
-Production configuration (teams, templates, assignments) is now synced, so the
-foundations can be built and rehearsed before the first real submissions.
+**The legacy way.** An ETL tool (Pentaho) loaded wide tables into a local
+database, and Excel workbooks connected to it were refreshed by hand; before
+that, Kobo exports were pasted into raw sheets. The highlight rules broke
+(`#REF!`), and problems such as nonsense names surfaced only after the campaign.
+
+**What is ready.** Production configuration is synced:
+
+- the plan inputs (`phase`, `itns`, `population`) in `assignment.properties_map`;
+- the supervisor links;
+- the stock and supervision forms;
+- household names for all four governorates.
+
+No submissions exist yet, and no ITN contract, SQL, dashboard or report exists.
 
 ## Goals
 
 1. **Same-day visibility.** Every synced distribution report appears in the
-   operation room's views within 30 minutes of its sync, at every level from
-   household to campaign.
+   dashboard and the Excel workbooks within 30 minutes of its sync, at every
+   level from household to campaign.
 2. **Action during the campaign.** On every distribution day, each operation-room
    officer gets their list of:
    - localities not started or behind plan;
    - teams off pace;
-   - household candidates (duplicates, doubtful names, split families).
+   - household candidates (repeats, doubtful names, split families).
 3. **Numbers people can trust.** Every figure reconciles to active DataRun rows
    and to the plan, keeps its lineage, and shows the time it reflects.
-4. **One source behind every output.** Superset dashboards, Excel workbooks and
-   presentations read the same `itn_work` relations, so they agree with each
-   other.
-5. **Ready before phase 1 day 1,** rehearsed on synthetic and staging data first.
+4. **One source behind every output.** Superset, Excel and presentations read the
+   same few `itn_work` relations, so they agree.
+5. **Ready by phase 1 day 1,** probably 2026-11-28.
+
+## Design principles
+
+These are the owner's principles. Each is supported by standard practice; the
+caveat under each is the point that matters most when applying it.
+
+1. **The lowest level where a value makes sense is its source of truth:**
+   - the household row for people, nets, card number and list entry;
+   - the visit for status, workday and timings;
+   - the assignment for the plan and the locality's current state.
+
+   Higher levels are summed when asked, not stored
+   ([Kimball, grain](https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/grain/)).
+   *Caveat:* ratios, current status and distinct counts do not add up. Rebuild
+   them at each level: divide sums, and keep one status per locality
+   ([Kimball, additive facts](https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/additive-semi-additive-non-additive-fact/)).
+2. **Few, wide tables, and nothing stored that a sibling can compute.**
+   - Checks are columns on the rows they judge.
+   - Roll-ups are metrics, not tables.
+   - Start with views, and materialize only what is measured to be slow
+     ([dbt, marts](https://docs.getdbt.com/best-practices/how-we-structure/4-marts)).
+
+   *Caveat (fan-out):* a row may carry labels from a coarser level (district,
+   team, visit status) but never its measures. Planned nets copied onto
+   household rows get counted again by every sum
+   ([Looker, symmetric aggregates](https://docs.cloud.google.com/looker/docs/best-practices/understanding-symmetric-aggregates)).
+3. **Traceable and drillable.**
+   - Every figure opens to its source rows: submission, row id, team, locality
+     and day.
+   - It can be filtered at every level.
+   - It can be exported to its lowest meaningful level
+     ([Kimball, degenerate dimension](https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/degenerate-dimension/)).
+
+   *Caveat:* Superset's Drill to Detail returns only rows of the chart's own
+   dataset, so household charts must be built on the household dataset. Bulk
+   exports go through Excel or SQL, because Superset caps chart rows
+   ([drill to detail](https://preset.io/blog/drill-down-and-drill-by/)).
+4. **Inputs enter through thin interfaces.** Phase, target nets, target
+   population, phase dates and the officer split each enter through one small
+   relation. Its source can be replaced behind it without changing anything
+   downstream
+   ([dbt, staging](https://docs.getdbt.com/best-practices/how-we-structure/2-staging),
+   [seeds](https://docs.getdbt.com/docs/build/seeds)).
+   *Caveat:* the interface must keep a fixed key, column names and types
+   ([PostgreSQL, CREATE VIEW](https://www.postgresql.org/docs/current/sql-createview.html)),
+   and it must record its source. A change of source is one reconciled switch.
+5. **Simple, readable, and not blocked by design.**
+   - A person can read the object list below and know what each object holds.
+   - One command refreshes everything.
+   - No logic is hidden in spreadsheets.
+   - Excel connects directly, as in the legacy setup, with proper settings.
+   - There are no access restrictions for now.
+
+   *Caveat:* even unrestricted, the database login is read-only. Saved
+   workbooks hold household names, so the files stay within the operation room.
+
+**Modelling rules every object follows:**
+
+- Each object declares its grain and its unique key.
+- Measures live only at their own grain.
+- Ratios divide sums.
+- Status and distinct counts are rebuilt at each level.
+- Filter columns carry the same name in every relation, because Superset
+  filters cross datasets only through matching names
+  ([filter scoping](https://docs.preset.io/docs/scoping-a-filter)).
+- Each metric has one home: an SQL column or a Superset dataset metric, never
+  both.
+
+## The analytics surface
+
+The whole of `itn_work` for phases A and B is the following.
+
+| Object | Kind | One row per | Holds |
+| --- | --- | --- | --- |
+| `itn_assignment_context` | view | locality assignment | **The input interface and shared context**, described below |
+| `itn_visit_fact` | materialized view | distribution submission | Status and its details, workday, timings, a late flag, a different-day flag, lineage, and the context columns |
+| `itn_household_fact` | materialized view | household row | Quantities, listed or new, the normalised name, plausibility and candidate flags with their group keys, lineage, and the context columns |
+| `itn_locality_progress` | view | locality assignment | Plan, current status (one rule), household sums, flags for no report, behind plan and left behind, and remaining need |
+| `itn_parameter` | table, tracked input | parameter | Highlight thresholds and each phase's day-1 date |
+| `itn_officer_team` | table, tracked input | team | The officer code that follows each team |
+| `itn_refresh_log` | table | refresh run | The newest source time seen, refresh finish time, check results, and candidate counts per check |
+| `itn_normalise_name()` | function | — | The one Arabic name normalisation, used by every check |
+
+**What `itn_assignment_context` carries:**
+
+- **From `properties_map` today:** phase, planned nets, planned people and
+  coordinates.
+- **From DataRun links:** team, supervisor and warehouse.
+- **From the reference list:** the number of names on the list per locality,
+  which is the households denominator, because DataRun holds no planned houses.
+- **From the tracked inputs:** the officer code and the phase dates.
+- **Provenance:** a `plan_source` column.
+
+**Computed at query time:**
+
+- **In Superset:** roll-ups from team up to phase; ratios, shares, pace and
+  forecast as dataset metrics; candidate counts as sums of flags; Drill to
+  Detail.
+- **In Excel:** pivots for team by day and the phase overview. Filters for
+  officer, status and flags run in the database.
+
+**Not built:** separate progress, quantity, pace or candidate views; team-by-day
+or roll-up tables; Excel-only views; a stored list-health table; a copied plan
+table. Phase C adds one object, `itn_stock_movement_fact`, once the stock forms
+carry data.
 
 ## Non-goals
 
 - **No production changes or migration.**
   - No writes to DataRun or its synced `public` tables: no form, assignment,
     team, user or data changes, and no imports.
-  - The legacy household migration package is paused.
-  - Operations own DataRun; analytics follows it.
-- **No formal triage categories or rules.** The owner does not want issues
-  sorted into categories. Reports show measures and candidates, and the
-  operation room decides what needs action now and what waits for the review
-  pass.
-- **No automatic corrections.** Duplicate and name checks list candidates.
-  Nothing is removed or edited by analytics.
+  - The legacy household migration package is paused. Analytics follows
+    DataRun.
+- **No formal triage categories or rules.** Reports show measures and
+  candidates, and the operation room decides what needs action now and what
+  waits for the review pass.
+- **No automatic corrections.** Checks flag; nothing is removed or edited.
 - **No real-time streaming.** "Live" means as of the last sync plus the refresh
-  cycle (goal 1).
+  cycle.
 - **No write-back from Excel.** The review workbook's import path stays future
   work in `upstream/data_submission_review/`.
-- **No platform bug fixes.** Mobile and server issues, such as the Expired
-  option offered on the progress field, go to the platform agents.
+- **No platform bug fixes.** Mobile and server issues go to the platform agents.
 
 ## Users and user stories
 
@@ -84,12 +199,11 @@ Follows a group of teams; the split changes every campaign.
 - As an officer, I want each team's pace in localities, households and nets, so
   that I can see who will not finish in six days, whatever the size of their
   villages.
-- As an officer, I want household candidates for my teams (the same household
-  served twice, a repeated card number, a new name that is already on the list,
-  doubtful names), so that I can ask the team to check before it leaves the area.
+- As an officer, I want household candidates for my teams (a list entry served
+  twice, a repeated card number, a new name already on the list), so that the
+  team can check before it leaves the area.
 - As an officer, I want my Excel workbook to refresh by itself with the same
-  highlights each time, so that I work from current data without rebuilding
-  formulas.
+  highlights, so that I work from current data without rebuilding anything.
 
 ### Operation-room head
 
@@ -100,7 +214,7 @@ Follows a group of teams; the split changes every campaign.
 
 ### Reviewer
 
-Works the post-campaign review pass.
+Works the post-phase review pass.
 
 - As a reviewer, I want every flagged visit and household with its source
   lineage, so that I can review them in Excel after the phase.
@@ -109,34 +223,28 @@ Works the post-campaign review pass.
 
 - As the owner, I want plan against achieved, coverage and a quality summary per
   phase and for the campaign, so that I can report results and trust them.
-- As the owner, I want to see before day 1 where the household lists are thin or
-  repeated, so that names can be fixed before teams depend on them.
 
 ### Analytics agent
 
-Builds the analytics.
+- As an agent, I want one contract and one small object list, so that every
+  output computes the same numbers from the same rows.
 
-- As an agent, I want one contract that fixes grains, statuses and metric
-  definitions, so that every output computes the same numbers.
-- As an agent, I want a rehearsal dataset with known answers, so that I can
-  prove each view before real data arrives.
+### Edge cases the design must survive
 
-### Edge cases the stories must survive
-
-- **Repeat visits.** A locality can have several reports: IN_PROGRESS then DONE,
-  or a later visit arriving as a new submission. On 2026-11-19 teams could not
-  edit a submission after sync; A1 re-checks this.
-- **Other statuses.** Localities can be REASSIGNED to another team, MERGED,
-  CANCELLED with a reason, or RESCHEDULED.
-- **Timing.** Uploads can be late, workdays can differ from the plan, and phone
-  clocks can be wrong.
+- **Repeat visits.** A locality can have several reports (IN_PROGRESS then
+  DONE). Because no team can edit after sync (itn009), a later visit arrives as
+  a new submission.
+- **Other statuses.** REASSIGNED to another team, MERGED, CANCELLED with a
+  reason, RESCHEDULED.
+- **Timing.** Late uploads, workdays that differ from the plan, wrong phone
+  clocks.
 - **Deletions and edits.** Submissions can be deleted. Household rows removed by
   an edit stay in `events` and `tall_canonical`, so they must be filtered out.
-- **Households.** Some are picked from the list, others are added new.
-- **Missing plan data.** Localities can have no names yet, and plan quantities
-  can be missing.
-- **Teams.** One team works in two governorates, some teams span districts, and
-  some teams have fewer than six planned days.
+- **Households.** Picked from the list or added new.
+- **Missing plan data.** 2 assignments have no plan fields; some localities have
+  no names.
+- **Teams.** One team works in two governorates, and some teams have fewer than
+  six planned days.
 
 ## Guardrails for every deliverable
 
@@ -150,175 +258,194 @@ Builds the analytics.
     versions, then active rows of `tall_canonical`, `events` and
     `data_submission`, filtered by the platform contract.
   - Never use pivots as a source.
-  - A household's reference uid arrives in `tall_canonical.value_text`.
-- **Where objects live.**
-  - Analytics objects go only in the `itn_work` schema, built from repository
-    SQL so they can be replayed.
-  - Profile with read-only queries.
+  - A household's list entry arrives in `tall_canonical.value_text`.
+- **Where things run.**
+  - Objects live in `itn_work` on `datarun_meta`, built from repository SQL that
+    passes the source and target schemas as psql variables, so the same SQL
+    builds a rehearsal copy.
+  - Profiling is read-only.
   - The local mirror is a disposable lab. Do not refresh it or check its
     freshness unless asked.
 - **Identifiers.** House code, coupon number and `house_uuid` belong to one
   campaign and never link campaigns ([operational context](ITN_OPERATIONAL_CONTEXT.md)).
   In 2026 a household is its `reference_entry` uid within ITNS2026.
 - **Personal data.**
-  - Household names appear only where the operation room needs them, behind
-    agreed access.
-  - Never put names in presentations or repository documents. Staff names and
-    phone numbers are not analytics inputs.
+  - There are no access restrictions for now (owner, 2026-11-24), and one
+    read-only login serves everyone.
+  - Household names never go into presentations or repository documents.
+  - Officers appear as codes, not staff names.
 - **Superset.**
   - Follow [superset-lab/START_HERE.md](../../superset-lab/START_HERE.md), the
     MCP playbook and the dataset metadata workflow.
   - Preview before saving.
   - Dashboards stay unpublished until the owner decides, and are user-managed
-    after creation (as with the dengue dashboard).
+    after creation.
 - **Process.** Measure before asserting, record facts in dated checkpoints, and
-  keep side notes in a parked list, not in scope.
+  keep side notes in a parked list.
 
 ## Roadmap
 
-Priority: **P0** must be ready before phase 1 day 1, **P1** follows during or
-between phases, and **P2** is later. Thresholds in square brackets are proposed
-defaults for the owner to confirm (see the open questions).
+Priority: **P0** is needed on phase 1 day 1, **P1** follows during or between
+phases, and **P2** is later. Values in square brackets are proposed defaults for
+the owner or the operation room to confirm.
 
-### Phase A: foundations (start now)
+### Phase A: foundations
 
 | ID | Deliverable | Priority | Depends on | Acceptance criteria |
 | --- | --- | --- | --- | --- |
-| A1 | **Synced configuration profile.** Replayable read-only SQL `scripts/00_profile_itns2026_topology.sql` that follows the [topology playbook](../../upstream/ACTIVITY_OPERATIONAL_TOPOLOGY_DISCOVERY_PLAYBOOK.md), plus a dated checkpoint | P0 | Database access | The checkpoint gives, as of the sync: field and supervisor teams; team–user and supervisor–team links; warehouse assignments; templates, versions and the fields in use; assignments by phase, governorate and planned day, with plan-quantity coverage in `properties_map` and `allocated_resources`; reference entries per governorate and locality; activity dates; any submissions, test or real. Every difference from itn002 is listed. |
-| A2 | **ITN operational analytics contract**, `ITN_OPERATIONAL_ANALYTICS_CONTRACT.md`, modelled on the [dengue contract](../dengue%20campaign/DENGUE_OPERATIONAL_ANALYTICS_CONTRACT.md) | P0 | A1 | It fixes: the source path; template selectors by canonical path; the calendar; the plan surface; the observed surface; the metric catalogue; the refresh paths; and open items with their defaults. Details are listed after this table. The owner has reviewed it. |
-| A3 | **Plan surface**, `itn_work.itn_target_plan`: one row per locality with phase, governorate, district, subdistrict, warehouse, supervisor number, team (DataRun uid and route number), planned day, people, nets and houses | P0 | A1, A2 | Taken from `assignment.properties_map` where populated, otherwise from the latest route edition as a tracked input. The loader can be re-run safely. The check confirms every active assignment has exactly one plan row or appears on an "unplanned" list. Totals per phase and governorate reconcile to the route, and to the technical plans within the differences documented in itn002. |
-| A4 | **Atomic facts:** `itn_work.itn_visit_fact` (one row per active distribution submission) and `itn_work.itn_household_fact` (one row per active household row). Regular views supply team, supervisor, warehouse, assignment and reference context. | P0 | A2 | Visits equal the active ITNS2026 distribution submissions exactly. Household rows equal the active household-repeat events minus the rows a later edit removed, under the rule written in A2. Every row carries the lineage columns the platform contract requires. Both facts pass on the 13 staging fixtures (every status) and on A5. |
-| A5 | **Rehearsal dataset:** a generator that writes contract-shaped rows (`data_submission`, `events`, `tall_canonical`) for ITNS2026 into a scratch schema on the local mirror, never into production or staging. Scope and checks are listed after this table. | P0 | A1, A2 | Every case listed below is covered. Every A2 metric has at least one case with a known answer, and a check script compares outputs with the expected answers. |
-| A6 | **Refresh paths and schedule.** The observation refresh refreshes the facts concurrently, runs the checks and records an "as of" row. The reference refresh reloads plan, org units, reference entries and the officer list (B6). | P0 | A4 | No refresh drops or recreates a relation that Superset or Excel reads. A failed refresh leaves the previous data in place and is logged. Refreshes are scheduled after each source sync on campaign days. A refresh finishes within [5] minutes at full campaign volume, measured on A5 scaled up. |
-| A7 | **Household list health** (before the campaign): per locality, names on the list against planned houses; localities without names; repeated names after Arabic letter normalisation; names on units that are not 2026 assignments | P0 | A1, A3 | Delivered as an Excel table and a short summary for the owner. Re-run when the Al Hudaydah and Taizz names are loaded. |
+| A1 | **Synced configuration profile:** [00_profile_itns2026_topology.sql](scripts/00_profile_itns2026_topology.sql) and [itn009](provenance/itn009_itns2026_synced_configuration_2026-11-24.md) | Done for configuration | — | Re-run after the owner's production fixes and once day 1 is set. When submissions arrive, add the grain counts: assignments per locality, visits per assignment, household rows per visit. |
+| A2 | **Short ITN analytics contract**, `ITN_OPERATIONAL_ANALYTICS_CONTRACT.md`, modelled on the [dengue contract](../dengue%20campaign/DENGUE_OPERATIONAL_ANALYTICS_CONTRACT.md) | P0 | A1 | It fixes the points listed after this table. The owner has reviewed it. |
+| A3 | **Input interface and context,** `itn_assignment_context` | P0 | A2 | One row per active locality assignment, unique on the assignment uid. Phase, planned nets and planned people come from `properties_map`. Per-phase totals match itn009 (642,069 / 540,010 / 382,437 nets). The 2 assignments without plan fields are listed. Supervisor comes through `team_managed_teams` and warehouse through the level-4 assignments. Officer code and phase dates come from the tracked inputs. `plan_source` is recorded. |
+| A4 | **Two facts:** `itn_visit_fact` and `itn_household_fact` | P0 | A2, A3 | See the A4 conditions after this table. |
+| A5 | **Rehearsal set:** a generator that writes contract-shaped rows into a rehearsal schema, never `public`, plus the 13 staging fixtures | P0 core, P1 full | A2 | P0 covers every status, multi-day localities, edits that remove rows, repeated list entries and cards, and listed against new households. A cross-grain check confirms that campaign, locality and household sums agree. An officer list with a duplicated team must fail its check. P1 adds one case per metric with a known answer. |
+| A6 | **One refresh command and its schedule** | P0 | A4 | See the A6 conditions after this table. |
+| A7 | **Household list health:** a tracked read-only query per locality: names on the list, localities without names, repeated names after normalisation, names on units that are not 2026 assignments | P1 (phase 1 localities first, if time allows before day 1) | A3 | Exported to Excel with a short summary for the owner. No stored object. |
 
 **What A2 must fix:**
 
-- **Source path:** as in the guardrails.
-- **Template selectors:** by canonical path, for the distribution form and any
-  stock or supervision forms that A1 finds.
-- **Calendar:**
-  - The date of a planned day is `activity.start_date` plus the planned day
-    minus 1, once the start date is set. Until then, work in planned days.
-  - The phase follows from the district.
-- **Plan surface:** what A3 holds.
-- **Observed surface:**
-  - The visit and household grains.
-  - The rule for which report sets a locality's current state.
-  - Multi-day localities.
-  - The filter for rows removed by edits.
-  - The reference uid, taken from `value_text`.
-- **Metric catalogue:** numerator, denominator, grain, time window and levels
-  for every itn001 section 8 question the owner keeps. Pace is reported in
-  localities, households and nets side by side, without choosing one unit.
-- **Refresh paths:** the two refresh paths in A6.
-- **Open items:** each with its default.
+- the grain and key of each object;
+- the input interface;
+- each phase's day-1 date: phase 1 from `activity.start_date`, phases 2 and 3
+  from `itn_parameter`;
+- the rule that sets a locality's current status;
+- the filter for household rows removed by edits;
+- the metric catalogue for the itn001 section 8 questions kept, with one home
+  per metric;
+- pace in localities, households and nets side by side;
+- the definition of "as of";
+- open items with their defaults.
 
-**What the A5 rehearsal dataset covers:**
+**A4 conditions:**
 
-- every status and reason;
-- multi-day localities;
-- reassigned and merged localities;
-- late uploads;
-- wrong workdays;
-- edits that remove household rows;
-- each duplicate tier;
-- listed and new households;
-- an outlier for each plausibility measure;
-- teams ahead of and behind plan.
+- **Counts reconcile exactly.** Visits equal active distribution submissions.
+  Household rows equal active household-repeat events minus rows removed by
+  edits.
+- **Keys are tested.** A unique index sits on each key, as a grain test and for
+  concurrent refresh
+  ([PostgreSQL](https://www.postgresql.org/docs/current/sql-refreshmaterializedview.html)).
+- **Context columns** come from A3 under identical names.
+- **No coarser measures** sit on household rows.
+- **Lineage** follows the platform contract.
+- **Tests:** both facts pass on A5.
 
-### Phase B: campaign-day operations (ready by phase 1 day 1)
+**A6 conditions:**
+
+- **One command:** an advisory lock skips a run while another is going (dengue
+  precedent).
+- **In place:** the facts refresh concurrently, so readers keep the previous
+  data.
+- **Checks** are queries that return failing rows
+  ([dbt, data tests](https://docs.getdbt.com/docs/build/data-tests)).
+- **The log row** records the newest source time seen, the finish time, the
+  check results and the candidate counts.
+- **Failure:** a failed run keeps the previous data and is logged.
+- **Schedule:** after each source sync on campaign days. The Superset cache
+  timeout is no longer than the refresh interval
+  ([cache](https://superset.apache.org/admin-docs/configuration/cache)).
+- **Speed:** it finishes within [5] minutes at full volume.
+
+### Phase B: campaign-day operations
 
 | ID | Deliverable | Priority | Depends on | Acceptance criteria |
 | --- | --- | --- | --- | --- |
-| B1 | **Locality progress** | P0 | A3, A4 | Every active assignment appears once, with its current state from the A2 rule, including "no report yet". Rules and roll-ups are listed after this table. Counts reconcile to the visit fact. |
-| B2 | **Quantities against plan:** nets, people and households (picked from the list or added new) against plan; remaining need for localities not done | P0 | A3, A4 | Covers every level from locality to campaign. Ratio thresholds are stored parameters [90–105% and 80–120%, as in legacy workbooks], not code. Totals reconcile to the facts and the plan. |
-| B3 | **Team pace and forecast:** per team per day, localities, households and nets done; days needed at the current pace against days left | P0 | A3, A4 | All three units are shown side by side. Teams that will not finish are flagged by each unit separately. It handles teams with fewer than six planned days, and localities worked over several days. |
-| B4 | **Plausibility measures:** people per net; household size spread (share of one-person and very large households); under-5, pregnant and female shares; zero quantities; rows with identical numbers | P1 | A4 | Measured by household, locality, team and day. Thresholds are parameters [people per net 1.8–2.3, stronger below 1.5 or above 3, as in legacy workbooks]. Every flagged row links to its submission. |
-| B5 | **Household candidates** (lists only, never removals) | P0 | A4, A7 | The six checks are listed after this table. Identifiers are used only within ITNS2026. Every candidate carries submission, row id, team, locality and day. |
-| B6 | **Officer list:** a small list kept by the operation room mapping teams, supervisors or warehouses to officers. It is loaded through the reference refresh. | P0 | A6 | Teams not on the list are listed. Until the operation room provides it, grouping falls back to supervisor links from DataRun. |
-| B7 | **Superset operations dashboard:** the four views listed after this table | P0 | B1–B3, B5, B6, A6 | Datasets come from tracked SQL, with column descriptions and metrics. The specification and saved-asset registry live under `activities/itn/dashboards/`. The other conditions are listed after this table. |
-| B8 | **Live Excel workbooks:** an officer follow-up workbook (localities needing attention, teams by day, household candidates) and a phase overview, each filtered by officer through B6 | P0 | B1–B3, B5, B6, A6, B8.0 | The conditions are listed after this table. |
-| B8.0 | **Excel delivery spike:** choose how workbooks stay live | P0 | Network and credential answers (Q10, Q12) | A one-page decision with a working sample workbook, tested on an operation-room machine. Default: Excel Power Query reading `itn_work` views through a read-only database login, refreshing on open and every [10] minutes. Fallback where direct database access is impossible: a workbook regenerated after each observation refresh into a shared folder. |
-| B9 | **Daily briefing deck,** in Arabic and English, a few slides: coverage, behind plan, pace, quantities and candidate counts | P1 | B1–B3, B5 | It is built from the same views by a tracked script or template and reproduced on demand. It contains no household names and shows its "as of" time. Every number matches the dashboard. |
+| B1 | **Locality progress:** the view `itn_locality_progress` | P0 | A3, A4 | Every active assignment appears once with its current status, including "no report yet". The view itself is listed after this table. Counts reconcile to the visit fact. |
+| B2 | **Quantities against plan** | P0 | B1 | Nets, people and households given against plan and list are Superset dataset metrics of the form SUM ÷ SUM, at every level. Remaining need is a locality column. Thresholds come from `itn_parameter` [90–105% and 80–120%, as in legacy workbooks]. |
+| B3 | **Team pace and forecast** | P0 | B1 | No object. Daily pace groups the facts by team and workday. The forecast divides sums from `itn_locality_progress` by phase days elapsed and left. All three units are shown side by side, and teams that will not finish are flagged by each unit. |
+| B5 | **Household candidate flags:** columns and group keys on `itn_household_fact` | P0 core, P1 rest | A4 | Listed after this table. The candidates are simply the flagged rows, each carrying its lineage. Identifiers are used only within ITNS2026. PostgreSQL has no `COUNT(DISTINCT …) OVER`, so group keys come from grouped subqueries. |
+| B4 | **Plausibility flags:** columns on `itn_household_fact` and `itn_locality_progress` | P1 | A4 | Covers people per net, household size, under-5, pregnant and female shares, zeros, and identical numbers. Thresholds are parameters [people per net 1.8–2.3, stronger below 1.5 or above 3]. |
+| B6 | **Officer list:** `itn_officer_team` | P0 | A6 | One row per team uid with an officer code. A supervisor or warehouse list is expanded to its teams on load. A team with two officers fails the check. Until the operation room provides the list, grouping falls back to supervisor. |
+| B7 | **Superset operations dashboard** | P0 | B1–B3, B5, B6 | Listed after this table. |
+| B8.0 | **Excel connection test** on an operation-room machine | P0, first | Owner and IT | It confirms the PostgreSQL driver (Npgsql 4.0.x, which Microsoft's connector requires, or ODBC), the SSL prompt and the VPN, plus the right to install the driver ([Power Query PostgreSQL](https://learn.microsoft.com/en-us/power-query/connectors/postgresql)). If it fails, choose another mechanism then; don't hold the rest. |
+| B8 | **Live Excel workbooks:** officer follow-up (localities, teams by day, candidates) and phase overview | P0 | B1–B3, B5, B6, B8.0 | Listed after this table. |
+| B9 | **Daily briefing deck,** Arabic and English: coverage, behind plan, pace, quantities, candidate counts | P1 | B1–B3, B5 | Built from the same relations by a tracked script or template. No household names. Shows the "as of" time, and its numbers match the dashboard. |
 
-**B1 rules and roll-ups:**
+**B1, the view `itn_locality_progress`:**
 
-- **Behind plan:** the planned day's date has passed and the locality is not
-  done. Until `start_date` is set, compare the planned day with the reported
-  workday.
+- **Status rule:** one status per locality from the A2 rule.
+- **Behind plan:** the phase's planned-day date has passed and the locality is
+  not done.
 - **Kept apart:**
-  - a locality reported but not done, and a locality with no report;
-  - an IN_PROGRESS report with no later report from the same team ("left
-    behind");
-  - late reports, in hours from entry finished to server receipt;
-  - work done on a different day than planned.
-- **Roll-ups:** team, supervisor, warehouse, district, governorate and phase.
+  - no report;
+  - IN_PROGRESS with no later report from the same team ("left behind").
+- **Visit columns:** late reports and work on a different day are columns on
+  the visit fact.
 
-**B5 checks:**
+**B5 flags:**
 
-- the same reference entry in two or more household rows, across submissions,
-  teams or days;
-- the reviewers' duplicate tiers within ITNS2026 (operational context);
-- a new name that matches a listed name in the same locality;
-- the share of new households per locality and team;
-- father–son split candidates;
-- nonsense-name candidates.
-
-**B7 views:**
-
-- campaign and phase overview;
-- team and supervisor drill-down;
-- locality list;
-- household candidates, restricted to the agreed roles.
+- **P0:**
+  - the same list entry in two or more household rows;
+  - the same card number in a locality;
+  - a new name matching a listed name in the locality.
+- **P1:**
+  - the other reviewer tiers;
+  - father–son split candidates;
+  - nonsense-name candidates.
 
 **B7 conditions:**
 
+- **Datasets:** three datasets (locality, visit, household) plus the refresh
+  log, each a bare `SELECT *` over its relation, with column descriptions and
+  metrics
+  ([virtual datasets](https://preset.io/blog/unlocking-the-power-of-virtual-datasets-in-apache-superset/)).
+- **Household charts** are built on the household dataset, so Drill to Detail
+  reaches the rows.
 - **Filters:** native filters for phase, governorate, district, warehouse,
-  supervisor, team, planned day and officer, with Arabic and English labels.
-- **Consistency:** totals match the B1–B5 views, and the "as of" time is visible.
-- **Publication:** the dashboard is unpublished until the owner approves, and
-  user-managed after creation.
+  supervisor, team, planned day and officer, over identical column names, with
+  Arabic and English labels.
+- **"As of" chart** from the refresh log.
+- **Registry:** the specification and saved-asset registry live under
+  `activities/itn/dashboards/`.
+- **Publication:** unpublished until the owner approves.
 
 **B8 conditions:**
 
-- Conditional formatting comes from the A2 parameters. It survives refresh, and
-  rows being added or removed.
-- No formula reference breaks.
-- Arabic reads right to left.
-- The "as of" time is visible.
-- Each user has their own read-only credentials, limited to the views the
-  workbook uses.
+- **Loading:** relations are loaded as Excel tables from the navigator, so
+  filters run in the database
+  ([query folding](https://learn.microsoft.com/en-us/power-query/query-folding-basics)).
+- **Officer filter:** an officer parameter filters in the database.
+- **Pivots:** team by day and the phase overview are pivots.
+- **Highlights:** conditional formatting keys on the flag columns, not
+  formulas.
+- **Layout:** no cells sit beside a refreshing range
+  ([external data ranges](https://support.microsoft.com/en-us/office/manage-external-data-ranges-and-their-properties-0091ae04-dfcb-44fc-ad47-3b16844e8173)).
+- **Refresh** on open and every [10] minutes.
+- **Login:** one read-only login with a statement timeout, and no password
+  saved in the file
+  ([connection properties](https://support.microsoft.com/en-us/office/connection-properties-9d3599a9-e9b3-461d-99b2-c5505ddae6e0)).
+- **Display:** Arabic reads right to left, and an "as of" cell is visible.
 
-### Phase C: stock and supervision (once the forms are configured and used)
+### Phase C: stock and supervision (once the forms carry data)
+
+The forms are configured (itn009).
 
 | ID | Deliverable | Priority | Depends on | Acceptance criteria |
 | --- | --- | --- | --- | --- |
-| C1 | **Team stock balance by day:** received − given − returned, against household nets | P1 | A1 shows the team movement form in use; A2 extended | Per team and day, the balance is listed against household nets, with gaps flagged. It reconciles to the movement facts. |
-| C2 | **Warehouse balance:** opening stock, issues, returns, transfers, physical counts, and stock still with teams | P1 | A1 shows the warehouse forms in use | Per warehouse, book balance against count, with "missing" stock listed. |
-| C3 | **Supervisor reports:** what supervisors report, set against team facts | P2 | A1 shows the supervisor forms in use | Each supervisor figure has its team-fact counterpart, and differences are listed. |
+| C1 | **Stock movements:** one fact, `itn_stock_movement_fact`, with signed nets per line. Lines come from team warehouse receipts (barcode lines, converted to nets through their `uom` and `transactiontype` options) and warehouse movement ledger lines. | P1 | A2 extended; data in the forms | Team and warehouse balances are running sums at query time. They are compared with household nets after aggregating each side to team and day ([drilling across](https://www.kimballgroup.com/data-warehouse-business-intelligence-resources/kimball-techniques/dimensional-modeling-techniques/drilling-across/)). |
+| C2 | **Supervisor quantity matching:** the daily `pBLU5LcKCVF` review against C1 and household nets | P1 | C1 | Per team and day, reported issued, distributed and remaining figures sit beside the computed ones, with differences listed. |
+| C3 | **Supervision forms:** technical follow-up and field spot checks against team facts | P2 | A4 | Each supervisor figure is set against its team-fact counterpart. |
 
 ### Phase D: after each phase and after the campaign
 
 | ID | Deliverable | Priority | Depends on | Acceptance criteria |
 | --- | --- | --- | --- | --- |
-| D1 | **Review pass support:** a per-phase review workbook (export via [data_submission_review](../../upstream/data_submission_review/README.md)) plus the B4 and B5 candidates | P1 | B4, B5 | Every flagged row is in the workbook with its lineage. There is no write-back. |
-| D2 | **Phase and campaign reports:** a bilingual deck and a dashboard page covering plan against achieved, coverage and a quality summary | P1 | B1–B5 | Delivered within [7] days of each phase's end and [14] days of the campaign's. Numbers match the views. |
-| D3 | **Exclusion impact:** per locality, households and people before and after the planners' exclusions, by reason | P1 | A3, the owner-held planning files | The localities with the largest cuts are listed, with their totals. |
-| D4 | **Historical context:** the validated legacy household histories (itn004–itn008) published as analytics tables | P2 | Owner go-ahead | Comparisons are by locality code and aggregate only, never by household key across campaigns. |
+| D1 | **Review pass support:** flagged rows filtered from the facts, plus a review workbook via [data_submission_review](../../upstream/data_submission_review/README.md) | P1 | B4, B5 | Every flagged row is included with its lineage. There is no write-back. |
+| D2 | **Phase and campaign reports:** a bilingual deck and a dashboard page | P1 | B1–B5 | Plan against achieved, coverage and a quality summary. Late uploads keep changing the numbers, so each report is frozen with its "as of" time. Delivered within [7] days of each phase's end and [14] days of the campaign's. |
+| D3 | **Exclusion impact:** households and people before and after the planners' exclusions, by locality | P1 | A3, the owner-held planning files | The localities with the largest cuts are listed. |
+| D4 | **Historical context:** the validated legacy household histories (itn004–itn008) published for comparison | P2 | Owner go-ahead | Comparisons by locality code and aggregate only, never by household key across campaigns. |
 
-### Critical path
+### Order of work up to day 1
 
 ```text
-A1 profile -> A2 contract (owner review) -> A3 plan, A4 facts, A5 rehearsal (in parallel) -> A6 refresh
-          -> B1-B3, B5 -> B7 dashboard, B8 Excel (after the B8.0 spike), B6 officer list
-          -> training-day dry run -> phase 1 day 1
-A7 list health runs beside A3-A6, and again when the remaining names load.
+1. B8.0 Excel connection test on an operation-room machine (owner/IT; it runs beside everything else)
+2. A2 short contract (owner review)  ->  A3 interface view  ->  A4 facts, tested on A5 core
+3. A6 refresh command and schedule   ->  B1 progress view, B2/B3 metrics, B5 core flags, B6 officer list
+4. B7 dashboard and B8 workbook      ->  dry run on the first real submissions (training day or day 1)
+After day 1: B4, B9, A7, rest of B5 and A5; Phase C once stock forms carry data; Phase D after each phase.
 ```
 
-**Definition of done for P0:** in the training-day dry run, real test
-submissions reach the dashboard and the Excel workbooks within the latency
-target, and every check passes.
+**Definition of done for P0:** real submissions reach the dashboard and the
+workbooks within the latency target, every check passes, and every displayed
+total drills to its rows.
 
 ## Success metrics
 
@@ -326,47 +453,43 @@ The targets are proposals for the owner to confirm.
 
 | Kind | Metric | Target | How measured |
 | --- | --- | --- | --- |
-| Leading | Time from a source sync to visibility in the dashboard and Excel | ≤ 30 minutes; stretch ≤ 15 | The A6 "as of" record against the latest source change |
-| Leading | Refreshes that pass every check | 100% on campaign days | Refresh log |
-| Leading | Officers working from their workbook | Every officer on at least 5 of the 6 distribution days | Database connection log for the read-only logins, or the operation room's confirmation |
-| Leading | Localities with no report on their planned day that get a report or a status by the next day | Measured from day 1; target set after phase 1 | Visit fact |
-| Lagging | Household problems found during the campaign rather than in the review pass | Most of them, which reverses the legacy pattern | When each candidate was listed (B5) against the review pass (D1) |
-| Lagging | Reports delivered on time | Phase report ≤ 7 days, campaign report ≤ 14 days after the end | Delivery dates |
-| Lagging | Reconciliation accepted without manual rework | Owner sign-off on each phase report | D2 sign-off |
+| Leading | Time from a source sync to what a user sees: the refresh commit plus the cache expiry or the Excel timer | ≤ 30 minutes | `itn_refresh_log` against the latest source time, plus the configured cache and timer |
+| Leading | Refreshes that pass every check | 100% on campaign days | `itn_refresh_log` |
+| Leading | Officers working from their workbook | Every officer on at least 5 of the 6 days | Ask the operation room (one shared login can't tell users apart) |
+| Leading | Localities with no report on their planned day that get a report or a status by the next day | Measured from day 1; target set after phase 1 | `itn_locality_progress` |
+| Lagging | Household problems found during the campaign rather than in the review pass | Most of them | Candidate counts per refresh in `itn_refresh_log`, against D1 |
+| Lagging | Reports on time | Phase ≤ 7 days, campaign ≤ 14 days after the end | Delivery dates |
+| Lagging | Reconciliation accepted without manual rework | Owner sign-off on each phase report | D2 |
 
 ## Open questions
 
-Each question carries a default, so none of them blocks Phase A.
-
-| ID | Question | Who answers | Blocking? | Default until answered |
-| --- | --- | --- | --- | --- |
-| Q1 | Where do plan quantities live: `properties_map` or the route file? | Owner | No | The latest route edition as a tracked input, switching to `properties_map` when it is populated |
-| Q2 | When is day 1? | Owner, through DataRun | No | Planned days until `activity.start_date` is set |
-| Q3 | Which stock, supervision and warehouse forms does ITNS2026 use? | Owner | Blocks Phase C only | A1 reports what is configured |
-| Q4 | Is the 2026 nets-per-household rule one net per two people, rounded down, minimum one? | Owner | No | The observed rule (itn002) |
-| Q5 | Are coupon serials unique across the campaign, or only within a team's booklet? | Owner | No | Check repeats within a locality (the reviewers' tiers) |
-| Q6 | Do the "children" fields mean under 5? | Owner | No | Report them as recorded |
-| Q7 | How strict should name matching be? | Owner, operation room | No | The Arabic normalisation already used in the validations |
-| Q8 | How does the operation room split teams this campaign? | Operation room | No | By supervisor, from DataRun links |
-| Q9 | Which thresholds should drive highlights? | Operation room, owner | No | The legacy values shown in square brackets |
-| Q10 | Can operation-room machines reach the analytics database, and from which network? | Engineering, IT | Blocks the B8.0 choice | The fallback: a regenerated workbook in a shared folder |
-| Q11 | How often are ITNS2026 tables synced to `datarun_meta` during the campaign? | Engineering | No | It sets the latency target |
-| Q12 | Who may see household names in Superset and Excel? | Owner, engineering | Blocks releasing B5, B7 and B8 to users | Only the operation room |
-| Q13 | What format should presentations take: PowerPoint, PDF or a dashboard slideshow? | Owner | No | PowerPoint and PDF, bilingual |
+| ID | Question | Who | Status or default |
+| --- | --- | --- | --- |
+| Q1 | Where do plan quantities live? | Owner | **Answered:** `assignment.properties_map` (`phase`, `itns`, `population`), read only through `itn_assignment_context` |
+| Q2 | Each phase's day-1 date | Owner | **Phase 1:** probably 2026-11-28, set on the activity's start date. **Phases 2 and 3:** in `itn_parameter`, once known |
+| Q3 | Which stock and supervision forms are used? | Owner | **Answered:** configured (itn009). The owner is checking the permissions on the warehouse movement form. |
+| Q4 | Is the nets-per-household rule one net per two people, rounded down, minimum one? | Owner | Default: the observed rule (itn002) |
+| Q5 | Are coupon serials unique campaign-wide or per booklet? | Owner | Default: check repeats within a locality |
+| Q6 | Do the "children" fields mean under 5? | Owner | Default: report them as recorded |
+| Q7 | How strict should name matching be? | Owner, operation room | Default: `itn_normalise_name()`, ported from the validation scripts |
+| Q8 | How does the operation room split teams? | Operation room | Default: by supervisor |
+| Q9 | Which highlight thresholds? | Operation room, owner | Default: the legacy values in square brackets |
+| Q10 | Can operation-room machines reach the database? | Owner, IT | **Answered:** yes, with proper settings. B8.0 confirms it on one machine. |
+| Q11 | How often do ITNS2026 tables sync during the campaign? | Engineering | It sets the latency target |
+| Q12 | Who may see household names? | Owner | **Answered:** no restrictions for now, with one read-only login |
+| Q13 | What format should presentations take? | Owner | Default: PowerPoint and PDF, bilingual |
 
 ## Timeline considerations
 
-- **Hard date.** Phase 1's training day brings the first real submissions, and
-  its date is not set yet (Q2). Every P0 item must pass before phase 1 day 1,
-  and the training day serves as the live dry run.
-- **Phase rhythm.** Phases run in sequence. Each has six distribution days plus
-  training, coordination and travel days, and the time between phases is the
-  window for P1 items and fixes.
-- **External dependencies.**
-  - database access (the remote analytics database can be unreachable without
-    VPN);
+- **Hard date.** Phase 1 day 1 is probably 2026-11-28. P0 is cut to what the
+  operation room needs that day. Everything else follows between phases, which
+  run in sequence, each with six distribution days plus training, coordination
+  and travel days.
+- **External dependencies:**
+  - the tunnel to `datarun_meta`;
   - the Airbyte sync cadence;
-  - the operation room's officer list and thresholds;
   - the owner's review of A2;
-  - the forms going live for Phase C.
-- **No effort estimates.** The sequence and the acceptance criteria are the plan.
+  - the operation room's officer list and thresholds;
+  - the stock forms receiving data, for Phase C.
+- **No effort estimates.** The order of work and the acceptance criteria are the
+  plan.
