@@ -16,8 +16,9 @@ come from household records only (district, then governorate, then all).
 Also prints, per 2026 district, the plan beside the past pace, and how many days each 2026 team's planned
 nets need at its district's pace. The pace is a median of past teams, a guide rather than a capacity.
 
-Writes <OUT_TSV>: district, district_name, pace_people, pace_nets, pace_households, household_team_days,
-village_team_days, pace_source.
+Writes <OUT> (comma-separated if it ends in .csv, else tab-separated): district, district_name, pace_people,
+pace_nets, pace_households, household_team_days, village_team_days, pace_source. The tracked input is
+activities/itn/inputs/itn_district_pace.csv, loaded by `itn.py load-inputs`.
 
 The assignments CSV is one row per active ITNS2026 assignment, exported read-only, for example from datarun_meta:
   \\copy (select t.code team_code, ou.code ou_code, ou.level, asg.start_day,
@@ -27,7 +28,7 @@ The assignments CSV is one row per active ITNS2026 assignment, exported read-onl
           join public.org_unit ou on ou.id = asg.org_unit_id
           where a.uid = 'xuWrotiHywD' and not coalesce(asg.deleted, false) and asg.deleted_at is null) to stdout with csv header
 
-Requires duckdb. Usage: python district_pace.py <EXTRACTED_ROOT> <HISTORY_ROOT> <ASSIGNMENTS_CSV> <OUT_TSV>
+Requires duckdb. Usage: python district_pace.py <EXTRACTED_ROOT> <HISTORY_ROOT> <ASSIGNMENTS_CSV> <OUT>
   (org units: <EXTRACTED_ROOT>/datarun_org_unit_2026-11-21/org_unit.tsv; histories: <HISTORY_ROOT>/<campaign>/households.tsv)
 """
 import os
@@ -116,5 +117,6 @@ SELECT phase, count(*) teams, count(*) FILTER (WHERE need < 4) under_4, count(*)
        count(*) FILTER (WHERE need >= 5 AND need <= 6) d5_6, count(*) FILTER (WHERE need > 6 AND need <= 7) d6_7,
        count(*) FILTER (WHERE need > 7) over_7, round(median(need), 1) median_days, round(min(need), 1) min_days, round(max(need), 1) max_days
 FROM x GROUP BY ROLLUP (phase) ORDER BY phase NULLS LAST""")
-con.execute(f"COPY (SELECT * FROM pace ORDER BY district) TO '{OUT}' (HEADER, DELIMITER '\t')")
+DELIM = ',' if OUT.endswith('.csv') else '\t'
+con.execute(f"COPY (SELECT * FROM pace ORDER BY district) TO '{OUT}' (HEADER, DELIMITER '{DELIM}')")
 print(f'\nWrote {OUT}')

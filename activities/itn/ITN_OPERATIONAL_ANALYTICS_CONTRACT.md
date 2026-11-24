@@ -130,7 +130,7 @@ can be replaced behind it; its columns, key and types stay fixed.
 | `governorate` … `locality_code`, `planned_day` | The assignment's org unit path and `start_day`, which is the day the locality starts |
 | `expected_end_day`, `end_day_source` | Derived from the route's spacing: the day before the team's next start day. With no gap it equals the start day, and the team's last start runs to day 6. Source: `route spacing`. An operations-provided duration replaces it behind the same column. |
 | `past_pace_people`, `days_at_past_pace` | The district's past pace in people per team-day (`itn_parameter`), and planned people ÷ that pace |
-| `listed_households` | Count of the locality's `reference_entry` rows that existed before the campaign (no first activity) |
+| `listed_households` | Count of the locality's `reference_entry` rows that existed before the campaign (no first activity), counted once per locality: on its first share, 0 on any other assignment there |
 | `officer_code` | `itn_officer_team`, falling back to `supervisor_team` until the list exists |
 
 DataRun holds no planned houses. Households are measured against
@@ -158,12 +158,13 @@ DataRun holds no planned houses. Households are measured against
   The check lists such localities, so a plan copied onto a helper's assignment
   stands out.
 
-**Tracked inputs.** These are small tables loaded from files in the
-repository. They hold no personal data.
+**Tracked inputs.** These are small tables loaded from CSV files in
+[inputs/](inputs/README.md) by `scripts/itn.py load-inputs`, which validates
+them before writing anything. They hold no personal data.
 
 | Table | One row per | Columns |
 | --- | --- | --- |
-| `itn_parameter` | parameter, optionally per phase, day or district | `parameter`, `phase`, `day`, `district`, `value`. It holds the highlight thresholds, each phase's distribution-day dates, any submissions the owner declares as tests, and each district's past pace. |
+| `itn_parameter` | parameter, optionally per phase, day or scope | `parameter`, `phase`, `day`, `scope` (a district code or a submission uid), `value`. It holds the highlight thresholds, each phase's distribution-day dates, any submissions the owner declares as tests, and each district's past pace. |
 | `itn_officer_team` | team | `team_uid`, `officer_code`. A supervisor or warehouse list is expanded to teams on load. A team with two officers fails the check. |
 
 **Past pace.** Each district's median people served per team per reported day
@@ -192,7 +193,9 @@ Every 2026 district has a pace ([itn010](provenance/itn010_configuration_time_ba
   `itn_parameter` (phase, day, date). Phase 1 day 1 follows
   `activity.start_date` once it is set.
 - **Days can be skipped.** Dates are listed per day rather than derived as
-  "day 1 + n", because distribution days are not always consecutive.
+  "day 1 + n", because distribution days are not always consecutive. Until
+  phase 1's dates are listed, it runs on consecutive days from
+  `activity.start_date`. `itn_distribution_day` resolves the dates.
 - **Until dates are set,** analytics works in planned days, and "behind plan"
   compares planned day with reported workday.
 - **Time basis.** Stored times are UTC: the phone sends UTC and the server
@@ -382,6 +385,7 @@ next to a recent refresh time.
 | `itn_household_fact` | materialized view, unique index on `household_row_id` | household row |
 | `itn_locality_progress` | view; materialized only if measured slow under the expected Excel and Superset load | route share |
 | `itn_parameter`, `itn_officer_team` | tables, tracked inputs | parameter; team |
+| `itn_distribution_day` | view | phase and distribution day |
 | `itn_refresh_log` | table | refresh run |
 | `itn_normalise_name()` | function, ported once from the validation scripts | — |
 | `itn_stock_movement_fact` (phase C) | materialized view: holder (team or warehouse), other party, line type, nets (a bale is 50 nets) | movement or count line |

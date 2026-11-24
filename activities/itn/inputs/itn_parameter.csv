@@ -1,0 +1,9 @@
+parameter,phase,day,value,note
+plan_ratio_low,,,0.90,"Nets, people against plan: normal band, low end (legacy workbooks)"
+plan_ratio_high,,,1.05,"Nets, people against plan: normal band, high end"
+plan_ratio_wide_low,,,0.80,"Nets, people against plan: wide band, low end"
+plan_ratio_wide_high,,,1.20,"Nets, people against plan: wide band, high end"
+people_per_net_low,,,1.8,People per net: normal band low end
+people_per_net_high,,,2.3,People per net: normal band high end
+people_per_net_strong_low,,,1.5,People per net: stronger flag below this
+people_per_net_strong_high,,,3,People per net: stronger flag above this

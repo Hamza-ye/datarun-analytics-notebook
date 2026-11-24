@@ -74,7 +74,12 @@ WITH disposition AS (
             ('iccm_work', 'chv_supervision_visit_fact', 'removal_bound', 'removal_bound'),
             ('iccm_work', 'chv_monthly_tfc_support_fact', 'removal_bound', 'removal_bound'),
             ('iccm_work', 'chv_hf_catchment_support_slice', 'removal_bound', 'removal_bound'),
-            ('iccm_work', 'chv_admin_context', 'removal_bound', 'removal_bound')
+            ('iccm_work', 'chv_admin_context', 'removal_bound', 'removal_bound'),
+            ('itn_work', 'itn_parameter', 'candidate', 'reference_candidate'),
+            ('itn_work', 'itn_officer_team', 'candidate', 'reference_candidate'),
+            ('itn_work', 'itn_distribution_day', 'candidate', 'reference_candidate'),
+            ('itn_work', 'itn_assignment_context', 'candidate', 'domain_projection_candidate'),
+            ('itn_work', 'itn_refresh_log', 'candidate', 'downstream_contract_candidate')
     ) AS v(schema_name, object_name, disposition, surface_lane)
 ),
 live_object AS (
@@ -92,7 +97,7 @@ live_object AS (
     FROM pg_class c
     JOIN pg_namespace n
         ON n.oid = c.relnamespace
-    WHERE n.nspname IN ('supply_work', 'iccm_work', 'lsm_work')
+    WHERE n.nspname IN ('supply_work', 'iccm_work', 'lsm_work', 'itn_work')
       AND c.relkind IN ('r', 'v', 'm', 'p')
 )
 SELECT
@@ -183,7 +188,12 @@ WITH disposition AS (
             ('iccm_work', 'chv_supervision_visit_fact', 'removal_bound', 'removal_bound'),
             ('iccm_work', 'chv_monthly_tfc_support_fact', 'removal_bound', 'removal_bound'),
             ('iccm_work', 'chv_hf_catchment_support_slice', 'removal_bound', 'removal_bound'),
-            ('iccm_work', 'chv_admin_context', 'removal_bound', 'removal_bound')
+            ('iccm_work', 'chv_admin_context', 'removal_bound', 'removal_bound'),
+            ('itn_work', 'itn_parameter', 'candidate', 'reference_candidate'),
+            ('itn_work', 'itn_officer_team', 'candidate', 'reference_candidate'),
+            ('itn_work', 'itn_distribution_day', 'candidate', 'reference_candidate'),
+            ('itn_work', 'itn_assignment_context', 'candidate', 'domain_projection_candidate'),
+            ('itn_work', 'itn_refresh_log', 'candidate', 'downstream_contract_candidate')
     ) AS v(schema_name, object_name, disposition, surface_lane)
 ),
 live_object AS (
@@ -194,7 +204,7 @@ live_object AS (
     FROM pg_class c
     JOIN pg_namespace n
         ON n.oid = c.relnamespace
-    WHERE n.nspname IN ('supply_work', 'iccm_work', 'lsm_work')
+    WHERE n.nspname IN ('supply_work', 'iccm_work', 'lsm_work', 'itn_work')
       AND c.relkind IN ('r', 'v', 'm', 'p')
 )
 SELECT

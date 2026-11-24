@@ -1,0 +1,295 @@
+#!/usr/bin/env python3
+"""ITN analytics command: build the itn_work surface, load the tracked inputs, run the checks.
+
+Everything runs against datarun_meta as postgres through psql over ssh, the repository's usual path:
+    ssh nmcp@postgresql.lab "sudo -u postgres psql -X -d datarun_meta -v ON_ERROR_STOP=1 ..."
+The SQL files beside this script define the database objects and their checks; this script runs them in order
+and loads the plain-file inputs in ../inputs (see ../inputs/README.md). No database password is used.
+
+Targets: live (src=public, tgt=itn_work) or rehearsal (src=itn_rehearsal_src, tgt=itn_rehearsal).
+
+Usage:
+    python3 activities/itn/scripts/itn.py build [--target live|rehearsal]
+    python3 activities/itn/scripts/itn.py load-inputs [--target live|rehearsal] [--dry-run]
+    python3 activities/itn/scripts/itn.py check [--target live|rehearsal]
+
+Requires only the Python standard library.
+"""
+import argparse
+import csv
+import io
+import re
+import shlex
+import subprocess
+import sys
+from collections import defaultdict
+from datetime import date
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+INPUTS = HERE.parent / 'inputs'  # --inputs overrides it, for testing files elsewhere
+HOSTS = ['postgresql.lab', '192.168.1.210']
+ACTIVITY_UID = 'xuWrotiHywD'
+TARGETS = {'live': ('public', 'itn_work'), 'rehearsal': ('itn_rehearsal_src', 'itn_rehearsal')}
+
+# Build order. 'load-inputs' is the input loader below; every other entry is an SQL file in this folder.
+BUILD_STEPS = [
+    '10_build_itn_work_inputs.sql',
+    'load-inputs',
+    '13_check_itn_inputs.sql',
+    '20_build_itn_assignment_context.sql',
+    '21_check_itn_assignment_context.sql',
+]
+CHECKS = [s for s in BUILD_STEPS if '_check_' in s]
+
+THRESHOLDS = {'plan_ratio_low', 'plan_ratio_high', 'plan_ratio_wide_low', 'plan_ratio_wide_high',
+              'people_per_net_low', 'people_per_net_high', 'people_per_net_strong_low', 'people_per_net_strong_high'}
+NUMBER = re.compile(r'^-?\d+(\.\d+)?$')
+
+
+class InputError(Exception):
+    pass
+
+
+def psql(sql, src, tgt, tuples=False, readonly=False):
+    """Run SQL text through psql on the analytics server; return stdout, or exit with psql's error."""
+    args = ['-X', '-q', '-d', 'datarun_meta', '-v', 'ON_ERROR_STOP=1',
+            '-v', f'src={src}', '-v', f'tgt={tgt}', '-v', f'activity_uid={ACTIVITY_UID}']
+    if tuples:
+        args += ['-A', '-t', '-F', '\t']
+    if readonly:
+        sql = 'SET default_transaction_read_only = on;\n' + sql
+    remote = 'sudo -u postgres psql ' + ' '.join(shlex.quote(a) for a in args)
+    result = None
+    for host in HOSTS:
+        result = subprocess.run(['ssh', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=10', f'nmcp@{host}', remote],
+                                input=sql, capture_output=True, text=True)
+        if result.returncode == 255 and 'resolve' in result.stderr.lower():
+            continue  # host name not resolved: try the address
+        break
+    if result.returncode != 0:
+        sys.stderr.write(result.stdout + result.stderr)
+        sys.exit(f'psql failed (exit {result.returncode})')
+    return result.stdout
+
+
+def run_file(name, src, tgt):
+    print(f'== {name}')
+    out = psql((HERE / name).read_text(encoding='utf-8'), src, tgt)
+    if out.strip():
+        print(out.rstrip())
+
+
+def read_csv(name):
+    path = INPUTS / name
+    with open(path, newline='', encoding='utf-8-sig') as f:  # utf-8-sig accepts the BOM Excel writes
+        rows = list(csv.DictReader(f))
+    # Skip rows left empty by spreadsheet editing; keep the spreadsheet row number for messages.
+    return [(i, {k: (v or '').strip() for k, v in r.items() if k}) for i, r in enumerate(rows, start=2)
+            if any((v or '').strip() for v in r.values())]
+
+
+def lookups(src, tgt):
+    """Codes the inputs may refer to, read from the source schema."""
+    sql = r"""
+SELECT 'team', t.code, t.uid FROM :"src".team t JOIN :"src".activity a ON a.id = t.activity_id
+ WHERE a.uid = :'activity_uid' AND NOT coalesce(t.disabled, false);
+SELECT 'managed', m.code, s.uid FROM :"src".team_managed_teams l
+  JOIN :"src".team m ON m.id = l.team_id JOIN :"src".team s ON s.id = l.managed_team_id
+  JOIN :"src".activity a ON a.id = m.activity_id
+ WHERE a.uid = :'activity_uid' AND NOT coalesce(m.disabled, false) AND NOT coalesce(s.disabled, false);
+SELECT 'warehouse', ou.code, t.uid FROM :"src".assignment s
+  JOIN :"src".team t ON t.id = s.team_id JOIN :"src".activity a ON a.id = s.activity_id
+  JOIN :"src".org_unit ou ON ou.id = s.org_unit_id
+ WHERE a.uid = :'activity_uid' AND ou.level = 4 AND s.forms LIKE '%oHpNiSgUOT4%'
+   AND NOT coalesce(s.deleted, false) AND s.deleted_at IS NULL;
+SELECT DISTINCT 'district', d.code, d.name FROM :"src".assignment s
+  JOIN :"src".activity a ON a.id = s.activity_id
+  JOIN :"src".org_unit l ON l.id = s.org_unit_id AND l.level = 5
+  JOIN :"src".org_unit sd ON sd.id = l.parent_id JOIN :"src".org_unit d ON d.id = sd.parent_id
+ WHERE a.uid = :'activity_uid' AND NOT coalesce(s.deleted, false) AND s.deleted_at IS NULL;
+SELECT 'submission', ds.uid, '' FROM :"src".data_submission ds WHERE ds.activity_uid = :'activity_uid';
+"""
+    found = defaultdict(lambda: defaultdict(set))
+    for line in psql(sql, src, tgt, tuples=True, readonly=True).splitlines():
+        kind, code, value = (line.split('\t') + ['', ''])[:3]
+        found[kind][code].add(value)
+    return found
+
+
+def build_inputs(src, tgt):
+    """Validate the input files; return (parameter rows, officer rows, warnings). Raise InputError on any error."""
+    found = lookups(src, tgt)
+    errors, warnings, params, officers = [], [], {}, []
+
+    def add(file, row, key, value, note):
+        if key in params:
+            errors.append(f'{file} row {row}: {key} is given twice')
+        params[key] = (value, note)
+
+    for row, r in read_csv('itn_parameter.csv'):
+        name, phase, day, value = r.get('parameter', ''), r.get('phase', ''), r.get('day', ''), r.get('value', '')
+        where = f'itn_parameter.csv row {row}'
+        if phase not in ('', '1', '2', '3') or day not in ('', '1', '2', '3', '4', '5', '6'):
+            errors.append(f'{where}: phase must be empty or 1-3, day empty or 1-6')
+            continue
+        if name in THRESHOLDS:
+            if phase or day or not NUMBER.match(value):
+                errors.append(f'{where}: {name} needs a number and no phase or day')
+                continue
+        elif name == 'distribution_date':
+            try:
+                date.fromisoformat(value)
+            except ValueError:
+                errors.append(f'{where}: distribution_date needs a date as YYYY-MM-DD, not {value!r}')
+                continue
+            if not (phase and day):
+                errors.append(f'{where}: distribution_date needs a phase and a day')
+                continue
+        else:
+            errors.append(f'{where}: unknown parameter {name!r}')
+            continue
+        add('itn_parameter.csv', row, (name, int(phase or 0), int(day or 0), ''), value, r.get('note') or None)
+    missing = THRESHOLDS - {k[0] for k in params}
+    if missing:
+        errors.append(f'itn_parameter.csv: thresholds missing: {", ".join(sorted(missing))}')
+
+    districts = found['district']
+    for row, r in read_csv('itn_district_pace.csv'):
+        code, pace = r.get('district', ''), r.get('pace_people', '')
+        if code not in districts:
+            errors.append(f'itn_district_pace.csv row {row}: {code!r} is not a district of an ITNS2026 village')
+            continue
+        if not NUMBER.match(pace) or float(pace) <= 0:
+            errors.append(f'itn_district_pace.csv row {row}: pace_people must be a positive number')
+            continue
+        note = f"{r.get('pace_source', '')}; {r.get('household_team_days', '0')} household and " \
+               f"{r.get('village_team_days', '0')} village-report team-days"
+        add('itn_district_pace.csv', row, ('past_pace_people', 0, 0, code), pace, note)
+    without_pace = set(districts) - {k[3] for k in params if k[0] == 'past_pace_people'}
+    if without_pace:
+        errors.append(f'itn_district_pace.csv: no pace for districts {", ".join(sorted(without_pace))}')
+
+    for row, r in read_csv('itn_declared_tests.csv'):
+        uid = r.get('submission_uid', '')
+        if not uid:
+            errors.append(f'itn_declared_tests.csv row {row}: submission_uid is empty')
+            continue
+        if uid not in found['submission']:
+            warnings.append(f'itn_declared_tests.csv row {row}: {uid} is not (yet) an ITNS2026 submission')
+        add('itn_declared_tests.csv', row, ('declared_test', 0, 0, uid), '1', r.get('note') or None)
+
+    team_officer, team_code = {}, {uid: code for code, uids in found['team'].items() for uid in uids}
+    for row, r in read_csv('itn_officer_team.csv'):
+        officer, code = r.get('officer_code', ''), r.get('code', '')
+        where = f'itn_officer_team.csv row {row}'
+        if not officer or not code:
+            errors.append(f'{where}: officer_code and code are both required')
+            continue
+        # A supervisor code stands for the teams it manages (supervisor teams are teams too, so check it first).
+        teams = found['managed'].get(code) or found['team'].get(code) or found['warehouse'].get(code)
+        if not teams:
+            errors.append(f'{where}: {code!r} is not a team, supervisor or warehouse code of ITNS2026')
+            continue
+        clashes = defaultdict(list)  # (other officer, its row) -> team codes already under that officer
+        for team_uid in teams:
+            previous = team_officer.get(team_uid)
+            if previous and previous[0] != officer:
+                clashes[(previous[0], previous[2])].append(team_code.get(team_uid, team_uid))
+            team_officer[team_uid] = (officer, code, row)
+        for (other, other_row), codes in clashes.items():
+            errors.append(f'{where}: teams {", ".join(sorted(codes, key=lambda c: (len(c), c)))} of {code} are already '
+                          f'under officer {other} (row {other_row})')
+    officers = [(uid, o, c) for uid, (o, c, _) in sorted(team_officer.items())]
+
+    if errors:
+        raise InputError('\n'.join(errors))
+    rows = [(k[0], k[1], k[2], k[3], v, n) for k, (v, n) in sorted(params.items())]
+    return rows, officers, warnings
+
+
+def csv_block(rows):
+    buf = io.StringIO()
+    csv.writer(buf, lineterminator='\n').writerows(rows)
+    return buf.getvalue()
+
+
+def load_inputs(src, tgt, dry_run=False):
+    print('== load-inputs')
+    try:
+        params, officers, warnings = build_inputs(src, tgt)
+    except InputError as e:
+        sys.exit(f'Inputs refused, nothing was written:\n{e}')
+    for w in warnings:
+        print(f'warning: {w}')
+    print(f'{len(params)} parameter rows and {len(officers)} officer-team rows are valid.')
+    if dry_run:
+        return
+    sql = f"""\\set ON_ERROR_STOP on
+BEGIN;
+SET LOCAL statement_timeout = '5min';
+CREATE TEMP TABLE stage_parameter (parameter text, phase smallint, day smallint, scope text, value text, note text)
+    ON COMMIT DROP;
+CREATE TEMP TABLE stage_officer (team_uid text, officer_code text, source_code text) ON COMMIT DROP;
+COPY stage_parameter FROM STDIN WITH (FORMAT csv, FORCE_NOT_NULL (scope));
+{csv_block(params)}\\.
+COPY stage_officer FROM STDIN WITH (FORMAT csv);
+{csv_block(officers)}\\.
+WITH changed AS (
+    INSERT INTO :"tgt".itn_parameter AS p (parameter, phase, day, scope, value, note)
+    SELECT parameter, phase, day, scope, value, note FROM stage_parameter
+    ON CONFLICT (parameter, phase, day, scope) DO UPDATE SET value = excluded.value, note = excluded.note, loaded_at = now()
+    WHERE (p.value, p.note) IS DISTINCT FROM (excluded.value, excluded.note)
+    RETURNING (xmax = 0) AS inserted),
+removed AS (
+    DELETE FROM :"tgt".itn_parameter p WHERE NOT EXISTS (
+        SELECT 1 FROM stage_parameter s WHERE (s.parameter, s.phase, s.day, s.scope) = (p.parameter, p.phase, p.day, p.scope))
+    RETURNING 1)
+SELECT format('itn_parameter: %s added, %s changed, %s removed',
+              (SELECT count(*) FILTER (WHERE inserted) FROM changed), (SELECT count(*) FILTER (WHERE NOT inserted) FROM changed),
+              (SELECT count(*) FROM removed));
+WITH changed AS (
+    INSERT INTO :"tgt".itn_officer_team AS o (team_uid, officer_code, source_code)
+    SELECT team_uid, officer_code, source_code FROM stage_officer
+    ON CONFLICT (team_uid) DO UPDATE SET officer_code = excluded.officer_code, source_code = excluded.source_code, loaded_at = now()
+    WHERE (o.officer_code, o.source_code) IS DISTINCT FROM (excluded.officer_code, excluded.source_code)
+    RETURNING (xmax = 0) AS inserted),
+removed AS (
+    DELETE FROM :"tgt".itn_officer_team o WHERE NOT EXISTS (SELECT 1 FROM stage_officer s WHERE s.team_uid = o.team_uid)
+    RETURNING 1)
+SELECT format('itn_officer_team: %s added, %s changed, %s removed',
+              (SELECT count(*) FILTER (WHERE inserted) FROM changed), (SELECT count(*) FILTER (WHERE NOT inserted) FROM changed),
+              (SELECT count(*) FROM removed));
+COMMIT;
+"""
+    print(psql(sql, src, tgt, tuples=True).rstrip())
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = parser.add_subparsers(dest='command', required=True)
+    for name in ('build', 'load-inputs', 'check'):
+        p = sub.add_parser(name)
+        p.add_argument('--target', choices=TARGETS, default='live')
+        if name in ('build', 'load-inputs'):
+            p.add_argument('--inputs', type=Path, help='folder of input files (default: activities/itn/inputs)')
+        if name == 'load-inputs':
+            p.add_argument('--dry-run', action='store_true', help='validate the files only')
+    args = parser.parse_args()
+    src, tgt = TARGETS[args.target]
+    global INPUTS
+    if getattr(args, 'inputs', None):
+        INPUTS = args.inputs.resolve()
+    if args.command == 'load-inputs':
+        load_inputs(src, tgt, args.dry_run)
+    elif args.command == 'check':
+        for name in CHECKS:
+            run_file(name, src, tgt)
+    else:
+        for step in BUILD_STEPS:
+            load_inputs(src, tgt) if step == 'load-inputs' else run_file(step, src, tgt)
+        print(f'Build of {tgt} finished.')
+
+
+if __name__ == '__main__':
+    main()
