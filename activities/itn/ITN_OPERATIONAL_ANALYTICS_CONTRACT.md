@@ -75,17 +75,24 @@ Fields from versions before 30 (`householdname`, `inputmethod`) are not used.
 
 - **Supervision forms:** technical follow-up (`Tfc3K9sZRpB`, version 2) and
   field supervision (`RtnmK39VXTY`, version 2) join this table with roadmap C3.
-- **Older forms not expected to carry values:** the 2025 movement form
-  `X1xjDJwNDx4` and the 2025 daily-balance form `Y1JQCmqCz33`, each at version
-  1. Both are still permitted to the supervisor teams, so they join this table
-  only if data shows up in them.
+- **Warehouse forms not approved for 2026:**
+  - `X1xjDJwNDx4` (version 1) records the same movements as `A3Ao5Dsxyac`, in
+    its 2025 shape: receive or return, a typed team number, bales or single
+    nets, and a date.
+  - `Y1JQCmqCz33` (version 1) is a daily balance: opening, received,
+    delivered, returned and closing.
+
+  Neither has ever held a submission. The stock layer is built on
+  `A3Ao5Dsxyac`. If either form carries data, it is mapped into the same stock
+  lines: `X1xjDJwNDx4` as movements, `Y1JQCmqCz33` as daily counts compared
+  with the ledger's balance ([itn010](provenance/itn010_configuration_time_basis_and_past_pace_2026-11-24.md)).
 
 ## Grains and keys
 
 | Grain | Key | Where it lives |
 | --- | --- | --- |
 | Locality assignment (team × locality × planned day) | `assignment_uid` | `itn_assignment_context` |
-| Locality: one assigned locality, however many teams it is assigned to | `locality_uid` | `itn_locality_progress` |
+| Route share: an assigned locality, or one team's share of a locality the route splits | the plan-carrying assignment's uid; for a locality without plan, `locality_uid` | `itn_locality_progress` |
 | Visit: one active distribution submission | `submission_uid` | `itn_visit_fact` |
 | Household row: one active `householdnames` row | `household_row_id` (the repeat `_id`) | `itn_household_fact` |
 | Stock movement line (phase C) | the repeat row's event id | `itn_stock_movement_fact` |
@@ -122,7 +129,7 @@ can be replaced behind it; its columns, key and types stay fixed.
 | `warehouse` | The org unit of the team's level-4 assignment (receipt form) |
 | `governorate` … `locality_code`, `planned_day` | The assignment's org unit path and `start_day`, which is the day the locality starts |
 | `expected_end_day`, `end_day_source` | Derived from the route's spacing: the day before the team's next start day. With no gap it equals the start day, and the team's last start runs to day 6. Source: `route spacing`. An operations-provided duration replaces it behind the same column. |
-| `past_pace_nets`, `days_at_past_pace` | The district's past pace (`itn_parameter`), and planned nets ÷ that pace |
+| `past_pace_people`, `days_at_past_pace` | The district's past pace in people per team-day (`itn_parameter`), and planned people ÷ that pace |
 | `listed_households` | Count of the locality's `reference_entry` rows that existed before the campaign (no first activity) |
 | `officer_code` | `itn_officer_team`, falling back to `supervisor_team` until the list exists |
 
@@ -140,11 +147,13 @@ DataRun holds no planned houses. Households are measured against
 - **Several plan-carrying assignments on one locality.** The route splits a
   large locality between teams, each with its own share. The final route has
   one such locality: `180121030100`, teams 60 and 64. For such a locality:
-  - its plan is the sum of the shares;
-  - its start day is the earliest and its expected end the latest;
-  - each team's plan is its own share;
-  - a visit by a team that holds a share takes that share's labels; any other
-    visit takes the earliest-starting share's.
+  - each share is its own row of `itn_locality_progress`, with its own plan,
+    start day and expected end;
+  - a team's DONE covers its own share, not the whole locality (owner), so
+    the locality is done when every share is done;
+  - a visit by a team that holds a share counts for that share and takes its
+    labels. Any other team's visit takes the earliest-starting share's labels,
+    but sets no share's status.
 
   The check lists such localities, so a plan copied onto a helper's assignment
   stands out.
@@ -157,12 +166,22 @@ repository. They hold no personal data.
 | `itn_parameter` | parameter, optionally per phase, day or district | `parameter`, `phase`, `day`, `district`, `value`. It holds the highlight thresholds, each phase's distribution-day dates, any submissions the owner declares as tests, and each district's past pace. |
 | `itn_officer_team` | team | `team_uid`, `officer_code`. A supervisor or warehouse list is expanded to teams on load. A team with two officers fails the check. |
 
-**Past pace.** Each district's median nets per team per day in earlier
-campaigns, from the legacy household histories by
-[scripts/legacy/district_pace.py](scripts/legacy/district_pace.py). A district
-with fewer than 20 past team-days takes its governorate's pace. A district
-whose governorate has no past data takes the pace of all past team-days
-([itn010](provenance/itn010_configuration_time_basis_and_past_pace_2026-11-24.md)).
+**Past pace.** Each district's median people served per team per reported day
+in earlier campaigns, computed by
+[scripts/legacy/district_pace.py](scripts/legacy/district_pace.py).
+
+- **People, not nets,** because the nets-per-person rule changed between
+  campaigns.
+- **Per reported day** (`workday`), because that is the unit of the 2026 plan
+  and of team pace.
+- **Sources:** the first with at least 20 team-days is used:
+  1. the district's household records (2021–2024);
+  2. its village reports (2018–2021);
+  3. its governorate's household records;
+  4. its governorate's village reports;
+  5. all household records.
+
+Every 2026 district has a pace ([itn010](provenance/itn010_configuration_time_basis_and_past_pace_2026-11-24.md)).
 
 ## Calendar
 
@@ -219,12 +238,14 @@ whose governorate has no past data takes the pace of all past team-days
 - **Flags:** the check flags listed under the metric catalogue, with their
   group keys.
 
-**One current status per locality** (`itn_locality_progress`, one row per
-locality):
+**One current status per route share** (`itn_locality_progress`). There is one
+row per share: a locality, except where the route splits one between teams.
+In the rules below, "locality" means the share on a split locality.
 
 - **Which visit counts.** Take each team's latest active visit on the
   locality, ordered by `finished_at`, then `received_at`, then
-  `submission_uid`. The current status is the latest of these.
+  `submission_uid`. The current status is the latest of these. On a split
+  locality, each share uses only its own team's visits.
   - A team's REASSIGNED or MERGED covers only that team's part. It counts only
     while no other team's latest visit has another status.
   - So when teams cover for each other, the order of their reports does not
@@ -273,20 +294,20 @@ the relation named. Ratios divide sums.
 
 | Metric | Definition | From | Home |
 | --- | --- | --- | --- |
-| Localities planned, reported, done, in progress, no report, late start, overrunning, left behind | Counts of assignments by state | `itn_locality_progress` | Superset metric (count with filter) |
-| Nets and people expected by a day | Each plan-carrying assignment's planned nets and people, spread evenly over its days from start day to expected end day, then summed to the locality and up to that day | `itn_locality_progress` (one expected-by-day column per day 1–6) | Columns; ratios as Superset metrics |
+| Localities planned, reported, done, in progress, no report, late start, overrunning, left behind | Counts of shares by state. A share is a locality, except on the route's split localities. | `itn_locality_progress` | Superset metric (count with filter) |
+| Nets and people expected by a day | Each share's planned nets and people, spread evenly over its days from start day to expected end day, summed up to that day | `itn_locality_progress` (one expected-by-day column per day 1–6) | Columns; ratios as Superset metrics |
 | Share done | done ÷ planned | `itn_locality_progress` | Superset metric |
 | Nets given, people reached | sum of household `itns`, `population` | `itn_household_fact` | Superset metric |
 | Households reached; from the list; new | count of household rows; by `listed` / `new` | `itn_household_fact` | Superset metric |
 | Nets, people against plan | sum given ÷ sum planned | `itn_locality_progress` (household sums and plan on one locality row) | Superset metric |
 | Households against list | households reached ÷ `listed_households` | `itn_locality_progress` | Superset metric |
 | Remaining need | planned nets − nets given, localities not done | `itn_locality_progress` | Column |
-| Team pace | localities done, households, nets per team per workday | `itn_visit_fact`, `itn_household_fact` | Query time (group by team, workday) |
+| Team pace | Localities done, households, people and nets per team per workday | `itn_visit_fact`, `itn_household_fact` | Query time (group by team, workday) |
 | Forecast | Nets or households still expected, divided by the pace so far, against days left in the phase | `itn_locality_progress` | Query time |
 | Team daily target | The team's planned nets, and people, divided by its planned days (from its own assignments) | `itn_assignment_context` | Query time |
-| Spare or short days | Per team, days left in the phase minus the days its remaining planned nets need at its pace so far, or at its district's past pace before it has a pace of its own. Grouped by supervisor, warehouse and district. | `itn_assignment_context`, `itn_locality_progress`, `itn_household_fact` | Query time |
-| Days at past pace | Planned nets ÷ the district's past pace, per assignment and per team, shown beside the route's days | `itn_assignment_context` | Column |
-| Pace against past pace | A team's nets per workday so far ÷ its district's past pace | `itn_household_fact`, `itn_assignment_context` | Query time |
+| Spare or short days | Per team, days left in the phase minus the days its remaining planned people need at its pace so far (people per workday), or at its district's past pace before it has a pace of its own. Grouped by supervisor, warehouse and district. | `itn_assignment_context`, `itn_locality_progress`, `itn_household_fact` | Query time |
+| Days at past pace | Planned people ÷ the district's past pace, per assignment and per team, shown beside the route's days | `itn_assignment_context` | Column |
+| Pace against past pace | A team's people reached per workday so far ÷ its district's past pace | `itn_household_fact`, `itn_assignment_context` | Query time |
 | People per net; household size; under-5, pregnant, female shares | sum ÷ sum; distribution of `population` | `itn_household_fact` | Superset metric |
 | Late reports; different day | `late_hours`, `different_day` | `itn_visit_fact` | Columns |
 | Plausibility flags | listed after this table | `itn_household_fact`, `itn_locality_progress` | Columns |
@@ -327,15 +348,15 @@ the result.
   is in the current `form_data`.
 - **Assignments:** every active locality assignment appears once in
   `itn_assignment_context`.
-- **Localities:** every assigned locality appears once in
-  `itn_locality_progress`.
+- **Shares:** every plan-carrying assignment, and every assigned locality
+  without one, appears once in `itn_locality_progress`.
 - **Plan-carrying assignments:** localities with more than one are listed. The
   route's split localities are expected among them.
 - **Totals across grains:** nets and people summed from households equal the
   locality sums at campaign, phase and team level.
 - **Officer list:** no team has two officers.
 - **Form versions:** active submissions on a template version this contract
-  does not name are listed.
+  does not map are listed.
 - **Statuses:** statuses outside the six known values are listed.
 - **List entries:** entries whose locality differs from their visit's locality
   are listed.
@@ -359,7 +380,7 @@ next to a recent refresh time.
 | `itn_assignment_context` | view | locality assignment |
 | `itn_visit_fact` | materialized view, unique index on `submission_uid` | visit |
 | `itn_household_fact` | materialized view, unique index on `household_row_id` | household row |
-| `itn_locality_progress` | view; materialized only if measured slow under the expected Excel and Superset load | locality |
+| `itn_locality_progress` | view; materialized only if measured slow under the expected Excel and Superset load | route share |
 | `itn_parameter`, `itn_officer_team` | tables, tracked inputs | parameter; team |
 | `itn_refresh_log` | table | refresh run |
 | `itn_normalise_name()` | function, ported once from the validation scripts | — |

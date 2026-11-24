@@ -102,10 +102,14 @@ team–warehouse links. (owner)
   team had a daily nets target in fixed steps (300–550, mostly 350–450). Each
   team's planned nets divided by its target gave 2.9 to 9.4 days, so plans are
   uneven by design. (documents, measured 2026-11-24)
-  Earlier campaigns' household records give a past pace for 28 of the 43
-  districts of 2026; districts with their own pace run at 369–519 nets per
-  team per day. At that pace, 2026 teams need 2.6 to 10 days for their
-  planned nets, with a median of 5.9. ([itn010](provenance/itn010_configuration_time_basis_and_past_pace_2026-11-24.md))
+  Earlier campaigns give every 2026 district a past pace:
+  - 32 districts from their own records: household records (2021–2024) or
+    village reports (2018–2019);
+  - 11 districts from their governorate's.
+
+  Counted in people served per team per reported day, the pace is 589–1,333
+  by district. At that pace, 2026 teams need 1.8 to 9.8 days for their
+  planned people, with a median of 5.5. ([itn010](provenance/itn010_configuration_time_basis_and_past_pace_2026-11-24.md))
 - **Uneven routes and cover between teams.** Some teams get large targets and
   others finish early. How a team covers another's localities is not settled
   and is shaped by DataRun's design: a team sees a locality only when it holds an
