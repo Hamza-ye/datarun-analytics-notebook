@@ -53,7 +53,9 @@ BUILD_STEPS = [
 CHECKS = [s for s in BUILD_STEPS if '_check_' in s]
 
 THRESHOLDS = {'plan_ratio_low', 'plan_ratio_high', 'plan_ratio_wide_low', 'plan_ratio_wide_high',
-              'people_per_net_low', 'people_per_net_high', 'people_per_net_strong_low', 'people_per_net_strong_high'}
+              'people_per_net_low', 'people_per_net_high', 'people_per_net_strong_low', 'people_per_net_strong_high',
+              'household_size_large', 'under5_share_high', 'pregnant_share_high', 'female_check_min_people',
+              'identical_min_people', 'identical_group_min', 'village_check_min_households', 'name_reuse_min_rows'}
 NUMBER = re.compile(r'^-?\d+(\.\d+)?$')
 
 

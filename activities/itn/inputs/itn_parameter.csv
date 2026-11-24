@@ -7,3 +7,11 @@ people_per_net_low,,,1.8,People per net: normal band low end
 people_per_net_high,,,2.3,People per net: normal band high end
 people_per_net_strong_low,,,1.5,People per net: stronger flag below this
 people_per_net_strong_high,,,3,People per net: stronger flag above this
+household_size_large,,,30,"Very large household: above this many people (owner confirmed 2026-11-24; legacy 99th percentile 28, 99.9th 45)"
+under5_share_high,,,0.5,"Under-5 share flagged above this (owner confirmed 2026-11-24; legacy 99th percentile 0.5)"
+pregnant_share_high,,,0.4,"Pregnant share flagged above this (owner confirmed 2026-11-24; legacy 99th percentile 0.33, 99.9th 0.5)"
+female_check_min_people,,,3,"No-female and all-female checks from this household size (owner confirmed 2026-11-24)"
+identical_min_people,,,4,"Identical-numbers check for households of at least this size [proposed]"
+identical_group_min,,,3,"Identical numbers flagged when this many households in one visit match [proposed]"
+village_check_min_households,,,5,"Village-level zero checks (no under-5, no female) from this many households [proposed]"
+name_reuse_min_rows,,,3,"A name reused by one team in several localities is flagged from this many rows [proposed]"

@@ -327,7 +327,8 @@ the relation named. Ratios divide sums.
 
 **Plausibility flags:**
 
-- people per net outside the thresholds;
+- people per net outside the thresholds, per locality; per household, nets that
+  differ from the nets rule (half the people rounded down, at least one);
 - one-person and very large households;
 - under-5, pregnant or female share too high or zero;
 - zero quantities;
@@ -347,6 +348,17 @@ the relation named. Ratios divide sums.
 
 - nets and people against plan: 90–105%, wider 80–120%;
 - people per net: 1.8–2.3, stronger below 1.5 or above 3.
+
+**Household checks,** confirmed by the owner on 2026-11-24 from the tails of the
+legacy households ([itn011](provenance/itn011_itn_work_build_2026-11-24.md)):
+
+- very large: above 30 people;
+- under-5 share: above 0.5;
+- pregnant share: above 0.4;
+- no-female and all-female checks: from 3 people.
+
+The identical-numbers, village and name-reuse settings are proposed values in
+`inputs/itn_parameter.csv`.
 
 ## Checks
 

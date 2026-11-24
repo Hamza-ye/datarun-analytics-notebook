@@ -52,7 +52,9 @@ qty AS (  -- quantities of every counted visit mapped to the share, whichever te
     SELECT v.share_assignment_uid AS share_key, count(h.household_row_id) AS households, sum(h.nets) AS nets_given,
            sum(h.population) AS people_reached,
            count(*) FILTER (WHERE h.list_status = 'listed') AS households_listed,
-           count(*) FILTER (WHERE h.list_status = 'new') AS households_new
+           count(*) FILTER (WHERE h.list_status = 'new') AS households_new,
+           sum(coalesce(h.children_male, 0) + coalesce(h.children_female, 0)) AS children,
+           sum(h.female_population) AS females
     FROM v
     JOIN :"tgt".itn_household_fact h ON h.submission_uid = v.submission_uid
     GROUP BY v.share_assignment_uid
@@ -61,6 +63,18 @@ team_last AS (  -- each team's latest counted report anywhere: "left behind" and
     SELECT team_uid, max(finished_at) AS last_report_at, max(workday) AS last_workday
     FROM v
     GROUP BY team_uid
+),
+par AS (  -- thresholds (contract, Thresholds)
+    SELECT max(value::numeric) FILTER (WHERE parameter = 'plan_ratio_low') AS ratio_low,
+           max(value::numeric) FILTER (WHERE parameter = 'plan_ratio_high') AS ratio_high,
+           max(value::numeric) FILTER (WHERE parameter = 'plan_ratio_wide_low') AS wide_low,
+           max(value::numeric) FILTER (WHERE parameter = 'plan_ratio_wide_high') AS wide_high,
+           max(value::numeric) FILTER (WHERE parameter = 'people_per_net_low') AS ppn_low,
+           max(value::numeric) FILTER (WHERE parameter = 'people_per_net_high') AS ppn_high,
+           max(value::numeric) FILTER (WHERE parameter = 'people_per_net_strong_low') AS ppn_strong_low,
+           max(value::numeric) FILTER (WHERE parameter = 'people_per_net_strong_high') AS ppn_strong_high,
+           max(value::numeric) FILTER (WHERE parameter = 'village_check_min_households') AS village_min
+    FROM :"tgt".itn_parameter
 )
 SELECT
     s.assignment_uid AS share_key,
@@ -118,13 +132,38 @@ SELECT
     round(s.planned_people * least(greatest((3 - s.planned_day + 1) / sp.span, 0), 1)) AS expected_people_d3,
     round(s.planned_people * least(greatest((4 - s.planned_day + 1) / sp.span, 0), 1)) AS expected_people_d4,
     round(s.planned_people * least(greatest((5 - s.planned_day + 1) / sp.span, 0), 1)) AS expected_people_d5,
-    round(s.planned_people * least(greatest((6 - s.planned_day + 1) / sp.span, 0), 1)) AS expected_people_d6
+    round(s.planned_people * least(greatest((6 - s.planned_day + 1) / sp.span, 0), 1)) AS expected_people_d6,
+    -- B4 village-level plausibility, on shares reported DONE (contract, Plausibility flags)
+    coalesce(dn.done AND s.planned_nets > 0
+             AND (q.nets_given / s.planned_nets < p.ratio_low OR q.nets_given / s.planned_nets > p.ratio_high), false)
+        AS flag_nets_outside_band,
+    coalesce(dn.done AND s.planned_nets > 0
+             AND (q.nets_given / s.planned_nets < p.wide_low OR q.nets_given / s.planned_nets > p.wide_high), false)
+        AS flag_nets_outside_wide_band,
+    coalesce(dn.done AND s.planned_people > 0
+             AND (q.people_reached / s.planned_people < p.ratio_low OR q.people_reached / s.planned_people > p.ratio_high), false)
+        AS flag_people_outside_band,
+    coalesce(dn.done AND s.planned_people > 0
+             AND (q.people_reached / s.planned_people < p.wide_low OR q.people_reached / s.planned_people > p.wide_high), false)
+        AS flag_people_outside_wide_band,
+    coalesce(dn.done AND q.nets_given > 0
+             AND (q.people_reached::numeric / q.nets_given < p.ppn_low OR q.people_reached::numeric / q.nets_given > p.ppn_high), false)
+        AS flag_people_per_net,
+    coalesce(dn.done AND q.nets_given > 0
+             AND (q.people_reached::numeric / q.nets_given < p.ppn_strong_low
+                  OR q.people_reached::numeric / q.nets_given > p.ppn_strong_high), false)
+        AS flag_people_per_net_strong,
+    (dn.done AND coalesce(q.households, 0) = 0) AS flag_done_empty,
+    coalesce(dn.done AND q.households >= p.village_min AND coalesce(q.children, 0) = 0, false) AS flag_no_under5,
+    coalesce(dn.done AND q.households >= p.village_min AND coalesce(q.females, 0) = 0, false) AS flag_no_female
 FROM share s
 LEFT JOIN latest l ON l.share_key = s.assignment_uid
 LEFT JOIN reporting r ON r.share_key = s.assignment_uid
 LEFT JOIN qty q ON q.share_key = s.assignment_uid
 LEFT JOIN team_last tl ON tl.team_uid = s.team_uid
+CROSS JOIN par p
 CROSS JOIN LATERAL (SELECT nullif(s.expected_end_day - s.planned_day + 1, 0)::numeric AS span) sp
+CROSS JOIN LATERAL (SELECT coalesce(l.coverage_state = 'done', false) AS done) dn
 CROSS JOIN LATERAL (
     SELECT coalesce(l.coverage_state IN ('done', 'not targeted') OR upper(l.status) = 'MERGED', false) AS finished,
            CASE WHEN s.start_date IS NOT NULL THEN s.start_date < (now() AT TIME ZONE 'Asia/Aden')::date

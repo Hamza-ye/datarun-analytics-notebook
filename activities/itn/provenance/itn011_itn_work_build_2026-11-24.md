@@ -211,6 +211,43 @@ notion:
   not yet reached were left blank, where B1 shows their full plan.
 - The sheets also kept the actual start day and the number of days covered, which B1 now carries.
 
+## B4 and B5: plausibility and candidate flags
+
+The flags are columns, with group keys, on `itn_household_fact`. They use identifiers only within ITNS2026.
+
+- **Plausibility (B4):**
+  - zero quantities, one person, very large;
+  - nets that differ from the nets rule;
+  - under-5 and pregnant shares too high, no female, all female;
+  - identical numbers within a visit.
+- **Candidates (B5):**
+  - one entry in several rows;
+  - the reviewers' tiers: card and name in a locality, card in a locality, name in a locality, and card, name and
+    team in another locality;
+  - a new household whose name is already listed;
+  - the father–son pattern (itn001);
+  - nonsense names;
+  - a name reused by a team.
+- **Village level (B4)** on `itn_locality_progress`, for shares reported DONE:
+  - nets and people outside the plan bands;
+  - people per net outside its bands;
+  - DONE with no households;
+  - no under-5 or no female in a village of 5 or more households.
+
+**Thresholds** are read from `itn_parameter` at refresh time. Size and share thresholds come from the tails of
+1,018,094 kept legacy households:
+
+- household size: median 7, 99th percentile 28, 99.9th 45;
+- under-5 share: 99th percentile 0.5. Zero under-5 in households of 4 or more is common (34.5%), so that check is
+  made only per village;
+- pregnant share: 99th percentile 0.33, 99.9th 0.5;
+- no female in households of 3 or more: 0.11%; all female: 0.55%.
+
+The owner confirmed the size and share thresholds on 2026-11-24. The other settings are marked as proposed.
+
+**Rehearsal:** 48 cases with 134 expectations, all met. Each flag has a case that raises it, and a normal case
+shows that the nets rule is not raised when it should not be.
+
 ## Parked (2026 analytics)
 
 - **Merged localities:** pair a merged locality with the village whose code the team typed, and compare their plans

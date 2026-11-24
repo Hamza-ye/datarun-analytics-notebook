@@ -162,6 +162,31 @@ class Generator:
                     'created_by': 'rehearsal'})
                 out.append(uid)
             return out
+        if mode == 'new_same_name':  # a new entry that copies the name of an entry on the locality's list
+            listed = self.info['entry'][loc_uid][self.cursor[loc_uid]]
+            self.cursor[loc_uid] += 1
+            out = []
+            for i in range(n):
+                uid = f'{sub_uid}E{i}'
+                self.rows['assignment_extra_sql'].append(
+                    f"INSERT INTO \"{RSRC}\".reference_entry_extra (id, uid, org_unit_id, display_name, "
+                    f"first_registered_activity_id, created_date, created_by) SELECT '{uid}', '{uid}', org_unit_id, "
+                    f"display_name, '{self.info['activity_id']}', '2026-11-28', 'rehearsal' FROM public.reference_entry "
+                    f"WHERE uid = '{listed}';\n")
+                out.append(uid)
+            return out
+        if mode in ('family', 'nonsense'):  # synthetic names: a father and son, or a nonsense name
+            names = ['سالم ناجي قاسم الاختبار', 'فارس سالم ناجي الاختبار'] if mode == 'family' else ['ااا 123']
+            org_id = self.info['ctx'][loc_uid][0]['org_unit_id']
+            out = []
+            for i in range(n):
+                uid = f'{sub_uid}E{i}'
+                self.rows['reference_entry_extra'].append({
+                    'id': uid, 'uid': uid, 'org_unit_id': org_id, 'display_name': names[i % len(names)],
+                    'first_registered_activity_id': self.info['activity_id'], 'created_date': ts(datetime(2026, 11, 28)),
+                    'created_by': 'rehearsal'})
+                out.append(uid)
+            return out
         if mode == 'unknown':
             return [f'{sub_uid}X{i}' for i in range(n)]
         if mode == 'other_locality':
@@ -383,19 +408,26 @@ SELECT 'v', submission_uid, coverage_state, before_start::text, different_day::t
        coalesce(clock_warning::text, ''), version_mapped::text, released_from_hold::text, coalesce(planned_team_code, ''),
        coalesce(team_code, ''), coalesce(rescheduled_to::text, '')
 FROM "{RTGT}".itn_visit_fact;
-SELECT 's', v.submission_uid, p.coverage_state, p.finished::text, p.overrunning::text, p.left_behind::text,
-       p.households::text, p.late_start::text, p.days_reported::text
+SELECT 's', v.submission_uid, row_to_json(p)::text
 FROM "{RTGT}".itn_visit_fact v JOIN "{RTGT}".itn_locality_progress p ON p.share_key = v.share_assignment_uid;
 SELECT 'h', submission_uid, list_status, count(*)::text,
        count(*) FILTER (WHERE entry_locality_uid IS NOT NULL AND entry_locality_uid <> locality_uid)::text
 FROM "{RTGT}".itn_household_fact GROUP BY 1, 2, 3;
 """
-    visits, households, shares = {}, defaultdict(dict), {}
+    visits, households, shares, flags = {}, defaultdict(dict), {}, defaultdict(dict)
+    cols = itn.psql(f"""SELECT string_agg(attname, ',' ORDER BY attnum) FROM pg_attribute
+        WHERE attrelid = '"{RTGT}".itn_household_fact'::regclass AND attname LIKE 'flag\\_%' AND attnum > 0
+          AND NOT attisdropped;""", RSRC, RTGT, tuples=True, readonly=True).strip().split(',')
+    values = ', '.join(f"('{c}', h.{c})" for c in cols if c)
+    for line in itn.psql(f"""SELECT h.submission_uid, x.flag, count(*) FROM "{RTGT}".itn_household_fact h
+        CROSS JOIN LATERAL (VALUES {values}) AS x(flag, raised) WHERE x.raised GROUP BY 1, 2;""",
+                         RSRC, RTGT, tuples=True, readonly=True).splitlines():
+        uid, flag, n = line.split('\t')
+        flags[uid][flag] = int(n)
     for line in itn.psql(sql, RSRC, RTGT, tuples=True, readonly=True).splitlines():
         f = line.split('\t')
         if f[0] == 's':
-            shares[f[1]] = dict(zip(('share_coverage', 'share_finished', 'share_overrunning', 'share_left_behind',
-                                     'share_households', 'share_late_start', 'share_days_reported'), f[2:]))
+            shares[f[1]] = json.loads(f[2])
         elif f[0] == 'v':
             visits[f[1]] = dict(zip(('coverage', 'before_start', 'different_day', 'late_hours', 'clock_warning',
                                      'version_mapped', 'released', 'planned_team', 'team', 'rescheduled_to'), f[2:]))
@@ -424,8 +456,13 @@ FROM "{RTGT}".itn_household_fact GROUP BY 1, 2, 3;
             elif key == 'entry_elsewhere':
                 got, want = sum(x for _, x in h.values()), int(want)
             elif key.startswith('share_'):
-                got = shares.get(e['uid'], {}).get(key)
+                col = 'coverage_state' if key == 'share_coverage' else key[len('share_'):]
+                raw = shares.get(e['uid'], {}).get(col)
+                got = str(raw).lower() if isinstance(raw, bool) else str(int(raw)) if isinstance(raw, (int, float)) \
+                    else raw
                 want = yes.get(want, want)
+            elif key.startswith('flag_'):
+                got, want = flags.get(e['uid'], {}).get(key, 0), int(want)
             elif key == 'planned_team':
                 got, want = v['planned_team'], {'visitor': e['visitor'], 'planned': e['planned_team']}[want]
             else:

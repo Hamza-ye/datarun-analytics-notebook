@@ -1,5 +1,5 @@
 case,group,locality,team,status,details,workday,finished,late_hours,households,removed,entries,version,extras,expect,note
-done-full,,basic,planned,DONE,completion=FULL;percentage=100,planned,,0.5,4,0,listed,,,coverage=done;households=4;list=listed:4;before_start=no;different_day=no;late_hours=0.5;clock_warning=no;planned_team=visitor;version_mapped=yes;released=no;share_coverage=done;share_finished=yes;share_overrunning=no,DONE with FULL
+done-full,,basic,planned,DONE,completion=FULL;percentage=100,planned,,0.5,4,0,listed,,,coverage=done;households=4;list=listed:4;before_start=no;different_day=no;late_hours=0.5;clock_warning=no;planned_team=visitor;version_mapped=yes;released=no;share_coverage=done;share_finished=yes;share_overrunning=no;flag_nets_rule=0;share_flag_nets_outside_band=yes;share_flag_people_per_net=yes;share_flag_people_per_net_strong=no,DONE with FULL
 done-partial,,basic,planned,DONE,completion=PARTIAL;percentage=80,planned,,1,3,0,listed,,,coverage=done;households=3,DONE with PARTIAL
 in-progress,,basic,planned,IN_PROGRESS,,planned,,1,2,0,listed,,,coverage=in progress;households=2;share_coverage=in progress;share_finished=no;share_overrunning=yes,the team will return
 rescheduled,,basic,planned,RESCHEDULED,rescheduled_to=4,planned,,1,0,0,,,,coverage=rescheduled;rescheduled_to=4;households=0;share_coverage=rescheduled;share_overrunning=yes,
@@ -22,8 +22,8 @@ late-upload,,basic,planned,DONE,completion=FULL;percentage=100,planned,,30,2,0,l
 clock-ahead,,basic,planned,DONE,completion=FULL;percentage=100,planned,,-2,2,0,listed,,,late_hours=-2;clock_warning=yes,phone clock two hours ahead
 wrong-workday,,basic,planned,DONE,completion=FULL;percentage=100,planned+2,,1,2,0,listed,,,different_day=yes,reported two days after the start day
 removed-rows,,basic,planned,DONE,completion=FULL;percentage=100,planned,,1,3,2,listed,,,households=3,two rows removed by an edit
-repeat-entry,,basic,planned,DONE,completion=FULL;percentage=100,planned,,1,3,0,repeat,,,households=3;list=listed:3,one list entry used three times
-repeat-card,,basic,planned,DONE,completion=FULL;percentage=100;card=same,planned,,1,3,0,listed,,,households=3,one card number on three rows
+repeat-entry,,basic,planned,DONE,completion=FULL;percentage=100,planned,,1,3,0,repeat,,,households=3;list=listed:3;flag_entry_repeated=3;flag_name_tier3=3,one list entry used three times
+repeat-card,,basic,planned,DONE,completion=FULL;percentage=100;card=same,planned,,1,3,0,listed,,,households=3;flag_card_tier2=3,one card number on three rows
 new-entries,,basic,planned,DONE,completion=FULL;percentage=100,planned,,1,2,0,new,,,list=new:2,households added during the campaign
 unknown-entry,,basic,planned,DONE,completion=FULL;percentage=100,planned,,1,1,0,unknown,,,list=unknown entry:1,entry uid not in the list
 other-locality-entry,,basic,planned,DONE,completion=FULL;percentage=100,planned,,1,1,0,other_locality,,,list=listed:1;entry_elsewhere=1,entry from another locality's list
@@ -34,12 +34,16 @@ declared-test,,basic,planned,DONE,completion=FULL;percentage=100,planned,,1,1,0,
 released-upload,,basic,planned,DONE,completion=FULL;percentage=100,planned,,3,1,0,listed,,held=20,released=yes;late_hours=3,held before go-live and released 20 hours later
 version-30,,basic,planned,DONE,completion=FULL;percentage=100,planned,,1,1,0,listed,30,,version_mapped=yes,an earlier version with the same fields
 version-29,,basic,planned,DONE,completion=FULL;percentage=100,planned,,1,1,0,listed,29,,version_mapped=no,a version the contract does not map
-outlier-people-per-net,,basic,planned,DONE,completion=FULL;percentage=100;people=12;nets=1,planned,,1,1,0,listed,,,households=1,people per net far above the band
-outlier-large,,basic,planned,DONE,completion=FULL;percentage=100;people=40;nets=20,planned,,1,1,0,listed,,,households=1,very large household
-outlier-one-person,,basic,planned,DONE,completion=FULL;percentage=100;people=1;nets=1,planned,,1,1,0,listed,,,households=1,one-person household
-outlier-zero,,basic,planned,DONE,completion=FULL;percentage=100;people=0;nets=0,planned,,1,1,0,listed,,,households=1,zero quantities
-outlier-under5,,basic,planned,DONE,completion=FULL;percentage=100;people=6;children_male=3;children_female=3,planned,,1,1,0,listed,,,households=1,every member under five
-outlier-pregnant,,basic,planned,DONE,completion=FULL;percentage=100;people=4;pregnant=3,planned,,1,1,0,listed,,,households=1,pregnant share too high
-outlier-identical,,basic,planned,DONE,completion=FULL;percentage=100;people=7;nets=3,planned,,1,5,0,listed,,,households=5,five households with identical numbers
+outlier-people-per-net,,basic,planned,DONE,completion=FULL;percentage=100;people=12;nets=1,planned,,1,1,0,listed,,,households=1;flag_nets_rule=1,people per net far above the band
+outlier-large,,basic,planned,DONE,completion=FULL;percentage=100;people=40;nets=20,planned,,1,1,0,listed,,,households=1;flag_large=1,very large household
+outlier-one-person,,basic,planned,DONE,completion=FULL;percentage=100;people=1;nets=1,planned,,1,1,0,listed,,,households=1;flag_one_person=1,one-person household
+outlier-zero,,basic,planned,DONE,completion=FULL;percentage=100;people=0;nets=0,planned,,1,1,0,listed,,,households=1;flag_zero=1,zero quantities
+outlier-under5,,basic,planned,DONE,completion=FULL;percentage=100;people=6;children_male=3;children_female=3,planned,,1,1,0,listed,,,households=1;flag_under5_high=1,every member under five
+outlier-pregnant,,basic,planned,DONE,completion=FULL;percentage=100;people=4;pregnant=3,planned,,1,1,0,listed,,,households=1;flag_pregnant_high=1,pregnant share too high
+outlier-identical,,basic,planned,DONE,completion=FULL;percentage=100;people=7;nets=3,planned,,1,5,0,listed,,,households=5;flag_identical=5,five households with identical numbers
 left-behind-first,lb1,basic,planned,IN_PROGRESS,,planned,10:00,1,2,0,listed,,,share_coverage=in progress;share_overrunning=yes;share_left_behind=yes,the team moved to another locality without finishing this one
 left-behind-next,lb2,same_team:left-behind-first,planned,DONE,completion=FULL;percentage=100,planned,18:00,1,1,0,listed,,,share_coverage=done;share_left_behind=no,the same team's later report elsewhere
+done-empty,,basic,planned,DONE,completion=FULL;percentage=100,planned,,1,0,0,,,,share_coverage=done;share_flag_done_empty=yes,DONE with no households
+new-name-listed,,basic,planned,DONE,completion=FULL;percentage=100,planned,,1,1,0,new_same_name,,,list=new:1;flag_new_name_listed=1,a new household whose name is already listed
+family-split,,basic,planned,DONE,completion=FULL;percentage=100,planned,,1,2,0,family,,,flag_family_split=2,father and son recorded as separate households
+nonsense-name,,basic,planned,DONE,completion=FULL;percentage=100,planned,,1,1,0,nonsense,,,flag_nonsense_name=1,a nonsense name

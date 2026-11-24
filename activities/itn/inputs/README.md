@@ -20,6 +20,8 @@ row. A reload of unchanged files changes nothing.
 **Parameters.**
 
 - **Thresholds:** `plan_ratio_*` and `people_per_net_*`, the legacy workbook bands.
+- **Household and village checks:** size, shares, identical numbers and name reuse. Their values are proposals
+  measured on the legacy household histories, marked `[proposed]` until the owner confirms them.
 - **Distribution dates:** `distribution_date`, one row per phase and day, with the value as `YYYY-MM-DD`, for
   example `distribution_date,2,1,2026-12-14`.
 
