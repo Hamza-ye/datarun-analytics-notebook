@@ -9,8 +9,9 @@ numbers from the same rows. It is roadmap item A2 in the
 - **Authority order:** the [platform source contract](../../upstream/PLATFORM_CANONICAL_SOURCE_CONTRACT.md),
   then the [reference layering contract](../../upstream/REFERENCE_LIST_LAYERING_CONTRACT.md),
   then this contract, then the roadmap.
-- **Measured facts:** behind it are [itn009](provenance/itn009_itns2026_synced_configuration_2026-11-24.md)
-  and the staging fixtures.
+- **Measured facts:** behind it are [itn009](provenance/itn009_itns2026_synced_configuration_2026-11-24.md),
+  [itn010](provenance/itn010_configuration_time_basis_and_past_pace_2026-11-24.md) and the staging fixtures (form
+  version 30, whose fields equal version 32's).
 
 ## Goal
 
@@ -116,11 +117,12 @@ can be replaced behind it; its columns, key and types stay fixed.
 | --- | --- |
 | `phase`, `planned_nets`, `planned_people`, `latitude`, `longitude` | `assignment.properties_map` keys `phase`, `itns`, `population`, `latitude`, `longitude` |
 | `plan_source` | The literal `properties_map` while that is the source |
-| `team_uid`, `team_code` | The assignment's team |
-| `supervisor_team` | The team that manages it (`team_managed_teams`) |
+| `team_uid`, `team_code` | The assignment's team. Its code is the route's team number. |
+| `supervisor_team` | The team that manages it (`team_managed_teams`). Its code is `S`, the phase digit and the route's supervisor number. Its name (`مشرف 125`) carries the number the field uses, so labels show the name. |
 | `warehouse` | The org unit of the team's level-4 assignment (receipt form) |
 | `governorate` … `locality_code`, `planned_day` | The assignment's org unit path and `start_day`, which is the day the locality starts |
 | `expected_end_day`, `end_day_source` | Derived from the route's spacing: the day before the team's next start day. With no gap it equals the start day, and the team's last start runs to day 6. Source: `route spacing`. An operations-provided duration replaces it behind the same column. |
+| `past_pace_nets`, `days_at_past_pace` | The district's past pace (`itn_parameter`), and planned nets ÷ that pace |
 | `listed_households` | Count of the locality's `reference_entry` rows that existed before the campaign (no first activity) |
 | `officer_code` | `itn_officer_team`, falling back to `supervisor_team` until the list exists |
 
@@ -135,16 +137,32 @@ DataRun holds no planned houses. Households are measured against
 - **Added assignments.** An assignment added during the campaign without plan
   values, for example for a helper team, adds a team but not a second plan.
   Route spacing for `expected_end_day` uses plan-carrying assignments only.
-- **Two plan-carrying assignments on one locality.** The check lists the
-  locality, and the earlier-created assignment is used.
+- **Several plan-carrying assignments on one locality.** The route splits a
+  large locality between teams, each with its own share. The final route has
+  one such locality: `180121030100`, teams 60 and 64. For such a locality:
+  - its plan is the sum of the shares;
+  - its start day is the earliest and its expected end the latest;
+  - each team's plan is its own share;
+  - a visit by a team that holds a share takes that share's labels; any other
+    visit takes the earliest-starting share's.
+
+  The check lists such localities, so a plan copied onto a helper's assignment
+  stands out.
 
 **Tracked inputs.** These are small tables loaded from files in the
 repository. They hold no personal data.
 
 | Table | One row per | Columns |
 | --- | --- | --- |
-| `itn_parameter` | parameter, optionally per phase and day | `parameter`, `phase`, `day`, `value`. It holds the highlight thresholds, each phase's distribution-day dates, and any submissions the owner declares as tests. |
-| `itn_officer_team` | team | `team_uid`, `officer_code`, and optionally `route_team_number` (the printed route's number, which differs from the DataRun team code for most teams, itn002). A supervisor or warehouse list is expanded to teams on load. A team with two officers fails the check. |
+| `itn_parameter` | parameter, optionally per phase, day or district | `parameter`, `phase`, `day`, `district`, `value`. It holds the highlight thresholds, each phase's distribution-day dates, any submissions the owner declares as tests, and each district's past pace. |
+| `itn_officer_team` | team | `team_uid`, `officer_code`. A supervisor or warehouse list is expanded to teams on load. A team with two officers fails the check. |
+
+**Past pace.** Each district's median nets per team per day in earlier
+campaigns, from the legacy household histories by
+[scripts/legacy/district_pace.py](scripts/legacy/district_pace.py). A district
+with fewer than 20 past team-days takes its governorate's pace. A district
+whose governorate has no past data takes the pace of all past team-days
+([itn010](provenance/itn010_configuration_time_basis_and_past_pace_2026-11-24.md)).
 
 ## Calendar
 
@@ -158,6 +176,9 @@ repository. They hold no personal data.
   "day 1 + n", because distribution days are not always consecutive.
 - **Until dates are set,** analytics works in planned days, and "behind plan"
   compares planned day with reported workday.
+- **Time basis.** Stored times are UTC: the phone sends UTC and the server
+  stores UTC (itn010). Dates and calendar days are compared in Yemen time
+  (UTC+3).
 
 ## Observed rules
 
@@ -169,7 +190,11 @@ repository. They hold no personal data.
 - **Timings:**
   - `entered_at` is `start_entry_time`;
   - `finished_at` is `finished_entry_time`;
-  - `received_at` is `data_submission.created_date`, the server time.
+  - `received_at` is `data_submission.created_date`, the server time. An
+    upload that arrives before the go-live date is held, and reaches the data
+    only when it is released. Release saves it again, so its `created_date` is
+    the release time. For such an upload, `received_at` is
+    `held_submission.received_at` (same uid).
 - **`late_hours`:** `received_at` − `finished_at`. Phone clocks can be wrong,
   so negative values are kept and flagged.
 - **`different_day`:** the reported workday differs from the planned day.
@@ -197,16 +222,22 @@ repository. They hold no personal data.
 **One current status per locality** (`itn_locality_progress`, one row per
 locality):
 
-- **Which visit counts.** The current status comes from the latest active
-  visit on the locality by any team, ordered by `finished_at`, then
-  `received_at`, then `submission_uid`. No visit means `no report`.
+- **Which visit counts.** Take each team's latest active visit on the
+  locality, ordered by `finished_at`, then `received_at`, then
+  `submission_uid`. The current status is the latest of these.
+  - A team's REASSIGNED or MERGED covers only that team's part. It counts only
+    while no other team's latest visit has another status.
+  - So when teams cover for each other, the order of their reports does not
+    change the status.
+  - No visit means `no report`.
 - **Credit follows the record.** Visits and households count for the team that
   submitted them. The locality's planned team is a separate label. If a
   helper's records were submitted by the planned team, the planned team is
   credited, because that is what was recorded.
 - **REASSIGNED and MERGED are recorded states only.** They show the other
-  team's number and name as typed. No calculation depends on them, because
-  the process of cover between teams is not settled (operational context).
+  team's number and name as typed. No calculation uses the team they name,
+  because the process of cover between teams is not settled (operational
+  context).
 - **Coverage states.**
 
   | State | Rule |
@@ -243,7 +274,7 @@ the relation named. Ratios divide sums.
 | Metric | Definition | From | Home |
 | --- | --- | --- | --- |
 | Localities planned, reported, done, in progress, no report, late start, overrunning, left behind | Counts of assignments by state | `itn_locality_progress` | Superset metric (count with filter) |
-| Nets and people expected by a day | Each locality's planned nets and people spread evenly over its expected days, from start day to expected end day, summed up to that day | `itn_locality_progress` (one expected-by-day column per day 1–6) | Columns; ratios as Superset metrics |
+| Nets and people expected by a day | Each plan-carrying assignment's planned nets and people, spread evenly over its days from start day to expected end day, then summed to the locality and up to that day | `itn_locality_progress` (one expected-by-day column per day 1–6) | Columns; ratios as Superset metrics |
 | Share done | done ÷ planned | `itn_locality_progress` | Superset metric |
 | Nets given, people reached | sum of household `itns`, `population` | `itn_household_fact` | Superset metric |
 | Households reached; from the list; new | count of household rows; by `listed` / `new` | `itn_household_fact` | Superset metric |
@@ -252,8 +283,10 @@ the relation named. Ratios divide sums.
 | Remaining need | planned nets − nets given, localities not done | `itn_locality_progress` | Column |
 | Team pace | localities done, households, nets per team per workday | `itn_visit_fact`, `itn_household_fact` | Query time (group by team, workday) |
 | Forecast | Nets or households still expected, divided by the pace so far, against days left in the phase | `itn_locality_progress` | Query time |
-| Team daily target | The team's planned nets, and people, divided by its planned days (from its own assignments) | `itn_locality_progress` | Query time |
-| Spare or short days | Per team, days left in the phase minus the days its remaining planned nets need at its pace so far, or at its daily target before it has a pace. Grouped by supervisor, warehouse and district. | `itn_locality_progress`, `itn_household_fact` | Query time |
+| Team daily target | The team's planned nets, and people, divided by its planned days (from its own assignments) | `itn_assignment_context` | Query time |
+| Spare or short days | Per team, days left in the phase minus the days its remaining planned nets need at its pace so far, or at its district's past pace before it has a pace of its own. Grouped by supervisor, warehouse and district. | `itn_assignment_context`, `itn_locality_progress`, `itn_household_fact` | Query time |
+| Days at past pace | Planned nets ÷ the district's past pace, per assignment and per team, shown beside the route's days | `itn_assignment_context` | Column |
+| Pace against past pace | A team's nets per workday so far ÷ its district's past pace | `itn_household_fact`, `itn_assignment_context` | Query time |
 | People per net; household size; under-5, pregnant, female shares | sum ÷ sum; distribution of `population` | `itn_household_fact` | Superset metric |
 | Late reports; different day | `late_hours`, `different_day` | `itn_visit_fact` | Columns |
 | Plausibility flags | listed after this table | `itn_household_fact`, `itn_locality_progress` | Columns |
@@ -296,7 +329,8 @@ the result.
   `itn_assignment_context`.
 - **Localities:** every assigned locality appears once in
   `itn_locality_progress`.
-- **Plan-carrying assignments:** localities with two of them are listed.
+- **Plan-carrying assignments:** localities with more than one are listed. The
+  route's split localities are expected among them.
 - **Totals across grains:** nets and people summed from households equal the
   locality sums at campaign, phase and team level.
 - **Officer list:** no team has two officers.
@@ -374,14 +408,17 @@ names, order and types.
 Each point is settled enough to build on. Each has one place to change if
 operations settle it differently.
 
-- **Time basis.** Stored times carry no time zone. Phone and server times are
-  on the same basis: they differ by seconds to minutes. Default: they are UTC,
-  and calendar days are compared in Yemen time (UTC+3). To confirm, check one
-  submission whose local time is known.
-- **Cover between teams.** As recorded; see the observed rules. No calculation
-  depends on REASSIGNED or MERGED.
+- **Cover between teams.** Recorded as it happens; see the observed rules. The
+  owner proposes that operations add an assignment for the helper team and that
+  the planned team reports REASSIGNED. Analytics relies on two parts of it:
+  - the helper's assignment carries no plan values, so the plan counts once;
+  - each team submits only the households it served.
+
+  Whether, when or how REASSIGNED is reported changes no number.
 - **Expected end of multi-day localities.** Derived from the route's spacing
-  until operations supply planned days.
+  until operations supply planned days, because the route is the plan the
+  operation room follows. Days at past pace are shown beside it, so a
+  locality or team planned too short shows before it overruns.
 - **Households outside the route.** DataRun shows a team only its assigned
   localities, so such households arrive in one of two ways:
   - under an assignment added without plan values, which appears as a locality

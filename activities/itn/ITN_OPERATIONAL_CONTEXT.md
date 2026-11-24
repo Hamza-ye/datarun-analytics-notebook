@@ -102,6 +102,10 @@ team–warehouse links. (owner)
   team had a daily nets target in fixed steps (300–550, mostly 350–450). Each
   team's planned nets divided by its target gave 2.9 to 9.4 days, so plans are
   uneven by design. (documents, measured 2026-11-24)
+  Earlier campaigns' household records give a past pace for 28 of the 43
+  districts of 2026; districts with their own pace run at 369–519 nets per
+  team per day. At that pace, 2026 teams need 2.6 to 10 days for their
+  planned nets, with a median of 5.9. ([itn010](provenance/itn010_configuration_time_basis_and_past_pace_2026-11-24.md))
 - **Uneven routes and cover between teams.** Some teams get large targets and
   others finish early. How a team covers another's localities is not settled
   and is shaped by DataRun's design: a team sees a locality only when it holds an
@@ -126,9 +130,11 @@ team–warehouse links. (owner)
 - Team leaders' routes are assignments: team × locality × planned day
   (`assignment.start_day`), loaded from an edition of the route. (DataRun)
 - The route's team number is usually the last digits of `team.code`, or
-  district code + number (owner). Check it each campaign: in 2026 it doesn't
-  hold (see itn002), so the route number comes from
-  `assignment.properties_map` or a locality-based mapping.
+  district code + number (owner). In 2026, from route edition 7 on, it is the
+  team code itself. Supervisor teams are coded `S`, the phase digit and the
+  route's supervisor number, and their names carry the number (`مشرف 125`).
+  Earlier editions numbered teams differently (itn002). (owner; DataRun,
+  measured 2026-11-24)
 - DataRun is the operational authority. Route editions are snapshots; when
   operations change the plan they update assignments or
   `assignment.properties_map`, and analytics follows DataRun. (owner)

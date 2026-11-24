@@ -15,6 +15,9 @@ No SQL or dashboard exists yet.
   ITNS2026 teams, supervisors, assignments, plan fields, forms and household
   names as synced, measured by
   [scripts/00_profile_itns2026_topology.sql](scripts/00_profile_itns2026_topology.sql).
+- [Configuration, time basis and past pace, 2026-11-24](provenance/itn010_configuration_time_basis_and_past_pace_2026-11-24.md):
+  the configuration against the final route, with the items left for the owner;
+  UTC storage and held uploads; and each district's past pace.
 - [Operational context](ITN_OPERATIONAL_CONTEXT.md): how ITN campaigns are
   planned and run in the field, and how DataRun represents them.
 - [Planning documents vs DataRun, 2026-11-19](provenance/itn002_planning_documents_vs_datarun_2026-11-19.md):
