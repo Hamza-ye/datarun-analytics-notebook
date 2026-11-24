@@ -1,23 +1,23 @@
 case,group,locality,team,status,details,workday,finished,late_hours,households,removed,entries,version,extras,expect,note
-done-full,,basic,planned,DONE,completion=FULL;percentage=100,planned,,0.5,4,0,listed,,,coverage=done;households=4;list=listed:4;before_start=no;different_day=no;late_hours=0.5;clock_warning=no;planned_team=visitor;version_mapped=yes;released=no,DONE with FULL
+done-full,,basic,planned,DONE,completion=FULL;percentage=100,planned,,0.5,4,0,listed,,,coverage=done;households=4;list=listed:4;before_start=no;different_day=no;late_hours=0.5;clock_warning=no;planned_team=visitor;version_mapped=yes;released=no;share_coverage=done;share_finished=yes;share_overrunning=no,DONE with FULL
 done-partial,,basic,planned,DONE,completion=PARTIAL;percentage=80,planned,,1,3,0,listed,,,coverage=done;households=3,DONE with PARTIAL
-in-progress,,basic,planned,IN_PROGRESS,,planned,,1,2,0,listed,,,coverage=in progress;households=2,the team will return
-rescheduled,,basic,planned,RESCHEDULED,rescheduled_to=4,planned,,1,0,0,,,,coverage=rescheduled;rescheduled_to=4;households=0,
-merged,,basic,planned,MERGED,merged_with=village nearby,planned,,1,0,0,,,,coverage=closed elsewhere;households=0,recorded only
-reassigned,,basic,planned,REASSIGNED,other_team=999;other_team_name=other team,planned,,1,0,0,,,,coverage=closed elsewhere;households=0,recorded only
-cancelled-displaced,,basic,planned,CANCELLED,reason=DISPLACED,planned,,1,0,0,,,,coverage=not targeted,
+in-progress,,basic,planned,IN_PROGRESS,,planned,,1,2,0,listed,,,coverage=in progress;households=2;share_coverage=in progress;share_finished=no;share_overrunning=yes,the team will return
+rescheduled,,basic,planned,RESCHEDULED,rescheduled_to=4,planned,,1,0,0,,,,coverage=rescheduled;rescheduled_to=4;households=0;share_coverage=rescheduled;share_overrunning=yes,
+merged,,basic,planned,MERGED,merged_with=village nearby,planned,,1,0,0,,,,coverage=closed elsewhere;households=0;share_finished=yes;share_overrunning=no,recorded only
+reassigned,,basic,planned,REASSIGNED,other_team=999;other_team_name=other team,planned,,1,0,0,,,,coverage=closed elsewhere;households=0;share_coverage=closed elsewhere;share_finished=no;share_overrunning=yes,recorded only
+cancelled-displaced,,basic,planned,CANCELLED,reason=DISPLACED,planned,,1,0,0,,,,coverage=not targeted;share_coverage=not targeted;share_finished=yes;share_overrunning=no,
 cancelled-deserted,,basic,planned,CANCELLED,reason=DESERTED,planned,,1,0,0,,,,coverage=not targeted,
 cancelled-doesnotexist,,basic,planned,CANCELLED,reason=DOESNOTEXIST,planned,,1,0,0,,,,coverage=not targeted,
 cancelled-other,,basic,planned,CANCELLED,reason=OTHER;reason_other=another reason,planned,,1,0,0,,,,coverage=not targeted,
-expired-status,,basic,planned,EXPIRED,,planned,,1,1,0,listed,,,coverage=unmapped;households=1,a status outside the six
+expired-status,,basic,planned,EXPIRED,,planned,,1,1,0,listed,,,coverage=unmapped;households=1;share_coverage=unmapped;share_finished=no,a status outside the six
 multiday-start,md,multiday,planned,IN_PROGRESS,,planned,,1,3,0,listed,,,coverage=in progress;different_day=no;households=3,first day of a multi-day locality
-multiday-finish,md,multiday,planned,DONE,completion=FULL;percentage=100,planned+1,,1,3,0,listed,,,coverage=done;different_day=yes;households=3,finished the next day
+multiday-finish,md,multiday,planned,DONE,completion=FULL;percentage=100,planned+1,,1,3,0,listed,,,coverage=done;different_day=yes;households=3;share_coverage=done;share_households=6;share_days_reported=2,finished the next day
 cover-a-reassigned,cov-a,basic,planned,REASSIGNED,other_team=helper,planned+1,09:00,1,0,0,,,,coverage=closed elsewhere;planned_team=visitor,planned team reports first
-cover-a-helper-done,cov-a,basic,helper,DONE,completion=FULL;percentage=100,planned+1,15:00,1,3,0,listed,,,coverage=done;planned_team=planned;households=3,helper finishes later
+cover-a-helper-done,cov-a,basic,helper,DONE,completion=FULL;percentage=100,planned+1,15:00,1,3,0,listed,,,coverage=done;planned_team=planned;households=3;share_coverage=done;share_finished=yes;share_households=3,helper finishes later
 cover-b-helper-done,cov-b,basic,helper,DONE,completion=FULL;percentage=100,planned+1,10:00,1,3,0,listed,,,coverage=done;planned_team=planned;households=3,helper finishes first
-cover-b-reassigned,cov-b,basic,planned,REASSIGNED,other_team=helper,planned+1,16:00,1,0,0,,,,coverage=closed elsewhere;planned_team=visitor,planned team reports after the helper
-split-share1-done,split,split,planned,DONE,completion=FULL;percentage=100,planned,,1,4,0,listed,,,coverage=done;planned_team=visitor;households=4,first team finishes its share
-split-share2-progress,split,split,share2,IN_PROGRESS,,planned,,1,3,0,listed,,,coverage=in progress;planned_team=visitor;households=3,second team still on its share
+cover-b-reassigned,cov-b,basic,planned,REASSIGNED,other_team=helper,planned+1,16:00,1,0,0,,,,coverage=closed elsewhere;planned_team=visitor;share_coverage=done;share_households=3,planned team reports after the helper
+split-share1-done,split,split,planned,DONE,completion=FULL;percentage=100,planned,,1,4,0,listed,,,coverage=done;planned_team=visitor;households=4;share_coverage=done,first team finishes its share
+split-share2-progress,split,split,share2,IN_PROGRESS,,planned,,1,3,0,listed,,,coverage=in progress;planned_team=visitor;households=3;share_coverage=in progress,second team still on its share
 late-upload,,basic,planned,DONE,completion=FULL;percentage=100,planned,,30,2,0,listed,,,late_hours=30;clock_warning=no,uploaded 30 hours after finishing
 clock-ahead,,basic,planned,DONE,completion=FULL;percentage=100,planned,,-2,2,0,listed,,,late_hours=-2;clock_warning=yes,phone clock two hours ahead
 wrong-workday,,basic,planned,DONE,completion=FULL;percentage=100,planned+2,,1,2,0,listed,,,different_day=yes,reported two days after the start day
@@ -29,8 +29,8 @@ unknown-entry,,basic,planned,DONE,completion=FULL;percentage=100,planned,,1,1,0,
 other-locality-entry,,basic,planned,DONE,completion=FULL;percentage=100,planned,,1,1,0,other_locality,,,list=listed:1;entry_elsewhere=1,entry from another locality's list
 no-list-locality,,nolist,planned,DONE,completion=FULL;percentage=100,planned,,1,2,0,new,,,list=new:2,village without a list
 noplan-locality,,noplan,planned,DONE,completion=FULL;percentage=100,planned,,1,2,0,new,,,planned_team=visitor;households=2,assignment without plan values
-before-start,,basic,planned,DONE,completion=FULL;percentage=100,planned,day0 18:00,1,1,0,listed,,,before_start=yes,training upload the day before day 1
-declared-test,,basic,planned,DONE,completion=FULL;percentage=100,planned,,1,1,0,listed,,declared_test,before_start=yes,owner-declared test
+before-start,,basic,planned,DONE,completion=FULL;percentage=100,planned,day0 18:00,1,1,0,listed,,,before_start=yes;share_coverage=no report;share_households=0,training upload the day before day 1
+declared-test,,basic,planned,DONE,completion=FULL;percentage=100,planned,,1,1,0,listed,,declared_test,before_start=yes;share_coverage=no report,owner-declared test
 released-upload,,basic,planned,DONE,completion=FULL;percentage=100,planned,,3,1,0,listed,,held=20,released=yes;late_hours=3,held before go-live and released 20 hours later
 version-30,,basic,planned,DONE,completion=FULL;percentage=100,planned,,1,1,0,listed,30,,version_mapped=yes,an earlier version with the same fields
 version-29,,basic,planned,DONE,completion=FULL;percentage=100,planned,,1,1,0,listed,29,,version_mapped=no,a version the contract does not map
@@ -41,3 +41,5 @@ outlier-zero,,basic,planned,DONE,completion=FULL;percentage=100;people=0;nets=0,
 outlier-under5,,basic,planned,DONE,completion=FULL;percentage=100;people=6;children_male=3;children_female=3,planned,,1,1,0,listed,,,households=1,every member under five
 outlier-pregnant,,basic,planned,DONE,completion=FULL;percentage=100;people=4;pregnant=3,planned,,1,1,0,listed,,,households=1,pregnant share too high
 outlier-identical,,basic,planned,DONE,completion=FULL;percentage=100;people=7;nets=3,planned,,1,5,0,listed,,,households=5,five households with identical numbers
+left-behind-first,lb1,basic,planned,IN_PROGRESS,,planned,10:00,1,2,0,listed,,,share_coverage=in progress;share_overrunning=yes;share_left_behind=yes,the team moved to another locality without finishing this one
+left-behind-next,lb2,same_team:left-behind-first,planned,DONE,completion=FULL;percentage=100,planned,18:00,1,1,0,listed,,,share_coverage=done;share_left_behind=no,the same team's later report elsewhere

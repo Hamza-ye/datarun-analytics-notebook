@@ -46,6 +46,8 @@ BUILD_STEPS = [
     '31_build_itn_household_fact.sql',
     '32_build_itn_fact_check.sql',
     '33_check_itn_facts.sql',
+    '40_build_itn_locality_progress.sql',
+    '41_check_itn_locality_progress.sql',
     '60_build_itn_refresh.sql',
 ]
 CHECKS = [s for s in BUILD_STEPS if '_check_' in s]

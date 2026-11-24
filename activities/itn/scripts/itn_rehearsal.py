@@ -22,7 +22,9 @@ import itn
 
 RSRC, RTGT = itn.TARGETS['rehearsal']
 TEMPLATE = 'Tcf3Ks9ZRpB'
-DAY1 = {1: date(2026, 11, 28), 2: date(2026, 12, 12), 3: date(2026, 12, 26)}
+# Rehearsal calendar, relative to today: phase 1 in the past so lateness can be tested, phases 2 and 3 ahead.
+TODAY = date.today()
+DAY1 = {1: TODAY - timedelta(days=8), 2: TODAY + timedelta(days=6), 3: TODAY + timedelta(days=20)}
 FIXTURES = itn.HERE.parent / 'fixtures' / 'staging_2026-11-19'
 YEMEN = timedelta(hours=3)
 ROOT = {'status': 'status', 'workday': 'workday', 'completion': 'completionstatus',
@@ -33,7 +35,8 @@ ROOT = {'status': 'status', 'workday': 'workday', 'completion': 'completionstatu
 NUMERIC_ROOT = {'completionpercentage'}
 BUILD = ['13_check_itn_inputs.sql', '20_build_itn_assignment_context.sql', '21_check_itn_assignment_context.sql',
          '30_build_itn_visit_fact.sql', '31_build_itn_household_fact.sql', '32_build_itn_fact_check.sql',
-         '33_check_itn_facts.sql', '60_build_itn_refresh.sql']
+         '33_check_itn_facts.sql', '40_build_itn_locality_progress.sql', '41_check_itn_locality_progress.sql',
+         '60_build_itn_refresh.sql']
 COVERAGE = {'DONE': 'done', 'IN_PROGRESS': 'in progress', 'RESCHEDULED': 'rescheduled', 'MERGED': 'closed elsewhere',
             'REASSIGNED': 'closed elsewhere', 'CANCELLED': 'not targeted'}
 
@@ -117,6 +120,16 @@ class Generator:
         self.taken = set()
 
     def take(self, kind):
+        if kind.startswith('same_team:'):  # another locality of the team planned on a named earlier case
+            ref = self.info['ctx'][self.case_loc[kind.split(':', 1)[1]]][0]
+            for v in self.info['ctx'].values():
+                r = v[0]
+                if (r['team_uid'] == ref['team_uid'] and r['n'] == '1' and r['has_plan'] == 'true'
+                        and r['locality_uid'] not in self.taken and int(r['listed']) >= 2
+                        and r['planned_day'].isdigit() and int(r['planned_day']) >= int(ref['planned_day'])):
+                    self.taken.add(r['locality_uid'])
+                    return r['locality_uid']
+            sys.exit(f'rehearsal: no other locality of team {ref["team_code"]}')
         if kind in self.named:
             code = self.named[kind]
             uid = next(u for u, v in self.info['ctx'].items() if v[0]['locality_code'] == code)
@@ -160,8 +173,10 @@ class Generator:
         """A helper team gets an assignment on the locality without plan values, as operations would add it."""
         if group in self.helpers:
             return self.helpers[group]
-        other = self.info['ctx'][self.take('basic')][0]
         share = self.info['ctx'][loc_uid][0]
+        other = next(r for r in self.pool['basic']  # a different team: cover means another team's work
+                     if r['locality_uid'] not in self.taken and r['team_uid'] != share['team_uid'])
+        self.taken.add(other['locality_uid'])
         uid = f'RA{len(self.helpers):03d}{group[:4]}'
         self.rows['assignment_extra_sql'].append(
             f"INSERT INTO \"{RSRC}\".assignment_extra SELECT * FROM public.assignment WHERE uid = '{share['assignment_uid']}';\n"
@@ -187,7 +202,10 @@ class Generator:
         group = c.get('group') or c['case']
         if not hasattr(self, 'group_loc'):
             self.group_loc = {}
-        loc_uid = self.group_loc.setdefault(group, self.take(c['locality']))
+        loc_uid = self.group_loc[group] if group in self.group_loc else self.group_loc.setdefault(group, self.take(c['locality']))
+        if not hasattr(self, 'case_loc'):
+            self.case_loc = {}
+        self.case_loc[c['case']] = loc_uid
         shares = self.info['ctx'][loc_uid]
         first = shares[0]
         if c['team'] == 'share2':
@@ -365,14 +383,20 @@ SELECT 'v', submission_uid, coverage_state, before_start::text, different_day::t
        coalesce(clock_warning::text, ''), version_mapped::text, released_from_hold::text, coalesce(planned_team_code, ''),
        coalesce(team_code, ''), coalesce(rescheduled_to::text, '')
 FROM "{RTGT}".itn_visit_fact;
+SELECT 's', v.submission_uid, p.coverage_state, p.finished::text, p.overrunning::text, p.left_behind::text,
+       p.households::text, p.late_start::text, p.days_reported::text
+FROM "{RTGT}".itn_visit_fact v JOIN "{RTGT}".itn_locality_progress p ON p.share_key = v.share_assignment_uid;
 SELECT 'h', submission_uid, list_status, count(*)::text,
        count(*) FILTER (WHERE entry_locality_uid IS NOT NULL AND entry_locality_uid <> locality_uid)::text
 FROM "{RTGT}".itn_household_fact GROUP BY 1, 2, 3;
 """
-    visits, households = {}, defaultdict(dict)
+    visits, households, shares = {}, defaultdict(dict), {}
     for line in itn.psql(sql, RSRC, RTGT, tuples=True, readonly=True).splitlines():
         f = line.split('\t')
-        if f[0] == 'v':
+        if f[0] == 's':
+            shares[f[1]] = dict(zip(('share_coverage', 'share_finished', 'share_overrunning', 'share_left_behind',
+                                     'share_households', 'share_late_start', 'share_days_reported'), f[2:]))
+        elif f[0] == 'v':
             visits[f[1]] = dict(zip(('coverage', 'before_start', 'different_day', 'late_hours', 'clock_warning',
                                      'version_mapped', 'released', 'planned_team', 'team', 'rescheduled_to'), f[2:]))
         else:
@@ -399,6 +423,9 @@ FROM "{RTGT}".itn_household_fact GROUP BY 1, 2, 3;
                 want = {p.split(':')[0]: int(p.split(':')[1]) for p in want.split('|')}  # e.g. new:2|unknown entry:1
             elif key == 'entry_elsewhere':
                 got, want = sum(x for _, x in h.values()), int(want)
+            elif key.startswith('share_'):
+                got = shares.get(e['uid'], {}).get(key)
+                want = yes.get(want, want)
             elif key == 'planned_team':
                 got, want = v['planned_team'], {'visitor': e['visitor'], 'planned': e['planned_team']}[want]
             else:

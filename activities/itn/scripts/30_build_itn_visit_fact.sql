@@ -81,12 +81,17 @@ team_share AS (
     FROM share
     ORDER BY locality_uid, team_uid, share_rank
 ),
-picked AS (  -- the submitting team's own share, else the locality's first share, else the visit's own assignment
-    SELECT sub.submission_uid, coalesce(ts.assignment_uid, fs.assignment_uid, own.assignment_uid) AS share_assignment_uid
+first_any AS (  -- a locality with no plan-carrying assignment: its first assignment stands as its share (as in B1)
+    SELECT DISTINCT ON (locality_uid) locality_uid, assignment_uid
+    FROM ctx
+    ORDER BY locality_uid, planned_day NULLS LAST, assignment_created_at, assignment_uid
+),
+picked AS (  -- the submitting team's own share, else the locality's first share, else its first assignment
+    SELECT sub.submission_uid, coalesce(ts.assignment_uid, fs.assignment_uid, fa.assignment_uid) AS share_assignment_uid
     FROM sub
     LEFT JOIN team_share ts ON ts.locality_uid = sub.org_unit_uid AND ts.team_uid = sub.team_uid
     LEFT JOIN first_share fs ON fs.locality_uid = sub.org_unit_uid
-    LEFT JOIN ctx own ON own.assignment_uid = sub.assignment_uid
+    LEFT JOIN first_any fa ON fa.locality_uid = sub.org_unit_uid
 ),
 team_attr AS (  -- team-level labels of the submitting team
     SELECT DISTINCT ON (team_uid) team_uid, team_code, supervisor_team, officer_code, warehouse

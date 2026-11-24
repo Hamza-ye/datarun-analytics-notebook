@@ -148,6 +148,12 @@ team–warehouse links. (owner)
 - DataRun is the operational authority. Route editions are snapshots; when
   operations change the plan they update assignments or
   `assignment.properties_map`, and analytics follows DataRun. (owner)
+- **MERGED** means the locality was covered, and its quantities were reported
+  together with another village. The team types that village's code and name
+  by hand. Teams are sometimes asked to split such a report and report each
+  village alone; the merged report may then be deleted, but not always.
+  Merging is becoming rare: rules now tell teams not to merge, and it happens
+  mostly for small villages. (owner, 2026-11-24)
 - Household names live in `reference_entry`, one row per household on its
   locality. The form records a household by picking it from that list by
   name or adding it as new; the card number field holds the serial of the

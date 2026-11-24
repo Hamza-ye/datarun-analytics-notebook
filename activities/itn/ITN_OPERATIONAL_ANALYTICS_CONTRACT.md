@@ -276,7 +276,12 @@ In the rules below, "locality" means the share on a split locality.
 - **Late start.** The start day's date has passed and the locality has no
   report.
 - **Overrunning.** The expected end day's date has passed and the locality is
-  not done.
+  not finished.
+  - **Finished** means done, not targeted (CANCELLED), or MERGED, because a
+    merged locality was covered and its quantities were reported with the
+    village named (owner, 2026-11-24).
+  - REASSIGNED stays unfinished until a team reports DONE, so a gap in cover
+    stays visible.
 - **Left behind.** The current status is IN_PROGRESS, the expected end day has
   passed, and the team has reported on another locality since.
 - **Before dates are set,** each date comparison above uses the team's latest
@@ -288,7 +293,10 @@ In the rules below, "locality" means the share on a split locality.
   - after a gap that follows several localities, the end belongs to the group,
     not to one locality;
   - a long locality that overlaps the team's next starts leaves no gap.
-- **Remaining need.** For localities not done: planned nets minus nets given.
+- **Remaining need.** For localities not finished: planned nets minus nets
+  given, never below zero.
+- **Training and tests.** Visits flagged `before_start` set no status and add
+  no quantities in `itn_locality_progress`.
 
 ## Metric catalogue
 

@@ -1,0 +1,150 @@
+-- ITN progress per route share (roadmap B1): one row per plan-carrying assignment, and one per assigned locality that
+-- has none (its first assignment stands for it). A share is a locality, except where the route splits one between
+-- teams; each team's DONE then covers its own share.
+-- Contract: activities/itn/ITN_OPERATIONAL_ANALYTICS_CONTRACT.md (One current status per route share, Metric
+-- catalogue). A view over itn_assignment_context and the two facts; materialized only if measured slow (B8.0).
+-- Psql variables: tgt.
+
+\set ON_ERROR_STOP on
+BEGIN;
+SET LOCAL statement_timeout = '5min';
+
+CREATE OR REPLACE VIEW :"tgt".itn_locality_progress AS
+WITH ctx AS (
+    SELECT c.*,
+           count(*) FILTER (WHERE c.has_plan) OVER (PARTITION BY c.locality_uid) AS plan_shares,
+           row_number() OVER (PARTITION BY c.locality_uid
+                              ORDER BY c.planned_day NULLS LAST, c.assignment_created_at, c.assignment_uid) AS rank_any
+    FROM :"tgt".itn_assignment_context c
+),
+share AS (
+    SELECT * FROM ctx WHERE has_plan OR (plan_shares = 0 AND rank_any = 1)
+),
+v AS (  -- visits that count: training uploads and declared tests are left out (contract, Training and tests)
+    SELECT * FROM :"tgt".itn_visit_fact WHERE NOT before_start
+),
+share_visit AS (  -- on a split locality only the share's own team sets its status
+    SELECT s.assignment_uid AS share_key, v.team_uid, v.status, v.coverage_state, v.finished_at, v.received_at,
+           v.submission_uid, v.workday
+    FROM share s
+    JOIN v ON v.share_assignment_uid = s.assignment_uid
+    WHERE s.plan_shares <= 1 OR v.team_uid = s.team_uid
+),
+team_latest AS (  -- each team's latest report on the share
+    SELECT DISTINCT ON (share_key, team_uid) *
+    FROM share_visit
+    ORDER BY share_key, team_uid, finished_at DESC NULLS LAST, received_at DESC NULLS LAST, submission_uid DESC
+),
+latest AS (  -- the latest team report; a REASSIGNED or MERGED counts only while no other team's has another status
+    SELECT DISTINCT ON (share_key) share_key, status, coverage_state, finished_at AS last_report_at,
+           workday AS last_workday
+    FROM team_latest
+    ORDER BY share_key, (upper(coalesce(status, '')) IN ('REASSIGNED', 'MERGED')), finished_at DESC NULLS LAST,
+             received_at DESC NULLS LAST, submission_uid DESC
+),
+reporting AS (
+    SELECT share_key, count(*) AS visits, count(DISTINCT team_uid) AS reporting_teams,
+           min(workday) AS first_workday, count(DISTINCT workday) AS days_reported
+    FROM share_visit
+    GROUP BY share_key
+),
+qty AS (  -- quantities of every counted visit mapped to the share, whichever team submitted it
+    SELECT v.share_assignment_uid AS share_key, count(h.household_row_id) AS households, sum(h.nets) AS nets_given,
+           sum(h.population) AS people_reached,
+           count(*) FILTER (WHERE h.list_status = 'listed') AS households_listed,
+           count(*) FILTER (WHERE h.list_status = 'new') AS households_new
+    FROM v
+    JOIN :"tgt".itn_household_fact h ON h.submission_uid = v.submission_uid
+    GROUP BY v.share_assignment_uid
+),
+team_last AS (  -- each team's latest counted report anywhere: "left behind" and the workday fallback before dates
+    SELECT team_uid, max(finished_at) AS last_report_at, max(workday) AS last_workday
+    FROM v
+    GROUP BY team_uid
+)
+SELECT
+    s.assignment_uid AS share_key,
+    s.locality_uid,
+    s.locality_code,
+    s.locality_name,
+    s.phase,
+    s.governorate,
+    s.district,
+    s.subdistrict,
+    s.warehouse,
+    s.supervisor_team,
+    s.team_code,
+    s.team_name,
+    s.officer_code,
+    s.planned_day,
+    s.expected_end_day,
+    s.start_date,
+    s.expected_end_date,
+    s.has_plan,
+    (s.plan_shares > 1) AS split,
+    s.planned_nets,
+    s.planned_people,
+    s.listed_households,
+    s.past_pace_people,
+    s.days_at_past_pace,
+    coalesce(r.visits, 0) AS visits,
+    coalesce(r.reporting_teams, 0) AS reporting_teams,
+    r.first_workday,
+    coalesce(r.days_reported, 0) AS days_reported,
+    coalesce(q.households, 0) AS households,
+    coalesce(q.nets_given, 0) AS nets_given,
+    coalesce(q.people_reached, 0) AS people_reached,
+    coalesce(q.households_listed, 0) AS households_listed,
+    coalesce(q.households_new, 0) AS households_new,
+    l.status,
+    coalesce(l.coverage_state, 'no report') AS coverage_state,
+    st.finished,
+    l.last_report_at,
+    l.last_workday,
+    coalesce(l.share_key IS NULL AND st.start_passed, false) AS late_start,
+    coalesce(NOT st.finished AND st.end_passed, false) AS overrunning,
+    coalesce(upper(l.status) = 'IN_PROGRESS' AND st.end_passed AND tl.last_report_at > l.last_report_at, false)
+        AS left_behind,
+    CASE WHEN st.finished THEN 0 ELSE greatest(coalesce(s.planned_nets, 0) - coalesce(q.nets_given, 0), 0) END
+        AS remaining_nets,
+    round(s.planned_nets * least(greatest((1 - s.planned_day + 1) / sp.span, 0), 1)) AS expected_nets_d1,
+    round(s.planned_nets * least(greatest((2 - s.planned_day + 1) / sp.span, 0), 1)) AS expected_nets_d2,
+    round(s.planned_nets * least(greatest((3 - s.planned_day + 1) / sp.span, 0), 1)) AS expected_nets_d3,
+    round(s.planned_nets * least(greatest((4 - s.planned_day + 1) / sp.span, 0), 1)) AS expected_nets_d4,
+    round(s.planned_nets * least(greatest((5 - s.planned_day + 1) / sp.span, 0), 1)) AS expected_nets_d5,
+    round(s.planned_nets * least(greatest((6 - s.planned_day + 1) / sp.span, 0), 1)) AS expected_nets_d6,
+    round(s.planned_people * least(greatest((1 - s.planned_day + 1) / sp.span, 0), 1)) AS expected_people_d1,
+    round(s.planned_people * least(greatest((2 - s.planned_day + 1) / sp.span, 0), 1)) AS expected_people_d2,
+    round(s.planned_people * least(greatest((3 - s.planned_day + 1) / sp.span, 0), 1)) AS expected_people_d3,
+    round(s.planned_people * least(greatest((4 - s.planned_day + 1) / sp.span, 0), 1)) AS expected_people_d4,
+    round(s.planned_people * least(greatest((5 - s.planned_day + 1) / sp.span, 0), 1)) AS expected_people_d5,
+    round(s.planned_people * least(greatest((6 - s.planned_day + 1) / sp.span, 0), 1)) AS expected_people_d6
+FROM share s
+LEFT JOIN latest l ON l.share_key = s.assignment_uid
+LEFT JOIN reporting r ON r.share_key = s.assignment_uid
+LEFT JOIN qty q ON q.share_key = s.assignment_uid
+LEFT JOIN team_last tl ON tl.team_uid = s.team_uid
+CROSS JOIN LATERAL (SELECT nullif(s.expected_end_day - s.planned_day + 1, 0)::numeric AS span) sp
+CROSS JOIN LATERAL (
+    SELECT coalesce(l.coverage_state IN ('done', 'not targeted') OR upper(l.status) = 'MERGED', false) AS finished,
+           CASE WHEN s.start_date IS NOT NULL THEN s.start_date < (now() AT TIME ZONE 'Asia/Aden')::date
+                ELSE tl.last_workday > s.planned_day END AS start_passed,
+           CASE WHEN s.expected_end_date IS NOT NULL THEN s.expected_end_date < (now() AT TIME ZONE 'Asia/Aden')::date
+                ELSE tl.last_workday > s.expected_end_day END AS end_passed
+) st;
+
+COMMENT ON VIEW :"tgt".itn_locality_progress IS
+  'ITN progress, one row per route share (key share_key, the share''s assignment uid): plan, quantities given, the '
+  'current status from each team''s latest report, late start, overrunning, left behind, remaining need and nets and '
+  'people expected by each day. Training uploads and declared tests are left out. Finished: done, not targeted or '
+  'MERGED. Dates are compared in Yemen time; before dates exist, the team''s latest reported workday is used.';
+COMMENT ON COLUMN :"tgt".itn_locality_progress.first_workday IS
+  'The first reported workday on the share: the actual start day, as the legacy operation-room Facts sheets kept it.';
+COMMENT ON COLUMN :"tgt".itn_locality_progress.days_reported IS
+  'Distinct workdays with a counted report on the share (legacy: number of days covered).';
+COMMENT ON COLUMN :"tgt".itn_locality_progress.split IS
+  'The route splits this locality between teams; each team''s DONE covers only its own share.';
+COMMENT ON COLUMN :"tgt".itn_locality_progress.remaining_nets IS
+  'Planned nets minus nets given, never below zero; 0 once the share is finished.';
+
+COMMIT;

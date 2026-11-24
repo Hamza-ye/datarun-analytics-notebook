@@ -171,6 +171,57 @@ The table includes the 55 case and fixture submissions.
 - **Re-run with the rewritten SQL,** after a network blip cut one run short: all 78 case expectations and all four
   refresh tests passed (`succeeded`, `no_change`, `skipped`, `failed` keeping the previous rows).
 
+## B1: progress per route share
+
+`itn_locality_progress` (`40_build_itn_locality_progress.sql`) is a view with one row per route share: each
+plan-carrying assignment, plus one row for each assigned locality that has none. Each row carries:
+
+- **Plan:** plan, listed households, past pace, and nets and people expected by each day.
+- **Quantities:** what was given and to whom: households, listed and new households, nets, people.
+- **Status:** the current status from each team's latest report; a REASSIGNED or MERGED never overrides another
+  team's report.
+- **Finished:** done, not targeted, or MERGED (owner, 2026-11-24).
+- **Lateness:** late start, overrunning, and left behind.
+- **Remaining need:** planned nets minus nets given, for shares not finished.
+- **Legacy columns:** the first reported workday and the number of days reported.
+
+Training uploads and declared tests are left out. A visit on a locality with no plan-carrying assignment maps to its
+first assignment, the same row B1 uses, so every counted visit lands in exactly one row.
+
+**Live:** 13,862 shares (13,860 plan-carrying, plus the 2 localities without plan values). All read "no report",
+and each phase's remaining nets equal its planned nets.
+
+**Rehearsal:** 44 cases with 114 expectations, all met. They include:
+
+- cover between teams in both report orders: the locality ends done either way;
+- the split locality: one share done, the other in progress;
+- a team leaving a locality in progress for another one: left behind;
+- finished and overrunning states for every status;
+- training and test uploads leaving a share at "no report".
+
+Households add up across grains.
+
+**Legacy cross-check.** The operation-room Facts sheets of 2021–22 (phases 1 and 2) and Mar 2024 kept the same
+notion:
+
+- "Is finished (Last Answer)" was taken from the latest report. It was 1 only for "Covered entirely": 4,005 of 4,460
+  and 3,529 of 4,073 localities in 2021–22 phases 1 and 2.
+- "Covered partially" meant the team would return, and was not finished.
+- The estimated remaining need was 0 when finished, and planned minus distributed when partly covered. Localities
+  not yet reached were left blank, where B1 shows their full plan.
+- The sheets also kept the actual start day and the number of days covered, which B1 now carries.
+
+## Parked (2026 analytics)
+
+- **Merged localities:** pair a merged locality with the village whose code the team typed, and compare their plans
+  together (stage B2 or D2). Merging is becoming rare and the code is typed by hand, so wait for real data.
+- **List completeness:** the owner's ratio for localities without a list, or with incomplete ones. A7 already shows
+  planned people per listed household (stage A7 or B2).
+- **Pace calibration:** after phase 1, compare its measured pace with the past pace in the same kind of district, and
+  scale the past pace for phases 2 and 3 if they differ (stage B3).
+- **Outside ITN (observed, not acted on):** the one existing pg_cron job, an iccm refresh, fails every run.
+  `upstream/03_check_work_schema_disposition.sql` lists 44 unclassified objects in other activities' schemas.
+
 ## Owner settings seen at 2026-11-24 06:00 UTC
 
 - **Start date:** `activity.start_date` was set to 2026-11-28 21:00 UTC, which is 00:00 on 29 November in Yemen. So
