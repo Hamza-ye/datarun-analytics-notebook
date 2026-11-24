@@ -110,6 +110,12 @@ team–warehouse links. (owner)
   Counted in people served per team per reported day, the pace is 589–1,333
   by district. At that pace, 2026 teams need 1.8 to 9.8 days for their
   planned people, with a median of 5.5. ([itn010](provenance/itn010_configuration_time_basis_and_past_pace_2026-11-24.md))
+  Terrain shows in the pace. Qarah and Al Jamimah, with high-altitude villages
+  scattered over mountains, are among the hardest routes (owner). They have
+  the lowest past pace in Hajjah: 589 and 677 people per team-day, against
+  748–1,175 elsewhere. At that pace their 2026 teams need a median of 5.2–5.3
+  days, close to Hajjah's 5.6, so the plan already allows for the terrain.
+  (measured 2026-11-24)
 - **Uneven routes and cover between teams.** Some teams get large targets and
   others finish early. How a team covers another's localities is not settled
   and is shaped by DataRun's design: a team sees a locality only when it holds an
