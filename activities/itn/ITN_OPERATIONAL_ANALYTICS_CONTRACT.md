@@ -1,0 +1,309 @@
+# ITN 2026 operational analytics contract
+
+This contract fixes the grains, inputs, rules and metric definitions of the
+ITNS2026 (`xuWrotiHywD`) analytics, so that every output computes the same
+numbers from the same rows. It is roadmap item A2 in the
+[ITN analytics roadmap](ITN_ANALYTICS_ROADMAP.md).
+
+- **Status:** draft for the activity owner's review, 2026-11-24.
+- **Authority order:** the [platform source contract](../../upstream/PLATFORM_CANONICAL_SOURCE_CONTRACT.md),
+  then the [reference layering contract](../../upstream/REFERENCE_LIST_LAYERING_CONTRACT.md),
+  then this contract, then the roadmap.
+- **Measured facts:** behind it are [itn009](provenance/itn009_itns2026_synced_configuration_2026-11-24.md)
+  and the staging fixtures.
+
+## Goal
+
+Give the operation room, while teams are in the field, and the activity owner
+after each phase:
+
+- one current state per locality;
+- quantities against plan at every level;
+- team pace;
+- household-level checks.
+
+All of them are drawn from the same few relations, traceable to each submitted
+row.
+
+## Accepted source path
+
+Metadata first, then values, as the platform contract requires:
+
+- **Fields:** selected by `canonical_element.canonical_path` within each
+  template, never by pivot names.
+- **Values:** from `tall_canonical`, joined to `events` and `data_submission`.
+- **Active rows:**
+  - `COALESCE(data_submission.deleted, false) = false`;
+  - `data_submission.deleted_at IS NULL`;
+  - `events.deleted_at IS NULL`.
+- **Household rows still in the submission.** A row counts only while its
+  `_id` is still in the submission's current `form_data`
+  (`households_information.householdnames[]._id`). The analytics transform
+  leaves the rows of a removed household in `events` and `tall_canonical`
+  ([itn001](provenance/itn001_orientation_checkpoint_2026-11-18.md) section 3).
+- **Reference values:** a household's list entry arrives in
+  `tall_canonical.value_text`, not in `value_ref_uid`.
+- **Lineage:** every fact row keeps the lineage columns the platform contract
+  lists: submission, event, template and version, activity, team, assignment,
+  org unit, and the build time.
+
+## Templates and fields
+
+| Template | Role | Fields used (canonical paths) |
+| --- | --- | --- |
+| `Tcf3Ks9ZRpB` | Distribution, one submission per locality visit | Root: `status`, `workday`, `completionstatus`, `completionpercentage`, `notargetingreasons`, `otherreasonfornotargeting`, `rescheduledto`, `mergedwithothervillage`, `targetedbyotherteamnum`, `targetedbyotherteamname`, `settlement`. Repeat `householdnames`: `population`, `malepopulation`, `femalepopulation`, `childrenmalecount`, `childrenfemalecount`, `pregnantwomen`, `displacedresidentscount`, `itns`, `householdheadserialnumber`, `householdreference` |
+| `oHpNiSgUOT4` | Team warehouse receipt (stock, phase C) | `workday`; repeat `transactions`: `barcode`, `transactiontype` (`receive`/`return`), `uom` (`pale50itns` = 50 nets, `itn` = 1 net) |
+| `A3Ao5Dsxyac` | Warehouse nets movement (stock, phase C) | `transactiondate`, `workday`; repeat `dtsitnsledger`: `team`, `transaction` (`receive`/`return`), `from_to` (`team`/`other`), `itns`, `itns_wh_quantity`, `othersideinfo` |
+| `pBLU5LcKCVF` | Supervisor's daily quantity matching (phase C) | `workday`; repeat `dataReview`: `teamnumber`, `itns_dispensed`, `itns_distributed`, `itns_remainingrecords`, `itns_remainingactual`, `itns_differences`, `instructionscompliance`, `recordscleanliness` |
+
+**Option codes.**
+
+- `workday` and `rescheduledto` are the day numbers `1`–`6`.
+- `completionstatus` is `FULL` or `PARTIAL`.
+- `notargetingreasons` is `DISPLACED`, `DESERTED`, `DOESNOTEXIST` or `OTHER`.
+- `settlement` is `resident` or `camp`.
+
+Fields from versions before 30 (`householdname`, `inputmethod`) are not used.
+Supervision forms that have no synced fields yet are added here when they carry
+data.
+
+## Grains and keys
+
+| Grain | Key | Where it lives |
+| --- | --- | --- |
+| Locality assignment (team × locality × planned day) | `assignment_uid` | `itn_assignment_context`, `itn_locality_progress` |
+| Visit: one active distribution submission | `submission_uid` | `itn_visit_fact` |
+| Household row: one active `householdnames` row | `household_row_id` (the repeat `_id`) | `itn_household_fact` |
+| Stock movement line (phase C) | the repeat row's event id | `itn_stock_movement_fact` |
+| Team, for the officer list | `team_uid` | `itn_officer_team` |
+
+**Modelling rules:**
+
+- **One grain each.** Each relation declares its grain and has a unique key.
+  Materialized relations carry a unique index on it.
+- **Measures stay at their grain.** A finer row may carry a coarser level's
+  labels, such as team, district or visit status, but never its measures.
+  Planned nets never appear on visit or household rows.
+- **Divide sums.** Ratios are computed as sum ÷ sum at the level shown.
+- **Rebuild per level.** Statuses and distinct counts are rebuilt at each level
+  rather than added up.
+- **Shared filter names.** Filter columns have the same name in every relation:
+  `phase`, `governorate`, `district`, `subdistrict`, `locality_code`,
+  `warehouse`, `supervisor_team`, `team_code`, `officer_code`, `planned_day`.
+- **One home per metric:** a column in a relation, or a Superset dataset metric,
+  never both.
+
+## Inputs
+
+**The input interface.** All plan inputs reach analytics through
+`itn_assignment_context`, one row per active locality assignment. Its sources
+can be replaced behind it; its columns, key and types stay fixed.
+
+| Column | Source today |
+| --- | --- |
+| `phase`, `planned_nets`, `planned_people`, `latitude`, `longitude` | `assignment.properties_map` keys `phase`, `itns`, `population`, `latitude`, `longitude` |
+| `plan_source` | The literal `properties_map` while that is the source |
+| `team_uid`, `team_code` | The assignment's team |
+| `supervisor_team` | The team that manages it (`team_managed_teams`) |
+| `warehouse` | The org unit of the team's level-4 assignment (receipt form) |
+| `governorate` … `locality_code`, `planned_day` | The assignment's org unit path and `start_day` |
+| `listed_households` | Count of `reference_entry` rows on the locality |
+| `officer_code` | `itn_officer_team`, falling back to `supervisor_team` until the list exists |
+
+DataRun holds no planned houses. Households are measured against
+`listed_households`.
+
+**Tracked inputs.** These are small tables loaded from files in the
+repository. They hold no personal data.
+
+| Table | One row per | Columns |
+| --- | --- | --- |
+| `itn_parameter` | parameter, optionally per phase and day | `parameter`, `phase`, `day`, `value`. It holds the highlight thresholds and each phase's distribution-day dates. |
+| `itn_officer_team` | team | `team_uid`, `officer_code`. A supervisor or warehouse list is expanded to teams on load. A team with two officers fails the check. |
+
+## Calendar
+
+- **Days are counted within a phase.** The planned day (`assignment.start_day`,
+  1–6) counts within its phase, and one activity holds all three phases. So one
+  start date cannot date every phase.
+- **The dates are inputs.** Each phase's distribution-day dates are rows of
+  `itn_parameter` (phase, day, date). Phase 1 day 1 follows
+  `activity.start_date` once it is set.
+- **Days can be skipped.** Dates are listed per day rather than derived as
+  "day 1 + n", because distribution days are not always consecutive.
+- **Until dates are set,** analytics works in planned days, and "behind plan"
+  compares planned day with reported workday.
+
+## Observed rules
+
+**Visit columns** (`itn_visit_fact`):
+
+- **Status and its details:** status, completion and its percentage, reason and
+  other reason, rescheduled-to day, merged-with, and the other team.
+- **Workday:** the reported day number.
+- **Timings:**
+  - `entered_at` is `start_entry_time`;
+  - `finished_at` is `finished_entry_time`;
+  - `received_at` is `data_submission.created_date`, the server time.
+- **`late_hours`:** `received_at` − `finished_at`. Phone clocks can be wrong,
+  so negative values are kept and flagged.
+- **`different_day`:** the reported workday differs from the planned day.
+
+**Household columns** (`itn_household_fact`):
+
+- **Counts:** people by sex, children, pregnant women, displaced, and nets.
+- **Identity:** `card_number` (`householdheadserialnumber`) and `entry_uid`
+  (`householdreference`).
+- **Listed or new:**
+  - `listed` means the entry existed before the campaign: imported, with no
+    first activity.
+  - `new` means it was created during ITNS2026: first activity set.
+- **Normalised name:** `itn_normalise_name(display_name)`.
+- **Flags:** the check flags listed under the metric catalogue, with their
+  group keys.
+
+**One current status per locality** (`itn_locality_progress`):
+
+- **Which visit counts.** The current status comes from the latest active
+  visit, ordered by `finished_at`, then `received_at`, then `submission_uid`.
+  No visit means `no report`.
+- **Coverage states.**
+
+  | State | Rule |
+  | --- | --- |
+  | `done` | DONE, with FULL or PARTIAL |
+  | `in progress` | IN_PROGRESS; the team will return |
+  | `rescheduled` | RESCHEDULED, to the day given |
+  | `closed elsewhere` | MERGED or REASSIGNED |
+  | `not targeted` | CANCELLED, with its reason |
+  | `no report` | No visit |
+- **Behind plan.** The planned day's date has passed and the locality is not
+  done. Until dates are set, the latest reported workday of the team is past
+  the planned day.
+- **Left behind.** The current status is IN_PROGRESS, and the same team has
+  reported later on another locality.
+- **Remaining need.** For localities not done: planned nets minus nets given.
+
+## Metric catalogue
+
+Every metric is computed at the level shown in the dashboard or workbook from
+the relation named. Ratios divide sums.
+
+| Metric | Definition | From | Home |
+| --- | --- | --- | --- |
+| Localities planned, reported, done, in progress, no report, behind plan, left behind | Counts of assignments by state | `itn_locality_progress` | Superset metric (count with filter) |
+| Share done | done ÷ planned | `itn_locality_progress` | Superset metric |
+| Nets given, people reached | sum of household `itns`, `population` | `itn_household_fact` | Superset metric |
+| Households reached; from the list; new | count of household rows; by `listed` / `new` | `itn_household_fact` | Superset metric |
+| Nets, people against plan | sum given ÷ sum planned | `itn_locality_progress` (household sums and plan on one locality row) | Superset metric |
+| Households against list | households reached ÷ `listed_households` | `itn_locality_progress` | Superset metric |
+| Remaining need | planned nets − nets given, localities not done | `itn_locality_progress` | Column |
+| Team pace | localities done, households, nets per team per workday | `itn_visit_fact`, `itn_household_fact` | Query time (group by team, workday) |
+| Forecast | days needed at the pace so far, against days left in the phase | `itn_locality_progress` | Query time |
+| People per net; household size; under-5, pregnant, female shares | sum ÷ sum; distribution of `population` | `itn_household_fact` | Superset metric |
+| Late reports; different day | `late_hours`, `different_day` | `itn_visit_fact` | Columns |
+| Plausibility flags | listed after this table | `itn_household_fact`, `itn_locality_progress` | Columns |
+| Household candidate flags | listed after this table | `itn_household_fact` | Columns, with group keys |
+| Candidate counts | sum of each flag | `itn_household_fact` | Superset metric; logged per refresh |
+
+**Plausibility flags:**
+
+- people per net outside the thresholds;
+- one-person and very large households;
+- under-5, pregnant or female share too high or zero;
+- zero quantities;
+- several households with identical numbers.
+
+**Household candidate flags.** They use identifiers only within ITNS2026:
+
+- one entry in two or more household rows;
+- the reviewers' tiers: the same card number and name in a locality, the same
+  card number in a locality, the same name in a locality, and the same card
+  number, name and team in another locality;
+- a new household whose normalised name matches a listed name in the locality;
+- father–son split candidates;
+- nonsense-name candidates.
+
+**Thresholds** come from `itn_parameter`. The defaults are the legacy values:
+
+- nets and people against plan: 90–105%, wider 80–120%;
+- people per net: 1.8–2.3, stronger below 1.5 or above 3.
+
+## Checks
+
+Checks are queries that return failing rows. Every refresh runs them and logs
+the result.
+
+- **Keys:** every key is unique in its relation.
+- **Visits:** they equal the active distribution submissions of ITNS2026.
+- **Household rows:** they equal the active `householdnames` events whose `_id`
+  is in the current `form_data`.
+- **Assignments:** every active locality assignment appears once in
+  `itn_assignment_context` and once in `itn_locality_progress`.
+- **Totals across grains:** nets and people summed from households equal the
+  locality sums at campaign, phase and team level.
+- **Officer list:** no team has two officers.
+- **Plan coverage:** assignments without plan fields are listed.
+
+## As of
+
+Every output shows two times:
+
+- the **newest source time** seen, which is the latest `received_at` among
+  ITNS2026 submissions;
+- the **refresh finish time.**
+
+Both are read from `itn_refresh_log`. A stalled sync shows as an old source time
+next to a recent refresh time.
+
+## Physical surface and refresh
+
+| Object | Kind | One row per |
+| --- | --- | --- |
+| `itn_assignment_context` | view | locality assignment |
+| `itn_visit_fact` | materialized view, unique index on `submission_uid` | visit |
+| `itn_household_fact` | materialized view, unique index on `household_row_id` | household row |
+| `itn_locality_progress` | view; materialized only if measured slow under the expected Excel and Superset load | locality assignment |
+| `itn_parameter`, `itn_officer_team` | tables, tracked inputs | parameter; team |
+| `itn_refresh_log` | table | refresh run |
+| `itn_normalise_name()` | function, ported once from the validation scripts | — |
+| `itn_stock_movement_fact` (phase C) | materialized view; signed nets per line (receive +, return −; a bale is 50 nets) | movement line |
+
+**Not built:**
+
+- views per question;
+- roll-up or team-by-day tables;
+- candidate tables;
+- Excel-only views;
+- copied plan tables.
+
+**The observation refresh** runs after each source sync. It:
+
+1. takes an advisory lock, so overlapping runs skip;
+2. refreshes the materialized views concurrently, so readers keep the previous
+   data until it finishes;
+3. runs the checks;
+4. writes the log row: source time, finish time, check results and candidate
+   counts.
+
+A failed check marks the run as failed and leaves the previous data readable.
+
+**The input refresh** runs when a tracked input file changes. It reloads
+`itn_parameter` and `itn_officer_team`, checks them, then runs the observation
+refresh.
+
+The build scripts install or migrate objects. Refreshes never drop or recreate a
+relation that Superset or Excel reads, and replacing a view keeps its column
+names, order and types.
+
+## Open items, with defaults
+
+| Item | Default |
+| --- | --- |
+| Nets per household in 2026 | One net per two people, rounded down, minimum one (observed, itn002) |
+| Scope of the card-number check | Within a locality (reviewers' tiers) |
+| "Children" fields | Reported as recorded |
+| Name matching | `itn_normalise_name()`: diacritics and tatweel removed, alef, yaa and taa marbuta forms unified, spaces collapsed |
+| Officer split | By supervisor team until the operation room's list arrives |
+| Thresholds | The legacy values above |
+| Phases 2 and 3 dates | Added to `itn_parameter` when known |

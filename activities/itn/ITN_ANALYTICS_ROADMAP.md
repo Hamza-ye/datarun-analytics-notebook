@@ -122,55 +122,26 @@ caveat under each is the point that matters most when applying it.
    *Caveat:* even unrestricted, the database login is read-only. Saved
    workbooks hold household names, so the files stay within the operation room.
 
-**Modelling rules every object follows:**
-
-- Each object declares its grain and its unique key.
-- Measures live only at their own grain.
-- Ratios divide sums.
-- Status and distinct counts are rebuilt at each level.
-- Filter columns carry the same name in every relation, because Superset
-  filters cross datasets only through matching names
-  ([filter scoping](https://docs.preset.io/docs/scoping-a-filter)).
-- Each metric has one home: an SQL column or a Superset dataset metric, never
-  both.
+**Modelling rules** (grain and key per object, measures only at their grain,
+ratios as sum ÷ sum, shared filter-column names, one home per metric) are fixed
+in the [ITN analytics contract](ITN_OPERATIONAL_ANALYTICS_CONTRACT.md#grains-and-keys).
 
 ## The analytics surface
 
-The whole of `itn_work` for phases A and B is the following.
+The whole of `itn_work` is a handful of relations, defined in the contract's
+[physical surface](ITN_OPERATIONAL_ANALYTICS_CONTRACT.md#physical-surface-and-refresh):
 
-| Object | Kind | One row per | Holds |
-| --- | --- | --- | --- |
-| `itn_assignment_context` | view | locality assignment | **The input interface and shared context**, described below |
-| `itn_visit_fact` | materialized view | distribution submission | Status and its details, workday, timings, a late flag, a different-day flag, lineage, and the context columns |
-| `itn_household_fact` | materialized view | household row | Quantities, listed or new, the normalised name, plausibility and candidate flags with their group keys, lineage, and the context columns |
-| `itn_locality_progress` | view | locality assignment | Plan, current status (one rule), household sums, flags for no report, behind plan and left behind, and remaining need |
-| `itn_parameter` | table, tracked input | parameter | Highlight thresholds and each phase's day-1 date |
-| `itn_officer_team` | table, tracked input | team | The officer code that follows each team |
-| `itn_refresh_log` | table | refresh run | The newest source time seen, refresh finish time, check results, and candidate counts per check |
-| `itn_normalise_name()` | function | — | The one Arabic name normalisation, used by every check |
+- one input-interface view (`itn_assignment_context`);
+- two materialized facts, at the visit and household grains;
+- one locality progress view;
+- two tracked inputs (parameters and the officer list);
+- a refresh log;
+- one name-normalisation function;
+- a stock movement fact in phase C.
 
-**What `itn_assignment_context` carries:**
-
-- **From `properties_map` today:** phase, planned nets, planned people and
-  coordinates.
-- **From DataRun links:** team, supervisor and warehouse.
-- **From the reference list:** the number of names on the list per locality,
-  which is the households denominator, because DataRun holds no planned houses.
-- **From the tracked inputs:** the officer code and the phase dates.
-- **Provenance:** a `plan_source` column.
-
-**Computed at query time:**
-
-- **In Superset:** roll-ups from team up to phase; ratios, shares, pace and
-  forecast as dataset metrics; candidate counts as sums of flags; Drill to
-  Detail.
-- **In Excel:** pivots for team by day and the phase overview. Filters for
-  officer, status and flags run in the database.
-
-**Not built:** separate progress, quantity, pace or candidate views; team-by-day
-or roll-up tables; Excel-only views; a stored list-health table; a copied plan
-table. Phase C adds one object, `itn_stock_movement_fact`, once the stock forms
-carry data.
+Roll-ups, ratios, pace and candidate counts are computed at query time in
+Superset and Excel, and checks are flag columns. No view is built per question,
+and nothing is stored that a sibling relation can compute.
 
 ## Non-goals
 
@@ -302,7 +273,7 @@ proposed defaults for the owner or the operation room to confirm.
 | ID | Deliverable | Priority | Depends on | Acceptance criteria |
 | --- | --- | --- | --- | --- |
 | A1 | **Synced configuration profile:** [00_profile_itns2026_topology.sql](scripts/00_profile_itns2026_topology.sql) and [itn009](provenance/itn009_itns2026_synced_configuration_2026-11-24.md) | Done for configuration | — | Re-run after the owner's production fixes and once day 1 is set. When submissions arrive, add the grain counts: assignments per locality, visits per assignment, household rows per visit. |
-| A2 | **ITN analytics contract**, `ITN_OPERATIONAL_ANALYTICS_CONTRACT.md`, modelled on the [dengue contract](../dengue%20campaign/DENGUE_OPERATIONAL_ANALYTICS_CONTRACT.md) | P0 | A1 | It fixes the points listed after this table. The owner has reviewed it. |
+| A2 | **ITN analytics contract,** [ITN_OPERATIONAL_ANALYTICS_CONTRACT.md](ITN_OPERATIONAL_ANALYTICS_CONTRACT.md): drafted 2026-11-24, awaiting the owner's review | P0 | A1 | It fixes the points listed after this table. The owner has reviewed it. |
 | A3 | **Input interface and context,** `itn_assignment_context` | P0 | A2 | One row per active locality assignment, unique on the assignment uid. Phase, planned nets and planned people come from `properties_map`. Per-phase totals match itn009 (642,069 / 540,010 / 382,437 nets). The 2 assignments without plan fields are listed. Supervisor comes through `team_managed_teams` and warehouse through the level-4 assignments. Officer code and phase dates come from the tracked inputs. `plan_source` is recorded. |
 | A4 | **Two facts:** `itn_visit_fact` and `itn_household_fact` | P0 | A2, A3 | See the A4 conditions after this table. |
 | A5 | **Rehearsal set:** a generator that writes contract-shaped rows into a rehearsal schema, never `public`, plus the 13 staging fixtures | P0 | A2 | The cases are listed after this table. Every metric has at least one case with a known answer. A cross-grain check confirms that campaign, locality and household sums agree. An officer list with a duplicated team must fail its check. |
@@ -375,7 +346,7 @@ proposed defaults for the owner or the operation room to confirm.
 | B5 | **Household candidate flags:** columns and group keys on `itn_household_fact` | P0 | A4, A7 | Listed after this table. The candidates are simply the flagged rows, each carrying its lineage. Identifiers are used only within ITNS2026. PostgreSQL has no `COUNT(DISTINCT …) OVER`, so group keys come from grouped subqueries. |
 | B6 | **Officer list:** `itn_officer_team` | P0 | A6 | One row per team uid with an officer code. A supervisor or warehouse list is expanded to its teams on load. A team with two officers fails the check. Until the operation room provides the list, grouping falls back to supervisor. |
 | B7 | **Superset operations dashboard** | P0 | B1–B3, B5, B6 | Listed after this table. |
-| B8.0 | **Excel connection test** on an operation-room machine | P0, first | Owner and IT | It confirms the PostgreSQL driver (Npgsql 4.0.x, which Microsoft's connector requires, or ODBC), the SSL prompt and the VPN, plus the right to install the driver ([Power Query PostgreSQL](https://learn.microsoft.com/en-us/power-query/connectors/postgresql)). If it fails, choose another mechanism then; don't hold the rest. |
+| B8.0 | **Excel connection and load test** | P0, first | Owner and IT for the routes; A4 and A5 for the load part | Two routes are tested: the direct IP over WireGuard for the operation room, and nginx access limited to Yemeni IPs for the head's file. On one operation-room machine it confirms the PostgreSQL driver (Npgsql 4.0.x, which Microsoft's connector requires, or ODBC), the SSL prompt and the right to install the driver ([Power Query PostgreSQL](https://learn.microsoft.com/en-us/power-query/connectors/postgresql)). On rehearsal data at full volume it measures one workbook's refresh time, its file size and opening time, and the database load when every officer refreshes at once. Those measurements set the refresh interval and decide whether `itn_locality_progress` is materialized. If a route fails, choose another mechanism then; don't hold the rest. |
 | B8 | **Live Excel workbooks:** officer follow-up (localities, teams by day, candidates) and phase overview | P0 | B1–B3, B5, B6, B8.0 | Listed after this table. |
 | B9 | **Daily briefing deck,** Arabic and English: coverage, behind plan, pace, quantities, candidate counts | P0 | B1–B3, B5 | Built from the same relations by a tracked script or template. No household names. Shows the "as of" time, and its numbers match the dashboard. |
 
@@ -497,7 +468,7 @@ The targets are proposals for the owner to confirm.
 | Q7 | How strict should name matching be? | Owner, operation room | Default: `itn_normalise_name()`, ported from the validation scripts |
 | Q8 | How does the operation room split teams? | Operation room | Default: by supervisor |
 | Q9 | Which highlight thresholds? | Operation room, owner | Default: the legacy values in square brackets |
-| Q10 | Can operation-room machines reach the database? | Owner, IT | **Answered:** yes, with proper settings. B8.0 confirms it on one machine. |
+| Q10 | Can operation-room machines reach the database? | Owner, IT | **Answered:** the operation room uses the direct IP over WireGuard, and the head's file uses nginx access limited to Yemeni IPs. B8.0 confirms both. |
 | Q11 | How often do ITNS2026 tables sync during the campaign? | Engineering | It sets the latency target |
 | Q12 | Who may see household names? | Owner | **Answered:** no restrictions for now, with one read-only login |
 | Q13 | What format should presentations take? | Owner | Default: PowerPoint and PDF, bilingual |
