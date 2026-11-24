@@ -87,6 +87,24 @@ team–warehouse links. (owner)
   households of three mostly get two. (documents, to confirm)
 - **Warehouse nets:** in the phase 2 and 3 plans, people ÷ 1.9, rounded up to
   whole bales. A bale holds 50 nets. (documents)
+- **Team capacity.** The 2026 technical plans state no daily capacity per team.
+  Their staffing implies an average per team per day (households ÷ team leaders
+  ÷ 6):
+
+  | Phase | Households per team per day | Nets per team per day |
+  | --- | --- | --- |
+  | 1 | about 100 | about 458 |
+  | 2 | about 87 | about 419 |
+  | 3 | about 93 | about 414 |
+
+  It varies by warehouse from about 40 to 150 households. The plans' own note
+  says house counts are estimates from earlier campaigns. In Dec 2023, each
+  team had a daily nets target in fixed steps (300–550, mostly 350–450). Each
+  team's planned nets divided by its target gave 2.9 to 9.4 days, so plans are
+  uneven by design. (documents, measured 2026-11-24)
+- **Uneven routes.** Some teams get large targets and others finish early.
+  Teams that finish early can cover other teams' localities, which DataRun
+  records as REASSIGNED. (owner)
 
 ## In DataRun
 

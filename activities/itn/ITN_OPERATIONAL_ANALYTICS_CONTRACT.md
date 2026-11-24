@@ -212,6 +212,8 @@ the relation named. Ratios divide sums.
 | Remaining need | planned nets − nets given, localities not done | `itn_locality_progress` | Column |
 | Team pace | localities done, households, nets per team per workday | `itn_visit_fact`, `itn_household_fact` | Query time (group by team, workday) |
 | Forecast | Nets or households still expected, divided by the pace so far, against days left in the phase | `itn_locality_progress` | Query time |
+| Team daily target | The team's planned nets, and people, divided by its planned days (from its own assignments) | `itn_locality_progress` | Query time |
+| Spare or short days | Per team, days left in the phase minus the days its remaining planned nets need at its pace so far, or at its daily target before it has a pace. Grouped by supervisor, warehouse and district. REASSIGNED visits show cover between teams. | `itn_locality_progress`, `itn_visit_fact` | Query time |
 | People per net; household size; under-5, pregnant, female shares | sum ÷ sum; distribution of `population` | `itn_household_fact` | Superset metric |
 | Late reports; different day | `late_hours`, `different_day` | `itn_visit_fact` | Columns |
 | Plausibility flags | listed after this table | `itn_household_fact`, `itn_locality_progress` | Columns |
