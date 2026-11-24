@@ -9,6 +9,9 @@
 \set ON_ERROR_STOP on
 BEGIN;
 SET LOCAL statement_timeout = '15min';
+-- Hash joins suit these batch aggregations over millions of rows; the planner misjudges the small field lists and
+-- would otherwise nest loops over the value rows (measured on the full-volume rehearsal).
+SET LOCAL enable_nestloop = off;
 
 DROP MATERIALIZED VIEW IF EXISTS :"tgt".itn_visit_fact CASCADE;
 CREATE MATERIALIZED VIEW :"tgt".itn_visit_fact AS
@@ -22,27 +25,36 @@ WITH sub AS (  -- active distribution submissions of the activity
       AND NOT coalesce(ds.deleted, false)
       AND ds.deleted_at IS NULL
 ),
-root AS (  -- root fields by canonical path, from active events (platform contract's active value join)
+root_field AS (  -- root fields by exact canonical path: equality keeps the planner's row estimates sound
+    SELECT ce.id, ce.canonical_path
+    FROM :"src".canonical_element ce
+    JOIN (VALUES ('status'), ('workday'), ('completionstatus'), ('completionpercentage'), ('notargetingreasons'),
+                 ('otherreasonfornotargeting'), ('rescheduledto'), ('mergedwithothervillage'),
+                 ('targetedbyotherteamnum'), ('targetedbyotherteamname'), ('settlement')) AS p(path)
+      ON ce.canonical_path = p.path
+    WHERE ce.template_uid = 'Tcf3Ks9ZRpB'
+),
+root AS (  -- root values from active events (platform contract's active value join)
     SELECT tc.submission_uid,
-           max(tc.value_text) FILTER (WHERE ce.canonical_path = 'status') AS status,
-           max(tc.value_text) FILTER (WHERE ce.canonical_path = 'workday') AS workday_raw,
-           max(tc.value_text) FILTER (WHERE ce.canonical_path = 'completionstatus') AS completion_status,
-           round(max(tc.value_number) FILTER (WHERE ce.canonical_path = 'completionpercentage'))::int
+           max(tc.value_text) FILTER (WHERE f.canonical_path = 'status') AS status,
+           max(tc.value_text) FILTER (WHERE f.canonical_path = 'workday') AS workday_raw,
+           max(tc.value_text) FILTER (WHERE f.canonical_path = 'completionstatus') AS completion_status,
+           round(max(tc.value_number) FILTER (WHERE f.canonical_path = 'completionpercentage'))::int
                AS completion_percentage,
-           max(tc.value_text) FILTER (WHERE ce.canonical_path = 'notargetingreasons') AS notargeting_reason,
-           max(tc.value_text) FILTER (WHERE ce.canonical_path = 'otherreasonfornotargeting') AS notargeting_other,
-           max(tc.value_text) FILTER (WHERE ce.canonical_path = 'rescheduledto') AS rescheduled_to_raw,
-           max(tc.value_text) FILTER (WHERE ce.canonical_path = 'mergedwithothervillage') AS merged_with,
-           max(tc.value_text) FILTER (WHERE ce.canonical_path = 'targetedbyotherteamnum') AS other_team_num,
-           max(tc.value_text) FILTER (WHERE ce.canonical_path = 'targetedbyotherteamname') AS other_team_name,
-           max(tc.value_text) FILTER (WHERE ce.canonical_path = 'settlement') AS settlement
+           max(tc.value_text) FILTER (WHERE f.canonical_path = 'notargetingreasons') AS notargeting_reason,
+           max(tc.value_text) FILTER (WHERE f.canonical_path = 'otherreasonfornotargeting') AS notargeting_other,
+           max(tc.value_text) FILTER (WHERE f.canonical_path = 'rescheduledto') AS rescheduled_to_raw,
+           max(tc.value_text) FILTER (WHERE f.canonical_path = 'mergedwithothervillage') AS merged_with,
+           max(tc.value_text) FILTER (WHERE f.canonical_path = 'targetedbyotherteamnum') AS other_team_num,
+           max(tc.value_text) FILTER (WHERE f.canonical_path = 'targetedbyotherteamname') AS other_team_name,
+           max(tc.value_text) FILTER (WHERE f.canonical_path = 'settlement') AS settlement
     FROM :"src".tall_canonical tc
-    JOIN sub ON sub.submission_uid = tc.submission_uid
+    JOIN root_field f ON f.id = tc.canonical_element_id
     JOIN :"src".events e
       ON e.event_id = tc.instance_key AND e.submission_uid = tc.submission_uid AND e.deleted_at IS NULL
-    JOIN :"src".canonical_element ce ON ce.id = tc.canonical_element_id
-    WHERE ce.template_uid = 'Tcf3Ks9ZRpB'
-      AND ce.parent_repeat_id IS NULL
+    WHERE tc.template_uid = 'Tcf3Ks9ZRpB'
+      AND tc.activity_uid = :'activity_uid'
+      AND tc.submission_uid IN (SELECT submission_uid FROM sub)
     GROUP BY tc.submission_uid
 ),
 held AS (  -- a released upload is saved again at release; its arrival time stays on the held row (contract, Timings)

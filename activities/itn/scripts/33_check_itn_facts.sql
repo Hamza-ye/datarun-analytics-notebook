@@ -4,6 +4,7 @@
 \set ON_ERROR_STOP on
 BEGIN;
 SET LOCAL statement_timeout = '15min';
+SET LOCAL enable_nestloop = off;
 CREATE TEMP TABLE itn_check ON COMMIT DROP AS SELECT * FROM :"tgt".itn_fact_check;
 
 SELECT check_name, severity, failing, coalesce(left(sample, 200), '') AS sample FROM itn_check ORDER BY severity, check_name;

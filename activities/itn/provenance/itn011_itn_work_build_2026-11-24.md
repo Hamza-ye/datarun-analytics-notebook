@@ -143,6 +143,32 @@ Tests on the rehearsal:
 
 On the live surface, the first forced refresh succeeded in 0.2 s, with empty facts.
 
+**Full-volume speed test.** `itn.py rehearsal --volume` generated a whole campaign inside the database: 14,385 visits,
+one per share and day from the start day to the expected end, and 461,248 households from planned people.
+
+| Phase | Visits | Household rows | Nets | People |
+| --- | --- | --- | --- | --- |
+| 1 | 3,267 | 191,507 | 575,079 | 1,245,828 |
+| 2 | 6,332 | 157,930 | 473,542 | 1,026,056 |
+| 3 | 4,841 | 111,885 | 335,747 | 727,479 |
+
+The table includes the 55 case and fixture submissions.
+
+- **First attempt:** the household fact passed its 15-minute timeout. Matching the field list by path pattern, the
+  planner estimated one field and nested loops over about 4.5 million value rows. The live source would have met the
+  same plan once real data arrives.
+- **Fix:**
+  - fields are selected by exact path;
+  - values are filtered by template and activity, both indexed in public;
+  - each payload is expanded once;
+  - the fact builds and `itn_refresh()` use hash joins only (`enable_nestloop = off`);
+  - the rehearsal source gets public's indexes and fresh statistics (`51_index_itn_rehearsal_source.sql`), so its
+    timings stand for the live build.
+- **After the fix:**
+  - the visit fact builds in 23 s and the household fact in 48 s;
+  - a forced refresh of both, checks included, takes 72 s, within the 5-minute target;
+  - visits equal submissions (14,440), and household rows equal repeat events still in the payload (461,322).
+
 ## Owner settings seen at 2026-11-24 06:00 UTC
 
 - **Start date:** `activity.start_date` was set to 2026-11-28 21:00 UTC, which is 00:00 on 29 November in Yemen. So

@@ -10,6 +10,9 @@
 \set ON_ERROR_STOP on
 BEGIN;
 SET LOCAL statement_timeout = '15min';
+-- Hash joins suit these batch aggregations over millions of rows; the planner misjudges the small field lists and
+-- would otherwise nest loops over the value rows (measured on the full-volume rehearsal).
+SET LOCAL enable_nestloop = off;
 
 DROP MATERIALIZED VIEW IF EXISTS :"tgt".itn_household_fact CASCADE;
 CREATE MATERIALIZED VIEW :"tgt".itn_household_fact AS
@@ -21,34 +24,45 @@ WITH sub AS (
       AND NOT coalesce(ds.deleted, false)
       AND ds.deleted_at IS NULL
 ),
-current_rows AS (  -- household rows still present in the current submission payload
+current_rows AS MATERIALIZED (  -- household rows still in each current payload, expanded once
     SELECT sub.submission_uid, r ->> '_id' AS household_row_id
     FROM sub
     CROSS JOIN LATERAL (SELECT sub.form_data::jsonb #> '{households_information,householdnames}' AS rows) x
     CROSS JOIN LATERAL jsonb_array_elements(CASE WHEN jsonb_typeof(x.rows) = 'array' THEN x.rows ELSE '[]' END) r
 ),
-hh AS (  -- household fields by canonical path, from active detail events
+hh_field AS (  -- household fields by exact canonical path: equality keeps the planner's row estimates sound
+    SELECT ce.id, ce.canonical_path
+    FROM :"src".canonical_element ce
+    JOIN (VALUES ('householdnames.population'), ('householdnames.malepopulation'),
+                 ('householdnames.femalepopulation'), ('householdnames.childrenmalecount'),
+                 ('householdnames.childrenfemalecount'), ('householdnames.pregnantwomen'),
+                 ('householdnames.displacedresidentscount'), ('householdnames.itns'),
+                 ('householdnames.householdheadserialnumber'), ('householdnames.householdreference')) AS p(path)
+      ON ce.canonical_path = p.path
+    WHERE ce.template_uid = 'Tcf3Ks9ZRpB'
+),
+hh AS (  -- household values from active detail events
     SELECT tc.submission_uid,
            tc.instance_key AS household_row_id,
            min(tc.repeat_instance_id) AS repeat_instance_id,
-           round(max(tc.value_number) FILTER (WHERE ce.canonical_path = 'householdnames.population'))::int AS population,
-           round(max(tc.value_number) FILTER (WHERE ce.canonical_path = 'householdnames.malepopulation'))::int AS male_population,
-           round(max(tc.value_number) FILTER (WHERE ce.canonical_path = 'householdnames.femalepopulation'))::int AS female_population,
-           round(max(tc.value_number) FILTER (WHERE ce.canonical_path = 'householdnames.childrenmalecount'))::int AS children_male,
-           round(max(tc.value_number) FILTER (WHERE ce.canonical_path = 'householdnames.childrenfemalecount'))::int AS children_female,
-           round(max(tc.value_number) FILTER (WHERE ce.canonical_path = 'householdnames.pregnantwomen'))::int AS pregnant_women,
-           round(max(tc.value_number) FILTER (WHERE ce.canonical_path = 'householdnames.displacedresidentscount'))::int AS displaced,
-           round(max(tc.value_number) FILTER (WHERE ce.canonical_path = 'householdnames.itns'))::int AS nets,
-           max(tc.value_text) FILTER (WHERE ce.canonical_path = 'householdnames.householdheadserialnumber') AS card_number,
-           max(tc.value_text) FILTER (WHERE ce.canonical_path = 'householdnames.householdreference') AS entry_uid
+           round(max(tc.value_number) FILTER (WHERE f.canonical_path = 'householdnames.population'))::int AS population,
+           round(max(tc.value_number) FILTER (WHERE f.canonical_path = 'householdnames.malepopulation'))::int AS male_population,
+           round(max(tc.value_number) FILTER (WHERE f.canonical_path = 'householdnames.femalepopulation'))::int AS female_population,
+           round(max(tc.value_number) FILTER (WHERE f.canonical_path = 'householdnames.childrenmalecount'))::int AS children_male,
+           round(max(tc.value_number) FILTER (WHERE f.canonical_path = 'householdnames.childrenfemalecount'))::int AS children_female,
+           round(max(tc.value_number) FILTER (WHERE f.canonical_path = 'householdnames.pregnantwomen'))::int AS pregnant_women,
+           round(max(tc.value_number) FILTER (WHERE f.canonical_path = 'householdnames.displacedresidentscount'))::int AS displaced,
+           round(max(tc.value_number) FILTER (WHERE f.canonical_path = 'householdnames.itns'))::int AS nets,
+           max(tc.value_text) FILTER (WHERE f.canonical_path = 'householdnames.householdheadserialnumber') AS card_number,
+           max(tc.value_text) FILTER (WHERE f.canonical_path = 'householdnames.householdreference') AS entry_uid
     FROM :"src".tall_canonical tc
-    JOIN sub ON sub.submission_uid = tc.submission_uid
+    JOIN hh_field f ON f.id = tc.canonical_element_id
     JOIN :"src".events e
       ON e.event_id = tc.instance_key AND e.submission_uid = tc.submission_uid
      AND e.deleted_at IS NULL AND e.parent_event_id IS NOT NULL
-    JOIN :"src".canonical_element ce ON ce.id = tc.canonical_element_id
-    WHERE ce.template_uid = 'Tcf3Ks9ZRpB'
-      AND ce.canonical_path LIKE 'householdnames.%'
+    WHERE tc.template_uid = 'Tcf3Ks9ZRpB'
+      AND tc.activity_uid = :'activity_uid'
+      AND tc.submission_uid IN (SELECT submission_uid FROM sub)
     GROUP BY tc.submission_uid, tc.instance_key
 ),
 act AS (

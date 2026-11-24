@@ -21,6 +21,7 @@ SET LOCAL search_path TO :"tgt", :"src";
 CREATE OR REPLACE PROCEDURE itn_refresh(force boolean DEFAULT false, settle interval DEFAULT interval '10 minutes')
 LANGUAGE plpgsql
 SET search_path FROM CURRENT
+SET enable_nestloop = off  -- as in the fact builds: hash joins for the batch refresh
 AS $$
 DECLARE
     v_run bigint;

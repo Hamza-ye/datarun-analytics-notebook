@@ -342,6 +342,7 @@ def rehearse(volume=False):
     itn.psql(copy_script(rows), 'public', RSRC)
     if volume:
         itn.run_file('52_load_itn_rehearsal_volume.sql', 'public', RSRC)
+    itn.run_file('51_index_itn_rehearsal_source.sql', 'public', RSRC)  # indexes and statistics, as public has
 
     itn.run_file('10_build_itn_work_inputs.sql', RSRC, RTGT)
     itn.load_inputs(RSRC, RTGT)

@@ -14,7 +14,7 @@ WITH sub AS (
     WHERE ds.activity_uid = :'activity_uid' AND ds.template_uid = 'Tcf3Ks9ZRpB'
       AND NOT coalesce(ds.deleted, false) AND ds.deleted_at IS NULL
 ),
-cur AS (  -- household row ids still in each current payload
+cur AS MATERIALIZED (  -- household row ids still in each current payload, expanded once
     SELECT s.submission_uid, r ->> '_id' AS household_row_id
     FROM sub s
     CROSS JOIN LATERAL (SELECT s.form_data::jsonb #> '{households_information,householdnames}' AS rows) x
