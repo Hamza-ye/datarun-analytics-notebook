@@ -353,11 +353,9 @@ proposed defaults for the owner or the operation room to confirm.
 **B1, the view `itn_locality_progress`:**
 
 - **Status rule:** one status per locality from the A2 rule.
-- **Behind plan:** the phase's planned-day date has passed and the locality is
-  not done.
-- **Kept apart:**
-  - no report;
-  - IN_PROGRESS with no later report from the same team ("left behind").
+- **Lateness:** late start, overrunning and left behind, measured against the
+  start day and the expected end day as the contract defines them. The planned
+  day is a start day, and large localities take several days.
 - **Visit columns:** late reports and work on a different day are columns on
   the visit fact.
 

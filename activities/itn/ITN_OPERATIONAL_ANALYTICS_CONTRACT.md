@@ -106,7 +106,8 @@ can be replaced behind it; its columns, key and types stay fixed.
 | `team_uid`, `team_code` | The assignment's team |
 | `supervisor_team` | The team that manages it (`team_managed_teams`) |
 | `warehouse` | The org unit of the team's level-4 assignment (receipt form) |
-| `governorate` … `locality_code`, `planned_day` | The assignment's org unit path and `start_day` |
+| `governorate` … `locality_code`, `planned_day` | The assignment's org unit path and `start_day`, which is the day the locality starts |
+| `expected_end_day`, `end_day_source` | Derived from the route's spacing: the day before the team's next start day. With no gap it equals the start day, and the team's last start runs to day 6. Source: `route spacing`. An operations-provided duration replaces it behind the same column. |
 | `listed_households` | Count of `reference_entry` rows on the locality |
 | `officer_code` | `itn_officer_team`, falling back to `supervisor_team` until the list exists |
 
@@ -177,11 +178,21 @@ repository. They hold no personal data.
   | `closed elsewhere` | MERGED or REASSIGNED |
   | `not targeted` | CANCELLED, with its reason |
   | `no report` | No visit |
-- **Behind plan.** The planned day's date has passed and the locality is not
-  done. Until dates are set, the latest reported workday of the team is past
-  the planned day.
-- **Left behind.** The current status is IN_PROGRESS, and the same team has
-  reported later on another locality.
+- **Late start.** The start day's date has passed and the locality has no
+  report.
+- **Overrunning.** The expected end day's date has passed and the locality is
+  not done.
+- **Left behind.** The current status is IN_PROGRESS, the expected end day has
+  passed, and the team has reported on another locality since.
+- **Before dates are set,** each date comparison above uses the team's latest
+  reported workday instead.
+- **Why the end is derived.** The planned day is a start day, and large
+  localities are planned to take several days ([operational context](ITN_OPERATIONAL_CONTEXT.md)).
+  The route encodes their length only by spacing, so the derived end has two
+  limits:
+  - after a gap that follows several localities, the end belongs to the group,
+    not to one locality;
+  - a long locality that overlaps the team's next starts leaves no gap.
 - **Remaining need.** For localities not done: planned nets minus nets given.
 
 ## Metric catalogue
@@ -191,7 +202,8 @@ the relation named. Ratios divide sums.
 
 | Metric | Definition | From | Home |
 | --- | --- | --- | --- |
-| Localities planned, reported, done, in progress, no report, behind plan, left behind | Counts of assignments by state | `itn_locality_progress` | Superset metric (count with filter) |
+| Localities planned, reported, done, in progress, no report, late start, overrunning, left behind | Counts of assignments by state | `itn_locality_progress` | Superset metric (count with filter) |
+| Nets and people expected by a day | Each locality's planned nets and people spread evenly over its expected days, from start day to expected end day, summed up to that day | `itn_locality_progress` (one expected-by-day column per day 1–6) | Columns; ratios as Superset metrics |
 | Share done | done ÷ planned | `itn_locality_progress` | Superset metric |
 | Nets given, people reached | sum of household `itns`, `population` | `itn_household_fact` | Superset metric |
 | Households reached; from the list; new | count of household rows; by `listed` / `new` | `itn_household_fact` | Superset metric |
@@ -199,7 +211,7 @@ the relation named. Ratios divide sums.
 | Households against list | households reached ÷ `listed_households` | `itn_locality_progress` | Superset metric |
 | Remaining need | planned nets − nets given, localities not done | `itn_locality_progress` | Column |
 | Team pace | localities done, households, nets per team per workday | `itn_visit_fact`, `itn_household_fact` | Query time (group by team, workday) |
-| Forecast | days needed at the pace so far, against days left in the phase | `itn_locality_progress` | Query time |
+| Forecast | Nets or households still expected, divided by the pace so far, against days left in the phase | `itn_locality_progress` | Query time |
 | People per net; household size; under-5, pregnant, female shares | sum ÷ sum; distribution of `population` | `itn_household_fact` | Superset metric |
 | Late reports; different day | `late_hours`, `different_day` | `itn_visit_fact` | Columns |
 | Plausibility flags | listed after this table | `itn_household_fact`, `itn_locality_progress` | Columns |

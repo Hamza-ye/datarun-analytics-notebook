@@ -68,6 +68,12 @@ team–warehouse links. (owner)
   evidence only within it, never a key across campaigns. (owner)
 - **Workload.** A team covers about 1–12 localities a day; most teams have all
   6 days planned, some fewer. (documents)
+- **Multi-day localities.** The route keeps one row per locality, and its day is
+  the day the locality starts. Some localities are expected to take several
+  days, depending on their size and the team's capacity. (owner) In the route
+  this shows as days on which the team starts nothing new: on 2026-11-24, 134
+  of 604 teams had such gaps, 146 in all, 118 of them after a single locality.
+  (DataRun)
 
 ## Quantities
 
