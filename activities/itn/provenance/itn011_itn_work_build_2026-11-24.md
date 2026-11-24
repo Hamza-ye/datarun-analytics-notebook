@@ -168,6 +168,8 @@ The table includes the 55 case and fixture submissions.
   - the visit fact builds in 23 s and the household fact in 48 s;
   - a forced refresh of both, checks included, takes 72 s, within the 5-minute target;
   - visits equal submissions (14,440), and household rows equal repeat events still in the payload (461,322).
+- **Re-run with the rewritten SQL,** after a network blip cut one run short: all 78 case expectations and all four
+  refresh tests passed (`succeeded`, `no_change`, `skipped`, `failed` keeping the previous rows).
 
 ## Owner settings seen at 2026-11-24 06:00 UTC
 
