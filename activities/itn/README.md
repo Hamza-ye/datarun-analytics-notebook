@@ -3,15 +3,16 @@
 Analytics for DataRun ITN (bednet) distribution campaigns. The 2026 campaign is
 activity `xuWrotiHywD` (`ITNS2026`).
 
-The `itn_work` surface is being built from [scripts/](scripts/) with
-[scripts/itn.py](scripts/itn.py): `build`, `load-inputs`, `check`, `refresh`, `rehearsal`, `review-data`,
-`officer-list`, `briefing` (the daily deck), `workbook` (the live Excel files, [workbooks/](workbooks/README.md)),
-`validate-dec2024` and `list-health`; briefing, workbook and list-health write outside the repository. It uses
-the tracked inputs in [inputs/](inputs/README.md). The refresh schedule is in [operations/](operations/README.md).
-The rehearsal schemas `itn_rehearsal_src` and `itn_rehearsal` are for tests only; `itn_review_src` and `itn_review`
-hold past campaigns replayed on the 2026 route, for reviewing the dashboard and the deck; `itn_dec2024_src` and
-`itn_dec2024` hold Dec 2024 replayed on its own configuration, for validating the analytics. The dashboard draft and
-its review copy are in [dashboards/](dashboards/README.md).
+The `itn_work` surface is built from [scripts/](scripts/) by [scripts/itn.py](scripts/itn.py), whose docstring
+lists its commands. It reads the tracked inputs in [inputs/](inputs/README.md); the refresh schedule and self-repair
+are in [operations/](operations/README.md). Its outputs are the dashboard draft and review copy
+([dashboards/](dashboards/README.md)), the live Excel workbooks ([workbooks/](workbooks/README.md)) and the daily deck;
+files holding names are written outside the repository.
+
+Besides `itn_work`, the database holds test and review copies built by the same SQL: `itn_rehearsal_src` and
+`itn_rehearsal` for the rehearsal tests, `itn_review_src` and `itn_review` for past campaigns replayed on the 2026
+route (to review the dashboard and deck), and `itn_dec2024_src` and `itn_dec2024` for Dec 2024 replayed on its own
+configuration (to validate the analytics).
 
 - [Operational analytics contract](ITN_OPERATIONAL_ANALYTICS_CONTRACT.md) (accepted
   2026-11-24): grains, the input interface, calendar, status rules, metric

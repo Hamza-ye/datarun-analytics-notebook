@@ -66,11 +66,9 @@ Progress already leaves them out.
 
 ## Charts (P0)
 
-1. **As of:**
-   - the newest submission time and the last successful refresh, from the refresh log;
-   - with a warning when the newest sync is older than 2 hours;
-   - beside it, **uploads open:** the go-live per phase as DataRun applies it. Until it passes, nothing counts as
-     late.
+1. **As of:** the newest submission time and the refresh finish time, from the refresh log, so a stalled sync shows
+   as an old submission time beside a recent refresh (contract, As of). Beside it, **uploads open:** the go-live per
+   phase as DataRun applies it. Until it passes, nothing counts as late.
 2. **Coverage:** shares by state, per phase and district (stacked bars), with drill-down to the shares.
 3. **Behind plan:** the shares that are late starting, overrunning or left behind.
    - Columns: team, supervisor, officer, locality, start and expected end (day and date), last report, remaining

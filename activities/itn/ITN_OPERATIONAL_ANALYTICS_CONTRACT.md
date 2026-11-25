@@ -405,26 +405,25 @@ never across campaigns.
     reaches 50%. Recalibrate after each phase's review. itn014 holds the
     measurements.
 
-**Thresholds** come from `itn_parameter`. The defaults are the legacy values:
+**Thresholds.** Every check compares against a named threshold in
+`itn_parameter`. Its value, origin and confirmation are recorded once, in
+[inputs/itn_parameter.csv](inputs/itn_parameter.csv):
 
-- nets and people against plan: 90–105%, wider 80–120%;
-- people per net: 1.8–2.3, stronger below 1.5 or above 3.
-
-**Household checks,** confirmed by the owner on 2026-11-24 from the tails of the
-legacy households ([itn011](provenance/itn011_itn_work_build_2026-11-24.md)):
-
-- very large: above 30 people;
-- under-5 share: above 0.5;
-- pregnant share: above 0.4;
-- no-female and all-female checks: from 3 people.
-
-**Identical numbers, village checks and name reuse,** confirmed by the owner on
-2026-11-25:
-
-- identical numbers: households of 6 or more people, flagged when 5 or more in
-  one visit match;
-- village checks (no under-5, no female): from 5 households;
-- a name reused by one team in several localities: from 3 rows.
+- nets and people against plan: outside `plan_ratio_low`–`plan_ratio_high`, or
+  the wider `plan_ratio_wide_low`–`plan_ratio_wide_high` (the legacy workbook
+  bands);
+- people per net: outside `people_per_net_low`–`people_per_net_high`, stronger
+  outside `people_per_net_strong_low`–`people_per_net_strong_high`;
+- very large household: more than `household_size_large` people;
+- under-5 and pregnant shares: above `under5_share_high` and
+  `pregnant_share_high`;
+- no-female and all-female: households of `female_check_min_people` or more;
+- identical numbers: households of `identical_min_people` or more, when
+  `identical_group_min` or more rows of one visit match;
+- village checks (no under-5, no female): shares of
+  `village_check_min_households` or more households;
+- name reuse: one team's name in two or more localities, in
+  `name_reuse_min_rows` or more rows.
 
 ## Checks
 

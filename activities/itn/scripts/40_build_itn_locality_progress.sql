@@ -2,10 +2,9 @@
 -- has none (its first assignment stands for it). A share is a locality, except where the route splits one between
 -- teams; each team's DONE then covers its own share.
 -- Contract: activities/itn/ITN_OPERATIONAL_ANALYTICS_CONTRACT.md (One current status per route share, Metric
--- catalogue). Materialized because B8.0 measured it slow as a view under concurrent Excel load (2.7 s per officer
--- query alone, about 12 s each with 20 officers at once on the 2-core server). itn_refresh() refreshes it on every
--- run, including runs without new source rows, so its date comparisons (late start, overrunning, left behind) are
--- made at refresh time and move with the clock.
+-- catalogue). Materialized because B8.0 measured it slow as a view under concurrent Excel load (itn011).
+-- itn_refresh() refreshes it on every run, including runs without new source rows, so its date comparisons (late
+-- start, overrunning, left behind) are made at refresh time and move with the clock.
 -- Psql variables: tgt.
 -- Column labels and descriptions: inputs/itn_column_descriptions.csv, set as comments by step 44.
 
