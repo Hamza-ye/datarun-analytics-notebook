@@ -98,6 +98,7 @@ Fields from versions before 30 (`householdname`, `inputmethod`) are not used.
 | Stock movement line (phase C) | the repeat row's event id | `itn_stock_movement_fact` |
 | Team stock day (phase C): a field team on a workday | `team_uid`, `workday` | `itn_stock_team_day` |
 | Warehouse pile day (phase C): one supervisor's pile of a warehouse on a workday | `warehouse_uid`, `supervisor_team`, `workday` | `itn_stock_warehouse_day` |
+| Ledger line with another party (phase C), with its pair | `line_id` | `itn_stock_transfer` |
 | Team, for the officer list | `team_uid` | `itn_officer_team` |
 
 **Modelling rules:**
@@ -504,7 +505,7 @@ next to a recent refresh time.
 | `itn_refresh()` | procedure: the observation refresh | — |
 | `itn_normalise_name()` | function, ported once from the validation scripts | — |
 | `itn_stock_movement_fact` (phase C) | materialized view, unique index on `line_id`: holder (team or warehouse), team, other party, line type, nets (a bale is 50 nets) and signed nets | movement or count line |
-| `itn_stock_team_day`, `itn_stock_warehouse_day` (phase C) | materialized views, unique on their keys. Each side of a stock comparison is summed to the same grain before it is set beside the other, so they are relations rather than query-time metrics; refreshed with the facts | team stock day; warehouse pile day |
+| `itn_stock_team_day`, `itn_stock_warehouse_day`, `itn_stock_transfer` (phase C) | materialized views, unique on their keys. Each side of a stock comparison is summed to the same grain before it is set beside the other, so they are relations rather than query-time metrics; refreshed with the facts | team stock day; warehouse pile day; ledger line with another party |
 
 **Not built:**
 
@@ -568,8 +569,12 @@ observation refresh.
 - **Other parties.** The ledger's team list offers the supervisor's own teams,
   so a transfer from or to another warehouse, and outside replenishment, is
   an `IN` or `OUT` with `from_to` = other and typed details. It counts in the
-  pile's balance as in from or out to others, and is not paired with the other
-  warehouse's record.
+  pile's balance. An `OUT` to other at one pile and an `IN` from other at
+  another, with equal nets in the same phase at most a day apart, pair as a
+  transfer between the campaign's warehouses (`itn_stock_transfer`), each line
+  taking its closest partner; pairing uses the numbers, since names are typed.
+  What stays unpaired is a flow with the outside, such as replenishment from a
+  main warehouse, or a counterpart that was not recorded.
 - **Which lines count.** Stock lines carry the distribution workday they are
   for, so no date marks them as training; only submissions the owner declares
   as tests are left out.

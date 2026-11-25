@@ -4,8 +4,14 @@
 -- - itn_stock_team_day: the team's receipts, the warehouse's issues to it and returns from it, the nets it gave
 --   households (its own counted rows), its running stock by each side, and the supervisor's daily matching report
 --   (pBLU5LcKCVF) beside the computed figures;
--- - itn_stock_warehouse_day: a supervisor's warehouse pile per workday: opening, IN, OUT and closing, and the book
---   balance (the latest opening count plus the movements since) against the counted closing.
+-- - itn_stock_transfer: each ledger line with another party, paired where it matches the opposite line of another pile
+--   (an OUT to other and an IN from other with equal nets, in the same phase, at most a day apart): a transfer between
+--   the campaign's warehouses. An unpaired line is a flow with the outside, such as replenishment from a main
+--   warehouse, or one whose counterpart was not recorded. Pairing uses the numbers, since names are typed by hand;
+--   each line takes its closest partner, and a pair holds only when each is the other's first choice;
+-- - itn_stock_warehouse_day: a supervisor's warehouse pile per workday: opening, IN, OUT and closing, flows with other
+--   parties split into campaign transfers and outside flows, and the book balance (the latest opening count plus the
+--   movements since) against the counted closing.
 -- Declared tests are left out. Gaps are leads to check, not errors: either side can be the one that is wrong.
 -- Column labels and descriptions: inputs/itn_column_descriptions.csv, set as comments by step 44.
 -- Psql variables: src, tgt, activity_uid.
@@ -17,6 +23,7 @@ SET LOCAL enable_nestloop = off;
 
 DROP MATERIALIZED VIEW IF EXISTS :"tgt".itn_stock_team_day CASCADE;
 DROP MATERIALIZED VIEW IF EXISTS :"tgt".itn_stock_warehouse_day CASCADE;
+DROP MATERIALIZED VIEW IF EXISTS :"tgt".itn_stock_transfer CASCADE;
 
 CREATE MATERIALIZED VIEW :"tgt".itn_stock_team_day AS
 WITH stock AS (
@@ -201,6 +208,65 @@ COMMENT ON MATERIALIZED VIEW :"tgt".itn_stock_team_day IS
   'returns from it, nets it gave households, running stock by each side, and the supervisor''s daily matching report '
   'beside the computed figures. Each side is summed first, then compared (contract, Stock lines).';
 
+CREATE MATERIALIZED VIEW :"tgt".itn_stock_transfer AS
+WITH other AS (  -- ledger lines whose counterparty is not one of the pile's teams
+    SELECT line_id, submission_uid, warehouse_uid, warehouse, supervisor_team, phase, workday, line_type, nets,
+           other_side_info
+    FROM :"tgt".itn_stock_movement_fact
+    WHERE form = 'warehouse ledger' AND NOT declared_test AND workday IS NOT NULL
+      AND line_type IN ('IN', 'OUT') AND other_party IS DISTINCT FROM 'team' AND nets > 0
+),
+candidate AS (  -- an OUT at one pile and an IN at another: equal nets, same phase, at most a day apart
+    SELECT o.line_id AS out_line_id, i.line_id AS in_line_id, abs(i.workday - o.workday) AS day_gap
+    FROM other o
+    JOIN other i
+      ON o.line_type = 'OUT' AND i.line_type = 'IN' AND i.nets = o.nets AND i.phase IS NOT DISTINCT FROM o.phase
+     AND abs(i.workday - o.workday) <= 1
+     AND (i.warehouse_uid, i.supervisor_team) IS DISTINCT FROM (o.warehouse_uid, o.supervisor_team)
+),
+ranked AS (
+    SELECT c.*,
+           row_number() OVER (PARTITION BY c.out_line_id ORDER BY c.day_gap, c.in_line_id) AS out_choice,
+           row_number() OVER (PARTITION BY c.in_line_id ORDER BY c.day_gap, c.out_line_id) AS in_choice
+    FROM candidate c
+),
+paired AS (  -- each is the other's first choice
+    SELECT out_line_id, in_line_id FROM ranked WHERE out_choice = 1 AND in_choice = 1
+),
+partner AS (
+    SELECT out_line_id AS line_id, in_line_id AS partner_line_id FROM paired
+    UNION ALL
+    SELECT in_line_id, out_line_id FROM paired
+)
+SELECT
+    x.line_id,
+    x.submission_uid,
+    x.line_type,
+    x.phase,
+    x.workday,
+    x.warehouse_uid,
+    x.warehouse,
+    x.supervisor_team,
+    x.nets,
+    x.other_side_info,
+    p.partner_line_id,
+    y.warehouse AS partner_warehouse,
+    y.supervisor_team AS partner_supervisor_team,
+    y.workday AS partner_workday,
+    (p.partner_line_id IS NOT NULL) AS campaign_transfer,
+    :'src'::text AS source_schema,
+    now() AS built_at
+FROM other x
+LEFT JOIN partner p ON p.line_id = x.line_id
+LEFT JOIN other y ON y.line_id = p.partner_line_id;
+
+CREATE UNIQUE INDEX itn_stock_transfer_line_key ON :"tgt".itn_stock_transfer (line_id);
+
+COMMENT ON MATERIALIZED VIEW :"tgt".itn_stock_transfer IS
+  'ITN ledger lines with other parties (key line_id), each paired where it matches the opposite line of another pile '
+  '(equal nets, same phase, at most a day apart): a transfer between the campaign''s warehouses. Unpaired lines are '
+  'flows with the outside, or ones whose counterpart was not recorded (contract, Stock lines).';
+
 CREATE MATERIALIZED VIEW :"tgt".itn_stock_warehouse_day AS
 WITH ledger AS (
     SELECT * FROM :"tgt".itn_stock_movement_fact
@@ -214,6 +280,12 @@ day AS (
            sum(nets) FILTER (WHERE line_type = 'IN' AND other_party IS DISTINCT FROM 'team') AS in_from_other,
            sum(nets) FILTER (WHERE line_type = 'OUT' AND other_party = 'team') AS out_to_teams,
            sum(nets) FILTER (WHERE line_type = 'OUT' AND other_party IS DISTINCT FROM 'team') AS out_to_other,
+           sum(nets) FILTER (WHERE line_type = 'IN' AND other_party IS DISTINCT FROM 'team'
+                             AND line_id NOT IN (SELECT line_id FROM :"tgt".itn_stock_transfer WHERE campaign_transfer))
+               AS in_from_outside,
+           sum(nets) FILTER (WHERE line_type = 'OUT' AND other_party IS DISTINCT FROM 'team'
+                             AND line_id NOT IN (SELECT line_id FROM :"tgt".itn_stock_transfer WHERE campaign_transfer))
+               AS out_to_outside,
            sum(nets) FILTER (WHERE line_type = 'closing') AS closing
     FROM ledger
     GROUP BY warehouse_uid, supervisor_team, workday
@@ -248,6 +320,8 @@ SELECT
     b.in_from_other,
     b.out_to_teams,
     b.out_to_other,
+    b.in_from_outside,
+    b.out_to_outside,
     b.closing,
     b.net_movement,
     b.book_balance,

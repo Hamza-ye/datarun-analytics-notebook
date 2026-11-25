@@ -112,4 +112,7 @@ Two readings, against the owner's answer that teams return nets only on their la
 - **Other parties and openings:** the phase 3 ledger took in 22,666 nets from other parties (13,950 more with none
   named) and sent out 15,332 (1,200 more with none named). Its opening counts, 871,950 nets, exceeded the phase plan of
   707,745. In Mar 2024, phase 2 took in 10,960 nets from other regions and sent out 15,012; phase 3, 3,067 and 1,950.
+- **Transfers between warehouses (paired by numbers):** of Dec 2024 phase 3's 86 ledger lines with other parties, 28
+  pair into 14 transfers between the campaign's piles (equal nets, same phase, at most a day apart); 58 stay unpaired,
+  28,550 nets in and 8,466 out: outside flows or unrecorded counterparts.
 

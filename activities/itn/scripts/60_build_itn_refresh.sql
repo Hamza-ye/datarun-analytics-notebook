@@ -84,6 +84,7 @@ BEGIN
         REFRESH MATERIALIZED VIEW CONCURRENTLY itn_household_pair;
         REFRESH MATERIALIZED VIEW CONCURRENTLY itn_stock_movement_fact;
         REFRESH MATERIALIZED VIEW CONCURRENTLY itn_stock_team_day;
+        REFRESH MATERIALIZED VIEW CONCURRENTLY itn_stock_transfer;
         REFRESH MATERIALIZED VIEW CONCURRENTLY itn_stock_warehouse_day;
         REFRESH MATERIALIZED VIEW CONCURRENTLY itn_locality_progress;
         REFRESH MATERIALIZED VIEW CONCURRENTLY itn_team_progress;

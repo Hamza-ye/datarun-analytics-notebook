@@ -87,6 +87,13 @@ SELECT 'supervisor reports match the computed figures', 'quality', count(*) FILT
 FROM :"tgt".itn_stock_team_day;
 
 INSERT INTO itn_check
+SELECT 'ledger lines with other parties pair as campaign transfers', 'quality', count(*) FILTER (WHERE NOT campaign_transfer),
+       format('%s of %s lines unpaired (%s nets in, %s out)', count(*) FILTER (WHERE NOT campaign_transfer), count(*),
+              coalesce(sum(nets) FILTER (WHERE NOT campaign_transfer AND line_type = 'IN'), 0),
+              coalesce(sum(nets) FILTER (WHERE NOT campaign_transfer AND line_type = 'OUT'), 0))
+FROM :"tgt".itn_stock_transfer;
+
+INSERT INTO itn_check
 SELECT 'warehouse closing counts meet the book balance', 'quality', count(*) FILTER (WHERE flag_count_mismatch),
        format('%s of %s closing counts', count(*) FILTER (WHERE flag_count_mismatch), count(closing))
 FROM :"tgt".itn_stock_warehouse_day;
