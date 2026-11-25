@@ -462,6 +462,8 @@ next to a recent refresh time.
 
 A failed integrity check rolls the refresh back, so the previous data stays
 readable, and marks the run as failed. Quality checks are logged and never block.
+A sync that recreates a source table drops the views built on it; the scheduled run rebuilds any missing relation
+from the deployed build files before it refreshes ([operations](operations/README.md)).
 
 **The input refresh** runs when a tracked input file changes. It reloads
 `itn_parameter` and `itn_officer_team`, checks them, then runs the observation

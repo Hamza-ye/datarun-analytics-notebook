@@ -348,6 +348,24 @@ activity, and anything that would be harder later should be handled now.
   - Dashboard 209 gained the uploads-open panel and the dates in the behind-plan list, and validates the same way.
   - The validator runs every metric and parses every chart; it does not render them.
 
+## A recreated source table dropped the live surface (2026-11-25)
+
+- **Timeline (UTC):**
+  - A sync landed between 00:00 and 00:10; the 00:10 run logged `settling`.
+  - From 00:20 every run failed with `relation "itn_visit_fact" does not exist`.
+- **Cause:** `public.events` had been recreated. Its table id (80,214,275) is far above every other source table's
+  (76.6 million and below). The cascade dropped every relation built on it: the visit and household facts, the check
+  view, and both progress views. The configuration view survived. The other activities' materialized views (one in
+  `dengue_work`, one in `lsm_work`) survived.
+- **Repair:**
+  - At 01:39 `itn.py build` restored the surface, and a forced refresh succeeded.
+  - At 01:41 the timer's wrapper gained a self-repair step, deployed with the build files it needs
+    ([operations](../operations/README.md)).
+- **Test:** the visit fact was dropped with CASCADE on live. The next service run rebuilt all four materialized views
+  and the check view in 9 seconds, logged a `rebuilt` row naming them, refreshed (`succeeded`), and `itn_reader` kept
+  its read access through the default privileges.
+- **Effect:** live had no uploads yet, so only the draft dashboard was empty for 80 minutes.
+
 ## Parked (2026 analytics)
 
 - **Merged localities:** pair a merged locality with the village whose code the team typed, and compare their plans

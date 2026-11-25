@@ -34,6 +34,18 @@ psql -d datarun_meta -c "SELECT run_id, outcome, finished_at, newest_source_at, 
 
 **Stop it** (the files stay): `sudo systemctl disable --now datarun-itn-refresh.timer`.
 
+**Self-repair.** A sync can recreate a source table with `DROP … CASCADE`, which drops every view built on it. On
+2026-11-25 a recreated `public.events` dropped the facts and both progress views, and refreshes failed for 80 minutes.
+So before each run, `refresh_itn.sh` checks that every ITN relation exists. If any is missing, it rebuilds that layer
+from the build files the installer deploys to `/usr/local/share/datarun-analytics/activities/itn/scripts/`, logs a
+`rebuilt` row, and forces a refresh. **Rerun the installer whenever those build files change** (20, 30, 31, 32, 40,
+42), so a repair never brings back an old definition. To deploy from this machine:
+
+```bash
+tar -czf - activities/itn/operations activities/itn/scripts/{20,30,31,32,40,42}_build_*.sql \
+  | ssh nmcp@postgresql.lab 'd=$(mktemp -d); tar -xzf - -C "$d"; sudo bash "$d/activities/itn/operations/install_itn_refresh_timer.sh"; rm -rf "$d"'
+```
+
 No credential is stored: the service logs in as `postgres` through the local socket.
 
 ## Read-only login for Excel (B8)
