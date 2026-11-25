@@ -86,6 +86,20 @@ team–warehouse links. (owner)
   of 604 teams had such gaps, 146 in all, 118 of them after a single locality.
   (DataRun)
 
+- **Stock flows.** A team draws on one issue of nets until it runs out, then is
+  issued another; a team far from its warehouse may take its whole target on
+  day 1. Nets come back to the warehouse on the team's last day, an earlier
+  return being an exception (owner, 2026-11-25).
+  - Supervisors and their teams report from different places and
+    connectivity, so either side's report can reach the server first.
+  - Warehouses are chosen in planning; routes, warehouses and their org units
+    can change from one campaign to the next.
+  - Transfers between the campaign's warehouses are usually recorded by both
+    (an OUT and an IN), the counterparty sometimes typed by hand.
+    Replenishment from a main or regional warehouse outside the campaign's
+    configuration comes in as "other" and can raise stock above the plan.
+    (owner, 2026-11-26)
+
 ## Quantities
 
 - **People and nets per locality** appear to come from the household lists
