@@ -251,6 +251,9 @@ CREATE UNIQUE INDEX itn_household_fact_row_key ON :"tgt".itn_household_fact (hou
 CREATE INDEX itn_household_fact_submission_idx ON :"tgt".itn_household_fact (submission_uid);
 CREATE INDEX itn_household_fact_locality_idx ON :"tgt".itn_household_fact (locality_uid);
 
+-- fresh statistics, so the builds that read it next plan with real row counts
+ANALYZE :"tgt".itn_household_fact;
+
 COMMENT ON MATERIALIZED VIEW :"tgt".itn_household_fact IS
   'ITN household fact: one row per active household row still in its submission (key household_row_id). "Fact" '
   'means observed source-grain rows. Visit, place and plan columns are labels from itn_visit_fact, never measures. '

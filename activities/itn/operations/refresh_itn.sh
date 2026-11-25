@@ -17,6 +17,8 @@ rebuild_files=(
     31_build_itn_household_fact.sql
     32_build_itn_fact_check.sql
     35_build_itn_household_pair.sql
+    37_build_itn_stock_movement_fact.sql
+    38_build_itn_stock_day.sql
     40_build_itn_locality_progress.sql
     42_build_itn_team_progress.sql
     44_build_itn_column_descriptions.sql
@@ -26,7 +28,8 @@ missing="$(psql -XAtq -v ON_ERROR_STOP=1 -d "$database_name" -c \
     "SELECT coalesce(string_agg(r, ', '), '') FROM unnest(ARRAY['itn_assignment_context', 'itn_distribution_day',
             'itn_visit_fact', 'itn_household_fact', 'itn_fact_check', 'itn_locality_progress', 'itn_team_progress',
             'itn_household_fact_v', 'itn_locality_progress_v', 'itn_team_progress_v', 'itn_household_pair',
-            'itn_household_pair_v']) AS r
+            'itn_household_pair_v', 'itn_stock_movement_fact', 'itn_stock_team_day',
+            'itn_stock_warehouse_day']) AS r
      WHERE to_regclass('itn_work.' || r) IS NULL")"
 
 if [[ -n "$missing" ]]; then

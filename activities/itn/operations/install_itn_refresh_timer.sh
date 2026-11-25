@@ -20,6 +20,8 @@ install -m 0644 \
     "${scripts_directory}/31_build_itn_household_fact.sql" \
     "${scripts_directory}/32_build_itn_fact_check.sql" \
     "${scripts_directory}/35_build_itn_household_pair.sql" \
+    "${scripts_directory}/37_build_itn_stock_movement_fact.sql" \
+    "${scripts_directory}/38_build_itn_stock_day.sql" \
     "${scripts_directory}/40_build_itn_locality_progress.sql" \
     "${scripts_directory}/42_build_itn_team_progress.sql" \
     "${scripts_directory}/44_build_itn_column_descriptions.sql" \

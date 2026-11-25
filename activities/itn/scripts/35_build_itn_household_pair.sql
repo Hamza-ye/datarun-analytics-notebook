@@ -16,6 +16,7 @@
 BEGIN;
 SET LOCAL statement_timeout = '30min';
 SET LOCAL work_mem = '256MB';
+SET LOCAL enable_nestloop = off;  -- as the fact builds and the refresh: the name blocks need hash or merge joins
 
 DROP MATERIALIZED VIEW IF EXISTS :"tgt".itn_household_pair CASCADE;
 CREATE MATERIALIZED VIEW :"tgt".itn_household_pair AS

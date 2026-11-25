@@ -182,6 +182,9 @@ CREATE UNIQUE INDEX itn_visit_fact_submission_uid_key ON :"tgt".itn_visit_fact (
 CREATE INDEX itn_visit_fact_locality_idx ON :"tgt".itn_visit_fact (locality_uid);
 CREATE INDEX itn_visit_fact_team_day_idx ON :"tgt".itn_visit_fact (team_code, workday);
 
+-- fresh statistics, so the builds that read it next plan with real row counts
+ANALYZE :"tgt".itn_visit_fact;
+
 COMMENT ON MATERIALIZED VIEW :"tgt".itn_visit_fact IS
   'ITN visit fact: one row per active ITNS2026 distribution submission (key submission_uid). "Fact" means observed '
   'source-grain rows, not final truth. Team columns are the submitting team (credit follows the record); place and '

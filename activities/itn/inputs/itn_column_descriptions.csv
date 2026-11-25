@@ -1,9 +1,14 @@
 column,relation,label_en,label_ar,description_en,description_ar
 phase,,Phase,المرحلة,"Campaign phase of the village: 1, 2 or 3.",مرحلة الحملة التي تتبعها القرية: 1 أو 2 أو 3.
+phase,itn_stock_movement_fact,Phase,المرحلة,"Campaign phase of the line's team, or of the supervisor's teams.",مرحلة الحملة لفريق السطر أو لفرق المشرف.
+phase,itn_stock_team_day,Phase,المرحلة,Campaign phase of the team's shares.,مرحلة الحملة لحصص الفريق.
+phase,itn_stock_warehouse_day,Phase,المرحلة,Campaign phase of the supervisor's teams.,مرحلة الحملة لفرق المشرف.
 phase,itn_team_progress,Phase,المرحلة,Campaign phase of the team's shares.,مرحلة الحملة لحصص الفريق.
 governorate,,Governorate,المحافظة,Governorate of the village.,محافظة القرية.
 governorate,itn_team_progress,Governorate,المحافظة,Governorate of most of the team's shares.,محافظة أغلب حصص الفريق.
 district,,District,المديرية,District of the village.,مديرية القرية.
+district,itn_stock_team_day,District,المديرية,District of most of the team's shares.,مديرية أغلب حصص الفريق.
+district,itn_stock_warehouse_day,District,المديرية,District of the warehouse.,مديرية المخزن.
 district,itn_team_progress,District,المديرية,District of most of the team's shares.,مديرية أغلب حصص الفريق.
 subdistrict,,Subdistrict,العزلة,Subdistrict (uzla) of the village.,عزلة القرية.
 locality_code,,Village code,رمز القرية,Village code in DataRun.,رمز القرية في داتا رن.
@@ -12,23 +17,34 @@ locality_uid,,Village id,معرف القرية,Village identifier in DataRun.,م
 team_code,,Team,الفريق,Team code: the team's number in the route.,رمز الفريق: رقمه في خط السير.
 team_code,itn_household_fact,Reporting team,الفريق المُبلّغ,Code of the team that recorded the household.,رمز الفريق الذي سجّل المنزل.
 team_code,itn_locality_progress,Team,الفريق,Team the route assigns the share to.,الفريق الذي يسند إليه خط السير الحصة.
+team_code,itn_stock_movement_fact,Team,الفريق,Code of the field team the line concerns.,رمز الفريق الميداني الذي يخصه السطر.
 team_code,itn_visit_fact,Reporting team,الفريق المُبلّغ,Code of the team that sent the visit; the record is credited to it.,رمز الفريق الذي أرسل البلاغ، ويُنسب إليه.
 team_name,,Team name,اسم الفريق,Team name in DataRun.,اسم الفريق في داتا رن.
 team_uid,,Team id,معرف الفريق,Team identifier in DataRun.,معرف الفريق في داتا رن.
 team_uid,itn_household_fact,Reporting team id,معرف الفريق المُبلّغ,Identifier of the team that recorded the household.,معرف الفريق الذي سجّل المنزل.
+team_uid,itn_stock_movement_fact,Team id,معرف الفريق,"Field team the line concerns: the receiving team, or the team a ledger line names.",الفريق الميداني الذي يخصه السطر: الفريق المستلم، أو الفريق الذي يسميه سطر السجل.
+team_uid,itn_stock_team_day,Team id,معرف الفريق,Identifier of the field team.,معرف الفريق الميداني.
 team_uid,itn_visit_fact,Reporting team id,معرف الفريق المُبلّغ,Identifier of the team that sent the visit.,معرف الفريق الذي أرسل البلاغ.
 supervisor_team,,Supervisor,المشرف,"Code of the supervisor team over the team: S, the phase digit and the supervisor's number.",رمز فريق المشرف على الفريق: S ثم رقم المرحلة ثم رقم المشرف.
 supervisor_team,itn_household_pair,Supervisor,المشرف,"Supervisor following this row's side: household A's team's, or household B's on a side-B row.",المشرف الذي يتابع جهة هذا الصف: مشرف فريق المنزل (أ)، أو فريق المنزل (ب) في صف الجهة (ب).
+supervisor_team,itn_stock_movement_fact,Supervisor,المشرف,The team's supervisor for a receipt line; the supervisor keeping the ledger for a ledger line.,مشرف الفريق لسطر الاستلام؛ والمشرف صاحب السجل لسطر السجل.
+supervisor_team,itn_stock_warehouse_day,Supervisor,المشرف,The supervisor whose pile of the warehouse this is.,المشرف صاحب هذا الرصيد في المخزن.
 officer_code,,Officer,مسؤول المتابعة,Operation-room officer who follows the team; the supervisor's code until officers are set.,مسؤول المتابعة في غرفة العمليات؛ رمز المشرف حتى يُحدد المسؤولون.
 officer_code,itn_household_pair,Officer,مسؤول المتابعة,"Officer following this row's side: household A's team's, or household B's on a side-B row.",مسؤول المتابعة لجهة هذا الصف: مسؤول فريق المنزل (أ)، أو فريق المنزل (ب) في صف الجهة (ب).
+officer_code,itn_stock_warehouse_day,Officer,مسؤول المتابعة,Officer following the supervisor's teams.,مسؤول المتابعة لفرق المشرف.
 warehouse,,Warehouse,المخزن,Field warehouse the team receives nets from (its code).,المخزن الميداني الذي يستلم منه الفريق (رمزه).
 warehouse,itn_household_pair,Warehouse,المخزن,"Warehouse of this row's side: household A's team's, or household B's on a side-B row.",مخزن جهة هذا الصف: مخزن فريق المنزل (أ)، أو فريق المنزل (ب) في صف الجهة (ب).
+warehouse,itn_stock_movement_fact,Warehouse,المخزن,Code of the warehouse the line is recorded at.,رمز المخزن الذي سُجل فيه السطر.
+warehouse,itn_stock_warehouse_day,Warehouse,المخزن,Code of the warehouse.,رمز المخزن.
 planned_team_code,,Planned team,الفريق المخطط,Team the route planned for the village.,الفريق المخطط للقرية في خط السير.
 planned_day,,Planned day,يوم البدء المخطط,Day within the phase (1–6) the route plans the village to start.,اليوم داخل المرحلة (1–6) المخطط لبدء القرية.
 expected_end_day,,Expected end day,يوم النهاية المتوقع,"Day within the phase the village is expected to finish: the day before the team's next planned start, or day 6 for its last start.",اليوم المتوقع لانتهاء القرية داخل المرحلة: اليوم السابق للبدء المخطط التالي للفريق نفسه، أو اليوم 6 لآخر بدء له.
 workday,,Workday,يوم العمل,Workday the team reported on the form (1–6).,يوم العمل الذي أبلغ عنه الفريق في الاستمارة (1–6).
+workday,itn_stock_team_day,Workday,يوم العمل,Distribution workday (1–6) the lines and households are for.,يوم التوزيع (1–6) الذي تخصه الأسطر والمنازل.
+workday,itn_stock_warehouse_day,Workday,يوم العمل,Distribution workday (1–6) of the ledger.,يوم التوزيع (1–6) في السجل.
 submission_uid,,Submission id,معرف البلاغ,Identifier of the submission: one visit to a village.,معرف البلاغ: زيارة واحدة لقرية.
 submission_uid,itn_household_fact,Submission id,معرف البلاغ,Identifier of the visit the household was recorded in.,معرف الزيارة التي سُجل فيها المنزل.
+submission_uid,itn_stock_movement_fact,Submission id,معرف البلاغ,Identifier of the receipt or ledger submission the line belongs to.,معرف بلاغ الاستلام أو السجل الذي ينتمي إليه السطر.
 share_assignment_uid,,Share,الحصة,"Route share the visit is counted under: the sending team's own share of the village, else the village's first share (its first assignment when none has a plan). On a split village, another team's visit adds its households there but sets no status.",حصة خط السير التي تُحتسب لها الزيارة: حصة الفريق المرسل في القرية، وإلا أول حصة للقرية (أو أول إسناد لها إن لم تكن لأي إسناد خطة). وفي القرية المقسمة تُضاف منازل زيارة فريق آخر إلى تلك الحصة دون أن تحدد حالتها.
 status,,Reported status,حالة البلاغ,"Status the team reported: DONE, IN_PROGRESS, RESCHEDULED, MERGED, REASSIGNED or CANCELLED; any other value has coverage unmapped.",الحالة التي أبلغ عنها الفريق: DONE أو IN_PROGRESS أو RESCHEDULED أو MERGED أو REASSIGNED أو CANCELLED؛ وأي قيمة أخرى تكون تغطيتها unmapped.
 status,itn_locality_progress,Current status,الحالة الحالية,The share's current status: the most recent of each team's latest counted report; a REASSIGNED or MERGED counts only if no other team's latest report has another status. On a split village only the share's team counts; empty with no report.,الحالة الحالية للحصة: الأحدث بين آخر بلاغ محتسب لكل فريق؛ ولا تُعتمد REASSIGNED أو MERGED إلا إذا لم يكن لآخر بلاغ أي فريق آخر حالة أخرى. وفي القرية المقسمة يُحتسب فريق الحصة فقط؛ وتكون فارغة إذا لم يصل بلاغ.
@@ -74,6 +90,7 @@ children_female,,Girls under 5,أطفال إناث,"Girls under five, as recorde
 pregnant_women,,Pregnant women,الحوامل,Pregnant women in the household.,النساء الحوامل في الأسرة.
 displaced,,Displaced,النازحون,Displaced people in the household.,النازحون في الأسرة.
 nets,,Nets,الناموسيات,Nets given to the household.,الناموسيات المسلمة للأسرة.
+nets,itn_stock_movement_fact,Nets,الناموسيات,"Nets on the line: 50 for a bale, 1 for a net, or the quantity a ledger line gives.",الناموسيات في السطر: 50 للبالة، و1 للناموسية، أو الكمية في سطر السجل.
 card_number,,Card number,رقم الكرت,"Coupon (card) number of this campaign, typed by the team.",رقم الكرت (الكوبون) في هذه الحملة كما أدخله الفريق.
 entry_uid,,List entry id,معرف الاسم,"List entry the team picked, or the new entry it registered.",الاسم الذي اختاره الفريق من القائمة، أو الاسم الجديد الذي سجله.
 household_name,,Head of household,اسم رب الأسرة,"Head of household's name, as on the list entry.",اسم رب الأسرة كما في القائمة.
@@ -162,8 +179,10 @@ reporting_teams,,Reporting teams,الفرق المبلغة,Number of teams that 
 first_workday,,First workday,أول يوم عمل,First workday reported on the share: its actual start. On a split village only the share's team counts.,أول يوم عمل أُبلغ عنه للحصة: بدايتها الفعلية. وفي القرية المقسمة يُحتسب فريق الحصة فقط.
 days_reported,,Days reported,أيام مبلغ عنها,Workdays with a counted report on the share; on a split village only the share's team counts.,أيام العمل التي لها بلاغ محتسب للحصة؛ وفي القرية المقسمة يُحتسب فريق الحصة فقط.
 households,,Households,المنازل,"Household rows counted on the share, whichever team recorded them.",صفوف المنازل المحتسبة للحصة أياً كان الفريق.
+households,itn_stock_team_day,Households,المنازل,Household rows the team recorded that day (its own counted rows).,صفوف المنازل التي سجلها الفريق ذلك اليوم (صفوفه المحتسبة).
 households,itn_team_progress,Households,المنازل,"Household rows the team recorded itself, wherever it worked.",صفوف المنازل التي سجلها الفريق بنفسه أينما عمل.
 nets_given,,Nets given,الناموسيات الموزعة,"Nets given on the share, whichever team gave them.",الناموسيات الموزعة في الحصة أياً كان الفريق.
+nets_given,itn_stock_team_day,Nets given,الناموسيات الموزعة,Nets the team gave households that day.,الناموسيات التي وزعها الفريق على المنازل ذلك اليوم.
 nets_given,itn_team_progress,Nets given,الناموسيات الموزعة,"Nets the team gave itself, wherever it worked.",الناموسيات التي وزعها الفريق أينما عمل.
 people_reached,,People reached,الأفراد,"People in the share's counted household rows, whichever team recorded them.",الأفراد في صفوف المنازل المحتسبة للحصة أياً كان الفريق.
 people_reached,itn_team_progress,People reached,الأفراد,"People the team reached itself, wherever it worked.",الأفراد الذين وصلهم الفريق أينما عمل.
@@ -236,7 +255,7 @@ district_code,,District code,رمز المديرية,District code; the past pac
 governorate_code,,Governorate code,رمز المحافظة,Governorate code.,رمز المحافظة.
 phase_source,,Phase source,مصدر المرحلة,"Where the phase comes from: properties_map (the assignment's plan values), or team when those hold no valid phase and the team's phase is used; empty when neither applies.",مصدر المرحلة: properties_map (قيم خطة الإسناد)، أو team عندما لا تحمل مرحلة صالحة فتُستخدم مرحلة الفريق؛ وفارغ إذا لم ينطبق أي منهما.
 supervisor_name,,Supervisor team name,اسم فريق المشرف,Name of the supervisor team in DataRun.,اسم فريق المشرف في داتا رن.
-warehouse_name,,Warehouse name,اسم المخزن,Name of the field warehouse the team receives nets from.,اسم المخزن الميداني الذي يستلم منه الفريق.
+warehouse_name,,Warehouse name,اسم المخزن,Name of the field warehouse.,اسم المخزن الميداني.
 end_day_source,,End day source,مصدر يوم النهاية,"How the expected end day was set: route spacing, the day before the team's next planned start.",كيف حُدد يوم النهاية المتوقع: تباعد خط السير، أي اليوم السابق للبدء المخطط التالي للفريق نفسه.
 plan_source,,Plan source,مصدر الخطة,properties_map when the assignment carries plan values in DataRun; empty when it has none.,properties_map عندما يحمل الإسناد قيم خطة في داتا رن؛ وفارغ إذا لم تكن له خطة.
 latitude,,Latitude,خط العرض,"Village latitude from the assignment's plan values, when given.",خط عرض القرية من قيم خطة الإسناد إن وُجد.
@@ -244,3 +263,54 @@ longitude,,Longitude,خط الطول,"Village longitude from the assignment's pl
 assignment_created_at,,Assignment created,إنشاء الإسناد,When the assignment was created in DataRun (UTC).,وقت إنشاء الإسناد في داتا رن (بتوقيت غرينتش).
 go_live_scope,,Go-live rule scope,نطاق قاعدة بدء الاستقبال,Which go-live rule applies: area (a rule for an org unit in the village's path) or campaign (the campaign-wide rule).,القاعدة المطبقة لبدء الاستقبال: area (قاعدة لوحدة إدارية في مسار القرية) أو campaign (القاعدة العامة للحملة).
 side,itn_household_pair,Follow-up side,جهة المتابعة,"A: followed by household A's team's officer. B: a second row for household B's team, when its officer, supervisor or warehouse differs, so both sides see the pair. Count pairs, not rows.",أ: يتابعه مسؤول فريق المنزل (أ). ب: صف ثانٍ لفريق المنزل (ب) إذا اختلف مسؤوله أو مشرفه أو مخزنه، ليرى الطرفان الزوج. تُعد الأزواج لا الصفوف.
+line_id,,Line id,معرف السطر,Identifier of the stock line: its repeat row.,معرف سطر المخزون: صف التكرار الخاص به.
+form,,Form,الاستمارة,team receipt: the team leader's record of bales received or returned; warehouse ledger: the supervisor's record of the warehouse pile.,استلام الفريق: سجل قائد الفريق للبالات المستلمة أو المعادة؛ سجل المخزن: سجل المشرف لرصيد المخزن.
+declared_test,,Declared test,اختبار مُصرّح,The owner declared the submission a test; it is left out of the stock days.,صرّح المالك بأن البلاغ اختبار؛ ولا يدخل في أيام المخزون.
+warehouse_uid,,Warehouse id,معرف المخزن,Identifier of the warehouse org unit.,معرف الوحدة الإدارية للمخزن.
+warehouse_uid,itn_stock_warehouse_day,Warehouse id,معرف المخزن,Identifier of the warehouse org unit.,معرف الوحدة الإدارية للمخزن.
+reporter_team_code,,Reporting team,الفريق المُبلّغ,"Code of the team that sent the form: the field team for a receipt, the supervisor team for a ledger or matching report.",رمز الفريق الذي أرسل الاستمارة: الفريق الميداني للاستلام، وفريق المشرف للسجل أو تقرير المطابقة.
+reporter_team_code,itn_stock_team_day,Reporting supervisor,المشرف المُبلّغ,Code of the supervisor team that sent the matching report.,رمز فريق المشرف الذي أرسل تقرير المطابقة.
+holder,,Holder,الحائز,Whose stock the line changes: team (receipt lines) or warehouse (ledger lines).,مخزون من يغيّره السطر: الفريق (أسطر الاستلام) أو المخزن (أسطر السجل).
+line_type,,Line type,نوع السطر,"receive or return (receipt); opening, IN, OUT or closing (ledger). Opening and closing are counts, not movements.",استلام أو إعادة (الاستلام)؛ افتتاحي أو وارد أو صادر أو ختامي (السجل). الافتتاحي والختامي جرد لا حركة.
+other_party,,Other party,الطرف الآخر,Who is on the other side: the warehouse for a receipt line; team or other for a ledger IN or OUT.,الطرف الآخر: المخزن لسطر الاستلام؛ فريق أو غيره لسطر وارد أو صادر في السجل.
+other_side_info,,Other side details,بيانات الطرف الآخر,What the supervisor wrote about another party (not a team).,ما كتبه المشرف عن طرف آخر غير الفرق.
+barcode,,Barcode,الباركود,"The code scanned from the bale, as the phone read it.",الرمز الممسوح من البالة كما قرأه الجوال.
+uom,,Unit,الوحدة,pale50itns: a bale of 50 nets; itn: one net.,pale50itns: بالة من 50 ناموسية؛ itn: ناموسية واحدة.
+signed_nets,,Signed nets,الناموسيات بالإشارة,"Nets with their direction for the holder: positive for receive and IN, negative for return and OUT; empty for counts.",الناموسيات باتجاهها للحائز: موجبة للاستلام والوارد، وسالبة للإعادة والصادر؛ وفارغة للجرد.
+is_count,,Count line,سطر جرد,"An opening or closing count, kept apart from movements.",جرد افتتاحي أو ختامي، منفصل عن الحركة.
+received,,Received,المستلم,Nets the team recorded receiving that day (its receipt lines).,الناموسيات التي سجل الفريق استلامها ذلك اليوم (أسطر استلامه).
+returned,,Returned,المُعاد,Nets the team recorded returning that day.,الناموسيات التي سجل الفريق إعادتها ذلك اليوم.
+bales_received,,Bales received,البالات المستلمة,Bales on the team's receive lines that day.,البالات في أسطر استلام الفريق ذلك اليوم.
+issued,,Issued by warehouse,المصروف من المخزن,Nets the warehouse ledger shows going OUT to the team that day.,الناموسيات التي يُظهر سجل المخزن صرفها للفريق ذلك اليوم.
+taken_back,,Taken back by warehouse,المُرجع إلى المخزن,Nets the warehouse ledger shows coming IN from the team that day.,الناموسيات التي يُظهر سجل المخزن ورودها من الفريق ذلك اليوم.
+handover_sides,,Handover sides,أطراف التسليم,"Who recorded the day's handover: both, team only, or warehouse only.",من سجل تسليم اليوم: الطرفان، أو الفريق فقط، أو المخزن فقط.
+handover_gap,,Handover gap,فرق التسليم,"Received minus issued, when both sides recorded the day; 0 means they agree.",المستلم ناقص المصروف عندما سجل الطرفان اليوم؛ و0 يعني التطابق.
+stock_by_receipts,,Stock by receipts,المخزون حسب الاستلام,"Running stock with the team by its own records: received minus returned minus given, through the day; empty if the team recorded no receipt.",المخزون التراكمي لدى الفريق حسب سجلاته: المستلم ناقص المعاد ناقص الموزع حتى ذلك اليوم؛ وفارغ إذا لم يسجل الفريق أي استلام.
+stock_by_issue,,Stock by issue,المخزون حسب الصرف,"Running stock with the team by the warehouse ledger: issued minus taken back minus given, through the day; empty if no ledger line names the team.",المخزون التراكمي لدى الفريق حسب سجل المخزن: المصروف ناقص المُرجع ناقص الموزع حتى ذلك اليوم؛ وفارغ إذا لم يسمِّ أي سطر في السجل الفريق.
+reported_issued,,Reported issued,المصروف المُبلغ,"Nets issued to the team that day, as the supervisor's matching report gives them.",الناموسيات المصروفة للفريق ذلك اليوم كما في تقرير المطابقة للمشرف.
+reported_distributed,,Reported distributed,الموزع المُبلغ,"Nets distributed that day, as the supervisor reported.",الناموسيات الموزعة ذلك اليوم كما أبلغ المشرف.
+reported_remaining_records,,Reported remaining (records),المتبقي حسب السجلات المُبلغ,"Nets remaining by the records, as the supervisor reported.",المتبقي حسب السجلات كما أبلغ المشرف.
+reported_remaining_actual,,Reported remaining (counted),المتبقي الفعلي المُبلغ,Nets the supervisor counted with the team.,الناموسيات التي عدّها المشرف لدى الفريق.
+reported_differences,,Reported difference,الفرق المُبلغ,The difference the supervisor reported.,الفرق الذي أبلغ عنه المشرف.
+instructions_followed,,Instructions followed,الالتزام بالتعليمات,The supervisor found the team followed the instructions.,وجد المشرف أن الفريق التزم بالتعليمات.
+records_clean,,Records clean,نظافة السجلات,The supervisor found the team's records clean.,وجد المشرف سجلات الفريق نظيفة.
+issued_gap,,Issued gap,فرق المصروف,Reported issued minus issued in the ledger; 0 means they agree.,المصروف المُبلغ ناقص المصروف في السجل؛ و0 يعني التطابق.
+distributed_gap,,Distributed gap,فرق الموزع,Reported distributed minus nets given in household rows.,الموزع المُبلغ ناقص الناموسيات في صفوف المنازل.
+remaining_gap,,Remaining gap,فرق المتبقي,Reported remaining by records minus the stock by issue.,المتبقي المُبلغ حسب السجلات ناقص المخزون حسب الصرف.
+count_gap,itn_stock_team_day,Count gap,فرق الجرد,"The counted remaining minus the remaining by records, both as the supervisor reported.",المتبقي المعدود ناقص المتبقي حسب السجلات، كلاهما كما أبلغ المشرف.
+count_gap,itn_stock_warehouse_day,Count gap,فرق الجرد,Closing count minus book balance; 0 means the pile balances.,الرصيد الختامي ناقص الرصيد الدفتري؛ و0 يعني توازن الرصيد.
+flag_handover_mismatch,,Handover mismatch,عدم تطابق التسليم,Both sides recorded the day and their nets differ.,سجل الطرفان اليوم واختلفت الناموسيات بينهما.
+flag_stock_negative,,Stock below zero,مخزون سالب,"The team gave more nets than it held, by a side that recorded its stock.",وزع الفريق ناموسيات أكثر مما لديه حسب طرف سجّل مخزونه.
+flag_report_mismatch,,Report mismatch,عدم تطابق التقرير,"The supervisor's issued, distributed or remaining figure differs from the computed one.",رقم المصروف أو الموزع أو المتبقي لدى المشرف يختلف عن المحسوب.
+opening,,Opening count,الرصيد الافتتاحي,Nets counted in the pile at the start (an opening line that day).,الناموسيات المعدودة في الرصيد عند البدء (سطر افتتاحي ذلك اليوم).
+in_from_teams,,In from teams,وارد من الفرق,Nets coming in from teams that day.,الناموسيات الواردة من الفرق ذلك اليوم.
+in_from_other,,In from others,وارد من غيرهم,Nets coming in from other parties that day (a resupply or another warehouse).,الناموسيات الواردة من أطراف أخرى ذلك اليوم (إمداد أو مخزن آخر).
+out_to_teams,,Out to teams,صادر للفرق,Nets going out to teams that day.,الناموسيات الصادرة للفرق ذلك اليوم.
+out_to_other,,Out to others,صادر لغيرهم,Nets going out to other parties that day.,الناموسيات الصادرة لأطراف أخرى ذلك اليوم.
+closing,,Closing count,الرصيد الختامي,Nets counted in the pile at the end (a closing line that day).,الناموسيات المعدودة في الرصيد عند الختام (سطر ختامي ذلك اليوم).
+net_movement,,Net movement,صافي الحركة,In minus out that day.,الوارد ناقص الصادر ذلك اليوم.
+book_balance,,Book balance,الرصيد الدفتري,"The latest opening count plus the movements since, through the day.",آخر رصيد افتتاحي زائد الحركة منذه حتى ذلك اليوم.
+carry_gap,,Carry gap,فرق الترحيل,Opening count minus the previous day's closing count.,الرصيد الافتتاحي ناقص الرصيد الختامي لليوم السابق.
+flag_count_mismatch,,Count mismatch,عدم تطابق الجرد,The closing count differs from the book balance.,الرصيد الختامي يختلف عن الرصيد الدفتري.
+flag_carry_mismatch,,Carry mismatch,عدم تطابق الترحيل,The opening count differs from the previous day's closing count.,الرصيد الافتتاحي يختلف عن الرصيد الختامي لليوم السابق.
+bale_id,,Bale id,معرف البالة,"The bale the scan names: its SSCC, or its product code with a serial. Empty when the scan names no single bale (product and batch only).",البالة التي يسميها المسح: رمز SSCC الخاص بها، أو رمز المنتج مع الرقم التسلسلي. وفارغ إذا لم يسمِّ المسح بالة واحدة (المنتج والدفعة فقط).

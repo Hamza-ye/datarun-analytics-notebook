@@ -18,7 +18,7 @@ Usage:
     python3 activities/itn/scripts/itn.py list-health [--phase 0|1|2|3] [--out DIR]
     python3 activities/itn/scripts/itn.py rehearsal [--volume]
     python3 activities/itn/scripts/itn.py review-data [--complete] [--generated] [--history DIR]
-    python3 activities/itn/scripts/itn.py validate-dec2024 [--history DIR] [--extracted DIR] [--from-build]
+    python3 activities/itn/scripts/itn.py validate-dec2024 [--history DIR] [--extracted DIR] [--from-build | --stock]
     python3 activities/itn/scripts/itn.py calibrate-duplicates [--no-write]
     python3 activities/itn/scripts/itn.py briefing [--target live|review] [--phase 1|2|3] [--out DIR]
     python3 activities/itn/scripts/itn.py workbook (--officer CODE | --overview) [--target live|review] [--out DIR]
@@ -61,6 +61,9 @@ BUILD_STEPS = [
     '33_check_itn_facts.sql',
     '35_build_itn_household_pair.sql',
     '36_check_itn_household_pair.sql',
+    '37_build_itn_stock_movement_fact.sql',
+    '38_build_itn_stock_day.sql',
+    '39_check_itn_stock.sql',
     '40_build_itn_locality_progress.sql',
     '41_check_itn_locality_progress.sql',
     '42_build_itn_team_progress.sql',
@@ -573,6 +576,7 @@ def main():
     p.add_argument('--history', type=Path, help='folder of the conformed Dec 2024 history (default: the drive)')
     p.add_argument('--extracted', type=Path, help='folder of the legacy extracts (default: the drive)')
     p.add_argument('--from-build', action='store_true', help='keep the loaded source; rebuild the analytics only')
+    p.add_argument('--stock', action='store_true', help='keep the loaded households; reload the stock submissions, then rebuild')
     p = sub.add_parser('calibrate-duplicates', help='fit the duplicate-pair score on the reviewed past campaigns and '
                                                     'write its weights to inputs/itn_parameter.csv')
     p.add_argument('--no-write', action='store_true', help='report only; leave the parameter file as it is')
@@ -618,7 +622,7 @@ def main():
     if args.command == 'validate-dec2024':
         import itn_validation
         itn_validation.itn = sys.modules[__name__]
-        itn_validation.validate_dec2024(args.history, args.extracted, args.from_build)
+        itn_validation.validate_dec2024(args.history, args.extracted, args.from_build, args.stock)
         return
     if args.command == 'review-data':
         import itn_review

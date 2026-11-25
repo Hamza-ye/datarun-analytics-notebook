@@ -20,6 +20,8 @@ configuration (to validate the analytics).
 - [Analytics roadmap](ITN_ANALYTICS_ROADMAP.md): the sequence, dependencies,
   deliverables and acceptance criteria for ITN 2026 analytics, dashboards, live
   Excel reports and presentations.
+- [Past stock records, 2026-11-25](provenance/itn015_past_stock_records_2026-11-25.md): which past campaigns hold
+  stock and supervision records, how they link, and what the stock analytics measure on Dec 2024 phase 3.
 - [Household matching, 2026-11-25](provenance/itn014_household_matching_2026-11-25.md): what each household check
   catches, the name normalisation, and the duplicate-pair score's calibration.
 - [Dec 2024 replayed against the operation room's outcomes, 2026-11-25](provenance/itn013_dec2024_replay_validation_2026-11-25.md):

@@ -13,7 +13,9 @@ The same build SQL as live then runs into itn_dec2024, and the report sets our f
 against the operation room's, village by village. The phase 1 outcomes are complete; the file was saved early in
 phase 2 and holds none for phase 3. Household names go only to the server's itn_dec2024 schemas.
 """
+import csv
 import hashlib
+import sys
 from collections import defaultdict
 from datetime import date, datetime, time, timedelta
 
@@ -124,12 +126,103 @@ def replay(history, places):
     return visit_rows, household_rows
 
 
-def validate_dec2024(history=None, extracted=None, from_build=False):
-    """from_build: keep the loaded source and rebuild only the analytics, after a failure past the upload."""
+# Dec 2024 phase 3 recorded the three 2026 stock forms in their 2026 shape (itn015): the root field and each repeat
+# line field, by 2026 canonical path, from the export's column. Phases 1-2 used older shapes and are left out.
+STOCK_FORMS = {'oHpNiSgUOT4': 'transactions', 'A3Ao5Dsxyac': 'dtsitnsledger', 'pBLU5LcKCVF': 'dataReview'}
+STOCK_FIELDS = {
+    'oHpNiSgUOT4': [('transactions.barcode', 'barcode', 'text'), ('transactions.transactiontype', 'transactiontype', 'text'),
+                    ('transactions.uom', 'uom', 'text')],
+    'A3Ao5Dsxyac': [('dtsitnsledger.transaction', 'transaction', 'code'), ('dtsitnsledger.from_to', 'from_to', 'text'),
+                    ('dtsitnsledger.team', 'team', 'team'), ('dtsitnsledger.itns_wh_quantity', 'itns', 'number')],
+    'pBLU5LcKCVF': [('dataReview.teamnumber', 'teamNumber', 'team'), ('dataReview.itns_dispensed', 'itns_dispensed', 'number'),
+                    ('dataReview.itns_distributed', 'itns_distributed', 'number'),
+                    ('dataReview.itns_remainingrecords', 'itns_remainingRecords', 'number'),
+                    ('dataReview.itns_remainingactual', 'itns_remainingActual', 'number'),
+                    ('dataReview.itns_differences', 'itns_differences', 'number'),
+                    ('dataReview.instructionscompliance', 'instructionsCompliance', 'text'),
+                    ('dataReview.recordscleanliness', 'recordsCleanliness', 'text')],
+}
+LEDGER_CODES = {'openingInventory': 'opening', 'closingInventory': 'closing', 'in': 'IN', 'out': 'OUT'}
+
+
+def utc(text):
+    """The export's ISO time (UTC, with Z) as a naive UTC timestamp, for COPY."""
+    return datetime.fromisoformat(text.replace('Z', '+00:00')).replace(tzinfo=None) if text else None
+
+
+def stock(extracted):
+    """Phase 3's stock submissions and their values in long form: codes and quantities only (the export also holds
+    logins and free text, which stay out). Returns (submission rows, value rows)."""
+    csv.field_size_limit(sys.maxsize)
+    folder = extracted / 'datarun_v1_mongo'
+    subs, values = [], []
+    for form, repeat in STOCK_FORMS.items():
+        kept = {}
+        with open(folder / f'{form}__submissions.tsv', encoding='utf-8') as f:
+            for r in csv.DictReader(f, delimiter='\t'):
+                if r.get('activity') or r.get('deleted', '').lower() == 'true':
+                    continue  # phases 1-2 have an activity of their own
+                created = utc(r.get('createdDate') or r.get('created_date'))
+                finished = utc(r.get('finishedEntryTime') or r.get('finished_entry_time')) or created
+                kept[r['_id']] = r['uid']
+                subs.append([r['uid'], form, repeat, r['team'], r.get('orgUnit') or r.get('formData._orgUnit') or '',
+                             r.get('assignment') or '', created, finished])
+                workday = r.get('formData.mainSection.workday') or r.get('formData.mainSection.workDay') or ''
+                if workday:
+                    values.append([r['uid'], '', '', 'workday', workday, '', ''])
+        with open(folder / f'{form}__repeat_items.tsv', encoding='utf-8') as f:
+            for r in csv.DictReader(f, delimiter='\t'):
+                uid = kept.get(r['_parent_oid'])
+                if not uid:
+                    continue
+                for path, column, kind in STOCK_FIELDS[form]:
+                    raw = (r.get(column) or '').strip()
+                    if not raw:
+                        continue
+                    if kind == 'code':
+                        raw = LEDGER_CODES.get(raw, raw)
+                    number = raw if kind == 'number' else ''
+                    ref = raw if kind == 'team' else ''
+                    values.append([uid, r['_id'], r.get('_index') or '0', path, raw, number, ref])
+    return subs, values
+
+
+def load_stock(extracted, variables):
+    """(Re)load phase 3's stock submissions into the replay source, leaving its households as they are."""
+    subs, values = stock(extracted)
+    print(f'stock replay: {len(subs)} submissions, {len(values)} values')
+    itn.psql(f"""\\set ON_ERROR_STOP on
+BEGIN;
+-- a source built before the stock replay lacks the stock forms' definitions
+INSERT INTO "{SRC}".canonical_element SELECT * FROM public.canonical_element
+WHERE template_uid IN ('oHpNiSgUOT4', 'A3Ao5Dsxyac', 'pBLU5LcKCVF')
+  AND id NOT IN (SELECT id FROM "{SRC}".canonical_element);
+INSERT INTO "{SRC}".data_template_version SELECT * FROM public.data_template_version
+WHERE template_uid IN ('oHpNiSgUOT4', 'A3Ao5Dsxyac', 'pBLU5LcKCVF')
+  AND uid NOT IN (SELECT uid FROM "{SRC}".data_template_version);
+DROP TABLE IF EXISTS "{SRC}".replay_stock_submission, "{SRC}".replay_stock_value;
+CREATE TABLE "{SRC}".replay_stock_submission (uid text PRIMARY KEY, template_uid text, repeat_path text, team_uid text,
+    org_unit_uid text, assignment_uid text, created_utc timestamp, finished_utc timestamp);
+COPY "{SRC}".replay_stock_submission FROM STDIN WITH (FORMAT csv);
+{itn.csv_block(subs)}\\.
+CREATE TABLE "{SRC}".replay_stock_value (submission_uid text, line_id text, idx text, path text, value_text text,
+    value_number text, ref_uid text);
+COPY "{SRC}".replay_stock_value FROM STDIN WITH (FORMAT csv, FORCE_NOT_NULL (line_id, idx, value_number, ref_uid));
+{itn.csv_block(values)}\\.
+COMMIT;
+""", 'public', SRC)
+    itn.run_file('55_load_itn_stock_replay.sql', SRC, SRC, variables=variables)
+
+
+def validate_dec2024(history=None, extracted=None, from_build=False, stock_only=False):
+    """from_build: keep the loaded source and rebuild only the analytics, after a failure past the upload.
+    stock_only: keep the loaded households, reload the stock submissions, then rebuild the analytics."""
     history = history or (LEGACY / 'history' / 'dec2024')
     extracted = extracted or (LEGACY / 'extracted')
     variables = {'activity_uid': REPLAY_ACTIVITY}
-    if not from_build:
+    if stock_only:
+        load_stock(extracted, variables)
+    elif not from_build:
         load_source(history, extracted, variables)
     build(variables)
     report()
@@ -159,6 +252,7 @@ COMMIT;
     itn.run_file('10_build_itn_work_inputs.sql', SRC, TGT, variables=variables)
     itn.psql(f'TRUNCATE "{TGT}".itn_refresh_log;', SRC, TGT)
     itn.run_file('53_load_itn_review_replay.sql', SRC, SRC, variables={**variables, 'fn': TGT})
+    load_stock(extracted, variables)
 
 def build(variables):
     itn.psql(f"""\\set ON_ERROR_STOP on
@@ -183,12 +277,14 @@ DELETE FROM "{TGT}".itn_parameter;
 INSERT INTO "{TGT}".itn_parameter (parameter, phase, day, scope, value, note)
 SELECT parameter, phase, day, scope, value, note FROM itn_work.itn_parameter
 WHERE parameter NOT IN ('past_pace_people', 'distribution_date', 'phase_start', 'declared_test');
-DELETE FROM "{TGT}".itn_column_description;
-INSERT INTO "{TGT}".itn_column_description (column_name, relation, label_en, label_ar, description_en, description_ar)
-SELECT column_name, relation, label_en, label_ar, description_en, description_ar FROM itn_work.itn_column_description;
 """ + ''.join(f"INSERT INTO \"{TGT}\".itn_parameter (parameter, phase, day, scope, value, note) VALUES "
               f"('phase_start', {p}, 0, '', '{d}', 'Dec 2024 phase activity start');\n" for p, d in DAY1.items())
              + 'COMMIT;\n', SRC, TGT)
+    errors = []  # the column texts come from the file itself, which may be ahead of the live surface
+    descriptions = itn.column_descriptions(errors)
+    if errors:
+        raise SystemExit('\n'.join(errors))
+    itn.psql('\\set ON_ERROR_STOP on\nBEGIN;\n' + itn.description_sql(descriptions) + 'COMMIT;\n', SRC, TGT, tuples=True)
     for f in itn_review.BUILD:
         if f != '13_check_itn_inputs.sql':  # Dec 2024 districts have no past pace; the input check expects one
             itn.run_file(f, SRC, TGT, variables=variables)

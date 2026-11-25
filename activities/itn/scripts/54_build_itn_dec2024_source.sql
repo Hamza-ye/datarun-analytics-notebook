@@ -28,9 +28,11 @@ CREATE TABLE :"tgt".team_managed_teams AS
 SELECT l.* FROM :"src".team_managed_teams l WHERE l.managed_team_id IN (SELECT id FROM :"tgt".team);
 
 CREATE TABLE :"tgt".org_unit AS SELECT * FROM :"src".org_unit;
-CREATE TABLE :"tgt".canonical_element AS SELECT * FROM :"src".canonical_element WHERE template_uid = 'Tcf3Ks9ZRpB';
+-- the distribution form, and the stock forms its phase 3 recorded in their 2026 shape (itn015)
+CREATE TABLE :"tgt".canonical_element AS SELECT * FROM :"src".canonical_element
+WHERE template_uid IN ('Tcf3Ks9ZRpB', 'oHpNiSgUOT4', 'A3Ao5Dsxyac', 'pBLU5LcKCVF');
 CREATE TABLE :"tgt".data_template_version AS
-SELECT * FROM :"src".data_template_version WHERE template_uid = 'Tcf3Ks9ZRpB';
+SELECT * FROM :"src".data_template_version WHERE template_uid IN ('Tcf3Ks9ZRpB', 'oHpNiSgUOT4', 'A3Ao5Dsxyac', 'pBLU5LcKCVF');
 
 CREATE TABLE :"tgt".assignment AS
 SELECT s.*, pa.phase AS replay_phase

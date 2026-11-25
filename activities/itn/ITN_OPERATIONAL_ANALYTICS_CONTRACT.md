@@ -96,6 +96,8 @@ Fields from versions before 30 (`householdname`, `inputmethod`) are not used.
 | Visit: one active distribution submission | `submission_uid` | `itn_visit_fact` |
 | Household row: one active `householdnames` row | `household_row_id` (the repeat `_id`) | `itn_household_fact` |
 | Stock movement line (phase C) | the repeat row's event id | `itn_stock_movement_fact` |
+| Team stock day (phase C): a field team on a workday | `team_uid`, `workday` | `itn_stock_team_day` |
+| Warehouse pile day (phase C): one supervisor's pile of a warehouse on a workday | `warehouse_uid`, `supervisor_team`, `workday` | `itn_stock_warehouse_day` |
 | Team, for the officer list | `team_uid` | `itn_officer_team` |
 
 **Modelling rules:**
@@ -348,6 +350,9 @@ the relation named. Ratios divide sums.
 | Household candidate flags | listed after this table | `itn_household_fact` | Columns, with group keys |
 | Duplicate pairs | candidate pairs with their agreement, score, and likely or possible flags | `itn_household_pair` | Rows; counts as Superset metrics |
 | Candidate counts | sum of each flag | `itn_household_fact` | Superset metric; logged per refresh |
+| Stock received, issued, given; handover gap; team stock | sums and running sums per team and workday, as Stock lines define them | `itn_stock_team_day` | Columns; sums as Superset metrics |
+| Supervisor report gaps | reported issued, distributed and remaining against the computed figures | `itn_stock_team_day` | Columns |
+| Warehouse book balance and count gap | the latest opening count plus movements since, against the closing count | `itn_stock_warehouse_day` | Columns |
 
 **Plausibility flags:**
 
@@ -460,6 +465,12 @@ the result.
 - **List entries:** entries whose locality differs from their visit's locality
   are listed.
 - **Plan coverage:** assignments without plan fields are listed.
+- **Stock (phase C):** every stock line has a known line type, a quantity and a
+  workday; bale lines carry a barcode; ledger lines to or from a team name it.
+  Bales received twice, scans that name no bale, handover mismatches, team
+  stock below zero (on a side that recorded the team's stock), supervisor
+  reports that differ from the computed figures, and closing counts that miss
+  the book balance are listed.
 
 ## As of
 
@@ -491,12 +502,13 @@ next to a recent refresh time.
 | `itn_fact_check` | view: the fact checks, read by the build check and by the refresh | check |
 | `itn_refresh()` | procedure: the observation refresh | — |
 | `itn_normalise_name()` | function, ported once from the validation scripts | — |
-| `itn_stock_movement_fact` (phase C) | materialized view: holder (team or warehouse), other party, line type, nets (a bale is 50 nets) | movement or count line |
+| `itn_stock_movement_fact` (phase C) | materialized view, unique index on `line_id`: holder (team or warehouse), team, other party, line type, nets (a bale is 50 nets) and signed nets | movement or count line |
+| `itn_stock_team_day`, `itn_stock_warehouse_day` (phase C) | materialized views, unique on their keys. Each side of a stock comparison is summed to the same grain before it is set beside the other, so they are relations rather than query-time metrics; refreshed with the facts | team stock day; warehouse pile day |
 
 **Not built:**
 
 - views per question;
-- roll-up or team-by-day tables;
+- roll-up or team-by-day tables, other than the stock days above;
 - candidate tables;
 - Excel-only views;
 - copied plan tables.
@@ -530,6 +542,32 @@ observation refresh.
 - **One handover, two sides.** A warehouse `OUT` to a team and that team's
   `receive` describe the same handover from two sides. They are compared, never
   added together.
+- **Team days** (`itn_stock_team_day`). Per field team and workday:
+  - the team side: nets received and returned (its receipts); the warehouse
+    side: nets issued to the team (`OUT`) and taken back from it (`IN`);
+  - the handover gap: received − issued, when both sides recorded the day;
+  - nets given: the team's own counted household rows that day;
+  - running stock with the team by each side: received − returned − given,
+    and issued − taken back − given, through the day; below zero is a lead.
+- **Supervisor matching** (`pBLU5LcKCVF`). Its figures sit beside the team day
+  they describe; the latest report per team and workday counts. As Dec 2024
+  used them (itn015), reported issued is set against the warehouse's issue,
+  distributed against nets given, and remaining by records against the stock
+  by issue; the counted remaining is set against the remaining by records.
+- **Warehouse days** (`itn_stock_warehouse_day`). Per supervisor's pile and
+  workday: opening, `IN` and `OUT` (from or to teams and other parties) and
+  closing. The book balance is the latest opening count plus the movements
+  since; a closing count is set against it, and an opening count against the
+  previous closing.
+- **Which lines count.** Stock lines carry the distribution workday they are
+  for, so no date marks them as training; only submissions the owner declares
+  as tests are left out.
+- **Gaps are leads.** Either side of a gap can be the wrong one; none is
+  corrected or removed.
+- **Bales.** A bale is named by its GS1 code: its SSCC, or its product code with
+  a serial. A bale received twice is listed: a re-scan, a re-sent form, or a
+  bale returned and issued again. A scan of product and batch alone names no
+  single bale and is listed too (itn015).
 
 The build scripts install or migrate objects. Refreshes never drop or recreate a
 relation that Superset or Excel reads, and replacing a view keeps its column
