@@ -8,6 +8,7 @@
 -- team first and per group second, and the dashboard, workbooks and briefing need the same numbers. Materialized and
 -- refreshed with itn_locality_progress on every refresh run, so days left move with the clock.
 -- Psql variables: tgt.
+-- Column labels and descriptions: inputs/itn_column_descriptions.csv, set as comments by step 44.
 
 \set ON_ERROR_STOP on
 BEGIN;
@@ -94,18 +95,6 @@ COMMENT ON MATERIALIZED VIEW :"tgt".itn_team_progress IS
   'ITN team progress and forecast, one row per field team with a plan share (key team_uid): plan and route days, pace '
   'so far (people, nets and households per reported workday, counted rows only), days left in the phase, the days the '
   'remaining plan needs at that pace, and spare or short days. Refreshed with itn_locality_progress on every run.';
-COMMENT ON COLUMN :"tgt".itn_team_progress.days_left IS
-  'Distribution days left in the phase, today included: 6 minus the days passed since the team''s day 1 (its shares'' '
-  'dates, after any go-live shift); before dates exist, 6 minus its latest reported workday.';
-COMMENT ON COLUMN :"tgt".itn_team_progress.remaining_people IS
-  'Planned people minus people reached, never below zero, over the team''s plan shares not finished.';
-COMMENT ON COLUMN :"tgt".itn_team_progress.pace_people IS
-  'People in the team''s own counted household rows per distinct workday with households, wherever it worked.';
-COMMENT ON COLUMN :"tgt".itn_team_progress.past_pace_people IS
-  'The district past pace of the team''s shares: planned people / days at past pace.';
-COMMENT ON COLUMN :"tgt".itn_team_progress.spare_days IS
-  'Days left minus the days the remaining people need at the pace so far, or at the past pace before the team has '
-  'one (pace_source). Negative: the team is short of days.';
 
 -- A plain view over the materialized view, for Excel's Power Query: its PostgreSQL navigation may list only
 -- tables and views. Filters on the view still run in the database. Dropped and recreated with the view above.

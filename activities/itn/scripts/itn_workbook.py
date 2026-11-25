@@ -7,8 +7,9 @@ connection type the operation room's earlier workbooks used with Access files:
 - credentials are asked once by Excel and kept in the user's data source settings, never in the file.
 The file is written on Linux to the structure real Excel uses (copied from the Mar 2024 monitoring workbook): one
 DataMashup package holding every query, a connection per query, and a query table per Excel table. Each table is
-pre-filled with the rows the query returns now, so the file reads before its first refresh. Headers are Arabic, sheets
-read right to left, and conditional formatting keys on the flag columns.
+pre-filled with the rows the query returns now, so the file reads before its first refresh. Headers are Arabic, with
+a note on each saying what the column means (from inputs/itn_column_descriptions.csv); sheets read right to left, and
+conditional formatting keys on the flag columns.
 
 Two kinds:
 - `--officer CODE`: one officer's villages, team forecast, team by day and household candidates. Until officers are
@@ -34,69 +35,102 @@ DATABASE = 'datarun_meta'
 REFRESH_MINUTES = 10
 RED, GREEN, AMBER = 'F8D7D7', 'D7F2D7', 'FDECC8'  # light tints of the status colours; the TRUE/FALSE text stays
 
-LOCALITY_COLUMNS = [
-    ('phase', 'المرحلة'), ('district', 'المديرية'), ('subdistrict', 'العزلة'), ('locality_code', 'رمز القرية'),
-    ('locality_name', 'القرية'), ('team_code', 'الفريق'), ('supervisor_team', 'المشرف'), ('planned_day', 'يوم البدء'),
-    ('expected_end_day', 'يوم النهاية المتوقع'), ('start_date', 'تاريخ البدء'),
-    ('expected_end_date', 'تاريخ النهاية المتوقع'), ('coverage_state', 'الحالة'), ('status', 'حالة البلاغ'),
-    ('last_workday', 'آخر يوم عمل'), ('last_report_at', 'آخر بلاغ'), ('households', 'المنازل'),
-    ('planned_nets', 'الناموسيات المخططة'), ('nets_given', 'الناموسيات الموزعة'), ('remaining_nets', 'المتبقي'),
-    ('planned_people', 'الأفراد المخطط'), ('people_reached', 'الأفراد'), ('late_start', 'لم تبدأ في موعدها'),
-    ('overrunning', 'تجاوزت نهايتها'), ('left_behind', 'تُركت قبل إكمالها'), ('finished', 'منتهية'),
-    ('flag_nets_outside_band', 'ناموسيات خارج النطاق'), ('flag_people_per_net', 'أفراد لكل ناموسية خارج النطاق'),
-    ('flag_done_empty', 'منجزة بلا منازل'),
-]
-TEAM_COLUMNS = [
-    ('phase', 'المرحلة'), ('district', 'المديرية'), ('supervisor_team', 'المشرف'), ('team_code', 'الفريق'),
-    ('days_left', 'الأيام المتبقية'), ('workdays', 'أيام العمل'), ('pace_people', 'الأفراد في اليوم'),
-    ('past_pace_people', 'وتيرة الحملات السابقة'), ('pace_source', 'مصدر الوتيرة'),
-    ('pace_against_past', 'الوتيرة مقابل السابقة'), ('remaining_people', 'الأفراد المتبقون'),
-    ('days_needed_people', 'أيام لازمة (أفراد)'), ('days_needed_nets', 'أيام لازمة (ناموسيات)'),
-    ('days_needed_households', 'أيام لازمة (منازل)'), ('spare_days', 'أيام فائضة أو ناقصة'),
-    ('short_people', 'لن يكمل (أفراد)'), ('short_nets', 'لن يكمل (ناموسيات)'), ('short_households', 'لن يكمل (منازل)'),
-    ('planned_nets', 'الناموسيات المخططة'), ('nets_given', 'الناموسيات الموزعة'), ('planned_people', 'الأفراد المخطط'),
-    ('people_reached', 'الأفراد'),
-]
-TEAM_DAY_COLUMNS = [('supervisor_team', 'المشرف'), ('team_code', 'الفريق'), ('workday', 'يوم العمل'),
-                    ('households', 'المنازل'), ('nets', 'الناموسيات'), ('people', 'الأفراد')]
+# Columns per sheet, by name. Headers and header notes come from itn_column_text (inputs/itn_column_descriptions.csv);
+# a column the sheet computes itself takes its texts from the sheet's own entries below (local, counts, sums).
+LOCALITY_COLUMNS = ['phase', 'district', 'subdistrict', 'locality_code', 'locality_name', 'team_code',
+                    'supervisor_team', 'planned_day', 'expected_end_day', 'start_date', 'expected_end_date',
+                    'coverage_state', 'status', 'last_workday', 'last_report_at', 'households', 'planned_nets',
+                    'nets_given', 'remaining_nets', 'planned_people', 'people_reached', 'late_start', 'overrunning',
+                    'left_behind', 'finished', 'flag_nets_outside_band', 'flag_people_per_net', 'flag_done_empty']
+TEAM_COLUMNS = ['phase', 'district', 'supervisor_team', 'team_code', 'days_left', 'workdays', 'pace_people',
+                'past_pace_people', 'pace_source', 'pace_against_past', 'remaining_people', 'days_needed_people',
+                'days_needed_nets', 'days_needed_households', 'spare_days', 'short_people', 'short_nets',
+                'short_households', 'planned_nets', 'nets_given', 'planned_people', 'people_reached']
+TEAM_DAY_COLUMNS = ['supervisor_team', 'team_code', 'workday', 'households', 'nets', 'people']
 CANDIDATE_FLAGS = ['flag_entry_repeated', 'flag_card_tier2', 'flag_name_tier3', 'flag_new_name_listed',
                    'flag_family_split', 'flag_nonsense_name']
-CANDIDATE_COLUMNS = [
-    ('district', 'المديرية'), ('locality_name', 'القرية'), ('locality_code', 'رمز القرية'), ('team_code', 'الفريق'),
-    ('workday', 'يوم العمل'), ('household_name', 'اسم رب الأسرة'), ('card_number', 'رقم الكرت'),
-    ('list_status', 'من القائمة أو جديد'), ('population', 'الأفراد'), ('nets', 'الناموسيات'),
-    ('flag_entry_repeated', 'نفس الاسم من القائمة مرتين'), ('flag_card_tier2', 'نفس رقم الكرت'),
-    ('flag_name_and_counts', 'نفس الاسم والأفراد والناموسيات'), ('flag_name_tier3', 'نفس الاسم'),
-    ('flag_new_name_listed', 'اسم جديد موجود في القائمة'),
-    ('flag_family_split', 'انقسام أب وابن'), ('flag_family_split_son_new', 'الابن مسجل جديد'),
-    ('flag_nonsense_name', 'اسم غير مفهوم'), ('card_group', 'مجموعة الكرت'),
-    ('name_group', 'مجموعة الاسم'), ('family_group', 'مجموعة الأسرة'), ('entry_uid', 'معرف الاسم'),
-    ('submission_uid', 'معرف البلاغ'),
-]
-DISTRICT_COLUMNS = [
-    ('phase', 'المرحلة'), ('governorate', 'المحافظة'), ('district', 'المديرية'), ('shares', 'القرى'),
-    ('done', 'منجزة'), ('in_progress', 'قيد التنفيذ'), ('no_report', 'لا بلاغ'), ('finished', 'منتهية'),
-    ('late_start', 'لم تبدأ في موعدها'), ('overrunning', 'تجاوزت نهايتها'), ('left_behind', 'تُركت قبل إكمالها'),
-    ('planned_nets', 'الناموسيات المخططة'), ('nets_given', 'الناموسيات الموزعة'), ('remaining_nets', 'المتبقي'),
-    ('planned_people', 'الأفراد المخطط'), ('people_reached', 'الأفراد'), ('households', 'المنازل'),
-    ('listed_households', 'المنازل في القائمة'),
-]
-SUPERVISOR_COLUMNS = [
-    ('phase', 'المرحلة'), ('supervisor_team', 'المشرف'), ('warehouse', 'المخزن'), ('teams', 'الفرق'),
-    ('teams_short', 'فرق لن تكمل'), ('spare_days', 'أيام فائضة'), ('short_days', 'أيام ناقصة'),
-    ('remaining_people', 'الأفراد المتبقون'),
-]
+CANDIDATE_COLUMNS = ['district', 'locality_name', 'locality_code', 'team_code', 'workday', 'household_name',
+                     'card_number', 'list_status', 'population', 'nets', 'flag_entry_repeated', 'flag_card_tier2',
+                     'flag_name_and_counts', 'flag_name_tier3', 'flag_new_name_listed', 'flag_family_split',
+                     'flag_family_split_son_new', 'flag_nonsense_name', 'card_group', 'name_group', 'family_group',
+                     'entry_uid', 'submission_uid']
+DISTRICT_COLUMNS = ['phase', 'governorate', 'district', 'shares', 'done', 'in_progress', 'no_report', 'finished',
+                    'late_start', 'overrunning', 'left_behind', 'planned_nets', 'nets_given', 'remaining_nets',
+                    'planned_people', 'people_reached', 'households', 'listed_households']
+SUPERVISOR_COLUMNS = ['phase', 'supervisor_team', 'warehouse', 'teams', 'teams_short', 'spare_days', 'short_days',
+                      'remaining_people']
+PAIR_COLUMNS = ['district', 'locality_name', 'locality_code', 'team_code_a', 'team_code_b', 'household_name_a',
+                'household_name_b', 'card_a', 'card_b', 'people_a', 'people_b', 'nets_a', 'nets_b', 'agreement',
+                'score', 'likely_duplicate', 'possible_duplicate', 'pair_key']
+AS_OF_COLUMNS = ['newest_upload_yemen', 'refreshed_yemen']
 TEXT_COLUMNS = {'locality_code', 'team_code', 'supervisor_team', 'officer_code', 'warehouse', 'card_number',
                 'card_a', 'card_b', 'team_code_a', 'team_code_b', 'pair_key',
                 'entry_uid', 'submission_uid', 'card_group', 'name_group', 'family_group'}  # codes stay text
-PAIR_COLUMNS = [
-    ('district', 'المديرية'), ('locality_name', 'القرية'), ('locality_code', 'رمز القرية'), ('team_code_a', 'الفريق (أ)'),
-    ('team_code_b', 'الفريق (ب)'), ('household_name_a', 'الاسم (أ)'), ('household_name_b', 'الاسم (ب)'),
-    ('card_a', 'الكرت (أ)'), ('card_b', 'الكرت (ب)'), ('people_a', 'الأفراد (أ)'), ('people_b', 'الأفراد (ب)'),
-    ('nets_a', 'الناموسيات (أ)'), ('nets_b', 'الناموسيات (ب)'), ('agreement', 'ما يتطابق'), ('score', 'الدرجة'),
-    ('likely_duplicate', 'تكرار مرجح'), ('possible_duplicate', 'تكرار ممكن'), ('pair_key', 'معرف الزوج'),
-]
-AS_OF_COLUMNS = [('newest_upload_yemen', 'أحدث بلاغ (توقيت اليمن)'), ('refreshed_yemen', 'آخر تحديث للبيانات (توقيت اليمن)')]
+
+# Texts of the columns sheets compute: (Arabic header, English note, Arabic note).
+AS_OF_TEXTS = {
+    'newest_upload_yemen': ('أحدث بلاغ (توقيت اليمن)', 'Arrival time of the newest upload, in Yemen time.',
+                            'وقت وصول أحدث بلاغ بتوقيت اليمن.'),
+    'refreshed_yemen': ('آخر تحديث للبيانات (توقيت اليمن)', 'When the analytics were last refreshed, in Yemen time.',
+                        'وقت آخر تحديث للبيانات بتوقيت اليمن.'),
+}
+TEAM_DAY_TEXTS = {
+    'households': ('المنازل', 'Household rows the team recorded on that workday; training and tests left out.',
+                   'صفوف المنازل التي سجلها الفريق في يوم العمل ذلك، دون التدريب والاختبار.'),
+    'nets': ('الناموسيات', 'Nets the team gave on that workday.', 'الناموسيات التي وزعها الفريق في يوم العمل ذلك.'),
+    'people': ('الأفراد', 'People in those household rows.', 'الأفراد في صفوف المنازل تلك.'),
+}
+DISTRICT_TEXTS = {
+    'shares': ('القرى', "Route shares of the district: a village, or one team's part of a split village.",
+               'حصص خط السير في المديرية: قرية، أو جزء فريق من قرية مقسمة.'),
+    'done': ('منجزة', 'Shares whose current status is DONE.', 'الحصص التي حالتها الحالية منجزة.'),
+    'in_progress': ('قيد التنفيذ', 'Shares whose current status is IN_PROGRESS.',
+                    'الحصص التي حالتها الحالية قيد التنفيذ.'),
+    'no_report': ('لا بلاغ', 'Shares with no counted visit yet.', 'الحصص التي لم تُحتسب لها أي زيارة بعد.'),
+}
+SUPERVISOR_TEXTS = {
+    'teams': ('الفرق', 'Field teams of the supervisor with a plan share.', 'فرق المشرف الميدانية التي لها حصة في الخطة.'),
+    'spare_days': ('أيام فائضة', "Days the supervisor's teams can spare, the sum of their positive spare days.",
+                   'الأيام الفائضة لدى فرق المشرف، مجموع أيامها الموجبة.'),
+    'short_days': ('أيام ناقصة', "Days the supervisor's teams are short, the sum of their negative spare days.",
+                   'الأيام الناقصة لدى فرق المشرف، مجموع أيامها السالبة.'),
+}
+
+
+def column_texts(schema):
+    """{relation: {column: (label_ar, description)}} from itn_column_text, the one home of column texts."""
+    out = {}
+    rows = itn.psql(f'SELECT relation, column_name, label_ar, description_en, description_ar '
+                    f'FROM "{schema}".itn_column_text;', 'public', schema, tuples=True, readonly=True)
+    for line in rows.splitlines():
+        if line:
+            relation, column, label, en, ar = line.split('\t')
+            out.setdefault(relation, {})[column] = (label, f'{en}\n{ar}')
+    return out
+
+
+def resolve(q, texts):
+    """Set the query's headers and header notes: its own texts first, then counts and totals of a relation column
+    (a lead before that column's description), then the relation's column texts."""
+    relation = texts.get(q.get('relation'), {})
+    columns, notes = [], []
+    for name in q['columns']:
+        if name in q.get('local', {}):
+            label, en, ar = q['local'][name]
+            note = f'{en}\n{ar}'
+        elif name in q.get('counts', {}):
+            source_column, label = q['counts'][name]
+            en, ar = relation[source_column][1].split('\n', 1)
+            note = f'{q["lead"][0]} {en}\n{q["lead"][1]} {ar}'
+        elif name in q.get('sums', ()):
+            label, text = relation[name]
+            en, ar = text.split('\n', 1)
+            note = f'{q["lead"][2]} {en}\n{q["lead"][3]} {ar}'
+        else:
+            label, note = relation[name]
+        columns.append((name, label))
+        notes.append(note)
+    q['columns'], q['notes'] = columns, notes
 
 
 def m_text(value):
@@ -117,7 +151,7 @@ def queries(kind, schema, officer):
     who = f'[officer_code] = {m_text(officer)}' if officer else 'true'
     sql_who = f"officer_code = '{officer}'" if officer else 'true'
     as_of = {
-        'name': 'itn_as_of', 'sheet': 'اقرأني', 'columns': AS_OF_COLUMNS, 'start_row': 10,
+        'name': 'itn_as_of', 'sheet': 'اقرأني', 'columns': AS_OF_COLUMNS, 'local': AS_OF_TEXTS, 'start_row': 10,
         'm': 'let\n' + source(schema, 'itn_refresh_log') +
              '    Good = Table.SelectRows(Navigation, each [outcome] = "succeeded" or [outcome] = "no_change"),\n'
              '    Sorted = Table.Sort(Good, {{"run_id", Order.Descending}}),\n'
@@ -126,7 +160,7 @@ def queries(kind, schema, officer):
              'else [newest_source_at] + #duration(0, 3, 0, 0), type nullable datetime),\n'
              '    Refreshed = Table.AddColumn(Upload, "refreshed_yemen", each DateTimeZone.RemoveZone('
              'DateTimeZone.SwitchZone([finished_at], 3)), type nullable datetime),\n'
-             f'    Columns = Table.SelectColumns(Refreshed, {m_list(c for c, _ in AS_OF_COLUMNS)})\nin\n    Columns',
+             f'    Columns = Table.SelectColumns(Refreshed, {m_list(AS_OF_COLUMNS)})\nin\n    Columns',
         'sql': f"""SELECT newest_source_at + interval '3 hours', (finished_at AT TIME ZONE 'Asia/Aden')
             FROM "{schema}".itn_refresh_log WHERE outcome IN ('succeeded', 'no_change') ORDER BY run_id DESC LIMIT 1""",
         'formats': [],
@@ -149,6 +183,13 @@ def queries(kind, schema, officer):
                            ('remaining_people', 'List.Sum([remaining_people])', 'type nullable number')]
         return [as_of, {
             'name': 'itn_districts', 'sheet': 'المديريات', 'columns': DISTRICT_COLUMNS,
+            'relation': 'itn_locality_progress', 'local': DISTRICT_TEXTS,
+            'counts': {'finished': ('finished', 'منتهية'), 'late_start': ('late_start', 'لم تبدأ في موعدها'),
+                       'overrunning': ('overrunning', 'تجاوزت نهايتها'), 'left_behind': ('left_behind', 'تُركت قبل إكمالها')},
+            'sums': {'planned_nets', 'nets_given', 'remaining_nets', 'planned_people', 'people_reached', 'households',
+                     'listed_households'},
+            'lead': ("Shares of the district where:", 'حصص المديرية التي فيها:', "Total over the district's shares.",
+                     'المجموع لحصص المديرية.'),
             'm': 'let\n' + source(schema, 'itn_locality_progress_v') +
                  '    Grouped = Table.Group(Navigation, {"phase", "governorate", "district"}, {' +
                  ', '.join(f'{{{m_text(n)}, each {e}, {t}}}' for n, e, t in district_aggs) + '}),\n'
@@ -163,6 +204,10 @@ def queries(kind, schema, officer):
             'formats': [('late_start', 'number', RED), ('overrunning', 'number', RED)],
         }, {
             'name': 'itn_supervisors', 'sheet': 'المشرفون', 'columns': SUPERVISOR_COLUMNS,
+            'relation': 'itn_team_progress', 'local': SUPERVISOR_TEXTS,
+            'counts': {'teams_short': ('short_people', 'فرق لن تكمل')}, 'sums': {'remaining_people'},
+            'lead': ("Teams of the supervisor where:", 'فرق المشرف التي فيها:', "Total over the supervisor's teams.",
+                     'المجموع لفرق المشرف.'),
             'm': 'let\n' + source(schema, 'itn_team_progress_v') +
                  '    Grouped = Table.Group(Navigation, {"phase", "supervisor_team", "warehouse"}, {' +
                  ', '.join(f'{{{m_text(n)}, each {e}, {t}}}' for n, e, t in supervisor_aggs) + '}),\n'
@@ -175,27 +220,28 @@ def queries(kind, schema, officer):
         }]
     candidate_test = ' or '.join(f'[{f}] = true' for f in CANDIDATE_FLAGS)
     return [as_of, {
-        'name': 'itn_localities', 'sheet': 'القرى', 'columns': LOCALITY_COLUMNS,
+        'name': 'itn_localities', 'sheet': 'القرى', 'columns': LOCALITY_COLUMNS, 'relation': 'itn_locality_progress',
         'm': 'let\n' + source(schema, 'itn_locality_progress_v') +
              f'    Officer = Table.SelectRows(Navigation, each {who}),\n'
-             f'    Columns = Table.SelectColumns(Officer, {m_list(c for c, _ in LOCALITY_COLUMNS)}),\n'
+             f'    Columns = Table.SelectColumns(Officer, {m_list(LOCALITY_COLUMNS)}),\n'
              '    Sorted = Table.Sort(Columns, {{"phase", Order.Ascending}, {"planned_day", Order.Ascending}, '
              '{"team_code", Order.Ascending}})\nin\n    Sorted',
-        'sql': f"""SELECT {', '.join(c for c, _ in LOCALITY_COLUMNS)} FROM "{schema}".itn_locality_progress
+        'sql': f"""SELECT {', '.join(LOCALITY_COLUMNS)} FROM "{schema}".itn_locality_progress
             WHERE {sql_who} ORDER BY phase, planned_day, team_code""",
         'formats': [('late_start', 'row', RED), ('overrunning', 'row', RED), ('left_behind', 'row', RED),
                     ('finished', 'cell', GREEN)],
     }, {
-        'name': 'itn_teams', 'sheet': 'توقع الفرق', 'columns': TEAM_COLUMNS,
+        'name': 'itn_teams', 'sheet': 'توقع الفرق', 'columns': TEAM_COLUMNS, 'relation': 'itn_team_progress',
         'm': 'let\n' + source(schema, 'itn_team_progress_v') +
              f'    Officer = Table.SelectRows(Navigation, each {who}),\n'
-             f'    Columns = Table.SelectColumns(Officer, {m_list(c for c, _ in TEAM_COLUMNS)}),\n'
+             f'    Columns = Table.SelectColumns(Officer, {m_list(TEAM_COLUMNS)}),\n'
              '    Sorted = Table.Sort(Columns, {{"spare_days", Order.Ascending}})\nin\n    Sorted',
-        'sql': f"""SELECT {', '.join(c for c, _ in TEAM_COLUMNS)} FROM "{schema}".itn_team_progress
+        'sql': f"""SELECT {', '.join(TEAM_COLUMNS)} FROM "{schema}".itn_team_progress
             WHERE {sql_who} ORDER BY spare_days NULLS LAST""",
         'formats': [('short_people', 'row', RED), ('short_nets', 'cell', AMBER), ('short_households', 'cell', AMBER)],
     }, {
         'name': 'itn_team_day', 'sheet': 'الفرق يومياً', 'columns': TEAM_DAY_COLUMNS,
+        'relation': 'itn_household_fact', 'local': TEAM_DAY_TEXTS,
         'm': 'let\n' + source(schema, 'itn_household_fact_v') +
              f'    Counted = Table.SelectRows(Navigation, each {who} and [before_start] = false),\n'
              '    Grouped = Table.Group(Counted, {"supervisor_team", "team_code", "workday"}, '
@@ -208,24 +254,25 @@ def queries(kind, schema, officer):
         'formats': [],
     }, {
         'name': 'itn_candidates', 'sheet': 'حالات المنازل', 'columns': CANDIDATE_COLUMNS,
+        'relation': 'itn_household_fact',
         'm': 'let\n' + source(schema, 'itn_household_fact_v') +
              f'    Candidates = Table.SelectRows(Navigation, each {who} and [before_start] = false and '
              f'({candidate_test})),\n'
-             f'    Columns = Table.SelectColumns(Candidates, {m_list(c for c, _ in CANDIDATE_COLUMNS)}),\n'
+             f'    Columns = Table.SelectColumns(Candidates, {m_list(CANDIDATE_COLUMNS)}),\n'
              '    Sorted = Table.Sort(Columns, {{"card_group", Order.Ascending}, {"name_group", Order.Ascending}, '
              '{"family_group", Order.Ascending}})\nin\n    Sorted',
-        'sql': f"""SELECT {', '.join(c for c, _ in CANDIDATE_COLUMNS)} FROM "{schema}".itn_household_fact
+        'sql': f"""SELECT {', '.join(CANDIDATE_COLUMNS)} FROM "{schema}".itn_household_fact
             WHERE {sql_who} AND NOT before_start AND ({' OR '.join(CANDIDATE_FLAGS)})
             ORDER BY card_group, name_group, family_group""",
         'formats': [(f, 'cell', AMBER) for f in CANDIDATE_FLAGS + ['flag_family_split_son_new']],
     }, {
-        'name': 'itn_pairs', 'sheet': 'أزواج للمراجعة', 'columns': PAIR_COLUMNS,
+        'name': 'itn_pairs', 'sheet': 'أزواج للمراجعة', 'columns': PAIR_COLUMNS, 'relation': 'itn_household_pair',
         'm': 'let\n' + source(schema, 'itn_household_pair_v') +
              f'    Pairs = Table.SelectRows(Navigation, each {who} and ([likely_duplicate] = true or '
              '[possible_duplicate] = true)),\n'
-             f'    Columns = Table.SelectColumns(Pairs, {m_list(c for c, _ in PAIR_COLUMNS)}),\n'
+             f'    Columns = Table.SelectColumns(Pairs, {m_list(PAIR_COLUMNS)}),\n'
              '    Sorted = Table.Sort(Columns, {{"score", Order.Descending}})\nin\n    Sorted',
-        'sql': f"""SELECT {', '.join(c for c, _ in PAIR_COLUMNS)} FROM "{schema}".itn_household_pair
+        'sql': f"""SELECT {', '.join(PAIR_COLUMNS)} FROM "{schema}".itn_household_pair
             WHERE {sql_who} AND (likely_duplicate OR possible_duplicate) ORDER BY score DESC""",
         'formats': [('likely_duplicate', 'row', RED), ('possible_duplicate', 'row', AMBER)],
     }]
@@ -260,6 +307,7 @@ def prefill(q, schema):
 
 def base_workbook(kind, officer, schema, qs, data):
     from openpyxl import Workbook
+    from openpyxl.comments import Comment
     from openpyxl.formatting.rule import FormulaRule
     from openpyxl.styles import Alignment, Font, PatternFill
     from openpyxl.utils import get_column_letter
@@ -286,10 +334,12 @@ def base_workbook(kind, officer, schema, qs, data):
             ws.column_dimensions['A'].width = 34
             ws.column_dimensions['B'].width = 34
         cols = q['columns']
-        for j, (_, header) in enumerate(cols, start=1):
+        for j, ((_, header), note) in enumerate(zip(cols, q['notes']), start=1):
             c = ws.cell(row=row0, column=j, value=header)
             c.font = Font(bold=True)
             c.alignment = Alignment(wrap_text=True, vertical='top')
+            c.comment = Comment(note, 'ITN')  # hover help: what the column means
+            c.comment.width, c.comment.height = 320, 140
             if q['name'] != 'itn_as_of':
                 ws.column_dimensions[get_column_letter(j)].width = max(10, min(28, len(header) + 4))
         rows = data[q['name']] or [[None] * len(cols)]
@@ -455,6 +505,9 @@ def workbook(kind, officer, schema, out_dir):
         raise SystemExit('workbook needs openpyxl: pip install openpyxl')
     now = datetime.now(timezone.utc).replace(microsecond=0, tzinfo=None)
     qs = queries(kind, schema, officer)
+    texts = column_texts(schema)
+    for q in qs:
+        resolve(q, texts)
     data = {q['name']: prefill(q, schema) for q in qs}
     for q in qs:
         q['rows'] = data[q['name']]

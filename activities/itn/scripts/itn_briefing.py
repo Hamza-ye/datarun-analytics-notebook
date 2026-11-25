@@ -25,28 +25,6 @@ STATE_AR = {'done': 'منجز', 'in progress': 'قيد التنفيذ', 'resched
             'not targeted': 'لم يستهدف', 'unmapped': 'غير معروف', 'no report': 'لا بلاغ'}
 BAND = {'in band': ('0CA30C', 'ضمن النطاق'), 'wide band': ('FAB219', 'ضمن النطاق الأوسع'),
         'outside': ('D03B3B', 'خارج النطاق')}
-FLAG_LABELS = {  # household flag -> English / Arabic label
-    'flag_entry_repeated': ('Same list entry twice', 'نفس الاسم من القائمة مرتين'),
-    'flag_card_name_tier1': ('Same card and name', 'نفس الكرت والاسم'),
-    'flag_card_tier2': ('Same card number', 'نفس رقم الكرت'),
-    'flag_name_and_counts': ('Same name, people and nets', 'نفس الاسم والأفراد والناموسيات'),
-    'flag_name_tier3': ('Same name', 'نفس الاسم'),
-    'flag_team_card_name_tier4': ('Same team, card and name', 'نفس الفريق والكرت والاسم'),
-    'flag_new_name_listed': ('New name already on the list', 'اسم جديد موجود في القائمة'),
-    'flag_family_split': ('Father and son split', 'انقسام أب وابن'),
-    'flag_family_split_son_new': ('Father and son split, son new', 'انقسام أب وابن، الابن جديد'),
-    'flag_nonsense_name': ('Nonsense name', 'اسم غير مفهوم'),
-    'flag_name_reused_by_team': ('Name reused by a team', 'اسم مكرر لدى الفريق'),
-    'flag_zero': ('Zero people or nets', 'صفر أفراد أو ناموسيات'),
-    'flag_one_person': ('One person', 'فرد واحد'),
-    'flag_large': ('Very large household', 'منزل كبير جداً'),
-    'flag_nets_rule': ('Nets off the rule', 'ناموسيات خارج القاعدة'),
-    'flag_under5_high': ('High under-5 share', 'نسبة أطفال عالية'),
-    'flag_pregnant_high': ('High pregnant share', 'نسبة حوامل عالية'),
-    'flag_no_female': ('No female', 'بلا إناث'),
-    'flag_all_female': ('All female', 'كلهم إناث'),
-    'flag_identical': ('Identical numbers', 'أرقام متطابقة'),
-}
 
 
 def query(sql, src, tgt):
@@ -131,10 +109,11 @@ def load(src, tgt, phase):
         coalesce(sum(remaining_people), 0)
         FROM "{tgt}".itn_team_progress WHERE phase = {phase} GROUP BY 1
         ORDER BY sum(least(spare_days, 0)), 1 LIMIT 12;""", src, tgt)
-    flags = [f for f in FLAG_LABELS]
-    cols = query(f"""SELECT attname FROM pg_attribute WHERE attrelid = '"{tgt}".itn_household_fact'::regclass
-        AND attname LIKE 'flag\\_%' AND attnum > 0 AND NOT attisdropped;""", src, tgt)
-    flags = [f for f in flags if [f] in cols]
+    # The household flags and their labels, from itn_column_text (inputs/itn_column_descriptions.csv).
+    d['flag_labels'] = {r[0]: (r[1], r[2]) for r in query(f"""SELECT column_name, label_en, label_ar
+        FROM "{tgt}".itn_column_text WHERE relation = 'itn_household_fact' AND column_name LIKE 'flag\\_%'
+        ORDER BY ordinal;""", src, tgt)}
+    flags = list(d['flag_labels'])
     per_flag = ''.join(f', count(*) FILTER (WHERE {f})' for f in flags)
     counts = query(f"""SELECT count(*){per_flag}
         FROM "{tgt}".itn_household_fact WHERE NOT before_start AND phase = {phase};""", src, tgt)[0]
@@ -334,11 +313,12 @@ def build(d, label):
                  'errors; the dashboard and workbooks list them.', Inches(0.5), Inches(1.05), Inches(12.3), Pt(13),
               colour=INK_SECONDARY)
     if flagged:
-        names = [FLAG_LABELS[f][0] for f, _ in flagged]
+        labels = d['flag_labels']
+        names = [labels[f][0] for f, _ in flagged]
         deck.bar_chart(s, names, [('Rows', [c for _, c in flagged], STATE_COLOURS[0][1])], Inches(0.5), Inches(1.6),
                        Inches(7.2), Inches(5.3), stacked=False, legend=False)
         deck.table(s, ['Check\nالفحص', 'Rows\nالمنازل', 'Share\nالنسبة'],
-                   [[f'{FLAG_LABELS[f][0]}\n{FLAG_LABELS[f][1]}', fmt(c), fmt(ratio(c, d['rows']), True)]
+                   [[f'{labels[f][0]}\n{labels[f][1]}', fmt(c), fmt(ratio(c, d['rows']), True)]
                     for f, c in flagged[:9]], Inches(8.0), Inches(1.6), Inches(4.8), Inches(0.5), size=10)
     return deck
 

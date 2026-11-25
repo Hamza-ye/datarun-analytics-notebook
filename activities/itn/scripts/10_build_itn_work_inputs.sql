@@ -37,6 +37,22 @@ COMMENT ON TABLE :"tgt".itn_officer_team IS
   'Tracked input: the operation-room officer following each team. Loaded only by itn.py load-inputs from '
   'activities/itn/inputs/itn_officer_team.csv; source_code is the team, supervisor or warehouse code as written.';
 
+-- One row per column name; a row with a relation overrides the row without one for that relation.
+CREATE TABLE IF NOT EXISTS :"tgt".itn_column_description (
+    column_name text NOT NULL,
+    relation text NOT NULL DEFAULT '',
+    label_en text NOT NULL,
+    label_ar text NOT NULL,
+    description_en text NOT NULL,
+    description_ar text NOT NULL,
+    loaded_at timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (column_name, relation)
+);
+COMMENT ON TABLE :"tgt".itn_column_description IS
+  'Tracked input: the label and plain description of each output column, in English and Arabic. Loaded only by '
+  'itn.py load-inputs from activities/itn/inputs/itn_column_descriptions.csv; published by '
+  '44_build_itn_column_descriptions.sql as column comments and as itn_column_text for the dashboards and workbooks.';
+
 CREATE TABLE IF NOT EXISTS :"tgt".itn_refresh_log (
     run_id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     started_at timestamptz NOT NULL DEFAULT now(),
@@ -49,8 +65,8 @@ CREATE TABLE IF NOT EXISTS :"tgt".itn_refresh_log (
     message text
 );
 COMMENT ON TABLE :"tgt".itn_refresh_log IS
-  'One row per refresh run: outcome (succeeded, skipped, no_change, failed), the newest ITNS2026 submission time '
-  '(UTC), the newest source sync time, check results and candidate counts. Read by every output for its "as of".';
+  'One row per refresh run: its outcome, times and check results (column texts in itn_column_text). Read by every '
+  'output for its "as of".';
 
 -- Ported from the nname macro of scripts/legacy/validate_dec2024.py: drop diacritics and tatweel, unify alef forms,
 -- alef maqsura to yaa and taa marbuta to haa, collapse spaces; empty becomes null.

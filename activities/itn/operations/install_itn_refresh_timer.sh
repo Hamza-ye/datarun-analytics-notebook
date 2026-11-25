@@ -22,6 +22,7 @@ install -m 0644 \
     "${scripts_directory}/35_build_itn_household_pair.sql" \
     "${scripts_directory}/40_build_itn_locality_progress.sql" \
     "${scripts_directory}/42_build_itn_team_progress.sql" \
+    "${scripts_directory}/44_build_itn_column_descriptions.sql" \
     /usr/local/share/datarun-analytics/activities/itn/scripts/
 install -m 0644 \
     "${operations_directory}/systemd/datarun-itn-refresh.service" \

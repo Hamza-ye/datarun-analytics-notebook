@@ -7,6 +7,7 @@
 -- run, including runs without new source rows, so its date comparisons (late start, overrunning, left behind) are
 -- made at refresh time and move with the clock.
 -- Psql variables: tgt.
+-- Column labels and descriptions: inputs/itn_column_descriptions.csv, set as comments by step 44.
 
 \set ON_ERROR_STOP on
 BEGIN;
@@ -54,7 +55,7 @@ latest AS (  -- the latest team report; a REASSIGNED or MERGED counts only while
 ),
 reporting AS (
     SELECT share_key, count(*) AS visits, count(DISTINCT team_uid) AS reporting_teams,
-           min(workday) AS first_workday, count(DISTINCT workday) AS days_reported
+           min(workday) AS first_workday, count(DISTINCT workday) AS days_reported  -- as the legacy Facts sheets kept them
     FROM share_visit
     GROUP BY share_key
 ),
@@ -196,16 +197,6 @@ COMMENT ON MATERIALIZED VIEW :"tgt".itn_locality_progress IS
   'people expected by each day. Training uploads and declared tests are left out. Finished: done, not targeted or '
   'MERGED. Dates are compared in Yemen time at refresh time (every refresh run); before dates exist, the team''s '
   'latest reported workday is used. Lateness counts only while uploads are open for the share''s area.';
-COMMENT ON COLUMN :"tgt".itn_locality_progress.uploads_open IS
-  'DataRun accepts this share''s distribution uploads at refresh time (go-live rule passed, or no rule).';
-COMMENT ON COLUMN :"tgt".itn_locality_progress.first_workday IS
-  'The first reported workday on the share: the actual start day, as the legacy operation-room Facts sheets kept it.';
-COMMENT ON COLUMN :"tgt".itn_locality_progress.days_reported IS
-  'Distinct workdays with a counted report on the share (legacy: number of days covered).';
-COMMENT ON COLUMN :"tgt".itn_locality_progress.split IS
-  'The route splits this locality between teams; each team''s DONE covers only its own share.';
-COMMENT ON COLUMN :"tgt".itn_locality_progress.remaining_nets IS
-  'Planned nets minus nets given, never below zero; 0 once the share is finished.';
 
 -- A plain view over the materialized view, for Excel's Power Query: its PostgreSQL navigation may list only
 -- tables and views. Filters on the view still run in the database. Dropped and recreated with the view above.

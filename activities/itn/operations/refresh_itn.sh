@@ -19,6 +19,7 @@ rebuild_files=(
     35_build_itn_household_pair.sql
     40_build_itn_locality_progress.sql
     42_build_itn_team_progress.sql
+    44_build_itn_column_descriptions.sql
 )
 
 missing="$(psql -XAtq -v ON_ERROR_STOP=1 -d "$database_name" -c \

@@ -6,8 +6,10 @@ Runs inside the Superset app context, as the other activities' dashboard scripts
 Add `--review` after `python -` to build the review copy instead: the same dashboard on the itn_review schema, whose
 generated data shows phase 1 halfway through (`itn.py review-data`), with its own datasets, charts and slug.
 Specification: activities/itn/dashboards/README.md. Datasets are the itn_work relations themselves, so filters and
-Drill to Detail reach the rows; every metric lives once, on its dataset. The dashboard stays unpublished until the
-owner approves it. Check it afterwards with validate_itn_operations_dashboard.py.
+Drill to Detail reach the rows; every metric lives once, on its dataset. Column labels and the descriptions shown when
+hovering a header come from itn_column_text (inputs/itn_column_descriptions.csv, published by `itn.py build` or
+`load-inputs`), so rerun this after those change. The dashboard stays unpublished until the owner approves it. Check it
+afterwards with validate_itn_operations_dashboard.py.
 """
 import json
 import sys
@@ -34,6 +36,17 @@ def ratio(numerator, denominator):
     return f'{numerator}::numeric / NULLIF({denominator}, 0)'
 
 
+class FromColumn:
+    """A metric description made of a short lead and the description of the column it counts, so a rule and its
+    thresholds are written once, in inputs/itn_column_descriptions.csv and inputs/itn_parameter.csv."""
+    def __init__(self, column, en, ar):
+        self.column, self.en, self.ar = column, en, ar
+
+
+COUNT_OF = ('Count of:', 'عدد الحالات:')  # the lead of a metric that counts a flag column
+
+# Metrics: (name, SQL expression, (English, Arabic) or FromColumn). Column labels and descriptions are not here:
+# they come from itn_column_text (inputs/itn_column_descriptions.csv).
 DATASETS = {
     'progress': {
         'table_name': 'itn_locality_progress',
@@ -42,32 +55,50 @@ DATASETS = {
                        'remaining need, nets and people expected by day, village checks. Training uploads and declared '
                        'tests are left out. Contract: activities/itn/ITN_OPERATIONAL_ANALYTICS_CONTRACT.md.',
         'metrics': [
-            ('shares', 'COUNT(*)', 'Route shares (a locality, or one team\'s part of a split locality).'),
-            ('shares_done', count_if("coverage_state = 'done'"), 'Shares whose current status is DONE.'),
-            ('shares_finished', count_if('finished'), 'Done, not targeted, or merged.'),
-            ('share_done', ratio(count_if("coverage_state = 'done'"), 'COUNT(*)'), 'Done shares ÷ shares.'),
-            ('shares_in_progress', count_if("coverage_state = 'in progress'"), 'Current status IN_PROGRESS.'),
-            ('shares_no_report', count_if("coverage_state = 'no report'"), 'No counted visit yet.'),
-            ('late_start', count_if('late_start'), 'Start day passed with no report.'),
+            ('shares', 'COUNT(*)', ("Route shares: a village, or one team's part of a split village.",
+                                    'حصص خط السير: قرية، أو جزء فريق من قرية مقسمة.')),
+            ('shares_done', count_if("coverage_state = 'done'"), ('Shares whose current status is DONE.',
+                                                                  'الحصص التي حالتها الحالية منجزة.')),
+            ('shares_finished', count_if('finished'), ('Shares finished: done, not targeted, or merged.',
+                                                       'الحصص المنتهية: منجزة أو لم تُستهدف أو مدمجة.')),
+            ('share_done', ratio(count_if("coverage_state = 'done'"), 'COUNT(*)'), ('Done shares ÷ shares.',
+                                                                                    'الحصص المنجزة ÷ الحصص.')),
+            ('shares_in_progress', count_if("coverage_state = 'in progress'"),
+             ('Shares whose current status is IN_PROGRESS.', 'الحصص التي حالتها الحالية قيد التنفيذ.')),
+            ('shares_no_report', count_if("coverage_state = 'no report'"),
+             ('Shares with no counted visit yet.', 'الحصص التي لم تُحتسب لها أي زيارة بعد.')),
+            ('late_start', count_if('late_start'), FromColumn('late_start', *COUNT_OF)),
             ('shares_uploads_not_open', count_if('NOT uploads_open'),
-             'Shares whose area DataRun does not accept uploads from yet (go-live rule); no lateness counts there.'),
-            ('overrunning', count_if('overrunning'), 'Expected end passed and not finished.'),
-            ('left_behind', count_if('left_behind'), 'In progress, past its end, and the team reported elsewhere since.'),
-            ('planned_nets', 'SUM(planned_nets)', 'Planned nets (route plan).'),
-            ('nets_given', 'SUM(nets_given)', 'Nets given (household rows).'),
-            ('nets_vs_plan', ratio('SUM(nets_given)', 'SUM(planned_nets)'), 'Nets given ÷ planned nets.'),
-            ('planned_people', 'SUM(planned_people)', 'Planned people.'),
-            ('people_reached', 'SUM(people_reached)', 'People in the household rows.'),
-            ('people_vs_plan', ratio('SUM(people_reached)', 'SUM(planned_people)'), 'People reached ÷ planned people.'),
-            ('households', 'SUM(households)', 'Household rows counted.'),
-            ('listed_households', 'SUM(listed_households)', 'Households on the pre-campaign list.'),
-            ('households_vs_list', ratio('SUM(households)', 'SUM(listed_households)'), 'Households ÷ listed households.'),
-            ('remaining_nets', 'SUM(remaining_nets)', 'Planned minus given, for shares not finished.'),
-        ] + [(f'expected_nets_day_{d}', f'SUM(expected_nets_d{d})', f'Nets expected given by the end of day {d}.')
-             for d in range(1, 7)] + [
-            ('villages_outside_band', count_if('flag_nets_outside_band'), 'Done shares with nets outside 90–105% of plan.'),
-            ('villages_people_per_net', count_if('flag_people_per_net'), 'Done shares with people per net outside 1.8–2.3.'),
-            ('villages_done_empty', count_if('flag_done_empty'), 'Shares reported DONE with no household rows.'),
+             ('Shares whose area DataRun does not accept uploads from yet (go-live rule); no lateness counts there.',
+              'الحصص التي لا يقبل داتا رن بلاغات منطقتها بعد (قاعدة بدء الاستقبال)؛ ولا يُحتسب فيها تأخر.')),
+            ('overrunning', count_if('overrunning'), FromColumn('overrunning', *COUNT_OF)),
+            ('left_behind', count_if('left_behind'), FromColumn('left_behind', *COUNT_OF)),
+            ('planned_nets', 'SUM(planned_nets)', ('Planned nets of the shares (route plan).',
+                                                   'الناموسيات المخططة للحصص (خطة خط السير).')),
+            ('nets_given', 'SUM(nets_given)', ("Nets given on the shares, from their counted household rows.",
+                                               'الناموسيات الموزعة في الحصص من صفوف المنازل المحتسبة.')),
+            ('nets_vs_plan', ratio('SUM(nets_given)', 'SUM(planned_nets)'), ('Nets given ÷ planned nets.',
+                                                                             'الناموسيات الموزعة ÷ المخططة.')),
+            ('planned_people', 'SUM(planned_people)', ('Planned people of the shares.', 'الأفراد المخططون للحصص.')),
+            ('people_reached', 'SUM(people_reached)', ("People in the shares' counted household rows.",
+                                                       'الأفراد في صفوف المنازل المحتسبة للحصص.')),
+            ('people_vs_plan', ratio('SUM(people_reached)', 'SUM(planned_people)'),
+             ('People reached ÷ planned people.', 'الأفراد ÷ الأفراد المخططون.')),
+            ('households', 'SUM(households)', ('Household rows counted on the shares.',
+                                               'صفوف المنازل المحتسبة للحصص.')),
+            ('listed_households', 'SUM(listed_households)', ('Households on the pre-campaign lists.',
+                                                             'المنازل في القوائم المسبقة.')),
+            ('households_vs_list', ratio('SUM(households)', 'SUM(listed_households)'),
+             ('Households ÷ listed households.', 'المنازل ÷ منازل القوائم.')),
+            ('remaining_nets', 'SUM(remaining_nets)', ('Planned minus given nets, over shares not finished.',
+                                                       'الناموسيات المخططة ناقص الموزعة في الحصص غير المنتهية.')),
+        ] + [(f'expected_nets_day_{d}', f'SUM(expected_nets_d{d})',
+              FromColumn(f'expected_nets_d{d}', 'Total:', 'المجموع:')) for d in range(1, 7)] + [
+            ('villages_outside_band', count_if('flag_nets_outside_band'),
+             FromColumn('flag_nets_outside_band', *COUNT_OF)),
+            ('villages_people_per_net', count_if('flag_people_per_net'),
+             FromColumn('flag_people_per_net', *COUNT_OF)),
+            ('villages_done_empty', count_if('flag_done_empty'), FromColumn('flag_done_empty', *COUNT_OF)),
         ],
     },
     'visits': {
@@ -76,11 +107,14 @@ DATASETS = {
         'description': 'ITN 2026 visits: one row per active distribution submission; team columns are the submitting '
                        'team, place and plan labels come from the locality\'s share.',
         'metrics': [
-            ('visits', 'COUNT(*)', 'Distribution submissions.'),
-            ('late_reports', count_if('late_hours > 24'), 'Received more than 24 hours after finishing.'),
-            ('different_day', count_if('different_day'), 'Reported workday differs from the planned day.'),
-            ('training_and_tests', count_if('before_start'), 'Received before day 1, or declared tests.'),
-            ('clock_warnings', count_if('clock_warning'), 'Received before the phone says it finished.'),
+            ('visits', 'COUNT(*)', ('Distribution submissions: one per visit to a village.',
+                                    'بلاغات التوزيع: بلاغ لكل زيارة لقرية.')),
+            ('late_reports', count_if('late_hours > 24'),
+             ('Visits received more than 24 hours after the form was finished.',
+              'زيارات وصلت بعد أكثر من 24 ساعة من إنهاء الاستمارة.')),
+            ('different_day', count_if('different_day'), FromColumn('different_day', *COUNT_OF)),
+            ('training_and_tests', count_if('before_start'), FromColumn('before_start', *COUNT_OF)),
+            ('clock_warnings', count_if('clock_warning'), FromColumn('clock_warning', *COUNT_OF)),
         ],
     },
     'households': {
@@ -89,16 +123,19 @@ DATASETS = {
         'description': 'ITN 2026 households: one row per household row still in its submission, with plausibility and '
                        'candidate flags and their group keys. Identifiers are used only within ITNS2026.',
         'metrics': [
-            ('household_rows', 'COUNT(*)', 'Household rows.'),
-            ('nets', 'SUM(nets)', 'Nets given.'),
-            ('people', 'SUM(population)', 'People.'),
-            ('people_per_net', ratio('SUM(population)', 'SUM(nets)'), 'People ÷ nets.'),
+            ('household_rows', 'COUNT(*)', ('Household rows.', 'صفوف المنازل.')),
+            ('nets', 'SUM(nets)', ('Nets given.', 'الناموسيات الموزعة.')),
+            ('people', 'SUM(population)', ('People in the household rows.', 'الأفراد في صفوف المنازل.')),
+            ('people_per_net', ratio('SUM(population)', 'SUM(nets)'), ('People ÷ nets.', 'الأفراد ÷ الناموسيات.')),
             ('under5_share', ratio('SUM(coalesce(children_male, 0) + coalesce(children_female, 0))', 'SUM(population)'),
-             'Children ÷ people (children as recorded).'),
-            ('pregnant_share', ratio('SUM(pregnant_women)', 'SUM(population)'), 'Pregnant women ÷ people.'),
-            ('female_share', ratio('SUM(female_population)', 'SUM(population)'), 'Females ÷ people.'),
-            ('new_household_share', ratio(count_if("list_status = 'new'"), 'COUNT(*)'), 'New households ÷ household rows.'),
-        ],  # one count per flag column is added from the table's columns
+             ('Children under five ÷ people (children as recorded).', 'الأطفال دون الخامسة ÷ الأفراد (كما سُجلوا).')),
+            ('pregnant_share', ratio('SUM(pregnant_women)', 'SUM(population)'),
+             ('Pregnant women ÷ people.', 'الحوامل ÷ الأفراد.')),
+            ('female_share', ratio('SUM(female_population)', 'SUM(population)'), ('Females ÷ people.',
+                                                                                  'الإناث ÷ الأفراد.')),
+            ('new_household_share', ratio(count_if("list_status = 'new'"), 'COUNT(*)'),
+             ('New households ÷ household rows.', 'المنازل الجديدة ÷ صفوف المنازل.')),
+        ],  # one count per flag column is added from the table's columns (rows_<flag>)
     },
     'teams': {
         'table_name': 'itn_team_progress',
@@ -107,13 +144,19 @@ DATASETS = {
                        'left in the phase, days the remaining plan needs at that pace (or at the district\'s past pace '
                        'before the team has one), and spare or short days.',
         'metrics': [
-            ('teams', 'COUNT(*)', 'Field teams with a plan share.'),
-            ('teams_short', count_if('short_people'), 'Teams whose remaining people need more days than are left.'),
-            ('teams_short_nets', count_if('short_nets'), 'Teams short of days by nets at their pace so far.'),
-            ('spare_days', 'SUM(GREATEST(spare_days, 0))', 'Days teams can spare: room to cover others.'),
-            ('short_days', 'SUM(LEAST(spare_days, 0))', 'Days teams are short (negative).'),
-            ('remaining_people', 'SUM(remaining_people)', 'Planned people not yet reached on unfinished shares.'),
-            ('team_pace_people', ratio('SUM(people_reached)', 'SUM(workdays)'), 'People per team-workday so far.'),
+            ('teams', 'COUNT(*)', ('Field teams with a plan share.', 'الفرق الميدانية التي لها حصة في الخطة.')),
+            ('teams_short', count_if('short_people'), FromColumn('short_people', *COUNT_OF)),
+            ('teams_short_nets', count_if('short_nets'), FromColumn('short_nets', *COUNT_OF)),
+            ('spare_days', 'SUM(GREATEST(spare_days, 0))',
+             ('Days teams can spare, the sum of positive spare days: room to cover others.',
+              'الأيام الفائضة لدى الفرق، مجموع الأيام الموجبة: متسع لتغطية غيرها.')),
+            ('short_days', 'SUM(LEAST(spare_days, 0))', ('Days teams are short, the sum of negative spare days.',
+                                                         'الأيام الناقصة لدى الفرق، مجموع الأيام السالبة.')),
+            ('remaining_people', 'SUM(remaining_people)',
+             ('Planned people not yet reached, over unfinished shares.',
+              'الأفراد المخططون الذين لم يُوصل إليهم بعد في الحصص غير المنتهية.')),
+            ('team_pace_people', ratio('SUM(people_reached)', 'SUM(workdays)'),
+             ('People reached ÷ team workdays so far.', 'الأفراد ÷ أيام عمل الفرق حتى الآن.')),
         ],
     },
     'pairs': {
@@ -123,29 +166,24 @@ DATASETS = {
                        'list entry or a name within two letters, with their agreement and a score calibrated on the '
                        'reviewed past campaigns. Candidates for follow-up, not proof (contract, Household checks).',
         'metrics': [
-            ('pairs', 'COUNT(*)', 'Candidate pairs.'),
-            ('likely_pairs', count_if('likely_duplicate'), 'Pairs scored as likely one household recorded twice.'),
-            ('possible_pairs', count_if('possible_duplicate'), 'Pairs worth a look, with a lower score.'),
+            ('pairs', 'COUNT(*)', ('Candidate pairs of household rows in one village.',
+                                   'أزواج صفوف المنازل المرشحة في القرية الواحدة.')),
+            ('likely_pairs', count_if('likely_duplicate'), FromColumn('likely_duplicate', *COUNT_OF)),
+            ('possible_pairs', count_if('possible_duplicate'), FromColumn('possible_duplicate', *COUNT_OF)),
         ],
     },
     'refresh': {
         'table_name': 'itn_refresh_log',
         'main_dttm_col': 'finished_at',
         'description': 'One row per ITN refresh run: outcome, newest submission time (UTC), source sync time, checks.',
-        'metrics': [('runs', 'COUNT(*)', 'Refresh runs.')],
+        'metrics': [('runs', 'COUNT(*)', ('Refresh runs.', 'دورات التحديث.'))],
     },
 }
 
-FILTERS = [  # identical column names on the three operational datasets (contract, Shared filter names)
-    ('phase', 'Phase / المرحلة'),
-    ('governorate', 'Governorate / المحافظة'),
-    ('district', 'District / المديرية'),
-    ('warehouse', 'Warehouse / المخزن'),
-    ('supervisor_team', 'Supervisor / المشرف'),
-    ('team_code', 'Team / الفريق'),
-    ('planned_day', 'Planned day / اليوم المخطط'),
-    ('officer_code', 'Officer / مسؤول المتابعة'),
-]
+# Shared native filters: identical column names on the operational datasets (contract, Shared filter names). Their
+# names and descriptions come from the progress dataset's column texts.
+FILTERS = ['phase', 'governorate', 'district', 'warehouse', 'supervisor_team', 'team_code', 'planned_day',
+           'officer_code']
 
 INTRO = """**ITN 2026 operations room — draft for review / مسودة للمراجعة.**
 Progress per route share, quantities against plan, team pace and household checks, from `itn_work` (refreshed every
@@ -161,6 +199,31 @@ Built by `itn.py review-data` into `itn_review`, frozen at that time.
 
 def humanize(name):
     return name.replace('_', ' ').capitalize()
+
+
+def bilingual(en, ar):
+    return f'{en}\n{ar}'  # the English line, then the Arabic line, as the column descriptions are shown
+
+
+def column_texts(database):
+    """{relation: {column: texts}} from itn_column_text: the one home of column labels and descriptions."""
+    from sqlalchemy import text
+    with database.get_sqla_engine() as engine:
+        with engine.connect() as conn:
+            rows = conn.execute(text(
+                'SELECT relation, column_name, label_en, label_ar, description_en, description_ar, description '
+                f'FROM "{SCHEMA}".itn_column_text')).mappings().all()
+    out = {}
+    for r in rows:
+        out.setdefault(r['relation'], {})[r['column_name']] = dict(r)
+    return out
+
+
+def metric_description(about, texts):
+    if isinstance(about, FromColumn):
+        t = texts[about.column]
+        return bilingual(f'{about.en} {t["description_en"]}', f'{about.ar} {t["description_ar"]}')
+    return bilingual(*about)
 
 
 def sql_filter(expression):
@@ -203,7 +266,7 @@ def table_raw(dataset, columns, order_by, filters=(), row_limit=1000, ascending=
     return p
 
 
-def upsert_dataset(db, key, spec, admin_id):
+def upsert_dataset(db, key, spec, admin_id, texts):
     from superset.connectors.sqla.models import SqlaTable, SqlMetric
     ds = (db.session.query(SqlaTable)
           .filter(SqlaTable.database_id == DATABASE_ID, SqlaTable.schema == SCHEMA,
@@ -221,30 +284,31 @@ def upsert_dataset(db, key, spec, admin_id):
     ds.changed_by_fk = admin_id
     ds.changed_on = datetime.utcnow()
     ds.fetch_metadata()
-    metrics = list(spec['metrics'])
+    metrics = [(name, expression, about, humanize(name)) for name, expression, about in spec['metrics']]
     for col in ds.columns:
         col.is_dttm = col.column_name in ('received_at', 'finished_at', 'entered_at', 'started_at', 'last_report_at')
-        if hasattr(col, 'verbose_name'):
-            col.verbose_name = humanize(col.column_name)
+        t = texts.get(col.column_name)  # a column without texts keeps no description; the validator reports it
+        col.verbose_name = t['label_en'] if t else humanize(col.column_name)
+        col.description = t['description'] if t else None
         if key == 'households' and col.column_name.startswith('flag_'):
             metrics.append((col.column_name.replace('flag_', 'rows_', 1), count_if(col.column_name),
-                            f'Household rows raising {col.column_name}.'))
+                            FromColumn(col.column_name, *COUNT_OF),
+                            f'Rows: {t["label_en"]}' if t else humanize(col.column_name)))
     wanted = {m[0] for m in metrics}
     existing = {m.metric_name: m for m in ds.metrics}
     for name, m in existing.items():
         if name not in wanted:
             db.session.delete(m)
-    for name, expression, description in metrics:
+    for name, expression, about, verbose_name in metrics:
         m = existing.get(name)
         if m is None:
             m = SqlMetric(metric_name=name, table_id=ds.id, expression=expression)
             db.session.add(m)
         m.expression = expression
-        m.description = description
+        m.description = metric_description(about, texts)
         m.metric_type = 'EXPRESSION'
         m.d3format = '.1%' if any(w in name for w in ('share', 'vs_', 'ratio')) else ''
-        if hasattr(m, 'verbose_name'):
-            m.verbose_name = humanize(name)
+        m.verbose_name = verbose_name
     db.session.flush()
     return ds
 
@@ -313,16 +377,17 @@ def layout(rows, charts):
     return out
 
 
-def metadata(charts, datasets):
+def metadata(charts, datasets, texts):
     ids = [c.id for c in charts.values()]
     filters = []
-    for column, label in FILTERS:
+    for column in FILTERS:
+        t = texts['itn_locality_progress'][column]
         keys = ['progress', 'visits', 'households'] + (['teams'] if column != 'planned_day' else []) + \
             (['pairs'] if column in ('phase', 'district', 'warehouse', 'supervisor_team', 'officer_code') else [])
         targets = [{'datasetId': datasets[k].id, 'column': {'name': column}} for k in keys]
         filters.append({
-            'id': f'NATIVE_FILTER-{column}', 'type': 'NATIVE_FILTER', 'name': label, 'filterType': 'filter_select',
-            'description': f'Filter by {column}.', 'targets': targets,
+            'id': f'NATIVE_FILTER-{column}', 'type': 'NATIVE_FILTER', 'name': f'{t["label_en"]} / {t["label_ar"]}',
+            'filterType': 'filter_select', 'description': t['description'], 'targets': targets,
             'scope': {'rootPath': ['ROOT_ID'], 'excluded': []},
             'controlValues': {'enableEmptyFilter': False, 'defaultToFirstItem': False, 'creatable': False,
                               'multiSelect': True, 'searchAllOptions': True, 'inverseSelection': False},
@@ -342,9 +407,13 @@ with app.app_context():
     from superset import db, security_manager
     from superset.models.dashboard import Dashboard
 
+    from superset.models.core import Database
+
     admin = security_manager.find_user(username='admin')
     admin_id = admin.id if admin else None
-    ds = {key: upsert_dataset(db, key, spec, admin_id) for key, spec in DATASETS.items()}
+    texts = column_texts(db.session.query(Database).filter_by(id=DATABASE_ID).one())
+    ds = {key: upsert_dataset(db, key, spec, admin_id, texts.get(spec['table_name'], {}))
+          for key, spec in DATASETS.items()}
     p, v, h, r, t = ds['progress'], ds['visits'], ds['households'], ds['refresh'], ds['teams']
     candidate_flags = ['rows_entry_repeated', 'rows_card_tier2', 'rows_name_and_counts', 'rows_name_tier3',
                        'rows_new_name_listed',
@@ -381,7 +450,7 @@ with app.app_context():
                        table_aggregate(p, ['phase', 'district'],
                                        ['planned_nets', 'nets_given', 'nets_vs_plan', 'people_vs_plan',
                                         'households_vs_list', 'remaining_nets', 'villages_outside_band']),
-                       'Plan against given per district; bands from itn_parameter (90–105%, wide 80–120%).'),
+                       'Plan against given per district. Hover a header for what it counts and the band in force.'),
         'expected_by_day': ('ITN — Nets expected by day / الناموسيات المتوقعة يومياً', p,
                             table_aggregate(p, ['phase'], [f'expected_nets_day_{d}' for d in range(1, 7)]),
                             'Planned nets spread over each share\'s days, cumulative by day.'),
@@ -463,7 +532,7 @@ with app.app_context():
                         if REVIEW else
                         'Unpublished review draft of the ITN 2026 operations room dashboard (roadmap B7).')
     dash.position_json = json.dumps(layout(rows, charts))
-    dash.json_metadata = json.dumps(metadata(charts, ds))
+    dash.json_metadata = json.dumps(metadata(charts, ds, texts))
     dash.slices = list(charts.values())
     dash.changed_by_fk = admin_id
     dash.changed_on = datetime.utcnow()

@@ -46,50 +46,20 @@ Each dataset is a bare `SELECT *`, so filters and drill-down reach the rows. Eac
 
 **Cache timeout:** 600 s, no longer than the refresh interval.
 
-## Metrics
+## Metrics and descriptions
 
-Ratios divide sums.
+Each metric lives once, on its dataset, in `DATASETS` of the apply script: its expression and its description in
+English and Arabic. Ratios divide sums. A count of a flag takes its description from the flag column, so a rule and
+its thresholds are not written twice.
 
-**ITN progress**
-
-- **Counts:**
-  - shares: `COUNT(*)`;
-  - each state: `SUM(CASE WHEN coverage_state = 'done' THEN 1 ELSE 0 END)`, and likewise for the others;
-  - late start, overrunning and left behind: `SUM(CASE WHEN late_start THEN 1 ELSE 0 END)`, and so on.
-- **Share done:** done shares ÷ `COUNT(*)`.
-- **Nets against plan:** `SUM(nets_given) / NULLIF(SUM(planned_nets), 0)`; people likewise.
-- **Households against list:** `SUM(households) / NULLIF(SUM(listed_households), 0)`.
-- **Remaining need:** `SUM(remaining_nets)`.
-- **Expected by day:** `SUM(expected_nets_d1)` … `SUM(expected_nets_d6)`, and likewise for people.
-- **Days at past pace:** `SUM(planned_people) / NULLIF(SUM(planned_people / days_at_past_pace), 0)`, per team.
-
-**ITN households**
-
-- **Totals:** households `COUNT(*)`, nets `SUM(nets)`, people `SUM(population)`.
-- **People per net:** `SUM(population) / NULLIF(SUM(nets), 0)`.
-- **Shares of people:**
-  - under-5: `SUM(children_male + children_female) / NULLIF(SUM(population), 0)`;
-  - pregnant women and females likewise.
-- **New households:** `SUM(CASE WHEN list_status = 'new' THEN 1 ELSE 0 END) / COUNT(*)`.
-- **Candidate counts:** one `SUM(CASE WHEN flag_… THEN 1 ELSE 0 END)` per flag column.
-
-**ITN teams**
-
-- **Counts:** teams `COUNT(*)`; short of days by people `SUM(CASE WHEN short_people THEN 1 ELSE 0 END)`, and by nets.
-- **Spare and short days:** `SUM(GREATEST(spare_days, 0))` and `SUM(LEAST(spare_days, 0))`.
-- **Remaining people:** `SUM(remaining_people)`; pace per team-workday `SUM(people_reached) / NULLIF(SUM(workdays), 0)`.
-
-**ITN visits**
-
-- **Counts:** visits `COUNT(*)`.
-- **Late reports:** `SUM(CASE WHEN late_hours > 24 THEN 1 ELSE 0 END)`.
-- **Different day:** `SUM(CASE WHEN different_day THEN 1 ELSE 0 END)`.
-- **Training and tests:** `SUM(CASE WHEN before_start THEN 1 ELSE 0 END)`.
+Column headers and the text shown when hovering a header come from `itn_column_text`, published from
+[inputs/itn_column_descriptions.csv](../inputs/README.md) (roadmap guardrail "Column and metric descriptions"). After
+the texts change, rerun the apply script; the validator reports any column whose description is out of date.
 
 ## Native filters
 
 The filters use the same column names on every dataset: phase, governorate, district, warehouse, supervisor_team,
-team_code, planned_day and officer_code. Labels are in Arabic and English.
+team_code, planned_day and officer_code. Their names and descriptions are the columns' texts, in English and Arabic.
 
 Training uploads and declared tests are left out by default: `before_start = false` on visits and households.
 Progress already leaves them out.
@@ -108,7 +78,7 @@ Progress already leaves them out.
    - This is the officer's working list.
 4. **Nets against expected:** expected nets by day against nets given by workday, per phase (B3).
 5. **Quantities against plan:** by district, warehouse, supervisor and team.
-   - Ratios are highlighted by the 90–105% and 80–120% bands from `itn_parameter`.
+   - Ratios are highlighted by the plan bands in `itn_parameter`.
 6. **Team pace and forecast (B3):**
    - nets, households and people per team per workday;
    - teams short of days, and spare and short days per supervisor and warehouse, from `itn_team_progress`;
@@ -122,13 +92,14 @@ Progress already leaves them out.
 | Asset | Superset id | Created | Notes |
 | --- | --- | --- | --- |
 | Dashboard `itn-2026-operations` | 209 | 2026-11-24 | Unpublished draft for review |
-| Dataset `itn_locality_progress` | 218 | 2026-11-24 | 29 metrics |
-| Dataset `itn_visit_fact` | 219 | 2026-11-24 | 5 metrics |
-| Dataset `itn_household_fact` | 220 | 2026-11-24 | 27 metrics: 8 named, plus one count per flag column |
-| Dataset `itn_team_progress` | 226 | 2026-11-25 | 7 metrics |
-| Dataset `itn_refresh_log` | 221 | 2026-11-24 | 1 metric |
-| Charts | 880–893, 908–910 | 2026-11-24, 2026-11-25 | As of, uploads open, four KPIs, coverage, behind plan, quantities, expected and given by day, teams short of days, forecast by supervisor and by team, team pace, household checks and detail |
-| Review copy `itn-2026-operations-review` | 210 | 2026-11-24 | Unpublished; datasets 222–225 and 227 on `itn_review`; charts 894–907 and 911–913 |
+| Dataset `itn_locality_progress` | 218 | 2026-11-24 | Progress per route share |
+| Dataset `itn_visit_fact` | 219 | 2026-11-24 | Visits |
+| Dataset `itn_household_fact` | 220 | 2026-11-24 | Household rows and their checks |
+| Dataset `itn_team_progress` | 226 | 2026-11-25 | Team pace and forecast |
+| Dataset `itn_household_pair` | 229 | 2026-11-25 | Candidate duplicate pairs |
+| Dataset `itn_refresh_log` | 221 | 2026-11-24 | Refresh runs ("as of") |
+| Charts | 880–893, 908–910, 916–917 | 2026-11-24, 2026-11-25 | As of, uploads open, four KPIs, coverage, behind plan, quantities, expected and given by day, teams short of days, forecast by supervisor and by team, team pace, household checks, likely pairs, pairs to check, household candidates detail |
+| Review copy `itn-2026-operations-review` | 210 | 2026-11-24 | Unpublished; datasets 222–225, 227 and 228 on `itn_review`; charts 894–907 and 911–915 |
 
 The live facts stay empty until uploads open, so the live draft shows the plan only; the review copy shows a phase in
 progress.

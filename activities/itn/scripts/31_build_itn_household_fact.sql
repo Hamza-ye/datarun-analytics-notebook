@@ -6,6 +6,7 @@
 -- place and plan columns are labels from itn_visit_fact, never measures.
 -- Psql variables: src, tgt, activity_uid. Depends on itn_visit_fact, which is refreshed first.
 -- Counts are integers: the source stores every number with nine decimals.
+-- Column labels and descriptions: inputs/itn_column_descriptions.csv, set as comments by step 44.
 
 \set ON_ERROR_STOP on
 BEGIN;
@@ -189,6 +190,7 @@ SELECT
     (n.population = 1) AS flag_one_person,
     coalesce(n.population > p.size_large, false) AS flag_large,
     (n.population > 0
+     -- the 2026 rule as the target list gives it (itn002); Mar 2024 did the same (itn012)
      AND n.nets IS DISTINCT FROM CASE WHEN n.population = 3 THEN 2 ELSE greatest(1, n.population / 2) END)
         AS flag_nets_rule,
     coalesce(n.population > 0 AND (coalesce(n.children_male, 0) + coalesce(n.children_female, 0))::numeric
@@ -247,21 +249,6 @@ COMMENT ON MATERIALIZED VIEW :"tgt".itn_household_fact IS
   'ITN household fact: one row per active household row still in its submission (key household_row_id). "Fact" '
   'means observed source-grain rows. Visit, place and plan columns are labels from itn_visit_fact, never measures. '
   'Identifiers (card number, entry uid) are used only within ITNS2026.';
-COMMENT ON COLUMN :"tgt".itn_household_fact.list_status IS
-  'listed: the entry existed before the campaign (no first activity); new: created during ITNS2026; '
-  'no entry / unknown entry / other activity otherwise.';
-COMMENT ON COLUMN :"tgt".itn_household_fact.flag_nets_rule IS
-  'Nets differ from the 2026 rule: half the people rounded down, at least one, and 2 for 3 people, as the 2026 '
-  'target list gives them (itn002; Mar 2024 did the same, itn012).';
-COMMENT ON COLUMN :"tgt".itn_household_fact.flag_name_and_counts IS
-  'Same normalised name, people and nets as another row of the locality: the strong reading of flag_name_tier3.';
-COMMENT ON COLUMN :"tgt".itn_household_fact.flag_family_split IS
-  'Father–son name pattern within a locality (itn001), whether the son''s household is new or listed: a candidate '
-  'for one family split into households, not proof.';
-COMMENT ON COLUMN :"tgt".itn_household_fact.flag_family_split_son_new IS
-  'In a father–son pair whose son''s household is new (registered during the campaign), on both rows of the pair.';
-COMMENT ON COLUMN :"tgt".itn_household_fact.entry_locality_uid IS
-  'The list entry''s own locality, to check entries recorded under another locality (contract check).';
 
 -- A plain view over the materialized view, for Excel's Power Query: its PostgreSQL navigation may list only
 -- tables and views. Filters on the view still run in the database. Dropped and recreated with the view above.

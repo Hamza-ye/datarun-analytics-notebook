@@ -1,0 +1,245 @@
+column,relation,label_en,label_ar,description_en,description_ar
+phase,,Phase,المرحلة,"Campaign phase of the village: 1, 2 or 3.",مرحلة الحملة التي تتبعها القرية: 1 أو 2 أو 3.
+phase,itn_team_progress,Phase,المرحلة,Campaign phase of the team's shares.,مرحلة الحملة لحصص الفريق.
+governorate,,Governorate,المحافظة,Governorate of the village.,محافظة القرية.
+governorate,itn_team_progress,Governorate,المحافظة,Governorate of most of the team's shares.,محافظة أغلب حصص الفريق.
+district,,District,المديرية,District of the village.,مديرية القرية.
+district,itn_team_progress,District,المديرية,District of most of the team's shares.,مديرية أغلب حصص الفريق.
+subdistrict,,Subdistrict,العزلة,Subdistrict (uzla) of the village.,عزلة القرية.
+locality_code,,Village code,رمز القرية,Village code in DataRun.,رمز القرية في داتا رن.
+locality_name,,Village,القرية,Village name.,اسم القرية.
+locality_uid,,Village id,معرف القرية,Village identifier in DataRun.,معرف القرية في داتا رن.
+team_code,,Team,الفريق,Team code: the team's number in the route.,رمز الفريق: رقمه في خط السير.
+team_code,itn_household_fact,Reporting team,الفريق المُبلّغ,Code of the team that recorded the household.,رمز الفريق الذي سجّل المنزل.
+team_code,itn_locality_progress,Team,الفريق,Team the route assigns the share to.,الفريق الذي يسند إليه خط السير الحصة.
+team_code,itn_visit_fact,Reporting team,الفريق المُبلّغ,Code of the team that sent the visit; the record is credited to it.,رمز الفريق الذي أرسل البلاغ، ويُنسب إليه.
+team_name,,Team name,اسم الفريق,Team name in DataRun.,اسم الفريق في داتا رن.
+team_uid,,Team id,معرف الفريق,Team identifier in DataRun.,معرف الفريق في داتا رن.
+team_uid,itn_household_fact,Reporting team id,معرف الفريق المُبلّغ,Identifier of the team that recorded the household.,معرف الفريق الذي سجّل المنزل.
+team_uid,itn_visit_fact,Reporting team id,معرف الفريق المُبلّغ,Identifier of the team that sent the visit.,معرف الفريق الذي أرسل البلاغ.
+supervisor_team,,Supervisor,المشرف,"Code of the supervisor team over the team: S, the phase digit and the supervisor's number.",رمز فريق المشرف على الفريق: S ثم رقم المرحلة ثم رقم المشرف.
+supervisor_team,itn_household_pair,Supervisor (A),المشرف (أ),Supervisor of household A's team; household B's team may have another.,مشرف فريق المنزل (أ)؛ وقد يكون لفريق المنزل (ب) مشرف آخر.
+officer_code,,Officer,مسؤول المتابعة,Operation-room officer who follows the team; the supervisor's code until officers are set.,مسؤول المتابعة في غرفة العمليات؛ رمز المشرف حتى يُحدد المسؤولون.
+officer_code,itn_household_pair,Officer (A),مسؤول المتابعة (أ),Officer following household A's team; household B's team may have another.,مسؤول متابعة فريق المنزل (أ)؛ وقد يكون لفريق المنزل (ب) مسؤول آخر.
+warehouse,,Warehouse,المخزن,Field warehouse the team receives nets from (its code).,المخزن الميداني الذي يستلم منه الفريق (رمزه).
+warehouse,itn_household_pair,Warehouse (A),المخزن (أ),Warehouse of household A's team.,مخزن فريق المنزل (أ).
+planned_team_code,,Planned team,الفريق المخطط,Team the route planned for the village.,الفريق المخطط للقرية في خط السير.
+planned_day,,Planned day,يوم البدء المخطط,Day within the phase (1–6) the route plans the village to start.,اليوم داخل المرحلة (1–6) المخطط لبدء القرية.
+expected_end_day,,Expected end day,يوم النهاية المتوقع,"Day within the phase the village is expected to finish: the day before the team's next planned start, or day 6 for its last start.",اليوم المتوقع لانتهاء القرية داخل المرحلة: اليوم السابق للبدء المخطط التالي للفريق نفسه، أو اليوم 6 لآخر بدء له.
+workday,,Workday,يوم العمل,Workday the team reported on the form (1–6).,يوم العمل الذي أبلغ عنه الفريق في الاستمارة (1–6).
+submission_uid,,Submission id,معرف البلاغ,Identifier of the submission: one visit to a village.,معرف البلاغ: زيارة واحدة لقرية.
+submission_uid,itn_household_fact,Submission id,معرف البلاغ,Identifier of the visit the household was recorded in.,معرف الزيارة التي سُجل فيها المنزل.
+share_assignment_uid,,Share,الحصة,"Route share the visit is counted under: the sending team's own share of the village, else the village's first share (its first assignment when none has a plan). On a split village, another team's visit adds its households there but sets no status.",حصة خط السير التي تُحتسب لها الزيارة: حصة الفريق المرسل في القرية، وإلا أول حصة للقرية (أو أول إسناد لها إن لم تكن لأي إسناد خطة). وفي القرية المقسمة تُضاف منازل زيارة فريق آخر إلى تلك الحصة دون أن تحدد حالتها.
+status,,Reported status,حالة البلاغ,"Status the team reported: DONE, IN_PROGRESS, RESCHEDULED, MERGED, REASSIGNED or CANCELLED; any other value has coverage unmapped.",الحالة التي أبلغ عنها الفريق: DONE أو IN_PROGRESS أو RESCHEDULED أو MERGED أو REASSIGNED أو CANCELLED؛ وأي قيمة أخرى تكون تغطيتها unmapped.
+status,itn_locality_progress,Current status,الحالة الحالية,The share's current status: the most recent of each team's latest counted report; a REASSIGNED or MERGED counts only if no other team's latest report has another status. On a split village only the share's team counts; empty with no report.,الحالة الحالية للحصة: الأحدث بين آخر بلاغ محتسب لكل فريق؛ ولا تُعتمد REASSIGNED أو MERGED إلا إذا لم يكن لآخر بلاغ أي فريق آخر حالة أخرى. وفي القرية المقسمة يُحتسب فريق الحصة فقط؛ وتكون فارغة إذا لم يصل بلاغ.
+coverage_state,,Coverage,حالة التغطية,"What the status means: done, in progress, rescheduled, closed elsewhere (MERGED or REASSIGNED), not targeted, or unmapped.",معنى الحالة: منجزة، قيد التنفيذ، مؤجلة، أُغلقت عبر قرية أو فريق آخر، لم تُستهدف، أو غير معروفة.
+coverage_state,itn_locality_progress,Current coverage,حالة التغطية الحالية,The share's current state; no report when no visit counts yet.,الحالة الحالية للحصة؛ لا بلاغ إذا لم تُحتسب أي زيارة بعد.
+completion_status,,Completion,الإنجاز,"FULL or PARTIAL, when the visit is DONE.",كامل أو جزئي عند الإنجاز.
+completion_percentage,,Completion %,نسبة الإنجاز,Completion percentage the team typed.,نسبة الإنجاز التي أدخلها الفريق.
+notargeting_reason,,Not targeted: reason,سبب عدم الاستهداف,"Why the village was not targeted (CANCELLED): DISPLACED, DESERTED, DOESNOTEXIST or OTHER.",سبب عدم استهداف القرية: DISPLACED (نزوح) أو DESERTED (مهجورة) أو DOESNOTEXIST (غير موجودة) أو OTHER (آخر).
+notargeting_other,,Not targeted: other reason,سبب آخر,The reason the team wrote when it chose other.,السبب الذي كتبه الفريق عند اختيار آخر.
+rescheduled_to,,Rescheduled to,أُجّل إلى,Day the team rescheduled the village to.,اليوم الذي أُجلت إليه القرية.
+merged_with,,Merged with,دُمجت مع,"Village the quantities were reported with (MERGED), as the team typed it.",القرية التي أُبلغ عن الكميات معها (MERGED)، كما كتبها الفريق.
+other_team_num,,Other team number,رقم الفريق الآخر,Number of the team that covered the village (REASSIGNED).,رقم الفريق الذي غطى القرية (REASSIGNED).
+other_team_name,,Other team name,اسم الفريق الآخر,Name of the team that covered the village (REASSIGNED).,اسم الفريق الذي غطى القرية (REASSIGNED).
+settlement,,Settlement,نوع التجمع,Settlement type reported: resident or camp (a camp for the displaced).,نوع التجمع المبلغ: resident (مقيمون) أو camp (مخيم نازحين).
+entered_at,,Form started,بدء الاستمارة,When the team started the form on the phone (UTC).,وقت بدء الاستمارة على الجوال (بتوقيت غرينتش).
+finished_at,,Form finished,إنهاء الاستمارة,When the team finished the form on the phone (UTC).,وقت إنهاء الاستمارة على الجوال (بتوقيت غرينتش).
+finished_at,itn_refresh_log,Refresh finished,انتهاء التحديث,When the refresh run finished (UTC).,وقت انتهاء دورة التحديث (بتوقيت غرينتش).
+received_at,,Received,وصول البلاغ,"When the server received the upload (UTC); for an upload DataRun held before go-live, its first arrival.",وقت وصول البلاغ إلى الخادم (بتوقيت غرينتش)؛ وللبلاغ الذي احتجزه داتا رن قبل بدء الاستقبال وقت وصوله الأول.
+received_date,,Received date,تاريخ الوصول,Date of arrival in Yemen time.,تاريخ الوصول بتوقيت اليمن.
+late_hours,,Hours late,ساعات التأخر,Hours from the phone's finish time to the server's arrival time; negative when the phone clock is ahead.,الساعات من وقت إنهاء الاستمارة على الجوال إلى وصولها إلى الخادم؛ وتكون سالبة إذا كانت ساعة الجوال متقدمة.
+clock_warning,,Phone clock wrong,ساعة الجوال خاطئة,The upload arrived before the phone says it finished: the phone's clock is wrong.,وصل البلاغ قبل وقت إنهائه على الجوال: ساعة الجوال خاطئة.
+different_day,,Different day,يوم مختلف,"The reported workday is not the planned start day, or is missing; so it is also true on the later days of a village planned over several days.",يوم العمل المبلغ ليس يوم البدء المخطط أو مفقود؛ لذا يكون صحيحاً أيضاً في الأيام اللاحقة لقرية مخطط لها عدة أيام.
+before_start,,Training or test,تدريب أو اختبار,"A training or test upload: received before the phase's first day, or declared a test. Left out of progress.",بلاغ تدريبي أو اختباري: وصل قبل اليوم الأول للمرحلة أو صُرّح بأنه اختبار، ولا يُحتسب في التقدم.
+released_from_hold,,Released from hold,أُطلق بعد الاحتجاز,DataRun held the upload before go-live and later released it.,احتجز داتا رن البلاغ قبل بدء الاستقبال ثم أطلقه لاحقاً.
+template_uid,,Form id,معرف الاستمارة,Identifier of the distribution form.,معرف استمارة التوزيع.
+template_version_uid,,Form version id,معرف نسخة الاستمارة,Identifier of the form version the upload used.,معرف نسخة الاستمارة المستخدمة.
+template_version_no,,Form version,رقم نسخة الاستمارة,Number of the form version the upload used.,رقم نسخة الاستمارة المستخدمة.
+version_mapped,,Known form version,نسخة معتمدة,"The upload used a form version the contract has mapped. Uploads on other versions still count, and a check lists them.",استُخدمت نسخة استمارة اعتمدها العقد. وتُحتسب بلاغات النسخ الأخرى أيضاً، ويعرضها فحص.
+activity_uid,,Activity id,معرف النشاط,Identifier of the activity (ITNS2026).,معرف النشاط (ITNS2026).
+assignment_uid,,Assignment id,معرف الإسناد,Assignment the upload was sent under.,الإسناد الذي أُرسل البلاغ ضمنه.
+assignment_uid,itn_assignment_context,Assignment id,معرف الإسناد,"The village assignment in DataRun: one route share, or a village assignment without a plan.",إسناد القرية في داتا رن: حصة من خط السير، أو إسناد قرية بلا خطة.
+org_unit_uid,,Org unit id,معرف الوحدة,Org unit the upload was sent for.,الوحدة الإدارية التي أُرسل لها البلاغ.
+source_schema,,Source,المصدر,"Source the row was built from, for lineage.",المصدر الذي بُني منه الصف، للتتبع.
+built_at,,Built at,وقت البناء,When these rows were last recomputed: the start of that refresh run or build.,وقت آخر إعادة حساب لهذه الصفوف: بداية دورة التحديث أو البناء التي حسبتها.
+household_row_id,,Household row id,معرف صف المنزل,Identifier of the household row in its visit.,معرف صف المنزل في زيارته.
+visit_status,,Visit status,حالة الزيارة,Status of the visit the household was recorded in.,حالة الزيارة التي سُجل فيها المنزل.
+visit_coverage_state,,Visit coverage,تغطية الزيارة,"What that visit's status means (done, in progress, and so on).",معنى حالة تلك الزيارة.
+population,,People,الأفراد,People in the household.,عدد أفراد الأسرة.
+male_population,,Males,الذكور,Males in the household.,عدد الذكور في الأسرة.
+female_population,,Females,الإناث,Females in the household.,عدد الإناث في الأسرة.
+children_male,,Boys under 5,أطفال ذكور,"Boys under five, as recorded.",الأطفال الذكور دون الخامسة كما سُجلوا.
+children_female,,Girls under 5,أطفال إناث,"Girls under five, as recorded.",الأطفال الإناث دون الخامسة كما سُجلن.
+pregnant_women,,Pregnant women,الحوامل,Pregnant women in the household.,النساء الحوامل في الأسرة.
+displaced,,Displaced,النازحون,Displaced people in the household.,النازحون في الأسرة.
+nets,,Nets,الناموسيات,Nets given to the household.,الناموسيات المسلمة للأسرة.
+card_number,,Card number,رقم الكرت,"Coupon (card) number of this campaign, typed by the team.",رقم الكرت (الكوبون) في هذه الحملة كما أدخله الفريق.
+entry_uid,,List entry id,معرف الاسم,"List entry the team picked, or the new entry it registered.",الاسم الذي اختاره الفريق من القائمة، أو الاسم الجديد الذي سجله.
+household_name,,Head of household,اسم رب الأسرة,"Head of household's name, as on the list entry.",اسم رب الأسرة كما في القائمة.
+normalised_name,,Normalised name,الاسم الموحّد,"The name after normalisation (letter variants unified, vowels and marks removed, particles dropped, compound names joined); the name checks compare it.",الاسم بعد التوحيد (توحيد أشكال الحروف، وحذف الحركات والعلامات، وإسقاط بن وابن وبنت، ووصل الأسماء المركبة)، وتقارنه فحوص الأسماء.
+list_status,,Listed or new,من القائمة أو جديد,listed: on the pre-campaign list; new: registered this campaign; unknown entry: an entry not found; no entry: none picked; other activity: an entry of another activity.,listed: من القائمة المسبقة؛ new: سُجل في هذه الحملة؛ unknown entry: اسم غير موجود؛ no entry: لم يُختر اسم؛ other activity: اسم من نشاط آخر.
+entry_locality_uid,,Entry's village id,قرية الاسم,Village of the list entry; differs from the visit's village when an entry from elsewhere was used.,قرية الاسم في القائمة؛ تختلف عند استخدام اسم من قرية أخرى.
+instance_mismatch,,Id mismatch,تعارض المعرفات,The row's event id and repeat id differ: a data-quality issue the checks list.,يختلف معرف حدث الصف عن معرف التكرار: مشكلة في جودة البيانات تعرضها الفحوص.
+flag_zero,,Zero people or nets,صفر,No people or no nets recorded.,لا أفراد أو لا ناموسيات مسجلة.
+flag_one_person,,One person,فرد واحد,One-person household.,أسرة من فرد واحد.
+flag_large,,Very large household,أسرة كبيرة جداً,More than {household_size_large} people.,أكثر من {household_size_large} فرداً.
+flag_nets_rule,,Nets off the rule,ناموسيات خارج القاعدة,"Nets differ from the rule: half the people rounded down, at least one, and 2 for 3 people.",الناموسيات تخالف القاعدة: نصف الأفراد مقرّباً للأسفل، وواحدة على الأقل، واثنتان للأسرة من ثلاثة.
+flag_under5_high,,High under-5 share,أطفال كثيرون,Under-five share above {under5_share_high:%}.,نسبة الأطفال دون الخامسة أعلى من {under5_share_high:%}.
+flag_pregnant_high,,High pregnant share,حوامل كثيرات,Pregnant share above {pregnant_share_high:%}.,نسبة الحوامل أعلى من {pregnant_share_high:%}.
+flag_no_female,,No female,بلا إناث,No female in a household of {female_check_min_people} or more people.,لا إناث في أسرة من {female_check_min_people} أفراد أو أكثر.
+flag_no_female,itn_locality_progress,Village with no female,قرية بلا إناث,Share whose current status is DONE with {village_check_min_households} or more households and no female recorded.,حصة حالتها الحالية منجزة فيها {village_check_min_households} منازل أو أكثر ولم تُسجل فيها إناث.
+flag_all_female,,All female,كلهم إناث,All female in a household of {female_check_min_people} or more people.,كل أفراد الأسرة إناث في أسرة من {female_check_min_people} أفراد أو أكثر.
+flag_identical,,Identical numbers,أرقام متطابقة,"One of {identical_group_min} or more household rows of its visit with exactly the same numbers (people, males, females, boys and girls under five, pregnant, displaced, nets), in households of {identical_min_people} or more people.",واحد من {identical_group_min} صفوف منازل أو أكثر في الزيارة لها الأرقام نفسها تماماً (الأفراد والذكور والإناث والأطفال دون الخامسة والحوامل والنازحون والناموسيات)، في أسر من {identical_min_people} أفراد أو أكثر.
+flag_entry_repeated,,Same list entry repeated,نفس الاسم من القائمة مكرر,The same list entry in two or more rows.,نفس الاسم من القائمة في أكثر من صف.
+flag_card_name_tier1,,Same card and name,نفس الكرت والاسم,Same card number and name as another row of the village: strong sign of one household recorded twice.,نفس رقم الكرت والاسم في القرية: علامة قوية على تسجيل المنزل مرتين.
+flag_card_tier2,,Same card number,نفس رقم الكرت,"Same card number as another row of the village, whatever the name: often a mistyped card.",نفس رقم الكرت في القرية مهما كان الاسم: غالباً خطأ في إدخال الكرت.
+flag_name_tier3,,Same name,نفس الاسم,"Same name as another row of the village: weak alone, since namesakes are real.",نفس الاسم في القرية: علامة ضعيفة وحدها لأن تشابه الأسماء حقيقي.
+flag_name_and_counts,,"Same name, people and nets",نفس الاسم والأفراد والناموسيات,"Same name, people and nets as another row of the village: strong sign of one household recorded twice.",نفس الاسم والأفراد والناموسيات في القرية: علامة قوية على التكرار.
+flag_team_card_name_tier4,,"Same team, card and name elsewhere",نفس الكرت والاسم والفريق في قرية أخرى,"Same card number, name and team as a row in another village.",نفس رقم الكرت والاسم والفريق في قرية أخرى.
+flag_new_name_listed,,New name already on the list,جديد واسمه في القائمة,A new household whose name is already on the village's list.,منزل جديد اسمه موجود في قائمة القرية.
+flag_family_split,,Father and son split,انقسام أب وابن,"Father–son name pattern in the village, between names of four or more parts: the son's second and third names are the father's first and second, with the same family name. Set on both rows, whether the son is new or listed.",نمط أب وابن في القرية بين أسماء من أربعة أجزاء أو أكثر: الاسم الثاني والثالث للابن هما الأول والثاني للأب، واسم العائلة واحد. يُعلَّم على الصفين، سواء كان الابن جديداً أو من القائمة.
+flag_family_split_son_new,,"Father and son split, son new",انقسام أب وابن، الابن جديد,In a father–son pattern whose son was registered new this campaign; set on both rows.,ضمن نمط أب وابن سُجل الابن فيه جديداً في هذه الحملة؛ ويُعلَّم على الصفين.
+flag_nonsense_name,,Invalid-looking name,اسم يبدو غير صالح,"The name looks invalid: empty, digits or Latin letters, a letter three times running, a single word, or the same word three times in a row. Checked on rows whose list entry was found.",الاسم يبدو غير صالح: فارغ، أو فيه أرقام أو حروف لاتينية، أو حرف مكرر ثلاث مرات متتالية، أو كلمة واحدة، أو الكلمة نفسها ثلاث مرات متتالية. ويُفحص في الصفوف التي وُجد اسمها في القوائم.
+flag_name_reused_by_team,,Name reused by a team,اسم مكرر لدى الفريق,"One team used this name in two or more villages, in {name_reuse_min_rows} or more rows.",استخدم فريق واحد هذا الاسم في قريتين أو أكثر، في {name_reuse_min_rows} صفوف أو أكثر.
+card_group,,Card group,مجموعة الكرت,"Rows of the village sharing this card number, to list them together.",صفوف القرية التي تشترك في رقم الكرت، لعرضها معاً.
+name_group,,Name group,مجموعة الاسم,"Rows of the village sharing this normalised name, to list them together.",صفوف القرية التي تشترك في الاسم الموحد.
+listed_name_entry_uid,,Matching list entry,الاسم المطابق في القائمة,The list entry whose name a new household matches.,الاسم في القائمة الذي يطابقه المنزل الجديد.
+family_group,,Family group,مجموعة الأسرة,"Rows of one father–son pattern, to list them together.",صفوف نمط أب وابن واحد، لعرضها معاً.
+identical_group,,Identical group,مجموعة الأرقام,"Rows of one visit with identical numbers, to list them together.",صفوف الزيارة ذات الأرقام المتطابقة.
+pair_key,,Pair id,معرف الزوج,Identifier of the pair: its two household row identifiers.,معرف الزوج: معرفا صفي المنزلين.
+household_row_id_a,,Household row A,صف المنزل (أ),Household row identifier of household A.,معرف صف المنزل (أ).
+household_row_id_b,,Household row B,صف المنزل (ب),Household row identifier of household B.,معرف صف المنزل (ب).
+submission_uid_a,,Submission A,البلاغ (أ),Visit household A was recorded in.,الزيارة التي سُجل فيها المنزل (أ).
+submission_uid_b,,Submission B,البلاغ (ب),Visit household B was recorded in.,الزيارة التي سُجل فيها المنزل (ب).
+team_code_a,,Team A,الفريق (أ),Team that recorded household A.,الفريق الذي سجل المنزل (أ).
+team_code_b,,Team B,الفريق (ب),Team that recorded household B.,الفريق الذي سجل المنزل (ب).
+workday_a,,Workday A,يوم العمل (أ),Workday of household A's visit.,يوم عمل زيارة المنزل (أ).
+workday_b,,Workday B,يوم العمل (ب),Workday of household B's visit.,يوم عمل زيارة المنزل (ب).
+household_name_a,,Name A,الاسم (أ),"Head of household's name, household A.",اسم رب الأسرة في المنزل (أ).
+household_name_b,,Name B,الاسم (ب),"Head of household's name, household B.",اسم رب الأسرة في المنزل (ب).
+card_a,,Card A,الكرت (أ),Card number of household A.,رقم كرت المنزل (أ).
+card_b,,Card B,الكرت (ب),Card number of household B.,رقم كرت المنزل (ب).
+people_a,,People A,الأفراد (أ),People in household A.,أفراد المنزل (أ).
+people_b,,People B,الأفراد (ب),People in household B.,أفراد المنزل (ب).
+nets_a,,Nets A,الناموسيات (أ),Nets given to household A.,ناموسيات المنزل (أ).
+nets_b,,Nets B,الناموسيات (ب),Nets given to household B.,ناموسيات المنزل (ب).
+list_status_a,,Listed or new A,من القائمة أو جديد (أ),"Household A's list status: listed, new, no entry, unknown entry or other activity.",حالة اسم المنزل (أ): listed أو new أو no entry أو unknown entry أو other activity.
+list_status_b,,Listed or new B,من القائمة أو جديد (ب),"Household B's list status: listed, new, no entry, unknown entry or other activity.",حالة اسم المنزل (ب): listed أو new أو no entry أو unknown entry أو other activity.
+name_distance,,Name distance,فرق الاسمين,"Letters to add, remove or change to turn one normalised name into the other; 0 is the same name, empty when a name is missing.",عدد الأحرف التي تُضاف أو تُحذف أو تُبدل لتحويل أحد الاسمين الموحدين إلى الآخر؛ 0 يعني نفس الاسم، وفارغ إذا كان أحدهما مفقوداً.
+name_level,,Name match,تطابق الاسم,"exact: the same normalised name; one edit or two edits: one or two letters added, removed or changed; different: more, or a name missing.",exact: نفس الاسم الموحد؛ one edit أو two edits: حرف أو حرفان مضافان أو محذوفان أو مبدلان؛ different: أكثر من ذلك، أو أحد الاسمين مفقود.
+card_level,,Card match,تطابق الكرت,"equal, different, or missing on one or both sides.",متساويان أو مختلفان أو مفقود في أحد المنزلين أو كليهما.
+people_equal,,Same people,نفس الأفراد,Both households have the same number of people.,للمنزلين نفس عدد الأفراد.
+nets_equal,,Same nets,نفس الناموسيات,Both households received the same nets.,استلم المنزلان نفس عدد الناموسيات.
+same_team,,Same team,نفس الفريق,The same team recorded both households.,سجّل المنزلين نفس الفريق.
+same_day,,Same day,نفس اليوم,Both were recorded on the same workday.,سُجّلا في نفس يوم العمل.
+same_visit,,Same visit,نفس الزيارة,Both are in the same visit.,كلاهما في نفس الزيارة.
+same_entry,,Same list entry,نفس الاسم من القائمة,Both picked the same list entry.,اختار المنزلان نفس الاسم من القائمة.
+score,,Score,الدرجة,"Combined score: the higher it is, the likelier the pair is one household recorded twice. Its weights were fitted on the reviewed past campaigns.",الدرجة المجمعة: كلما ارتفعت زاد احتمال أن الزوج منزل واحد سُجل مرتين. وأوزانها مستخرجة من مراجعات الحملات السابقة.
+likely_duplicate,,Likely duplicate,تكرار مرجح,Score at or above {dup_score_likely}: likely one household recorded twice.,الدرجة {dup_score_likely} أو أكثر: غالباً منزل واحد سُجل مرتين.
+possible_duplicate,,Possible duplicate,تكرار ممكن,Score at or above {dup_score_possible} and below {dup_score_likely}: worth a look.,الدرجة {dup_score_possible} أو أكثر وأقل من {dup_score_likely}: يستحق النظر.
+agreement,,What agrees,ما يتطابق,"What agrees, in English words: name, card, people, nets, list entry and visit; team and day are not listed.",ما يتطابق بين المنزلين بكلمات إنجليزية: الاسم والكرت والأفراد والناموسيات والاسم من القائمة والزيارة؛ ولا يُذكر الفريق ولا اليوم.
+share_key,,Share id,معرف الحصة,"Identifier of the route share: the assignment carrying its plan, or the village's first assignment when it has no plan.",معرف حصة خط السير: الإسناد الذي يحمل خطتها، أو أول إسناد للقرية إذا لم تكن لها خطة.
+start_date,,Start date,تاريخ البدء,"Date the share starts: its planned day's date in the phase calendar, moved later by as many days as uploads open after the phase's day 1 (go-live rule). A phase without dates takes day 1 from an area go-live rule.",تاريخ بدء الحصة: تاريخ يومها المخطط في تقويم المرحلة، مؤخراً بعدد الأيام التي تأخر بها بدء الاستقبال عن اليوم الأول للمرحلة (قاعدة بدء الاستقبال). والمرحلة التي لا تواريخ لها تأخذ يومها الأول من قاعدة استقبال للمنطقة.
+expected_end_date,,Expected end date,تاريخ النهاية المتوقع,"Date the share is expected to finish, moved with its start.",التاريخ المتوقع لانتهاء الحصة، ويتأخر مع تاريخ بدئها.
+go_live_at,,Uploads open from,بدء الاستقبال,"When DataRun starts accepting the village's uploads (UTC), from its go-live rule; empty when the campaign has none.",وقت بدء قبول داتا رن لبلاغات القرية (بتوقيت غرينتش)، من قاعدة بدء الاستقبال؛ وفارغ إذا لم تكن للحملة قاعدة.
+uploads_open,,Uploads open,الاستقبال مفتوح,"DataRun accepts the village's uploads (its go-live time has passed, or there is no rule), as of the last refresh; lateness counts only while open.",يقبل داتا رن بلاغات القرية (مضى وقت بدء الاستقبال أو لا توجد قاعدة) عند آخر تحديث؛ ولا يُحتسب التأخر إلا حينها.
+uploads_open,itn_assignment_context,Uploads open,الاستقبال مفتوح,"DataRun accepts the village's uploads now (its go-live time has passed, or there is no rule; evaluated when read).",يقبل داتا رن بلاغات القرية الآن (مضى وقت بدء الاستقبال أو لا توجد قاعدة؛ ويُحسب عند القراءة).
+uploads_open,itn_team_progress,Uploads open,الاستقبال مفتوح,"DataRun accepts uploads for at least one of the team's villages, as of the last refresh.",يقبل داتا رن البلاغات لقرية واحدة على الأقل من قرى الفريق عند آخر تحديث.
+has_plan,,Has plan,لها خطة,"The share carries plan values (nets, people).",للحصة قيم خطة (ناموسيات وأفراد).
+split,,Split village,قرية مقسمة,The route splits the village between teams; each team's DONE covers only its share.,خط السير يقسم القرية بين فرق؛ وإنجاز كل فريق يغطي حصته فقط.
+planned_nets,,Planned nets,الناموسيات المخططة,Nets planned for the share (route plan).,الناموسيات المخططة للحصة.
+planned_nets,itn_team_progress,Planned nets,الناموسيات المخططة,Nets planned for the team's shares.,الناموسيات المخططة لحصص الفريق.
+planned_people,,Planned people,الأفراد المخططون,People planned for the share.,الأفراد المخططون للحصة.
+planned_people,itn_team_progress,Planned people,الأفراد المخططون,People planned for the team's shares.,الأفراد المخططون لحصص الفريق.
+listed_households,,Listed households,منازل القائمة,"Households on the pre-campaign list, counted once per village.",المنازل في القائمة المسبقة، تُحسب مرة لكل قرية.
+listed_households,itn_team_progress,Listed households,منازل القائمة,Households on the pre-campaign lists of the team's villages; a split village's list counts for the team holding its first share.,المنازل في القوائم المسبقة لقرى الفريق؛ وتُحسب قائمة القرية المقسمة للفريق صاحب أول حصة فيها.
+past_pace_people,,Past pace (people a day),وتيرة الحملات السابقة,"The district's past pace: the median people one team reached in a day in earlier campaigns (the governorate's, or all districts', when the district has too few past days).",وتيرة المديرية في الحملات السابقة: وسيط عدد الأفراد الذين وصلهم فريق واحد في يوم (أو وسيط المحافظة أو كل المديريات إذا قلّت أيام المديرية السابقة).
+past_pace_people,itn_team_progress,Past pace (people a day),وتيرة الحملات السابقة,"The team's past pace: its planned people divided by its days at past pace, which combines its districts' paces by planned people.",الوتيرة السابقة للفريق: أفراده المخططون مقسومين على أيامه بالوتيرة السابقة، التي تجمع وتيرة مديرياته بحسب الأفراد المخططين.
+days_at_past_pace,,Days at past pace,أيام بالوتيرة السابقة,Days the planned people need at the past pace.,الأيام اللازمة للأفراد المخططين بالوتيرة السابقة.
+visits,,Visits,الزيارات,Counted visits on the share; on a split village only the share's team counts.,الزيارات المحتسبة للحصة؛ وفي القرية المقسمة يُحتسب فريق الحصة فقط.
+reporting_teams,,Reporting teams,الفرق المبلغة,Number of teams that sent a counted visit for the share; on a split village only the share's team counts.,عدد الفرق التي أرسلت زيارة محتسبة للحصة؛ وفي القرية المقسمة يُحتسب فريق الحصة فقط.
+first_workday,,First workday,أول يوم عمل,First workday reported on the share: its actual start. On a split village only the share's team counts.,أول يوم عمل أُبلغ عنه للحصة: بدايتها الفعلية. وفي القرية المقسمة يُحتسب فريق الحصة فقط.
+days_reported,,Days reported,أيام مبلغ عنها,Workdays with a counted report on the share; on a split village only the share's team counts.,أيام العمل التي لها بلاغ محتسب للحصة؛ وفي القرية المقسمة يُحتسب فريق الحصة فقط.
+households,,Households,المنازل,"Household rows counted on the share, whichever team recorded them.",صفوف المنازل المحتسبة للحصة أياً كان الفريق.
+households,itn_team_progress,Households,المنازل,"Household rows the team recorded itself, wherever it worked.",صفوف المنازل التي سجلها الفريق بنفسه أينما عمل.
+nets_given,,Nets given,الناموسيات الموزعة,"Nets given on the share, whichever team gave them.",الناموسيات الموزعة في الحصة أياً كان الفريق.
+nets_given,itn_team_progress,Nets given,الناموسيات الموزعة,"Nets the team gave itself, wherever it worked.",الناموسيات التي وزعها الفريق أينما عمل.
+people_reached,,People reached,الأفراد,"People in the share's counted household rows, whichever team recorded them.",الأفراد في صفوف المنازل المحتسبة للحصة أياً كان الفريق.
+people_reached,itn_team_progress,People reached,الأفراد,"People the team reached itself, wherever it worked.",الأفراد الذين وصلهم الفريق أينما عمل.
+households_listed,,Households from the list,منازل من القائمة,Counted households picked from the list.,المنازل المحتسبة المختارة من القائمة.
+households_new,,New households,منازل جديدة,Counted households registered new.,المنازل المحتسبة المسجلة جديدة.
+finished,,Finished,منتهية,"Done, not targeted, or merged.",منجزة أو لم تُستهدف أو مدمجة.
+last_report_at,,Last report,آخر بلاغ,Phone finish time (UTC) of the report that sets the current status.,وقت إنهاء البلاغ الذي يحدد الحالة الحالية على الجوال (بتوقيت غرينتش).
+last_workday,,Last workday,آخر يوم عمل,Workday of the report that sets the current status.,يوم عمل البلاغ الذي يحدد الحالة الحالية.
+last_workday,itn_team_progress,Last workday,آخر يوم عمل,Highest workday in the team's own counted household rows; visits without households are not included.,أعلى يوم عمل في صفوف المنازل المحتسبة التي سجلها الفريق؛ ولا تدخل الزيارات التي لا منازل فيها.
+late_start,,Late start,لم تبدأ في موعدها,"No counted report and the start date has passed (Yemen date, at the last refresh), while uploads are open. Before dates exist: the share's team has already reported a later workday elsewhere.",لا بلاغ محتسب وقد مضى تاريخ البدء (بتاريخ اليمن عند آخر تحديث) والاستقبال مفتوح. وقبل تحديد التواريخ: أبلغ فريق الحصة عن يوم عمل لاحق في مكان آخر.
+overrunning,,Overrunning,تجاوزت نهايتها,"Not finished and the expected end date has passed (Yemen date, at the last refresh), while uploads are open. Before dates exist: the share's team has reported a workday after the expected end day.",لم تنته الحصة وقد مضى التاريخ المتوقع للانتهاء (بتاريخ اليمن عند آخر تحديث) والاستقبال مفتوح. وقبل تحديد التواريخ: أبلغ فريق الحصة عن يوم عمل بعد يوم النهاية المتوقع.
+left_behind,,Left behind,تُركت قبل إكمالها,"Current status IN_PROGRESS, the expected end has passed, uploads are open, and the share's team has since sent a counted report elsewhere.",الحالة الحالية قيد التنفيذ، ومضى التاريخ المتوقع للانتهاء، والاستقبال مفتوح، وأرسل فريق الحصة بعدها بلاغاً محتسباً من مكان آخر.
+remaining_nets,,Remaining nets,الناموسيات المتبقية,"Planned nets minus nets given, never below zero; 0 once finished.",الناموسيات المخططة ناقص الموزعة، ولا تقل عن صفر؛ وصفر عند الانتهاء.
+remaining_nets,itn_team_progress,Remaining nets,الناموسيات المتبقية,Remaining nets over the team's unfinished shares.,الناموسيات المتبقية في حصص الفريق غير المنتهية.
+expected_nets_d1,,Nets expected by day 1,ناموسيات متوقعة يوم 1,Nets expected given by the end of day 1: the share's plan spread evenly over its days.,الناموسيات المتوقع توزيعها حتى نهاية اليوم 1: خطة الحصة موزعة بالتساوي على أيامها.
+expected_nets_d2,,Nets expected by day 2,ناموسيات متوقعة يوم 2,Nets expected given by the end of day 2: the share's plan spread evenly over its days.,الناموسيات المتوقع توزيعها حتى نهاية اليوم 2: خطة الحصة موزعة بالتساوي على أيامها.
+expected_nets_d3,,Nets expected by day 3,ناموسيات متوقعة يوم 3,Nets expected given by the end of day 3: the share's plan spread evenly over its days.,الناموسيات المتوقع توزيعها حتى نهاية اليوم 3: خطة الحصة موزعة بالتساوي على أيامها.
+expected_nets_d4,,Nets expected by day 4,ناموسيات متوقعة يوم 4,Nets expected given by the end of day 4: the share's plan spread evenly over its days.,الناموسيات المتوقع توزيعها حتى نهاية اليوم 4: خطة الحصة موزعة بالتساوي على أيامها.
+expected_nets_d5,,Nets expected by day 5,ناموسيات متوقعة يوم 5,Nets expected given by the end of day 5: the share's plan spread evenly over its days.,الناموسيات المتوقع توزيعها حتى نهاية اليوم 5: خطة الحصة موزعة بالتساوي على أيامها.
+expected_nets_d6,,Nets expected by day 6,ناموسيات متوقعة يوم 6,Nets expected given by the end of day 6: the share's plan spread evenly over its days.,الناموسيات المتوقع توزيعها حتى نهاية اليوم 6: خطة الحصة موزعة بالتساوي على أيامها.
+expected_people_d1,,People expected by day 1,أفراد متوقعون يوم 1,People expected reached by the end of day 1: the share's plan spread evenly over its days.,الأفراد المتوقع الوصول إليهم حتى نهاية اليوم 1: خطة الحصة موزعة بالتساوي على أيامها.
+expected_people_d2,,People expected by day 2,أفراد متوقعون يوم 2,People expected reached by the end of day 2: the share's plan spread evenly over its days.,الأفراد المتوقع الوصول إليهم حتى نهاية اليوم 2: خطة الحصة موزعة بالتساوي على أيامها.
+expected_people_d3,,People expected by day 3,أفراد متوقعون يوم 3,People expected reached by the end of day 3: the share's plan spread evenly over its days.,الأفراد المتوقع الوصول إليهم حتى نهاية اليوم 3: خطة الحصة موزعة بالتساوي على أيامها.
+expected_people_d4,,People expected by day 4,أفراد متوقعون يوم 4,People expected reached by the end of day 4: the share's plan spread evenly over its days.,الأفراد المتوقع الوصول إليهم حتى نهاية اليوم 4: خطة الحصة موزعة بالتساوي على أيامها.
+expected_people_d5,,People expected by day 5,أفراد متوقعون يوم 5,People expected reached by the end of day 5: the share's plan spread evenly over its days.,الأفراد المتوقع الوصول إليهم حتى نهاية اليوم 5: خطة الحصة موزعة بالتساوي على أيامها.
+expected_people_d6,,People expected by day 6,أفراد متوقعون يوم 6,People expected reached by the end of day 6: the share's plan spread evenly over its days.,الأفراد المتوقع الوصول إليهم حتى نهاية اليوم 6: خطة الحصة موزعة بالتساوي على أيامها.
+flag_nets_outside_band,,Nets outside the plan band,ناموسيات خارج النطاق,"Share whose current status is DONE, with nets outside {plan_ratio_low:%} to {plan_ratio_high:%} of plan.",حصة حالتها الحالية منجزة وناموسياتها خارج {plan_ratio_low:%} إلى {plan_ratio_high:%} من الخطة.
+flag_nets_outside_wide_band,,Nets outside the wide band,ناموسيات خارج النطاق الأوسع,"Share whose current status is DONE, with nets outside {plan_ratio_wide_low:%} to {plan_ratio_wide_high:%} of plan.",حصة حالتها الحالية منجزة وناموسياتها خارج {plan_ratio_wide_low:%} إلى {plan_ratio_wide_high:%} من الخطة.
+flag_people_outside_band,,People outside the plan band,أفراد خارج النطاق,"Share whose current status is DONE, with people outside {plan_ratio_low:%} to {plan_ratio_high:%} of plan.",حصة حالتها الحالية منجزة وأفرادها خارج {plan_ratio_low:%} إلى {plan_ratio_high:%} من الخطة.
+flag_people_outside_wide_band,,People outside the wide band,أفراد خارج النطاق الأوسع,"Share whose current status is DONE, with people outside {plan_ratio_wide_low:%} to {plan_ratio_wide_high:%} of plan.",حصة حالتها الحالية منجزة وأفرادها خارج {plan_ratio_wide_low:%} إلى {plan_ratio_wide_high:%} من الخطة.
+flag_people_per_net,,People per net off,أفراد لكل ناموسية,"Share whose current status is DONE, with people per net outside {people_per_net_low} to {people_per_net_high}.",حصة حالتها الحالية منجزة وعدد الأفراد لكل ناموسية فيها خارج {people_per_net_low} إلى {people_per_net_high}.
+flag_people_per_net_strong,,People per net far off,أفراد لكل ناموسية بقوة,"Share whose current status is DONE, with people per net outside {people_per_net_strong_low} to {people_per_net_strong_high}.",حصة حالتها الحالية منجزة وعدد الأفراد لكل ناموسية فيها خارج {people_per_net_strong_low} إلى {people_per_net_strong_high}.
+flag_done_empty,,Done with no households,منجزة بلا منازل,"Share whose current status is DONE, with no household rows.",حصة حالتها الحالية منجزة بلا صفوف منازل.
+flag_no_under5,,Village with no under-5,بلا أطفال,Share whose current status is DONE with {village_check_min_households} or more households and no child under five recorded.,حصة حالتها الحالية منجزة فيها {village_check_min_households} منازل أو أكثر ولم يُسجل فيها أطفال دون الخامسة.
+run_id,,Run,رقم الدورة,Number of the refresh run.,رقم دورة التحديث.
+started_at,,Refresh started,بدء التحديث,When the refresh run started (UTC).,وقت بدء دورة التحديث (بتوقيت غرينتش).
+outcome,,Outcome,النتيجة,"What the run did: succeeded, no_change, settling, skipped, failed, or rebuilt.",ما فعلته الدورة: نجحت، لا جديد، انتظار، تخطي، فشل، أو إعادة بناء.
+newest_source_at,,Newest upload,أحدث بلاغ,Newest server save time of an ITNS2026 distribution upload when the run read the source (UTC); a released held upload counts at its release.,أحدث وقت حفظ على الخادم لبلاغ توزيع في الحملة عند قراءة الدورة للمصدر (بتوقيت غرينتش)؛ ويُحسب البلاغ المحتجز بوقت إطلاقه.
+source_synced_at,,Last sync,آخر مزامنة,Newest sync time of the source tables (UTC).,آخر وقت مزامنة لجداول المصدر (بتوقيت غرينتش).
+check_results,,Check results,نتائج الفحوص,"Each check's failing count, as JSON.",عدد حالات الفشل لكل فحص.
+candidate_counts,,Candidate counts,أعداد الحالات,"Reserved for the run's candidate counts, as JSON; not filled yet.",مخصص لأعداد الحالات في الدورة بصيغة JSON؛ لا يُملأ بعد.
+message,,Message,الرسالة,"What happened, in words.",ما حدث، بالكلمات.
+shares,,Shares,الحصص,Plan shares of the team.,حصص خطة الفريق.
+shares_reported,,Shares reported,حصص أُبلغ عنها,Team shares with a counted report.,حصص الفريق التي لها بلاغ محتسب.
+shares_finished,,Shares finished,حصص منتهية,Team shares finished.,حصص الفريق المنتهية.
+first_day,,First day,أول يوم,First planned day of the team's route.,أول يوم مخطط في خط سير الفريق.
+last_day,,Last day,آخر يوم,Last expected end day of the team's route.,آخر يوم نهاية متوقع في خط سير الفريق.
+route_days,,Route days,أيام خط السير,Days the route gives the team.,الأيام التي يمنحها خط السير للفريق.
+daily_target_nets,,Daily target (nets),هدف الناموسيات اليومي,Planned nets per route day.,الناموسيات المخططة لكل يوم من خط السير.
+daily_target_people,,Daily target (people),هدف الأفراد اليومي,Planned people per route day.,الأفراد المخططون لكل يوم من خط السير.
+day1_date,,Day 1 date,تاريخ اليوم الأول,"Date of the team's day 1, after any go-live shift.",تاريخ اليوم الأول للفريق بعد أي تأخير لبدء الاستقبال.
+days_left,,Days left,الأيام المتبقية,"Days left in the phase, today included: 6 minus the days since the team's day 1 (Yemen date, at the last refresh). Before dates exist: 6 minus its highest reported workday.",الأيام المتبقية في المرحلة بما فيها اليوم: 6 ناقص الأيام المنقضية منذ اليوم الأول للفريق (بتاريخ اليمن عند آخر تحديث). وقبل تحديد التواريخ: 6 ناقص أعلى يوم عمل أبلغ عنه.
+workdays,,Workdays,أيام العمل,Workdays with the team's own counted households.,أيام العمل التي فيها منازل محتسبة سجلها الفريق.
+remaining_people,,Remaining people,الأفراد المتبقون,"Over the team's unfinished shares: planned people minus the people reached there by any team, never below zero per share.",في حصص الفريق غير المنتهية: الأفراد المخططون ناقص من وصلتهم أي فرق فيها، ولا يقل عن صفر لكل حصة.
+remaining_households,,Remaining households,المنازل المتبقية,"Over the team's unfinished shares: listed households minus the households recorded there by any team, never below zero per share.",في حصص الفريق غير المنتهية: منازل القائمة ناقص المنازل التي سجلتها أي فرق فيها، ولا يقل عن صفر لكل حصة.
+pace_people,,People a day,الأفراد في اليوم,"People in the team's own counted household rows per workday with households, wherever it worked.",الأفراد في صفوف المنازل المحتسبة التي سجلها الفريق لكل يوم عمل فيه منازل، أينما عمل.
+pace_nets,,Nets a day,الناموسيات في اليوم,"Nets in the team's own counted household rows per workday with households, wherever it worked.",الناموسيات في صفوف المنازل المحتسبة التي سجلها الفريق لكل يوم عمل فيه منازل، أينما عمل.
+pace_households,,Households a day,المنازل في اليوم,"The team's own counted household rows per workday with households, wherever it worked.",صفوف المنازل المحتسبة التي سجلها الفريق لكل يوم عمل فيه منازل، أينما عمل.
+pace_source,,Pace source,مصدر الوتيرة,"Pace the people forecast uses: so far = the team's own; past = its districts' past pace, before it has its own. Nets and households wait for the team's own pace.",الوتيرة التي يستخدمها توقع الأفراد: so far وتيرة الفريق؛ past وتيرة مديرياته السابقة قبل أن تتوفر له وتيرة. أما الناموسيات والمنازل فتنتظر وتيرة الفريق.
+pace_against_past,,Pace against past,الوتيرة مقابل السابقة,The team's people per workday divided by the past pace.,أفراد الفريق في يوم العمل مقسوماً على الوتيرة السابقة.
+days_needed_people,,Days needed (people),أيام لازمة (أفراد),"Days the remaining people need at the team's pace so far, or at its past pace before it has one.",الأيام اللازمة للأفراد المتبقين بوتيرة الفريق حتى الآن، أو بوتيرته السابقة قبل أن تتوفر له وتيرة.
+days_needed_nets,,Days needed (nets),أيام لازمة (ناموسيات),Days the remaining nets need at the team's pace so far; empty until the team has a pace.,الأيام اللازمة للناموسيات المتبقية بوتيرة الفريق حتى الآن؛ وفارغ حتى تتوفر للفريق وتيرة.
+days_needed_households,,Days needed (households),أيام لازمة (منازل),Days the remaining households need at the team's pace so far; empty until the team has a pace.,الأيام اللازمة للمنازل المتبقية بوتيرة الفريق حتى الآن؛ وفارغ حتى تتوفر للفريق وتيرة.
+spare_days,,Spare days,أيام فائضة أو ناقصة,"Days left minus the days the remaining people need (the team's pace so far, or its past pace before it has one); negative means short of days.",الأيام المتبقية ناقص الأيام اللازمة للأفراد المتبقين (بوتيرة الفريق، أو بوتيرته السابقة قبل توفرها)؛ والسالب يعني نقصاً في الأيام.
+short_people,,Short (people),لن يكمل (أفراد),The remaining people need more days than are left.,الأفراد المتبقون يحتاجون أياماً أكثر مما تبقى.
+short_nets,,Short (nets),لن يكمل (ناموسيات),The remaining nets need more days than are left; false until the team has a pace.,الناموسيات المتبقية تحتاج أياماً أكثر مما تبقى؛ وخطأ حتى تتوفر للفريق وتيرة.
+short_households,,Short (households),لن يكمل (منازل),The remaining households need more days than are left; false until the team has a pace.,المنازل المتبقية تحتاج أياماً أكثر مما تبقى؛ وخطأ حتى تتوفر للفريق وتيرة.
+subdistrict_code,,Subdistrict code,رمز العزلة,Subdistrict (uzla) code.,رمز العزلة.
+district_code,,District code,رمز المديرية,District code; the past pace is set per district code.,رمز المديرية؛ وتُحدد الوتيرة السابقة لكل رمز مديرية.
+governorate_code,,Governorate code,رمز المحافظة,Governorate code.,رمز المحافظة.
+phase_source,,Phase source,مصدر المرحلة,"Where the phase comes from: properties_map (the assignment's plan values), or team when those hold no valid phase and the team's phase is used; empty when neither applies.",مصدر المرحلة: properties_map (قيم خطة الإسناد)، أو team عندما لا تحمل مرحلة صالحة فتُستخدم مرحلة الفريق؛ وفارغ إذا لم ينطبق أي منهما.
+supervisor_name,,Supervisor team name,اسم فريق المشرف,Name of the supervisor team in DataRun.,اسم فريق المشرف في داتا رن.
+warehouse_name,,Warehouse name,اسم المخزن,Name of the field warehouse the team receives nets from.,اسم المخزن الميداني الذي يستلم منه الفريق.
+end_day_source,,End day source,مصدر يوم النهاية,"How the expected end day was set: route spacing, the day before the team's next planned start.",كيف حُدد يوم النهاية المتوقع: تباعد خط السير، أي اليوم السابق للبدء المخطط التالي للفريق نفسه.
+plan_source,,Plan source,مصدر الخطة,properties_map when the assignment carries plan values in DataRun; empty when it has none.,properties_map عندما يحمل الإسناد قيم خطة في داتا رن؛ وفارغ إذا لم تكن له خطة.
+latitude,,Latitude,خط العرض,"Village latitude from the assignment's plan values, when given.",خط عرض القرية من قيم خطة الإسناد إن وُجد.
+longitude,,Longitude,خط الطول,"Village longitude from the assignment's plan values, when given.",خط طول القرية من قيم خطة الإسناد إن وُجد.
+assignment_created_at,,Assignment created,إنشاء الإسناد,When the assignment was created in DataRun (UTC).,وقت إنشاء الإسناد في داتا رن (بتوقيت غرينتش).
+go_live_scope,,Go-live rule scope,نطاق قاعدة بدء الاستقبال,Which go-live rule applies: area (a rule for an org unit in the village's path) or campaign (the campaign-wide rule).,القاعدة المطبقة لبدء الاستقبال: area (قاعدة لوحدة إدارية في مسار القرية) أو campaign (القاعدة العامة للحملة).

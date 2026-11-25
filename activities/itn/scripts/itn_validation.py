@@ -183,6 +183,9 @@ DELETE FROM "{TGT}".itn_parameter;
 INSERT INTO "{TGT}".itn_parameter (parameter, phase, day, scope, value, note)
 SELECT parameter, phase, day, scope, value, note FROM itn_work.itn_parameter
 WHERE parameter NOT IN ('past_pace_people', 'distribution_date', 'phase_start', 'declared_test');
+DELETE FROM "{TGT}".itn_column_description;
+INSERT INTO "{TGT}".itn_column_description (column_name, relation, label_en, label_ar, description_en, description_ar)
+SELECT column_name, relation, label_en, label_ar, description_en, description_ar FROM itn_work.itn_column_description;
 """ + ''.join(f"INSERT INTO \"{TGT}\".itn_parameter (parameter, phase, day, scope, value, note) VALUES "
               f"('phase_start', {p}, 0, '', '{d}', 'Dec 2024 phase activity start');\n" for p, d in DAY1.items())
              + 'COMMIT;\n', SRC, TGT)

@@ -167,6 +167,7 @@ them before writing anything. They hold no personal data.
 | Table | One row per | Columns |
 | --- | --- | --- |
 | `itn_parameter` | parameter, optionally per phase, day or scope | `parameter`, `phase`, `day`, `scope` (a district code or a submission uid), `value`. It holds the highlight thresholds, each phase's first day or distribution-day dates, any submissions the owner declares as tests, and each district's past pace. |
+| `itn_column_description` | output column, optionally per relation | `column_name`, `relation`, labels and plain descriptions in English and Arabic: what each output shows for the column (header, hover text, Excel note, column comment). Descriptions cite thresholds as `{parameter}`. |
 | `itn_officer_team` | team | `team_uid`, `officer_code`. The file lists every supervisor, written from DataRun by `itn.py officer-list`; the operation room types an officer code next to each, and the load expands it to the supervisor's teams. A row may also name a team or warehouse. Rows still empty keep the supervisor as officer. A team with two officers fails the check. |
 
 **Past pace.** Each district's median people served per team per reported day

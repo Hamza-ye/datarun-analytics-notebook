@@ -4,9 +4,10 @@
         < activities/itn/dashboards/validate_itn_operations_dashboard.py
 
 Checks: the dashboard exists and is unpublished; the six datasets exist on itn_work with a 10-minute cache; every
-saved metric runs against its dataset; every chart is attached, points at an ITN dataset and parses; the eight shared
-native filters target the operational datasets. With `--review` after `python -`, it checks the review copy on
-itn_review instead.
+saved metric runs against its dataset and has a description; every column carries the label and description now in
+itn_column_text (a difference means the apply script must be rerun); every chart is attached, points at an ITN
+dataset and parses; the eight shared native filters target the operational datasets and have descriptions. With
+`--review` after `python -`, it checks the review copy on itn_review instead.
 """
 import json
 import sys
@@ -46,6 +47,18 @@ with app.app_context():
         with d.database.get_sqla_engine() as engine:
             with engine.connect() as conn:
                 rows = conn.execute(text(f'SELECT count(*) FROM "{SCHEMA}"."{name}"')).scalar()
+                texts = {r['column_name']: r for r in conn.execute(text(
+                    f'SELECT column_name, label_en, description FROM "{SCHEMA}".itn_column_text WHERE relation = :r'),
+                    {'r': name}).mappings()}
+                stale = [c.column_name for c in d.columns if c.column_name not in texts
+                         or (c.verbose_name, c.description) != (texts[c.column_name]['label_en'],
+                                                                texts[c.column_name]['description'])]
+                if stale:
+                    problems.append(f'{name}: {len(stale)} columns without their current label and description '
+                                    f'(rerun the apply script): {", ".join(stale[:8])}')
+                undescribed = [m.metric_name for m in d.metrics if not (m.description or '').strip()]
+                if undescribed:
+                    problems.append(f'{name}: metrics without a description: {", ".join(undescribed)}')
                 for m in d.metrics:
                     metric_count += 1
                     try:
@@ -72,6 +85,8 @@ with app.app_context():
     for f in filters:
         if len(f.get('targets', [])) < 3:
             problems.append(f"filter {f['name']} does not target the operational datasets")
+        if not (f.get('description') or '').strip():
+            problems.append(f"filter {f['name']} has no description")
 
     for p in problems:
         print(f'PROBLEM {p}')

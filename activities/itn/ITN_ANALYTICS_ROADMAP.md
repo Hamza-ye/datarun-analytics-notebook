@@ -257,6 +257,17 @@ Works the post-phase review pass.
   - **Generated data** is used only where no past record fits.
   - **Names** in replayed data stay on the analytics server. Past identifiers
     stay inside the replay and never link households across campaigns.
+- **Column and metric descriptions.** Every column and metric an output shows
+  has a label and a plain description in English and Arabic, shown when
+  hovering its header (owner, 2026-11-25).
+  - Column texts live only in
+    [inputs/itn_column_descriptions.csv](inputs/README.md). The build publishes
+    them as column comments and `itn_column_text`, which the dashboard,
+    workbooks and deck read.
+  - Metric texts live with their metric, in the dashboard apply script.
+  - A threshold is cited as `{parameter}`, never copied.
+  - The build check (step 45) fails on a column without texts, and the
+    dashboard validator on a missing or out-of-date description.
 - **Superset.**
   - Follow [superset-lab/START_HERE.md](../../superset-lab/START_HERE.md) and the
     dataset metadata workflow. Build with Python scripts in the Superset app

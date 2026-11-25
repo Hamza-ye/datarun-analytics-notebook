@@ -13,6 +13,7 @@ Usage:
     python3 activities/itn/scripts/itn.py build [--target live|rehearsal|review]
     python3 activities/itn/scripts/itn.py load-inputs [--target live|rehearsal|review] [--dry-run]
     python3 activities/itn/scripts/itn.py check [--target live|rehearsal|review]
+    python3 activities/itn/scripts/itn.py describe [--target live|rehearsal|review]
     python3 activities/itn/scripts/itn.py officer-list
     python3 activities/itn/scripts/itn.py list-health [--phase 0|1|2|3] [--out DIR]
     python3 activities/itn/scripts/itn.py rehearsal [--volume]
@@ -64,9 +65,14 @@ BUILD_STEPS = [
     '41_check_itn_locality_progress.sql',
     '42_build_itn_team_progress.sql',
     '43_check_itn_team_progress.sql',
+    '44_build_itn_column_descriptions.sql',
+    '45_check_itn_column_descriptions.sql',
     '60_build_itn_refresh.sql',
 ]
 CHECKS = [s for s in BUILD_STEPS if '_check_' in s]
+DESCRIBE_STEP = '44_build_itn_column_descriptions.sql'  # rerun after every input load: texts cite thresholds
+DESCRIPTION_COLUMNS = ['column', 'relation', 'label_en', 'label_ar', 'description_en', 'description_ar']
+PLACEHOLDER = re.compile(r'\{[^{}]*\}')
 
 THRESHOLDS = {'plan_ratio_low', 'plan_ratio_high', 'plan_ratio_wide_low', 'plan_ratio_wide_high',
               'people_per_net_low', 'people_per_net_high', 'people_per_net_strong_low', 'people_per_net_strong_high',
@@ -173,7 +179,8 @@ SELECT 'submission', ds.uid, '' FROM :"src".data_submission ds WHERE ds.activity
 
 
 def build_inputs(src, tgt):
-    """Validate the input files; return (parameter rows, officer rows, warnings). Raise InputError on any error."""
+    """Validate the input files; return (parameter rows, officer rows, description rows, warnings). Raise InputError
+    on any error."""
     found = lookups(src, tgt)
     errors, warnings, params, officers = [], [], {}, []
 
@@ -267,10 +274,43 @@ def build_inputs(src, tgt):
         warnings.append(f'itn_officer_team.csv: {waiting} rows have no officer yet; their teams keep the supervisor '
                         f'code as officer')
 
+    descriptions = column_descriptions(errors)
     if errors:
         raise InputError('\n'.join(errors))
     rows = [(k[0], k[1], k[2], k[3], v, n) for k, (v, n) in sorted(params.items())]
-    return rows, officers, warnings
+    return rows, officers, descriptions, warnings
+
+
+def column_descriptions(errors):
+    """Rows of itn_column_descriptions.csv in DESCRIPTION_COLUMNS order; problems are appended to errors. Whether
+    every output column is described is checked in the database, against the built relations (step 45)."""
+    file, seen, out = 'itn_column_descriptions.csv', set(), []
+    rows = read_csv(file)
+    if rows and set(DESCRIPTION_COLUMNS) - set(rows[0][1]):
+        errors.append(f'{file}: the header must be {",".join(DESCRIPTION_COLUMNS)}')
+        return out
+    for row, r in rows:
+        where, key = f'{file} row {row}', (r['column'], r['relation'])
+        if not re.fullmatch(r'[a-z_][a-z0-9_]*', r['column']) or not re.fullmatch(r'(itn_[a-z0-9_]+)?', r['relation']):
+            errors.append(f'{where}: column must be a column name, and relation empty or an itn_ relation name')
+            continue
+        if key in seen:
+            errors.append(f'{where}: {r["column"]} {r["relation"] or "(every relation)"} is given twice')
+            continue
+        seen.add(key)
+        if not all(r[c] for c in DESCRIPTION_COLUMNS[2:]):
+            errors.append(f'{where}: {r["column"]} needs both labels and both descriptions')
+            continue
+        if any(ch in r[c] for c in DESCRIPTION_COLUMNS[2:] for ch in '\t\r\n'):
+            errors.append(f'{where}: {r["column"]}: each label and description is one line, without tabs')
+            continue
+        for text in (r['description_en'], r['description_ar']):
+            for p in PLACEHOLDER.findall(text):
+                name = re.fullmatch(r'\{([a-z0-9_]+)(:%)?\}', p)
+                if not name or name.group(1) not in THRESHOLDS:
+                    errors.append(f'{where}: {p} is not a threshold of itn_parameter.csv (write {{name}} or {{name:%}})')
+        out.append([r[c] for c in DESCRIPTION_COLUMNS])
+    return out
 
 
 def csv_block(rows):
@@ -279,15 +319,53 @@ def csv_block(rows):
     return buf.getvalue()
 
 
+def description_sql(descriptions):
+    """SQL that replaces the target's itn_column_description with the given rows, inside the caller's transaction."""
+    return f"""CREATE TEMP TABLE stage_description (column_name text, relation text, label_en text, label_ar text,
+                                     description_en text, description_ar text) ON COMMIT DROP;
+COPY stage_description FROM STDIN WITH (FORMAT csv, FORCE_NOT_NULL (relation));
+{csv_block(descriptions)}\\.
+WITH changed AS (
+    INSERT INTO :"tgt".itn_column_description AS d (column_name, relation, label_en, label_ar, description_en, description_ar)
+    SELECT column_name, relation, label_en, label_ar, description_en, description_ar FROM stage_description
+    ON CONFLICT (column_name, relation) DO UPDATE SET label_en = excluded.label_en, label_ar = excluded.label_ar,
+        description_en = excluded.description_en, description_ar = excluded.description_ar, loaded_at = now()
+    WHERE (d.label_en, d.label_ar, d.description_en, d.description_ar)
+          IS DISTINCT FROM (excluded.label_en, excluded.label_ar, excluded.description_en, excluded.description_ar)
+    RETURNING (xmax = 0) AS inserted),
+removed AS (
+    DELETE FROM :"tgt".itn_column_description d WHERE NOT EXISTS (
+        SELECT 1 FROM stage_description s WHERE (s.column_name, s.relation) = (d.column_name, d.relation))
+    RETURNING 1)
+SELECT format('itn_column_description: %s added, %s changed, %s removed',
+              (SELECT count(*) FILTER (WHERE inserted) FROM changed), (SELECT count(*) FILTER (WHERE NOT inserted) FROM changed),
+              (SELECT count(*) FROM removed));
+"""
+
+
+def describe(src, tgt):
+    """Load only the column descriptions and publish them (step 44). Safe on every target: parameters, including a
+    review or rehearsal build's own calendar, are left as they are."""
+    print('== describe')
+    errors = []
+    descriptions = column_descriptions(errors)
+    if errors:
+        sys.exit('Descriptions refused, nothing was written:\n' + '\n'.join(errors))
+    print(psql("\\set ON_ERROR_STOP on\nBEGIN;\n" + description_sql(descriptions) + "COMMIT;\n", src, tgt,
+               tuples=True).rstrip())
+    run_file(DESCRIBE_STEP, src, tgt)
+
+
 def load_inputs(src, tgt, dry_run=False):
     print('== load-inputs')
     try:
-        params, officers, warnings = build_inputs(src, tgt)
+        params, officers, descriptions, warnings = build_inputs(src, tgt)
     except InputError as e:
         sys.exit(f'Inputs refused, nothing was written:\n{e}')
     for w in warnings:
         print(f'warning: {w}')
-    print(f'{len(params)} parameter rows and {len(officers)} officer-team rows are valid.')
+    print(f'{len(params)} parameter rows, {len(officers)} officer-team rows and {len(descriptions)} column '
+          f'descriptions are valid.')
     if dry_run:
         return
     sql = f"""\\set ON_ERROR_STOP on
@@ -325,7 +403,7 @@ removed AS (
 SELECT format('itn_officer_team: %s added, %s changed, %s removed',
               (SELECT count(*) FILTER (WHERE inserted) FROM changed), (SELECT count(*) FILTER (WHERE NOT inserted) FROM changed),
               (SELECT count(*) FROM removed));
-COMMIT;
+{description_sql(descriptions)}COMMIT;
 """
     print(psql(sql, src, tgt, tuples=True).rstrip())
 
@@ -518,6 +596,8 @@ def main():
     p = sub.add_parser('refresh', help='run itn_refresh() once and show its log row')
     p.add_argument('--target', choices=TARGETS, default='live')
     p.add_argument('--force', action='store_true', help='refresh even without newer source rows or while a sync settles')
+    p = sub.add_parser('describe', help='publish inputs/itn_column_descriptions.csv only (column texts), on any target')
+    p.add_argument('--target', choices=TARGETS, default='live')
     for name in ('build', 'load-inputs', 'check'):
         p = sub.add_parser(name)
         p.add_argument('--target', choices=TARGETS, default='live')
@@ -546,6 +626,10 @@ def main():
         itn_review.review_data('generated' if args.generated else 'legacy', args.complete, args.history)
         return
     src, tgt = TARGETS[getattr(args, 'target', 'live')]
+    if args.command in ('build', 'load-inputs') and args.target != 'live' and not getattr(args, 'dry_run', False):
+        sys.exit(f'{args.command} --target {args.target} would replace the calendar that build sets for itself. '
+                 f'Rebuild it with itn.py {"review-data" if args.target == "review" else "rehearsal"}, or publish '
+                 f'changed column texts with itn.py describe --target {args.target}.')
     global INPUTS
     if getattr(args, 'inputs', None):
         INPUTS = args.inputs.resolve()
@@ -562,11 +646,14 @@ def main():
         itn_briefing.briefing(src, tgt, args.phase, args.out, label)
     elif args.command == 'refresh':
         print(refresh(src, tgt, args.force))
+    elif args.command == 'describe':
+        describe(src, tgt)
     elif args.command == 'list-health':
         list_health(src, tgt, args.phase, args.out)
     elif args.command == 'load-inputs':
         load_inputs(src, tgt, args.dry_run)
         if not args.dry_run:  # new labels reach the facts only through a refresh (contract, input refresh)
+            run_file(DESCRIBE_STEP, src, tgt)
             print(refresh(src, tgt, force=True))
     elif args.command == 'check':
         for name in CHECKS:

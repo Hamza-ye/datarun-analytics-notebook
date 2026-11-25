@@ -2,6 +2,7 @@
 -- Contract: activities/itn/ITN_OPERATIONAL_ANALYTICS_CONTRACT.md (Inputs, Calendar). Every plan input reaches the
 -- analytics through itn_assignment_context; its sources may change behind it, its columns and key do not.
 -- Psql variables: src (source schema: public, or itn_rehearsal_src), tgt (target schema), activity_uid.
+-- Column labels and descriptions: inputs/itn_column_descriptions.csv, set as comments by step 44.
 
 \set ON_ERROR_STOP on
 BEGIN;
@@ -208,22 +209,5 @@ COMMENT ON VIEW :"tgt".itn_assignment_context IS
   'from assignment.properties_map (plan_source); supervisor from team_managed_teams; warehouse from the team''s '
   'receipt-form assignment; expected end from route spacing; past pace and officers from the tracked inputs; '
   'go-live from DataRun''s go-live rules.';
-COMMENT ON COLUMN :"tgt".itn_assignment_context.start_date IS
-  'The planned day''s date in the phase calendar, moved later by as many days as uploads open after the phase''s '
-  'first day for this area (go-live rule). A phase without dates uses the day an area rule opens uploads, if any.';
-COMMENT ON COLUMN :"tgt".itn_assignment_context.go_live_at IS
-  'When DataRun starts accepting this locality''s distribution uploads (UTC): the applicable go-live rule, as '
-  'GoLivePolicy picks it. Null when the campaign has no rule.';
-COMMENT ON COLUMN :"tgt".itn_assignment_context.go_live_scope IS
-  'area (a rule for an org unit in the locality''s path) or campaign (the campaign-wide rule).';
-COMMENT ON COLUMN :"tgt".itn_assignment_context.uploads_open IS
-  'The go-live time has passed, or there is no rule. Evaluated when read; lateness counts only while true.';
-COMMENT ON COLUMN :"tgt".itn_assignment_context.phase_source IS
-  'properties_map, or team when the assignment has no plan values and its team''s phase is used.';
-COMMENT ON COLUMN :"tgt".itn_assignment_context.listed_households IS
-  'List entries on the locality that existed before the campaign (reference_entry with no first activity), counted '
-  'once per locality: on its first share (earliest plan-carrying start), and 0 on any other assignment there.';
-COMMENT ON COLUMN :"tgt".itn_assignment_context.days_at_past_pace IS
-  'Planned people divided by the district''s past pace in people per team-day (contract, Past pace).';
 
 COMMIT;

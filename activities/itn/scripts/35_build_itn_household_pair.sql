@@ -7,6 +7,7 @@
 -- for one household recorded twice than among the others (Fellegi-Sunter). Weights and the two thresholds are
 -- itn_parameter rows written by `itn.py calibrate-duplicates` from the reviewed past campaigns (itn014).
 -- Needs the fuzzystrmatch extension (operations/install_matching_extensions.sql). Psql variables: tgt.
+-- Column labels and descriptions: inputs/itn_column_descriptions.csv, set as comments by step 44.
 
 \set ON_ERROR_STOP on
 BEGIN;
@@ -126,13 +127,6 @@ COMMENT ON MATERIALIZED VIEW :"tgt".itn_household_pair IS
   'entry or a name within two edits (key pair_key). Agreement on name, card, people, nets, team, workday, visit and '
   'list entry, a combined score with weights calibrated on the reviewed past campaigns, and likely or possible flags '
   '(contract, Household checks; itn014). Candidates for follow-up, not proof.';
-COMMENT ON COLUMN :"tgt".itn_household_pair.score IS
-  'Sum of the weights of each agreement and disagreement (itn_parameter dup_w_*): log2 of how much likelier it is '
-  'among household pairs the past reviews removed as recorded twice than among the others.';
-COMMENT ON COLUMN :"tgt".itn_household_pair.likely_duplicate IS
-  'score at or above dup_score_likely: high precision on the past campaigns (itn014).';
-COMMENT ON COLUMN :"tgt".itn_household_pair.possible_duplicate IS
-  'score at or above dup_score_possible but below dup_score_likely: worth a look, lower precision.';
 
 -- A plain view over the materialized view, for Excel's Power Query: its PostgreSQL navigation may list only tables
 -- and views. Dropped and recreated with the view above.

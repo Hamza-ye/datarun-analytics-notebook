@@ -13,8 +13,9 @@ structure the operation room's earlier monitoring workbooks used, with PostgreSQ
 
 - **Officers:** an officer's workbook holds only that officer's teams. Until officers are set, a supervisor code
   works, since teams without an officer keep their supervisor's code.
-- **Layout:** headers are Arabic and sheets read right to left. Red marks late or short rows, green finished villages,
-  amber candidates to look at.
+- **Layout:** headers are Arabic, and hovering a header shows what the column means (from
+  [inputs/itn_column_descriptions.csv](../inputs/README.md)). Sheets read right to left. Red marks late or short rows,
+  green finished villages, amber candidates to look at.
 - **Pre-filled:** each file holds the rows its queries returned when it was written, so it reads before its first
   refresh.
 

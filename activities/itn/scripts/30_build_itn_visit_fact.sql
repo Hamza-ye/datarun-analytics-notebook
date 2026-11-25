@@ -5,6 +5,7 @@
 -- Psql variables: src, tgt, activity_uid. Materialized so readers keep data during a concurrent refresh; the unique
 -- index is the grain test. The build drops and recreates it while nothing reads it; once Superset or Excel read it,
 -- a definition change becomes a planned migration (refreshes never drop it).
+-- Column labels and descriptions: inputs/itn_column_descriptions.csv, set as comments by step 44.
 
 \set ON_ERROR_STOP on
 BEGIN;
@@ -185,9 +186,5 @@ COMMENT ON MATERIALIZED VIEW :"tgt".itn_visit_fact IS
   'ITN visit fact: one row per active ITNS2026 distribution submission (key submission_uid). "Fact" means observed '
   'source-grain rows, not final truth. Team columns are the submitting team (credit follows the record); place and '
   'plan columns are labels from the locality''s share (the submitting team''s own share, else the first one).';
-COMMENT ON COLUMN :"tgt".itn_visit_fact.received_at IS
-  'Server arrival time in UTC: data_submission.created_date, or held_submission.received_at for a released upload.';
-COMMENT ON COLUMN :"tgt".itn_visit_fact.before_start IS
-  'Received before its phase''s first distribution day (Yemen date), or declared a test in itn_parameter.';
 
 COMMIT;
