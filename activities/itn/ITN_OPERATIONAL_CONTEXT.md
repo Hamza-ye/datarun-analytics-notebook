@@ -17,7 +17,7 @@ not confirmed.
 | Team leader (قائد فريق توزيع, FDTL) | Leads one team along a route of villages, records households and hands out coupons. The only role that submits distribution forms. | A team assigned the villages on its route (owner, DataRun) |
 | Distribution workers (عمال توزيع) | Two per team; hand nets to households from the team's vehicle (owner, documents) | Not represented; no submissions (owner) |
 | District team supervisor (مشرف فرق توزيع, DTS) | Supervises the teams of a field warehouse, usually 3–6 teams. Some supervisors also lead a team ("DTS & FDTL"). (documents) | A team that manages teams (`team_managed_teams`), is assigned the warehouse org unit and carries supervisor forms (owner; Dec 2024 precedent in DataRun) |
-| Field warehouse (المخزن الميداني) | A health facility or school that stores nets for its teams; run by a storekeeper (documents) | An org unit (owner) |
+| Field warehouse (المخزن الميداني) | A health facility or school that stores nets for its teams; run by a storekeeper (documents). Some small warehouses are groupings of two or three teams with no supervisor of their own: one team acts as supervisor and issues nets to itself and the others on the first day in one report, or each team supervises itself (owner, 2026-11-25) | An org unit assigned to its supervisor team, which manages the warehouse's teams (owner) |
 | Operation room (غرفة العمليات) | Follows teams during the campaign and acts on problems (owner) | Not represented |
 | Health offices, porters, guards, drivers | Support roles in the budget (documents) | Not represented |
 
@@ -62,6 +62,15 @@ team–warehouse links. (owner)
 - **Places.** The route's unit is the locality (محلة); its 11-digit code
   (`الكود`) is the DataRun village org-unit code. DataRun's tree is governorate
   → district → subdistrict (العزلة) → locality. (documents, DataRun)
+  - A village can hold several localities: its original settlement and those
+    built later. Planning documents may list them apart, the village's own
+    with an empty locality name; DataRun keeps them under the village's org
+    unit, so a locality is not a second level (owner, 2026-11-25).
+  - The link between DataRun and the planning and GIS files is the org unit's
+    code, which routes, plans and target files carry as `ppc` or `ppc_code`.
+    Older campaigns joined the names into one label, `{village}-{locality or
+    ppd}`. Check the convention against the file wherever it could change a
+    result (owner, 2026-11-25).
 - **Households.** Known across campaigns by the head's name within a
   locality; teams mostly select households by name. Coupon serials change
   every campaign, so they identify a coupon, not a household. The house code,

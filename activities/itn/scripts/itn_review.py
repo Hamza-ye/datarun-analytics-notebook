@@ -167,6 +167,117 @@ COMMIT;
 """, 'public', schema)
 
 
+# The Mar 2024 warehouse movements (itn015): one row per supervisor, warehouse, workday, movement type and team, with
+# its nets in totalitns. Each type becomes a 2026 ledger line (transaction, from_to).
+MOVEMENTS = (itn.DRIVE / 'itns-campaign-legacy-dbs' / 'extracted' / 'nmcpsysdb_2024-07-30'
+             / 'review.r_itns_kobo_region_wh_movement_staging_review_all.tsv')
+LEDGER_TYPES = {'initialbalance': ('opening', ''), 'deliveredtoteams': ('OUT', 'team'), 'returnfromteams': ('IN', 'team'),
+                'fromanotherregion': ('IN', 'other'), 'fromtehamaregion': ('IN', 'other'),
+                'toanotherregion': ('OUT', 'other'), 'closingbalance': ('closing', '')}
+ORDINAL = {'1st': 1, '2nd': 2, '3rd': 3, '4th': 4, '5th': 5, '6th': 6}
+
+
+def team_labels():
+    """Each 2026 field team's supervisor team uid, warehouse org unit uid and phase, from the input interface."""
+    out = {}
+    for line in itn.psql(f"""SELECT c.team_uid, coalesce(min(st.uid), ''), coalesce(min(ou.uid), ''), min(c.phase)
+FROM itn_work.itn_assignment_context c
+LEFT JOIN public.team st ON st.code = c.supervisor_team
+     AND st.activity_id = (SELECT id FROM public.activity WHERE uid = '{itn.ACTIVITY_UID}')
+LEFT JOIN public.org_unit ou ON ou.code = c.warehouse AND ou.level = 4
+GROUP BY c.team_uid;""", 'public', SRC, tuples=True, readonly=True).splitlines():
+        team, supervisor, warehouse, phase = line.split('\t')
+        out[team] = (supervisor, warehouse, int(phase))
+    return out
+
+
+def mar2024_ledger(history, records, places, day1, as_of):
+    """The Mar 2024 warehouse movements as 2026 ledger submissions (A3Ao5Dsxyac) on the review copy. A past team maps to
+    the 2026 team its replayed localities fall on most, whatever the review time; a past warehouse and supervisor map to
+    the warehouse and supervisor of the 2026 teams their past teams became. Returns (submission rows, value rows)."""
+    past = {v['visit_key']: v for v in read_tsv(history / 'mar2024' / 'visits.tsv',
+                                                ['visit_key', 'phase', 'team_code_raw', 'warehouse_id'])}
+    labels = team_labels()
+    team_votes, warehouse_votes = defaultdict(Counter), defaultdict(Counter)
+    for code, (campaign, rows, _, own_keys) in records.items():  # every locality the replay gives Mar 2024
+        if campaign != 'mar2024':
+            continue
+        team = places[code]['team_uid']
+        for key in {r['visit_key'] for r in rows} | own_keys:
+            v = past.get(key)
+            if not v:
+                continue
+            team_votes[(v['phase'], v['team_code_raw'])][team] += 1
+            if labels.get(team, ('', ''))[1]:
+                warehouse_votes[(v['phase'], v['warehouse_id'])][labels[team][1]] += 1
+    team_map = {k: c.most_common(1)[0][0] for k, c in team_votes.items()}
+    warehouse_map = {k: c.most_common(1)[0][0] for k, c in warehouse_votes.items()}
+    csv.field_size_limit(sys.maxsize)
+    with open(MOVEMENTS, encoding='utf-8') as f:
+        moves = [r for r in csv.DictReader(f, delimiter='\t')
+                 if r['deleted'].lower() not in ('t', 'true', '1') and r['movementtype'] in LEDGER_TYPES]
+    supervisor_votes = defaultdict(Counter)
+    for r in moves:
+        team = team_map.get((r['phase'], r['team_id']))
+        if team and labels.get(team, ('',))[0]:
+            supervisor_votes[(r['phase'], r['dtsidmov'])][labels[team][0]] += 1
+    supervisor_map = {k: c.most_common(1)[0][0] for k, c in supervisor_votes.items()}
+    phase_of = {labels[t][0]: labels[t][2] for t in labels if labels[t][0]}  # a 2026 supervisor's phase
+    subs, values, skipped, seen = [], [], Counter(), set()
+    for i, r in enumerate(moves):
+        transaction, from_to = LEDGER_TYPES[r['movementtype']]
+        workday = ORDINAL.get(r['workdayim'])
+        quantity = whole(r.get('totalitns'))
+        supervisor = supervisor_map.get((r['phase'], r['dtsidmov']))
+        warehouse = warehouse_map.get((r['phase'], r['whidimov']))
+        team = team_map.get((r['phase'], r['team_id'])) if from_to == 'team' else ''
+        if workday is None or quantity is None:
+            skipped['no workday or quantity'] += 1
+            continue
+        if not supervisor or not warehouse or (from_to == 'team' and not team):
+            skipped['no 2026 counterpart'] += 1
+            continue
+        phase = phase_of.get(supervisor)
+        created = datetime.combine(day1[phase] + timedelta(days=workday - 1), time(17)) - YEMEN
+        if as_of and created > as_of:
+            skipped['after the review time'] += 1
+            continue
+        uid = 'RL' + hashlib.sha1(f'{supervisor}|{warehouse}|{workday}'.encode()).hexdigest()[:9]
+        if uid not in seen:
+            seen.add(uid)
+            subs.append([uid, 'A3Ao5Dsxyac', 'dtsitnsledger', supervisor, warehouse, '', created, created])
+            values.append([uid, '', '', 'workday', str(workday), '', ''])
+        line = f'{uid}L{i:05d}'
+        values += [[uid, line, str(i), 'dtsitnsledger.transaction', transaction, '', ''],
+                   [uid, line, str(i), 'dtsitnsledger.itns_wh_quantity', str(quantity), str(quantity), '']]
+        if from_to:
+            values.append([uid, line, str(i), 'dtsitnsledger.from_to', from_to, '', ''])
+        if team:
+            values.append([uid, line, str(i), 'dtsitnsledger.team', team, '', team])
+    print(f'mar2024 ledger: {len(moves)} movements, {len(subs)} ledger submissions; '
+          f'mapped {len(team_map)} teams, {len(warehouse_map)} warehouses, {len(supervisor_map)} supervisors; '
+          f'left out: {dict(skipped)}')
+    return subs, values
+
+
+def upload_stock(subs, values, schema=None):
+    """Stage replayed stock submissions and their values in long form for 55_load_itn_stock_replay.sql."""
+    schema = schema or SRC
+    itn.psql(f"""\\set ON_ERROR_STOP on
+BEGIN;
+DROP TABLE IF EXISTS "{schema}".replay_stock_submission, "{schema}".replay_stock_value;
+CREATE TABLE "{schema}".replay_stock_submission (uid text PRIMARY KEY, template_uid text, repeat_path text,
+    team_uid text, org_unit_uid text, assignment_uid text, created_utc timestamp, finished_utc timestamp);
+COPY "{schema}".replay_stock_submission FROM STDIN WITH (FORMAT csv);
+{itn.csv_block(subs)}\\.
+CREATE TABLE "{schema}".replay_stock_value (submission_uid text, line_id text, idx text, path text, value_text text,
+    value_number text, ref_uid text);
+COPY "{schema}".replay_stock_value FROM STDIN WITH (FORMAT csv, FORCE_NOT_NULL (line_id, idx, value_number, ref_uid));
+{itn.csv_block(values)}\\.
+COMMIT;
+""", 'public', schema)
+
+
 def review_data(source='legacy', complete=False, history=None):
     """Rebuild itn_review_src and itn_review from past campaigns (or generated uploads), then summarise."""
     now = datetime.now(timezone.utc).replace(microsecond=0, tzinfo=None)
@@ -187,10 +298,14 @@ def review_data(source='legacy', complete=False, history=None):
             sys.exit(f'review-data: no household histories in {folder}; mount the drive, pass --history, '
                      f'or use --generated')
         places = shares()
-        visit_rows, household_rows = replay(past_records(folder, set(places)), places, day1, as_of)
+        records = past_records(folder, set(places))
+        visit_rows, household_rows = replay(records, places, day1, as_of)
         print(f'uploading {len(visit_rows)} visits and {len(household_rows)} households')
         upload(visit_rows, household_rows)
         itn.run_file('53_load_itn_review_replay.sql', 'public', SRC, variables={'fn': TGT})
+        if MOVEMENTS.exists():  # the warehouse ledger, from Mar 2024's movements (itn015)
+            upload_stock(*mar2024_ledger(folder, records, places, day1, as_of))
+            itn.run_file('55_load_itn_stock_replay.sql', SRC, SRC)
     else:
         itn.run_file('52_load_itn_rehearsal_volume.sql', 'public', SRC, variables={
             'day1_p1': day1[1], 'day1_p2': day1[2], 'day1_p3': day1[3],

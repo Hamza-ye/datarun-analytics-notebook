@@ -200,17 +200,9 @@ WHERE template_uid IN ('oHpNiSgUOT4', 'A3Ao5Dsxyac', 'pBLU5LcKCVF')
 INSERT INTO "{SRC}".data_template_version SELECT * FROM public.data_template_version
 WHERE template_uid IN ('oHpNiSgUOT4', 'A3Ao5Dsxyac', 'pBLU5LcKCVF')
   AND uid NOT IN (SELECT uid FROM "{SRC}".data_template_version);
-DROP TABLE IF EXISTS "{SRC}".replay_stock_submission, "{SRC}".replay_stock_value;
-CREATE TABLE "{SRC}".replay_stock_submission (uid text PRIMARY KEY, template_uid text, repeat_path text, team_uid text,
-    org_unit_uid text, assignment_uid text, created_utc timestamp, finished_utc timestamp);
-COPY "{SRC}".replay_stock_submission FROM STDIN WITH (FORMAT csv);
-{itn.csv_block(subs)}\\.
-CREATE TABLE "{SRC}".replay_stock_value (submission_uid text, line_id text, idx text, path text, value_text text,
-    value_number text, ref_uid text);
-COPY "{SRC}".replay_stock_value FROM STDIN WITH (FORMAT csv, FORCE_NOT_NULL (line_id, idx, value_number, ref_uid));
-{itn.csv_block(values)}\\.
 COMMIT;
 """, 'public', SRC)
+    itn_review.upload_stock(subs, values, schema=SRC)
     itn.run_file('55_load_itn_stock_replay.sql', SRC, SRC, variables=variables)
 
 

@@ -79,3 +79,15 @@ configuration beside its households (`itn.py validate-dec2024 --stock`) and buil
 Two readings wait for the owner: whether teams returned unused nets to the warehouse daily (the ledger's IN from teams
 is 34 times the teams' own returns), and which stock figure the supervisor's "remaining by records" follows.
 
+## The Mar 2024 ledger on the 2026 route
+
+`itn.py review-data` replays the kept Mar 2024 movements into the review copy, beside the households it replays. A Mar
+2024 team maps to the 2026 team its replayed localities fall on most; a warehouse and a supervisor map to those of the
+2026 teams their past teams became.
+
+- **Mapped:** 197 of the 361 teams in the movements, 24 warehouses and 45 supervisors. The other 1,211 of 2,561
+  movements belong to teams whose localities are not on the 2026 route.
+- **In the review copy** (phase 1 on its fourth day): 107 ledger submissions with 564 issues to teams and 27 opening
+  counts; 759 later movements wait for their date (`--complete` keeps them). Mar 2024 has no team-side receipts and no
+  supervisor matching, so its handovers show the warehouse side only.
+

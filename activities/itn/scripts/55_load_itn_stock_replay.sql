@@ -1,8 +1,10 @@
--- Dec 2024 phase 3 stock replayed on its own configuration (phase C testing, itn015): turns the rows that
--- itn_validation.py uploaded (replay_stock_submission, replay_stock_value) into contract-shaped submissions of the team
--- receipt (oHpNiSgUOT4), warehouse ledger (A3Ao5Dsxyac) and supervisor matching (pBLU5LcKCVF), as the phone would
--- send them, in the 2026 form versions. Run by `itn.py validate-dec2024` with src=tgt=itn_dec2024_src, after
--- 54_build_itn_dec2024_source.sql and the household replay. Rerunnable: it first removes earlier stock rows.
+-- Past stock replayed for phase C testing (itn015): turns the rows that itn_review.upload_stock staged
+-- (replay_stock_submission, replay_stock_value) into contract-shaped submissions of the team receipt (oHpNiSgUOT4),
+-- warehouse ledger (A3Ao5Dsxyac) and supervisor matching (pBLU5LcKCVF), as the phone would send them, in the 2026 form
+-- versions. Run with src = tgt = the replay source:
+-- - `itn.py validate-dec2024`: Dec 2024 phase 3 on its own configuration (itn_dec2024_src);
+-- - `itn.py review-data`: Mar 2024's warehouse ledger on the 2026 route (itn_review_src).
+-- Rerunnable: it first removes earlier stock rows.
 
 \set ON_ERROR_STOP on
 BEGIN;
