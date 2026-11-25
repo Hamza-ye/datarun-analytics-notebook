@@ -8,7 +8,7 @@ structure the operation room's earlier monitoring workbooks used, with PostgreSQ
 
 | Workbook | Sheets |
 | --- | --- |
-| Officer (`--officer CODE`) | Read me and "as of"; villages; team forecast; team by day; household candidates |
+| Officer (`--officer CODE`) | Read me and "as of"; villages; team forecast; team by day; household candidates; duplicate pairs to check |
 | Overview (`--overview`) | Read me and "as of"; districts; supervisors |
 
 - **Officers:** an officer's workbook holds only that officer's teams. Until officers are set, a supervisor code

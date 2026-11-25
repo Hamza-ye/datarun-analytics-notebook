@@ -116,6 +116,18 @@ DATASETS = {
             ('team_pace_people', ratio('SUM(people_reached)', 'SUM(workdays)'), 'People per team-workday so far.'),
         ],
     },
+    'pairs': {
+        'table_name': 'itn_household_pair',
+        'main_dttm_col': None,
+        'description': 'ITN 2026 candidate duplicate pairs: two counted household rows in one locality sharing a card, a '
+                       'list entry or a name within two letters, with their agreement and a score calibrated on the '
+                       'reviewed past campaigns. Candidates for follow-up, not proof (contract, Household checks).',
+        'metrics': [
+            ('pairs', 'COUNT(*)', 'Candidate pairs.'),
+            ('likely_pairs', count_if('likely_duplicate'), 'Pairs scored as likely one household recorded twice.'),
+            ('possible_pairs', count_if('possible_duplicate'), 'Pairs worth a look, with a lower score.'),
+        ],
+    },
     'refresh': {
         'table_name': 'itn_refresh_log',
         'main_dttm_col': 'finished_at',
@@ -305,7 +317,8 @@ def metadata(charts, datasets):
     ids = [c.id for c in charts.values()]
     filters = []
     for column, label in FILTERS:
-        keys = ['progress', 'visits', 'households'] + (['teams'] if column != 'planned_day' else [])
+        keys = ['progress', 'visits', 'households'] + (['teams'] if column != 'planned_day' else []) + \
+            (['pairs'] if column in ('phase', 'district', 'warehouse', 'supervisor_team', 'officer_code') else [])
         targets = [{'datasetId': datasets[k].id, 'column': {'name': column}} for k in keys]
         filters.append({
             'id': f'NATIVE_FILTER-{column}', 'type': 'NATIVE_FILTER', 'name': label, 'filterType': 'filter_select',
@@ -333,7 +346,8 @@ with app.app_context():
     admin_id = admin.id if admin else None
     ds = {key: upsert_dataset(db, key, spec, admin_id) for key, spec in DATASETS.items()}
     p, v, h, r, t = ds['progress'], ds['visits'], ds['households'], ds['refresh'], ds['teams']
-    candidate_flags = ['rows_entry_repeated', 'rows_card_tier2', 'rows_name_tier3', 'rows_new_name_listed',
+    candidate_flags = ['rows_entry_repeated', 'rows_card_tier2', 'rows_name_and_counts', 'rows_name_tier3',
+                       'rows_new_name_listed',
                        'rows_family_split', 'rows_family_split_son_new', 'rows_nonsense_name', 'rows_identical',
                        'rows_nets_rule', 'rows_large']
     specs = {
@@ -396,11 +410,22 @@ with app.app_context():
         'checks': ('ITN — Household checks / فحوصات المنازل', h,
                    table_aggregate(h, ['district', 'team_code'], candidate_flags, filters=[COUNTED], row_limit=2000),
                    'Candidate and plausibility counts per team; open the detail table to see the rows.'),
+        'kpi_likely_pairs': ('ITN — Likely duplicate pairs / أزواج محتملة التكرار', ds['pairs'],
+                             big_number(ds['pairs'], 'likely_pairs'),
+                             'Pairs of household rows scored as likely one household recorded twice.'),
+        'pairs_detail': ('ITN — Duplicate pairs to check / أزواج للمراجعة', ds['pairs'],
+                         table_raw(ds['pairs'], ['district', 'locality_name', 'team_code_a', 'team_code_b',
+                                                 'household_name_a', 'household_name_b', 'card_a', 'card_b',
+                                                 'people_a', 'people_b', 'nets_a', 'nets_b', 'agreement', 'score',
+                                                 'likely_duplicate', 'pair_key'],
+                                   ['score'], filters=['likely_duplicate OR possible_duplicate'], row_limit=5000),
+                         'Each pair side by side, highest score first: what agrees, and the combined score.'),
         'checks_detail': ('ITN — Household candidates detail / تفاصيل الحالات', h,
                           table_raw(h, ['district', 'locality_name', 'team_code', 'workday', 'household_name',
                                         'card_number', 'list_status', 'population', 'nets', 'flag_entry_repeated',
                                         'flag_card_tier2', 'flag_name_tier3', 'flag_new_name_listed',
-                                        'flag_family_split', 'flag_family_split_son_new', 'flag_nonsense_name', 'card_group', 'name_group',
+                                        'flag_name_and_counts', 'flag_family_split', 'flag_family_split_son_new', 'flag_nonsense_name',
+                                        'card_group', 'name_group',
                                         'family_group', 'entry_uid', 'submission_uid'],
                                     ['card_group'],
                                     filters=[COUNTED, 'flag_entry_repeated OR flag_card_tier2 OR flag_name_tier3 OR '
@@ -423,6 +448,7 @@ with app.app_context():
         [('team_pace', 12, 50)],
         'Household checks / فحوصات المنازل',
         [('checks', 12, 50)],
+        [('kpi_likely_pairs', 3, 50), ('pairs_detail', 9, 50)],
         [('checks_detail', 12, 60)],
     ]
     dash = db.session.query(Dashboard).filter(Dashboard.slug == DASHBOARD_SLUG).first()

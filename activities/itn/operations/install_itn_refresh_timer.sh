@@ -19,6 +19,7 @@ install -m 0644 \
     "${scripts_directory}/30_build_itn_visit_fact.sql" \
     "${scripts_directory}/31_build_itn_household_fact.sql" \
     "${scripts_directory}/32_build_itn_fact_check.sql" \
+    "${scripts_directory}/35_build_itn_household_pair.sql" \
     "${scripts_directory}/40_build_itn_locality_progress.sql" \
     "${scripts_directory}/42_build_itn_team_progress.sql" \
     /usr/local/share/datarun-analytics/activities/itn/scripts/

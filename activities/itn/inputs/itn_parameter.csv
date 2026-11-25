@@ -8,10 +8,31 @@ people_per_net_high,,,2.3,People per net: normal band high end
 people_per_net_strong_low,,,1.5,People per net: stronger flag below this
 people_per_net_strong_high,,,3,People per net: stronger flag above this
 household_size_large,,,30,"Very large household: above this many people (owner confirmed 2026-11-24; legacy 99th percentile 28, 99.9th 45)"
-under5_share_high,,,0.5,"Under-5 share flagged above this (owner confirmed 2026-11-24; legacy 99th percentile 0.5)"
+under5_share_high,,,0.5,Under-5 share flagged above this (owner confirmed 2026-11-24; legacy 99th percentile 0.5)
 pregnant_share_high,,,0.4,"Pregnant share flagged above this (owner confirmed 2026-11-24; legacy 99th percentile 0.33, 99.9th 0.5)"
-female_check_min_people,,,3,"No-female and all-female checks from this household size (owner confirmed 2026-11-24)"
+female_check_min_people,,,3,No-female and all-female checks from this household size (owner confirmed 2026-11-24)
 identical_min_people,,,6,"Identical-numbers check for households of at least this size (owner confirmed 2026-11-25; with 5 below, flags 1.8% of legacy households, 10% at 4 and 3)"
-identical_group_min,,,5,"Identical numbers flagged when this many households in one visit match (owner confirmed 2026-11-25)"
+identical_group_min,,,5,Identical numbers flagged when this many households in one visit match (owner confirmed 2026-11-25)
 village_check_min_households,,,5,"Village-level zero checks (no under-5, no female) from this many households (owner confirmed 2026-11-25)"
-name_reuse_min_rows,,,3,"A name reused by one team in several localities is flagged from this many rows (owner confirmed 2026-11-25)"
+name_reuse_min_rows,,,3,A name reused by one team in several localities is flagged from this many rows (owner confirmed 2026-11-25)
+dup_w_name_exact,,,2.75,"Duplicate-pair score, calibrated 2026-11-25 on the reviewed Dec 2024 and Mar 2024, Dec 2023, 2021-22 records (itn014)"
+dup_w_name_one_edit,,,-2.39,"Duplicate-pair score, calibrated 2026-11-25 on the reviewed Dec 2024 and Mar 2024, Dec 2023, 2021-22 records (itn014)"
+dup_w_name_two_edits,,,-3.09,"Duplicate-pair score, calibrated 2026-11-25 on the reviewed Dec 2024 and Mar 2024, Dec 2023, 2021-22 records (itn014)"
+dup_w_name_different,,,1.4,"Duplicate-pair score, calibrated 2026-11-25 on the reviewed Dec 2024 and Mar 2024, Dec 2023, 2021-22 records (itn014)"
+dup_w_card_equal,,,2.47,"Duplicate-pair score, calibrated 2026-11-25 on the reviewed Dec 2024 and Mar 2024, Dec 2023, 2021-22 records (itn014)"
+dup_w_card_different,,,-2.77,"Duplicate-pair score, calibrated 2026-11-25 on the reviewed Dec 2024 and Mar 2024, Dec 2023, 2021-22 records (itn014)"
+dup_w_card_missing,,,-1.67,"Duplicate-pair score, calibrated 2026-11-25 on the reviewed Dec 2024 and Mar 2024, Dec 2023, 2021-22 records (itn014)"
+dup_w_people_equal,,,2.74,"Duplicate-pair score, calibrated 2026-11-25 on the reviewed Dec 2024 and Mar 2024, Dec 2023, 2021-22 records (itn014)"
+dup_w_people_different,,,-2.69,"Duplicate-pair score, calibrated 2026-11-25 on the reviewed Dec 2024 and Mar 2024, Dec 2023, 2021-22 records (itn014)"
+dup_w_nets_equal,,,1.97,"Duplicate-pair score, calibrated 2026-11-25 on the reviewed Dec 2024 and Mar 2024, Dec 2023, 2021-22 records (itn014)"
+dup_w_nets_different,,,-2.6,"Duplicate-pair score, calibrated 2026-11-25 on the reviewed Dec 2024 and Mar 2024, Dec 2023, 2021-22 records (itn014)"
+dup_w_team_same,,,0.0,"Duplicate-pair score, calibrated 2026-11-25 on the reviewed Dec 2024 and Mar 2024, Dec 2023, 2021-22 records (itn014)"
+dup_w_team_different,,,-3.19,"Duplicate-pair score, calibrated 2026-11-25 on the reviewed Dec 2024 and Mar 2024, Dec 2023, 2021-22 records (itn014)"
+dup_w_day_same,,,-0.04,"Duplicate-pair score, calibrated 2026-11-25 on the reviewed Dec 2024 and Mar 2024, Dec 2023, 2021-22 records (itn014)"
+dup_w_day_different,,,0.64,"Duplicate-pair score, calibrated 2026-11-25 on the reviewed Dec 2024 and Mar 2024, Dec 2023, 2021-22 records (itn014)"
+dup_w_visit_same,,,-1.42,"Duplicate-pair score, calibrated 2026-11-25 on the reviewed Dec 2024 and Mar 2024, Dec 2023, 2021-22 records (itn014)"
+dup_w_visit_different,,,3.27,"Duplicate-pair score, calibrated 2026-11-25 on the reviewed Dec 2024 and Mar 2024, Dec 2023, 2021-22 records (itn014)"
+dup_w_entry_same,,,2.24,"Duplicate-pair score, calibrated 2026-11-25 on the reviewed Dec 2024 and Mar 2024, Dec 2023, 2021-22 records (itn014)"
+dup_w_entry_different,,,-0.0,"Duplicate-pair score, calibrated 2026-11-25 on the reviewed Dec 2024 and Mar 2024, Dec 2023, 2021-22 records (itn014)"
+dup_score_likely,,,7.24,"Duplicate-pair score, calibrated 2026-11-25 on the reviewed Dec 2024 and Mar 2024, Dec 2023, 2021-22 records (itn014)"
+dup_score_possible,,,-2.8,"Duplicate-pair score, calibrated 2026-11-25 on the reviewed Dec 2024 and Mar 2024, Dec 2023, 2021-22 records (itn014)"

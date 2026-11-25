@@ -3,7 +3,7 @@
     ssh nmcp@k8s-api.lab "kubectl -n superset exec -i deploy/superset -- python -" \\
         < activities/itn/dashboards/validate_itn_operations_dashboard.py
 
-Checks: the dashboard exists and is unpublished; the five datasets exist on itn_work with a 10-minute cache; every
+Checks: the dashboard exists and is unpublished; the six datasets exist on itn_work with a 10-minute cache; every
 saved metric runs against its dataset; every chart is attached, points at an ITN dataset and parses; the eight shared
 native filters target the operational datasets. With `--review` after `python -`, it checks the review copy on
 itn_review instead.
@@ -17,7 +17,8 @@ from superset.app import create_app
 REVIEW = '--review' in sys.argv[1:]
 SCHEMA = 'itn_review' if REVIEW else 'itn_work'
 SLUG = 'itn-2026-operations' + ('-review' if REVIEW else '')
-TABLES = {'itn_locality_progress', 'itn_visit_fact', 'itn_household_fact', 'itn_team_progress', 'itn_refresh_log'}
+TABLES = {'itn_locality_progress', 'itn_visit_fact', 'itn_household_fact', 'itn_team_progress', 'itn_household_pair',
+          'itn_refresh_log'}
 FILTER_COLUMNS = ['phase', 'governorate', 'district', 'warehouse', 'supervisor_team', 'team_code', 'planned_day',
                   'officer_code']
 

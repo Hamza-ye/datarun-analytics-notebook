@@ -206,6 +206,10 @@ SELECT
     (n.card_number IS NOT NULL AND count(*) OVER (PARTITION BY n.locality_uid, n.card_number) >= 2) AS flag_card_tier2,
     (n.normalised_name IS NOT NULL AND count(*) OVER (PARTITION BY n.locality_uid, n.normalised_name) >= 2)
         AS flag_name_tier3,
+    -- the strong reading of the same name: also the same people and nets (precision measured in itn014)
+    (n.normalised_name IS NOT NULL AND n.population IS NOT NULL AND n.nets IS NOT NULL
+     AND count(*) OVER (PARTITION BY n.locality_uid, n.normalised_name, n.population, n.nets) >= 2)
+        AS flag_name_and_counts,
     (t4.team_code IS NOT NULL) AS flag_team_card_name_tier4,
     (n.list_status = 'new' AND ln.entry_uid IS NOT NULL) AS flag_new_name_listed,
     (fr.household_row_id IS NOT NULL) AS flag_family_split,
@@ -249,6 +253,8 @@ COMMENT ON COLUMN :"tgt".itn_household_fact.list_status IS
 COMMENT ON COLUMN :"tgt".itn_household_fact.flag_nets_rule IS
   'Nets differ from the 2026 rule: half the people rounded down, at least one, and 2 for 3 people, as the 2026 '
   'target list gives them (itn002; Mar 2024 did the same, itn012).';
+COMMENT ON COLUMN :"tgt".itn_household_fact.flag_name_and_counts IS
+  'Same normalised name, people and nets as another row of the locality: the strong reading of flag_name_tier3.';
 COMMENT ON COLUMN :"tgt".itn_household_fact.flag_family_split IS
   'Father–son name pattern within a locality (itn001), whether the son''s household is new or listed: a candidate '
   'for one family split into households, not proof.';

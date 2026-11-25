@@ -19,8 +19,10 @@ its review copy are in [dashboards/](dashboards/README.md).
 - [Analytics roadmap](ITN_ANALYTICS_ROADMAP.md): the sequence, dependencies,
   deliverables and acceptance criteria for ITN 2026 analytics, dashboards, live
   Excel reports and presentations.
+- [Household matching, 2026-11-25](provenance/itn014_household_matching_2026-11-25.md): what each household check
+  catches, the name normalisation, and the duplicate-pair score's calibration.
 - [Dec 2024 replayed against the operation room's outcomes, 2026-11-25](provenance/itn013_dec2024_replay_validation_2026-11-25.md):
-  the analytics reproduce the room's phase-1 summary within about 1%.
+  the analytics set against a finished campaign's own summary.
 - [Past campaigns replayed on the 2026 route, 2026-11-25](provenance/itn012_past_campaign_replay_2026-11-25.md):
   the review data, flags against past reviewers' decisions, the nets and family-split rule changes, and the team
   forecast before uploads.

@@ -66,7 +66,8 @@ CANDIDATE_COLUMNS = [
     ('workday', 'يوم العمل'), ('household_name', 'اسم رب الأسرة'), ('card_number', 'رقم الكرت'),
     ('list_status', 'من القائمة أو جديد'), ('population', 'الأفراد'), ('nets', 'الناموسيات'),
     ('flag_entry_repeated', 'نفس الاسم من القائمة مرتين'), ('flag_card_tier2', 'نفس رقم الكرت'),
-    ('flag_name_tier3', 'نفس الاسم'), ('flag_new_name_listed', 'اسم جديد موجود في القائمة'),
+    ('flag_name_and_counts', 'نفس الاسم والأفراد والناموسيات'), ('flag_name_tier3', 'نفس الاسم'),
+    ('flag_new_name_listed', 'اسم جديد موجود في القائمة'),
     ('flag_family_split', 'انقسام أب وابن'), ('flag_family_split_son_new', 'الابن مسجل جديد'),
     ('flag_nonsense_name', 'اسم غير مفهوم'), ('card_group', 'مجموعة الكرت'),
     ('name_group', 'مجموعة الاسم'), ('family_group', 'مجموعة الأسرة'), ('entry_uid', 'معرف الاسم'),
@@ -86,7 +87,15 @@ SUPERVISOR_COLUMNS = [
     ('remaining_people', 'الأفراد المتبقون'),
 ]
 TEXT_COLUMNS = {'locality_code', 'team_code', 'supervisor_team', 'officer_code', 'warehouse', 'card_number',
+                'card_a', 'card_b', 'team_code_a', 'team_code_b', 'pair_key',
                 'entry_uid', 'submission_uid', 'card_group', 'name_group', 'family_group'}  # codes stay text
+PAIR_COLUMNS = [
+    ('district', 'المديرية'), ('locality_name', 'القرية'), ('locality_code', 'رمز القرية'), ('team_code_a', 'الفريق (أ)'),
+    ('team_code_b', 'الفريق (ب)'), ('household_name_a', 'الاسم (أ)'), ('household_name_b', 'الاسم (ب)'),
+    ('card_a', 'الكرت (أ)'), ('card_b', 'الكرت (ب)'), ('people_a', 'الأفراد (أ)'), ('people_b', 'الأفراد (ب)'),
+    ('nets_a', 'الناموسيات (أ)'), ('nets_b', 'الناموسيات (ب)'), ('agreement', 'ما يتطابق'), ('score', 'الدرجة'),
+    ('likely_duplicate', 'تكرار مرجح'), ('possible_duplicate', 'تكرار ممكن'), ('pair_key', 'معرف الزوج'),
+]
 AS_OF_COLUMNS = [('newest_upload_yemen', 'أحدث بلاغ (توقيت اليمن)'), ('refreshed_yemen', 'آخر تحديث للبيانات (توقيت اليمن)')]
 
 
@@ -209,6 +218,16 @@ def queries(kind, schema, officer):
             WHERE {sql_who} AND NOT before_start AND ({' OR '.join(CANDIDATE_FLAGS)})
             ORDER BY card_group, name_group, family_group""",
         'formats': [(f, 'cell', AMBER) for f in CANDIDATE_FLAGS + ['flag_family_split_son_new']],
+    }, {
+        'name': 'itn_pairs', 'sheet': 'أزواج للمراجعة', 'columns': PAIR_COLUMNS,
+        'm': 'let\n' + source(schema, 'itn_household_pair_v') +
+             f'    Pairs = Table.SelectRows(Navigation, each {who} and ([likely_duplicate] = true or '
+             '[possible_duplicate] = true)),\n'
+             f'    Columns = Table.SelectColumns(Pairs, {m_list(c for c, _ in PAIR_COLUMNS)}),\n'
+             '    Sorted = Table.Sort(Columns, {{"score", Order.Descending}})\nin\n    Sorted',
+        'sql': f"""SELECT {', '.join(c for c, _ in PAIR_COLUMNS)} FROM "{schema}".itn_household_pair
+            WHERE {sql_who} AND (likely_duplicate OR possible_duplicate) ORDER BY score DESC""",
+        'formats': [('likely_duplicate', 'row', RED), ('possible_duplicate', 'row', AMBER)],
     }]
 
 

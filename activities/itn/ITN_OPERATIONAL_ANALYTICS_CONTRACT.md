@@ -345,28 +345,64 @@ the relation named. Ratios divide sums.
 | Late reports; different day | `late_hours`, `different_day` | `itn_visit_fact` | Columns |
 | Plausibility flags | listed after this table | `itn_household_fact`, `itn_locality_progress` | Columns |
 | Household candidate flags | listed after this table | `itn_household_fact` | Columns, with group keys |
+| Duplicate pairs | candidate pairs with their agreement, score, and likely or possible flags | `itn_household_pair` | Rows; counts as Superset metrics |
 | Candidate counts | sum of each flag | `itn_household_fact` | Superset metric; logged per refresh |
 
 **Plausibility flags:**
 
 - people per net outside the thresholds, per locality; per household, nets that
-  differ from the nets rule (half the people rounded down, at least one);
+  differ from the nets rule (half the people rounded down, at least one, and 2
+  for 3 people);
 - one-person and very large households;
 - under-5, pregnant or female share too high or zero;
 - zero quantities;
 - several households with identical numbers.
 
-**Household candidate flags.** They use identifiers only within ITNS2026:
+**Household candidate checks.** They point officers to rows worth a look; none
+is proof, and nothing is removed. Identifiers are used only within ITNS2026,
+never across campaigns.
 
-- one entry in two or more household rows;
-- the reviewers' tiers: the same card number and name in a locality, the same
-  card number in a locality, the same name in a locality, and the same card
-  number, name and team in another locality;
-- a new household whose normalised name matches a listed name in the locality;
-- father–son split candidates, whether the son's household is new or listed, with a son registered new shown
-  apart (`flag_family_split_son_new`). Not every pre-loaded list had the planners' exclusion pass, and the split
-  rule is new in 2026, so the count matters in any campaign (owner, 2026-11-25);
-- nonsense-name candidates.
+- **How names are compared.** Every name check uses `itn_normalise_name()`:
+  short vowels, superscript alef, tatweel and invisible direction marks removed;
+  أ إ آ ٱ → ا, ى → ي, ة → ه, ؤ → و, ئ → ي and the Persian-keyboard ی ک → ي ك;
+  the standalone hamza dropped; Arabic-Indic digits made Western; punctuation
+  made spaces; the particles بن, ابن and بنت dropped; عبد and ابو joined to the
+  next part; spaces collapsed. Names then match exactly, or within two letters
+  for duplicate pairs (below).
+- **Where.** Within one locality. Only two checks look across localities, and
+  both require the same team, since a name alone repeats across villages.
+- **The flags** (household rows), with their strength measured against the
+  past reviews ([itn014](provenance/itn014_household_matching_2026-11-25.md)):
+  - the same list entry in two or more rows;
+  - the same card number and name in a locality (reviewers' tier 1): strong;
+  - the same name, people and nets in a locality (`flag_name_and_counts`):
+    strong;
+  - the same card number in a locality with different names (tier 2): mostly
+    mistyped card numbers, so a data-quality flag more than a duplicate one;
+  - the same name in a locality (tier 3): weak alone, since namesakes are real;
+  - the same card number, name and team in another locality (tier 4);
+  - a new household whose name matches a listed name in the locality;
+  - father–son split candidates, whether the son's household is new or listed,
+    with a son registered new shown apart (`flag_family_split_son_new`). Not
+    every pre-loaded list had the planners' exclusion pass, and the split rule
+    is new in 2026, so the count matters in any campaign (owner, 2026-11-25);
+  - nonsense-name candidates;
+  - a name used by one team in several localities.
+- **Duplicate pairs** (`itn_household_pair`). Record-linkage style:
+  - **Candidates:** two counted rows of one locality that share a card number
+    or a list entry, or whose names are within two letters (edit distance),
+    compared only inside blocks that share the name's first or last part.
+  - **Agreement:** name (exact, one letter, two letters, different), card
+    (equal, different, missing), people, nets, team, workday, visit and list
+    entry.
+  - **Score:** the sum of each agreement's weight, the log2 of how much likelier
+    it is among pairs the past reviews took for one household recorded twice
+    than among the others (Fellegi–Sunter). The weights and the two thresholds
+    are `itn_parameter` rows written by `itn.py calibrate-duplicates`.
+  - **Thresholds:** **likely** starts at the lowest score that reaches 90%
+    precision on the reviewed past campaigns, **possible** at the lowest that
+    reaches 50%. Recalibrate after each phase's review. itn014 holds the
+    measurements.
 
 **Thresholds** come from `itn_parameter`. The defaults are the legacy values:
 
@@ -436,7 +472,8 @@ next to a recent refresh time.
 | `itn_household_fact` | materialized view, unique index on `household_row_id` | household row |
 | `itn_team_progress` | materialized view, unique index on `team_uid`. The forecast aggregates per team before any grouping, so it is a relation rather than query-time metrics; refreshed with progress on every run. | field team with a plan share |
 | `itn_locality_progress` | materialized view, unique index on `share_key`. As a view it measured slow under concurrent Excel load (B8.0: 2.7 s per officer query, about 12 s each with 20 officers at once on the 2-core server). Every refresh run refreshes it, so dates are compared at refresh time. | route share |
-| `itn_household_fact_v`, `itn_locality_progress_v`, `itn_team_progress_v` | views over the materialized views, so Excel's Power Query reaches them by navigation and its filters run in the database | as their materialized views |
+| `itn_household_pair` | materialized view, unique index on `pair_key`; refreshed with the facts | candidate pair of household rows |
+| `itn_household_fact_v`, `itn_locality_progress_v`, `itn_team_progress_v`, `itn_household_pair_v` | views over the materialized views, so Excel's Power Query reaches them by navigation and its filters run in the database | as their materialized views |
 | `itn_parameter`, `itn_officer_team` | tables, tracked inputs | parameter; team |
 | `itn_distribution_day` | view | phase and distribution day |
 | `itn_refresh_log` | table | refresh run |
@@ -523,7 +560,7 @@ operations settle it differently.
 | Nets per household in 2026 | One net per two people, rounded down, minimum one, and 2 for 3 people: the 2026 target list's practice (households of three get 2 in 78%, [itn002](provenance/itn002_planning_documents_vs_datarun_2026-11-19.md)); Mar 2024 did the same ([itn012](provenance/itn012_past_campaign_replay_2026-11-25.md)) |
 | Scope of the card-number check | Within a locality (reviewers' tiers) |
 | "Children" fields | Reported as recorded |
-| Name matching | `itn_normalise_name()`: diacritics and tatweel removed, alef, yaa and taa marbuta forms unified, spaces collapsed |
+| Name matching | `itn_normalise_name()` as Household candidate checks describe it, exact or within two letters for duplicate pairs |
 | Officer split | By supervisor until the operation room types officer codes into the supervisor list |
 | Thresholds | The legacy values above |
 | Phases 2 and 3 dates | A `phase_start` row each when known, or an area go-live rule in DataRun; until then planned days only |

@@ -41,6 +41,7 @@ Each dataset is a bare `SELECT *`, so filters and drill-down reach the rows. Eac
 | ITN visits | `SELECT * FROM itn_work.itn_visit_fact` | visit |
 | ITN households | `SELECT * FROM itn_work.itn_household_fact` | household row |
 | ITN teams | `SELECT * FROM itn_work.itn_team_progress` | field team with a plan share |
+| ITN duplicate pairs | `SELECT * FROM itn_work.itn_household_pair` | candidate pair of household rows |
 | ITN refresh log | `SELECT * FROM itn_work.itn_refresh_log` | refresh run |
 
 **Cache timeout:** 600 s, no longer than the refresh interval.
@@ -129,5 +130,5 @@ Progress already leaves them out.
 | Charts | 880–893, 908–910 | 2026-11-24, 2026-11-25 | As of, uploads open, four KPIs, coverage, behind plan, quantities, expected and given by day, teams short of days, forecast by supervisor and by team, team pace, household checks and detail |
 | Review copy `itn-2026-operations-review` | 210 | 2026-11-24 | Unpublished; datasets 222–225 and 227 on `itn_review`; charts 894–907 and 911–913 |
 
-The validator found all 69 metrics running and all 17 charts attached. The live facts stay empty until uploads open,
-so the live draft shows the plan only; the review copy shows a phase in progress.
+The live facts stay empty until uploads open, so the live draft shows the plan only; the review copy shows a phase in
+progress.

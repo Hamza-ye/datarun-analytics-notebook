@@ -48,6 +48,11 @@ tar -czf - activities/itn/operations activities/itn/scripts/{20,30,31,32,40,42}_
 
 No credential is stored: the service logs in as `postgres` through the local socket.
 
+## Matching extensions
+
+[install_matching_extensions.sql](install_matching_extensions.sql) installed `fuzzystrmatch` and `pg_trgm` in schema
+`extensions` on `datarun_meta` (owner's go, 2026-11-25). The duplicate pairs use `fuzzystrmatch`'s edit distance.
+
 ## Read-only login for Excel (B8)
 
 [create_itn_reader_role.sql](create_itn_reader_role.sql) created `itn_reader` on 2026-11-24, on the owner's go. Its

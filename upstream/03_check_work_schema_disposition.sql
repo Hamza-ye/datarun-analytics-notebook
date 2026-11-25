@@ -87,7 +87,9 @@ WITH disposition AS (
             ('itn_work', 'itn_team_progress', 'candidate', 'downstream_contract_candidate'),
             ('itn_work', 'itn_household_fact_v', 'candidate', 'downstream_contract_candidate'),
             ('itn_work', 'itn_locality_progress_v', 'candidate', 'downstream_contract_candidate'),
-            ('itn_work', 'itn_team_progress_v', 'candidate', 'downstream_contract_candidate')
+            ('itn_work', 'itn_team_progress_v', 'candidate', 'downstream_contract_candidate'),
+            ('itn_work', 'itn_household_pair', 'candidate', 'downstream_contract_candidate'),
+            ('itn_work', 'itn_household_pair_v', 'candidate', 'downstream_contract_candidate')
     ) AS v(schema_name, object_name, disposition, surface_lane)
 ),
 live_object AS (
@@ -209,7 +211,9 @@ WITH disposition AS (
             ('itn_work', 'itn_team_progress', 'candidate', 'downstream_contract_candidate'),
             ('itn_work', 'itn_household_fact_v', 'candidate', 'downstream_contract_candidate'),
             ('itn_work', 'itn_locality_progress_v', 'candidate', 'downstream_contract_candidate'),
-            ('itn_work', 'itn_team_progress_v', 'candidate', 'downstream_contract_candidate')
+            ('itn_work', 'itn_team_progress_v', 'candidate', 'downstream_contract_candidate'),
+            ('itn_work', 'itn_household_pair', 'candidate', 'downstream_contract_candidate'),
+            ('itn_work', 'itn_household_pair_v', 'candidate', 'downstream_contract_candidate')
     ) AS v(schema_name, object_name, disposition, surface_lane)
 ),
 live_object AS (

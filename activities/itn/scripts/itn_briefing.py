@@ -29,6 +29,7 @@ FLAG_LABELS = {  # household flag -> English / Arabic label
     'flag_entry_repeated': ('Same list entry twice', 'نفس الاسم من القائمة مرتين'),
     'flag_card_name_tier1': ('Same card and name', 'نفس الكرت والاسم'),
     'flag_card_tier2': ('Same card number', 'نفس رقم الكرت'),
+    'flag_name_and_counts': ('Same name, people and nets', 'نفس الاسم والأفراد والناموسيات'),
     'flag_name_tier3': ('Same name', 'نفس الاسم'),
     'flag_team_card_name_tier4': ('Same team, card and name', 'نفس الفريق والكرت والاسم'),
     'flag_new_name_listed': ('New name already on the list', 'اسم جديد موجود في القائمة'),
@@ -138,6 +139,9 @@ def load(src, tgt, phase):
     counts = query(f"""SELECT count(*){per_flag}
         FROM "{tgt}".itn_household_fact WHERE NOT before_start AND phase = {phase};""", src, tgt)[0]
     d['rows'] = num(counts[0])
+    pairs = query(f"""SELECT count(*) FILTER (WHERE likely_duplicate), count(*) FILTER (WHERE possible_duplicate)
+        FROM "{tgt}".itn_household_pair WHERE phase = {phase};""", src, tgt)
+    d['pairs'] = [num(x) for x in pairs[0]] if pairs else [0, 0]
     d['flags'] = sorted(((f, num(c)) for f, c in zip(flags, counts[1:])), key=lambda x: -x[1])
     return d
 
@@ -325,8 +329,9 @@ def build(d, label):
 
     s = deck.slide('Household checks', 'فحوصات المنازل')
     flagged = [(f, c) for f, c in d['flags'] if c > 0][:14]
-    deck.text(s, f'Counted household rows / المنازل المحسوبة: {fmt(d["rows"])}. Each check lists rows to look at, '
-                 'not errors; the dashboard and workbooks list them.', Inches(0.5), Inches(1.05), Inches(12.3), Pt(13),
+    deck.text(s, f'Counted household rows / المنازل المحسوبة: {fmt(d["rows"])}. Likely duplicate pairs / أزواج محتملة '
+                 f'التكرار: {fmt(d["pairs"][0])}, possible: {fmt(d["pairs"][1])}. Each check lists rows to look at, not '
+                 'errors; the dashboard and workbooks list them.', Inches(0.5), Inches(1.05), Inches(12.3), Pt(13),
               colour=INK_SECONDARY)
     if flagged:
         names = [FLAG_LABELS[f][0] for f, _ in flagged]

@@ -54,12 +54,24 @@ COMMENT ON TABLE :"tgt".itn_refresh_log IS
 
 -- Ported from the nname macro of scripts/legacy/validate_dec2024.py: drop diacritics and tatweel, unify alef forms,
 -- alef maqsura to yaa and taa marbuta to haa, collapse spaces; empty becomes null.
+-- Name normalisation for every ITN name comparison (contract, Household checks: names). In order: short vowels,
+-- superscript alef, tatweel and invisible direction marks removed; alef forms, alef maqsura, taa marbuta, hamza seats
+-- and the Persian-keyboard yeh and kaf unified; standalone hamza dropped; Arabic-Indic digits made Western;
+-- punctuation made spaces; the particles bin, ibn and bint dropped; abd and abu joined to the next part; spaces
+-- collapsed. What each step adds was measured on the reviewed past campaigns (itn014).
 CREATE OR REPLACE FUNCTION :"tgt".itn_normalise_name(name text) RETURNS text
     LANGUAGE sql IMMUTABLE PARALLEL SAFE
-    RETURN nullif(btrim(regexp_replace(
-        translate(regexp_replace(coalesce(name, ''), '[ً-ْـ]', '', 'g'), 'أإآىة', 'ااايه'),
+    RETURN nullif(btrim(regexp_replace(regexp_replace(regexp_replace(
+        ' ' || regexp_replace(
+            translate(regexp_replace(coalesce(name, ''),
+                                     '[ً-ٰٟـ​-‏‪-‮⁦-⁩﻿]', '', 'g'),
+                      'أإآٱىةؤئیک٠١٢٣٤٥٦٧٨٩ء', 'اااايهوييك0123456789'),
+            '[[:punct:]،؛؟]', ' ', 'g') || ' ',
+        ' (بن|ابن|بنت)(?= )', '', 'g'),
+        ' (عبد|ابو) ', ' \1', 'g'),
         '\s+', ' ', 'g')), '');
 COMMENT ON FUNCTION :"tgt".itn_normalise_name(text) IS
-  'Arabic name normalisation used for ITN household name comparisons within ITNS2026 (contract open items).';
+  'Arabic name normalisation for ITN household name comparisons within ITNS2026: vowels and marks removed, letter '
+  'variants unified, particles dropped, compound names joined (contract, Household checks).';
 
 COMMIT;

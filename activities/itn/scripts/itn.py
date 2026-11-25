@@ -17,7 +17,8 @@ Usage:
     python3 activities/itn/scripts/itn.py list-health [--phase 0|1|2|3] [--out DIR]
     python3 activities/itn/scripts/itn.py rehearsal [--volume]
     python3 activities/itn/scripts/itn.py review-data [--complete] [--generated] [--history DIR]
-    python3 activities/itn/scripts/itn.py validate-dec2024 [--history DIR] [--extracted DIR]
+    python3 activities/itn/scripts/itn.py validate-dec2024 [--history DIR] [--extracted DIR] [--from-build]
+    python3 activities/itn/scripts/itn.py calibrate-duplicates [--no-write]
     python3 activities/itn/scripts/itn.py briefing [--target live|review] [--phase 1|2|3] [--out DIR]
     python3 activities/itn/scripts/itn.py workbook (--officer CODE | --overview) [--target live|review] [--out DIR]
     python3 activities/itn/scripts/itn.py refresh [--target live|rehearsal|review] [--force]
@@ -57,6 +58,8 @@ BUILD_STEPS = [
     '31_build_itn_household_fact.sql',
     '32_build_itn_fact_check.sql',
     '33_check_itn_facts.sql',
+    '35_build_itn_household_pair.sql',
+    '36_check_itn_household_pair.sql',
     '40_build_itn_locality_progress.sql',
     '41_check_itn_locality_progress.sql',
     '42_build_itn_team_progress.sql',
@@ -68,7 +71,29 @@ CHECKS = [s for s in BUILD_STEPS if '_check_' in s]
 THRESHOLDS = {'plan_ratio_low', 'plan_ratio_high', 'plan_ratio_wide_low', 'plan_ratio_wide_high',
               'people_per_net_low', 'people_per_net_high', 'people_per_net_strong_low', 'people_per_net_strong_high',
               'household_size_large', 'under5_share_high', 'pregnant_share_high', 'female_check_min_people',
-              'identical_min_people', 'identical_group_min', 'village_check_min_households', 'name_reuse_min_rows'}
+              'identical_min_people', 'identical_group_min', 'village_check_min_households', 'name_reuse_min_rows',
+              # the duplicate-pair score's weights and thresholds, written by calibrate-duplicates (itn014)
+              'dup_w_name_exact',
+              'dup_w_name_one_edit',
+              'dup_w_name_two_edits',
+              'dup_w_name_different',
+              'dup_w_card_equal',
+              'dup_w_card_different',
+              'dup_w_card_missing',
+              'dup_w_people_equal',
+              'dup_w_people_different',
+              'dup_w_nets_equal',
+              'dup_w_nets_different',
+              'dup_w_team_same',
+              'dup_w_team_different',
+              'dup_w_day_same',
+              'dup_w_day_different',
+              'dup_w_visit_same',
+              'dup_w_visit_different',
+              'dup_w_entry_same',
+              'dup_w_entry_different',
+              'dup_score_likely',
+              'dup_score_possible'}
 NUMBER = re.compile(r'^-?\d+(\.\d+)?$')
 
 
@@ -470,6 +495,9 @@ def main():
     p.add_argument('--history', type=Path, help='folder of the conformed Dec 2024 history (default: the drive)')
     p.add_argument('--extracted', type=Path, help='folder of the legacy extracts (default: the drive)')
     p.add_argument('--from-build', action='store_true', help='keep the loaded source; rebuild the analytics only')
+    p = sub.add_parser('calibrate-duplicates', help='fit the duplicate-pair score on the reviewed past campaigns and '
+                                                    'write its weights to inputs/itn_parameter.csv')
+    p.add_argument('--no-write', action='store_true', help='report only; leave the parameter file as it is')
     p = sub.add_parser('officer-list', help='rewrite inputs/itn_officer_team.csv from the current supervisors')
     p.add_argument('--inputs', type=Path, help='folder of input files (default: activities/itn/inputs)')
     p = sub.add_parser('list-health')
@@ -502,6 +530,11 @@ def main():
         import itn_rehearsal
         itn_rehearsal.itn = sys.modules[__name__]  # share this run's settings with the helper module
         sys.exit(0 if itn_rehearsal.rehearse(args.volume) else 1)
+    if args.command == 'calibrate-duplicates':
+        import itn_calibration
+        itn_calibration.itn = sys.modules[__name__]
+        itn_calibration.calibrate(write=not args.no_write)
+        return
     if args.command == 'validate-dec2024':
         import itn_validation
         itn_validation.itn = sys.modules[__name__]

@@ -6,7 +6,8 @@
 -- 2. Reads the newest ITNS2026 submission time and the newest source sync time; without force, a run that finds
 --    neither newer than the last successful run is logged as no_change, and one whose newest sync is younger than
 --    settle (default 10 minutes, so a sync never lands mid-refresh) is logged as settling; both end there.
--- 3. Refreshes itn_visit_fact, itn_household_fact, itn_locality_progress and itn_team_progress concurrently: readers
+-- 3. Refreshes itn_visit_fact, itn_household_fact, itn_household_pair, itn_locality_progress and itn_team_progress
+--    concurrently: readers
 --    keep the previous data meanwhile. A no_change run still refreshes both progress views, whose date comparisons
 --    move with the clock.
 -- 4. Reads itn_fact_check. A failing integrity check rolls both refreshes back, so the previous data stays readable,
@@ -79,6 +80,7 @@ BEGIN
     BEGIN
         REFRESH MATERIALIZED VIEW CONCURRENTLY itn_visit_fact;
         REFRESH MATERIALIZED VIEW CONCURRENTLY itn_household_fact;
+        REFRESH MATERIALIZED VIEW CONCURRENTLY itn_household_pair;
         REFRESH MATERIALIZED VIEW CONCURRENTLY itn_locality_progress;
         REFRESH MATERIALIZED VIEW CONCURRENTLY itn_team_progress;
         SELECT jsonb_object_agg(check_name, failing ORDER BY check_name),
