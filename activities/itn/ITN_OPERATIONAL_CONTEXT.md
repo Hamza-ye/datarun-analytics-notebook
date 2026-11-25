@@ -39,7 +39,9 @@ not confirmed.
 4. **Coupons** (قسائم التوزيع): like a bank cheque for nets. The team leader
    gives each visited household a coupon; the household redeems it for its
    nets at the team's vehicle. Coupon numbers are serials, new each campaign.
-   (owner, documents)
+   On paper a serial is unique across the campaign, but the team types it by
+   hand, with many entry errors, so a repeated number is a lead to check, never
+   a confirmed duplicate (owner, documents; owner, 2026-11-25).
 
 All four are planning snapshots. Once the campaign starts they are usually
 not updated, while DataRun keeps changing: quantities, team assignments and

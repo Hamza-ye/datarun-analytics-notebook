@@ -119,7 +119,7 @@ def load(src, tgt, phase):
         FROM "{tgt}".itn_household_fact WHERE NOT before_start AND phase = {phase};""", src, tgt)[0]
     d['rows'] = num(counts[0])
     pairs = query(f"""SELECT count(*) FILTER (WHERE likely_duplicate), count(*) FILTER (WHERE possible_duplicate)
-        FROM "{tgt}".itn_household_pair WHERE phase = {phase};""", src, tgt)
+        FROM "{tgt}".itn_household_pair WHERE phase = {phase} AND side = 'A';""", src, tgt)
     d['pairs'] = [num(x) for x in pairs[0]] if pairs else [0, 0]
     d['flags'] = sorted(((f, num(c)) for f, c in zip(flags, counts[1:])), key=lambda x: -x[1])
     return d

@@ -12,7 +12,8 @@
 --    move with the clock.
 -- 4. Reads itn_fact_check. A failing integrity check rolls both refreshes back, so the previous data stays readable,
 --    and the run is logged as failed. Quality checks are logged, never blocking.
--- 5. Writes the log row that every output reads for its "as of".
+-- 5. Writes the log row that every output reads for its "as of", with the candidate counts of a succeeded run:
+--    counted household rows raising each flag, and the likely and possible duplicate pairs.
 -- Psql variables: src, tgt. The procedure keeps the search path (tgt, then src) it was created with, because psql
 -- variables cannot reach inside its body.
 
@@ -33,6 +34,7 @@ DECLARE
     v_last record;
     v_checks jsonb;
     v_failed boolean;
+    v_counts jsonb;
 BEGIN
     IF NOT pg_try_advisory_lock(hashtextextended(current_schema() || ':refresh', 0)) THEN
         INSERT INTO itn_refresh_log (outcome, finished_at, message)
@@ -98,8 +100,22 @@ BEGIN
         RETURN;
     END;
 
+    BEGIN  -- candidate counts never fail a refresh that succeeded
+        EXECUTE (SELECT 'SELECT jsonb_build_object(' || string_agg(format('%L, count(*) FILTER (WHERE %I)', attname, attname),
+                        ', ' ORDER BY attnum) || ') FROM itn_household_fact WHERE NOT before_start'
+                 FROM pg_attribute
+                 WHERE attrelid = 'itn_household_fact'::regclass AND attname LIKE 'flag\_%' AND attnum > 0
+                   AND NOT attisdropped)
+        INTO v_counts;
+        v_counts := v_counts || (SELECT jsonb_build_object(
+                                     'likely duplicate pairs', count(DISTINCT pair_key) FILTER (WHERE likely_duplicate),
+                                     'possible duplicate pairs', count(DISTINCT pair_key) FILTER (WHERE possible_duplicate))
+                                 FROM itn_household_pair);
+    EXCEPTION WHEN OTHERS THEN
+        v_counts := jsonb_build_object('error', SQLERRM);
+    END;
     INSERT INTO itn_refresh_log (outcome, finished_at, newest_source_at, source_synced_at, check_results, candidate_counts)
-    VALUES ('succeeded', clock_timestamp(), v_source_at, v_synced_at, v_checks, '{}'::jsonb);
+    VALUES ('succeeded', clock_timestamp(), v_source_at, v_synced_at, v_checks, v_counts);
     PERFORM pg_advisory_unlock(hashtextextended(current_schema() || ':refresh', 0));
 END
 $$;

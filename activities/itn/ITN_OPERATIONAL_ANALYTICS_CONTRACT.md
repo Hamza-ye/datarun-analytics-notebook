@@ -92,7 +92,7 @@ Fields from versions before 30 (`householdname`, `inputmethod`) are not used.
 | Grain | Key | Where it lives |
 | --- | --- | --- |
 | Locality assignment (team × locality × planned day) | `assignment_uid` | `itn_assignment_context` |
-| Route share: an assigned locality, or one team's share of a locality the route splits | the plan-carrying assignment's uid; for a locality without plan, `locality_uid` | `itn_locality_progress` |
+| Route share: an assigned locality, or one team's share of a locality the route splits | the plan-carrying assignment's uid; for a locality without plan, its first assignment's uid | `itn_locality_progress` |
 | Visit: one active distribution submission | `submission_uid` | `itn_visit_fact` |
 | Household row: one active `householdnames` row | `household_row_id` (the repeat `_id`) | `itn_household_fact` |
 | Stock movement line (phase C) | the repeat row's event id | `itn_stock_movement_fact` |
@@ -381,8 +381,10 @@ never across campaigns.
   - the same card number and name in a locality (reviewers' tier 1): strong;
   - the same name, people and nets in a locality (`flag_name_and_counts`):
     strong;
-  - the same card number in a locality with different names (tier 2): mostly
-    mistyped card numbers, so a data-quality flag more than a duplicate one;
+  - the same card number in a locality, whatever the name (tier 2): mostly
+    mistyped card numbers, which are typed by hand ([operational
+    context](ITN_OPERATIONAL_CONTEXT.md)), so a data-quality flag more than a
+    duplicate one;
   - the same name in a locality (tier 3): weak alone, since namesakes are real;
   - the same card number, name and team in another locality (tier 4);
   - a new household whose name matches a listed name in the locality;
@@ -399,6 +401,10 @@ never across campaigns.
   - **Agreement:** name (exact, one letter, two letters, different), card
     (equal, different, missing), people, nets, team, workday, visit and list
     entry.
+  - **Who follows a pair:** the officer, supervisor and warehouse of household
+    A's team, and of household B's team when they differ (a second row, side
+    B), so each side's filters find it (owner, 2026-11-25). Counts count each
+    pair once.
   - **Score:** the sum of each agreement's weight, the log2 of how much likelier
     it is among pairs the past reviews took for one household recorded twice
     than among the others (Fellegi–Sunter). The weights and the two thresholds
@@ -459,8 +465,9 @@ the result.
 
 Every output shows two times:
 
-- the **newest source time** seen, which is the latest `received_at` among
-  ITNS2026 submissions;
+- the **newest source time** seen: the newest server save time
+  (`created_date`) among ITNS2026 distribution uploads, a held upload counting
+  from its release;
 - the **refresh finish time.**
 
 Both are read from `itn_refresh_log`. A stalled sync shows as an old source time
@@ -474,10 +481,11 @@ next to a recent refresh time.
 | `itn_visit_fact` | materialized view, unique index on `submission_uid` | visit |
 | `itn_household_fact` | materialized view, unique index on `household_row_id` | household row |
 | `itn_team_progress` | materialized view, unique index on `team_uid`. The forecast aggregates per team before any grouping, so it is a relation rather than query-time metrics; refreshed with progress on every run. | field team with a plan share |
-| `itn_locality_progress` | materialized view, unique index on `share_key`. As a view it measured slow under concurrent Excel load (B8.0: 2.7 s per officer query, about 12 s each with 20 officers at once on the 2-core server). Every refresh run refreshes it, so dates are compared at refresh time. | route share |
-| `itn_household_pair` | materialized view, unique index on `pair_key`; refreshed with the facts | candidate pair of household rows |
+| `itn_locality_progress` | materialized view, unique index on `share_key`. As a view it measured slow under concurrent Excel load (B8.0, [itn011](provenance/itn011_itn_work_build_2026-11-24.md)). Every refresh run refreshes it, so dates are compared at refresh time. | route share |
+| `itn_household_pair` | materialized view, unique index on `pair_key` and `side`; refreshed with the facts | candidate pair of household rows, per follow-up side |
 | `itn_household_fact_v`, `itn_locality_progress_v`, `itn_team_progress_v`, `itn_household_pair_v` | views over the materialized views, so Excel's Power Query reaches them by navigation and its filters run in the database | as their materialized views |
-| `itn_parameter`, `itn_officer_team` | tables, tracked inputs | parameter; team |
+| `itn_parameter`, `itn_officer_team`, `itn_column_description` | tables, tracked inputs | parameter; team; output column |
+| `itn_column_text` | view: each output column's label and description, thresholds filled in; published as column comments | output column |
 | `itn_distribution_day` | view | phase and distribution day |
 | `itn_refresh_log` | table | refresh run |
 | `itn_fact_check` | view: the fact checks, read by the build check and by the refresh | check |
@@ -508,9 +516,9 @@ readable, and marks the run as failed. Quality checks are logged and never block
 A sync that recreates a source table drops the views built on it; the scheduled run rebuilds any missing relation
 from the deployed build files before it refreshes ([operations](operations/README.md)).
 
-**The input refresh** runs when a tracked input file changes. It reloads
-`itn_parameter` and `itn_officer_team`, checks them, then runs the observation
-refresh.
+**The input refresh** runs when a tracked input file changes. It reloads the
+tracked inputs, checks them, publishes the column texts, then runs the
+observation refresh.
 
 **Stock lines** (phase C):
 
@@ -553,8 +561,9 @@ operations settle it differently.
   Every earlier campaign had them: Dec 2024 had 42 to 158 non-target localities
   per phase, and 2021–22 had placeholder codes.
 - **Form changes during the campaign.** Field paths and codes are fixed per
-  version. A new version is mapped here before its values are used, and the
-  form-version check lists its submissions until then.
+  version. Uploads on any version count, read by canonical field path; the
+  form-version check lists uploads on a version this contract has not mapped,
+  so it is reviewed and mapped here.
 
 ## Open items, with defaults
 

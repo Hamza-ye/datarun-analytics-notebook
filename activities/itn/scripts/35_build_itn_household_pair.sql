@@ -6,6 +6,9 @@
 -- sum of each agreement's weight, the log2 of how much likelier that agreement is among pairs the past reviews took
 -- for one household recorded twice than among the others (Fellegi-Sunter). Weights and the two thresholds are
 -- itn_parameter rows written by `itn.py calibrate-duplicates` from the reviewed past campaigns (itn014).
+-- Each side follows up its own pair: a pair whose household B was recorded by a team with another officer, supervisor
+-- or warehouse than household A's gets a second row (side B) with B's labels, so filters by officer, supervisor or
+-- warehouse find it on both sides (owner, 2026-11-25). Count pairs as distinct pair_key, or side A rows.
 -- Needs the fuzzystrmatch extension (operations/install_matching_extensions.sql). Psql variables: tgt.
 -- Column labels and descriptions: inputs/itn_column_descriptions.csv, set as comments by step 44.
 
@@ -67,6 +70,7 @@ w AS (  -- the calibrated weights and thresholds (itn_parameter)
 f AS (  -- each pair's agreement
     SELECT c.id_a, c.id_b, a.locality_uid, a.locality_code, a.locality_name, a.district, a.phase,
            a.officer_code, a.supervisor_team, a.warehouse,
+           b.officer_code AS officer_code_b, b.supervisor_team AS supervisor_team_b, b.warehouse AS warehouse_b,
            a.team_code AS team_code_a, b.team_code AS team_code_b, a.workday AS workday_a, b.workday AS workday_b,
            a.household_name AS household_name_a, b.household_name AS household_name_b,
            a.card AS card_a, b.card AS card_b, a.population AS people_a, b.population AS people_b,
@@ -102,7 +106,9 @@ s AS (
 )
 SELECT
     id_a || '|' || id_b AS pair_key,
-    locality_uid, locality_code, locality_name, district, phase, officer_code, supervisor_team, warehouse,
+    sd.side,
+    locality_uid, locality_code, locality_name, district, phase,
+    sd.follow_officer AS officer_code, sd.follow_supervisor AS supervisor_team, sd.follow_warehouse AS warehouse,
     id_a AS household_row_id_a, id_b AS household_row_id_b, submission_uid_a, submission_uid_b,
     team_code_a, team_code_b, workday_a, workday_b, household_name_a, household_name_b, card_a, card_b,
     people_a, people_b, nets_a, nets_b, list_status_a, list_status_b,
@@ -115,16 +121,22 @@ SELECT
               CASE WHEN card_level = 'equal' THEN 'same card' END, CASE WHEN people_equal THEN 'same people' END,
               CASE WHEN nets_equal THEN 'same nets' END, CASE WHEN same_entry THEN 'same list entry' END,
               CASE WHEN same_visit THEN 'same visit' END) AS agreement
-FROM s;
+FROM s
+CROSS JOIN LATERAL (VALUES ('A', s.officer_code, s.supervisor_team, s.warehouse),
+                           ('B', s.officer_code_b, s.supervisor_team_b, s.warehouse_b))
+     AS sd(side, follow_officer, follow_supervisor, follow_warehouse)
+WHERE sd.side = 'A'
+   OR (s.officer_code_b, s.supervisor_team_b, s.warehouse_b) IS DISTINCT FROM (s.officer_code, s.supervisor_team, s.warehouse);
 
-CREATE UNIQUE INDEX itn_household_pair_key ON :"tgt".itn_household_pair (pair_key);
+CREATE UNIQUE INDEX itn_household_pair_key ON :"tgt".itn_household_pair (pair_key, side);
 CREATE INDEX itn_household_pair_row_a_idx ON :"tgt".itn_household_pair (household_row_id_a);
 CREATE INDEX itn_household_pair_row_b_idx ON :"tgt".itn_household_pair (household_row_id_b);
 CREATE INDEX itn_household_pair_officer_idx ON :"tgt".itn_household_pair (officer_code);
 
 COMMENT ON MATERIALIZED VIEW :"tgt".itn_household_pair IS
-  'ITN candidate duplicate pairs, one row per pair of counted household rows in one locality sharing a card, a list '
-  'entry or a name within two edits (key pair_key). Agreement on name, card, people, nets, team, workday, visit and '
+  'ITN candidate duplicate pairs: one row per pair of counted household rows in one locality sharing a card, a list '
+  'entry or a name within two edits, and a second (side B) when household B''s team has another officer, supervisor '
+  'or warehouse (key pair_key, side; count pairs as distinct pair_key). Agreement on name, card, people, nets, team, workday, visit and '
   'list entry, a combined score with weights calibrated on the reviewed past campaigns, and likely or possible flags '
   '(contract, Household checks; itn014). Candidates for follow-up, not proof.';
 
@@ -132,6 +144,6 @@ COMMENT ON MATERIALIZED VIEW :"tgt".itn_household_pair IS
 -- and views. Dropped and recreated with the view above.
 CREATE VIEW :"tgt".itn_household_pair_v AS SELECT * FROM :"tgt".itn_household_pair;
 COMMENT ON VIEW :"tgt".itn_household_pair_v IS
-  'The rows of itn_household_pair (one per candidate pair), as a plain view for Excel''s Power Query (roadmap B8).';
+  'The rows of itn_household_pair (one per pair and follow-up side), as a plain view for Excel''s Power Query (B8).';
 
 COMMIT;

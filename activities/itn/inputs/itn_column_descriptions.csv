@@ -18,11 +18,11 @@ team_uid,,Team id,معرف الفريق,Team identifier in DataRun.,معرف ا�
 team_uid,itn_household_fact,Reporting team id,معرف الفريق المُبلّغ,Identifier of the team that recorded the household.,معرف الفريق الذي سجّل المنزل.
 team_uid,itn_visit_fact,Reporting team id,معرف الفريق المُبلّغ,Identifier of the team that sent the visit.,معرف الفريق الذي أرسل البلاغ.
 supervisor_team,,Supervisor,المشرف,"Code of the supervisor team over the team: S, the phase digit and the supervisor's number.",رمز فريق المشرف على الفريق: S ثم رقم المرحلة ثم رقم المشرف.
-supervisor_team,itn_household_pair,Supervisor (A),المشرف (أ),Supervisor of household A's team; household B's team may have another.,مشرف فريق المنزل (أ)؛ وقد يكون لفريق المنزل (ب) مشرف آخر.
+supervisor_team,itn_household_pair,Supervisor,المشرف,"Supervisor following this row's side: household A's team's, or household B's on a side-B row.",المشرف الذي يتابع جهة هذا الصف: مشرف فريق المنزل (أ)، أو فريق المنزل (ب) في صف الجهة (ب).
 officer_code,,Officer,مسؤول المتابعة,Operation-room officer who follows the team; the supervisor's code until officers are set.,مسؤول المتابعة في غرفة العمليات؛ رمز المشرف حتى يُحدد المسؤولون.
-officer_code,itn_household_pair,Officer (A),مسؤول المتابعة (أ),Officer following household A's team; household B's team may have another.,مسؤول متابعة فريق المنزل (أ)؛ وقد يكون لفريق المنزل (ب) مسؤول آخر.
+officer_code,itn_household_pair,Officer,مسؤول المتابعة,"Officer following this row's side: household A's team's, or household B's on a side-B row.",مسؤول المتابعة لجهة هذا الصف: مسؤول فريق المنزل (أ)، أو فريق المنزل (ب) في صف الجهة (ب).
 warehouse,,Warehouse,المخزن,Field warehouse the team receives nets from (its code).,المخزن الميداني الذي يستلم منه الفريق (رمزه).
-warehouse,itn_household_pair,Warehouse (A),المخزن (أ),Warehouse of household A's team.,مخزن فريق المنزل (أ).
+warehouse,itn_household_pair,Warehouse,المخزن,"Warehouse of this row's side: household A's team's, or household B's on a side-B row.",مخزن جهة هذا الصف: مخزن فريق المنزل (أ)، أو فريق المنزل (ب) في صف الجهة (ب).
 planned_team_code,,Planned team,الفريق المخطط,Team the route planned for the village.,الفريق المخطط للقرية في خط السير.
 planned_day,,Planned day,يوم البدء المخطط,Day within the phase (1–6) the route plans the village to start.,اليوم داخل المرحلة (1–6) المخطط لبدء القرية.
 expected_end_day,,Expected end day,يوم النهاية المتوقع,"Day within the phase the village is expected to finish: the day before the team's next planned start, or day 6 for its last start.",اليوم المتوقع لانتهاء القرية داخل المرحلة: اليوم السابق للبدء المخطط التالي للفريق نفسه، أو اليوم 6 لآخر بدء له.
@@ -107,7 +107,7 @@ name_group,,Name group,مجموعة الاسم,"Rows of the village sharing this
 listed_name_entry_uid,,Matching list entry,الاسم المطابق في القائمة,The list entry whose name a new household matches.,الاسم في القائمة الذي يطابقه المنزل الجديد.
 family_group,,Family group,مجموعة الأسرة,"Rows of one father–son pattern, to list them together.",صفوف نمط أب وابن واحد، لعرضها معاً.
 identical_group,,Identical group,مجموعة الأرقام,"Rows of one visit with identical numbers, to list them together.",صفوف الزيارة ذات الأرقام المتطابقة.
-pair_key,,Pair id,معرف الزوج,Identifier of the pair: its two household row identifiers.,معرف الزوج: معرفا صفي المنزلين.
+pair_key,,Pair id,معرف الزوج,"Identifier of the pair: its two household row identifiers, the same on both sides' rows.",معرف الزوج: معرفا صفي المنزلين، وهو نفسه في صفي الجهتين.
 household_row_id_a,,Household row A,صف المنزل (أ),Household row identifier of household A.,معرف صف المنزل (أ).
 household_row_id_b,,Household row B,صف المنزل (ب),Household row identifier of household B.,معرف صف المنزل (ب).
 submission_uid_a,,Submission A,البلاغ (أ),Visit household A was recorded in.,الزيارة التي سُجل فيها المنزل (أ).
@@ -204,7 +204,7 @@ outcome,,Outcome,النتيجة,"What the run did: succeeded, no_change, settlin
 newest_source_at,,Newest upload,أحدث بلاغ,Newest server save time of an ITNS2026 distribution upload when the run read the source (UTC); a released held upload counts at its release.,أحدث وقت حفظ على الخادم لبلاغ توزيع في الحملة عند قراءة الدورة للمصدر (بتوقيت غرينتش)؛ ويُحسب البلاغ المحتجز بوقت إطلاقه.
 source_synced_at,,Last sync,آخر مزامنة,Newest sync time of the source tables (UTC).,آخر وقت مزامنة لجداول المصدر (بتوقيت غرينتش).
 check_results,,Check results,نتائج الفحوص,"Each check's failing count, as JSON.",عدد حالات الفشل لكل فحص.
-candidate_counts,,Candidate counts,أعداد الحالات,"Reserved for the run's candidate counts, as JSON; not filled yet.",مخصص لأعداد الحالات في الدورة بصيغة JSON؛ لا يُملأ بعد.
+candidate_counts,,Candidate counts,أعداد الحالات,"On succeeded runs: counted household rows raising each check, and the likely and possible duplicate pairs, as JSON.",في الدورات الناجحة: صفوف المنازل المحتسبة لكل فحص، وأزواج التكرار المرجح والممكن، بصيغة JSON.
 message,,Message,الرسالة,"What happened, in words.",ما حدث، بالكلمات.
 shares,,Shares,الحصص,Plan shares of the team.,حصص خطة الفريق.
 shares_reported,,Shares reported,حصص أُبلغ عنها,Team shares with a counted report.,حصص الفريق التي لها بلاغ محتسب.
@@ -243,3 +243,4 @@ latitude,,Latitude,خط العرض,"Village latitude from the assignment's plan 
 longitude,,Longitude,خط الطول,"Village longitude from the assignment's plan values, when given.",خط طول القرية من قيم خطة الإسناد إن وُجد.
 assignment_created_at,,Assignment created,إنشاء الإسناد,When the assignment was created in DataRun (UTC).,وقت إنشاء الإسناد في داتا رن (بتوقيت غرينتش).
 go_live_scope,,Go-live rule scope,نطاق قاعدة بدء الاستقبال,Which go-live rule applies: area (a rule for an org unit in the village's path) or campaign (the campaign-wide rule).,القاعدة المطبقة لبدء الاستقبال: area (قاعدة لوحدة إدارية في مسار القرية) أو campaign (القاعدة العامة للحملة).
+side,itn_household_pair,Follow-up side,جهة المتابعة,"A: followed by household A's team's officer. B: a second row for household B's team, when its officer, supervisor or warehouse differs, so both sides see the pair. Count pairs, not rows.",أ: يتابعه مسؤول فريق المنزل (أ). ب: صف ثانٍ لفريق المنزل (ب) إذا اختلف مسؤوله أو مشرفه أو مخزنه، ليرى الطرفان الزوج. تُعد الأزواج لا الصفوف.

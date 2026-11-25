@@ -281,6 +281,8 @@ Works the post-phase review pass.
   - Until the design task (B10), dashboard changes only keep the drafts working
     as the model changes: datasets, metrics and descriptions, not layout or
     presentation.
+  - The briefing deck's slide design is provisional in the same way; its
+    numbers are not. The workbooks keep the operation room's Excel format.
 - **Process.** Measure before asserting, record facts in dated checkpoints, and
   keep side notes in a parked list.
 
@@ -375,8 +377,8 @@ proposed defaults for the owner or the operation room to confirm.
 | B7 | **Superset operations dashboard** | Provisional working drafts since 2026-11-24, unpublished: dashboard 209, and its review copy 210 on past campaigns replayed on the 2026 route ([dashboards/](dashboards/README.md)). Used to learn how the information is used; hover descriptions approved by the owner 2026-11-25. Not the design (B10) | B1–B3, B5, B6 | Listed after this table. |
 | B8.0 | **Excel connection and load test** | Load part measured 2026-11-24; the WireGuard route and the read-only login tested from Linux 2026-11-25 ([itn011](provenance/itn011_itn_work_build_2026-11-24.md)). The Windows driver and the nginx route wait for the owner and IT | Owner and IT for the routes; A4 and A5 for the load part | Two routes are tested: the direct IP over WireGuard for the operation room, and nginx access limited to Yemeni IPs for the head's file. On one operation-room machine it confirms the PostgreSQL driver (Npgsql 4.0.x, which Microsoft's connector requires, or ODBC), the SSL prompt and the right to install the driver ([Power Query PostgreSQL](https://learn.microsoft.com/en-us/power-query/connectors/postgresql)). On rehearsal data at full volume it measures one workbook's refresh time, its file size and opening time, and the database load when every officer refreshes at once. Those measurements set the refresh interval and decide whether `itn_locality_progress` is materialized. If a route fails, choose another mechanism then; don't hold the rest. |
 | B8 | **Live Excel workbooks:** officer follow-up (localities, teams by day, candidates) and phase overview | Built 2026-11-25: `itn.py workbook` ([workbooks/](workbooks/README.md)); structure checked on Linux, waits for a first open in Excel on Windows | B1–B3, B5, B6, B8.0 | Listed after this table. |
-| B9 | **Daily briefing deck,** Arabic and English: coverage, behind plan, pace, quantities, candidate counts | Built 2026-11-25: `itn.py briefing` writes PowerPoint (PDF where LibreOffice is installed); tried on the review data | B1–B3, B5 | Built from the same relations by a tracked script or template. No household names. Shows the "as of" time, and its numbers match the dashboard. |
-| B10 | **Dashboard design:** the operations dashboards designed as a focused task of their own | Not started: taken up once the analytical model is final and the operational needs are understood (owner, 2026-11-25) | B1–B6 final; what using the drafts teaches; the operational needs | Starts from the operational needs and the stakeholders, not from the drafts' layouts. The stakeholders, management included, accept it before it replaces the drafts: in other activities, management rejected the first designs and the dashboards were reshaped completely. |
+| B9 | **Daily briefing deck,** Arabic and English: coverage, behind plan, pace, quantities, candidate counts | Built 2026-11-25: `itn.py briefing` writes PowerPoint (PDF where LibreOffice is installed); tried on the review data; slide design provisional (B10) | B1–B3, B5 | Built from the same relations by a tracked script or template. No household names. Shows the "as of" time, and its numbers match the dashboard. |
+| B10 | **Dashboard design:** the operations dashboards, and the briefing deck's slides, designed as a focused task of their own | Not started: taken up once the analytical model is final and the operational needs are understood (owner, 2026-11-25) | B1–B6 final; what using the drafts teaches; the operational needs | Starts from the operational needs and the stakeholders, not from the drafts' layouts. The stakeholders, management included, accept it before it replaces the drafts: in other activities, management rejected the first designs and the dashboards were reshaped completely. |
 
 **B1, the view `itn_locality_progress`:**
 
@@ -492,13 +494,13 @@ The targets are proposals for the owner to confirm.
 | Q2 | Each phase's day-1 date | Owner | **Not known** (2026-11-24: the start is postponed by the security situation). Phase 1 follows the activity's start date and go-live in DataRun; phases 2 and 3 take a `phase_start` row or an area go-live rule (contract, Calendar) |
 | Q3 | Which stock and supervision forms are used? | Owner | **Answered:** configured (itn009). The owner is checking the permissions on the warehouse movement form. |
 | Q4 | Is the nets-per-household rule one net per two people, rounded down, minimum one? | Owner | Default: that rule with 2 nets for 3 people, as the 2026 target list gives them ([itn002](provenance/itn002_planning_documents_vs_datarun_2026-11-19.md), [itn012](provenance/itn012_past_campaign_replay_2026-11-25.md)) |
-| Q5 | Are coupon serials unique campaign-wide or per booklet? | Owner | Default: check repeats within a locality |
-| Q6 | Do the "children" fields mean under 5? | Owner | Default: report them as recorded |
+| Q5 | Are coupon serials unique campaign-wide or per booklet? | Owner | **Answered:** campaign-wide on paper, but typed by hand with many errors, so a repeat is a lead, never proof ([operational context](ITN_OPERATIONAL_CONTEXT.md)). The card checks stay within a locality, plus the same team, card and name across localities |
+| Q6 | Do the "children" fields mean under 5? | Owner | **Answered:** yes, under five (owner, 2026-11-25) |
 | Q7 | How strict should name matching be? | Owner, operation room | **Answered:** the strengthened normalisation and the duplicate-pair score, on the owner's go (2026-11-25; contract, Household candidate checks; [itn014](provenance/itn014_household_matching_2026-11-25.md)) |
 | Q8 | How does the operation room split teams? | Operation room | Default: by supervisor |
 | Q9 | Which highlight thresholds? | Operation room, owner | **Answered:** confirmed by the owner on 2026-11-24 and 2026-11-25; values in [inputs/itn_parameter.csv](inputs/itn_parameter.csv) |
 | Q10 | Can operation-room machines reach the database? | Owner, IT | **Answered:** the operation room uses the direct IP over WireGuard, and the head's file uses nginx access limited to Yemeni IPs. B8.0 confirms both. |
-| Q11 | How often do ITNS2026 tables sync during the campaign? | Engineering | It sets the latency target |
+| Q11 | How often do ITNS2026 tables sync during the campaign? | Engineering | **Answered:** submissions, events and tall rows every hour, perhaps every 50 minutes during the campaign; activity, teams, forms, assignments and the other reference tables every 6 hours, rarely changing then (owner, 2026-11-25). An upload reaches the outputs within its sync interval plus the latency target (Success metrics) |
 | Q12 | Who may see household names? | Owner | **Answered:** no restrictions for now, with one read-only login |
 | Q13 | What format should presentations take? | Owner | Default: PowerPoint and PDF, bilingual |
 

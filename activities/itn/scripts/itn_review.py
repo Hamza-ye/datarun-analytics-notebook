@@ -30,6 +30,7 @@ HISTORY = itn.DRIVE / 'itns-campaign-legacy-dbs' / 'history'
 CAMPAIGNS = ['dec2024', 'mar2024', 'dec2023', 'dec2021']  # newest first: each locality replays its latest
 YEMEN = timedelta(hours=3)
 BUILD = itn.BUILD_STEPS[itn.BUILD_STEPS.index('load-inputs') + 1:]
+SETTLEMENT = {'residents': 'resident', 'idpscamp': 'camp'}  # past campaigns' codes -> the 2026 form's
 VISIT_FIELDS = ['visit_key', 'org_unit_code', 'workday', 'visit_status', 'completion_status', 'completion_percentage',
                 'notargeting_reason', 'notargeting_other', 'merged_with', 'other_team_num', 'other_team_name',
                 'rescheduled_to_raw', 'settlement', 'entered_at']
@@ -134,7 +135,8 @@ def replay(records, places, day1, as_of):
                                s['phase'], day, finished, created, status, v.get('completion_status', ''),
                                '' if percentage is None else percentage, v.get('notargeting_reason', ''),
                                v.get('notargeting_other', ''), v.get('merged_with', ''), v.get('other_team_num', ''),
-                               v.get('other_team_name', ''), v.get('rescheduled_to_raw', ''), v.get('settlement', ''),
+                               v.get('other_team_name', ''), v.get('rescheduled_to_raw', ''),
+                               SETTLEMENT.get(v.get('settlement', ''), v.get('settlement', '')),
                                campaign, key])
             for idx, r in enumerate(sorted(hh, key=lambda r: (r['entered_at'], r['household_row_id']))):
                 counts = [whole(r[c]) for c in COUNTS]

@@ -61,7 +61,7 @@ SUPERVISOR_COLUMNS = ['phase', 'supervisor_team', 'warehouse', 'teams', 'teams_s
                       'remaining_people']
 PAIR_COLUMNS = ['district', 'locality_name', 'locality_code', 'team_code_a', 'team_code_b', 'household_name_a',
                 'household_name_b', 'card_a', 'card_b', 'people_a', 'people_b', 'nets_a', 'nets_b', 'agreement',
-                'score', 'likely_duplicate', 'possible_duplicate', 'pair_key']
+                'score', 'likely_duplicate', 'possible_duplicate', 'side', 'pair_key']
 AS_OF_COLUMNS = ['newest_upload_yemen', 'refreshed_yemen']
 TEXT_COLUMNS = {'locality_code', 'team_code', 'supervisor_team', 'officer_code', 'warehouse', 'card_number',
                 'card_a', 'card_b', 'team_code_a', 'team_code_b', 'pair_key',

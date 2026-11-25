@@ -66,7 +66,7 @@ WITH c AS (SELECT * FROM itn_work.itn_assignment_context WHERE phase = 1),
      loc AS (SELECT locality_uid, count(*) AS n FROM c GROUP BY 1)
 SELECT 'ctx', c.locality_uid, c.locality_code, c.assignment_uid, c.team_uid, c.team_code,
        coalesce(c.planned_day::text, ''), coalesce(c.expected_end_day::text, ''), c.has_plan::text,
-       c.listed_households::text, ou.id, t.id, loc.n::text
+       c.listed_households::text, ou.id, t.id, loc.n::text, coalesce(c.supervisor_team, '')
 FROM c JOIN loc USING (locality_uid)
 JOIN public.org_unit ou ON ou.uid = c.locality_uid
 JOIN public.team t ON t.uid = c.team_uid
@@ -88,7 +88,7 @@ SELECT 'orgunit', uid, id FROM public.org_unit WHERE uid IN ({org_list});
             info[f[0]][f[1]] = f[2]
         elif f[0] == 'ctx':
             keys = ('locality_uid', 'locality_code', 'assignment_uid', 'team_uid', 'team_code', 'planned_day',
-                    'expected_end_day', 'has_plan', 'listed', 'org_unit_id', 'team_id', 'n')
+                    'expected_end_day', 'has_plan', 'listed', 'org_unit_id', 'team_id', 'n', 'supervisor_team')
             r = dict(zip(keys, f[1:]))
             info['ctx'][r['locality_uid']].append(r)
         elif f[0] == 'entry':
@@ -202,8 +202,9 @@ class Generator:
         if group in self.helpers:
             return self.helpers[group]
         share = self.info['ctx'][loc_uid][0]
-        other = next(r for r in self.pool['basic']  # a different team: cover means another team's work
-                     if r['locality_uid'] not in self.taken and r['team_uid'] != share['team_uid'])
+        other = next(r for r in self.pool['basic']  # cover is another team's work, here under another supervisor
+                     if r['locality_uid'] not in self.taken and r['team_uid'] != share['team_uid']
+                     and r['supervisor_team'] != share['supervisor_team'])
         self.taken.add(other['locality_uid'])
         uid = f'RA{len(self.helpers):03d}{group[:4]}'
         self.rows['assignment_extra_sql'].append(
@@ -532,8 +533,12 @@ FROM "{RTGT}".itn_visit_fact v JOIN "{RTGT}".itn_locality_progress p ON p.share_
 SELECT 'h', submission_uid, list_status, count(*)::text,
        count(*) FILTER (WHERE entry_locality_uid IS NOT NULL AND entry_locality_uid <> locality_uid)::text
 FROM "{RTGT}".itn_household_fact GROUP BY 1, 2, 3;
+SELECT 'p', h.submission_uid, count(DISTINCT p.side)::text
+FROM "{RTGT}".itn_household_pair p
+JOIN "{RTGT}".itn_household_fact h ON h.household_row_id IN (p.household_row_id_a, p.household_row_id_b)
+GROUP BY 1, 2;
 """
-    visits, households, shares, flags = {}, defaultdict(dict), {}, defaultdict(dict)
+    visits, households, shares, flags, pair_sides = {}, defaultdict(dict), {}, defaultdict(dict), {}
     cols = itn.psql(f"""SELECT string_agg(attname, ',' ORDER BY attnum) FROM pg_attribute
         WHERE attrelid = '"{RTGT}".itn_household_fact'::regclass AND attname LIKE 'flag\\_%' AND attnum > 0
           AND NOT attisdropped;""", RSRC, RTGT, tuples=True, readonly=True).strip().split(',')
@@ -547,6 +552,8 @@ FROM "{RTGT}".itn_household_fact GROUP BY 1, 2, 3;
         f = line.split('\t')
         if f[0] == 's':
             shares[f[1]] = json.loads(f[2])
+        elif f[0] == 'p':
+            pair_sides[f[1]] = int(f[2])
         elif f[0] == 'v':
             visits[f[1]] = dict(zip(('coverage', 'before_start', 'different_day', 'late_hours', 'clock_warning',
                                      'version_mapped', 'released', 'planned_team', 'team', 'rescheduled_to'), f[2:]))
@@ -582,6 +589,8 @@ FROM "{RTGT}".itn_household_fact GROUP BY 1, 2, 3;
                 want = yes.get(want, want)
             elif key.startswith('flag_'):
                 got, want = flags.get(e['uid'], {}).get(key, 0), int(want)
+            elif key == 'pair_sides':  # follow-up sides of the pairs its households are in
+                got, want = pair_sides.get(e['uid'], 0), int(want)
             elif key == 'planned_team':
                 got, want = v['planned_team'], {'visitor': e['visitor'], 'planned': e['planned_team']}[want]
             else:

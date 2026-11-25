@@ -395,17 +395,8 @@ activity, and anything that would be harder later should be handled now.
 - **Pace calibration:** after phase 1, compare its measured pace with the past pace in the same kind of district, and
   scale the past pace for phases 2 and 3 if they differ (stage B3).
 - **Found while describing the columns (2026-11-25), against the SQL:**
-  - **Pairs follow household A (B5):** a pair takes its supervisor, officer and warehouse from household A, so an
-    officer filter hides it from household B's officer when their teams differ.
-  - **Contract and SQL disagree (A2):** the share key of a village without a plan (contract: its locality uid; SQL:
-    its first assignment); the tier-2 card flag (contract: different names; SQL: any name); the refresh log's
-    candidate counts (promised, never written); the "as of" source time (contract: latest `received_at`; SQL: latest
-    `created_date`, a released upload at its release); a new form version (contract: mapped before use; SQL: used
-    and listed).
   - **Team forecast (B3):** `day1_date` and `days_left` assume consecutive days, though the calendar allows skipped
     dates; the team's latest workday has two definitions (progress: any counted visit; team: its own household rows).
-  - **Review data:** the replay writes the old campaigns' settlement codes (`residents`, `idpscamp`), not the form's
-    (`resident`, `camp`).
 - **Outside ITN (observed, not acted on):** the one existing pg_cron job, an iccm refresh, fails every run.
   `upstream/03_check_work_schema_disposition.sql` lists 44 unclassified objects in other activities' schemas.
 

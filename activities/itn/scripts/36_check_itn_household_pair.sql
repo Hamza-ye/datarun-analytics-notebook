@@ -6,8 +6,13 @@ SET LOCAL statement_timeout = '15min';
 CREATE TEMP TABLE itn_check (check_name text, severity text, failing bigint, sample text) ON COMMIT DROP;
 
 INSERT INTO itn_check
-SELECT 'pair key is unique', 'integrity', count(*), string_agg(pair_key, ', ')
-FROM (SELECT pair_key FROM :"tgt".itn_household_pair GROUP BY 1 HAVING count(*) > 1) x;
+SELECT 'pair key and side are unique', 'integrity', count(*), string_agg(pair_key, ', ')
+FROM (SELECT pair_key FROM :"tgt".itn_household_pair GROUP BY pair_key, side HAVING count(*) > 1) x;
+
+INSERT INTO itn_check
+SELECT 'every pair has its side A row', 'integrity', count(DISTINCT pair_key), string_agg(DISTINCT pair_key, ', ')
+FROM :"tgt".itn_household_pair p
+WHERE NOT EXISTS (SELECT 1 FROM :"tgt".itn_household_pair a WHERE a.pair_key = p.pair_key AND a.side = 'A');
 
 INSERT INTO itn_check
 SELECT 'both rows of a pair are counted household rows', 'integrity', count(*), string_agg(p.pair_key, ', ')
@@ -32,7 +37,11 @@ SELECT check_name, severity, failing, coalesce(left(sample, 200), '') AS sample 
 \echo 'Candidate pairs by name agreement and card agreement, with the likely and possible duplicates'
 SELECT name_level, card_level, count(*) AS pairs, count(*) FILTER (WHERE likely_duplicate) AS likely,
        count(*) FILTER (WHERE possible_duplicate) AS possible
-FROM :"tgt".itn_household_pair GROUP BY 1, 2 ORDER BY 1, 2;
+FROM :"tgt".itn_household_pair WHERE side = 'A' GROUP BY 1, 2 ORDER BY 1, 2;
+
+\echo 'Pairs followed up on two sides (their teams have different officers, supervisors or warehouses)'
+SELECT count(*) AS pairs_with_side_b, count(*) FILTER (WHERE likely_duplicate) AS likely
+FROM :"tgt".itn_household_pair WHERE side = 'B';
 
 DO $$ BEGIN
     IF EXISTS (SELECT 1 FROM itn_check WHERE severity = 'integrity' AND failing > 0) THEN

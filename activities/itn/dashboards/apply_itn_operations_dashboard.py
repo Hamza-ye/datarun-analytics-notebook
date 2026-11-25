@@ -166,10 +166,12 @@ DATASETS = {
                        'list entry or a name within two letters, with their agreement and a score calibrated on the '
                        'reviewed past campaigns. Candidates for follow-up, not proof (contract, Household checks).',
         'metrics': [
-            ('pairs', 'COUNT(*)', ('Candidate pairs of household rows in one village.',
-                                   'أزواج صفوف المنازل المرشحة في القرية الواحدة.')),
-            ('likely_pairs', count_if('likely_duplicate'), FromColumn('likely_duplicate', *COUNT_OF)),
-            ('possible_pairs', count_if('possible_duplicate'), FromColumn('possible_duplicate', *COUNT_OF)),
+            ('pairs', 'COUNT(DISTINCT pair_key)', ('Candidate pairs of household rows in one village, each counted once.',
+                                                   'أزواج صفوف المنازل المرشحة في القرية الواحدة، يُعد كل زوج مرة واحدة.')),
+            ('likely_pairs', 'COUNT(DISTINCT CASE WHEN likely_duplicate THEN pair_key END)',
+             FromColumn('likely_duplicate', *COUNT_OF)),
+            ('possible_pairs', 'COUNT(DISTINCT CASE WHEN possible_duplicate THEN pair_key END)',
+             FromColumn('possible_duplicate', *COUNT_OF)),
         ],
     },
     'refresh': {
@@ -486,7 +488,7 @@ with app.app_context():
                          table_raw(ds['pairs'], ['district', 'locality_name', 'team_code_a', 'team_code_b',
                                                  'household_name_a', 'household_name_b', 'card_a', 'card_b',
                                                  'people_a', 'people_b', 'nets_a', 'nets_b', 'agreement', 'score',
-                                                 'likely_duplicate', 'pair_key'],
+                                                 'likely_duplicate', 'side', 'pair_key'],
                                    ['score'], filters=['likely_duplicate OR possible_duplicate'], row_limit=5000),
                          'Each pair side by side, highest score first: what agrees, and the combined score.'),
         'checks_detail': ('ITN — Household candidates detail / تفاصيل الحالات', h,

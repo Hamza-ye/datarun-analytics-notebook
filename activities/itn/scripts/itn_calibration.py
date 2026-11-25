@@ -53,6 +53,7 @@ SELECT p.name_level, p.card_level, p.people_equal, p.nets_equal, p.same_team, p.
 FROM "{tgt}".itn_household_pair p
 JOIN "{src}".replay_household ra ON ra.hid = p.household_row_id_a
 JOIN "{src}".replay_household rb ON rb.hid = p.household_row_id_b
+WHERE p.side = 'A'  -- each pair once
 GROUP BY 1, 2, 3, 4, 5, 6, 7, 8;""", src, tgt, tuples=True, readonly=True).splitlines():
         f = line.split('\t')
         rows.append((dict(zip(FEATURES, f[:8])), int(f[8]), int(f[9])))
