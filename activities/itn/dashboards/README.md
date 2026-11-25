@@ -123,11 +123,11 @@ Progress already leaves them out.
 | Dashboard `itn-2026-operations` | 209 | 2026-11-24 | Unpublished draft for review |
 | Dataset `itn_locality_progress` | 218 | 2026-11-24 | 29 metrics |
 | Dataset `itn_visit_fact` | 219 | 2026-11-24 | 5 metrics |
-| Dataset `itn_household_fact` | 220 | 2026-11-24 | 26 metrics: 8 named, plus one count per flag column |
+| Dataset `itn_household_fact` | 220 | 2026-11-24 | 27 metrics: 8 named, plus one count per flag column |
 | Dataset `itn_team_progress` | 226 | 2026-11-25 | 7 metrics |
 | Dataset `itn_refresh_log` | 221 | 2026-11-24 | 1 metric |
 | Charts | 880–893, 908–910 | 2026-11-24, 2026-11-25 | As of, uploads open, four KPIs, coverage, behind plan, quantities, expected and given by day, teams short of days, forecast by supervisor and by team, team pace, household checks and detail |
 | Review copy `itn-2026-operations-review` | 210 | 2026-11-24 | Unpublished; datasets 222–225 and 227 on `itn_review`; charts 894–907 and 911–913 |
 
-The validator found all 68 metrics running and all 17 charts attached. The live facts stay empty until uploads open,
+The validator found all 69 metrics running and all 17 charts attached. The live facts stay empty until uploads open,
 so the live draft shows the plan only; the review copy shows a phase in progress.

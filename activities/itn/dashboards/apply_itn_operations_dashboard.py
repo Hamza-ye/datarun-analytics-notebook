@@ -334,7 +334,8 @@ with app.app_context():
     ds = {key: upsert_dataset(db, key, spec, admin_id) for key, spec in DATASETS.items()}
     p, v, h, r, t = ds['progress'], ds['visits'], ds['households'], ds['refresh'], ds['teams']
     candidate_flags = ['rows_entry_repeated', 'rows_card_tier2', 'rows_name_tier3', 'rows_new_name_listed',
-                       'rows_family_split', 'rows_nonsense_name', 'rows_identical', 'rows_nets_rule', 'rows_large']
+                       'rows_family_split', 'rows_family_split_son_new', 'rows_nonsense_name', 'rows_identical',
+                       'rows_nets_rule', 'rows_large']
     specs = {
         'as_of': ('ITN — As of / آخر تحديث', r,
                   table_raw(r, ['finished_at', 'outcome', 'newest_source_at', 'source_synced_at', 'message'], ['run_id'],
@@ -399,7 +400,7 @@ with app.app_context():
                           table_raw(h, ['district', 'locality_name', 'team_code', 'workday', 'household_name',
                                         'card_number', 'list_status', 'population', 'nets', 'flag_entry_repeated',
                                         'flag_card_tier2', 'flag_name_tier3', 'flag_new_name_listed',
-                                        'flag_family_split', 'flag_nonsense_name', 'card_group', 'name_group',
+                                        'flag_family_split', 'flag_family_split_son_new', 'flag_nonsense_name', 'card_group', 'name_group',
                                         'family_group', 'entry_uid', 'submission_uid'],
                                     ['card_group'],
                                     filters=[COUNTED, 'flag_entry_repeated OR flag_card_tier2 OR flag_name_tier3 OR '

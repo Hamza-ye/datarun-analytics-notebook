@@ -33,6 +33,7 @@ FLAG_LABELS = {  # household flag -> English / Arabic label
     'flag_team_card_name_tier4': ('Same team, card and name', 'نفس الفريق والكرت والاسم'),
     'flag_new_name_listed': ('New name already on the list', 'اسم جديد موجود في القائمة'),
     'flag_family_split': ('Father and son split', 'انقسام أب وابن'),
+    'flag_family_split_son_new': ('Father and son split, son new', 'انقسام أب وابن، الابن جديد'),
     'flag_nonsense_name': ('Nonsense name', 'اسم غير مفهوم'),
     'flag_name_reused_by_team': ('Name reused by a team', 'اسم مكرر لدى الفريق'),
     'flag_zero': ('Zero people or nets', 'صفر أفراد أو ناموسيات'),

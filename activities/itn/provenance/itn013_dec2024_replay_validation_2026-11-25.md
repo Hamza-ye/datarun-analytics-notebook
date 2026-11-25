@@ -93,6 +93,8 @@ the snapshot's timing, not to the rules.
 
 ## Household flags against the Dec 2024 review
 
+Measured with the family rule then in force (the son's household new beside a father on the list):
+
 | Phase | Households | Removed by the review | Removed rows flagged | Kept rows flagged |
 | --- | --- | --- | --- | --- |
 | 1 | 102,968 | 1,200 | 452 (38%) | 2,302 (2.3%) |
@@ -113,6 +115,11 @@ review's own flags followed card numbers (itn005).
   | 3 | 11,935 | 1,668 | 176 | 20 |
 
   The removals it no longer catches are duplicates the card and name checks catch.
+
+  The owner then decided the flag fires on the pattern in both cases, new or listed, with a son registered new
+  shown apart (`flag_family_split_son_new`). Not every pre-loaded list had the planners' exclusion pass, and the
+  split rule is new in 2026, so the count is a metric in any campaign (contract, Household candidate flags). The
+  counts above remain as evidence of how many rows each reading flags.
 - **Nets rule:** Dec 2024 mostly rounded odd sizes up (itn005). The 2026 rule follows the 2026 target list (itn002).
 
 **Run time:** about 18 minutes, mostly the upload. `--from-build` rebuilds the analytics alone in about 4.

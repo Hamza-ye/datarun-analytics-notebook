@@ -363,7 +363,9 @@ the relation named. Ratios divide sums.
   card number in a locality, the same name in a locality, and the same card
   number, name and team in another locality;
 - a new household whose normalised name matches a listed name in the locality;
-- father–son split candidates, where the son's household is new and the father's is on the list;
+- father–son split candidates, whether the son's household is new or listed, with a son registered new shown
+  apart (`flag_family_split_son_new`). Not every pre-loaded list had the planners' exclusion pass, and the split
+  rule is new in 2026, so the count matters in any campaign (owner, 2026-11-25);
 - nonsense-name candidates.
 
 **Thresholds** come from `itn_parameter`. The defaults are the legacy values:

@@ -67,7 +67,8 @@ CANDIDATE_COLUMNS = [
     ('list_status', 'من القائمة أو جديد'), ('population', 'الأفراد'), ('nets', 'الناموسيات'),
     ('flag_entry_repeated', 'نفس الاسم من القائمة مرتين'), ('flag_card_tier2', 'نفس رقم الكرت'),
     ('flag_name_tier3', 'نفس الاسم'), ('flag_new_name_listed', 'اسم جديد موجود في القائمة'),
-    ('flag_family_split', 'انقسام أب وابن'), ('flag_nonsense_name', 'اسم غير مفهوم'), ('card_group', 'مجموعة الكرت'),
+    ('flag_family_split', 'انقسام أب وابن'), ('flag_family_split_son_new', 'الابن مسجل جديد'),
+    ('flag_nonsense_name', 'اسم غير مفهوم'), ('card_group', 'مجموعة الكرت'),
     ('name_group', 'مجموعة الاسم'), ('family_group', 'مجموعة الأسرة'), ('entry_uid', 'معرف الاسم'),
     ('submission_uid', 'معرف البلاغ'),
 ]
@@ -207,7 +208,7 @@ def queries(kind, schema, officer):
         'sql': f"""SELECT {', '.join(c for c, _ in CANDIDATE_COLUMNS)} FROM "{schema}".itn_household_fact
             WHERE {sql_who} AND NOT before_start AND ({' OR '.join(CANDIDATE_FLAGS)})
             ORDER BY card_group, name_group, family_group""",
-        'formats': [(f, 'cell', AMBER) for f in CANDIDATE_FLAGS],
+        'formats': [(f, 'cell', AMBER) for f in CANDIDATE_FLAGS + ['flag_family_split_son_new']],
     }]
 
 

@@ -93,6 +93,9 @@ too noisy for the operation room, and were changed:
   The rule became "the son's household is new": 79% fewer rows, with 84% of those removals still caught. The same
   day it was tightened to "new beside a father on the list", after Dec 2024 showed the looser rule flagging every
   name pattern where all households are new ([itn013](itn013_dec2024_replay_validation_2026-11-25.md)).
+  The owner then set the flag to fire on the pattern whether the son's household is new or listed, with a son
+  registered new shown apart: not every pre-loaded list had the planners' exclusion pass, and the split rule is new
+  in 2026, so it is a metric in any campaign (contract, Household candidate flags).
 
 ## Team forecast before uploads (live, after the B3 build)
 

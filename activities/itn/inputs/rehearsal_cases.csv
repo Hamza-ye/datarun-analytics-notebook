@@ -46,5 +46,5 @@ left-behind-first,lb1,basic,planned,IN_PROGRESS,,planned,10:00,1,2,0,listed,,,sh
 left-behind-next,lb2,same_team:left-behind-first,planned,DONE,completion=FULL;percentage=100,planned,18:00,1,1,0,listed,,,share_coverage=done;share_left_behind=no,the same team's later report elsewhere
 done-empty,,basic,planned,DONE,completion=FULL;percentage=100,planned,,1,0,0,,,,share_coverage=done;share_flag_done_empty=yes,DONE with no households
 new-name-listed,,basic,planned,DONE,completion=FULL;percentage=100,planned,,1,1,0,new_same_name,,,list=new:1;flag_new_name_listed=1,a new household whose name is already listed
-family-split,,basic,planned,DONE,completion=FULL;percentage=100,planned,,1,3,0,family,,,flag_family_split=2;households=3,"three generations as separate households, the elders on the list: the son registered new beside his listed father flags both"
+family-split,,basic,planned,DONE,completion=FULL;percentage=100,planned,,1,3,0,family,,,flag_family_split=3;flag_family_split_son_new=2;households=3,"three generations as separate households, the elders on the list: both pairs flag; the son registered new marks his pair"
 nonsense-name,,basic,planned,DONE,completion=FULL;percentage=100,planned,,1,1,0,nonsense,,,flag_nonsense_name=1,a nonsense name

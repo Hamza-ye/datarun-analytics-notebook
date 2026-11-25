@@ -159,23 +159,22 @@ team_name AS (  -- one name reused by a team (itn001, nonsense names)
     WHERE normalised_name IS NOT NULL
     GROUP BY 1, 2
 ),
-family AS (  -- one family split (itn001): the son's 2nd and 3rd names are the father's 1st and 2nd, same family name;
-             -- a candidate only when the son's household is new and the father's is on the list: a son registered
-             -- beside his listed father. The name pattern alone matched 24% of replayed households; "son new" still
-             -- flagged 15% of Dec 2024 phase 1, where every household was new (itn012, itn013)
-    SELECT s.household_row_id AS son_row, f.household_row_id AS father_row
+family AS (  -- one family split (itn001): the son's 2nd and 3rd names are the father's 1st and 2nd, same family name.
+             -- It fires whether the son's household is new or listed, with which one kept visible (son_new): not every
+             -- pre-loaded list had the planners' exclusion pass, and the split rule is new in 2026, so it is a metric
+             -- in any campaign (owner, 2026-11-25)
+    SELECT s.household_row_id AS son_row, f.household_row_id AS father_row, (s.list_status = 'new') AS son_new
     FROM named s
     JOIN named f
       ON f.locality_uid = s.locality_uid AND f.household_row_id <> s.household_row_id
      AND s.tok[2] = f.tok[1] AND s.tok[3] = f.tok[2] AND s.tok[s.ntok] = f.tok[f.ntok]
     WHERE s.ntok >= 4 AND f.ntok >= 4
-      AND s.list_status = 'new' AND f.list_status = 'listed'
 ),
 family_row AS (  -- one row per household: a middle generation can be both a son and a father
-    SELECT household_row_id, min(family_group) AS family_group
-    FROM (SELECT son_row AS household_row_id, father_row AS family_group FROM family
+    SELECT household_row_id, min(family_group) AS family_group, bool_or(son_new) AS son_new
+    FROM (SELECT son_row AS household_row_id, father_row AS family_group, son_new FROM family
           UNION ALL
-          SELECT father_row, father_row FROM family) x
+          SELECT father_row, father_row, son_new FROM family) x
     GROUP BY household_row_id
 )
 SELECT
@@ -210,6 +209,7 @@ SELECT
     (t4.team_code IS NOT NULL) AS flag_team_card_name_tier4,
     (n.list_status = 'new' AND ln.entry_uid IS NOT NULL) AS flag_new_name_listed,
     (fr.household_row_id IS NOT NULL) AS flag_family_split,
+    coalesce(fr.son_new, false) AS flag_family_split_son_new,
     (n.list_status IN ('listed', 'new', 'other activity')
      AND (n.normalised_name IS NULL OR n.normalised_name ~ '[0-9A-Za-z]' OR n.normalised_name ~ '(.)\1\1'
           OR n.ntok < 2 OR n.normalised_name ~ '(^| )(\S+) \2 \2( |$)')) AS flag_nonsense_name,
@@ -250,8 +250,10 @@ COMMENT ON COLUMN :"tgt".itn_household_fact.flag_nets_rule IS
   'Nets differ from the 2026 rule: half the people rounded down, at least one, and 2 for 3 people, as the 2026 '
   'target list gives them (itn002; Mar 2024 did the same, itn012).';
 COMMENT ON COLUMN :"tgt".itn_household_fact.flag_family_split IS
-  'Father–son name pattern within a locality (itn001), the son''s household new and the father''s on the list: a '
-  'candidate for one family split into households, not proof.';
+  'Father–son name pattern within a locality (itn001), whether the son''s household is new or listed: a candidate '
+  'for one family split into households, not proof.';
+COMMENT ON COLUMN :"tgt".itn_household_fact.flag_family_split_son_new IS
+  'In a father–son pair whose son''s household is new (registered during the campaign), on both rows of the pair.';
 COMMENT ON COLUMN :"tgt".itn_household_fact.entry_locality_uid IS
   'The list entry''s own locality, to check entries recorded under another locality (contract check).';
 
