@@ -8,8 +8,8 @@ its latest past campaign in the conformed household histories on the external dr
   so a village that took three days then takes three days now;
 - statuses, completion and reasons are as conformed. Households keep their names, cards and counts, including the
   rows the past review removed, so the flags can be set against the reviewers' decisions;
-- a household takes the 2026 list entry with its name in its locality, or becomes a new entry
-  (53_load_itn_review_replay.sql).
+- a household takes the 2026 list entry with its name in its locality, as a team picks from the list, or becomes a
+  new entry (53_load_itn_review_replay.sql); its own name stands for the picked name, which these campaigns lack.
 The histories' clocks disagree on time zones, so visits get daytime hours in their past order; uploads arrive an hour
 later. A visit with households but no status counts as IN_PROGRESS. Localities without a past record show no report.
 
@@ -34,6 +34,7 @@ VISIT_FIELDS = ['visit_key', 'org_unit_code', 'workday', 'visit_status', 'comple
                 'notargeting_reason', 'notargeting_other', 'merged_with', 'other_team_num', 'other_team_name',
                 'rescheduled_to_raw', 'settlement', 'entered_at']
 HOUSEHOLD_FIELDS = ['visit_key', 'household_row_id', 'org_unit_code', 'workday', 'card_number', 'household_name',
+                    'household_reference',
                     'population', 'male', 'female', 'pregnant', 'children_male', 'children_female', 'displaced', 'nets',
                     'removed_by_review', 'removal_marks', 'duplicate_flag', 'duplicate_group', 'entered_at']
 COUNTS = ['population', 'male', 'female', 'pregnant', 'children_male', 'children_female', 'displaced', 'nets']
@@ -140,7 +141,7 @@ def replay(records, places, day1, as_of):
                 household_rows.append([f'{uid}H{idx:04d}', uid, idx, s['locality_uid'], r['card_number'],
                                        r['household_name']] + ['' if n is None else n for n in counts]
                                       + [campaign, r['household_row_id'], r['removed_by_review'], r['removal_marks'],
-                                         r['duplicate_flag'], r['duplicate_group']])
+                                         r['duplicate_flag'], r['duplicate_group'], r['household_name']])
     return visit_rows, household_rows
 
 
@@ -157,7 +158,7 @@ COPY "{schema}".replay_visit FROM STDIN WITH (FORMAT csv);
 CREATE TABLE "{schema}".replay_household (hid text PRIMARY KEY, submission_uid text, idx int, locality_uid text,
     card text, household_name text, population numeric, male numeric, female numeric, pregnant numeric,
     children_male numeric, children_female numeric, displaced numeric, nets numeric, campaign text, past_row_id text,
-    removed_by_review text, removal_marks text, duplicate_flag text, duplicate_group text);
+    removed_by_review text, removal_marks text, duplicate_flag text, duplicate_group text, list_name text);
 COPY "{schema}".replay_household FROM STDIN WITH (FORMAT csv);
 {itn.csv_block(household_rows)}\\.
 COMMIT;

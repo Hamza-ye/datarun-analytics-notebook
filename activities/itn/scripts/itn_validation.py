@@ -5,7 +5,8 @@ room recorded its own outcomes. Run by `itn.py validate-dec2024`.
   activity (54_build_itn_dec2024_source.sql).
 - Plan and outcomes: each village's targets and the operation room's recorded outcomes, from the Access extract
   `ITNSDEC2024/target_ppd_level.tsv` (reports, households, people, nets, last status, completed).
-- List: the pre-loaded household lists of the DataRun v1 database.
+- List: the pre-loaded household lists of the DataRun v1 database. A household picked from the list carries the
+  picked name in its reference (household_reference); an empty reference means the household was registered new.
 - Uploads: the conformed household history (`history/dec2024`), every visit on its own assignment, team and workday,
   written as the phone would (53_load_itn_review_replay.sql), review removals included.
 The same build SQL as live then runs into itn_dec2024, and the report sets our finished villages and quantities
@@ -60,19 +61,23 @@ def extracts(extracted):
 def assignments():
     """The replay source's assignments: uid -> locality, team and phase."""
     out = {}
-    for line in itn.psql(f"""SELECT s.uid, ou.uid, ou.code, t.uid, t.code, (s.properties_map::jsonb ->> 'phase')
+    for line in itn.psql(f"""SELECT s.uid, ou.uid, ou.code, t.uid, t.code, (s.properties_map::jsonb ->> 'phase'),
+        coalesce(s.start_day::text, '99')
         FROM "{SRC}".assignment s JOIN "{SRC}".org_unit ou ON ou.id = s.org_unit_id
         JOIN "{SRC}".team t ON t.id = s.team_id WHERE ou.level = 5;""", 'public', SRC, tuples=True,
                          readonly=True).splitlines():
-        uid, loc, code, team_uid, team_code, phase = line.split('\t')
+        uid, loc, code, team_uid, team_code, phase, day = line.split('\t')
         out[uid] = {'locality_uid': loc, 'locality_code': code, 'team_uid': team_uid, 'team_code': team_code,
-                    'phase': int(phase)}
+                    'phase': int(phase), 'start_day': int(day)}
     return out
 
 
 def replay(history, places):
     """Every Dec 2024 visit on its own assignment: replay_visit and replay_household rows, as itn_review.upload takes."""
-    fields_v = itn_review.VISIT_FIELDS + ['assignment_uid']
+    fields_v = itn_review.VISIT_FIELDS + ['assignment_uid', 'phase']
+    first = {}  # (village code, phase) -> its first assignment, for visits that lost theirs (re-sent phase 2 rows)
+    for uid, s in sorted(places.items(), key=lambda kv: (kv[1]['start_day'], kv[0])):
+        first.setdefault((s['locality_code'], s['phase']), uid)
     fields_h = itn_review.HOUSEHOLD_FIELDS
     visits = {v['visit_key']: v for v in itn_review.read_tsv(history / 'visits.tsv', fields_v)}
     households = defaultdict(list)
@@ -81,8 +86,16 @@ def replay(history, places):
     visit_rows, household_rows, skipped, placed = [], [], 0, defaultdict(int)
     ordered = sorted(visits.values(), key=lambda v: (v['assignment_uid'], itn_review.whole(v['workday']) or 99,
                                                      v['entered_at'], v['visit_key']))
+    attached = 0
     for v in ordered:
-        s, hh = places.get(v['assignment_uid']), households.get(v['visit_key'], [])
+        hh = households.get(v['visit_key'], [])
+        if v['assignment_uid'] not in places:  # owner, itn004: re-sent households without an assignment are real
+            code = v['org_unit_code'] or next((r['org_unit_code'] for r in hh if r['org_unit_code']), '')
+            phase = itn_review.whole(v['phase'])
+            if (code, phase) in first:
+                v['assignment_uid'] = first[(code, phase)]
+                attached += 1
+        s = places.get(v['assignment_uid'])
         status = v['visit_status'] or ('IN_PROGRESS' if hh else '')
         if s is None or not status:
             skipped += 1
@@ -104,9 +117,10 @@ def replay(history, places):
             household_rows.append([f'{uid}H{idx:04d}', uid, idx, s['locality_uid'], r['card_number'],
                                    r['household_name']] + ['' if c is None else c for c in counts]
                                   + ['dec2024', r['household_row_id'], r['removed_by_review'], r['removal_marks'],
-                                     r['duplicate_flag'], r['duplicate_group']])
-    print(f'replay: {len(visit_rows)} visits and {len(household_rows)} households; {skipped} visits skipped '
-          f'(assignment not in the replay configuration, or no status and no households)')
+                                     r['duplicate_flag'], r['duplicate_group'], r['household_reference']])
+    print(f'replay: {len(visit_rows)} visits and {len(household_rows)} households; {attached} visits without an '
+          f'assignment attached to their village\'s first assignment; {skipped} skipped (no assignment for the village '
+          f'in its phase, or no status and no households)')
     return visit_rows, household_rows
 
 
@@ -205,6 +219,16 @@ SELECT r.phase, count(*) AS villages,
 FROM "{SRC}".dec_plan r
 LEFT JOIN ours o ON o.locality_uid = r.org_unit_uid AND o.phase = r.phase
 LEFT JOIN kept k ON k.locality_uid = r.org_unit_uid
+GROUP BY 1 ORDER BY 1;
+\\echo 'Households by phase: from the list or new; flags on the rows the Dec 2024 review removed and on the others'
+SELECT h.phase, count(*) AS households, count(*) FILTER (WHERE h.list_status = 'listed') AS listed,
+       count(*) FILTER (WHERE h.list_status = 'new') AS new,
+       count(*) FILTER (WHERE r.removed_by_review = 'yes') AS removed_by_review,
+       count(*) FILTER (WHERE r.removed_by_review = 'yes' AND (h.flag_entry_repeated OR h.flag_card_tier2
+           OR h.flag_name_tier3 OR h.flag_new_name_listed OR h.flag_family_split OR h.flag_nonsense_name)) AS removed_flagged,
+       count(*) FILTER (WHERE coalesce(r.removed_by_review, '') <> 'yes' AND (h.flag_entry_repeated OR h.flag_card_tier2
+           OR h.flag_name_tier3 OR h.flag_new_name_listed OR h.flag_family_split OR h.flag_nonsense_name)) AS kept_flagged
+FROM "{TGT}".itn_household_fact h JOIN "{SRC}".replay_household r ON r.hid = h.household_row_id
 GROUP BY 1 ORDER BY 1;
 \\echo 'Phase 1: the operation room''s last status against our current state'
 SELECT coalesce(r.laststatus, '(none)') AS room_last_status, coalesce(o.state, '(no share)') AS our_state, count(*)

@@ -160,16 +160,16 @@ team_name AS (  -- one name reused by a team (itn001, nonsense names)
     GROUP BY 1, 2
 ),
 family AS (  -- one family split (itn001): the son's 2nd and 3rd names are the father's 1st and 2nd, same family name;
-             -- a candidate only when the son's household is new, registered beside a father's. The name pattern alone
-             -- matched 24% of replayed past households, and the earlier "new or 3 people or fewer" 9%; "son new" keeps
-             -- 84% of the past reviewers' removals that flag caught, with 79% fewer rows (itn012)
+             -- a candidate only when the son's household is new and the father's is on the list: a son registered
+             -- beside his listed father. The name pattern alone matched 24% of replayed households; "son new" still
+             -- flagged 15% of Dec 2024 phase 1, where every household was new (itn012, itn013)
     SELECT s.household_row_id AS son_row, f.household_row_id AS father_row
     FROM named s
     JOIN named f
       ON f.locality_uid = s.locality_uid AND f.household_row_id <> s.household_row_id
      AND s.tok[2] = f.tok[1] AND s.tok[3] = f.tok[2] AND s.tok[s.ntok] = f.tok[f.ntok]
     WHERE s.ntok >= 4 AND f.ntok >= 4
-      AND s.list_status = 'new'
+      AND s.list_status = 'new' AND f.list_status = 'listed'
 ),
 family_row AS (  -- one row per household: a middle generation can be both a son and a father
     SELECT household_row_id, min(family_group) AS family_group
@@ -247,11 +247,11 @@ COMMENT ON COLUMN :"tgt".itn_household_fact.list_status IS
   'listed: the entry existed before the campaign (no first activity); new: created during ITNS2026; '
   'no entry / unknown entry / other activity otherwise.';
 COMMENT ON COLUMN :"tgt".itn_household_fact.flag_nets_rule IS
-  'Nets differ from the 2026 rule: half the people rounded down, at least one, and 2 for 3 people (the latest past '
-  'practice, itn012; to confirm).';
+  'Nets differ from the 2026 rule: half the people rounded down, at least one, and 2 for 3 people, as the 2026 '
+  'target list gives them (itn002; Mar 2024 did the same, itn012).';
 COMMENT ON COLUMN :"tgt".itn_household_fact.flag_family_split IS
-  'Father–son name pattern within a locality (itn001) where the son''s household is new: a candidate for one family '
-  'split into households, not proof.';
+  'Father–son name pattern within a locality (itn001), the son''s household new and the father''s on the list: a '
+  'candidate for one family split into households, not proof.';
 COMMENT ON COLUMN :"tgt".itn_household_fact.entry_locality_uid IS
   'The list entry''s own locality, to check entries recorded under another locality (contract check).';
 

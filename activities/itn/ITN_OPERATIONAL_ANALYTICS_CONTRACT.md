@@ -363,7 +363,7 @@ the relation named. Ratios divide sums.
   card number in a locality, the same name in a locality, and the same card
   number, name and team in another locality;
 - a new household whose normalised name matches a listed name in the locality;
-- father–son split candidates, where the son's household is new;
+- father–son split candidates, where the son's household is new and the father's is on the list;
 - nonsense-name candidates.
 
 **Thresholds** come from `itn_parameter`. The defaults are the legacy values:
@@ -518,7 +518,7 @@ operations settle it differently.
 
 | Item | Default |
 | --- | --- |
-| Nets per household in 2026 | One net per two people, rounded down, minimum one, and 2 for 3 people: the latest past practice (Mar 2024; 3 people got 2 nets in 77–82% of households in all three replayed campaigns, itn012) |
+| Nets per household in 2026 | One net per two people, rounded down, minimum one, and 2 for 3 people: the 2026 target list's practice (households of three get 2 in 78%, [itn002](provenance/itn002_planning_documents_vs_datarun_2026-11-19.md)); Mar 2024 did the same ([itn012](provenance/itn012_past_campaign_replay_2026-11-25.md)) |
 | Scope of the card-number check | Within a locality (reviewers' tiers) |
 | "Children" fields | Reported as recorded |
 | Name matching | `itn_normalise_name()`: diacritics and tatweel removed, alef, yaa and taa marbuta forms unified, spaces collapsed |

@@ -3,10 +3,10 @@
 -- Run by `itn.py review-data` with src=public, tgt=itn_review_src and fn=itn_review (the schema holding
 -- itn_normalise_name), after 50_build_itn_rehearsal_source.sql and the upload.
 --
--- A household takes the 2026 list entry of its locality with the same normalised name: the k-th household with a
--- name takes the k-th entry with it, as a team picks a name from the list. Any other household becomes a new entry
--- under its past name, as a team registers it. replay_household keeps each row's past campaign, row id and review
--- marks, so the flags can be set against the past reviewers' decisions.
+-- A household takes the list entry of its locality whose normalised name equals its list_name, the name the team
+-- picked from the list: the k-th household with a name takes the k-th entry with it. An empty list_name, or a name
+-- the list lacks, makes a new entry under the household's name, as a team registers it. replay_household keeps each
+-- row's past campaign, row id and review marks, so the flags can be set against the past reviewers' decisions.
 
 \set ON_ERROR_STOP on
 BEGIN;
@@ -37,7 +37,7 @@ WITH h AS (
            row_number() OVER (PARTITION BY h.locality_uid, x.nname ORDER BY v.finished_utc, h.idx) AS k
     FROM :"tgt".replay_household h
     JOIN :"tgt".replay_visit v ON v.uid = h.submission_uid
-    CROSS JOIN LATERAL (SELECT :"fn".itn_normalise_name(h.household_name) AS nname) x
+    CROSS JOIN LATERAL (SELECT :"fn".itn_normalise_name(nullif(h.list_name, '')) AS nname) x
 )
 SELECT h.*, coalesce(l.entry_uid, h.hid || 'N') AS entry_uid, (l.entry_uid IS NULL) AS new_entry
 FROM h
@@ -131,7 +131,7 @@ COMMENT ON TABLE :"tgt".replay_household IS
   'Review data: past household rows mapped onto the replayed visits (hid is the household row id in the facts), with '
   'their past campaign, row id and review marks.';
 
-SELECT format('replay: %s visits, %s households (%s took a 2026 list entry, %s became new entries); by campaign: %s',
+SELECT format('replay: %s visits, %s households (%s took a list entry, %s became new entries); by campaign: %s',
               (SELECT count(*) FROM :"tgt".replay_visit), (SELECT count(*) FROM rp_hh),
               (SELECT count(*) FROM rp_hh WHERE NOT new_entry), (SELECT count(*) FROM rp_hh WHERE new_entry),
               (SELECT string_agg(campaign || ' ' || n, ', ' ORDER BY campaign)

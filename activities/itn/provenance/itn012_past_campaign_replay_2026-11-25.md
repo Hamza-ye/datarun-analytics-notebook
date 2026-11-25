@@ -77,8 +77,10 @@ too noisy for the operation room, and were changed:
 - **Nets rule.** 84% of the kept rows it flagged were odd-sized households given one net more than half rounded down.
   The past campaigns gave 3 people 2 nets in 77–82% of households. For 5, 7 and 9 people, Mar 2024 rounded down
   95–97% of the time, while Dec 2023 rounded up 52–62%. The rule is now "half rounded down, at least one, and 2 for 3
-  people". Kept rows off the rule fall from 45,357 to 36,200; Mar 2024's from 8,252 (7.4%) to 4,256 (3.8%). Dec
-  2023's 25,970 reflect that campaign's rounding.
+  people", which is also how the 2026 target list gives nets (households of three get 2 in 78%,
+  [itn002](itn002_planning_documents_vs_datarun_2026-11-19.md)); Dec 2024 mostly rounded odd sizes up
+  ([itn005](itn005_dec2024_validation_2026-11-21.md)). Kept rows off the rule fall from 45,357 to 36,200; Mar
+  2024's from 8,252 (7.4%) to 4,256 (3.8%). Dec 2023's 25,970 reflect that campaign's rounding.
 - **Father–son split.** The name pattern alone matched 64,704 rows (24%), and the rule then in force ("one of the pair
   new or of 3 people or fewer") matched 25,363 rows, catching 285 removals.
 
@@ -88,7 +90,9 @@ too noisy for the operation room, and were changed:
   | The son's household new | 5,217 | 240 |
   | The son's household new and either of 3 people or fewer | 934 | 65 |
 
-  The rule is now "the son's household is new": 79% fewer rows, with 84% of those removals still caught.
+  The rule became "the son's household is new": 79% fewer rows, with 84% of those removals still caught. The same
+  day it was tightened to "new beside a father on the list", after Dec 2024 showed the looser rule flagging every
+  name pattern where all households are new ([itn013](itn013_dec2024_replay_validation_2026-11-25.md)).
 
 ## Team forecast before uploads (live, after the B3 build)
 
@@ -129,4 +133,3 @@ forecast, and household checks.
     the deck reads the latest good run.
   - Two tables reached the footer and are now capped at 12 rows.
 - **Not checked:** the decks were not rendered, since no renderer is installed here.
-

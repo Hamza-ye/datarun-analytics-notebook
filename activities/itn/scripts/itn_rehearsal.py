@@ -184,7 +184,9 @@ class Generator:
                 uid = f'{sub_uid}E{i}'
                 self.rows['reference_entry_extra'].append({
                     'id': uid, 'uid': uid, 'org_unit_id': org_id, 'display_name': names[i % len(names)],
-                    'first_registered_activity_id': self.info['activity_id'], 'created_date': ts(datetime(2026, 11, 28)),
+                    # in a family, the elders are on the list and the youngest is registered new beside them
+                    'first_registered_activity_id': None if mode == 'family' and i % len(names) < 2
+                    else self.info['activity_id'], 'created_date': ts(datetime(2026, 11, 28)),
                     'created_by': 'rehearsal'})
                 out.append(uid)
             return out
