@@ -1,10 +1,12 @@
-# ITN operations dashboard (roadmap B7): specification and asset registry
+# ITN operations dashboards (roadmap B7): provisional drafts and asset registry
 
-This is the specification for the Superset dashboard the operation room uses while teams are in the field. Its
-rules come from the [contract](../ITN_OPERATIONAL_ANALYTICS_CONTRACT.md) and the [roadmap](../ITN_ANALYTICS_ROADMAP.md)
-(B2, B3, B7).
+The Superset dashboards here are provisional working drafts, used to learn how the information is used while teams
+are in the field. Their layouts and charts follow the legacy campaign reports and are not the design, which is a later
+task of its own (roadmap guardrail "Dashboard design", B10). What carries forward is the analytical layer under them:
+the datasets, metrics, descriptions and filters, whose rules come from the
+[contract](../ITN_OPERATIONAL_ANALYTICS_CONTRACT.md).
 
-**Status:** an unpublished review draft, created on 2026-11-24 by
+**Status:** unpublished drafts, created on 2026-11-24 by
 [apply_itn_operations_dashboard.py](apply_itn_operations_dashboard.py) and checked by
 [validate_itn_operations_dashboard.py](validate_itn_operations_dashboard.py).
 
@@ -64,7 +66,10 @@ team_code, planned_day and officer_code. Their names and descriptions are the co
 Training uploads and declared tests are left out by default: `before_start = false` on visits and households.
 Progress already leaves them out.
 
-## Charts (P0)
+## Charts in the drafts
+
+What the provisional layout shows today; not a design.
+
 
 1. **As of:** the newest submission time and the refresh finish time, from the refresh log, so a stalled sync shows
    as an old submission time beside a recent refresh (contract, As of). Beside it, **uploads open:** the go-live per

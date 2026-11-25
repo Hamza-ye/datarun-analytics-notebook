@@ -275,6 +275,12 @@ Works the post-phase review pass.
   - Preview before saving.
   - Dashboards stay unpublished until the owner decides, and are user-managed
     after creation.
+- **Dashboard design.** The current dashboards are provisional working drafts
+  for learning how the information is used. Their layouts and charts follow the
+  legacy campaign reports and set no design direction (owner, 2026-11-25).
+  - Until the design task (B10), dashboard changes only keep the drafts working
+    as the model changes: datasets, metrics and descriptions, not layout or
+    presentation.
 - **Process.** Measure before asserting, record facts in dated checkpoints, and
   keep side notes in a parked list.
 
@@ -291,7 +297,7 @@ proposed defaults for the owner or the operation room to confirm.
 
 ### Phase A: foundations
 
-| ID | Deliverable | Priority | Depends on | Acceptance criteria |
+| ID | Deliverable | Status | Depends on | Acceptance criteria |
 | --- | --- | --- | --- | --- |
 | A1 | **Synced configuration profile:** [00_profile_itns2026_topology.sql](scripts/00_profile_itns2026_topology.sql) and [itn009](provenance/itn009_itns2026_synced_configuration_2026-11-24.md) | Done for configuration | — | Re-run after the owner's production fixes and once day 1 is set. When submissions arrive, add the grain counts: assignments per locality, visits per assignment, household rows per visit. |
 | A2 | **ITN analytics contract,** [ITN_OPERATIONAL_ANALYTICS_CONTRACT.md](ITN_OPERATIONAL_ANALYTICS_CONTRACT.md) | Done: accepted 2026-11-24 | A1 | It fixes the points listed after this table. |
@@ -358,7 +364,7 @@ proposed defaults for the owner or the operation room to confirm.
 
 ### Phase B: campaign-day operations
 
-| ID | Deliverable | Priority | Depends on | Acceptance criteria |
+| ID | Deliverable | Status | Depends on | Acceptance criteria |
 | --- | --- | --- | --- | --- |
 | B1 | **Locality progress:** the view `itn_locality_progress` | Built 2026-11-24 ([itn011](provenance/itn011_itn_work_build_2026-11-24.md)); passes the rehearsal | A3, A4 | Every assigned locality appears once with its current status from any team's latest visit, including "no report yet". The view itself is listed after this table. Counts reconcile to the visit fact. |
 | B2 | **Quantities against plan** | Metrics built 2026-11-24 on the dashboard datasets; the quantities table does not yet colour by band | B1 | Nets, people and households given against plan and list are Superset dataset metrics of the form SUM ÷ SUM, at every level. Remaining need is a locality column. Thresholds come from `itn_parameter` (the legacy workbook bands). |
@@ -366,10 +372,11 @@ proposed defaults for the owner or the operation room to confirm.
 | B4 | **Plausibility flags:** columns on `itn_household_fact` and `itn_locality_progress` | Built 2026-11-24 ([itn011](provenance/itn011_itn_work_build_2026-11-24.md)) | A4 | Covers people per net, household size, under-5, pregnant and female shares, zeros, and identical numbers. Thresholds are parameters [people per net 1.8–2.3, stronger below 1.5 or above 3, as the legacy workbooks used in the field]. |
 | B5 | **Household candidate flags:** columns and group keys on `itn_household_fact` | Built 2026-11-24 ([itn011](provenance/itn011_itn_work_build_2026-11-24.md)); matching strengthened and duplicate pairs scored 2026-11-25 ([itn014](provenance/itn014_household_matching_2026-11-25.md)) | A4, A7 | Listed after this table. The candidates are simply the flagged rows, each carrying its lineage. Identifiers are used only within ITNS2026. PostgreSQL has no `COUNT(DISTINCT …) OVER`, so group keys come from grouped subqueries. |
 | B6 | **Officer list:** `itn_officer_team` | Ready 2026-11-24: the supervisor list waits for officer codes ([inputs](inputs/README.md)) | A6 | One row per team uid with an officer code. A supervisor or warehouse list is expanded to its teams on load. A team with two officers fails the check. Until the operation room provides the list, grouping falls back to supervisor. |
-| B7 | **Superset operations dashboard** | Unpublished draft 2026-11-24 (dashboard 209, [dashboards/](dashboards/README.md)), with a review copy on past campaigns replayed on the 2026 route; hover descriptions approved by the owner 2026-11-25; the rest waits for the owner's review | B1–B3, B5, B6 | Listed after this table. |
+| B7 | **Superset operations dashboard** | Provisional working drafts since 2026-11-24, unpublished: dashboard 209, and its review copy 210 on past campaigns replayed on the 2026 route ([dashboards/](dashboards/README.md)). Used to learn how the information is used; hover descriptions approved by the owner 2026-11-25. Not the design (B10) | B1–B3, B5, B6 | Listed after this table. |
 | B8.0 | **Excel connection and load test** | Load part measured 2026-11-24; the WireGuard route and the read-only login tested from Linux 2026-11-25 ([itn011](provenance/itn011_itn_work_build_2026-11-24.md)). The Windows driver and the nginx route wait for the owner and IT | Owner and IT for the routes; A4 and A5 for the load part | Two routes are tested: the direct IP over WireGuard for the operation room, and nginx access limited to Yemeni IPs for the head's file. On one operation-room machine it confirms the PostgreSQL driver (Npgsql 4.0.x, which Microsoft's connector requires, or ODBC), the SSL prompt and the right to install the driver ([Power Query PostgreSQL](https://learn.microsoft.com/en-us/power-query/connectors/postgresql)). On rehearsal data at full volume it measures one workbook's refresh time, its file size and opening time, and the database load when every officer refreshes at once. Those measurements set the refresh interval and decide whether `itn_locality_progress` is materialized. If a route fails, choose another mechanism then; don't hold the rest. |
 | B8 | **Live Excel workbooks:** officer follow-up (localities, teams by day, candidates) and phase overview | Built 2026-11-25: `itn.py workbook` ([workbooks/](workbooks/README.md)); structure checked on Linux, waits for a first open in Excel on Windows | B1–B3, B5, B6, B8.0 | Listed after this table. |
 | B9 | **Daily briefing deck,** Arabic and English: coverage, behind plan, pace, quantities, candidate counts | Built 2026-11-25: `itn.py briefing` writes PowerPoint (PDF where LibreOffice is installed); tried on the review data | B1–B3, B5 | Built from the same relations by a tracked script or template. No household names. Shows the "as of" time, and its numbers match the dashboard. |
+| B10 | **Dashboard design:** the operations dashboards designed as a focused task of their own | Not started: taken up once the analytical model is final and the operational needs are understood (owner, 2026-11-25) | B1–B6 final; what using the drafts teaches; the operational needs | Starts from the operational needs and the stakeholders, not from the drafts' layouts. The stakeholders, management included, accept it before it replaces the drafts: in other activities, management rejected the first designs and the dashboards were reshaped completely. |
 
 **B1, the view `itn_locality_progress`:**
 
@@ -454,8 +461,9 @@ The order follows dependencies only.
 1. B8.0 Excel connection test on an operation-room machine (owner/IT; runs beside everything else)
 2. A2 contract (owner review)   ->  A3 interface view  ->  A4 facts, tested on A5;  A7 list health per phase
 3. A6 refresh command           ->  B1 progress view, B2/B3 metrics, B4/B5 flags, B6 officer list
-4. B7 dashboard, B8 workbooks, B9 briefing
+4. B7 dashboard drafts, B8 workbooks, B9 briefing
 5. C1/C2 as soon as the stock forms carry data;  C3 next;  Phase D after each phase
+6. B10 dashboard design, once the analytical model is final and the operational needs are understood
 ```
 
 **Definition of done for P0:** real submissions reach the dashboard, the
