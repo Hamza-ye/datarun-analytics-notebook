@@ -39,11 +39,12 @@ happened on 2026-11-25 ([itn011](../provenance/itn011_itn_work_build_2026-11-24.
 `refresh_itn.sh` checks that every ITN relation exists. If any is missing, it rebuilds that layer from the build files
 the installer deploys to `/usr/local/share/datarun-analytics/activities/itn/scripts/`, logs a `rebuilt` row, and
 forces a refresh. **Rerun the installer whenever a build file it lists changes**, so a repair never brings back an old
-definition. To deploy from this machine:
+definition. To deploy from this machine (each deploy overwrites the staging folder `~/datarun-analytics-deploy` on
+the server, so nothing needs deleting):
 
 ```bash
 tar -czf - activities/itn/operations activities/itn/scripts \
-  | ssh nmcp@postgresql.lab 'd=$(mktemp -d); tar -xzf - -C "$d"; sudo bash "$d/activities/itn/operations/install_itn_refresh_timer.sh"; rm -rf "$d"'
+  | ssh nmcp@postgresql.lab 'mkdir -p ~/datarun-analytics-deploy && tar -xzf - -C ~/datarun-analytics-deploy && sudo bash ~/datarun-analytics-deploy/activities/itn/operations/install_itn_refresh_timer.sh'
 ```
 
 No credential is stored: the service logs in as `postgres` through the local socket.

@@ -395,9 +395,6 @@ activity, and anything that would be harder later should be handled now.
 - **Pace calibration:** after phase 1, compare its measured pace with the past pace in the same kind of district, and
   scale the past pace for phases 2 and 3 if they differ (stage B3).
 - **Found while describing the columns (2026-11-25), against the SQL:**
-  - **Training rows in the household checks (B5, before day 1):** the flags of step 31 count training and test
-    uploads, which the pairs, workbooks and dashboard leave out. A training upload that used a real list entry or
-    card flags the counted row while its partner stays hidden. Compute the flag windows over counted rows only.
   - **Pairs follow household A (B5):** a pair takes its supervisor, officer and warehouse from household A, so an
     officer filter hides it from household B's officer when their teams differ.
   - **Contract and SQL disagree (A2):** the share key of a village without a plan (contract: its locality uid; SQL:

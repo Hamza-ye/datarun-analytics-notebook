@@ -148,17 +148,17 @@ listed_name AS (  -- normalised names on each locality's list: "a new household 
     GROUP BY 1, 2
 ),
 team_card_name AS (  -- reviewers' tier 4: the same card number, name and team in more than one locality
-    SELECT team_code, card_number, normalised_name
+    SELECT before_start, team_code, card_number, normalised_name
     FROM base
     WHERE card_number IS NOT NULL AND normalised_name IS NOT NULL
-    GROUP BY 1, 2, 3
+    GROUP BY 1, 2, 3, 4
     HAVING count(DISTINCT locality_uid) > 1
 ),
 team_name AS (  -- one name reused by a team (itn001, nonsense names)
-    SELECT team_code, normalised_name, count(*) AS name_rows, count(DISTINCT locality_uid) AS localities
+    SELECT before_start, team_code, normalised_name, count(*) AS name_rows, count(DISTINCT locality_uid) AS localities
     FROM base
     WHERE normalised_name IS NOT NULL
-    GROUP BY 1, 2
+    GROUP BY 1, 2, 3
 ),
 family AS (  -- one family split (itn001): the son's 2nd and 3rd names are the father's 1st and 2nd, same family name.
              -- It fires whether the son's household is new or listed, with which one kept visible (son_new): not every
@@ -167,7 +167,7 @@ family AS (  -- one family split (itn001): the son's 2nd and 3rd names are the f
     SELECT s.household_row_id AS son_row, f.household_row_id AS father_row, (s.list_status = 'new') AS son_new
     FROM named s
     JOIN named f
-      ON f.locality_uid = s.locality_uid AND f.household_row_id <> s.household_row_id
+      ON f.locality_uid = s.locality_uid AND f.household_row_id <> s.household_row_id AND f.before_start = s.before_start
      AND s.tok[2] = f.tok[1] AND s.tok[3] = f.tok[2] AND s.tok[s.ntok] = f.tok[f.ntok]
     WHERE s.ntok >= 4 AND f.ntok >= 4
 ),
@@ -202,15 +202,19 @@ SELECT
     coalesce(n.population >= p.identical_min_people AND count(*) OVER identical >= p.identical_group_min, false)
         AS flag_identical,
     -- B5 household candidates, within ITNS2026 only (contract, Household candidate flags)
-    (n.entry_uid IS NOT NULL AND count(*) OVER (PARTITION BY n.entry_uid) >= 2) AS flag_entry_repeated,
+    -- Rows are compared only with rows of their own kind: counted with counted, training and tests with each other
+    -- (contract, before_start), so a training upload never flags a counted row whose partner the outputs hide.
+    (n.entry_uid IS NOT NULL AND count(*) OVER (PARTITION BY n.before_start, n.entry_uid) >= 2) AS flag_entry_repeated,
     (n.card_number IS NOT NULL AND n.normalised_name IS NOT NULL
-     AND count(*) OVER (PARTITION BY n.locality_uid, n.card_number, n.normalised_name) >= 2) AS flag_card_name_tier1,
-    (n.card_number IS NOT NULL AND count(*) OVER (PARTITION BY n.locality_uid, n.card_number) >= 2) AS flag_card_tier2,
-    (n.normalised_name IS NOT NULL AND count(*) OVER (PARTITION BY n.locality_uid, n.normalised_name) >= 2)
+     AND count(*) OVER (PARTITION BY n.before_start, n.locality_uid, n.card_number, n.normalised_name) >= 2)
+        AS flag_card_name_tier1,
+    (n.card_number IS NOT NULL AND count(*) OVER (PARTITION BY n.before_start, n.locality_uid, n.card_number) >= 2)
+        AS flag_card_tier2,
+    (n.normalised_name IS NOT NULL AND count(*) OVER (PARTITION BY n.before_start, n.locality_uid, n.normalised_name) >= 2)
         AS flag_name_tier3,
     -- the strong reading of the same name: also the same people and nets (precision measured in itn014)
     (n.normalised_name IS NOT NULL AND n.population IS NOT NULL AND n.nets IS NOT NULL
-     AND count(*) OVER (PARTITION BY n.locality_uid, n.normalised_name, n.population, n.nets) >= 2)
+     AND count(*) OVER (PARTITION BY n.before_start, n.locality_uid, n.normalised_name, n.population, n.nets) >= 2)
         AS flag_name_and_counts,
     (t4.team_code IS NOT NULL) AS flag_team_card_name_tier4,
     (n.list_status = 'new' AND ln.entry_uid IS NOT NULL) AS flag_new_name_listed,
@@ -233,10 +237,12 @@ SELECT
 FROM named n
 CROSS JOIN par p
 LEFT JOIN team_card_name t4
-       ON t4.team_code = n.team_code AND t4.card_number = n.card_number AND t4.normalised_name = n.normalised_name
+       ON t4.before_start = n.before_start AND t4.team_code = n.team_code AND t4.card_number = n.card_number
+      AND t4.normalised_name = n.normalised_name
 LEFT JOIN listed_name ln
        ON n.list_status = 'new' AND ln.locality_uid = n.locality_uid AND ln.normalised_name = n.normalised_name
-LEFT JOIN team_name tn ON tn.team_code = n.team_code AND tn.normalised_name = n.normalised_name
+LEFT JOIN team_name tn
+       ON tn.before_start = n.before_start AND tn.team_code = n.team_code AND tn.normalised_name = n.normalised_name
 LEFT JOIN family_row fr ON fr.household_row_id = n.household_row_id
 WINDOW identical AS (PARTITION BY n.submission_uid, n.population, n.male_population, n.female_population,
                      n.children_male, n.children_female, n.pregnant_women, n.displaced, n.nets);

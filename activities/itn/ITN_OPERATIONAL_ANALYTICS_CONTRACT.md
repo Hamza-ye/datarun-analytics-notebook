@@ -372,6 +372,9 @@ never across campaigns.
   for duplicate pairs (below).
 - **Where.** Within one locality. Only two checks look across localities, and
   both require the same team, since a name alone repeats across villages.
+- **Which rows.** Counted rows are compared only with counted rows; training
+  and test rows (`before_start`) only with each other. A training upload never
+  flags a counted row, whose partner the outputs would hide.
 - **The flags** (household rows), with their strength measured against the
   past reviews ([itn014](provenance/itn014_household_matching_2026-11-25.md)):
   - the same list entry in two or more rows;
