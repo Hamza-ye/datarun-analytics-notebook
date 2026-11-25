@@ -285,7 +285,9 @@ Works the post-phase review pass.
   - Until the design pass (B10), presentation changes only keep the drafts
     working as the model changes: datasets, metrics and descriptions.
   - New insights, past campaigns' included, enter the model first; the design
-    pass decides whether and how they are shown.
+    pass decides whether and how they are shown. Findings that belong to the
+    design are noted in [dashboards/DESIGN_NOTES.md](dashboards/DESIGN_NOTES.md)
+    when they turn up.
 - **Process.** Measure before asserting, record facts in dated checkpoints, and
   keep side notes in a parked list.
 
@@ -381,7 +383,7 @@ proposed defaults for the owner or the operation room to confirm.
 | B8.0 | **Excel connection and load test** | Load part measured 2026-11-24; the WireGuard route and the read-only login tested from Linux 2026-11-25 ([itn011](provenance/itn011_itn_work_build_2026-11-24.md)). The Windows driver and the nginx route wait for the owner and IT | Owner and IT for the routes; A4 and A5 for the load part | Two routes are tested: the direct IP over WireGuard for the operation room, and nginx access limited to Yemeni IPs for the head's file. On one operation-room machine it confirms the PostgreSQL driver (Npgsql 4.0.x, which Microsoft's connector requires, or ODBC), the SSL prompt and the right to install the driver ([Power Query PostgreSQL](https://learn.microsoft.com/en-us/power-query/connectors/postgresql)). On rehearsal data at full volume it measures one workbook's refresh time, its file size and opening time, and the database load when every officer refreshes at once. Those measurements set the refresh interval and decide whether `itn_locality_progress` is materialized. If a route fails, choose another mechanism then; don't hold the rest. |
 | B8 | **Live Excel workbooks:** officer follow-up (localities, teams by day, candidates) and phase overview | Built 2026-11-25: `itn.py workbook` ([workbooks/](workbooks/README.md)); structure checked on Linux, waits for a first open in Excel on Windows | B1–B3, B5, B6, B8.0 | Listed after this table. |
 | B9 | **Daily briefing deck,** Arabic and English: coverage, behind plan, pace, quantities, candidate counts | Built 2026-11-25: `itn.py briefing` writes PowerPoint (PDF where LibreOffice is installed); tried on the review data; slide design provisional (B10) | B1–B3, B5 | Built from the same relations by a tracked script or template. No household names. Shows the "as of" time, and its numbers match the dashboard. |
-| B10 | **Dashboard design:** the operations dashboards, and the briefing deck's slides, designed as a focused task of their own | Not started: taken up once the analytical model is final and the operational needs are understood (owner, 2026-11-25). If the campaign starts first, the drafts serve as its day-1 tools | B1–B6 final; what using the drafts teaches; the operational needs | Starts from the operational needs and the stakeholders, not from the drafts' layouts. The stakeholders, management included, accept it before it replaces the drafts: in other activities, management rejected the first designs and the dashboards were reshaped completely. |
+| B10 | **Dashboard design:** the operations dashboards, and the briefing deck's slides, designed as a focused task of their own | Not started. Can run at any time on past campaigns' data, which share the campaigns' patterns, and be reviewed at go-live (owner, 2026-11-26); it starts from [dashboards/DESIGN_NOTES.md](dashboards/DESIGN_NOTES.md). If the campaign starts first, the drafts serve as its day-1 tools | B1–B6; past campaigns' data; the design notes | Starts from the operational needs and the stakeholders, not from the drafts' layouts. The stakeholders, management included, accept it before it replaces the drafts: in other activities, management rejected the first designs and the dashboards were reshaped completely. |
 
 **B1, the view `itn_locality_progress`:**
 

@@ -103,3 +103,13 @@ Two readings, against the owner's answer that teams return nets only on their la
   issues to teams and 29 opening counts; 778 later movements wait for their date (`--complete` keeps them). Mar 2024 has no team-side receipts and no
   supervisor matching, so its handovers show the warehouse side only.
 
+## Reporting order and stock beyond the plan (measured 2026-11-26)
+
+- **Which side arrives first:** on the 777 Dec 2024 phase 3 team days with both a team receipt and a warehouse issue,
+  the warehouse's record reached the server first on 473 and the team's on 304. Their first records came a median 13
+  hours apart, more than 24 hours apart on 255. The supervisor's matching report came after both on 401 of 681, before
+  both on 32.
+- **Other parties and openings:** the phase 3 ledger took in 22,666 nets from other parties (13,950 more with none
+  named) and sent out 15,332 (1,200 more with none named). Its opening counts, 871,950 nets, exceeded the phase plan of
+  707,745. In Mar 2024, phase 2 took in 10,960 nets from other regions and sent out 15,012; phase 3, 3,067 and 1,950.
+
