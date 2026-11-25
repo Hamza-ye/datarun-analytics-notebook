@@ -565,6 +565,11 @@ observation refresh.
   closing. The book balance is the latest opening count plus the movements
   since; a closing count is set against it, and an opening count against the
   previous closing.
+- **Other parties.** The ledger's team list offers the supervisor's own teams,
+  so a transfer from or to another warehouse, and outside replenishment, is
+  an `IN` or `OUT` with `from_to` = other and typed details. It counts in the
+  pile's balance as in from or out to others, and is not paired with the other
+  warehouse's record.
 - **Which lines count.** Stock lines carry the distribution workday they are
   for, so no date marks them as training; only submissions the owner declares
   as tests are left out.

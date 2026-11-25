@@ -275,14 +275,17 @@ Works the post-phase review pass.
   - Preview before saving.
   - Dashboards stay unpublished until the owner decides, and are user-managed
     after creation.
-- **Dashboard design.** The current dashboards are provisional working drafts
-  for learning how the information is used. Their layouts and charts follow the
-  legacy campaign reports and set no design direction (owner, 2026-11-25).
-  - Until the design task (B10), dashboard changes only keep the drafts working
-    as the model changes: datasets, metrics and descriptions, not layout or
-    presentation.
-  - The briefing deck's slide design is provisional in the same way; its
-    numbers are not. The workbooks keep the operation room's Excel format.
+- **Model and presentation.** The model (the `itn_work` relations, their
+  checks and column texts) is the one place metrics are defined; dashboards,
+  workbooks and the deck only read it (owner, 2026-11-26).
+  - The current dashboards are provisional working drafts for learning how the
+    information is used. Their layouts follow the legacy campaign reports and
+    set no design direction (owner, 2026-11-25). The deck's slide design is
+    provisional too; the workbooks keep the operation room's Excel format.
+  - Until the design pass (B10), presentation changes only keep the drafts
+    working as the model changes: datasets, metrics and descriptions.
+  - New insights, past campaigns' included, enter the model first; the design
+    pass decides whether and how they are shown.
 - **Process.** Measure before asserting, record facts in dated checkpoints, and
   keep side notes in a parked list.
 
@@ -378,7 +381,7 @@ proposed defaults for the owner or the operation room to confirm.
 | B8.0 | **Excel connection and load test** | Load part measured 2026-11-24; the WireGuard route and the read-only login tested from Linux 2026-11-25 ([itn011](provenance/itn011_itn_work_build_2026-11-24.md)). The Windows driver and the nginx route wait for the owner and IT | Owner and IT for the routes; A4 and A5 for the load part | Two routes are tested: the direct IP over WireGuard for the operation room, and nginx access limited to Yemeni IPs for the head's file. On one operation-room machine it confirms the PostgreSQL driver (Npgsql 4.0.x, which Microsoft's connector requires, or ODBC), the SSL prompt and the right to install the driver ([Power Query PostgreSQL](https://learn.microsoft.com/en-us/power-query/connectors/postgresql)). On rehearsal data at full volume it measures one workbook's refresh time, its file size and opening time, and the database load when every officer refreshes at once. Those measurements set the refresh interval and decide whether `itn_locality_progress` is materialized. If a route fails, choose another mechanism then; don't hold the rest. |
 | B8 | **Live Excel workbooks:** officer follow-up (localities, teams by day, candidates) and phase overview | Built 2026-11-25: `itn.py workbook` ([workbooks/](workbooks/README.md)); structure checked on Linux, waits for a first open in Excel on Windows | B1–B3, B5, B6, B8.0 | Listed after this table. |
 | B9 | **Daily briefing deck,** Arabic and English: coverage, behind plan, pace, quantities, candidate counts | Built 2026-11-25: `itn.py briefing` writes PowerPoint (PDF where LibreOffice is installed); tried on the review data; slide design provisional (B10) | B1–B3, B5 | Built from the same relations by a tracked script or template. No household names. Shows the "as of" time, and its numbers match the dashboard. |
-| B10 | **Dashboard design:** the operations dashboards, and the briefing deck's slides, designed as a focused task of their own | Not started: taken up once the analytical model is final and the operational needs are understood (owner, 2026-11-25) | B1–B6 final; what using the drafts teaches; the operational needs | Starts from the operational needs and the stakeholders, not from the drafts' layouts. The stakeholders, management included, accept it before it replaces the drafts: in other activities, management rejected the first designs and the dashboards were reshaped completely. |
+| B10 | **Dashboard design:** the operations dashboards, and the briefing deck's slides, designed as a focused task of their own | Not started: taken up once the analytical model is final and the operational needs are understood (owner, 2026-11-25). If the campaign starts first, the drafts serve as its day-1 tools | B1–B6 final; what using the drafts teaches; the operational needs | Starts from the operational needs and the stakeholders, not from the drafts' layouts. The stakeholders, management included, accept it before it replaces the drafts: in other activities, management rejected the first designs and the dashboards were reshaped completely. |
 
 **B1, the view `itn_locality_progress`:**
 
@@ -453,7 +456,7 @@ on the 2026 configuration, as the test-data guardrail sets out (owner,
 | D1 | **Review pass support:** flagged rows filtered from the facts, plus a review workbook via [data_submission_review](../../upstream/data_submission_review/README.md) | P1 | B4, B5 | Every flagged row is included with its lineage. There is no write-back. |
 | D2 | **Phase and campaign reports:** a bilingual deck and a dashboard page | P1 | B1–B5 | Plan against achieved, coverage and a quality summary. Late uploads keep changing the numbers, so each report is frozen with its "as of" time. Delivered within [7] days of each phase's end and [14] days of the campaign's. |
 | D3 | **Exclusion impact:** households and people before and after the planners' exclusions, by locality | P1 | A3, the owner-held planning files | The localities with the largest cuts are listed. |
-| D4 | **Historical context:** the validated legacy household histories (itn004–itn008) published for comparison | P2 | Owner go-ahead | Comparisons by locality code and aggregate only, never by household key across campaigns. |
+| D4 | **Historical insights pass:** past campaigns' own metrics, as a focused pass of its own: history per locality, pace, name and list-matching issues, data-entry patterns by user (as codes). Read from the conformed histories (itn004–itn008) on each campaign's own structure; the replays mapped onto the 2026 route are test data, not this model. Presentation follows in the design pass (owner, 2026-11-26) | P2 | Owner go-ahead | Comparisons by locality code and aggregate only, never by household key across campaigns. |
 
 ### Order of work
 

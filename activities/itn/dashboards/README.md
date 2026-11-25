@@ -2,7 +2,7 @@
 
 The Superset dashboards here are provisional working drafts, used to learn how the information is used while teams
 are in the field. Their layouts and charts follow the legacy campaign reports and are not the design, which is a later
-task of its own (roadmap guardrail "Dashboard design", B10). What carries forward is the analytical layer under them:
+task of its own (roadmap guardrail "Model and presentation", B10). What carries forward is the analytical layer under them:
 the datasets, metrics, descriptions and filters, whose rules come from the
 [contract](../ITN_OPERATIONAL_ANALYTICS_CONTRACT.md).
 
