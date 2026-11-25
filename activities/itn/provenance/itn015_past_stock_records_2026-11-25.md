@@ -76,8 +76,13 @@ configuration beside its households (`itn.py validate-dec2024 --stock`) and buil
 - **Bales:** 9,682 of 9,835 bale scans carry an SSCC (GS1 AI 00), which names one bale. 518 bales were received more
   than once. 129 scans carry product and batch only and name no bale.
 
-Two readings wait for the owner: whether teams returned unused nets to the warehouse daily (the ledger's IN from teams
-is 34 times the teams' own returns), and which stock figure the supervisor's "remaining by records" follows.
+Two readings, against the owner's answer that teams return nets only on their last day (2026-11-25):
+
+- **Returns:** the phase 3 ledger records nets coming back from teams on every workday (24,500 on day 1, falling to
+  10,132 on day 6; 112,343 in all), while the teams' own returns are 3,305, 1,855 of them on day 6. The build lists
+  263 return lines before the team's last day.
+- **Remaining by records:** it equals issued − given so far on 344 of the 1,330 reported team days, and with the
+  ledger's returns subtracted on 341: the supervisors carried their own reported figures forward.
 
 ## The Mar 2024 ledger on the 2026 route
 
@@ -85,9 +90,16 @@ is 34 times the teams' own returns), and which stock figure the supervisor's "re
 2024 team maps to the 2026 team its replayed localities fall on most; a warehouse and a supervisor map to those of the
 2026 teams their past teams became.
 
-- **Mapped:** 197 of the 361 teams in the movements, 24 warehouses and 45 supervisors. The other 1,211 of 2,561
-  movements belong to teams whose localities are not on the 2026 route.
-- **In the review copy** (phase 1 on its fourth day): 107 ledger submissions with 564 issues to teams and 27 opening
-  counts; 759 later movements wait for their date (`--complete` keeps them). Mar 2024 has no team-side receipts and no
+- **Piles:** a pile is one supervisor's stock in a warehouse; two or three supervisors can share a warehouse, each with
+  a pile of their own (owner, 2026-11-25).
+  - Mar 2024 phase 2: 27 warehouses held 45 supervisors' piles (12 warehouses with two supervisors, 3 with three);
+    phase 3: 15 warehouses held 29.
+  - 2026 configuration: 107 warehouses hold the 153 ledger assignments of 148 supervisor teams (26 warehouses with two
+    supervisors, 10 with three; none spans two phases; 3 supervisors keep two warehouses).
+  - Each replayed pile is the mapped 2026 supervisor's own ledger assignment.
+- **Mapped:** 197 of the 361 Mar 2024 teams in the movements, and 45 of its 74 supervisors, find a 2026 counterpart.
+  The other 1,186 of 2,561 movements belong to teams whose localities are not on the 2026 route.
+- **In the review copy** (phase 1 on its fourth day): 107 ledger submissions on 29 piles in 16 warehouses, with 568
+  issues to teams and 29 opening counts; 778 later movements wait for their date (`--complete` keeps them). Mar 2024 has no team-side receipts and no
   supervisor matching, so its handovers show the warehouse side only.
 

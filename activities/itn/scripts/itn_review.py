@@ -191,6 +191,21 @@ GROUP BY c.team_uid;""", 'public', SRC, tuples=True, readonly=True).splitlines()
     return out
 
 
+def ledger_assignments():
+    """Each 2026 supervisor team's ledger assignments (A3Ao5Dsxyac): [(warehouse org unit uid, assignment uid)]. Two or
+    three supervisors can share a warehouse, each with an assignment of their own: one pile each."""
+    out = defaultdict(list)
+    for line in itn.psql(f"""SELECT t.uid, ou.uid, s.uid FROM public.assignment s
+JOIN public.team t ON t.id = s.team_id JOIN public.org_unit ou ON ou.id = s.org_unit_id
+JOIN public.activity ac ON ac.id = s.activity_id
+WHERE ac.uid = '{itn.ACTIVITY_UID}' AND s.forms LIKE '%A3Ao5Dsxyac%'
+  AND NOT coalesce(s.deleted, false) AND s.deleted_at IS NULL ORDER BY 1, 2;""",
+                         'public', SRC, tuples=True, readonly=True).splitlines():
+        supervisor, warehouse, assignment = line.split('\t')
+        out[supervisor].append((warehouse, assignment))
+    return out
+
+
 def mar2024_ledger(history, records, places, day1, as_of):
     """The Mar 2024 warehouse movements as 2026 ledger submissions (A3Ao5Dsxyac) on the review copy. A past team maps to
     the 2026 team its replayed localities fall on most, whatever the review time; a past warehouse and supervisor map to
@@ -223,13 +238,17 @@ def mar2024_ledger(history, records, places, day1, as_of):
             supervisor_votes[(r['phase'], r['dtsidmov'])][labels[team][0]] += 1
     supervisor_map = {k: c.most_common(1)[0][0] for k, c in supervisor_votes.items()}
     phase_of = {labels[t][0]: labels[t][2] for t in labels if labels[t][0]}  # a 2026 supervisor's phase
+    piles = ledger_assignments()
     subs, values, skipped, seen = [], [], Counter(), set()
     for i, r in enumerate(moves):
         transaction, from_to = LEDGER_TYPES[r['movementtype']]
         workday = ORDINAL.get(r['workdayim'])
         quantity = whole(r.get('totalitns'))
         supervisor = supervisor_map.get((r['phase'], r['dtsidmov']))
-        warehouse = warehouse_map.get((r['phase'], r['whidimov']))
+        # the pile is the 2026 supervisor's own ledger assignment: the one at the mapped warehouse, else its first
+        own = piles.get(supervisor, [])
+        pile = next((p for p in own if p[0] == warehouse_map.get((r['phase'], r['whidimov']))), own[0] if own else None)
+        warehouse, assignment = pile if pile else ('', '')
         team = team_map.get((r['phase'], r['team_id'])) if from_to == 'team' else ''
         if workday is None or quantity is None:
             skipped['no workday or quantity'] += 1
@@ -245,7 +264,7 @@ def mar2024_ledger(history, records, places, day1, as_of):
         uid = 'RL' + hashlib.sha1(f'{supervisor}|{warehouse}|{workday}'.encode()).hexdigest()[:9]
         if uid not in seen:
             seen.add(uid)
-            subs.append([uid, 'A3Ao5Dsxyac', 'dtsitnsledger', supervisor, warehouse, '', created, created])
+            subs.append([uid, 'A3Ao5Dsxyac', 'dtsitnsledger', supervisor, warehouse, assignment, created, created])
             values.append([uid, '', '', 'workday', str(workday), '', ''])
         line = f'{uid}L{i:05d}'
         values += [[uid, line, str(i), 'dtsitnsledger.transaction', transaction, '', ''],
@@ -255,7 +274,8 @@ def mar2024_ledger(history, records, places, day1, as_of):
         if team:
             values.append([uid, line, str(i), 'dtsitnsledger.team', team, '', team])
     print(f'mar2024 ledger: {len(moves)} movements, {len(subs)} ledger submissions; '
-          f'mapped {len(team_map)} teams, {len(warehouse_map)} warehouses, {len(supervisor_map)} supervisors; '
+          f'{len(team_map)} past teams and {len(supervisor_map)} past supervisors mapped (each to its 2026 ledger '
+          f'assignment); '
           f'left out: {dict(skipped)}')
     return subs, values
 

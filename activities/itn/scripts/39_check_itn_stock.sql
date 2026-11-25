@@ -29,11 +29,21 @@ INSERT INTO itn_check
 SELECT 'bale lines carry a barcode', 'quality', count(*), string_agg(line_id, ', ')
 FROM stock WHERE form = 'team receipt' AND uom = 'pale50itns' AND nullif(btrim(barcode), '') IS NULL;
 
-INSERT INTO itn_check  -- a bale received twice is a lead: a re-scan, a re-sent form, or a bale returned and re-issued
+INSERT INTO itn_check  -- a bale received twice is a lead: a re-scan, a re-sent form, or a mislabelled bale
 SELECT 'a bale received once', 'quality', count(*), string_agg(bale_id, ', ')
 FROM (SELECT bale_id FROM stock
       WHERE form = 'team receipt' AND line_type = 'receive' AND bale_id IS NOT NULL
       GROUP BY bale_id HAVING count(*) > 1) x;
+
+INSERT INTO itn_check  -- teams draw on one issue until it runs out and return nets on their last day (owner)
+SELECT 'returns come on the team''s last day', 'quality', count(*),
+       string_agg(DISTINCT coalesce(s.team_code, s.team_uid), ', ')
+FROM stock s
+LEFT JOIN (SELECT team_uid, max(expected_end_day) AS last_day FROM :"tgt".itn_assignment_context GROUP BY 1) c
+       ON c.team_uid = s.team_uid
+WHERE s.team_uid IS NOT NULL AND s.workday < coalesce(c.last_day, 6)
+  AND ((s.form = 'team receipt' AND s.line_type = 'return')
+       OR (s.form = 'warehouse ledger' AND s.line_type = 'IN' AND s.other_party = 'team'));
 
 INSERT INTO itn_check
 SELECT 'bale scans name one bale', 'quality', count(*), string_agg(DISTINCT left(barcode, 40), ', ')

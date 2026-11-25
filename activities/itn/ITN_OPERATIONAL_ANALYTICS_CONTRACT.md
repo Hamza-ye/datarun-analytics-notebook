@@ -467,7 +467,8 @@ the result.
 - **Plan coverage:** assignments without plan fields are listed.
 - **Stock (phase C):** every stock line has a known line type, a quantity and a
   workday; bale lines carry a barcode; ledger lines to or from a team name it.
-  Bales received twice, scans that name no bale, handover mismatches, team
+  Bales received twice, scans that name no bale, returns before the team's
+  last day, handover mismatches, team
   stock below zero (on a side that recorded the team's stock), supervisor
   reports that differ from the computed figures, and closing counts that miss
   the book balance are listed.
@@ -542,6 +543,11 @@ observation refresh.
 - **One handover, two sides.** A warehouse `OUT` to a team and that team's
   `receive` describe the same handover from two sides. They are compared, never
   added together.
+- **Issues and returns.** A team draws on one issue until it runs out, then
+  is issued another; a team far from its warehouse may be issued its whole
+  target on day 1. Nets come back to the warehouse on the team's last day, not
+  daily; an earlier return is a possible exception, listed for a look (owner,
+  2026-11-25).
 - **Team days** (`itn_stock_team_day`). Per field team and workday:
   - the team side: nets received and returned (its receipts); the warehouse
     side: nets issued to the team (`OUT`) and taken back from it (`IN`);
@@ -566,7 +572,7 @@ observation refresh.
   corrected or removed.
 - **Bales.** A bale is named by its GS1 code: its SSCC, or its product code with
   a serial. A bale received twice is listed: a re-scan, a re-sent form, or a
-  bale returned and issued again. A scan of product and batch alone names no
+  mislabelled bale. A scan of product and batch alone names no
   single bale and is listed too (itn015).
 
 The build scripts install or migrate objects. Refreshes never drop or recreate a
