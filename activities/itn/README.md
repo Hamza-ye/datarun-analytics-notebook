@@ -5,11 +5,12 @@ activity `xuWrotiHywD` (`ITNS2026`).
 
 The `itn_work` surface is being built from [scripts/](scripts/) with
 [scripts/itn.py](scripts/itn.py): `build`, `load-inputs`, `check`, `refresh`, `rehearsal`, `review-data`,
-`officer-list`, `briefing` (the daily deck), `workbook` (the live Excel files, [workbooks/](workbooks/README.md)) and
-`list-health`; the last three write outside the repository. It uses
+`officer-list`, `briefing` (the daily deck), `workbook` (the live Excel files, [workbooks/](workbooks/README.md)),
+`validate-dec2024` and `list-health`; briefing, workbook and list-health write outside the repository. It uses
 the tracked inputs in [inputs/](inputs/README.md). The refresh schedule is in [operations/](operations/README.md).
 The rehearsal schemas `itn_rehearsal_src` and `itn_rehearsal` are for tests only; `itn_review_src` and `itn_review`
-hold past campaigns replayed on the 2026 route, for reviewing the dashboard and the deck. The dashboard draft and
+hold past campaigns replayed on the 2026 route, for reviewing the dashboard and the deck; `itn_dec2024_src` and
+`itn_dec2024` hold Dec 2024 replayed on its own configuration, for validating the analytics. The dashboard draft and
 its review copy are in [dashboards/](dashboards/README.md).
 
 - [Operational analytics contract](ITN_OPERATIONAL_ANALYTICS_CONTRACT.md) (accepted
@@ -18,6 +19,8 @@ its review copy are in [dashboards/](dashboards/README.md).
 - [Analytics roadmap](ITN_ANALYTICS_ROADMAP.md): the sequence, dependencies,
   deliverables and acceptance criteria for ITN 2026 analytics, dashboards, live
   Excel reports and presentations.
+- [Dec 2024 replayed against the operation room's outcomes, 2026-11-25](provenance/itn013_dec2024_replay_validation_2026-11-25.md):
+  the analytics reproduce the room's phase-1 summary within about 1%.
 - [Past campaigns replayed on the 2026 route, 2026-11-25](provenance/itn012_past_campaign_replay_2026-11-25.md):
   the review data, flags against past reviewers' decisions, the nets and family-split rule changes, and the team
   forecast before uploads.

@@ -17,6 +17,7 @@ Usage:
     python3 activities/itn/scripts/itn.py list-health [--phase 0|1|2|3] [--out DIR]
     python3 activities/itn/scripts/itn.py rehearsal [--volume]
     python3 activities/itn/scripts/itn.py review-data [--complete] [--generated] [--history DIR]
+    python3 activities/itn/scripts/itn.py validate-dec2024 [--history DIR] [--extracted DIR]
     python3 activities/itn/scripts/itn.py briefing [--target live|review] [--phase 1|2|3] [--out DIR]
     python3 activities/itn/scripts/itn.py workbook (--officer CODE | --overview) [--target live|review] [--out DIR]
     python3 activities/itn/scripts/itn.py refresh [--target live|rehearsal|review] [--force]
@@ -464,6 +465,11 @@ def main():
     p.add_argument('--complete', action='store_true', help='keep every replayed upload, not only those received by now')
     p.add_argument('--generated', action='store_true', help='hash-generated uploads instead of past campaigns')
     p.add_argument('--history', type=Path, help='folder of the conformed household histories (default: the drive)')
+    p = sub.add_parser('validate-dec2024', help='replay Dec 2024 on its own configuration and compare with the '
+                                                'operation room\'s recorded outcomes')
+    p.add_argument('--history', type=Path, help='folder of the conformed Dec 2024 history (default: the drive)')
+    p.add_argument('--extracted', type=Path, help='folder of the legacy extracts (default: the drive)')
+    p.add_argument('--from-build', action='store_true', help='keep the loaded source; rebuild the analytics only')
     p = sub.add_parser('officer-list', help='rewrite inputs/itn_officer_team.csv from the current supervisors')
     p.add_argument('--inputs', type=Path, help='folder of input files (default: activities/itn/inputs)')
     p = sub.add_parser('list-health')
@@ -496,6 +502,11 @@ def main():
         import itn_rehearsal
         itn_rehearsal.itn = sys.modules[__name__]  # share this run's settings with the helper module
         sys.exit(0 if itn_rehearsal.rehearse(args.volume) else 1)
+    if args.command == 'validate-dec2024':
+        import itn_validation
+        itn_validation.itn = sys.modules[__name__]
+        itn_validation.validate_dec2024(args.history, args.extracted, args.from_build)
+        return
     if args.command == 'review-data':
         import itn_review
         itn_review.itn = sys.modules[__name__]

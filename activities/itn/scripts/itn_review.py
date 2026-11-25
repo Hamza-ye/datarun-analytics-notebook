@@ -144,23 +144,24 @@ def replay(records, places, day1, as_of):
     return visit_rows, household_rows
 
 
-def upload(visit_rows, household_rows):
+def upload(visit_rows, household_rows, schema=None):
+    schema = schema or SRC
     itn.psql(f"""\\set ON_ERROR_STOP on
 BEGIN;
-CREATE TABLE "{SRC}".replay_visit (uid text PRIMARY KEY, assignment_uid text, locality_uid text, locality_code text,
+CREATE TABLE "{schema}".replay_visit (uid text PRIMARY KEY, assignment_uid text, locality_uid text, locality_code text,
     team_uid text, team_code text, phase smallint, workday smallint, finished_utc timestamp, created_utc timestamp,
     status text, completion text, percentage numeric, reason text, reason_other text, merged_with text, other_team text,
     other_team_name text, rescheduled_to text, settlement text, campaign text, past_visit_key text);
-COPY "{SRC}".replay_visit FROM STDIN WITH (FORMAT csv);
+COPY "{schema}".replay_visit FROM STDIN WITH (FORMAT csv);
 {itn.csv_block(visit_rows)}\\.
-CREATE TABLE "{SRC}".replay_household (hid text PRIMARY KEY, submission_uid text, idx int, locality_uid text,
+CREATE TABLE "{schema}".replay_household (hid text PRIMARY KEY, submission_uid text, idx int, locality_uid text,
     card text, household_name text, population numeric, male numeric, female numeric, pregnant numeric,
     children_male numeric, children_female numeric, displaced numeric, nets numeric, campaign text, past_row_id text,
     removed_by_review text, removal_marks text, duplicate_flag text, duplicate_group text);
-COPY "{SRC}".replay_household FROM STDIN WITH (FORMAT csv);
+COPY "{schema}".replay_household FROM STDIN WITH (FORMAT csv);
 {itn.csv_block(household_rows)}\\.
 COMMIT;
-""", 'public', SRC)
+""", 'public', schema)
 
 
 def review_data(source='legacy', complete=False, history=None):
