@@ -13,7 +13,7 @@
 BEGIN;
 SET LOCAL statement_timeout = '15min';
 
-DROP MATERIALIZED VIEW IF EXISTS :"tgt".itn_team_progress;
+DROP MATERIALIZED VIEW IF EXISTS :"tgt".itn_team_progress CASCADE;
 CREATE MATERIALIZED VIEW :"tgt".itn_team_progress AS
 WITH share AS (  -- the team's own plan shares, with their progress
     SELECT p.*, c.team_uid
@@ -106,5 +106,11 @@ COMMENT ON COLUMN :"tgt".itn_team_progress.past_pace_people IS
 COMMENT ON COLUMN :"tgt".itn_team_progress.spare_days IS
   'Days left minus the days the remaining people need at the pace so far, or at the past pace before the team has '
   'one (pace_source). Negative: the team is short of days.';
+
+-- A plain view over the materialized view, for Excel's Power Query: its PostgreSQL navigation may list only
+-- tables and views. Filters on the view still run in the database. Dropped and recreated with the view above.
+CREATE VIEW :"tgt".itn_team_progress_v AS SELECT * FROM :"tgt".itn_team_progress;
+COMMENT ON VIEW :"tgt".itn_team_progress_v IS
+  'The rows of itn_team_progress (one per field team), as a plain view for Excel''s Power Query (roadmap B8).';
 
 COMMIT;

@@ -353,8 +353,12 @@ activity, and anything that would be harder later should be handled now.
 - **Timeline (UTC):**
   - A sync landed between 00:00 and 00:10; the 00:10 run logged `settling`.
   - From 00:20 every run failed with `relation "itn_visit_fact" does not exist`.
-- **Cause:** `public.events` had been recreated. Its table id (80,214,275) is far above every other source table's
-  (76.6 million and below). The cascade dropped every relation built on it: the visit and household facts, the check
+- **Cause:** DataRun's events table lost five ledger columns (`ledger_claimed_by`, `ledger_claimed_at`,
+  `ledger_failures_count`, `last_ledger_failure`, `processed_to_ledger`), so the sync recreated `public.events`.
+  None of the ITN SQL reads those columns; only the rehearsal's staging fixtures carried them, and its loader now
+  leaves out columns the source no longer has.
+  The new table's id (80,214,275) is far above every other source table's (76.6 million and below). The cascade
+  dropped every relation built on it: the visit and household facts, the check
   view, and both progress views. The configuration view survived. The other activities' materialized views (one in
   `dengue_work`, one in `lsm_work`) survived.
 - **Repair:**
@@ -365,6 +369,22 @@ activity, and anything that would be harder later should be handled now.
   and the check view in 9 seconds, logged a `rebuilt` row naming them, refreshed (`succeeded`), and `itn_reader` kept
   its read access through the default privileges.
 - **Effect:** live had no uploads yet, so only the draft dashboard was empty for 80 minutes.
+
+## B8 workbooks and the Excel route (2026-11-25)
+
+- **Route:** tested from this Linux machine over WireGuard (`10.50.0.2`) to `192.168.1.210:5432`, as `itn_reader`,
+  the same route and login the operation room will use. The session ran on TLS 1.3, read-only, with a one-minute
+  statement timeout; a write was refused.
+- **Query timings:** one supervisor's 74 villages took 0.47 s, its 6 teams 0.09 s, and the 43-district overview
+  0.09 s.
+- **Workbooks:** `itn.py workbook` writes them in the structure of the operation room's Mar 2024 monitoring workbook,
+  which used Power Query over an Access file.
+  - Checks: every XML part is well-formed, every relationship resolves, every part has a content type, the query
+    package decodes as the Excel-made one does, and openpyxl loads the file.
+  - Not checked: no file has been opened in Excel yet.
+- **Views for Excel:** Power Query's PostgreSQL navigation may not list materialized views, so the queries read
+  plain `*_v` views over them. They are built with their materialized views, the self-repair rebuilds them, and
+  `itn_reader` reads them through the schema's default privileges.
 
 ## Parked (2026 analytics)
 

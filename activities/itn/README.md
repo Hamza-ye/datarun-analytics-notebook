@@ -5,7 +5,8 @@ activity `xuWrotiHywD` (`ITNS2026`).
 
 The `itn_work` surface is being built from [scripts/](scripts/) with
 [scripts/itn.py](scripts/itn.py): `build`, `load-inputs`, `check`, `refresh`, `rehearsal`, `review-data`,
-`officer-list`, `briefing` (the daily deck) and `list-health`; the last two write outside the repository. It uses
+`officer-list`, `briefing` (the daily deck), `workbook` (the live Excel files, [workbooks/](workbooks/README.md)) and
+`list-health`; the last three write outside the repository. It uses
 the tracked inputs in [inputs/](inputs/README.md). The refresh schedule is in [operations/](operations/README.md).
 The rehearsal schemas `itn_rehearsal_src` and `itn_rehearsal` are for tests only; `itn_review_src` and `itn_review`
 hold past campaigns replayed on the 2026 route, for reviewing the dashboard and the deck. The dashboard draft and

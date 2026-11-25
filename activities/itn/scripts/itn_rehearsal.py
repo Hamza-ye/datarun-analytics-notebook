@@ -354,13 +354,29 @@ def fixture_expectations(subs, status_ce):
     return coverage, households
 
 
-def copy_script(rows):
+def source_columns():
+    """Columns of each rehearsal source table now: the synced tables change shape (a sync recreated public.events
+    without its ledger columns on 2026-11-25), and the fixtures keep the shape they were captured with."""
+    cols = defaultdict(set)
+    for line in itn.psql(f"""SELECT table_name, column_name FROM information_schema.columns
+        WHERE table_schema = '{RSRC}';""", 'public', RSRC, tuples=True, readonly=True).splitlines():
+        table, column = line.split('\t')
+        cols[table].add(column)
+    return cols
+
+
+def copy_script(rows, existing=None):
     parts = ['\\set ON_ERROR_STOP on\nBEGIN;\n']
     parts += rows.pop('assignment_extra_sql', [])
     for table, data in rows.items():
         if not data:
             continue
         cols = list(dict.fromkeys(k for r in data for k in r))
+        if existing is not None and existing.get(table):
+            gone = [c for c in cols if c not in existing[table]]
+            if gone:
+                print(f'{table}: the source no longer has {", ".join(gone)}; left out')
+            cols = [c for c in cols if c in existing[table]]
         buf = io.StringIO()
         w = csv.writer(buf, lineterminator='\n')
         for r in data:
@@ -383,7 +399,7 @@ def rehearse(volume=False):
     rows = gen.rows
     print(f"loading {len(rows['data_submission'])} submissions, {len(rows['events'])} events, "
           f"{len(rows['tall_canonical'])} values")
-    itn.psql(copy_script(rows), 'public', RSRC)
+    itn.psql(copy_script(rows, source_columns()), 'public', RSRC)
     rules_sql, rules = go_live_rules(gen, fixture_orgs)
     itn.psql('BEGIN;\n' + rules_sql + 'COMMIT;\n', 'public', RSRC)
     if volume:

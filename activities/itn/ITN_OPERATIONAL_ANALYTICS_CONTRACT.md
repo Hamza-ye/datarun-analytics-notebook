@@ -434,6 +434,7 @@ next to a recent refresh time.
 | `itn_household_fact` | materialized view, unique index on `household_row_id` | household row |
 | `itn_team_progress` | materialized view, unique index on `team_uid`. The forecast aggregates per team before any grouping, so it is a relation rather than query-time metrics; refreshed with progress on every run. | field team with a plan share |
 | `itn_locality_progress` | materialized view, unique index on `share_key`. As a view it measured slow under concurrent Excel load (B8.0: 2.7 s per officer query, about 12 s each with 20 officers at once on the 2-core server). Every refresh run refreshes it, so dates are compared at refresh time. | route share |
+| `itn_household_fact_v`, `itn_locality_progress_v`, `itn_team_progress_v` | views over the materialized views, so Excel's Power Query reaches them by navigation and its filters run in the database | as their materialized views |
 | `itn_parameter`, `itn_officer_team` | tables, tracked inputs | parameter; team |
 | `itn_distribution_day` | view | phase and distribution day |
 | `itn_refresh_log` | table | refresh run |

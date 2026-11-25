@@ -255,4 +255,10 @@ COMMENT ON COLUMN :"tgt".itn_household_fact.flag_family_split IS
 COMMENT ON COLUMN :"tgt".itn_household_fact.entry_locality_uid IS
   'The list entry''s own locality, to check entries recorded under another locality (contract check).';
 
+-- A plain view over the materialized view, for Excel's Power Query: its PostgreSQL navigation may list only
+-- tables and views. Filters on the view still run in the database. Dropped and recreated with the view above.
+CREATE VIEW :"tgt".itn_household_fact_v AS SELECT * FROM :"tgt".itn_household_fact;
+COMMENT ON VIEW :"tgt".itn_household_fact_v IS
+  'The rows of itn_household_fact (one per household row), as a plain view for Excel''s Power Query (roadmap B8).';
+
 COMMIT;

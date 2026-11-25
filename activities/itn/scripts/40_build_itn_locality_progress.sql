@@ -207,4 +207,10 @@ COMMENT ON COLUMN :"tgt".itn_locality_progress.split IS
 COMMENT ON COLUMN :"tgt".itn_locality_progress.remaining_nets IS
   'Planned nets minus nets given, never below zero; 0 once the share is finished.';
 
+-- A plain view over the materialized view, for Excel's Power Query: its PostgreSQL navigation may list only
+-- tables and views. Filters on the view still run in the database. Dropped and recreated with the view above.
+CREATE VIEW :"tgt".itn_locality_progress_v AS SELECT * FROM :"tgt".itn_locality_progress;
+COMMENT ON VIEW :"tgt".itn_locality_progress_v IS
+  'The rows of itn_locality_progress (one per route share), as a plain view for Excel''s Power Query (roadmap B8).';
+
 COMMIT;

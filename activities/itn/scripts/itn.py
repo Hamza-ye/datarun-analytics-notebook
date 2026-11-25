@@ -18,9 +18,10 @@ Usage:
     python3 activities/itn/scripts/itn.py rehearsal [--volume]
     python3 activities/itn/scripts/itn.py review-data [--complete] [--generated] [--history DIR]
     python3 activities/itn/scripts/itn.py briefing [--target live|review] [--phase 1|2|3] [--out DIR]
+    python3 activities/itn/scripts/itn.py workbook (--officer CODE | --overview) [--target live|review] [--out DIR]
     python3 activities/itn/scripts/itn.py refresh [--target live|rehearsal|review] [--force]
 
-Requires only the Python standard library, plus openpyxl for list-health and python-pptx for briefing.
+Requires only the Python standard library, plus openpyxl for list-health and workbook, and python-pptx for briefing.
 """
 import argparse
 import csv
@@ -469,6 +470,13 @@ def main():
     p.add_argument('--phase', type=int, choices=(0, 1, 2, 3), default=0, help='0 = every phase')
     p.add_argument('--out', type=Path, help='output folder (default: the external drive, else ~/itn_outputs)')
     p.add_argument('--target', choices=TARGETS, default='live')
+    p = sub.add_parser('workbook', help='write a live Excel workbook: one officer\'s, or the overview')
+    group = p.add_mutually_exclusive_group(required=True)
+    group.add_argument('--officer', help='officer code (a supervisor code works until officers are set)')
+    group.add_argument('--overview', action='store_true', help='every district and supervisor')
+    p.add_argument('--target', choices=('live', 'review'), default='live',
+                   help='review: pre-filled from itn_review, for a look; Excel refreshes only live workbooks')
+    p.add_argument('--out', type=Path, help='output folder (default: the external drive, else ~/itn_outputs)')
     p = sub.add_parser('briefing', help='write the daily briefing deck (Arabic and English) for one phase')
     p.add_argument('--target', choices=TARGETS, default='live')
     p.add_argument('--phase', type=int, choices=(1, 2, 3), help='default: the latest phase with counted visits')
@@ -499,6 +507,10 @@ def main():
         INPUTS = args.inputs.resolve()
     if args.command == 'officer-list':
         officer_list(src, tgt)
+    elif args.command == 'workbook':
+        import itn_workbook
+        itn_workbook.itn = sys.modules[__name__]
+        itn_workbook.workbook('overview' if args.overview else 'officer', args.officer, tgt, args.out)
     elif args.command == 'briefing':
         import itn_briefing
         itn_briefing.itn = sys.modules[__name__]
