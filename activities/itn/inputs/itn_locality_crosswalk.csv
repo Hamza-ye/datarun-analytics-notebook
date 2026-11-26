@@ -184,9 +184,9 @@ campaign,past_code,kept_households,route_code,rule
 2021-12,18142911200,68,18142911200,same code
 2021-12,18142911201,6,18142911201,same code
 2021-12,18142911300,72,18142911300,same code
-2021-12,181621010102,993,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,181621010103,1088,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,181621010105,1045,,"not targeted: DataRun locality off the route, in a route subdistrict"
+2021-12,181621010102,993,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,181621010103,1088,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,181621010105,1045,,not targeted (name match): no same-name locality in the subdistrict
 2021-12,18162110100,134,18162110100,same code
 2021-12,18162110101,40,18162110101,same code
 2021-12,18162110200,217,18162110200,same code
@@ -328,94 +328,94 @@ campaign,past_code,kept_households,route_code,rule
 2021-12,18162210605,4,18162210605,same code
 2021-12,18162210606,10,18162210606,same code
 2021-12,18162210607,12,18162210607,same code
-2021-12,18170188,64,,not targeted (decision): typed place names match no route locality beneath the code
-2021-12,18170194,22,,not targeted (decision): typed place names match no route locality beneath the code
-2021-12,18170196,70,,not targeted (decision): typed place names match no route locality beneath the code
-2021-12,18170201,32,,not targeted (decision): typed place names match no route locality beneath the code
-2021-12,18170210,20,,not targeted (decision): typed place names match no route locality beneath the code
-2021-12,18170211,37,,not targeted (decision): typed place names match no route locality beneath the code
-2021-12,18170212,17,,not targeted (decision): typed place names match no route locality beneath the code
-2021-12,18170213,19,,not targeted (decision): typed place names match no route locality beneath the code
-2021-12,18170251,71,,not targeted (decision): typed place names match no route locality beneath the code
-2021-12,181721010101,1192,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,181721010102,726,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,181721010103,505,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,18172101010411,914,,"not targeted: locality code off the route, not in DataRun"
-2021-12,1817210101043,705,,"not targeted: locality code off the route, not in DataRun"
-2021-12,181721010105,765,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,181721010106,668,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,181721010107,761,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,181721010108,1398,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,181721010109,662,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,181721010110,669,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,18172110100,237,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,18172110101,20,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,18172110102,21,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,18172110200,245,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,18172110300,213,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,18172110301,6,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,18172110302,9,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,18172110303,36,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,18172110400,133,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,18172110500,60,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,18172110501,125,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,18172110600,95,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,18172110601,48,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,18172110700,37,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,18172110800,40,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,18172110900,25,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,18172210100,104,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,18172210101,9,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,18172210200,152,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,18172210300,36,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,18172210400,69,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,18172210500,57,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,18172210501,8,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,18172210502,10,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,18172210600,40,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,18172210700,34,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,18172210800,32,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,18172210900,8,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,18172211000,51,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,18172211100,9,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,18172211101,4,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,18172211102,7,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,18172211200,18,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,18172211300,38,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,18172211400,23,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,18172211501,3,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,18172211600,85,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,18172211700,12,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,18172211800,45,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,18172211801,20,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,18172211900,47,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,18172211901,34,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,18172211902,11,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,18172212000,14,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,18172212100,29,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,18172212200,44,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,18172212400,248,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,18172212500,50,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,18172212600,35,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,18172212601,3,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,18172212800,8,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,18172212900,30,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,18172213000,62,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,18172213001,80,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,18172213002,100,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,18172213003,47,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,18172213100,2,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,18172213200,95,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,18172213300,6,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,181723020101,629,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,181723020102,576,,"not targeted: locality code off the route, not in DataRun"
-2021-12,181723020103,630,,"not targeted: locality code off the route, not in DataRun"
+2021-12,18170188,64,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18170194,22,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18170196,70,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18170201,32,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18170210,20,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18170211,37,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18170212,17,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18170213,19,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18170251,71,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,181721010101,1192,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,181721010102,726,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,181721010103,505,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172101010411,914,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,1817210101043,705,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,181721010105,765,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,181721010106,668,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,181721010107,761,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,181721010108,1398,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,181721010109,662,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,181721010110,669,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172110100,237,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172110101,20,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172110102,21,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172110200,245,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172110300,213,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172110301,6,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172110302,9,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172110303,36,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172110400,133,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172110500,60,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172110501,125,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172110600,95,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172110601,48,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172110700,37,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172110800,40,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172110900,25,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172210100,104,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172210101,9,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172210200,152,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172210300,36,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172210400,69,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172210500,57,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172210501,8,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172210502,10,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172210600,40,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172210700,34,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172210800,32,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172210900,8,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172211000,51,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172211100,9,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172211101,4,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172211102,7,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172211200,18,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172211300,38,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172211400,23,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172211501,3,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172211600,85,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172211700,12,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172211800,45,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172211801,20,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172211900,47,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172211901,34,,not targeted (name match): same name only off the route
+2021-12,18172211902,11,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172212000,14,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172212100,29,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172212200,44,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172212400,248,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172212500,50,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172212600,35,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172212601,3,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172212800,8,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172212900,30,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172213000,62,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172213001,80,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172213002,100,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172213003,47,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172213100,2,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172213200,95,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172213300,6,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,181723020101,629,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,181723020102,576,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,181723020103,630,,not targeted (name match): no same-name locality in the subdistrict
 2021-12,18172310100,134,18172310100,same code
 2021-12,18172310300,130,18172310300,same code
-2021-12,18172310400,168,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172310500,71,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172310600,169,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172310700,74,,"not targeted: DataRun locality off the route, in a route subdistrict"
+2021-12,18172310400,168,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172310500,71,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172310600,169,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172310700,74,,not targeted (name match): no same-name locality in the subdistrict
 2021-12,18172310800,100,18172310800,same code
 2021-12,18172310900,16,18172310900,same code
 2021-12,18172311000,51,18172311000,same code
@@ -426,87 +426,87 @@ campaign,past_code,kept_households,route_code,rule
 2021-12,18172311300,45,18172311300,same code
 2021-12,18172311301,60,18172311301,same code
 2021-12,18172311302,57,18172311302,same code
-2021-12,18172311400,60,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172311500,153,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172311600,4,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172311700,24,,"not targeted: DataRun locality off the route, in a route subdistrict"
+2021-12,18172311400,60,,"to match (owner): possible match, a village filed under another"
+2021-12,18172311500,153,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172311600,4,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172311700,24,,not targeted (name match): no same-name locality in the subdistrict
 2021-12,18172311800,60,18172311800,same code
 2021-12,18172311801,50,18172311801,same code
 2021-12,18172311900,70,18172311900,same code
 2021-12,18172312000,164,18172312000,same code
-2021-12,18172312100,77,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172312200,40,,"not targeted: DataRun locality off the route, in a route subdistrict"
+2021-12,18172312100,77,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172312200,40,,not targeted (name match): no same-name locality in the subdistrict
 2021-12,18172312300,105,18172312300,same code
-2021-12,18172312400,171,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172312401,38,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172312402,63,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172312504,20,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172312505,17,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172312506,34,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172312600,216,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172312800,47,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172312900,14,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172313100,15,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172313103,50,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172313200,63,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172313201,8,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172313202,9,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172313400,48,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172313401,40,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172313402,16,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172313403,6,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172313404,14,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172313500,73,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172313501,130,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172313502,37,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172313600,86,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172313601,60,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172313602,42,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172313701,64,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172313702,30,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172313800,39,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172313801,202,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172313900,17,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172314001,18,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172314100,105,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172314101,4,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172314200,35,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172314201,15,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172314300,75,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172314400,28,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172314500,24,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172314600,39,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172314700,13,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172314800,42,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172314801,24,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172314900,35,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172315000,89,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172315100,31,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172315200,32,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172315300,46,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172315500,36,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172315600,25,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172315601,9,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172315700,41,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172315800,133,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172315801,13,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172315900,42,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172316000,55,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172316100,198,,"not targeted: DataRun locality off the route, in a route subdistrict"
+2021-12,18172312400,171,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172312401,38,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172312402,63,,not targeted (name match): same name only off the route
+2021-12,18172312504,20,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172312505,17,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172312506,34,,"to match (owner): possible match, a village filed under another"
+2021-12,18172312600,216,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172312800,47,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172312900,14,18172317100,name match: the same name on the route
+2021-12,18172313100,15,,not targeted (name match): same name only off the route
+2021-12,18172313103,50,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172313200,63,,not targeted (name match): same name only off the route
+2021-12,18172313201,8,,not targeted (name match): same name only off the route
+2021-12,18172313202,9,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172313400,48,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172313401,40,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172313402,16,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172313403,6,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172313404,14,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172313500,73,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172313501,130,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172313502,37,,not targeted (name match): only a shared sub-village name on the route
+2021-12,18172313600,86,,"to match (owner): possible match, a village filed under another"
+2021-12,18172313601,60,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172313602,42,,"to match (owner): possible match, a village filed under another"
+2021-12,18172313701,64,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172313702,30,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172313800,39,,"to match (owner): possible match, a village filed under another"
+2021-12,18172313801,202,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172313900,17,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172314001,18,,not targeted (name match): same name only off the route
+2021-12,18172314100,105,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172314101,4,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172314200,35,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172314201,15,,"to match (owner): possible match, a village filed under another"
+2021-12,18172314300,75,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172314400,28,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172314500,24,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172314600,39,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172314700,13,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172314800,42,18172320100,name match: the same name on the route
+2021-12,18172314801,24,,not targeted (name match): same name only off the route
+2021-12,18172314900,35,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172315000,89,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172315100,31,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172315200,32,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172315300,46,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172315500,36,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172315600,25,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172315601,9,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172315700,41,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172315800,133,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172315801,13,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172315900,42,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172316000,55,,not targeted (name match): same name only off the route
+2021-12,18172316100,198,,not targeted (name match): no same-name locality in the subdistrict
 2021-12,18172316200,47,18172316200,same code
 2021-12,18172316300,89,18172316300,same code
 2021-12,18172316400,90,18172316400,same code
-2021-12,18172316401,18,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172316500,34,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172316501,25,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172316502,32,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172316503,21,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172316600,19,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172316601,154,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172316602,20,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172316700,210,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172316701,119,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172316702,76,,"not targeted: DataRun locality off the route, in a route subdistrict"
+2021-12,18172316401,18,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172316500,34,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172316501,25,,not targeted (name match): only a shared sub-village name on the route
+2021-12,18172316502,32,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172316503,21,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172316600,19,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172316601,154,,"to match (owner): possible match, a village filed under another"
+2021-12,18172316602,20,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172316700,210,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172316701,119,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172316702,76,,not targeted (name match): no same-name locality in the subdistrict
 2021-12,18172316800,89,18172316800,same code
 2021-12,18172316900,92,18172316900,same code
 2021-12,18172317000,101,18172317000,same code
@@ -553,9 +553,9 @@ campaign,past_code,kept_households,route_code,rule
 2021-12,18172318901,45,18172318901,same code
 2021-12,18172319000,29,18172319000,same code
 2021-12,18172319001,10,18172319001,same code
-2021-12,18172319100,91,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172319200,56,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172319201,9,,"not targeted: DataRun locality off the route, in a route subdistrict"
+2021-12,18172319100,91,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172319200,56,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172319201,9,,not targeted (name match): no same-name locality in the subdistrict
 2021-12,18172319300,64,18172319300,same code
 2021-12,18172319400,29,18172319400,same code
 2021-12,18172319500,94,18172319500,same code
@@ -591,46 +591,46 @@ campaign,past_code,kept_households,route_code,rule
 2021-12,18172320904,6,18172320904,same code
 2021-12,18172320905,5,18172320905,same code
 2021-12,18172321000,77,18172321000,same code
-2021-12,18172321100,60,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172321101,28,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172321200,80,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172321300,132,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172321301,60,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172321400,26,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172321500,95,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172321601,155,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172321602,60,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172321700,27,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172321800,47,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172321901,219,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172322000,170,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172322100,180,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172322101,40,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172322200,23,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172322201,77,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172322202,22,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172322203,20,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172322300,55,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172322400,78,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172322500,72,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172322501,92,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172322600,54,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172322601,55,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172322700,141,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172322701,55,,"not targeted: DataRun locality off the route, in a route subdistrict"
+2021-12,18172321100,60,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172321101,28,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172321200,80,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172321300,132,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172321301,60,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172321400,26,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172321500,95,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172321601,155,,"to match (owner): possible match, a village filed under another"
+2021-12,18172321602,60,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172321700,27,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172321800,47,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172321901,219,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172322000,170,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172322100,180,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172322101,40,,not targeted (name match): same name only off the route
+2021-12,18172322200,23,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172322201,77,,not targeted (name match): same name only off the route
+2021-12,18172322202,22,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172322203,20,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172322300,55,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172322400,78,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172322500,72,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172322501,92,,not targeted (name match): same name only off the route
+2021-12,18172322600,54,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172322601,55,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172322700,141,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172322701,55,,not targeted (name match): no same-name locality in the subdistrict
 2021-12,18172322800,57,18172322800,same code
-2021-12,18172322900,71,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172322901,25,,"not targeted: DataRun locality off the route, in a route subdistrict"
+2021-12,18172322900,71,,"to match (owner): possible match, a village filed under another"
+2021-12,18172322901,25,,not targeted (name match): no same-name locality in the subdistrict
 2021-12,18172323000,77,18172323000,same code
 2021-12,18172323100,16,18172323100,same code
 2021-12,18172323101,16,18172323101,same code
-2021-12,18172323200,121,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172323300,85,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172323400,44,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172323401,54,,"not targeted: DataRun locality off the route, in a route subdistrict"
+2021-12,18172323200,121,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172323300,85,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172323400,44,,not targeted (name match): same name only off the route
+2021-12,18172323401,54,,not targeted (name match): no same-name locality in the subdistrict
 2021-12,18172323500,27,18172323500,same code
-2021-12,18172323600,50,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172323601,93,,"not targeted: DataRun locality off the route, in a route subdistrict"
+2021-12,18172323600,50,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172323601,93,,not targeted (name match): no same-name locality in the subdistrict
 2021-12,18172323602,83,18172323602,same code
 2021-12,18172323700,52,18172323700,same code
 2021-12,18172410100,40,18172410100,same code
@@ -672,132 +672,132 @@ campaign,past_code,kept_households,route_code,rule
 2021-12,18172413100,49,18172413100,same code
 2021-12,18172413200,6,18172413200,same code
 2021-12,18172413300,65,18172413300,same code
-2021-12,18172413400,27,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172413401,31,,"not targeted: DataRun locality off the route, in a route subdistrict"
+2021-12,18172413400,27,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172413401,31,,not targeted (name match): no same-name locality in the subdistrict
 2021-12,18172413500,29,18172413500,same code
 2021-12,18172413600,7,18172413600,same code
 2021-12,18172413700,43,18172413700,same code
-2021-12,18172413800,114,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172413801,23,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172413900,37,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172414000,47,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172414100,56,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172414200,71,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172414300,75,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172414400,38,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172414401,10,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172414500,78,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172414600,13,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172414601,14,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172414700,44,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172414701,6,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172414800,48,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172414900,15,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172415000,58,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172415100,102,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172415200,32,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172415201,12,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172415300,97,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172415400,24,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172415500,32,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172415600,67,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172415700,90,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172415800,137,,"not targeted: DataRun locality off the route, in a route subdistrict"
+2021-12,18172413800,114,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172413801,23,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172413900,37,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172414000,47,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172414100,56,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172414200,71,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172414300,75,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172414400,38,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172414401,10,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172414500,78,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172414600,13,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172414601,14,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172414700,44,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172414701,6,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172414800,48,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172414900,15,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172415000,58,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172415100,102,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172415200,32,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172415201,12,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172415300,97,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172415400,24,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172415500,32,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172415600,67,,not targeted (name match): same name only off the route
+2021-12,18172415700,90,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172415800,137,,"to match (owner): possible match, a village filed under another"
 2021-12,18172415900,22,18172415900,same code
-2021-12,18172416000,83,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172416100,257,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172416200,53,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172416300,168,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172416400,32,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172416500,53,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172416600,52,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172416700,17,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172416800,88,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172416900,59,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172417001,56,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172417002,51,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172417100,36,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172417101,27,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172417102,11,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172417200,147,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172417300,30,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172417400,14,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172417500,57,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172417600,25,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172417700,40,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172417800,399,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172417801,59,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172417900,81,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172418000,57,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172418100,66,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172418101,15,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172418200,178,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172418300,66,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172418400,84,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172418500,34,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172418600,215,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172418700,109,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172418701,37,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172418800,86,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172418801,38,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172418900,107,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172419000,107,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172419100,6,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172419200,95,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172419300,251,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172419400,90,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172419500,36,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172419600,106,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172419701,59,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172419702,29,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172419703,88,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172419704,166,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172419705,104,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172419706,60,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172419800,117,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172419900,20,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172420000,19,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172420001,15,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172420002,30,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172420100,65,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172420200,44,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172420201,28,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172420202,22,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172420203,133,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172420300,28,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172420400,13,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172420500,20,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172420600,40,,"not targeted: DataRun locality off the route, in a route subdistrict"
+2021-12,18172416000,83,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172416100,257,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172416200,53,18172421700,name match: the same name on the route
+2021-12,18172416300,168,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172416400,32,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172416500,53,,not targeted (name match): same name only off the route
+2021-12,18172416600,52,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172416700,17,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172416800,88,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172416900,59,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172417001,56,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172417002,51,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172417100,36,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172417101,27,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172417102,11,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172417200,147,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172417300,30,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172417400,14,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172417500,57,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172417600,25,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172417700,40,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172417800,399,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172417801,59,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172417900,81,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172418000,57,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172418100,66,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172418101,15,,not targeted (name match): same name only off the route
+2021-12,18172418200,178,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172418300,66,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172418400,84,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172418500,34,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172418600,215,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172418700,109,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172418701,37,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172418800,86,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172418801,38,,not targeted (name match): same name only off the route
+2021-12,18172418900,107,,not targeted (name match): same name only off the route
+2021-12,18172419000,107,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172419100,6,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172419200,95,,not targeted (name match): same name only off the route
+2021-12,18172419300,251,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172419400,90,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172419500,36,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172419600,106,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172419701,59,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172419702,29,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172419703,88,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172419704,166,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172419705,104,,not targeted (name match): same name only off the route
+2021-12,18172419706,60,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172419800,117,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172419900,20,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172420000,19,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172420001,15,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172420002,30,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172420100,65,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172420200,44,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172420201,28,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172420202,22,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172420203,133,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172420300,28,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172420400,13,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172420500,20,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172420600,40,,not targeted (name match): no same-name locality in the subdistrict
 2021-12,18172420700,10,18172420700,same code
-2021-12,18172420800,119,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172420900,44,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172421000,7,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172421100,34,,"not targeted: DataRun locality off the route, in a route subdistrict"
+2021-12,18172420800,119,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172420900,44,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172421000,7,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172421100,34,,not targeted (name match): no same-name locality in the subdistrict
 2021-12,18172421200,24,18172410500,decision: name match in the same subdistrict
-2021-12,18172421300,95,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172421400,59,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172421500,59,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172421600,89,,"not targeted: DataRun locality off the route, in a route subdistrict"
+2021-12,18172421300,95,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172421400,59,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172421500,59,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172421600,89,,not targeted (name match): no same-name locality in the subdistrict
 2021-12,18172421700,11,18172421700,same code
-2021-12,18172510100,68,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,18172510200,228,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,18172510300,36,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,18172510400,28,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,18172510500,92,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,18172510600,99,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,18172510700,67,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,18172510701,56,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,18172510800,66,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,18172510900,108,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,18172511000,93,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,18172511100,56,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,18172511200,38,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,18172511300,40,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,18172511400,83,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,18172511500,89,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,18172511600,183,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,18172511700,65,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,18172511800,207,,not targeted: DataRun locality in a subdistrict off the route
+2021-12,18172510100,68,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172510200,228,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172510300,36,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172510400,28,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172510500,92,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172510600,99,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172510700,67,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172510701,56,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172510800,66,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172510900,108,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172511000,93,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172511100,56,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172511200,38,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172511300,40,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172511400,83,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172511500,89,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172511600,183,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172511700,65,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172511800,207,,not targeted (name match): no same-name locality in the subdistrict
 2021-12,18172610100,167,18172610100,same code
 2021-12,18172610200,19,18172610200,same code
 2021-12,18172610300,20,18172610300,same code
@@ -830,8 +830,8 @@ campaign,past_code,kept_households,route_code,rule
 2021-12,18172612203,20,18172612203,same code
 2021-12,18172612300,13,18172612300,same code
 2021-12,18172612400,39,18172612400,same code
-2021-12,18172710100,129,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172710200,72,,"not targeted: DataRun locality off the route, in a route subdistrict"
+2021-12,18172710100,129,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172710200,72,,not targeted (name match): no same-name locality in the subdistrict
 2021-12,18172710300,64,18172710300,same code
 2021-12,18172710400,37,18172710400,same code
 2021-12,18172710500,19,18172710500,same code
@@ -841,17 +841,17 @@ campaign,past_code,kept_households,route_code,rule
 2021-12,18172710900,49,18172710900,same code
 2021-12,18172711000,17,18172711000,same code
 2021-12,18172711100,82,18172711100,same code
-2021-12,18172711200,39,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172711300,29,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172711400,120,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172711500,26,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172711600,16,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172711700,23,,"not targeted: DataRun locality off the route, in a route subdistrict"
+2021-12,18172711200,39,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172711300,29,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172711400,120,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172711500,26,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172711600,16,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172711700,23,,not targeted (name match): no same-name locality in the subdistrict
 2021-12,18172711800,26,18172711800,same code
-2021-12,18172711900,63,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172712000,57,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172712100,29,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18172712200,94,,"not targeted: DataRun locality off the route, in a route subdistrict"
+2021-12,18172711900,63,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172712000,57,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172712100,29,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18172712200,94,,not targeted (name match): no same-name locality in the subdistrict
 2021-12,18172810100,13,18172810100,same code
 2021-12,18172810200,57,18172810200,same code
 2021-12,18172810300,20,18172810300,same code
@@ -893,15 +893,15 @@ campaign,past_code,kept_households,route_code,rule
 2021-12,18172813700,4,18172813700,same code
 2021-12,18172813800,14,18172813800,same code
 2021-12,18172813900,32,18172813900,same code
-2021-12,18250272,17,,not targeted (decision): typed place names match no route locality beneath the code
-2021-12,182521010101,951,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,182521010103,888,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,182521010105,387,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,1825210101101,685,,"not targeted: locality code off the route, not in DataRun"
-2021-12,1825210101106,729,,"not targeted: locality code off the route, not in DataRun"
-2021-12,182521010112,537,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18252110100,354,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18252110200,506,,"not targeted: DataRun locality off the route, in a route subdistrict"
+2021-12,18250272,17,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,182521010101,951,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,182521010103,888,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,182521010105,387,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,1825210101101,685,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,1825210101106,729,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,182521010112,537,,not targeted (name match): same name only off the route
+2021-12,18252110100,354,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18252110200,506,,not targeted (name match): no same-name locality in the subdistrict
 2021-12,18252110300,15,18252110300,same code
 2021-12,18252110400,133,18252110400,same code
 2021-12,18252110500,69,18252110500,same code
@@ -1166,8 +1166,8 @@ campaign,past_code,kept_households,route_code,rule
 2021-12,18252510500,20,18252510500,same code
 2021-12,18252510600,71,18252510600,same code
 2021-12,18252510601,28,18252510601,same code
-2021-12,18260317,194,,not targeted (decision): typed place names match no route locality beneath the code
-2021-12,18260321,122,,not targeted (decision): typed place names match no route locality beneath the code
+2021-12,18260317,194,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18260321,122,,not targeted (name match): no same-name locality in the subdistrict
 2021-12,18262110100,260,18262110100,same code
 2021-12,18262110101,75,18262110101,same code
 2021-12,18262110102,94,18262110102,same code
@@ -1231,12 +1231,12 @@ campaign,past_code,kept_households,route_code,rule
 2021-12,18262510109,43,18262510109,same code
 2021-12,18262510110,11,18262510110,same code
 2021-12,18262510111,20,18262510111,same code
-2021-12,18262510200,40,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18262510300,17,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18262510301,193,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18262510302,15,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18262510303,199,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,18262510304,20,,"not targeted: DataRun locality off the route, in a route subdistrict"
+2021-12,18262510200,40,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18262510300,17,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18262510301,193,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18262510302,15,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18262510303,199,,not targeted (name match): no same-name locality in the subdistrict
+2021-12,18262510304,20,,not targeted (name match): no same-name locality in the subdistrict
 2021-12,18262610100,40,18262610100,same code
 2021-12,18262610101,12,18262610101,same code
 2021-12,18262610102,12,18262610102,same code
@@ -1246,7 +1246,7 @@ campaign,past_code,kept_households,route_code,rule
 2021-12,18262610106,20,18262610106,same code
 2021-12,18262610107,7,18262610107,same code
 2021-12,18262610108,193,18262610108,same code
-2021-12,18262610109,100,,"not targeted: DataRun locality off the route, in a route subdistrict"
+2021-12,18262610109,100,,not targeted (name match): no same-name locality in the subdistrict
 2021-12,18262610200,94,18262610200,same code
 2021-12,18262610201,4,18262610201,same code
 2021-12,18262610202,155,18262610202,same code
@@ -1350,7 +1350,7 @@ campaign,past_code,kept_households,route_code,rule
 2022-10,17082111100,10,17082111100,same code
 2022-10,17082111200,34,17082111200,same code
 2022-10,17082111300,2,17082111300,same code
-2022-10,17082131,169,,not targeted (decision): typed place names match no route locality beneath the code
+2022-10,17082131,169,,not targeted (name match): same name only off the route
 2022-10,17082210100,17,17082210100,same code
 2022-10,17082210200,3,17082210200,same code
 2022-10,17082210300,6,17082210300,same code
@@ -2121,10 +2121,10 @@ campaign,past_code,kept_households,route_code,rule
 2022-10,17182611701,11,17182611701,same code
 2022-10,17182611800,23,17182611800,same code
 2022-10,17182611900,65,17182611900,same code
-2022-10,17182612000,5,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2022-10,17182710600,17,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2022-10,17182711108,3,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2022-10,17182711109,2,,"not targeted: DataRun locality off the route, in a route subdistrict"
+2022-10,17182612000,5,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,17182710600,17,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,17182711108,3,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,17182711109,2,,not targeted (name match): no same-name locality in the subdistrict
 2022-10,17182711402,36,17182711402,same code
 2022-10,17182810803,20,17182810803,same code
 2022-10,17182810804,9,17182810804,same code
@@ -2705,53 +2705,53 @@ campaign,past_code,kept_households,route_code,rule
 2022-10,17202710803,18,17202710803,same code
 2022-10,17202710900,52,17202710900,same code
 2022-10,17202710901,41,17202710901,same code
-2022-10,29012110101,12,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29012110102,10,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29012110103,19,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29012110104,4,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29012110105,4,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29012110106,4,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29012180100,7,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29012180200,3,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29012180300,12,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29012180400,4,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29012610400,23,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29012610401,2,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29012610402,13,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29012610403,8,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29012610404,29,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29012610405,12,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29012610406,3,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29012610407,4,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29012610408,4,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29012610409,9,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29012610410,15,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29012610411,11,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29012610500,1,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29012610501,25,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29012610502,3,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29012610503,7,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29012610504,29,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29012610505,9,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29012610506,12,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29012610507,2,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29012610600,5,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29012610601,2,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29012610602,4,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29012610603,6,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29012610604,10,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29012610605,3,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29012610606,10,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29012610607,12,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29012610608,29,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29012610609,14,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29012610610,9,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29012610702,8,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29012610703,7,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29012610704,19,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29012610706,33,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29012610707,17,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29012610708,53,,not targeted: DataRun locality in a subdistrict off the route
+2022-10,29012110101,12,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29012110102,10,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29012110103,19,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29012110104,4,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29012110105,4,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29012110106,4,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29012180100,7,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29012180200,3,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29012180300,12,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29012180400,4,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29012610400,23,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29012610401,2,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29012610402,13,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29012610403,8,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29012610404,29,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29012610405,12,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29012610406,3,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29012610407,4,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29012610408,4,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29012610409,9,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29012610410,15,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29012610411,11,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29012610500,1,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29012610501,25,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29012610502,3,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29012610503,7,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29012610504,29,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29012610505,9,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29012610506,12,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29012610507,2,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29012610600,5,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29012610601,2,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29012610602,4,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29012610603,6,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29012610604,10,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29012610605,3,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29012610606,10,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29012610607,12,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29012610608,29,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29012610609,14,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29012610610,9,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29012610702,8,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29012610703,7,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29012610704,19,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29012610706,33,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29012610707,17,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29012610708,53,,not targeted (name match): no same-name locality in the subdistrict
 2022-10,29012910101,64,29012910101,same code
 2022-10,29012910102,40,29012910102,same code
 2022-10,29012910103,30,29012910103,same code
@@ -2805,7 +2805,7 @@ campaign,past_code,kept_households,route_code,rule
 2022-10,29012910706,53,29012910706,same code
 2022-10,29012910707,44,29012910707,same code
 2022-10,29012910708,24,29012910708,same code
-2022-10,290129123,105,,"to match by typed name: short code, 0 route localities beneath"
+2022-10,290129123,105,,not targeted (name match): no same-name locality in the subdistrict
 2022-10,29032100101,8,29032100101,same code
 2022-10,29032100102,66,29032100102,same code
 2022-10,29032100103,17,29032100103,same code
@@ -2875,7 +2875,7 @@ campaign,past_code,kept_households,route_code,rule
 2022-10,29032210401,27,29032210401,same code
 2022-10,29032210402,20,29032210402,same code
 2022-10,29032210403,26,29032210403,same code
-2022-10,29032268,17,,not targeted (decision): typed place names match no route locality beneath the code
+2022-10,29032268,17,,not targeted (name match): no same-name locality in the subdistrict
 2022-10,29032280800,13,29032280800,same code
 2022-10,29032280900,4,29032280900,same code
 2022-10,29032310100,28,29032310100,same code
@@ -3166,7 +3166,7 @@ campaign,past_code,kept_households,route_code,rule
 2022-10,29033110209,81,29033110209,same code
 2022-10,29033110210,64,29033110210,same code
 2022-10,29033110211,29,29033110211,same code
-2022-10,29033167,44,,not targeted (decision): typed place names match no route locality beneath the code
+2022-10,29033167,44,,not targeted (name match): no same-name locality in the subdistrict
 2022-10,290421010101,147,290421010101,same code
 2022-10,290421010102,82,290421010102,same code
 2022-10,290421010103,182,290421010103,same code
@@ -3224,86 +3224,86 @@ campaign,past_code,kept_households,route_code,rule
 2022-10,29042110602,59,29042110602,same code
 2022-10,29042110603,42,29042110603,same code
 2022-10,29042110604,47,29042110604,same code
-2022-10,29042210100,39,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29042210101,17,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29042210102,36,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29042210103,39,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29042210104,20,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29042210105,17,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29042210106,34,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29042210107,40,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29042210108,48,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29042210109,29,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29042210110,37,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29042210111,25,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29042210112,26,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29042210113,53,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29042210114,39,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29042210115,15,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29042210116,79,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29042210117,32,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29042210118,26,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29042210119,65,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29042210120,20,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29042210121,125,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29042210122,27,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29042210123,30,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29042210124,33,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29042210125,38,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29042210126,40,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29042210200,104,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29042210201,13,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29042210202,22,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29042210203,61,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29042210204,17,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29042210205,14,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29042210206,46,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29042210300,23,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29042210301,28,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29042210303,3,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29042210304,10,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29042210401,36,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29042210402,12,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29042210403,33,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29042210404,7,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29042210405,22,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29042210406,10,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29042210408,9,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29042210501,47,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29042210502,40,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29042210503,22,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29042210504,20,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29042210505,36,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29042210506,73,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29042210507,43,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29042210508,42,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29042210509,105,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29042210601,9,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29042210602,33,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29042210603,12,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29042210604,4,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29042210605,4,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29042210606,17,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29042210607,42,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29042210608,19,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29042210700,33,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29042210701,29,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29042210702,47,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29042210703,29,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29042210704,27,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29042210705,16,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29042210706,81,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29042210801,34,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29042210802,6,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29042210803,25,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29042210804,11,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29042210805,20,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29042210806,19,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29042210807,38,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29042210808,24,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29042210809,12,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29042210810,30,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29042288,14,,not targeted (decision): typed place names match no route locality beneath the code
+2022-10,29042210100,39,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29042210101,17,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29042210102,36,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29042210103,39,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29042210104,20,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29042210105,17,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29042210106,34,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29042210107,40,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29042210108,48,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29042210109,29,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29042210110,37,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29042210111,25,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29042210112,26,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29042210113,53,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29042210114,39,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29042210115,15,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29042210116,79,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29042210117,32,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29042210118,26,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29042210119,65,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29042210120,20,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29042210121,125,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29042210122,27,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29042210123,30,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29042210124,33,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29042210125,38,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29042210126,40,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29042210200,104,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29042210201,13,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29042210202,22,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29042210203,61,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29042210204,17,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29042210205,14,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29042210206,46,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29042210300,23,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29042210301,28,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29042210303,3,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29042210304,10,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29042210401,36,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29042210402,12,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29042210403,33,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29042210404,7,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29042210405,22,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29042210406,10,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29042210408,9,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29042210501,47,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29042210502,40,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29042210503,22,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29042210504,20,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29042210505,36,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29042210506,73,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29042210507,43,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29042210508,42,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29042210509,105,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29042210601,9,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29042210602,33,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29042210603,12,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29042210604,4,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29042210605,4,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29042210606,17,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29042210607,42,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29042210608,19,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29042210700,33,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29042210701,29,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29042210702,47,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29042210703,29,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29042210704,27,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29042210705,16,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29042210706,81,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29042210801,34,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29042210802,6,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29042210803,25,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29042210804,11,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29042210805,20,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29042210806,19,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29042210807,38,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29042210808,24,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29042210809,12,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29042210810,30,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29042288,14,,not targeted (name match): same name only off the route
 2022-10,29042310100,50,29042310100,same code
 2022-10,29042310101,24,29042310101,same code
 2022-10,29042310102,12,29042310102,same code
@@ -3594,10 +3594,10 @@ campaign,past_code,kept_households,route_code,rule
 2022-10,29052412815,1,29052412815,same code
 2022-10,29052412900,8,29052412900,same code
 2022-10,29052413000,8,29052413000,same code
-2022-10,290524131,44,,not targeted (decision): typed place names match no route locality beneath the code
+2022-10,290524131,44,,not targeted (name match): no same-name locality in the subdistrict
 2022-10,29052413100,10,29052413100,same code
 2022-10,29052413101,2,29052413101,same code
-2022-10,290524132,6,,not targeted (decision): typed place names match no route locality beneath the code
+2022-10,290524132,6,,not targeted (name match): no same-name locality in the subdistrict
 2022-10,29052413200,4,29052413200,same code
 2022-10,29052413201,2,29052413201,same code
 2022-10,29052413500,49,29052413500,same code
@@ -4022,8 +4022,8 @@ campaign,past_code,kept_households,route_code,rule
 2022-10,29072412401,3,29072412401,same code
 2022-10,29072412402,8,29072412402,same code
 2022-10,29072412403,6,29072412403,same code
-2022-10,290724142,17,,"to match by typed name: short code, 0 route localities beneath"
-2022-10,290724143,5,,"to match by typed name: short code, 0 route localities beneath"
+2022-10,290724142,17,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,290724143,5,,to match (owner): several same-name route localities
 2022-10,29072510100,14,29072510100,same code
 2022-10,29072510101,9,29072510101,same code
 2022-10,29072510102,4,29072510102,same code
@@ -4191,7 +4191,7 @@ campaign,past_code,kept_households,route_code,rule
 2022-10,29082211005,25,29082211005,same code
 2022-10,29082211006,10,29082211006,same code
 2022-10,29082211007,35,29082211007,same code
-2022-10,29082211101,4,,"not targeted: DataRun locality off the route, in a route subdistrict"
+2022-10,29082211101,4,,not targeted (name match): no same-name locality in the subdistrict
 2022-10,29082211200,8,29082211200,same code
 2022-10,29082211201,10,29082211201,same code
 2022-10,29082211202,4,29082211202,same code
@@ -4398,27 +4398,27 @@ campaign,past_code,kept_households,route_code,rule
 2022-10,29082411806,1,29082411806,same code
 2022-10,29082411807,1,29082411807,same code
 2022-10,29132110402,44,29132110402,same code
-2022-10,29132210216,4,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2022-10,29132210301,5,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2022-10,29132210302,2,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2022-10,29132210303,6,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2022-10,29132210313,3,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2022-10,29132210315,2,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2022-10,29132210318,11,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2022-10,29132210320,4,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2022-10,29132210321,8,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2022-10,29132210322,4,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2022-10,29132210323,5,,"not targeted: DataRun locality off the route, in a route subdistrict"
+2022-10,29132210216,4,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29132210301,5,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29132210302,2,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29132210303,6,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29132210313,3,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29132210315,2,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29132210318,11,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29132210320,4,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29132210321,8,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29132210322,4,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29132210323,5,,not targeted (name match): no same-name locality in the subdistrict
 2022-10,29132210509,11,29132210509,same code
-2022-10,29132210510,18,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2022-10,29132210511,7,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2022-10,29132210518,28,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2022-10,29132210521,7,,"not targeted: DataRun locality off the route, in a route subdistrict"
+2022-10,29132210510,18,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29132210511,7,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29132210518,28,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29132210521,7,,not targeted (name match): no same-name locality in the subdistrict
 2022-10,29132210523,2,29132210523,same code
-2022-10,29132210524,5,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2022-10,29132310104,3,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2022-10,29132310105,3,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2022-10,29132310106,5,,"not targeted: DataRun locality off the route, in a route subdistrict"
+2022-10,29132210524,5,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29132310104,3,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29132310105,3,,not targeted (name match): no same-name locality in the subdistrict
+2022-10,29132310106,5,,not targeted (name match): no same-name locality in the subdistrict
 2022-10,29132310601,3,29132310601,same code
 2022-10,29132310603,13,29132310603,same code
 2022-10,29132310604,17,29132310604,same code
@@ -6298,8 +6298,8 @@ campaign,past_code,kept_households,route_code,rule
 2023-12,17112112300,6,17112112300,same code
 2023-12,17112112400,10,17112112400,same code
 2023-12,17112112500,19,17112112500,same code
-2023-12,17112200101011,25,,"not targeted: locality code off the route, not in DataRun"
-2023-12,17112200101012,31,,"not targeted: locality code off the route, not in DataRun"
+2023-12,17112200101011,25,,not targeted (name match): no name to match
+2023-12,17112200101012,31,,not targeted (name match): no name to match
 2023-12,1711220010102,240,1711220010102,same code
 2023-12,17112210100,60,17112210100,same code
 2023-12,17112210101,21,17112210101,same code
@@ -9485,7 +9485,7 @@ campaign,past_code,kept_households,route_code,rule
 2023-12,17222512808,6,17222512808,same code
 2023-12,17222512809,6,17222512809,same code
 2023-12,17222512900,7,17222512900,same code
-2023-12,172226,44,,not targeted (decision): no typed name on its reports or rows: place unknown
+2023-12,172226,44,,not targeted (name match): no name to match
 2023-12,17222610100,40,17222610100,same code
 2023-12,17222610101,37,17222610101,same code
 2023-12,17222610102,33,17222610102,same code
@@ -9558,11 +9558,11 @@ campaign,past_code,kept_households,route_code,rule
 2023-12,17222612303,9,17222612303,same code
 2023-12,17222612400,159,17222612400,same code
 2023-12,17222612401,48,17222612401,same code
-2023-12,1722270010101,118,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2023-12,1722270010103,13,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2023-12,1722270010104,39,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2023-12,1722270010105,16,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2023-12,1722270010106,8,,"not targeted: DataRun locality off the route, in a route subdistrict"
+2023-12,1722270010101,118,,not targeted (name match): no same-name locality in the subdistrict
+2023-12,1722270010103,13,,not targeted (name match): no same-name locality in the subdistrict
+2023-12,1722270010104,39,,not targeted (name match): no same-name locality in the subdistrict
+2023-12,1722270010105,16,,not targeted (name match): no same-name locality in the subdistrict
+2023-12,1722270010106,8,,not targeted (name match): no same-name locality in the subdistrict
 2023-12,17222710100,25,17222710100,same code
 2023-12,17222710101,6,17222710101,same code
 2023-12,17222710102,2,17222710102,same code
@@ -10307,15 +10307,15 @@ campaign,past_code,kept_households,route_code,rule
 2023-12,17302313506,9,17302313506,same code
 2023-12,17302313507,14,17302313507,same code
 2023-12,17302313508,14,17302313508,same code
-2023-12,17302313509,3,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2023-12,17302313510,15,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2023-12,17302313511,23,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2023-12,17302313512,64,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2023-12,17302313513,41,,"not targeted: DataRun locality off the route, in a route subdistrict"
+2023-12,17302313509,3,,not targeted (name match): no same-name locality in the subdistrict
+2023-12,17302313510,15,,not targeted (name match): no same-name locality in the subdistrict
+2023-12,17302313511,23,,not targeted (name match): no same-name locality in the subdistrict
+2023-12,17302313512,64,,not targeted (name match): no same-name locality in the subdistrict
+2023-12,17302313513,41,,not targeted (name match): no same-name locality in the subdistrict
 2023-12,17302313514,3,17302313514,same code
 2023-12,17302313515,3,17302313515,same code
 2023-12,17302313516,19,17302313516,same code
-2023-12,17302313517,5,,"not targeted: DataRun locality off the route, in a route subdistrict"
+2023-12,17302313517,5,,not targeted (name match): no same-name locality in the subdistrict
 2023-12,17302313600,13,17302313600,same code
 2023-12,17302313601,38,17302313601,same code
 2023-12,17302313602,11,17302313602,same code
@@ -10722,40 +10722,40 @@ campaign,past_code,kept_households,route_code,rule
 2023-12,17312117602,2,17312117602,same code
 2023-12,17312117603,1,17312117603,same code
 2023-12,17312117604,2,17312117604,same code
-2024-03,15042110101,130,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2024-03,15042110102,190,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2024-03,15042110103,16,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2024-03,15042110104,40,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2024-03,15042110105,54,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2024-03,15042110106,46,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2024-03,15042110107,37,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2024-03,15042110108,104,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2024-03,15042110109,123,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2024-03,15042110110,7,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2024-03,15042110111,19,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2024-03,15042110112,126,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2024-03,15042110113,87,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2024-03,15042110114,26,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2024-03,15042110115,52,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2024-03,15042110116,46,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2024-03,15042110117,80,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2024-03,15042110118,120,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2024-03,15042110119,20,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2024-03,15042110120,30,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2024-03,15042110121,43,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2024-03,15042110122,40,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2024-03,15042110123,61,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2024-03,15042110201,14,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2024-03,15042110202,74,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2024-03,15042110203,24,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2024-03,15042110204,65,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2024-03,15042110205,20,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2024-03,15042110206,10,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2024-03,15042110207,8,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2024-03,15042110208,25,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2024-03,15042110301,40,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2024-03,15042110302,127,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2024-03,15042110303,156,,"not targeted: DataRun locality off the route, in a route subdistrict"
+2024-03,15042110101,130,,not targeted (name match): no same-name locality in the subdistrict
+2024-03,15042110102,190,,not targeted (name match): no same-name locality in the subdistrict
+2024-03,15042110103,16,,not targeted (name match): no same-name locality in the subdistrict
+2024-03,15042110104,40,,not targeted (name match): no same-name locality in the subdistrict
+2024-03,15042110105,54,,not targeted (name match): no same-name locality in the subdistrict
+2024-03,15042110106,46,,not targeted (name match): no same-name locality in the subdistrict
+2024-03,15042110107,37,,not targeted (name match): no same-name locality in the subdistrict
+2024-03,15042110108,104,,not targeted (name match): no same-name locality in the subdistrict
+2024-03,15042110109,123,,not targeted (name match): no same-name locality in the subdistrict
+2024-03,15042110110,7,,not targeted (name match): no same-name locality in the subdistrict
+2024-03,15042110111,19,,not targeted (name match): no same-name locality in the subdistrict
+2024-03,15042110112,126,,not targeted (name match): no same-name locality in the subdistrict
+2024-03,15042110113,87,,not targeted (name match): only a shared sub-village name on the route
+2024-03,15042110114,26,,not targeted (name match): same name only off the route
+2024-03,15042110115,52,,not targeted (name match): no same-name locality in the subdistrict
+2024-03,15042110116,46,,not targeted (name match): no same-name locality in the subdistrict
+2024-03,15042110117,80,,not targeted (name match): no same-name locality in the subdistrict
+2024-03,15042110118,120,,not targeted (name match): no same-name locality in the subdistrict
+2024-03,15042110119,20,,not targeted (name match): no same-name locality in the subdistrict
+2024-03,15042110120,30,,not targeted (name match): no same-name locality in the subdistrict
+2024-03,15042110121,43,,not targeted (name match): no same-name locality in the subdistrict
+2024-03,15042110122,40,,not targeted (name match): no same-name locality in the subdistrict
+2024-03,15042110123,61,,not targeted (name match): no same-name locality in the subdistrict
+2024-03,15042110201,14,,not targeted (name match): same name only off the route
+2024-03,15042110202,74,,not targeted (name match): no same-name locality in the subdistrict
+2024-03,15042110203,24,,not targeted (name match): no same-name locality in the subdistrict
+2024-03,15042110204,65,,not targeted (name match): only a shared sub-village name on the route
+2024-03,15042110205,20,,not targeted (name match): no same-name locality in the subdistrict
+2024-03,15042110206,10,,not targeted (name match): no same-name locality in the subdistrict
+2024-03,15042110207,8,,not targeted (name match): no same-name locality in the subdistrict
+2024-03,15042110208,25,,not targeted (name match): no same-name locality in the subdistrict
+2024-03,15042110301,40,,not targeted (name match): no same-name locality in the subdistrict
+2024-03,15042110302,127,,not targeted (name match): no same-name locality in the subdistrict
+2024-03,15042110303,156,,"to match (owner): possible match, a village filed under another"
 2024-03,15042110304,60,15042110304,same code
 2024-03,15042110400,95,15042110400,same code
 2024-03,15042110401,73,15042110401,same code
@@ -11066,8 +11066,8 @@ campaign,past_code,kept_households,route_code,rule
 2024-03,15043310108,80,15043310108,same code
 2024-03,15043310109,40,15043310109,same code
 2024-03,15043310110,66,15043310110,same code
-2024-03,15043310201,62,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2024-03,15043310202,168,,"not targeted: DataRun locality off the route, in a route subdistrict"
+2024-03,15043310201,62,,not targeted (name match): no same-name locality in the subdistrict
+2024-03,15043310202,168,,not targeted (name match): no same-name locality in the subdistrict
 2024-03,15043310301,79,15043310301,same code
 2024-03,15043310801,88,15043310801,same code
 2024-03,15043310802,27,15043310802,same code
@@ -11247,7 +11247,7 @@ campaign,past_code,kept_households,route_code,rule
 2024-03,15043611205,28,15043611205,same code
 2024-03,15043611206,11,15043611206,same code
 2024-03,15043611301,22,15043611301,same code
-2024-03,15043710101,43,,"not targeted: DataRun locality off the route, in a route subdistrict"
+2024-03,15043710101,43,,not targeted (name match): no same-name locality in the subdistrict
 2024-03,15043710102,29,15043710102,same code
 2024-03,15043710103,102,15043710103,same code
 2024-03,15043710104,27,15043710104,same code
@@ -11256,25 +11256,25 @@ campaign,past_code,kept_households,route_code,rule
 2024-03,15043710107,6,15043710107,same code
 2024-03,15043710108,26,15043710108,same code
 2024-03,15043710109,16,15043710109,same code
-2024-03,15043710110,42,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2024-03,15043710111,114,,"not targeted: DataRun locality off the route, in a route subdistrict"
+2024-03,15043710110,42,,not targeted (name match): no same-name locality in the subdistrict
+2024-03,15043710111,114,,not targeted (name match): no same-name locality in the subdistrict
 2024-03,15043710112,21,15043710112,same code
 2024-03,15043710113,21,15043710113,same code
 2024-03,15043710201,80,15043710201,same code
 2024-03,15043710202,73,15043710202,same code
-2024-03,15043710203,54,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2024-03,15043710204,88,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2024-03,15043710205,89,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2024-03,15043710206,32,,"not targeted: DataRun locality off the route, in a route subdistrict"
+2024-03,15043710203,54,,not targeted (name match): no same-name locality in the subdistrict
+2024-03,15043710204,88,,not targeted (name match): no same-name locality in the subdistrict
+2024-03,15043710205,89,,not targeted (name match): no same-name locality in the subdistrict
+2024-03,15043710206,32,,not targeted (name match): no same-name locality in the subdistrict
 2024-03,15043710207,29,15043710207,same code
-2024-03,15043710208,46,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2024-03,15043710209,7,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2024-03,15043710210,28,,"not targeted: DataRun locality off the route, in a route subdistrict"
+2024-03,15043710208,46,,not targeted (name match): no same-name locality in the subdistrict
+2024-03,15043710209,7,,not targeted (name match): no same-name locality in the subdistrict
+2024-03,15043710210,28,,not targeted (name match): no same-name locality in the subdistrict
 2024-03,15043710211,14,15043710211,same code
 2024-03,15043710212,14,15043710212,same code
 2024-03,15043710213,23,15043710213,same code
 2024-03,15043710214,35,15043710214,same code
-2024-03,15043710215,50,,"not targeted: DataRun locality off the route, in a route subdistrict"
+2024-03,15043710215,50,,not targeted (name match): no same-name locality in the subdistrict
 2024-03,15043710401,46,15043710401,same code
 2024-03,15043710402,28,15043710402,same code
 2024-03,15043710403,12,15043710403,same code
@@ -11295,12 +11295,12 @@ campaign,past_code,kept_households,route_code,rule
 2024-03,15043710418,33,15043710418,same code
 2024-03,15043710419,44,15043710419,same code
 2024-03,15043710420,13,15043710420,same code
-2024-03,15043710501,17,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2024-03,15043710502,17,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2024-03,15043710503,20,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2024-03,15043710504,80,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2024-03,15043710505,145,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2024-03,15043710506,5,,"not targeted: DataRun locality off the route, in a route subdistrict"
+2024-03,15043710501,17,,not targeted (name match): no same-name locality in the subdistrict
+2024-03,15043710502,17,,not targeted (name match): no same-name locality in the subdistrict
+2024-03,15043710503,20,,not targeted (name match): only a shared sub-village name on the route
+2024-03,15043710504,80,,not targeted (name match): no same-name locality in the subdistrict
+2024-03,15043710505,145,,not targeted (name match): no same-name locality in the subdistrict
+2024-03,15043710506,5,,not targeted (name match): no same-name locality in the subdistrict
 2024-03,15043710601,39,15043710601,same code
 2024-03,15043710602,31,15043710602,same code
 2024-03,15043710603,17,15043710603,same code
@@ -11311,7 +11311,7 @@ campaign,past_code,kept_households,route_code,rule
 2024-03,15043710608,12,15043710608,same code
 2024-03,15043710609,17,15043710609,same code
 2024-03,15043710610,31,15043710610,same code
-2024-03,15043710700,341,,"not targeted: DataRun locality off the route, in a route subdistrict"
+2024-03,15043710700,341,,not targeted (name match): no same-name locality in the subdistrict
 2024-03,15043810101,22,15043810101,same code
 2024-03,15043810102,32,15043810102,same code
 2024-03,15043810103,55,15043810103,same code
@@ -11603,20 +11603,20 @@ campaign,past_code,kept_households,route_code,rule
 2024-03,15044610117,8,15044610117,same code
 2024-03,15044610118,12,15044610118,same code
 2024-03,15044610119,4,15044610119,same code
-2024-03,15044710100,33,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2024-03,15044710101,110,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2024-03,15044710102,116,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2024-03,15044710103,20,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2024-03,15044710104,60,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2024-03,15044710105,93,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2024-03,15044710106,18,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2024-03,15044710107,80,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2024-03,15044710108,58,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2024-03,15044710109,48,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2024-03,15044710110,92,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2024-03,15044710200,117,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2024-03,15044710201,35,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2024-03,15044710202,19,,"not targeted: DataRun locality off the route, in a route subdistrict"
+2024-03,15044710100,33,,not targeted (name match): no same-name locality in the subdistrict
+2024-03,15044710101,110,,not targeted (name match): no same-name locality in the subdistrict
+2024-03,15044710102,116,,not targeted (name match): only a shared sub-village name on the route
+2024-03,15044710103,20,,not targeted (name match): no same-name locality in the subdistrict
+2024-03,15044710104,60,,not targeted (name match): no same-name locality in the subdistrict
+2024-03,15044710105,93,,not targeted (name match): no same-name locality in the subdistrict
+2024-03,15044710106,18,,not targeted (name match): no same-name locality in the subdistrict
+2024-03,15044710107,80,,not targeted (name match): no same-name locality in the subdistrict
+2024-03,15044710108,58,,not targeted (name match): no same-name locality in the subdistrict
+2024-03,15044710109,48,,not targeted (name match): no same-name locality in the subdistrict
+2024-03,15044710110,92,,not targeted (name match): no same-name locality in the subdistrict
+2024-03,15044710200,117,,not targeted (name match): no same-name locality in the subdistrict
+2024-03,15044710201,35,,not targeted (name match): no same-name locality in the subdistrict
+2024-03,15044710202,19,,not targeted (name match): no same-name locality in the subdistrict
 2024-03,15044710301,37,15044710301,same code
 2024-03,15044710302,31,15044710302,same code
 2024-03,15044710303,18,15044710303,same code
@@ -11937,7 +11937,7 @@ campaign,past_code,kept_households,route_code,rule
 2024-03,17242113002,5,17242113002,same code
 2024-03,17242113003,3,17242113003,same code
 2024-03,17242113004,24,17242113004,same code
-2024-03,172421181,3,,not targeted (decision): typed place names match no route locality beneath the code
+2024-03,172421181,3,,not targeted (name match): no same-name locality in the subdistrict
 2024-03,17242210100,103,17242210100,same code
 2024-03,17242210101,5,17242210101,same code
 2024-03,17242210102,28,17242210102,same code
@@ -11983,7 +11983,7 @@ campaign,past_code,kept_households,route_code,rule
 2024-03,17242210411,69,17242210411,same code
 2024-03,17242210412,19,17242210412,same code
 2024-03,17242210413,32,17242210413,same code
-2024-03,172422105,50,,not targeted (decision): typed place names match no route locality beneath the code
+2024-03,172422105,50,,not targeted (name match): no same-name locality in the subdistrict
 2024-03,17242210500,35,17242210500,same code
 2024-03,17242210501,25,17242210501,same code
 2024-03,17242210502,33,17242210502,same code
@@ -12077,7 +12077,7 @@ campaign,past_code,kept_households,route_code,rule
 2024-03,17242211411,13,17242211411,same code
 2024-03,17242211412,9,17242211412,same code
 2024-03,17242211500,7,17242211500,same code
-2024-03,172422175,11,,not targeted (decision): typed place names match no route locality beneath the code
+2024-03,172422175,11,,not targeted (name match): no same-name locality in the subdistrict
 2024-03,17242310100,55,17242310100,same code
 2024-03,17242310101,13,17242310101,same code
 2024-03,17242310102,10,17242310102,same code
@@ -12441,7 +12441,7 @@ campaign,past_code,kept_households,route_code,rule
 2024-03,17252113600,58,17252113600,same code
 2024-03,17252113601,22,17252113601,same code
 2024-03,17252113701,37,17252113701,same code
-2024-03,172521161,46,,not targeted (decision): typed place names match no route locality beneath the code
+2024-03,172521161,46,,not targeted (name match): no same-name locality in the subdistrict
 2024-03,172521162,17,17252110500,decision: teamhouses ppcupdated and name match
 2024-03,17252210100,37,17252210100,same code
 2024-03,17252210101,21,17252210101,same code
@@ -12545,10 +12545,10 @@ campaign,past_code,kept_households,route_code,rule
 2024-03,17252410801,11,17252410801,same code
 2024-03,17252410802,7,17252410802,same code
 2024-03,17252410803,3,17252410803,same code
-2024-03,1725250010101,414,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2024-03,1725250010102,38,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2024-03,1725250010103,62,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2024-03,1725250010104,20,,"not targeted: DataRun locality off the route, in a route subdistrict"
+2024-03,1725250010101,414,,not targeted (name match): no same-name locality in the subdistrict
+2024-03,1725250010102,38,,not targeted (name match): no same-name locality in the subdistrict
+2024-03,1725250010103,62,,not targeted (name match): no same-name locality in the subdistrict
+2024-03,1725250010104,20,,not targeted (name match): no same-name locality in the subdistrict
 2024-03,17252510101,10,17252510101,same code
 2024-03,17252510102,10,17252510102,same code
 2024-03,17252510103,40,17252510103,same code
@@ -12661,7 +12661,7 @@ campaign,past_code,kept_households,route_code,rule
 2024-03,17252610801,52,17252610801,same code
 2024-03,17252610802,51,17252610802,same code
 2024-03,17252610803,74,17252610803,same code
-2024-03,172526157,15,,not targeted (decision): typed place names match no route locality beneath the code
+2024-03,172526157,15,,not targeted (name match): no same-name locality in the subdistrict
 2024-03,17252710100,14,17252710100,same code
 2024-03,17252710101,2,17252710101,same code
 2024-03,17252710102,4,17252710102,same code
@@ -13023,10 +13023,10 @@ campaign,past_code,kept_households,route_code,rule
 2024-03,17262410800,59,17262410800,same code
 2024-03,17262410801,19,17262410801,same code
 2024-03,17262410900,35,17262410900,same code
-2024-03,17262411001,804,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2024-03,17262411002,53,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2024-03,17262411003,36,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2024-03,17262411004,137,,"not targeted: DataRun locality off the route, in a route subdistrict"
+2024-03,17262411001,804,,not targeted (name match): no same-name locality in the subdistrict
+2024-03,17262411002,53,,not targeted (name match): no same-name locality in the subdistrict
+2024-03,17262411003,36,,not targeted (name match): no same-name locality in the subdistrict
+2024-03,17262411004,137,,not targeted (name match): no same-name locality in the subdistrict
 2024-03,17262411100,40,17262411100,same code
 2024-03,17262500103,5,17262500103,same code
 2024-03,17262500107,13,17262500107,same code
@@ -13103,7 +13103,7 @@ campaign,past_code,kept_households,route_code,rule
 2024-03,17262610802,3,17262610802,same code
 2024-03,17262611200,14,17262611200,same code
 2024-03,17262611201,6,17262611201,same code
-2024-03,172626198,96,,not targeted (decision): typed place names match no route locality beneath the code
+2024-03,172626198,96,,not targeted (name match): no same-name locality in the subdistrict
 2024-03,180121010101,444,180121010101,same code
 2024-03,180121010102,559,180121010102,same code
 2024-03,180121010103,844,180121010103,same code
@@ -13510,8 +13510,8 @@ campaign,past_code,kept_households,route_code,rule
 2024-03,180321010103,236,180321010103,same code
 2024-03,180321010104,233,180321010104,same code
 2024-03,180321010105,76,180321010105,same code
-2024-03,180421010101,140,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2024-03,180421010102,338,,"not targeted: DataRun locality off the route, in a route subdistrict"
+2024-03,180421010101,140,,not targeted (name match): no same-name locality in the subdistrict
+2024-03,180421010102,338,,not targeted (name match): no same-name locality in the subdistrict
 2024-03,180421091,204,18042110300,decision: teamhouses ppcupdated
 2024-03,18042110100,1166,18042110100,same code
 2024-03,18042110200,355,18042110200,same code
@@ -13706,13 +13706,13 @@ campaign,past_code,kept_households,route_code,rule
 2024-03,18092112003,56,18092112003,same code
 2024-03,18092112004,5,18092112004,same code
 2024-03,18092112005,10,18092112005,same code
-2024-03,180922020101,209,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2024-03,180922020102,704,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2024-03,180922020103,248,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2024-03,180922020104,518,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2024-03,180922020105,239,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2024-03,180922020106,141,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2024-03,180922020107,288,,"not targeted: DataRun locality off the route, in a route subdistrict"
+2024-03,180922020101,209,,not targeted (name match): no same-name locality in the subdistrict
+2024-03,180922020102,704,,not targeted (name match): no same-name locality in the subdistrict
+2024-03,180922020103,248,,not targeted (name match): no same-name locality in the subdistrict
+2024-03,180922020104,518,,not targeted (name match): no same-name locality in the subdistrict
+2024-03,180922020105,239,,not targeted (name match): no same-name locality in the subdistrict
+2024-03,180922020106,141,,not targeted (name match): no same-name locality in the subdistrict
+2024-03,180922020107,288,,not targeted (name match): no same-name locality in the subdistrict
 2024-03,18092210101,17,18092210101,same code
 2024-03,18092210102,87,18092210102,same code
 2024-03,18092210200,69,18092210200,same code
@@ -13819,8 +13819,8 @@ campaign,past_code,kept_households,route_code,rule
 2024-03,18152111403,20,18152111403,same code
 2024-03,18152111404,9,18152111404,same code
 2024-03,18152111405,9,18152111405,same code
-2024-03,181521229,10,,not targeted (decision): typed place names match no route locality beneath the code
-2024-03,181522010101,758,,"not targeted: DataRun locality off the route, in a route subdistrict"
+2024-03,181521229,10,,not targeted (name match): same name only off the route
+2024-03,181522010101,758,,not targeted (name match): no same-name locality in the subdistrict
 2024-03,18152210100,42,18152210100,same code
 2024-03,18152210101,25,18152210101,same code
 2024-03,18152210102,7,18152210102,same code
@@ -13863,7 +13863,7 @@ campaign,past_code,kept_households,route_code,rule
 2024-03,18152210901,30,18152210901,same code
 2024-03,18152210902,67,18152210902,same code
 2024-03,18152210903,23,18152210903,same code
-2024-03,18152210904,50,,"not targeted: DataRun locality off the route, in a route subdistrict"
+2024-03,18152210904,50,,not targeted (name match): no same-name locality in the subdistrict
 2024-03,18152210905,45,18152210905,same code
 2024-03,18152210906,24,18152210906,same code
 2024-03,18152210907,37,18152210907,same code
@@ -13968,9 +13968,9 @@ campaign,past_code,kept_households,route_code,rule
 2024-03,18152212900,44,18152212900,same code
 2024-03,18152213000,79,18152213000,same code
 2024-03,18152213002,5,18152213002,same code
-2024-03,181522218,82,,not targeted (decision): typed place names match no route locality beneath the code
-2024-03,181522222,66,,not targeted (decision): typed place names match no route locality beneath the code
-2024-03,181522223,74,,not targeted (decision): typed place names match no route locality beneath the code
-2024-03,181522224,139,,not targeted (decision): typed place names match no route locality beneath the code
-2024-03,181522225,76,,not targeted (decision): typed place names match no route locality beneath the code
-2024-03,181522226,3,,not targeted (decision): typed place names match no route locality beneath the code
+2024-03,181522218,82,,not targeted (name match): no same-name locality in the subdistrict
+2024-03,181522222,66,,not targeted (name match): no same-name locality in the subdistrict
+2024-03,181522223,74,,not targeted (name match): no same-name locality in the subdistrict
+2024-03,181522224,139,,not targeted (name match): no same-name locality in the subdistrict
+2024-03,181522225,76,,not targeted (name match): no same-name locality in the subdistrict
+2024-03,181522226,3,,not targeted (name match): no same-name locality in the subdistrict

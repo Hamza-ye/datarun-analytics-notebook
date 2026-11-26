@@ -43,29 +43,44 @@ Outside the route's districts, kept households are only counted. That covers all
 
 No route locality is reached by two campaigns under the same code.
 
-## Matched by typed name
+## Matched by name in DataRun's org units
 
-[typed_name_match.py](../scripts/legacy/typed_name_match.py) compares each typed place under a short code with the route
-localities beneath the code's subdistrict or district. It uses edition 7's village, sub-village and PPD names, and
-DataRun's locality names. Its row-by-row output stays on the drive (`lists_2026/typed_name_matches.tsv`), because some
-typed names are family names.
+A past code not on the route may name a place that DataRun holds under another code (owner, 2026-11-26).
+[name_match.py](../scripts/legacy/name_match.py) works in two steps.
 
-| Outcome | Typed places | Kept households |
+1. **Find the place's DataRun code by name.** It searches the same subdistrict, or the whole district for a district
+   code, across the full `org_unit` list, whose codes are unique across levels. The name it searches by:
+   - for a DataRun code: DataRun's own name for that code;
+   - for a short code: the name the team typed (`opvn`, else `region_caption`);
+   - for a long code DataRun does not hold: the name on its report.
+2. **Check that code against the route.**
+
+DataRun's locality names are written `village-locality` (105,814 of 105,875), as old campaigns wrote their labels; the
+route alone splits the two. A match is graded by how strongly the names say the same place:
+
+- **exact:** the whole name;
+- **settlement:** a village's own settlement named like the other's village or locality, as when DataRun files a place
+  under another village;
+- **sub-village only:** common names repeat across villages, so this is not enough alone.
+
+| Outcome | Places | Kept households |
 | --- | --- | --- |
-| Matches no route locality, so not targeted | 59 | 1,615 |
-| A partial overlap that turns out to be another locality of the same village, so not targeted | 6 | 108 |
-| No typed name on its reports or rows: place unknown, not listed (code 172226) | 3 | 44 |
-| For the owner: a possible match the names cannot settle | 3 | 54, in 3 codes holding 127 |
+| On the route under another code (exact name) | 3 | 109 |
+| For the owner: possible match, a village filed under another | 11 | 949 |
+| For the owner: several same-name route localities | 1 | 5 |
+| Not targeted: only a shared sub-village name on the route | 6 | 350 |
+| Not targeted: the same name only off the route | 33 | 1,907 |
+| Not targeted: no same-name locality in the subdistrict or district | 651 | 50,718 |
+| No name to match: place unknown, not listed | 6 | 101 |
 
-The settled outcomes are rows of `inputs/itn_code_decisions.csv` with an empty route code: 32 codes, 1,694 households.
-
-**For the owner,** three Oct 2022 places:
-
-- **Code 290129123, typed القصبه (32 households).** It may be the route's 29012910402, غول القصبه in المجزعه. The code's
-  other 73 households match nothing.
-- **Code 290724142, typed حدبه المض (17).** It may be 29072412208, الحدبه in عشار.
-- **Code 290724143, typed الكوله (5).** Two route localities carry the name: 29072411205 in ذوقزان and 29072412205 in
-  عشار.
+- **No same-name locality.** 537 of those places are DataRun codes holding 45,026 households: places DataRun holds only
+  under their own, off-route code. Most of the rest are numbered town blocks (`مربع` 1, 3, 6, 11) in Bayt Al Faqiah and
+  Al Garrahi, under codes that extend the towns' off-route localities.
+- **The three exact matches** are المقابيل, المحابيب and الغوانم: the same village and locality under two DataRun
+  codes. They go to the route's code (rule `name match` in the crosswalk).
+- **Where the outputs go.** The row-by-row output, with names, stays on the drive (`lists_2026/name_matches.tsv`).
+  `inputs/itn_name_matches.csv` keeps codes and keys only.
+- **Run order:** the crosswalk, then `name_match.py`, then the crosswalk again with the matches.
 
 **Bayt Al Faqiah, settled by code.** Its 30,668 unresolved Jan 2022 households are DataRun localities the route does not
 hold, so they are not targeted in 2026. Its gap between plan and list (12,588 listed households against 76,960 planned

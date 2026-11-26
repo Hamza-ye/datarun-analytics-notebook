@@ -18,7 +18,11 @@ Writes one row per past campaign and code with kept households, inside the route
 kept_households, route_code (empty when unresolved), rule. Prints each targeted route locality's status by phase:
 the latest campaign that reaches it, or no past record. Counts only; no names.
 
-Usage: python locality_crosswalk.py <LEGACY_ROOT> <ROUTE_CSV> <DECISIONS_CSV> <EDITION> <OUT_CSV>
+Name matches (name_match.py, inputs/itn_name_matches.csv) then settle the codes left: a place found under a route
+locality's code goes there, a place found only off the route or not at all is not targeted, and several same-name route
+localities go to the owner. Run the crosswalk, then name_match.py, then the crosswalk again with the matches.
+
+Usage: python locality_crosswalk.py <LEGACY_ROOT> <ROUTE_CSV> <DECISIONS_CSV> <EDITION> <OUT_CSV> [<NAME_MATCHES_CSV>]
 """
 import csv
 import sys
@@ -34,7 +38,7 @@ def tsv(path):
         yield from csv.DictReader(f, delimiter='\t')
 
 
-def main(root, route_csv, decisions_csv, edition, out):
+def main(root, route_csv, decisions_csv, edition, out, matches_csv=None):
     csv.field_size_limit(sys.maxsize)
     root = Path(root)
     route = {}  # targeted code -> (phase, nets)
@@ -58,6 +62,11 @@ def main(root, route_csv, decisions_csv, edition, out):
     for d in decisions:
         if d['scope'] == 'household':
             by_household[(d['campaign'], d['past_code'])].append(d['route_code'])
+
+    matched = defaultdict(list)  # (campaign, code) -> (route code, verdict) per place
+    if matches_csv and Path(matches_csv).exists():
+        for m in csv.DictReader(open(matches_csv, encoding='utf-8')):
+            matched[(m['campaign'], m['past_code'])].append((m['route_code'], m['verdict']))
 
     kept = Counter()  # (campaign, code) -> kept households
     for campaign, folder in CAMPAIGNS.items():
@@ -88,6 +97,17 @@ def main(root, route_csv, decisions_csv, edition, out):
         else:
             under = sum(1 for c in beneath.get(code, []) if c in route)
             target, rule = '', f'to match by typed name: {level.get(code) and "DataRun level " + level[code] or "short"} code, {under} route localities beneath'
+        found = matched.get((campaign, code))
+        if found and not target and not decision:
+            targets = {t for t, _ in found}
+            if any('owner' in v for _, v in found):
+                rule = 'to match (owner): ' + next(v for _, v in found if 'owner' in v).replace(': owner', '')
+            elif targets != {''} and len(targets) == 1:
+                target, rule = targets.pop(), 'name match: the same name on the route'
+            elif targets == {''}:
+                rule = 'not targeted (name match): ' + Counter(v for _, v in found).most_common(1)[0][0].replace('not targeted: ', '')
+            else:
+                rule = 'name match by report: applied in L3'
         if target:
             reached[target].add(campaign)
         rows.append([campaign, code, n, target, rule])
@@ -101,7 +121,7 @@ def main(root, route_csv, decisions_csv, edition, out):
     print(f'{out}: {len(rows)} past codes in the route districts; kept households outside them by campaign: {dict(outside)}')
     by_rule = Counter()
     for campaign, code, n, target, rule in rows:
-        by_rule[(rule.split(':')[0] if rule.startswith(('same', 'decision', 'to match')) else rule, campaign)] += n
+        by_rule[(rule.split(':')[0] if rule.startswith(('same', 'decision', 'name match')) else rule, campaign)] += n
     print('kept households by rule and campaign:')
     for (rule, campaign), n in sorted(by_rule.items()):
         print(f'  {rule} | {campaign}: {n}')
@@ -115,4 +135,4 @@ def main(root, route_csv, decisions_csv, edition, out):
 
 
 if __name__ == '__main__':
-    main(*sys.argv[1:6])
+    main(*sys.argv[1:7])
