@@ -37,10 +37,17 @@ Outside the route's districts, kept households are only counted. That covers all
 
 No route locality is reached by two campaigns under the same code.
 
-## Unresolved, for the owner and operations
+## Unresolved codes: matched by evidence
 
-54,306 kept households sit under codes that no rule maps to a route locality. The 498 route localities without a past
-record plan 25,070 nets. 21 districts have both.
+54,306 kept households sit under codes that no rule maps to a route locality. The route itself stays as operations set
+it. Each such code is one of two things:
+
+- **A coding mismatch.** The place is on the route under another code, so its households belong on that route locality's
+  list.
+- **Not targeted.** The place is not on the route, so nothing is listed.
+
+The codes are matched by subdistrict, place name and coordinates, and only the cases the evidence cannot settle go to
+the owner. The 498 route localities without a past record plan 25,070 nets. 21 districts have both.
 
 | District | Unresolved kept households | Route localities with no past record (planned nets) |
 | --- | --- | --- |
@@ -61,11 +68,11 @@ record plan 25,070 nets. 21 districts have both.
   - Its 2026 lists hold 12,588 households against 76,960 planned nets ([itn016](itn016_locality_lineage_2026-11-26.md)).
   - The data-run-api agent found that the unmatched Jan 2022 codes are town blocks and villages not on the route
     (2026-11-23, decision 6).
-  - Whether the route's localities cover those blocks is for operations.
+  - The question is whether the route's localities hold those blocks under other codes.
 - **Name candidates.** Al Garrahi, At Tuhayat, Ku'aydinah and Washhah pair unresolved households with route localities
   that have no past record.
 - **Ku'aydinah.** It includes the town that the data-run-api agent found missing from the route (192 households, codes
   1722270010101 to 106; scan of 2026-11-24).
 
-A resolution becomes a row in `inputs/itn_code_decisions.csv`, and the crosswalk is regenerated. L2 is closed: every
-targeted route locality has a status, and the unresolved codes are listed.
+Each match found becomes a row in `inputs/itn_code_decisions.csv`, and the crosswalk is regenerated. L2's status for
+every route locality stands. The matching runs before L3, because it decides which households the baseline lists.
