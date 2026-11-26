@@ -5,7 +5,10 @@ household. The A8 steps and where each lands are in the [roadmap](../ITN_ANALYTI
 
 ## What DataRun holds (synced copy, 2026-11-26)
 
-- **Entries:** 324,537 pre-campaign entries on 13,356 ITNS2026 localities, from three loads:
+- **Entries:** 324,541 pre-campaign entries on ITNS2026 localities in the synced copy (synced 2026-11-24 05:48 UTC),
+  from three loads.
+  - The data-run-api agent counted 324,537 in production after its 2026-11-24 load.
+  - The 4 entries it had removed from the first load are still in the synced copy.
 
   | Load | Entries | Localities | What it loaded |
   | --- | --- | --- | --- |
@@ -37,24 +40,33 @@ of every source the loads used:
 It then matches DataRun's entries to those rows. It writes one row per entry, with keys and no names, to the drive under
 `itns-campaign-legacy-dbs/lists_2026/`.
 
-## Results
+## Results (L1 closed 2026-11-26)
 
-- **Test:** the first 14,488 entries of the 2026-11-18 load all match. The export was cut short by a network drop.
-  - 14,485 match Amran and Hajjah workbook rows, 182 of them on a `house_uuid` the workbook repeats.
-  - 3 match Hajjah workbook rows.
-  - Every entry sits on the locality code its row gives.
-- **Full match:** pending. It needs the full export, once the lab is reachable again.
+The match covers all 324,541 entries. The row table, with keys and no names, is
+`itns-campaign-legacy-dbs/lists_2026/as_built_entries.tsv` on the drive.
 
-## Leads for the full match
+| Load | Source row | Entries |
+| --- | --- | --- |
+| 2026-11-18 | Amran and Hajjah workbook | 55,050 |
+| 2026-11-18 | Hajjah workbook | 107,560 |
+| 2026-11-23 | Reviewed Jan 2022 history | 49,213 |
+| 2026-11-23 | Mar 2024 teamhouses | 112,473 |
+| 2026-11-23 | Reviewed Dec 2023 history | 196 |
+| 2026-11-23 | Hajjah workbook, the owner's re-codes | 25 |
+| 2026-11-24 | Hajjah workbook, recovered rounded codes | 24 |
 
-- **The Amran and Hajjah workbook.** It is a copy of the Oct 2022 campaign's reviewed household sheet (itn003), but its
-  exclusion columns differ from that review's flag. The comparison is row by row on `house_uuid`:
+- **Every entry matches a known source row.** No entry is unexplained.
+- **No entry traces to a household its campaign's review removed.**
+  - 5 come from Hajjah planning rows with no past household: households the Dec 2023 record lacks (itn004).
+  - 659 Amran and Hajjah entries are households recorded twice in the source. DataRun holds each once, and the Oct 2022
+    review kept one copy.
+- **49 entries sit on a locality other than their source row's,** each a documented re-code:
+  - 24 Jan 2022 rows moved from 18172421200 to 18172410500, the data-run-api agent's name match;
+  - 25 Hajjah rows under the owner's two re-codes.
 
-  | Oct 2022 review | Planning copy | Rows |
-  | --- | --- | --- |
-  | Removed | No exclusion column marked, so the 2026-11-18 load took them | 561 |
-  | Removed | Excluded by a planner code anyway | 39 |
-  | Removed | `excluded = 1` | 1,555 |
-  | Kept | `excluded = 1`, though the review kept them | 161 |
+## Leads, resolved
 
-  The full match tells how many of the 561 are on route localities, and so on the phones.
+- **The 561 rows.** The Oct 2022 review removed them and the planning copy left them unmarked. They are the removed
+  second copies of households recorded twice, so DataRun holds each household once, through its kept copy.
+- **The 161 rows.** The review kept them, but the planning copy marks them `excluded = 1`, so they are not on the lists.
+  That mark is not the reviewer's (owner); the baseline carries it as a planner mark for L3 and L4.

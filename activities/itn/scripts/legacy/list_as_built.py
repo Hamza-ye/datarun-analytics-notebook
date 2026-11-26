@@ -25,10 +25,13 @@ from pathlib import Path
 
 WORKBOOKS = {  # source: (planning workbook folder under extracted/xlsx/, sheet, locality code columns, history campaign)
     'plan_hajjah_2023': ('ملف التخطيط لحجة 2026 بيانات 2023', 'على مستوى المنزل', ('ppcc', 'ucode'), 'dec2023'),
-    'plan_amran_hajjah': ('ملف التخطيط عمران حجة 2026', 'على مستوى المنزل', ('ppcc', 'ucode'), None),
+    'plan_amran_hajjah': ('ملف التخطيط عمران حجة 2026', 'على مستوى المنزل', ('ppcc', 'ucode'), 'oct2022'),
     'teamhouses_mar2024': ('ملف التخطيط حملة حجة الحديدة تعزز مارس 2024', 'teamhouses', ('ppcupdated', 'ppcc'), 'mar2024'),
 }
 HISTORIES = ('dec2021', 'dec2023', 'mar2024', 'dec2024')
+# The Amran and Hajjah workbook copies the Oct 2022 campaign's reviewed household sheet (itn018). Until that campaign is
+# conformed into history/, its review flag (`excluded = 1`, owner 2026-11-26) is read from the extract.
+REVIEW_EXTRACTS = {'oct2022': ('ملف متابعة حملة الناموسيات حجة، وعمران، اكتوبر 2022', 'على مستوى المنزل', 'excluded = 1')}
 OUT_COLUMNS = ['uid', 'locality_code', 'loaded', 'source', 'source_row', 'source_codes', 'code_matches',
                'history_campaign', 'history_phase', 'history_row', 'removed_by_review']
 
@@ -50,13 +53,25 @@ def main(root, entries_path, loader_path, out_dir):
     spec.loader.exec_module(loader)
 
     history_by_key = {}  # (campaign, lower-case household key) -> history row reference, for workbook rows
+
+    def remember(key, ref):  # a household the review kept in any copy counts as kept
+        old = history_by_key.get(key)
+        if old is None or (old[3] == 'yes' and ref[3] == 'no'):
+            history_by_key[key] = ref
+
     by_uid = defaultdict(list)  # uid -> source rows that give it
+    for campaign, (folder, sheet, flag) in REVIEW_EXTRACTS.items():
+        for r in tsv(root / 'extracted' / 'xlsx' / folder / f'{sheet}.tsv'):
+            key = text(r.get('house_uuid')).lower()
+            if key:
+                remember((campaign, key), (campaign, '', f"row {text(r.get('_src_row'))}",
+                                           'yes' if text(r.get(flag)) == '1' else 'no'))
     for campaign in HISTORIES:
         for n, r in enumerate(tsv(root / 'history' / campaign / 'households.tsv'), start=1):
             ref = (campaign, text(r.get('phase')), n, text(r.get('removed_by_review')))
             for k in (text(r.get('household_row_id')).lower(), text(r.get('raw_item_id')).lower()):
                 if k:
-                    history_by_key.setdefault((campaign, k), ref)
+                    remember((campaign, k), ref)
             key = '|'.join(text(r.get(c)) for c in ('_src_file', '_src_object', '_src_row'))
             by_uid[loader.stable_uid(key)].append(
                 (f'history_{campaign}', f'row {n}', (text(r.get('org_unit_code')),), ref))
