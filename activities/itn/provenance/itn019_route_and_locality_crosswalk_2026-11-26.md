@@ -3,6 +3,11 @@
 Roadmap A8, step L2. Route edition 7 is now a versioned input, and a crosswalk maps each past campaign's locality codes
 onto its localities. All counts were measured on 2026-11-26.
 
+- **A later route exists.** Operations' final route of 2026-11-21 (`itns_target.xlsx` in `.review/legacy/2026/`) came
+  after edition 7, and DataRun production follows it: 13,862 live villages (data-run-api `.review/itn-2026/README.md`,
+  "Final route from operations").
+  - Against edition 7 it restores team 604's six villages and adds two.
+  - A8 moves to it as edition 8. The counts below are on edition 7.
 - **Route:** [route_input.py](../scripts/legacy/route_input.py) writes `inputs/itn_route.csv`.
   - 13,870 rows; 13,864 are targeted, on 13,854 localities (10 localities are split between teams), and 6 are
     excluded.

@@ -61,11 +61,9 @@ awaiting GIS staff. L4 closes when the owner has decided each item.
 
 ## Decisions
 
-- **The 8 DataRun localities outside route 7: their assignments are deleted (owner, 2026-11-26).** All 8 are active,
-  non-deleted assignments, and their lists hold the 275 entries:
-  - six localities of غارب هيثم, team 604 on days 5 and 6: 17302313509 to 513, and 517;
-  - 18152210904, team 123 on day 6;
-  - 18262610109, team 1 on day 4.
-
-  Deleting an assignment takes its list off every phone. That is configuration work for the data-run-api agent, filed
-  with step L5.
+- **The 8 DataRun localities outside route edition 7 stay assigned.** The owner briefly decided to delete them, then
+  withdrew it the same day (2026-11-26).
+  - All 8 are in operations' final route of 2026-11-21 (`itns_target.xlsx`), which came after edition 7.
+  - DataRun production was set from that final route on the owner's go (data-run-api `.review/itn-2026/README.md`,
+    "Final route from operations").
+  - So the baseline is to follow the final route, not edition 7 ([itn019](itn019_route_and_locality_crosswalk_2026-11-26.md)).
