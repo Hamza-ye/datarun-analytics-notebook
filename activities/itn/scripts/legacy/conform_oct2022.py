@@ -9,7 +9,7 @@ Households join visits by parent submission (`_submission__uuid` = report `_uuid
 including repeated ones and the 9 rows without a key or locality. The household locality is `ucode`, else `ppcc`.
 The review's corrected team (`Team id Fixed`) is kept beside the recorded one; its corrected day equals the recorded day.
 Each row also says whether the Amran and Hajjah 2026 planning file copies it, and with which exclusion marks, matched
-by household key and position among the key's rows.
+by household key, then by review flag (a removed copy meets the row carrying `excluded = 1`), then by position.
 
 Writes <OUT>/households.tsv and <OUT>/visits.tsv, and prints counts.
 
@@ -35,10 +35,13 @@ def t(path):
 con.sql("CREATE MACRO i(x) AS TRY_CAST(TRY_CAST(x AS DOUBLE) AS BIGINT)")
 con.sql(r"""CREATE MACRO ts(x) AS CASE WHEN regexp_matches(coalesce(x, ''), '^\d{4}[-/]\d{2}[-/]\d{2}[ T]\d{2}:\d{2}:\d{2}')
     THEN regexp_replace(x, '^(\d{4})[-/](\d{2})[-/](\d{2})[ T](\d{2}:\d{2}:\d{2}).*$', '\1-\2-\3 \4') END""")
-con.sql(f"""CREATE TABLE src AS SELECT *, row_number() OVER (PARTITION BY house_uuid ORDER BY i(_src_row)) AS key_pos
+# copies of one household key pair with the planning copy's rows by review flag first, so a removed copy meets the row
+# that carries its removal, then by position
+con.sql(f"""CREATE TABLE src AS SELECT *, row_number() OVER (PARTITION BY house_uuid
+                ORDER BY coalesce("excluded = 1", '0') = '1', i(_src_row)) AS key_pos
             FROM {t(M + 'على مستوى المنزل.tsv')}""")
 con.sql(f"""CREATE TABLE plan AS SELECT house_uuid,
-                row_number() OVER (PARTITION BY house_uuid ORDER BY i(_src_row)) AS key_pos,
+                row_number() OVER (PARTITION BY house_uuid ORDER BY coalesce("excluded = 1", '0') NOT IN ('', '0'), i(_src_row)) AS key_pos,
                 concat_ws('+', CASE WHEN coalesce(exclude, '') NOT IN ('', '0') THEN 'exclude=' || exclude END,
                                CASE WHEN coalesce("excluded = 1", '') NOT IN ('', '0') THEN 'excluded=' || "excluded = 1" END,
                                CASE WHEN coalesce(excludefinal, '') NOT IN ('', '0') THEN 'excludefinal=' || excludefinal END) AS marks

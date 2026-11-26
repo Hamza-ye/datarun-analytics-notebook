@@ -95,7 +95,9 @@ copies.
     Codes other than 11 digits: 12 digits on 8 localities, 8 digits on 4, 9 digits on 5, 13 digits on 3.
   - **Household keys on two rows:** 735. In 699 the review removed one copy, in 16 it kept both, and in 20 it removed
     both.
-  - **Against the 2026 planning copy:** 3,933 kept households carry a planning mark, and 348 removed rows carry none.
+  - **Against the 2026 planning copy:** every removed row carries the planning copy's mark, and 3,585 kept households
+    carry a planner mark. The copies of a household key pair by review flag first, so a removed copy meets the row
+    that carries its removal.
 
 ## Where this lands
 
