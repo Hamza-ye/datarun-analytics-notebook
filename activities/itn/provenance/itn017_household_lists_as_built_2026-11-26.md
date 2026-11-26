@@ -44,3 +44,17 @@ It then matches DataRun's entries to those rows. It writes one row per entry, wi
   - 3 match Hajjah workbook rows.
   - Every entry sits on the locality code its row gives.
 - **Full match:** pending. It needs the full export, once the lab is reachable again.
+
+## Leads for the full match
+
+- **The Amran and Hajjah workbook.** It is a copy of the Oct 2022 campaign's reviewed household sheet (itn003), but its
+  exclusion columns differ from that review's flag. The comparison is row by row on `house_uuid`:
+
+  | Oct 2022 review | Planning copy | Rows |
+  | --- | --- | --- |
+  | Removed | No exclusion column marked, so the 2026-11-18 load took them | 561 |
+  | Removed | Excluded by a planner code anyway | 39 |
+  | Removed | `excluded = 1` | 1,555 |
+  | Kept | `excluded = 1`, though the review kept them | 161 |
+
+  The full match tells how many of the 561 are on route localities, and so on the phones.

@@ -64,6 +64,7 @@ The DataRun v1 MongoDB exports in `/home/hamza/datarun/datarun-v1-data-exports/`
 | `2026/itns-2026-names/` Hajjah 2026 file from 2023 data | Household planning for Hajjah | Household rows (119,160), locality table (13,733), planned-locations sheet (6,613), team–village aggregate (1,880) |
 | `new-pre-2022-campains-data/`, the two 2020 files | Post-review village-level data: Sep 2020 (campaign `202001`) and the 2020 campaign run in Feb 2021 (`202101`) | Village reports (2,461 and 6,742), team and district-supervisor stock reports, last-day returns, matching, warehouse balances, review split, route (6,419) |
 | `new-pre-2022-campains-data/`, the two 2021 monitoring workbooks | Operation-room monitoring of the 2021–22 campaign: phase 1 (Hudaydah, Mahwit) and phase 2 (Hudaydah, Taizz) | Village reports (4,690 and 4,472); phase 2's household sheet (151,129, with review columns); coverage summaries; warehouse reports; matching; balances; locality facts (phase 2's sheet is named after a reviewer); operation-room split |
+| `ملف متابعة حملة الناموسيات حجة، وعمران، اكتوبر 2022.xlsx` | Operation-room monitoring of the Oct 2022 Hajjah and Amran campaign, with review columns (found 2026-11-26; not extracted yet) | Household sheet `على مستوى المنزل` (63,522 rows; header on row 2), with the review's `excluded = 1`, `coverage_status`, a code-problem flag, and team and day fixed in review; village reports (3,744); locality coverage summary; warehouse reports, movements and balances; matching; operation-room split |
 
 All 143 sheets are listed in `inventory_xlsx.tsv`. 87 were extracted into 95 files. The other 56 were skipped with a measured reason:
 
@@ -79,6 +80,7 @@ All 143 sheets are listed in `inventory_xlsx.tsv`. 87 were extracted into 95 fil
 | --- | --- | --- | --- |
 | 11 ITN campaigns, 2018-03 to 2022-01 | Per `m_campaign` | Hudaydah, Taizz, Amran, Hajjah, Mahwit, Raymah, Jawf, Sanaa, Ibb, Dhamar | Village reports: `nmcpdb_staging.itns_data` (50,735) and `nmcpsysdb.c_itns_data_old` (50,639, with campaign ids). The 2020 post-review workbooks hold the same number of village reports as campaigns `202001` and `202101`. |
 | 2021–22 campaign | Phase 1: 2021-12-28 to 2022-01-06 (campaign `202103`). Phase 2: 2022-01-11 to 2022-01-28 (`202201`). | Phase 1: Hudaydah, Mahwit. Phase 2: Hudaydah, Taizz | Households in `houses_2021_reviewed` (phase 1, 119,277 rows), the phase 2 monitoring household sheet (151,129) and `houses_new_hamza` (both phases, 268,323). Raw village reports are in the two monitoring workbooks. Lineage: [itn004](itn004_household_history_plan_and_dec2024_lineage_2026-11-21.md). |
+| Oct 2022 Hajjah and Amran | Household entries dated 2022-10 (63,311 of 63,522; the rest are device-clock errors) | Hajjah, Amran | The monitoring workbook's household sheet with review columns, and its village reports. The base of the Amran and Hajjah 2026 planning file. |
 | Dec 2023 Hajjah (Kobo) | Village reports dated up to 2023-12-26 | Hajjah | Access `mainhouse` (7,240 village reports) and `houses` (120,781 households). Also warehouse reports, inventory and targets. The system database holds 6,375 of the village reports and daily targets (campaign id 1). |
 | Mar 2024 phases 2–3 (Kobo) | 2024-03-12 to 2024-04-03 | Phase 2: Hudaydah, Hajjah, Marib. Phase 3: Hudaydah, Taizz | Access `teammain` (6,943) and `teamhouses` (230,271). Also supervisor reports (1,544), supervisor village lines (5,693), team assignments, movements (2,789) and many target tables. The system database copies these and adds the review tables and daily targets (campaign id 16). |
 | Dec 2024 phase 1 (DataRun v1) | Access entries 2024-11-19 to 2024-12-13 | Dhamar, Raymah, Sanaa | Access exports (7,980 village submissions), plus post-review file phase 1 |
@@ -111,7 +113,7 @@ The Dec 2024 Access file holds every DataRun v1 form type:
 | Hajjah | 9,072 | 9,012 | 7,568 |
 | Al Hudaydah | 1,859 | 1,846 | 1,756 |
 | Taizz | 945 | 945 | 945 |
-| Amran | 1,984 | 1,736 (Sep 2018 village reports) | 0 |
+| Amran | 1,984 | 1,736 (Sep 2018 village reports) | 0, counted before the Oct 2022 workbook was found |
 
 None of the Dec 2024 target localities are ITNS2026 localities.
 
@@ -199,7 +201,7 @@ Edition 7 also gives the supervisor structure:
 | File built from Mar 2024, households (228,700) | 228,683 `house_uuid` are in Access Mar 2024 `teamhouses` |
 | Same file, 2026 target households (107,002) | All 106,874 distinct (locality code, coupon id) pairs are in its households sheet |
 | Hajjah 2026 file from 2023 data, household rows (119,160) | 119,153 `house_uuid` are in Access Dec 2023 `houses` |
-| Amran and Hajjah 2026 file, household rows (63,522; Amran 35,476, Hajjah 28,046) | None of the 62,778 `house_uuid` are in the Dec 2023 or Mar 2024 households. Their source is not among these files. Its coupon list (58,400 rows) is entirely within these household rows. |
+| Amran and Hajjah 2026 file, household rows (63,522; Amran 35,476, Hajjah 28,046) | A copy of the Oct 2022 workbook's household sheet: all 62,778 `house_uuid` are there, and the sheet holds no other key; the 9 rows without a key match. None is in the Dec 2023 or Mar 2024 households. Its coupon list (58,400 rows) is entirely within these household rows. |
 
 ## 2026 household names: coverage and candidates
 
@@ -264,5 +266,4 @@ These apply mainly to the post-review workbooks, not to all sources.
 - **Values on shared keys.** Whether Access and the system database hold the same values for the keys they share.
 - **Phase 1 export.** Whether the later Access export contains every phase 1 submission.
 - **Phase 2.** Why phase 2 has so few Access household rows.
-- **Amran and Hajjah 2026 households.** Where the household rows of the Amran and Hajjah 2026 planning file come from.
 - **Hidden phase 1 copy.** Whether the cells of `data_phase1 (2)` match `data_phase1`, beyond the row ids.

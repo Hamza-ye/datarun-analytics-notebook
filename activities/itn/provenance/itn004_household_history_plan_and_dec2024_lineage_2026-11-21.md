@@ -399,4 +399,4 @@ Recorded as is:
 
 **Stage 6 is done:** [itn008](itn008_dec2021_validation_2026-11-21.md).
 
-**Where the household histories stand.** Stages 1–6 are done for every campaign with household data: Dec 2024, Mar 2024, Dec 2023 and 2021–22. The earlier campaigns hold village reports only. **Next:** stage 7 (publish), whose decisions include the parked notes above.
+**Where the household histories stand.** Stages 1–6 are done for Dec 2024, Mar 2024, Dec 2023 and 2021–22. A fifth campaign with household data, Oct 2022 Hajjah and Amran, was found on 2026-11-26 ([itn003](itn003_legacy_sources_2026-11-20.md)); its stages are pending, and roadmap A8 needs it before L3. The earlier campaigns hold village reports only. **Next:** stage 7 (publish), whose decisions include the parked notes above.

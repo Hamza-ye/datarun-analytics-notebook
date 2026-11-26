@@ -342,8 +342,9 @@ and L5 then run phase by phase in start order, phase 1 first.
   - Lands in: tracked inputs; the contract (Inputs) once accepted.
 - **L3, the baseline.**
   - **Which households:** for each route locality, those of the latest campaign that covered it (an earlier one when
-    the latest did not), from its reviewed record. The Amran and Hajjah file is used where it is the only source,
-    marked untraced.
+    the latest did not), from its reviewed record. The Amran and Hajjah file's households trace to the Oct 2022 Hajjah
+    and Amran campaign ([itn003](provenance/itn003_legacy_sources_2026-11-20.md)). That campaign is conformed first,
+    through itn004's stages 1–6, side by side with L1 and L2.
   - **What each household carries:** its source and key, its DataRun entry uid when loaded, its review flag, any
     planner marks and its crosswalk rule.
   - **Exclusions stay attributes,** never deletions, so any later selection stays possible.
