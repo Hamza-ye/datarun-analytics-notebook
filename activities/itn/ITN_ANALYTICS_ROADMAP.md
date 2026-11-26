@@ -148,9 +148,8 @@ and nothing is stored that a sibling relation can compute.
 - **No production changes or migration.**
   - No writes to DataRun or its synced `public` tables: no form, assignment,
     team, user or data changes, and no imports.
-  - One exception, A8 (owner, 2026-11-26): the 2026 household lists are
-    published from the A8 register through data-run-api's reference loader,
-    staging first and production on the owner's go.
+  - A8 prepares the 2026 household lists. The data-run-api agent loads them
+    into DataRun (owner, 2026-11-26).
   - The legacy household migration package is paused. Analytics follows
     DataRun.
 - **No formal triage categories or rules.** Reports show measures and
@@ -316,7 +315,7 @@ proposed defaults for the owner or the operation room to confirm.
 | A5 | **Rehearsal set:** a generator that writes contract-shaped rows into a rehearsal schema, never `public`, plus the 13 staging fixtures | Built 2026-11-24 (`itn.py rehearsal`); B-level cases added with B1. Past campaigns replayed on the 2026 route since 2026-11-25 ([itn012](provenance/itn012_past_campaign_replay_2026-11-25.md)); Dec 2024 replayed on its own configuration is compared with the operation room's summaries ([itn013](provenance/itn013_dec2024_replay_validation_2026-11-25.md)) | A2 | The cases are listed after this table. Every metric has at least one case with a known answer. A cross-grain check confirms that campaign, locality and household sums agree. An officer list with a duplicated team must fail its check. |
 | A6 | **One refresh command and its schedule** | Done 2026-11-24: `itn_refresh()`, timer installed on postgresql.lab, every 10 minutes ([itn011](provenance/itn011_itn_work_build_2026-11-24.md)) | A4 | See the A6 conditions after this table. |
 | A7 | **Household list health:** a tracked read-only query per locality: names on the list, localities without names, repeated names after normalisation, names on units that are not 2026 assignments | Built 2026-11-24 ([itn011](provenance/itn011_itn_work_build_2026-11-24.md)); run per phase before its field work | A3 | Exported to Excel with a short summary for the owner, and run for each phase before its field work. No stored object. |
-| A8 | **The 2026 household lists:** a clean register of the households each route locality should list, built from the route and the past campaigns' reviewed records, from which DataRun's staging and production lists are published | P0. In progress since 2026-11-26: the lists in DataRun are not fully reviewed, so a clean register comes first and DataRun follows from it (owner). Steps below. | A3; D3's past-campaign lineage; route edition 7 | Every list entry on the phones traces to its register row and source. Every route locality has a list or a stated reason. Every correction is a recorded decision. |
+| A8 | **The 2026 household lists:** a general, updated baseline of the households each route locality should list, built from the route and the past campaigns' reviewed records. It is complete, with exclusions as attributes, so the analytics reads the full lists and the data-run-api agent loads DataRun from the non-excluded selection | P0. In progress since 2026-11-26: the lists in DataRun are not fully reviewed, so the baseline comes first and DataRun follows from it (owner). Steps below. | A3; D3's past-campaign lineage; route edition 7 | Every list entry on the phones traces to its baseline row and source. Every route locality has a list or a stated reason. Every correction is a recorded decision. |
 
 **A8 steps.** One step closes before the next opens; L1 and L2 can run side by side. L1 to L3 cover every phase, and L4
 and L5 then run phase by phase in start order, phase 1 first.
@@ -334,43 +333,45 @@ and L5 then run phase by phase in start order, phase 1 first.
 - **L1, as built.** Match every DataRun entry to the load-file row it came from (the loader derives each uid from the
   row's source key), and that row to its reviewed past household.
   - Closes when every entry is matched or listed as unmatched, with counts per load.
-  - Lands in: a provenance checkpoint; the row table on the analytics server, where names already are.
+  - Lands in: a provenance checkpoint; the row table, with keys and no names, on the drive.
 - **L2, route and code crosswalk.** Route edition 7 becomes a versioned, name-free input. A crosswalk maps past locality
   codes to route localities, with the rule and evidence for each (same code, rounded code recovered, `ppcupdated`,
   owner re-code, subdistrict-level code, name match, unresolved), starting from the data-run-api agent's findings.
   - Closes when every route locality has a status: past record found (which campaign), no past record, or unresolved
     for the owner.
   - Lands in: tracked inputs; the contract (Inputs) once accepted.
-- **L3, the register.**
+- **L3, the baseline.**
   - **Which households:** for each route locality, those of the latest campaign that covered it (an earlier one when
     the latest did not), from its reviewed record. The Amran and Hajjah file is used where it is the only source,
     marked untraced.
   - **What each household carries:** its source and key, its DataRun entry uid when loaded, its review flag, any
     planner marks and its crosswalk rule.
   - **Exclusions stay attributes,** never deletions, so any later selection stays possible.
-  - Closes when the register covers every route locality and reproduces DataRun's entries wherever the load was right.
-  - Lands in: the contract (rules); the checkpoint (results); the register on the analytics server.
-- **L4, review.** The differences between the register and DataRun become fixes per locality: missing, extra, wrong
+  - Closes when the baseline covers every route locality and reproduces DataRun's entries wherever the load was right.
+  - Lands in: the contract (rules); the checkpoint (results); the baseline in `itn_work` on the analytics server, where
+    names already are.
+- **L4, review.** The differences between the baseline and DataRun become fixes per locality: missing, extra, wrong
   locality, wrong review level. Each comes as a name-free summary in `itn_work` and a per-locality workbook with names
   on the drive.
   - Closes when the owner has decided each fix.
   - Lands in: the checkpoint (decisions); inputs where a decision is data.
-- **L5, publish.** A selection from the register is exported for data-run-api's loader, then checked (`--check`),
-  loaded to staging, tested by the owner, and loaded to production on the owner's go.
+- **L5, handover.** The data-run-api agent gets, per phase, the non-excluded selection in its loader's file format, the
+  differences from DataRun, and the findings. That agent does the loading: staging, the owner's test, then production on
+  the owner's go.
   - The default selection is today's intended state: reviewed households, with the planners' marks applied where a
     planning file covers the locality.
   - A household keeps its existing uid, so phones never get it twice.
-  - Removals happen only before users are linked.
-  - Closes per phase when DataRun equals the selection.
-- **L6, analytics.** The register replaces `itn_list_source` as the 2026 side of the locality lineage (D3).
-  - Closes when the D3 view reads the register.
+  - Removals are possible only before users are linked.
+  - Closes per phase when the handover is complete. DataRun matching the selection is checked from the next sync.
+- **L6, analytics.** The baseline replaces `itn_list_source` as the 2026 side of the locality lineage (D3).
+  - Closes when the D3 view reads the baseline.
 
 **Suggested, not in A8 until the owner opens them:**
 
 - a different exclusion policy (publishing planner-excluded households, or excluding more): a selection on the
-  register, decided after L4;
+  baseline, decided after L4;
 - route versions feeding the other analytics;
-- the register in the household checks, for example a new household that matches an excluded list household.
+- the baseline in the household checks, for example a new household that matches an excluded list household.
 
 **A5 cases:**
 
