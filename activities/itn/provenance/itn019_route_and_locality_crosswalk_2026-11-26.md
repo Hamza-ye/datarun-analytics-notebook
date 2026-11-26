@@ -17,13 +17,17 @@ onto its localities. All counts were measured on 2026-11-26.
 
 ## Kept households in the route's districts, by rule
 
+Past campaigns' codes come from DataRun's code system. A household in a place outside the campaign's list was submitted
+against its subdistrict or district code, with a typed place name (owner, 2026-11-26; operational context). DataRun's
+`org_unit.code` is unique across all levels, so each code relates to one org unit.
+
 | Rule | Jan 2022 | Oct 2022 | Dec 2023 | Mar 2024 |
 | --- | --- | --- | --- | --- |
 | Same code as a route locality | 49,106 | 58,197 | 112,520 | 112,145 |
-| Documented decision | 24 | – | – | 221 |
-| Unresolved: DataRun village off the route, in a route subdistrict | 22,607 | 161 | 345 | 9,604 |
-| Unresolved: DataRun village in a subdistrict off the route | 12,217 | 3,089 | – | – |
-| Unresolved: code DataRun does not hold, in a route district | 4,924 | 421 | 100 | 838 |
+| Documented decision (locality or household level) | 24 | – | – | 388 |
+| Not targeted: a DataRun locality the route does not hold | 34,824 | 3,250 | 345 | 9,604 |
+| Not targeted: a sub-locality code extending a DataRun locality off the route | 3,033 | – | 56 | – |
+| To match by typed name | 1,891 | 421 | 44 | 671 |
 
 Outside the route's districts, kept households are only counted. That covers all of Dec 2024.
 
@@ -37,42 +41,26 @@ Outside the route's districts, kept households are only counted. That covers all
 
 No route locality is reached by two campaigns under the same code.
 
-## Unresolved codes: matched by evidence
+## To match by typed name
 
-54,306 kept households sit under codes that no rule maps to a route locality. The route itself stays as operations set
-it. Each such code is one of two things:
+37 codes holding 3,027 kept households remain:
 
-- **A coding mismatch.** The place is on the route under another code, so its households belong on that route locality's
-  list.
-- **Not targeted.** The place is not on the route, so nothing is listed.
+| Kind of code | Kept households |
+| --- | --- |
+| Under a subdistrict or district code only | 2,883 |
+| Village code with several route localities beneath it | 100 |
+| A subdistrict code | 44 |
 
-The codes are matched by subdistrict, place name and coordinates, and only the cases the evidence cannot settle go to
-the owner. The 498 route localities without a past record plan 25,070 nets. 21 districts have both.
+By district: Bayt Al Faqiah 11 codes, As Sukhnah 7, and the rest 1 to 3 each.
 
-| District | Unresolved kept households | Route localities with no past record (planned nets) |
-| --- | --- | --- |
-| Bayt Al Faqiah | 30,668 (Jan 2022) | 5 (962) |
-| Al Garrahi | 5,054 (Jan 2022) | 32 (5,071) |
-| Maqbanah | 4,407 (Mar 2024) | 15 (none) |
-| Al Mansuriyah | 3,126 (Jan 2022) | 5 (667) |
-| Al Qaflah | 2,562 (Oct 2022) | 7 (585) |
-| Ad Dahi | 2,347 (Mar 2024) | 1 (none) |
-| As Sukhnah | 1,258 (Mar 2024) | 0 |
-| Najrah | 1,126 (Mar 2024) | 2 (35) |
-| At Tuhayat | 900 (Jan 2022) | 21 (3,499) |
-| Ku'aydinah | 238 (Dec 2023) | 49 (2,043) |
-| Washhah | 151 (Dec 2023) | 47 (1,320) |
+Each is matched by the place name the team typed, against the route localities in that subdistrict:
 
-- **Bayt Al Faqiah.** Its unresolved households are not localities missing a source: only 5 of its route localities
-  lack a past record.
-  - Its 2026 lists hold 12,588 households against 76,960 planned nets ([itn016](itn016_locality_lineage_2026-11-26.md)).
-  - The data-run-api agent found that the unmatched Jan 2022 codes are town blocks and villages not on the route
-    (2026-11-23, decision 6).
-  - The question is whether the route's localities hold those blocks under other codes.
-- **Name candidates.** Al Garrahi, At Tuhayat, Ku'aydinah and Washhah pair unresolved households with route localities
-  that have no past record.
-- **Ku'aydinah.** It includes the town that the data-run-api agent found missing from the route (192 households, codes
-  1722270010101 to 106; scan of 2026-11-24).
+- a match becomes a row in `inputs/itn_code_decisions.csv`;
+- no match means the place is not targeted;
+- only cases the evidence cannot settle go to the owner.
 
-Each match found becomes a row in `inputs/itn_code_decisions.csv`, and the crosswalk is regenerated. L2's status for
-every route locality stands. The matching runs before L3, because it decides which households the baseline lists.
+The 498 route localities without a past record plan 25,070 nets.
+
+**Bayt Al Faqiah, settled by code.** Its 30,668 unresolved Jan 2022 households are DataRun localities the route does not
+hold, so they are not targeted in 2026. Its gap between plan and list (12,588 listed households against 76,960 planned
+nets) is a question of plan against list for L3 and L4, not of codes.

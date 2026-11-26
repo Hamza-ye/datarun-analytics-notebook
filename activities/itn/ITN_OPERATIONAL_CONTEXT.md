@@ -71,6 +71,12 @@ team–warehouse links. (owner)
     Older campaigns joined the names into one label, `{village}-{locality or
     ppd}`. Check the convention against the file wherever it could change a
     result (owner, 2026-11-25).
+  - Past campaigns' codes come from the same code system. A household in a
+    place outside the campaign's list was submitted against its subdistrict
+    or district code, with the team typing the place name. So a past code that
+    is a DataRun locality but not on the route is a place the route does not
+    target; only codes below locality level need matching, by code and typed
+    name (owner, 2026-11-26).
 - **Households.** Known across campaigns by the head's name within a
   locality; teams mostly select households by name. Coupon serials change
   every campaign, so they identify a coupon, not a household. The house code,
