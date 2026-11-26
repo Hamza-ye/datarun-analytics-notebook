@@ -6,7 +6,7 @@
 -- place and plan columns are labels from itn_visit_fact, never measures.
 -- Psql variables: src, tgt, activity_uid. Depends on itn_visit_fact, which is refreshed first.
 -- Counts are integers: the source stores every number with nine decimals.
--- Column labels and descriptions: inputs/itn_column_descriptions.csv, set as comments by step 44.
+-- Column labels and descriptions: inputs/itn_column_descriptions.csv, set as comments by step 48.
 
 \set ON_ERROR_STOP on
 BEGIN;

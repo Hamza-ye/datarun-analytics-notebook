@@ -6,7 +6,7 @@
 -- itn_refresh() refreshes it on every run, including runs without new source rows, so its date comparisons (late
 -- start, overrunning, left behind) are made at refresh time and move with the clock.
 -- Psql variables: tgt.
--- Column labels and descriptions: inputs/itn_column_descriptions.csv, set as comments by step 44.
+-- Column labels and descriptions: inputs/itn_column_descriptions.csv, set as comments by step 48.
 
 \set ON_ERROR_STOP on
 BEGIN;

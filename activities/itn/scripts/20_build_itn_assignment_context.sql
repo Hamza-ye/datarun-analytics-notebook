@@ -2,7 +2,7 @@
 -- Contract: activities/itn/ITN_OPERATIONAL_ANALYTICS_CONTRACT.md (Inputs, Calendar). Every plan input reaches the
 -- analytics through itn_assignment_context; its sources may change behind it, its columns and key do not.
 -- Psql variables: src (source schema: public, or itn_rehearsal_src), tgt (target schema), activity_uid.
--- Column labels and descriptions: inputs/itn_column_descriptions.csv, set as comments by step 44.
+-- Column labels and descriptions: inputs/itn_column_descriptions.csv, set as comments by step 48.
 
 \set ON_ERROR_STOP on
 BEGIN;

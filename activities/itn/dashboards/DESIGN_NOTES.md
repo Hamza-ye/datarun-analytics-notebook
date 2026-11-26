@@ -39,8 +39,10 @@ item when the design reaches it; delete it once the design has settled it.
 
 ## Planning
 
-- Exclusion impact (D3): cuts concentrate in a few phase 3 districts, up to 80% of a locality's households; show the
-  largest cuts beside the route plan and DataRun's list ([itn016](../provenance/itn016_planning_exclusions_2026-11-26.md)).
+- Exclusion impact (D3): cuts concentrate in some phase 2 and 3 districts, up to 96% of a locality's households; show
+  the largest cuts beside the route plan and DataRun's list ([itn016](../provenance/itn016_locality_lineage_2026-11-26.md)).
+- Locality lineage: a 2026 locality's past campaigns (plan, recorded, kept) beside its 2026 plan, list and progress;
+  and per district, the past localities the route left out, with their households (itn016).
 
 ## Deck and workbooks
 

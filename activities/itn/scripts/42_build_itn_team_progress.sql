@@ -8,7 +8,7 @@
 -- team first and per group second, and the dashboard, workbooks and briefing need the same numbers. Materialized and
 -- refreshed with itn_locality_progress on every refresh run, so days left move with the clock.
 -- Psql variables: tgt.
--- Column labels and descriptions: inputs/itn_column_descriptions.csv, set as comments by step 44.
+-- Column labels and descriptions: inputs/itn_column_descriptions.csv, set as comments by step 48.
 
 \set ON_ERROR_STOP on
 BEGIN;

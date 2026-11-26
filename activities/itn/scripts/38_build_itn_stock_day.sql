@@ -13,7 +13,7 @@
 --   parties split into campaign transfers and outside flows, and the book balance (the latest opening count plus the
 --   movements since) against the counted closing.
 -- Declared tests are left out. Gaps are leads to check, not errors: either side can be the one that is wrong.
--- Column labels and descriptions: inputs/itn_column_descriptions.csv, set as comments by step 44.
+-- Column labels and descriptions: inputs/itn_column_descriptions.csv, set as comments by step 48.
 -- Psql variables: src, tgt, activity_uid.
 
 \set ON_ERROR_STOP on

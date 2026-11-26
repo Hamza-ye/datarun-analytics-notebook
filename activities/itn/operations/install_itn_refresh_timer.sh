@@ -16,7 +16,6 @@ install -m 0755 "${operations_directory}/refresh_itn.sh" /usr/local/libexec/data
 # The layer refresh_itn.sh rebuilds when a recreated source table dropped it; redeploy whenever these files change.
 install -m 0644 \
     "${scripts_directory}/20_build_itn_assignment_context.sql" \
-    "${scripts_directory}/24_build_itn_exclusion_impact.sql" \
     "${scripts_directory}/30_build_itn_visit_fact.sql" \
     "${scripts_directory}/31_build_itn_household_fact.sql" \
     "${scripts_directory}/32_build_itn_fact_check.sql" \
@@ -25,7 +24,8 @@ install -m 0644 \
     "${scripts_directory}/38_build_itn_stock_day.sql" \
     "${scripts_directory}/40_build_itn_locality_progress.sql" \
     "${scripts_directory}/42_build_itn_team_progress.sql" \
-    "${scripts_directory}/44_build_itn_column_descriptions.sql" \
+    "${scripts_directory}/46_build_itn_locality_lineage.sql" \
+    "${scripts_directory}/48_build_itn_column_descriptions.sql" \
     /usr/local/share/datarun-analytics/activities/itn/scripts/
 install -m 0644 \
     "${operations_directory}/systemd/datarun-itn-refresh.service" \

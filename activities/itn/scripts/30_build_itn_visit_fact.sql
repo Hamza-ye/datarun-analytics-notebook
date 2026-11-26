@@ -5,7 +5,7 @@
 -- Psql variables: src, tgt, activity_uid. Materialized so readers keep data during a concurrent refresh; the unique
 -- index is the grain test. The build drops and recreates it while nothing reads it; once Superset or Excel read it,
 -- a definition change becomes a planned migration (refreshes never drop it).
--- Column labels and descriptions: inputs/itn_column_descriptions.csv, set as comments by step 44.
+-- Column labels and descriptions: inputs/itn_column_descriptions.csv, set as comments by step 48.
 
 \set ON_ERROR_STOP on
 BEGIN;

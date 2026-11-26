@@ -96,8 +96,9 @@ WITH disposition AS (
             ('itn_work', 'itn_stock_team_day', 'candidate', 'downstream_contract_candidate'),
             ('itn_work', 'itn_stock_warehouse_day', 'candidate', 'downstream_contract_candidate'),
             ('itn_work', 'itn_stock_transfer', 'candidate', 'downstream_contract_candidate'),
-            ('itn_work', 'itn_planning_exclusion', 'candidate', 'reference_candidate'),
-            ('itn_work', 'itn_exclusion_impact', 'candidate', 'downstream_contract_candidate')
+            ('itn_work', 'itn_past_locality', 'candidate', 'reference_candidate'),
+            ('itn_work', 'itn_list_source', 'candidate', 'reference_candidate'),
+            ('itn_work', 'itn_locality_lineage', 'candidate', 'downstream_contract_candidate')
     ) AS v(schema_name, object_name, disposition, surface_lane)
 ),
 live_object AS (
@@ -228,8 +229,9 @@ WITH disposition AS (
             ('itn_work', 'itn_stock_team_day', 'candidate', 'downstream_contract_candidate'),
             ('itn_work', 'itn_stock_warehouse_day', 'candidate', 'downstream_contract_candidate'),
             ('itn_work', 'itn_stock_transfer', 'candidate', 'downstream_contract_candidate'),
-            ('itn_work', 'itn_planning_exclusion', 'candidate', 'reference_candidate'),
-            ('itn_work', 'itn_exclusion_impact', 'candidate', 'downstream_contract_candidate')
+            ('itn_work', 'itn_past_locality', 'candidate', 'reference_candidate'),
+            ('itn_work', 'itn_list_source', 'candidate', 'reference_candidate'),
+            ('itn_work', 'itn_locality_lineage', 'candidate', 'downstream_contract_candidate')
     ) AS v(schema_name, object_name, disposition, surface_lane)
 ),
 live_object AS (

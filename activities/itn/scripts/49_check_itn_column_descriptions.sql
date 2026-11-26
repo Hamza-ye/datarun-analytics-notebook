@@ -25,7 +25,7 @@ SELECT 'every threshold a description cites exists', 'integrity', count(*),
 FROM :"tgt".itn_column_text WHERE description ~ '\{[a-z0-9_]+(:%)?\}';
 
 INSERT INTO itn_check
-SELECT 'column comments are the current descriptions (rerun 44 after a rebuild)', 'integrity', count(*),
+SELECT 'column comments are the current descriptions (rerun 48 after a rebuild)', 'integrity', count(*),
        string_agg(r.relname || '.' || t.column_name, ', ' ORDER BY r.relname, t.ordinal)
 FROM :"tgt".itn_column_text t
 CROSS JOIN LATERAL (VALUES (t.relation), (t.relation || '_v')) AS r(relname)

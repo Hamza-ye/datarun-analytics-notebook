@@ -10,7 +10,7 @@
 -- or warehouse than household A's gets a second row (side B) with B's labels, so filters by officer, supervisor or
 -- warehouse find it on both sides (owner, 2026-11-25). Count pairs as distinct pair_key, or side A rows.
 -- Needs the fuzzystrmatch extension (operations/install_matching_extensions.sql). Psql variables: tgt.
--- Column labels and descriptions: inputs/itn_column_descriptions.csv, set as comments by step 44.
+-- Column labels and descriptions: inputs/itn_column_descriptions.csv, set as comments by step 48.
 
 \set ON_ERROR_STOP on
 BEGIN;

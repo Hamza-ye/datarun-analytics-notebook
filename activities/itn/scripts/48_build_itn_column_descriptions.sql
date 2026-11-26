@@ -1,6 +1,6 @@
 -- ITN column descriptions: publish inputs/itn_column_descriptions.csv (loaded into itn_column_description) as the
 -- texts the outputs show (itn_column_text) and as database column comments.
--- Contract: activities/itn/ITN_OPERATIONAL_ANALYTICS_CONTRACT.md (Inputs). Checked by 45_check_itn_column_descriptions.sql.
+-- Contract: activities/itn/ITN_OPERATIONAL_ANALYTICS_CONTRACT.md (Inputs). Checked by 49_check_itn_column_descriptions.sql.
 -- Rebuilding a relation drops its comments, so this step runs after every build of the described relations: in the
 -- build, after load-inputs, and in the server's self-repair (operations/refresh_itn.sh).
 
@@ -32,7 +32,7 @@ CREATE OR REPLACE VIEW :"tgt".itn_column_text AS
 WITH described(relation) AS (
     VALUES ('itn_assignment_context'), ('itn_visit_fact'), ('itn_household_fact'), ('itn_household_pair'),
            ('itn_locality_progress'), ('itn_team_progress'), ('itn_refresh_log'), ('itn_stock_movement_fact'),
-           ('itn_stock_team_day'), ('itn_stock_warehouse_day'), ('itn_stock_transfer'), ('itn_exclusion_impact')
+           ('itn_stock_team_day'), ('itn_stock_warehouse_day'), ('itn_stock_transfer'), ('itn_locality_lineage')
 ), parameters AS (
     SELECT jsonb_object_agg(parameter, value) AS p
     FROM :"tgt".itn_parameter WHERE phase = 0 AND day = 0 AND scope = ''

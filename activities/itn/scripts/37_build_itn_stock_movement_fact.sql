@@ -9,7 +9,7 @@
 -- added. "Fact" in the limited meaning of upstream/REFERENCE_LIST_LAYERING_CONTRACT.md: observed source-grain rows.
 -- Stock lines carry the distribution workday they are for, so no date rule marks them as training; only submissions
 -- the owner declares as tests are marked.
--- Column labels and descriptions: inputs/itn_column_descriptions.csv, set as comments by step 44.
+-- Column labels and descriptions: inputs/itn_column_descriptions.csv, set as comments by step 48.
 -- Psql variables: src, tgt, activity_uid.
 
 \set ON_ERROR_STOP on
