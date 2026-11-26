@@ -17,17 +17,19 @@ onto its localities. All counts were measured on 2026-11-26.
 
 ## Kept households in the route's districts, by rule
 
-Past campaigns' codes come from DataRun's code system. A household in a place outside the campaign's list was submitted
-against its subdistrict or district code, with a typed place name (owner, 2026-11-26; operational context). DataRun's
-`org_unit.code` is unique across all levels, so each code relates to one org unit.
+Past campaigns' codes come from DataRun's code system (owner, 2026-11-26; operational context).
+
+- **A code of 11 digits or more** is a locality code: it is on the route, or a place the route does not target, whether
+  or not DataRun holds the code.
+- **A shorter code** is a subdistrict or district code. Households in a place outside the team's list were submitted
+  against it, and only the typed place name identifies the place.
 
 | Rule | Jan 2022 | Oct 2022 | Dec 2023 | Mar 2024 |
 | --- | --- | --- | --- | --- |
 | Same code as a route locality | 49,106 | 58,197 | 112,520 | 112,145 |
 | Documented decision (locality or household level) | 24 | – | – | 388 |
-| Not targeted: a DataRun locality the route does not hold | 34,824 | 3,250 | 345 | 9,604 |
-| Not targeted: a sub-locality code extending a DataRun locality off the route | 3,033 | – | 56 | – |
-| To match by typed name | 1,891 | 421 | 44 | 671 |
+| Not targeted: a locality code the route does not hold | 39,063 | 3,250 | 401 | 9,604 |
+| To match by typed name: a code under 11 digits | 685 | 421 | 44 | 671 |
 
 Outside the route's districts, kept households are only counted. That covers all of Dec 2024.
 
@@ -43,21 +45,12 @@ No route locality is reached by two campaigns under the same code.
 
 ## To match by typed name
 
-37 codes holding 3,027 kept households remain:
-
-| Kind of code | Kept households |
-| --- | --- |
-| Under a subdistrict or district code only | 2,883 |
-| Village code with several route localities beneath it | 100 |
-| A subdistrict code | 44 |
-
-By district: Bayt Al Faqiah 11 codes, As Sukhnah 7, and the rest 1 to 3 each.
-
-Each is matched by the place name the team typed, against the route localities in that subdistrict:
+35 codes under 11 digits hold 1,821 kept households. Each is matched by the place name the team typed, against the route
+localities in that subdistrict or district:
 
 - a match becomes a row in `inputs/itn_code_decisions.csv`;
 - no match means the place is not targeted;
-- only cases the evidence cannot settle go to the owner.
+- only cases the names cannot settle go to the owner.
 
 The 498 route localities without a past record plan 25,070 nets.
 

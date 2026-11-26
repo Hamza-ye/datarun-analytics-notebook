@@ -328,20 +328,20 @@ campaign,past_code,kept_households,route_code,rule
 2021-12,18162210605,4,18162210605,same code
 2021-12,18162210606,10,18162210606,same code
 2021-12,18162210607,12,18162210607,same code
-2021-12,18170188,64,,to match: under a subdistrict or district code only
-2021-12,18170194,22,,to match: under a subdistrict or district code only
-2021-12,18170196,70,,to match: under a subdistrict or district code only
-2021-12,18170201,32,,to match: under a subdistrict or district code only
-2021-12,18170210,20,,to match: under a subdistrict or district code only
-2021-12,18170211,37,,to match: under a subdistrict or district code only
-2021-12,18170212,17,,to match: under a subdistrict or district code only
-2021-12,18170213,19,,to match: under a subdistrict or district code only
-2021-12,18170251,71,,to match: under a subdistrict or district code only
+2021-12,18170188,64,,"to match by typed name: short code, 0 route localities beneath"
+2021-12,18170194,22,,"to match by typed name: short code, 0 route localities beneath"
+2021-12,18170196,70,,"to match by typed name: short code, 0 route localities beneath"
+2021-12,18170201,32,,"to match by typed name: short code, 0 route localities beneath"
+2021-12,18170210,20,,"to match by typed name: short code, 0 route localities beneath"
+2021-12,18170211,37,,"to match by typed name: short code, 0 route localities beneath"
+2021-12,18170212,17,,"to match by typed name: short code, 0 route localities beneath"
+2021-12,18170213,19,,"to match by typed name: short code, 0 route localities beneath"
+2021-12,18170251,71,,"to match by typed name: short code, 0 route localities beneath"
 2021-12,181721010101,1192,,not targeted: DataRun locality in a subdistrict off the route
 2021-12,181721010102,726,,not targeted: DataRun locality in a subdistrict off the route
 2021-12,181721010103,505,,not targeted: DataRun locality in a subdistrict off the route
-2021-12,18172101010411,914,,"not targeted: extends DataRun locality 181721010104, off the route"
-2021-12,1817210101043,705,,"not targeted: extends DataRun locality 181721010104, off the route"
+2021-12,18172101010411,914,,"not targeted: locality code off the route, not in DataRun"
+2021-12,1817210101043,705,,"not targeted: locality code off the route, not in DataRun"
 2021-12,181721010105,765,,not targeted: DataRun locality in a subdistrict off the route
 2021-12,181721010106,668,,not targeted: DataRun locality in a subdistrict off the route
 2021-12,181721010107,761,,not targeted: DataRun locality in a subdistrict off the route
@@ -408,8 +408,8 @@ campaign,past_code,kept_households,route_code,rule
 2021-12,18172213200,95,,not targeted: DataRun locality in a subdistrict off the route
 2021-12,18172213300,6,,not targeted: DataRun locality in a subdistrict off the route
 2021-12,181723020101,629,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,181723020102,576,,to match: under a subdistrict or district code only
-2021-12,181723020103,630,,to match: under a subdistrict or district code only
+2021-12,181723020102,576,,"not targeted: locality code off the route, not in DataRun"
+2021-12,181723020103,630,,"not targeted: locality code off the route, not in DataRun"
 2021-12,18172310100,134,18172310100,same code
 2021-12,18172310300,130,18172310300,same code
 2021-12,18172310400,168,,"not targeted: DataRun locality off the route, in a route subdistrict"
@@ -893,12 +893,12 @@ campaign,past_code,kept_households,route_code,rule
 2021-12,18172813700,4,18172813700,same code
 2021-12,18172813800,14,18172813800,same code
 2021-12,18172813900,32,18172813900,same code
-2021-12,18250272,17,,to match: under a subdistrict or district code only
+2021-12,18250272,17,,"to match by typed name: short code, 0 route localities beneath"
 2021-12,182521010101,951,,"not targeted: DataRun locality off the route, in a route subdistrict"
 2021-12,182521010103,888,,"not targeted: DataRun locality off the route, in a route subdistrict"
 2021-12,182521010105,387,,"not targeted: DataRun locality off the route, in a route subdistrict"
-2021-12,1825210101101,685,,"not targeted: extends DataRun locality 182521010110, off the route"
-2021-12,1825210101106,729,,"not targeted: extends DataRun locality 182521010110, off the route"
+2021-12,1825210101101,685,,"not targeted: locality code off the route, not in DataRun"
+2021-12,1825210101106,729,,"not targeted: locality code off the route, not in DataRun"
 2021-12,182521010112,537,,"not targeted: DataRun locality off the route, in a route subdistrict"
 2021-12,18252110100,354,,"not targeted: DataRun locality off the route, in a route subdistrict"
 2021-12,18252110200,506,,"not targeted: DataRun locality off the route, in a route subdistrict"
@@ -1166,8 +1166,8 @@ campaign,past_code,kept_households,route_code,rule
 2021-12,18252510500,20,18252510500,same code
 2021-12,18252510600,71,18252510600,same code
 2021-12,18252510601,28,18252510601,same code
-2021-12,18260317,194,,to match: under a subdistrict or district code only
-2021-12,18260321,122,,to match: under a subdistrict or district code only
+2021-12,18260317,194,,"to match by typed name: short code, 0 route localities beneath"
+2021-12,18260321,122,,"to match by typed name: short code, 0 route localities beneath"
 2021-12,18262110100,260,18262110100,same code
 2021-12,18262110101,75,18262110101,same code
 2021-12,18262110102,94,18262110102,same code
@@ -1350,7 +1350,7 @@ campaign,past_code,kept_households,route_code,rule
 2022-10,17082111100,10,17082111100,same code
 2022-10,17082111200,34,17082111200,same code
 2022-10,17082111300,2,17082111300,same code
-2022-10,17082131,169,,to match: under a subdistrict or district code only
+2022-10,17082131,169,,"to match by typed name: short code, 0 route localities beneath"
 2022-10,17082210100,17,17082210100,same code
 2022-10,17082210200,3,17082210200,same code
 2022-10,17082210300,6,17082210300,same code
@@ -2805,7 +2805,7 @@ campaign,past_code,kept_households,route_code,rule
 2022-10,29012910706,53,29012910706,same code
 2022-10,29012910707,44,29012910707,same code
 2022-10,29012910708,24,29012910708,same code
-2022-10,290129123,105,,to match: under a subdistrict or district code only
+2022-10,290129123,105,,"to match by typed name: short code, 0 route localities beneath"
 2022-10,29032100101,8,29032100101,same code
 2022-10,29032100102,66,29032100102,same code
 2022-10,29032100103,17,29032100103,same code
@@ -2875,7 +2875,7 @@ campaign,past_code,kept_households,route_code,rule
 2022-10,29032210401,27,29032210401,same code
 2022-10,29032210402,20,29032210402,same code
 2022-10,29032210403,26,29032210403,same code
-2022-10,29032268,17,,to match: under a subdistrict or district code only
+2022-10,29032268,17,,"to match by typed name: short code, 0 route localities beneath"
 2022-10,29032280800,13,29032280800,same code
 2022-10,29032280900,4,29032280900,same code
 2022-10,29032310100,28,29032310100,same code
@@ -3166,7 +3166,7 @@ campaign,past_code,kept_households,route_code,rule
 2022-10,29033110209,81,29033110209,same code
 2022-10,29033110210,64,29033110210,same code
 2022-10,29033110211,29,29033110211,same code
-2022-10,29033167,44,,to match: under a subdistrict or district code only
+2022-10,29033167,44,,"to match by typed name: short code, 0 route localities beneath"
 2022-10,290421010101,147,290421010101,same code
 2022-10,290421010102,82,290421010102,same code
 2022-10,290421010103,182,290421010103,same code
@@ -3303,7 +3303,7 @@ campaign,past_code,kept_households,route_code,rule
 2022-10,29042210808,24,,not targeted: DataRun locality in a subdistrict off the route
 2022-10,29042210809,12,,not targeted: DataRun locality in a subdistrict off the route
 2022-10,29042210810,30,,not targeted: DataRun locality in a subdistrict off the route
-2022-10,29042288,14,,to match: under a subdistrict or district code only
+2022-10,29042288,14,,"to match by typed name: short code, 0 route localities beneath"
 2022-10,29042310100,50,29042310100,same code
 2022-10,29042310101,24,29042310101,same code
 2022-10,29042310102,12,29042310102,same code
@@ -3594,10 +3594,10 @@ campaign,past_code,kept_households,route_code,rule
 2022-10,29052412815,1,29052412815,same code
 2022-10,29052412900,8,29052412900,same code
 2022-10,29052413000,8,29052413000,same code
-2022-10,290524131,44,,to match: 2 route localities beneath the village code
+2022-10,290524131,44,,"to match by typed name: short code, 2 route localities beneath"
 2022-10,29052413100,10,29052413100,same code
 2022-10,29052413101,2,29052413101,same code
-2022-10,290524132,6,,to match: 2 route localities beneath the village code
+2022-10,290524132,6,,"to match by typed name: short code, 2 route localities beneath"
 2022-10,29052413200,4,29052413200,same code
 2022-10,29052413201,2,29052413201,same code
 2022-10,29052413500,49,29052413500,same code
@@ -4022,8 +4022,8 @@ campaign,past_code,kept_households,route_code,rule
 2022-10,29072412401,3,29072412401,same code
 2022-10,29072412402,8,29072412402,same code
 2022-10,29072412403,6,29072412403,same code
-2022-10,290724142,17,,to match: under a subdistrict or district code only
-2022-10,290724143,5,,to match: under a subdistrict or district code only
+2022-10,290724142,17,,"to match by typed name: short code, 0 route localities beneath"
+2022-10,290724143,5,,"to match by typed name: short code, 0 route localities beneath"
 2022-10,29072510100,14,29072510100,same code
 2022-10,29072510101,9,29072510101,same code
 2022-10,29072510102,4,29072510102,same code
@@ -6298,8 +6298,8 @@ campaign,past_code,kept_households,route_code,rule
 2023-12,17112112300,6,17112112300,same code
 2023-12,17112112400,10,17112112400,same code
 2023-12,17112112500,19,17112112500,same code
-2023-12,17112200101011,25,,"not targeted: extends DataRun locality 1711220010101, off the route"
-2023-12,17112200101012,31,,"not targeted: extends DataRun locality 1711220010101, off the route"
+2023-12,17112200101011,25,,"not targeted: locality code off the route, not in DataRun"
+2023-12,17112200101012,31,,"not targeted: locality code off the route, not in DataRun"
 2023-12,1711220010102,240,1711220010102,same code
 2023-12,17112210100,60,17112210100,same code
 2023-12,17112210101,21,17112210101,same code
@@ -9485,7 +9485,7 @@ campaign,past_code,kept_households,route_code,rule
 2023-12,17222512808,6,17222512808,same code
 2023-12,17222512809,6,17222512809,same code
 2023-12,17222512900,7,17222512900,same code
-2023-12,172226,44,,to match: DataRun subdistrict code
+2023-12,172226,44,,"to match by typed name: DataRun level 4 code, 73 route localities beneath"
 2023-12,17222610100,40,17222610100,same code
 2023-12,17222610101,37,17222610101,same code
 2023-12,17222610102,33,17222610102,same code
@@ -11937,7 +11937,7 @@ campaign,past_code,kept_households,route_code,rule
 2024-03,17242113002,5,17242113002,same code
 2024-03,17242113003,3,17242113003,same code
 2024-03,17242113004,24,17242113004,same code
-2024-03,172421181,3,,to match: under a subdistrict or district code only
+2024-03,172421181,3,,"to match by typed name: short code, 0 route localities beneath"
 2024-03,17242210100,103,17242210100,same code
 2024-03,17242210101,5,17242210101,same code
 2024-03,17242210102,28,17242210102,same code
@@ -11983,7 +11983,7 @@ campaign,past_code,kept_households,route_code,rule
 2024-03,17242210411,69,17242210411,same code
 2024-03,17242210412,19,17242210412,same code
 2024-03,17242210413,32,17242210413,same code
-2024-03,172422105,50,,to match: 12 route localities beneath the village code
+2024-03,172422105,50,,"to match by typed name: short code, 12 route localities beneath"
 2024-03,17242210500,35,17242210500,same code
 2024-03,17242210501,25,17242210501,same code
 2024-03,17242210502,33,17242210502,same code
@@ -12077,7 +12077,7 @@ campaign,past_code,kept_households,route_code,rule
 2024-03,17242211411,13,17242211411,same code
 2024-03,17242211412,9,17242211412,same code
 2024-03,17242211500,7,17242211500,same code
-2024-03,172422175,11,,to match: under a subdistrict or district code only
+2024-03,172422175,11,,"to match by typed name: short code, 0 route localities beneath"
 2024-03,17242310100,55,17242310100,same code
 2024-03,17242310101,13,17242310101,same code
 2024-03,17242310102,10,17242310102,same code
@@ -12441,7 +12441,7 @@ campaign,past_code,kept_households,route_code,rule
 2024-03,17252113600,58,17252113600,same code
 2024-03,17252113601,22,17252113601,same code
 2024-03,17252113701,37,17252113701,same code
-2024-03,172521161,46,,to match: under a subdistrict or district code only
+2024-03,172521161,46,,"to match by typed name: short code, 0 route localities beneath"
 2024-03,172521162,17,17252110500,decision: teamhouses ppcupdated and name match
 2024-03,17252210100,37,17252210100,same code
 2024-03,17252210101,21,17252210101,same code
@@ -12661,7 +12661,7 @@ campaign,past_code,kept_households,route_code,rule
 2024-03,17252610801,52,17252610801,same code
 2024-03,17252610802,51,17252610802,same code
 2024-03,17252610803,74,17252610803,same code
-2024-03,172526157,15,,to match: under a subdistrict or district code only
+2024-03,172526157,15,,"to match by typed name: short code, 0 route localities beneath"
 2024-03,17252710100,14,17252710100,same code
 2024-03,17252710101,2,17252710101,same code
 2024-03,17252710102,4,17252710102,same code
@@ -13103,7 +13103,7 @@ campaign,past_code,kept_households,route_code,rule
 2024-03,17262610802,3,17262610802,same code
 2024-03,17262611200,14,17262611200,same code
 2024-03,17262611201,6,17262611201,same code
-2024-03,172626198,96,,to match: under a subdistrict or district code only
+2024-03,172626198,96,,"to match by typed name: short code, 0 route localities beneath"
 2024-03,180121010101,444,180121010101,same code
 2024-03,180121010102,559,180121010102,same code
 2024-03,180121010103,844,180121010103,same code
@@ -13819,7 +13819,7 @@ campaign,past_code,kept_households,route_code,rule
 2024-03,18152111403,20,18152111403,same code
 2024-03,18152111404,9,18152111404,same code
 2024-03,18152111405,9,18152111405,same code
-2024-03,181521229,10,,to match: under a subdistrict or district code only
+2024-03,181521229,10,,"to match by typed name: short code, 0 route localities beneath"
 2024-03,181522010101,758,,"not targeted: DataRun locality off the route, in a route subdistrict"
 2024-03,18152210100,42,18152210100,same code
 2024-03,18152210101,25,18152210101,same code
@@ -13968,9 +13968,9 @@ campaign,past_code,kept_households,route_code,rule
 2024-03,18152212900,44,18152212900,same code
 2024-03,18152213000,79,18152213000,same code
 2024-03,18152213002,5,18152213002,same code
-2024-03,181522218,82,,to match: under a subdistrict or district code only
-2024-03,181522222,66,,to match: under a subdistrict or district code only
-2024-03,181522223,74,,to match: under a subdistrict or district code only
-2024-03,181522224,139,,to match: under a subdistrict or district code only
-2024-03,181522225,76,,to match: under a subdistrict or district code only
-2024-03,181522226,3,,to match: under a subdistrict or district code only
+2024-03,181522218,82,,"to match by typed name: short code, 0 route localities beneath"
+2024-03,181522222,66,,"to match by typed name: short code, 0 route localities beneath"
+2024-03,181522223,74,,"to match by typed name: short code, 0 route localities beneath"
+2024-03,181522224,139,,"to match by typed name: short code, 0 route localities beneath"
+2024-03,181522225,76,,"to match by typed name: short code, 0 route localities beneath"
+2024-03,181522226,3,,"to match by typed name: short code, 0 route localities beneath"

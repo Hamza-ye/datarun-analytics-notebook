@@ -75,8 +75,9 @@ team–warehouse links. (owner)
     place outside the campaign's list was submitted against its subdistrict
     or district code, with the team typing the place name. So a past code that
     is a DataRun locality but not on the route is a place the route does not
-    target; only codes below locality level need matching, by code and typed
-    name (owner, 2026-11-26).
+    target. A code of 11 digits or more is a locality code; a shorter one is a
+    subdistrict or district code standing for a place that was not on the
+    team's list, which only the typed name identifies (owner, 2026-11-26).
 - **Households.** Known across campaigns by the head's name within a
   locality; teams mostly select households by name. Coupon serials change
   every campaign, so they identify a coupon, not a household. The house code,

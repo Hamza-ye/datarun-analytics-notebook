@@ -1,18 +1,14 @@
 """Roadmap A8, step L2: map each past campaign's locality codes onto the route's localities (inputs/itn_locality_crosswalk.csv)
 and give every targeted route locality a status.
 
-A past code reaches a route locality by one rule, in this order:
+A past code reaches a route locality by one rule, in this order (owner, 2026-11-26):
   same code     the code is a targeted locality of the route;
-  decision      a locality-level row of inputs/itn_code_decisions.csv (documented re-codes, reviewable there);
-  not targeted  the code is a DataRun locality the route does not hold: past codes come from the same code system, so
-                the place is simply not on the route (owner, 2026-11-26);
-  by code       the code is not a DataRun locality but relates to one by DataRun's `org_unit.code`, which is unique
-                across all levels: a longer code that extends a locality's code (a sub-locality) goes with that
-                locality; a village code with exactly one route locality beneath it goes with that locality. Either is
-                not targeted when the locality, or every locality beneath the village, is off the route;
-  to match      otherwise: a subdistrict or district code, under which households outside the campaign's list were
-                submitted with a typed place name, or a village code with several route localities beneath it. It is
-                matched by typed name (L2), and a match becomes a decision.
+  decision      a row of inputs/itn_code_decisions.csv (documented re-codes, reviewable there);
+  not targeted  a code of 11 digits or more is a locality code, so off the route it is a place the route does not target,
+                whether or not DataRun holds the code;
+  to match      a shorter code is a subdistrict or district code, used for a place that was not on the team's list; its
+                households are matched by the place name the team typed (L2), and a match becomes a decision. The rule
+                notes how many route localities DataRun holds beneath the code, as a hint.
 Codes outside the route's districts are only counted.
 Household-level decisions (a code split by sub-village, the owner's re-codes) are applied to households in step L3; here
 they only give their target localities a status.
@@ -48,16 +44,11 @@ def main(root, route_csv, decisions_csv, edition, out):
     level5_parent = {r['org_unit_code']: r['parent_code'] for r in tsv(root / ORG_UNITS) if r['org_unit_level'] == '5'}
     level = {r['org_unit_code']: r['org_unit_level'] for r in tsv(root / ORG_UNITS)}
 
-    def parent_locality(code):  # the longest DataRun locality code this code extends
-        for n in range(len(code) - 1, 8, -1):
-            if code[:n] in level5_parent:
-                return code[:n]
-        return None
-
-    beneath = defaultdict(list)  # village-length prefix -> DataRun localities whose code starts with it
+    beneath = defaultdict(list)  # short-code prefix -> DataRun localities whose code starts with it (a hint for matching)
     for c in level5_parent:
-        for n in (8, 9, 10):
+        for n in range(4, 11):
             beneath[c[:n]].append(c)
+
     route_subdistricts = {level5_parent.get(c) for c in route} - {None}
     route_districts = {c[:4] for c in route}
     decisions = list(csv.DictReader(open(decisions_csv, encoding='utf-8')))
@@ -86,26 +77,15 @@ def main(root, route_csv, decisions_csv, edition, out):
         elif code[:4] not in route_districts:
             outside[campaign] += n
             continue
-        elif code in level5_parent:
+        elif len(code) >= 11:
             target = ''
             rule = ('not targeted: DataRun locality off the route, in a route subdistrict'
-                    if level5_parent[code] in route_subdistricts else 'not targeted: DataRun locality in a subdistrict off the route')
-        elif level.get(code) in ('3', '4'):
-            target, rule = '', 'to match: DataRun ' + ('subdistrict' if level[code] == '4' else 'district') + ' code'
-        elif parent_locality(code):
-            parent = parent_locality(code)
-            target, rule = ((parent, 'by code: extends route locality ' + parent) if parent in route
-                            else ('', 'not targeted: extends DataRun locality ' + parent + ', off the route'))
-        elif beneath.get(code):
-            on_route = [c for c in beneath[code] if c in route]
-            if len(on_route) == 1:
-                target, rule = on_route[0], 'by code: the only route locality beneath village code ' + code
-            elif not on_route:
-                target, rule = '', 'not targeted: every DataRun locality beneath the village code is off the route'
-            else:
-                target, rule = '', f'to match: {len(on_route)} route localities beneath the village code'
+                    if level5_parent.get(code) in route_subdistricts else
+                    'not targeted: DataRun locality in a subdistrict off the route' if code in level5_parent else
+                    'not targeted: locality code off the route, not in DataRun')
         else:
-            target, rule = '', 'to match: under a subdistrict or district code only'
+            under = sum(1 for c in beneath.get(code, []) if c in route)
+            target, rule = '', f'to match by typed name: {level.get(code) and "DataRun level " + level[code] or "short"} code, {under} route localities beneath'
         if target:
             reached[target].add(campaign)
         rows.append([campaign, code, n, target, rule])
@@ -119,8 +99,7 @@ def main(root, route_csv, decisions_csv, edition, out):
     print(f'{out}: {len(rows)} past codes in the route districts; kept households outside them by campaign: {dict(outside)}')
     by_rule = Counter()
     for campaign, code, n, target, rule in rows:
-        by_rule[(rule.split(':')[0] if rule.startswith(('same', 'decision', 'by code')) or 'extends DataRun locality' in rule
-                 else rule, campaign)] += n
+        by_rule[(rule.split(':')[0] if rule.startswith(('same', 'decision', 'to match')) else rule, campaign)] += n
     print('kept households by rule and campaign:')
     for (rule, campaign), n in sorted(by_rule.items()):
         print(f'  {rule} | {campaign}: {n}')
