@@ -346,7 +346,8 @@ and L5 then run phase by phase in start order, phase 1 first.
     and Amran campaign ([itn003](provenance/itn003_legacy_sources_2026-11-20.md)). That campaign is conformed first,
     through itn004's stages 1–6, side by side with L1 and L2.
   - **What each household carries:** its source and key, its DataRun entry uid when loaded, its review flag, any
-    planner marks and its crosswalk rule.
+    planner marks (file, column, code), any exclusion decided later (with its reason, kept apart from the planners'),
+    and its crosswalk rule.
   - **Exclusions stay attributes,** never deletions, so any later selection stays possible.
   - Closes when the baseline covers every route locality and reproduces DataRun's entries wherever the load was right.
   - Lands in: the contract (rules); the checkpoint (results); the baseline in `itn_work` on the analytics server, where
