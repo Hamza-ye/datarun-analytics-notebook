@@ -81,6 +81,14 @@ route alone splits the two. A match is graded by how strongly the names say the 
 - **Where the outputs go.** The row-by-row output, with names, stays on the drive (`lists_2026/name_matches.tsv`).
   `inputs/itn_name_matches.csv` keeps codes and keys only.
 - **Run order:** the crosswalk, then `name_match.py`, then the crosswalk again with the matches.
+- **The twelve owner places await GIS staff (owner, 2026-11-26).** The village and the locality look swapped: a
+  village's own settlement in one record and a locality of that name under another village in the other, both in
+  DataRun. The owner has not met this before. Usually, when a subdistrict is targeted in 2026, all its villages are,
+  and a village is in the system whatever its localities.
+  - The list for GIS staff, with codes, DataRun names, households and the question, is
+    `lists_2026/gis_confirmation_village_locality.csv` on the drive: 12 places, 954 households.
+  - Until GIS staff answer, these places stay off the lists. Each answer becomes a row in
+    `inputs/itn_code_decisions.csv`.
 
 **Bayt Al Faqiah, settled by code.** Its 30,668 unresolved Jan 2022 households are DataRun localities the route does not
 hold, so they are not targeted in 2026. Its gap between plan and list (12,588 listed households against 76,960 planned
