@@ -66,6 +66,12 @@ team–warehouse links. (owner)
     built later. Planning documents may list them apart, the village's own
     with an empty locality name; DataRun keeps them under the village's org
     unit, so a locality is not a second level (owner, 2026-11-25).
+  - In DataRun, the main village is the locality written `village-village`
+    (old campaigns left its locality name empty), and its code ends in 00.
+    Its later localities end in 01, 02 and so on and are written
+    `village-locality`. The first 9 digits are the village code. Of 20,315
+    main-village names, 20,258 end in 00 (owner and DataRun's org units,
+    2026-11-26).
   - The link between DataRun and the planning and GIS files is the org unit's
     code, which routes, plans and target files carry as `ppc` or `ppc_code`.
     Older campaigns joined the names into one label, `{village}-{locality or
