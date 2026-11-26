@@ -411,7 +411,6 @@ campaign,past_code,report_key,kept_households,route_code,verdict
 2021-12,18262510302,,15,,not targeted: no same-name locality in the subdistrict
 2021-12,18262510303,,199,,not targeted: no same-name locality in the subdistrict
 2021-12,18262510304,,20,,not targeted: no same-name locality in the subdistrict
-2021-12,18262610109,,100,,not targeted: no same-name locality in the subdistrict
 2022-10,17082131,05a8e01e-f290-4ea3-8584-94f403405cc1,20,,not targeted: same name only off the route
 2022-10,17082131,5db2e8fb-67c6-43ab-821f-327231057e30,72,,not targeted: same name only off the route
 2022-10,17082131,5e6d6cf2-27fc-46b7-a29e-11b9bbb65414,17,,not targeted: same name only off the route
@@ -594,12 +593,6 @@ campaign,past_code,report_key,kept_households,route_code,verdict
 2023-12,1722270010104,,39,,not targeted: no same-name locality in the subdistrict
 2023-12,1722270010105,,16,,not targeted: no same-name locality in the subdistrict
 2023-12,1722270010106,,8,,not targeted: no same-name locality in the subdistrict
-2023-12,17302313509,,3,,not targeted: no same-name locality in the subdistrict
-2023-12,17302313510,,15,,not targeted: no same-name locality in the subdistrict
-2023-12,17302313511,,23,,not targeted: no same-name locality in the subdistrict
-2023-12,17302313512,,64,,not targeted: no same-name locality in the subdistrict
-2023-12,17302313513,,41,,not targeted: no same-name locality in the subdistrict
-2023-12,17302313517,,5,,not targeted: no same-name locality in the subdistrict
 2024-03,15042110101,,130,,not targeted: no same-name locality in the subdistrict
 2024-03,15042110102,,190,,not targeted: no same-name locality in the subdistrict
 2024-03,15042110103,,16,,not targeted: no same-name locality in the subdistrict
@@ -696,7 +689,6 @@ campaign,past_code,report_key,kept_households,route_code,verdict
 2024-03,180922020107,,288,,not targeted: no same-name locality in the subdistrict
 2024-03,181521229,88OYA0FIGLLRWVUBMC4A,10,,not targeted: same name only off the route
 2024-03,181522010101,,758,,not targeted: no same-name locality in the subdistrict
-2024-03,18152210904,,50,,not targeted: no same-name locality in the subdistrict
 2024-03,181522218,XZPGPYPDMST7W0T0YBWS,82,,not targeted: no same-name locality in the subdistrict
 2024-03,181522222,MQIORIE7NOPF0Y50YG6U,66,,not targeted: no same-name locality in the subdistrict
 2024-03,181522223,1COMUHLUEBMRNVKWPYCP,74,,not targeted: no same-name locality in the subdistrict

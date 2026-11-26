@@ -391,7 +391,7 @@ def load_baseline(src, tgt, path):
     count = lambda c: f"CASE WHEN {c} ~ '^\\d+(\\.\\d+)?$' THEN round({c}::numeric)::int END"
     print(psql(f"""\\set ON_ERROR_STOP on
 BEGIN;
-SET LOCAL statement_timeout = '10min';
+SET LOCAL statement_timeout = '30min';  -- the time goes into streaming 70 MB over the link, not into the database
 CREATE TEMP TABLE stage_baseline ({', '.join(c + ' text' for c in BASELINE_COLUMNS)}) ON COMMIT DROP;
 COPY stage_baseline FROM STDIN WITH (FORMAT csv);
 {csv_block(rows)}\\.

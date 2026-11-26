@@ -7,7 +7,10 @@ onto its localities. All counts were measured on 2026-11-26.
   after edition 7, and DataRun production follows it: 13,862 live villages (data-run-api `.review/itn-2026/README.md`,
   "Final route from operations").
   - Against edition 7 it restores team 604's six villages and adds two.
-  - A8 moves to it as edition 8. The counts below are on edition 7.
+  - A8 follows it as edition 8 (`extracted/xlsx/itns_target/Sheet1.tsv`). Edition 8 is edition 7 plus those 8
+    villages, with nothing removed.
+  - The rule table below is on edition 7. Edition 8 moves the 8 villages' past households from not targeted to same
+    code; the status table is on edition 8.
 - **Route:** [route_input.py](../scripts/legacy/route_input.py) writes `inputs/itn_route.csv`.
   - 13,870 rows; 13,864 are targeted, on 13,854 localities (10 localities are split between teams), and 6 are
     excluded.
@@ -42,9 +45,9 @@ Outside the route's districts, kept households are only counted. That covers all
 
 | Phase | Past record (latest campaign) | No past record, plans nets | No past record, plans none |
 | --- | --- | --- | --- |
-| 1 | Jan 2022: 908; Mar 2024: 1,782 | 95 | 19 |
+| 1 | Jan 2022: 909; Mar 2024: 1,783 | 95 | 19 |
 | 2 | Oct 2022: 3,016; Dec 2023: 1,608; Mar 2024: 1,371 | 161 | 98 |
-| 3 | Oct 2022: 292; Dec 2023: 4,379 | 68 | 57 |
+| 3 | Oct 2022: 292; Dec 2023: 4,385 | 68 | 57 |
 
 No route locality is reached by two campaigns under the same code.
 
