@@ -7,6 +7,8 @@ locality of route edition 7 should list, with every exclusion kept as an attribu
   decisions, the conformed histories, the planning copies and the as-built match
   ([itn017](itn017_household_lists_as_built_2026-11-26.md)).
 - **Output:** `lists_2026/baseline_households.tsv` on the drive. It holds household names.
+- **Loaded** into `itn_work.itn_list_household` by `itn.py load-baseline` on 2026-11-26, with the same counts:
+  335,432 households, 324,597 of them in the default selection and 324,261 with a DataRun entry.
 
 ## Rules
 

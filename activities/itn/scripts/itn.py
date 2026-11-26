@@ -23,6 +23,7 @@ Usage:
     python3 activities/itn/scripts/itn.py briefing [--target live|review] [--phase 1|2|3] [--out DIR]
     python3 activities/itn/scripts/itn.py workbook (--officer CODE | --overview) [--target live|review] [--out DIR]
     python3 activities/itn/scripts/itn.py refresh [--target live|rehearsal|review] [--force]
+    python3 activities/itn/scripts/itn.py load-baseline [--file PATH]
 
 Requires only the Python standard library, plus openpyxl for list-health and workbook, and python-pptx for briefing.
 """
@@ -377,6 +378,45 @@ def column_descriptions(errors):
     return out
 
 
+BASELINE_COLUMNS = ['route_version', 'route_phase', 'route_locality_code', 'base_campaign', 'history', 'history_row',
+                    'history_phase', 'past_code', 'planning_code', 'rule', 'household_key', 'visit_key', 'household_name',
+                    'card_number', 'population', 'nets', 'removed_by_review', 'planner_marks', 'our_exclusion',
+                    'our_exclusion_reason', 'datarun_uid', 'datarun_locality', 'default_selection']
+
+
+def load_baseline(src, tgt, path):
+    """Replace itn_list_household with the baseline file (scripts/legacy/list_baseline.py, roadmap A8 L3), in one
+    transaction. The file holds household names and stays on the drive; only its rows travel, to the analytics server."""
+    with open(path, encoding='utf-8', newline='') as f:
+        reader = csv.reader(f, delimiter='\t')
+        header = next(reader)
+        if header != BASELINE_COLUMNS:
+            sys.exit(f'{path}: the header must be {",".join(BASELINE_COLUMNS)}; rebuild it with list_baseline.py')
+        rows = list(reader)
+    names = ', '.join(BASELINE_COLUMNS)
+    count = lambda c: f"CASE WHEN {c} ~ '^\\d+(\\.\\d+)?$' THEN round({c}::numeric)::int END"
+    print(psql(f"""\\set ON_ERROR_STOP on
+BEGIN;
+SET LOCAL statement_timeout = '10min';
+CREATE TEMP TABLE stage_baseline ({', '.join(c + ' text' for c in BASELINE_COLUMNS)}) ON COMMIT DROP;
+COPY stage_baseline FROM STDIN WITH (FORMAT csv);
+{csv_block(rows)}\\.
+DELETE FROM :"tgt".itn_list_household;
+INSERT INTO :"tgt".itn_list_household ({names})
+SELECT route_version, nullif(route_phase, '')::smallint, route_locality_code, base_campaign, history, history_row::int,
+       nullif(history_phase, ''), nullif(past_code, ''), nullif(planning_code, ''), nullif(rule, ''), nullif(household_key, ''),
+       nullif(visit_key, ''), nullif(household_name, ''), nullif(card_number, ''), {count('population')}, {count('nets')},
+       removed_by_review = 'yes', nullif(planner_marks, ''), nullif(our_exclusion, ''), nullif(our_exclusion_reason, ''),
+       nullif(datarun_uid, ''), nullif(datarun_locality, ''), default_selection = 'yes'
+FROM stage_baseline;
+ANALYZE :"tgt".itn_list_household;
+SELECT format('itn_list_household: %s households on %s localities; %s in the default selection; %s with a DataRun entry',
+              count(*), count(DISTINCT route_locality_code), count(*) FILTER (WHERE default_selection),
+              count(datarun_uid)) FROM :"tgt".itn_list_household;
+COMMIT;
+""", src, tgt, tuples=True).rstrip())
+
+
 def csv_block(rows):
     buf = io.StringIO()
     csv.writer(buf, lineterminator='\n').writerows(rows)
@@ -661,6 +701,8 @@ def main():
     p = sub.add_parser('refresh', help='run itn_refresh() once and show its log row')
     p.add_argument('--target', choices=TARGETS, default='live')
     p.add_argument('--force', action='store_true', help='refresh even without newer source rows or while a sync settles')
+    p = sub.add_parser('load-baseline', help='load the A8 baseline of the 2026 household lists from the drive (live)')
+    p.add_argument('--file', type=Path, help='baseline file (default: the drive, lists_2026/baseline_households.tsv)')
     p = sub.add_parser('describe', help='publish inputs/itn_column_descriptions.csv only (column texts), on any target')
     p.add_argument('--target', choices=TARGETS, default='live')
     for name in ('build', 'load-inputs', 'check'):
@@ -713,6 +755,8 @@ def main():
         print(refresh(src, tgt, args.force))
     elif args.command == 'describe':
         describe(src, tgt)
+    elif args.command == 'load-baseline':
+        load_baseline(src, tgt, args.file or DRIVE / 'itns-campaign-legacy-dbs' / 'lists_2026' / 'baseline_households.tsv')
     elif args.command == 'list-health':
         list_health(src, tgt, args.phase, args.out)
     elif args.command == 'load-inputs':

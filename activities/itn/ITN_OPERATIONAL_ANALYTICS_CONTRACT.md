@@ -500,6 +500,7 @@ next to a recent refresh time.
 | `itn_household_pair` | materialized view, unique index on `pair_key` and `side`; refreshed with the facts | candidate pair of household rows, per follow-up side |
 | `itn_household_fact_v`, `itn_locality_progress_v`, `itn_team_progress_v`, `itn_household_pair_v` | views over the materialized views, so Excel's Power Query reaches them by navigation and its filters run in the database | as their materialized views |
 | `itn_parameter`, `itn_officer_team`, `itn_column_description`, `itn_past_locality`, `itn_list_source` | tables, tracked inputs | parameter; team; output column; past campaign, phase and locality; locality and list source |
+| `itn_list_household` (A8) | table: the baseline of the 2026 household lists, loaded only by `itn.py load-baseline` from the drive ([itn020](provenance/itn020_household_list_baseline_2026-11-26.md)). It holds household names. | route edition, history and history row |
 | `itn_locality_lineage` (D3) | view: past campaigns and 2026 alike, the plan, the list and its source (2026), the households recorded and kept, and how the locality stands against the 2026 route | campaign, phase and locality |
 | `itn_column_text` | view: each output column's label and description, thresholds filled in; published as column comments | output column |
 | `itn_distribution_day` | view | phase and distribution day |

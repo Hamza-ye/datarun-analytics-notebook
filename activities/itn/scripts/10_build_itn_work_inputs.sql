@@ -107,6 +107,38 @@ COMMENT ON TABLE :"tgt".itn_list_source IS
   'scripts/legacy/locality_lineage.py into activities/itn/inputs/itn_list_source.csv and loaded only by itn.py '
   'load-inputs.';
 
+CREATE TABLE IF NOT EXISTS :"tgt".itn_list_household (
+    route_version text NOT NULL,
+    route_phase smallint,
+    route_locality_code text NOT NULL,
+    base_campaign text NOT NULL,
+    history text NOT NULL,
+    history_row integer NOT NULL,
+    history_phase text,
+    past_code text,
+    planning_code text,
+    rule text,
+    household_key text,
+    visit_key text,
+    household_name text,
+    card_number text,
+    population integer,
+    nets integer,
+    removed_by_review boolean NOT NULL,
+    planner_marks text,
+    our_exclusion text,
+    our_exclusion_reason text,
+    datarun_uid text,
+    datarun_locality text,
+    default_selection boolean NOT NULL,
+    loaded_at timestamptz NOT NULL DEFAULT now(),
+    PRIMARY KEY (route_version, history, history_row)
+);
+COMMENT ON TABLE :"tgt".itn_list_household IS
+  'The baseline of the 2026 household lists (roadmap A8): every household each route locality should list, from its '
+  'latest campaign''s reviewed record, with review removals, planner marks and our own exclusions kept as attributes. '
+  'Built on the drive by scripts/legacy/list_baseline.py and loaded only by itn.py load-baseline. It holds household names.';
+
 CREATE TABLE IF NOT EXISTS :"tgt".itn_refresh_log (
     run_id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     started_at timestamptz NOT NULL DEFAULT now(),
