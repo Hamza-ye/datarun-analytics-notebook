@@ -1,0 +1,8 @@
+campaign,code_in,past_code,route_code,scope,rule,households,decided
+2021-12,history,18172421200,18172410500,locality,name match in the same subdistrict,24,data-run-api agent; loaded 2026-11-23 (load-files build: decision 6)
+2024-03,history,172521162,17252110500,locality,teamhouses ppcupdated and name match,17,data-run-api agent; loaded 2026-11-23 (codes to confirm: 1a row 1)
+2024-03,history,180421091,18042110300,locality,teamhouses ppcupdated,204,data-run-api agent; loaded 2026-11-23 (codes to confirm: 1a row 6)
+2024-03,teamhouses_mar2024,172525150,17252510800,household,teamhouses ppcupdated by sub-village,108,data-run-api agent; loaded 2026-11-23 (codes to confirm: 1a row 2)
+2024-03,teamhouses_mar2024,172525150,17252510804,household,teamhouses ppcupdated by sub-village,59,data-run-api agent; loaded 2026-11-23 (codes to confirm: 1a row 3)
+2023-12,plan_hajjah_2023,170622117,17062211739,household,owner re-code of planning-file rows,11,owner; loaded 2026-11-23
+2023-12,plan_hajjah_2023,1706221192,17062211933,household,owner re-code of planning-file rows,14,owner; loaded 2026-11-23
