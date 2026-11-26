@@ -59,9 +59,45 @@ copies.
 - **Evidence only:** the Amran and Hajjah 2026 planning file. It copies the household sheet, but its exclusion columns
   differ from the review ([itn017](itn017_household_lists_as_built_2026-11-26.md), leads).
 
-## Next
+## Stages 4 to 6: linked, conformed and validated
 
-- **Stage 4:** set the corrected team and day against the recorded values.
-- **Stage 5:** conform into `history/oct2022/` (`households.tsv`, `visits.tsv`), following the
-  [history schema](../HOUSEHOLD_HISTORY_SCHEMA.md).
-- **Stage 6:** validate against the plan and DataRun's org units.
+- **Stage 4, links.** There is no separate raw copy. The review's edits sit in the same sheet:
+  - the corrected team differs from the recorded one on 679 rows;
+  - the corrected day is the recorded day, written as an ordinal.
+- **Stage 5, conformed.** [conform_oct2022.py](../scripts/legacy/conform_oct2022.py) writes `history/oct2022/` on the
+  drive.
+
+  | | Rows | Kept | Removed | Kept people | Kept nets |
+  | --- | --- | --- | --- | --- | --- |
+  | Households | 63,522 | 61,868 | 1,654 | 560,758 | 269,271 |
+
+  | Visit source and status | Visits | Kept households |
+  | --- | --- | --- |
+  | Village report, DONE (`full`) | 3,508 | 57,409 |
+  | Village report, IN_PROGRESS (`partial`) | 151 | 4,450 |
+  | Village report, REASSIGNED (covered by another team) | 42 | 0 |
+  | Village report, CANCELLED (displaced) | 42 | 0 |
+  | Households only: the reports the review removed, and one keyless visit for the 9 rows without a submission | 32 | 9 |
+
+- **Stage 6, validated** by [validate_oct2022.py](../scripts/legacy/validate_oct2022.py).
+  - **Reports:** they equal their kept households on 3,653 of 3,658 reports by houses, 3,643 by nets and 3,652 by
+    people.
+  - **Plan:** kept nets are 104% of the planned 258,551. 3,458 planned localities have kept households, and 9 localities
+    with kept households are not planned.
+  - **Locality codes:**
+
+    | Kept households' localities | Localities | Kept households |
+    | --- | --- | --- |
+    | DataRun localities on route edition 7 | 3,308 | 58,197 |
+    | DataRun localities off the route | 150 | 3,250 |
+    | Codes DataRun does not hold | 9 | 421 |
+
+    Codes other than 11 digits: 12 digits on 8 localities, 8 digits on 4, 9 digits on 5, 13 digits on 3.
+  - **Household keys on two rows:** 735. In 699 the review removed one copy, in 16 it kept both, and in 20 it removed
+    both.
+  - **Against the 2026 planning copy:** 3,933 kept households carry a planning mark, and 348 removed rows carry none.
+
+## Where this lands
+
+- **Roadmap A8, L3:** Oct 2022 is the reviewed base of the 3,310 route localities that the Amran and Hajjah file covers.
+- **The D3 locality lineage:** `locality_lineage.py` gains campaign 2022-10, with A8's L6.

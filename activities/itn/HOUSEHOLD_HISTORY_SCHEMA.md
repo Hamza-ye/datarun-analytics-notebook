@@ -114,6 +114,9 @@ Columns that apply only to some campaigns are blank elsewhere.
 
 - **Kobo campaigns have no DataRun assignments.** So `assignment_uid`, `team_uid` and `org_unit_matches_assignment` are blank, and `assignment_team_code` holds the planned team from the report. `input_method_raw` holds Kobo's `add_house`. A household's `org_unit_code` comes from its own row: `ppcc` in Mar 2024, `ucode` in Dec 2023, and `ucode` (else `ppcc`) in 2021–22.
 - **2021–22** has campaign code `2021-12` (folder `dec2021/`) and phases 1 and 2. Its village reports carry no review flag, so `visit_removed_by_review` is blank.
+- **Oct 2022 Hajjah and Amran** has campaign code `2022-10` (folder `oct2022/`) and one phase, 1. Its village reports
+  carry no review flag; the sheet keeps only kept reports, so the reports the review removed appear as `households only`
+  visits. Statuses map as for 2021–22.
 - **Dec 2023 has a single phase**, so `phase` is blank. Reports and households imported twice into Access appear once. The kept copy is used, and a row counts as removed only when every copy is excluded.
 - **Households (Dec 2024).** `visit_key_source` is `review`, or `raw item parent` when the review row has no submission id and its linked raw item supplies it. It is empty when neither has one.
 - **Households (Mar 2024).**
@@ -137,6 +140,13 @@ Columns that apply only to some campaigns are blank elsewhere.
   - `house_uuid_rows`: phase 2 rows sharing the household id.
   - Phase 1's review annotations: `review_coverage_status`, `review_targeted`, `review_code_problem` and `review_target_type`.
   - `copy_2024_src_row`, `ppc2024` and `ppc2024target`: the matching row of the later working copy `houses_new_hamza` and its 2024 planning columns.
+- **Households (Oct 2022).**
+  - `ppcc_raw`, `kobo_index` and `house_uuid_rows`, as for 2021–22.
+  - The review's columns: `review_team_code` (the corrected team), `review_coverage_status`, and `review_totals_flag`
+    (1 = the report's totals did not equal the village totals).
+  - `in_2026_planning_copy` and `planning_exclude`: membership of the Amran and Hajjah 2026 planning workbook, matched
+    by household key and position among the key's rows, with its exclusion marks (`exclude`, `excluded = 1`,
+    `excludefinal`).
 - **Visits (2021–22).**
   - `visit_source`: `village report`, or `households only` for a submission that households reference but no village sheet holds.
   - `report_copies`, `submitted_at`, `houses_remaining`, `not_complete_reason` and `reported_*`.
