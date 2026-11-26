@@ -43,16 +43,29 @@ Outside the route's districts, kept households are only counted. That covers all
 
 No route locality is reached by two campaigns under the same code.
 
-## To match by typed name
+## Matched by typed name
 
-35 codes under 11 digits hold 1,821 kept households. Each is matched by the place name the team typed, against the route
-localities in that subdistrict or district:
+[typed_name_match.py](../scripts/legacy/typed_name_match.py) compares each typed place under a short code with the route
+localities beneath the code's subdistrict or district. It uses edition 7's village, sub-village and PPD names, and
+DataRun's locality names. Its row-by-row output stays on the drive (`lists_2026/typed_name_matches.tsv`), because some
+typed names are family names.
 
-- a match becomes a row in `inputs/itn_code_decisions.csv`;
-- no match means the place is not targeted;
-- only cases the names cannot settle go to the owner.
+| Outcome | Typed places | Kept households |
+| --- | --- | --- |
+| Matches no route locality, so not targeted | 59 | 1,615 |
+| A partial overlap that turns out to be another locality of the same village, so not targeted | 6 | 108 |
+| No typed name on its reports or rows: place unknown, not listed (code 172226) | 3 | 44 |
+| For the owner: a possible match the names cannot settle | 3 | 54, in 3 codes holding 127 |
 
-The 498 route localities without a past record plan 25,070 nets.
+The settled outcomes are rows of `inputs/itn_code_decisions.csv` with an empty route code: 32 codes, 1,694 households.
+
+**For the owner,** three Oct 2022 places:
+
+- **Code 290129123, typed القصبه (32 households).** It may be the route's 29012910402, غول القصبه in المجزعه. The code's
+  other 73 households match nothing.
+- **Code 290724142, typed حدبه المض (17).** It may be 29072412208, الحدبه in عشار.
+- **Code 290724143, typed الكوله (5).** Two route localities carry the name: 29072411205 in ذوقزان and 29072412205 in
+  عشار.
 
 **Bayt Al Faqiah, settled by code.** Its 30,668 unresolved Jan 2022 households are DataRun localities the route does not
 hold, so they are not targeted in 2026. Its gap between plan and list (12,588 listed households against 76,960 planned

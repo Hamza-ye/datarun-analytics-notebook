@@ -3,7 +3,8 @@ and give every targeted route locality a status.
 
 A past code reaches a route locality by one rule, in this order (owner, 2026-11-26):
   same code     the code is a targeted locality of the route;
-  decision      a row of inputs/itn_code_decisions.csv (documented re-codes, reviewable there);
+  decision      a row of inputs/itn_code_decisions.csv (documented re-codes, or an empty route code for a place found
+                not targeted, such as a typed name that matches no route locality; reviewable there);
   not targeted  a code of 11 digits or more is a locality code, so off the route it is a place the route does not target,
                 whether or not DataRun holds the code;
   to match      a shorter code is a subdistrict or district code, used for a place that was not on the team's list; its
@@ -70,8 +71,9 @@ def main(root, route_csv, decisions_csv, edition, out):
         decision = by_locality.get((campaign, code))
         if code in route:
             target, rule = code, 'same code'
-        elif decision:
-            target, rule = decision['route_code'], 'decision: ' + decision['rule']
+        elif decision:  # an empty route code records a decision that the place is not targeted
+            target = decision['route_code']
+            rule = ('decision: ' if target else 'not targeted (decision): ') + decision['rule']
         elif by_household.get((campaign, code)):
             target, rule = '', 'decision: household level, applied in L3 (to ' + ' '.join(by_household[(campaign, code)]) + ')'
         elif code[:4] not in route_districts:
