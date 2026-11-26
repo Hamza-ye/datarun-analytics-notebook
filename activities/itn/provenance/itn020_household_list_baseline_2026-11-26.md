@@ -46,6 +46,10 @@ locality of route edition 7 should list, with every exclusion kept as an attribu
 
 ## Differences for L4
 
+[list_review.py](../scripts/legacy/list_review.py) writes them, with names, to `lists_2026/l4_review.xlsx` on the
+drive. Its sheets are a summary per phase and district, the households to add, the entries to review and the places
+awaiting GIS staff. L4 closes when the owner has decided each item.
+
 | Difference | Entries or households |
 | --- | --- |
 | Default-selection households DataRun does not list | 342. They include 109 from the three exact name matches; the rest are Dec 2023 112, Mar 2024 95, Jan 2022 17, Oct 2022 9 |
