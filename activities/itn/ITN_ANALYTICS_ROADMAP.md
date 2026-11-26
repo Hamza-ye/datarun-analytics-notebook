@@ -148,6 +148,9 @@ and nothing is stored that a sibling relation can compute.
 - **No production changes or migration.**
   - No writes to DataRun or its synced `public` tables: no form, assignment,
     team, user or data changes, and no imports.
+  - One exception, A8 (owner, 2026-11-26): the 2026 household lists are
+    published from the A8 register through data-run-api's reference loader,
+    staging first and production on the owner's go.
   - The legacy household migration package is paused. Analytics follows
     DataRun.
 - **No formal triage categories or rules.** Reports show measures and
@@ -313,6 +316,61 @@ proposed defaults for the owner or the operation room to confirm.
 | A5 | **Rehearsal set:** a generator that writes contract-shaped rows into a rehearsal schema, never `public`, plus the 13 staging fixtures | Built 2026-11-24 (`itn.py rehearsal`); B-level cases added with B1. Past campaigns replayed on the 2026 route since 2026-11-25 ([itn012](provenance/itn012_past_campaign_replay_2026-11-25.md)); Dec 2024 replayed on its own configuration is compared with the operation room's summaries ([itn013](provenance/itn013_dec2024_replay_validation_2026-11-25.md)) | A2 | The cases are listed after this table. Every metric has at least one case with a known answer. A cross-grain check confirms that campaign, locality and household sums agree. An officer list with a duplicated team must fail its check. |
 | A6 | **One refresh command and its schedule** | Done 2026-11-24: `itn_refresh()`, timer installed on postgresql.lab, every 10 minutes ([itn011](provenance/itn011_itn_work_build_2026-11-24.md)) | A4 | See the A6 conditions after this table. |
 | A7 | **Household list health:** a tracked read-only query per locality: names on the list, localities without names, repeated names after normalisation, names on units that are not 2026 assignments | Built 2026-11-24 ([itn011](provenance/itn011_itn_work_build_2026-11-24.md)); run per phase before its field work | A3 | Exported to Excel with a short summary for the owner, and run for each phase before its field work. No stored object. |
+| A8 | **The 2026 household lists:** a clean register of the households each route locality should list, built from the route and the past campaigns' reviewed records, from which DataRun's staging and production lists are published | P0. In progress since 2026-11-26: the lists in DataRun are not fully reviewed, so a clean register comes first and DataRun follows from it (owner). Steps below. | A3; D3's past-campaign lineage; route edition 7 | Every list entry on the phones traces to its register row and source. Every route locality has a list or a stated reason. Every correction is a recorded decision. |
+
+**A8 steps.** One step closes before the next opens; L1 and L2 can run side by side. L1 to L3 cover every phase, and L4
+and L5 then run phase by phase in start order, phase 1 first.
+
+- **Where things stand (2026-11-26).** DataRun holds 324,537 pre-campaign entries on 13,356 ITNS2026 localities, from
+  three loads:
+  - 2026-11-18: the Hajjah and the Amran and Hajjah planning files;
+  - 2026-11-23: four files the data-run-api agent built (Mar 2024 teamhouses with its `ppcupdated` codes, the reviewed
+    Jan 2022 and Dec 2023 histories, and the owner's two re-codes), plus the recovered rounded codes of four Mustaba
+    localities;
+  - 2026-11-24: 24 more recovered households.
+
+  The build notes are in `data-run-api/.review/itn-2026/` (2026-11-23 and 2026-11-24). No user was linked to an
+  ITNS2026 team at the last sync, so entries can still be removed: the loader's undo works only until phones sync.
+- **L1, as built.** Match every DataRun entry to the load-file row it came from (the loader derives each uid from the
+  row's source key), and that row to its reviewed past household.
+  - Closes when every entry is matched or listed as unmatched, with counts per load.
+  - Lands in: a provenance checkpoint; the row table on the analytics server, where names already are.
+- **L2, route and code crosswalk.** Route edition 7 becomes a versioned, name-free input. A crosswalk maps past locality
+  codes to route localities, with the rule and evidence for each (same code, rounded code recovered, `ppcupdated`,
+  owner re-code, subdistrict-level code, name match, unresolved), starting from the data-run-api agent's findings.
+  - Closes when every route locality has a status: past record found (which campaign), no past record, or unresolved
+    for the owner.
+  - Lands in: tracked inputs; the contract (Inputs) once accepted.
+- **L3, the register.**
+  - **Which households:** for each route locality, those of the latest campaign that covered it (an earlier one when
+    the latest did not), from its reviewed record. The Amran and Hajjah file is used where it is the only source,
+    marked untraced.
+  - **What each household carries:** its source and key, its DataRun entry uid when loaded, its review flag, any
+    planner marks and its crosswalk rule.
+  - **Exclusions stay attributes,** never deletions, so any later selection stays possible.
+  - Closes when the register covers every route locality and reproduces DataRun's entries wherever the load was right.
+  - Lands in: the contract (rules); the checkpoint (results); the register on the analytics server.
+- **L4, review.** The differences between the register and DataRun become fixes per locality: missing, extra, wrong
+  locality, wrong review level. Each comes as a name-free summary in `itn_work` and a per-locality workbook with names
+  on the drive.
+  - Closes when the owner has decided each fix.
+  - Lands in: the checkpoint (decisions); inputs where a decision is data.
+- **L5, publish.** A selection from the register is exported for data-run-api's loader, then checked (`--check`),
+  loaded to staging, tested by the owner, and loaded to production on the owner's go.
+  - The default selection is today's intended state: reviewed households, with the planners' marks applied where a
+    planning file covers the locality.
+  - A household keeps its existing uid, so phones never get it twice.
+  - Removals happen only before users are linked.
+  - Closes per phase when DataRun equals the selection.
+- **L6, analytics.** The register replaces `itn_list_source` as the 2026 side of the locality lineage (D3).
+  - Closes when the D3 view reads the register.
+
+**Suggested, not in A8 until the owner opens them:**
+
+- a different exclusion policy (publishing planner-excluded households, or excluding more): a selection on the
+  register, decided after L4;
+- route versions feeding the other analytics;
+- the register in the household checks, for example a new household that matches an excluded list household.
 
 **A5 cases:**
 
@@ -457,7 +515,7 @@ on the 2026 configuration, as the test-data guardrail sets out (owner,
 | --- | --- | --- | --- | --- |
 | D1 | **Review pass support:** flagged rows filtered from the facts, plus a review workbook via [data_submission_review](../../upstream/data_submission_review/README.md) | P1 | B4, B5 | Every flagged row is included with its lineage. There is no write-back. |
 | D2 | **Phase and campaign reports:** a bilingual deck and a dashboard page | P1 | B1–B5 | Plan against achieved, coverage and a quality summary. Late uploads keep changing the numbers, so each report is frozen with its "as of" time. Delivered within [7] days of each phase's end and [14] days of the campaign's. |
-| D3 | **Locality lineage and exclusion impact:** each past campaign's plan, households recorded and kept, how the 2026 lists trace to them, the exclusions' impact, and the past localities the 2026 route left out | P1. Built 2026-11-26: `itn_locality_lineage` on the live surface, from the extracts, the conformed histories and the candidate lists ([itn016](provenance/itn016_locality_lineage_2026-11-26.md)) | A3; the extracts ([itn003](provenance/itn003_legacy_sources_2026-11-20.md)) and conformed histories (itn004–itn008) | Each 2026 list traces to its source and base campaign; the localities with the largest cuts, and the past localities left off the route by district, are listed. A 2026 list row is traced to the past row it was copied from by that row's key; outputs stay aggregates by locality. |
+| D3 | **Locality lineage and exclusion impact:** each past campaign's plan, households recorded and kept, how the 2026 lists trace to them, the exclusions' impact, and the past localities the 2026 route left out | P1. Built 2026-11-26: `itn_locality_lineage` on the live surface, from the extracts, the conformed histories and the candidate lists ([itn016](provenance/itn016_locality_lineage_2026-11-26.md)). Its 2026 side matched DataRun's lists to files by counts; A8 replaces it (L6) | A3; the extracts ([itn003](provenance/itn003_legacy_sources_2026-11-20.md)) and conformed histories (itn004–itn008) | Each 2026 list traces to its source and base campaign; the localities with the largest cuts, and the past localities left off the route by district, are listed. A 2026 list row is traced to the past row it was copied from by that row's key; outputs stay aggregates by locality. |
 | D4 | **Historical insights pass:** past campaigns' own metrics, as a focused pass of its own: history per locality, pace, name and list-matching issues, data-entry patterns by user (as codes). Read from the conformed histories (itn004–itn008) on each campaign's own structure, starting from the locality lineage (D3); the replays mapped onto the 2026 route are test data, not this model. Presentation follows in the design pass (owner, 2026-11-26) | P2 | Owner go-ahead | Comparisons by locality code and aggregate only, never by household key across campaigns. |
 
 ### Order of work
@@ -465,6 +523,7 @@ on the 2026 configuration, as the test-data guardrail sets out (owner,
 The order follows dependencies only.
 
 ```text
+0. A8 household lists, now: before users are linked to the teams, phase 1 first (owner, 2026-11-26)
 1. B8.0 Excel connection test on an operation-room machine (owner/IT; runs beside everything else)
 2. A2 contract (owner review)   ->  A3 interface view  ->  A4 facts, tested on A5;  A7 list health per phase
 3. A6 refresh command           ->  B1 progress view, B2/B3 metrics, B4/B5 flags, B6 officer list

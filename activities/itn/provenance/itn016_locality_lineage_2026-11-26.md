@@ -33,7 +33,16 @@ DataRun list of a 2026 route locality.
 | 2024-03 | 3 | 2,033 | 406,500 | 1,990 | 91,058 | 90,612 | 376,288 | 46,285 | 8 |
 | 2024-12 | 1–3 | 20,104 | 1,618,500 | 19,473 | 410,572 | 402,191 | 1,601,772 | none on the 2026 route | – |
 
-## The 2026 lists, by source
+## The 2026 list sources, matched by counts
+
+This section matches DataRun's lists to candidate files by locality counts.
+
+- **The 2026-11-18 load:** it is the two planning files (`plan_hajjah_2023`, `plan_amran_hajjah`), and the extractor
+  rule below reproduces it.
+- **The 2026-11-23 load:** built by the data-run-api agent from teamhouses (`ppcupdated` codes) and the reviewed Jan 2022
+  and Dec 2023 histories (`data-run-api/.review/itn-2026/`, 2026-11-23). So the `plan_mar2024` and `cand_` rows describe
+  candidate files, not what DataRun holds, and their review counts say nothing about the lists.
+- **Row-level attribution** is roadmap A8, step L1.
 
 | Source | Built from | Localities | Households | Excluded | Repeated | Rest: kept / removed / not found in the base | DataRun list | Localities differing |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -56,9 +65,9 @@ localities that are off the route.
 - **The base level is the reviewed record.** The Hajjah file holds 114,383 kept Dec 2023 households and one removed;
   the Mar 2024 target sheet holds 106,953 kept and two removed.
 - **The planners' exclusions are a layer of their own.** None of the 4,771 Hajjah exclusions repeats a review removal.
-- **Review removals on DataRun lists: 233.** 231 come from the Jan 2022 working copy (`houses_new_hamza`), where the
-  review's `exclude` was reset to 0. They are households the review removed with no kept copy; the extractor already
-  dropped the 729 identical repeats.
+- **The Jan 2022 candidate file holds 231 review-removed households** (`houses_new_hamza`, where the review's `exclude`
+  was reset to 0). That file was not loaded: the data-run-api agent loaded the reviewed history, without the 233
+  households the review removed in scope.
 - **The Dec 2023 raw candidates' exclusion column is that review's flag.** All 42 of their excluded rows are review
   removals.
 - **Codes.**
@@ -75,11 +84,12 @@ localities that are off the route.
 
 - **List sources off the route:** 575 list-source localities, holding 10,127 households after exclusions, are not
   ITNS2026 localities.
-- **Lists differing from their source:** 75 of 13,394 localities differ, with 956 fewer and 275 more households in
-  DataRun; 64 of them are Jan 2022 candidates.
+- **Lists differing from their count-matched source:** 75 of 13,394 localities differ, with 956 fewer and 275 more
+  households in DataRun. 64 of them are Jan 2022 localities, loaded from the reviewed history rather than the candidate
+  file.
 - **Lists missing or untraced:**
   - 328 route localities plan 25,402 nets with no list.
-  - 13 route localities hold a list of 564 households from no known source.
+  - 13 route localities hold a list of 564 households that no count-matched file explains (A8 L1).
 - **Past localities the route left out, within its districts:** 460 localities hold 50,624 kept households, and none of
   those households reached a 2026 list under another code.
 
@@ -102,10 +112,10 @@ localities that are off the route.
 
 ## Open items
 
-| Item | For |
-| --- | --- |
-| The 460 past localities off the route: dropped, or covered under other codes? If covered, their 50,624 households are missing from the 2026 lists. | Owner, operations |
-| The 233 review-removed households on DataRun lists (231 in five Hudaydah districts): remove them from the lists. | Owner (a production change) |
-| The 328 route localities planning 25,402 nets with no list: teams will add every household as new. | Owner |
-| The 575 list-source localities off the route, including the 194 Ku'aydinah rows of `1720000000000`. | Owner |
-| Where the Amran and Hajjah file's households come from. | Owner |
+They move into roadmap A8 and are settled there:
+
+- the past localities off the route (L2, crosswalk);
+- the localities with no list (L2 and L3);
+- the Ku'aydinah rows of `1720000000000`, a town missing from the route according to the data-run-api agent's 2026-11-24
+  scan (L2);
+- where the Amran and Hajjah file's households come from (L3; owner).
