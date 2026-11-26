@@ -1,5 +1,5 @@
--- Checks of itn_locality_lineage (roadmap D3): its key, how each 2026 list traces to its source and base campaign,
--- and the past localities the 2026 route left out. Quality rows are listed; none stops the build. Read-only.
+-- Checks of itn_locality_lineage (roadmap D3): its key, the 2026 baseline against DataRun's lists, and the past
+-- localities the route left out. Quality rows are listed; none stops the build. Read-only.
 
 \set ON_ERROR_STOP on
 BEGIN;
@@ -13,81 +13,64 @@ SELECT 'one row per campaign, phase and locality', 'integrity',
 FROM lineage;
 
 INSERT INTO itn_check
-SELECT 'DataRun lists equal their source after exclusions and repeats', 'quality', count(*) FILTER (WHERE list_gap <> 0),
-       format('%s of %s localities; %s households fewer, %s more in DataRun',
+SELECT 'DataRun lists equal the baseline selection', 'quality', count(*) FILTER (WHERE list_gap <> 0),
+       format('%s of %s route localities; %s households fewer, %s more in DataRun',
               count(*) FILTER (WHERE list_gap <> 0), count(*),
               coalesce(-sum(list_gap) FILTER (WHERE list_gap < 0), 0), coalesce(sum(list_gap) FILTER (WHERE list_gap > 0), 0))
-FROM lineage WHERE campaign = '2026' AND list_gap IS NOT NULL;
+FROM lineage WHERE campaign = '2026' AND route_status = 'on route' AND list_gap IS NOT NULL;
 
 INSERT INTO itn_check
-SELECT '2026 list sources on the route', 'quality', count(*),
-       format('%s list-source localities with %s households after exclusions are not ITNS2026 localities',
-              count(*), coalesce(sum(source_households - excluded_households - duplicate_households), 0))
-FROM lineage WHERE campaign = '2026' AND route_status <> 'on route';
-
-INSERT INTO itn_check
-SELECT 'route localities planning nets have a list', 'quality', count(*),
-       format('%s localities plan %s nets with no DataRun list', count(*), coalesce(sum(planned_nets), 0))
+SELECT 'route localities planning nets have a past record', 'quality', count(*),
+       format('%s localities plan %s nets with no baseline household', count(*), coalesce(sum(planned_nets), 0))
 FROM lineage WHERE campaign = '2026' AND route_status = 'on route' AND planned_nets > 0
-  AND coalesce(listed_households, 0) = 0;
+  AND coalesce(baseline_households, 0) = 0;
 
 INSERT INTO itn_check
-SELECT 'households the past review removed stay off the 2026 lists', 'quality', coalesce(sum(n), 0),
-       string_agg(format('%s: %s', list_source, n), ', ' ORDER BY list_source)
-FROM (SELECT list_source, sum(base_removed_households) AS n
-      FROM lineage WHERE campaign = '2026' AND route_status = 'on route' AND base_removed_households > 0
-      GROUP BY list_source) x;
+SELECT 'baseline localities are assigned in DataRun', 'quality', count(*),
+       format('%s route-edition localities with %s baseline households have no DataRun assignment', count(*),
+              coalesce(sum(baseline_households), 0))
+FROM lineage WHERE campaign = '2026' AND route_status = 'route edition only, not assigned in DataRun';
 
 INSERT INTO itn_check
-SELECT 'past localities with kept households are on the 2026 route', 'quality', count(DISTINCT locality_code),
-       format('%s localities in the route''s districts hold %s kept households; %s of those households reached a 2026 '
-              'list under another code', count(DISTINCT locality_code), sum(kept_households), sum(carried_households))
-FROM lineage
-WHERE campaign <> '2026' AND kept_households > 0 AND route_status NOT IN ('on route', 'outside the route''s districts');
+SELECT 'DataRun lists only selected households', 'quality', count(*),
+       format('%s DataRun entries sit on baseline households outside the default selection', count(*))
+FROM :"tgt".itn_list_household
+WHERE datarun_uid IS NOT NULL AND NOT default_selection
+  AND route_version = (SELECT max(route_version::int)::text FROM :"tgt".itn_list_household);
 
 SELECT check_name, severity, failing, coalesce(left(sample, 200), '') AS sample FROM itn_check ORDER BY severity, check_name;
 
-\echo 'The 2026 lists by source: households in the source, excluded and repeated, the rest traced to the base campaign'
-SELECT list_source, list_base_campaign AS base, count(*) AS localities, sum(source_households) AS households,
-       sum(excluded_households) AS excluded, sum(duplicate_households) AS repeated,
-       sum(source_households - excluded_households - duplicate_households) AS loaded,
-       sum(base_kept_households) AS base_kept, sum(base_removed_households) AS base_removed,
-       sum(source_households - excluded_households - duplicate_households - base_kept_households
-           - base_removed_households) AS not_found,
-       sum(listed_households) AS datarun_list, count(*) FILTER (WHERE list_gap <> 0) AS localities_with_gap
-FROM lineage WHERE campaign = '2026' AND list_source IS NOT NULL
-GROUP BY GROUPING SETS ((list_source, list_base_campaign), ()) ORDER BY list_source NULLS LAST;
+\echo 'The 2026 baseline by base campaign: households, removed by the review, planner exclusions, selection, DataRun'
+SELECT route_phase, list_base_campaign AS base, count(*) AS localities, sum(baseline_households) AS households,
+       sum(removed_households) AS removed, sum(planner_excluded_households) AS planner_excluded,
+       sum(selected_households) AS selected, sum(on_datarun_households) AS on_datarun, sum(listed_households) AS datarun_list
+FROM lineage WHERE campaign = '2026'
+GROUP BY ROLLUP (route_phase, list_base_campaign) ORDER BY route_phase NULLS LAST, list_base_campaign NULLS LAST;
 
-\echo 'Exclusions by 2026 phase and list source'
-SELECT route_phase, list_source, count(*) FILTER (WHERE excluded_households > 0) AS localities_with_exclusions,
-       sum(excluded_households) AS excluded, sum(excluded_people) AS people_excluded, sum(excluded_nets) AS nets_excluded
-FROM lineage WHERE campaign = '2026' AND route_status = 'on route' AND list_source IS NOT NULL
-GROUP BY ROLLUP (route_phase, list_source) ORDER BY route_phase NULLS LAST, list_source NULLS LAST;
-
-\echo 'Past campaigns: plan, households recorded and kept, and what reached the 2026 lists'
+\echo 'Past campaigns: plan, households recorded and kept, and where they went in the 2026 baseline'
 SELECT campaign, phase, count(*) FILTER (WHERE planned_nets IS NOT NULL) AS planned_localities,
-       sum(planned_people) AS planned_people, sum(planned_nets) AS planned_nets,
-       count(*) FILTER (WHERE kept_households > 0) AS localities_kept, sum(recorded_households) AS recorded,
-       sum(kept_households) AS kept, sum(kept_nets) AS kept_nets, sum(carried_households) AS on_2026_list,
-       sum(planner_excluded_households) AS planner_excluded, sum(carried_removed_households) AS removed_on_list
+       sum(planned_nets) AS planned_nets, sum(recorded_households) AS recorded, sum(kept_households) AS kept,
+       sum(selected_households) AS selected_2026, sum(planner_excluded_households) AS planner_excluded,
+       sum(on_datarun_households) AS on_datarun
 FROM lineage WHERE campaign <> '2026'
 GROUP BY campaign, phase ORDER BY campaign, phase;
 
-\echo 'Past localities the 2026 route left out, in its districts (localities with kept households)'
+\echo 'Past localities the route left out, in its districts (kept households not in the baseline)'
 SELECT governorate, district, route_status, count(DISTINCT locality_code) AS localities, sum(kept_households) AS kept,
-       sum(carried_households) AS on_2026_list_elsewhere, string_agg(DISTINCT campaign, ' ') AS campaigns
+       string_agg(DISTINCT campaign, ' ') AS campaigns
 FROM lineage
-WHERE campaign <> '2026' AND kept_households > 0 AND route_status NOT IN ('on route', 'outside the route''s districts')
+WHERE campaign <> '2026' AND kept_households > 0 AND coalesce(baseline_households, 0) = 0
+  AND route_status NOT IN ('on route', 'outside the route''s districts')
 GROUP BY governorate, district, route_status ORDER BY sum(kept_households) DESC
-LIMIT 30;
+LIMIT 25;
 
-\echo 'The localities with the largest cuts'
-SELECT route_phase, district, locality_code, locality_name, list_source, source_households, excluded_households,
-       round(excluded_households::numeric / nullif(source_households, 0), 3) AS excluded_share, excluded_codes,
-       listed_households, list_gap
+\echo 'The localities with the largest planner exclusions'
+SELECT route_phase, district, locality_code, locality_name, list_base_campaign, baseline_households,
+       planner_excluded_households, round(planner_excluded_households::numeric / nullif(baseline_households, 0), 3) AS share,
+       selected_households, listed_households, list_gap
 FROM lineage
-WHERE campaign = '2026' AND excluded_households > 0
-ORDER BY excluded_households DESC, locality_code
+WHERE campaign = '2026' AND planner_excluded_households > 0
+ORDER BY planner_excluded_households DESC, locality_code
 LIMIT 20;
 
 ROLLBACK;

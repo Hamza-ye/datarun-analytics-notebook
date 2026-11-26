@@ -35,6 +35,10 @@ DataRun list of a 2026 route locality.
 
 ## The 2026 list sources, matched by counts
 
+Superseded for the lineage by roadmap A8: its 2026 side now reads the baseline
+([itn020](itn020_household_list_baseline_2026-11-26.md)), traced row by row
+([itn017](itn017_household_lists_as_built_2026-11-26.md)). This section stays as the count-based evidence of 2026-11-26.
+
 This section matches DataRun's lists to candidate files by locality counts.
 
 - **The 2026-11-18 load:** it is the two planning files (`plan_hajjah_2023`, `plan_amran_hajjah`), and the extractor
