@@ -172,10 +172,13 @@ uploads_open,itn_team_progress,Uploads open,الاستقبال مفتوح,"DataR
 has_plan,,Has plan,لها خطة,"The share carries plan values (nets, people).",للحصة قيم خطة (ناموسيات وأفراد).
 split,,Split village,قرية مقسمة,The route splits the village between teams; each team's DONE covers only its share.,خط السير يقسم القرية بين فرق؛ وإنجاز كل فريق يغطي حصته فقط.
 planned_nets,,Planned nets,الناموسيات المخططة,Nets planned for the share (route plan).,الناموسيات المخططة للحصة.
+planned_nets,itn_exclusion_impact,Planned nets,الناموسيات المخططة,Nets the route plans for the locality (all its shares).,الناموسيات المخططة للقرية في خط السير (كل حصصها).
 planned_nets,itn_team_progress,Planned nets,الناموسيات المخططة,Nets planned for the team's shares.,الناموسيات المخططة لحصص الفريق.
 planned_people,,Planned people,الأفراد المخططون,People planned for the share.,الأفراد المخططون للحصة.
+planned_people,itn_exclusion_impact,Planned people,الأفراد المخططون,People the route plans for the locality (all its shares).,الأفراد المخطط لهم في القرية في خط السير (كل حصصها).
 planned_people,itn_team_progress,Planned people,الأفراد المخططون,People planned for the team's shares.,الأفراد المخططون لحصص الفريق.
 listed_households,,Listed households,منازل القائمة,"Households on the pre-campaign list, counted once per village.",المنازل في القائمة المسبقة، تُحسب مرة لكل قرية.
+listed_households,itn_exclusion_impact,DataRun list,قائمة داتا رن,Households on the locality's pre-campaign list in DataRun.,المنازل في القائمة المسبقة للقرية في داتا رن.
 listed_households,itn_team_progress,Listed households,منازل القائمة,Households on the pre-campaign lists of the team's villages; a split village's list counts for the team holding its first share.,المنازل في القوائم المسبقة لقرى الفريق؛ وتُحسب قائمة القرية المقسمة للفريق صاحب أول حصة فيها.
 past_pace_people,,Past pace (people a day),وتيرة الحملات السابقة,"The district's past pace: the median people one team reached in a day in earlier campaigns (the governorate's, or all districts', when the district has too few past days).",وتيرة المديرية في الحملات السابقة: وسيط عدد الأفراد الذين وصلهم فريق واحد في يوم (أو وسيط المحافظة أو كل المديريات إذا قلّت أيام المديرية السابقة).
 past_pace_people,itn_team_progress,Past pace (people a day),وتيرة الحملات السابقة,"The team's past pace: its planned people divided by its days at past pace, which combines its districts' paces by planned people.",الوتيرة السابقة للفريق: أفراده المخططون مقسومين على أيامه بالوتيرة السابقة، التي تجمع وتيرة مديرياته بحسب الأفراد المخططين.
@@ -327,3 +330,14 @@ partner_workday,,Paired workday,يوم السطر المقابل,Workday of the 
 campaign_transfer,,Campaign transfer,نقل داخل الحملة,"Paired with the opposite line of another pile (equal nets, same phase, at most a day apart): a transfer between the campaign's warehouses. Unpaired: a flow with the outside, or a counterpart not recorded.",مقترن بالسطر المعاكس في رصيد آخر (نفس الناموسيات ونفس المرحلة وبفارق يوم على الأكثر): نقل بين مخازن الحملة. وغير المقترن: حركة مع الخارج أو طرف مقابل لم يُسجل.
 in_from_outside,,In from outside,وارد من الخارج,"Nets in from other parties that day that pair with no campaign warehouse's OUT: replenishment from outside, or an unrecorded counterpart.",الناموسيات الواردة من أطراف أخرى ذلك اليوم دون صادر مقابل في مخازن الحملة: إمداد من الخارج أو طرف مقابل لم يُسجل.
 out_to_outside,,Out to outside,صادر للخارج,Nets out to other parties that day that pair with no campaign warehouse's IN.,الناموسيات الصادرة لأطراف أخرى ذلك اليوم دون وارد مقابل في مخازن الحملة.
+source,itn_exclusion_impact,Planning file,ملف التخطيط,"The 2026 planning file the locality's households come from: hajjah_2023, amran_hajjah or mar2024_based.",ملف التخطيط 2026 الذي جاءت منه منازل القرية: hajjah_2023 أو amran_hajjah أو mar2024_based.
+planning_households,,Planning households,منازل ملف التخطيط,"Households of the locality in the planning file, before the planners' exclusions.",منازل القرية في ملف التخطيط قبل استبعادات المخططين.
+excluded_households,,Excluded households,المنازل المستبعدة,Households the planners excluded from the 2026 list.,المنازل التي استبعدها المخططون من قائمة 2026.
+households_after,,Households after exclusions,المنازل بعد الاستبعاد,Planning households minus excluded households.,منازل ملف التخطيط ناقص المستبعدة.
+excluded_share,,Excluded share,نسبة المستبعد,Excluded households ÷ planning households.,المنازل المستبعدة ÷ منازل ملف التخطيط.
+planning_people,,Planning people,أفراد ملف التخطيط,"People in the planning file's households of the locality, before exclusions.",الأفراد في منازل القرية في ملف التخطيط قبل الاستبعاد.
+excluded_people,,Excluded people,الأفراد المستبعدون,People in the excluded households.,الأفراد في المنازل المستبعدة.
+planning_nets,,Planning nets,ناموسيات ملف التخطيط,"Nets the planning file gives the locality's households, before exclusions.",الناموسيات التي يعطيها ملف التخطيط لمنازل القرية قبل الاستبعاد.
+excluded_nets,,Excluded nets,الناموسيات المستبعدة,Nets of the excluded households.,ناموسيات المنازل المستبعدة.
+excluded_codes,,Exclusion codes,رموز الاستبعاد,"The planners' exclusion codes as written, with their counts (code:count); their meanings are not documented.",رموز الاستبعاد كما كتبها المخططون مع أعدادها (الرمز:العدد)؛ ومعانيها غير موثقة.
+list_gap,,List gap,فرق القائمة,DataRun's list minus the households after exclusions; other than 0 means households were removed or added outside the planners' codes.,قائمة داتا رن ناقص المنازل بعد الاستبعاد؛ وغير الصفر يعني منازل حُذفت أو أُضيفت خارج رموز المخططين.

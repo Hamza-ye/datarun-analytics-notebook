@@ -37,6 +37,11 @@ item when the design reaches it; delete it once the design has settled it.
 - Most bale scans carry an SSCC, which names one bale; product-and-batch scans name none. Worth a field instruction:
   scan the bale's SSCC label (itn015).
 
+## Planning
+
+- Exclusion impact (D3): cuts concentrate in a few phase 3 districts, up to 80% of a locality's households; show the
+  largest cuts beside the route plan and DataRun's list ([itn016](../provenance/itn016_planning_exclusions_2026-11-26.md)).
+
 ## Deck and workbooks
 
 - The deck's slide design is provisional, its numbers are not. The workbooks keep the operation room's Excel format.

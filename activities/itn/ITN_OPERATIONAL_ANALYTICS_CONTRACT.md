@@ -171,6 +171,7 @@ them before writing anything. They hold no personal data.
 | --- | --- | --- |
 | `itn_parameter` | parameter, optionally per phase, day or scope | `parameter`, `phase`, `day`, `scope` (a district code or a submission uid), `value`. It holds the highlight thresholds, each phase's first day or distribution-day dates, any submissions the owner declares as tests, and each district's past pace. |
 | `itn_column_description` | output column, optionally per relation | `column_name`, `relation`, labels and plain descriptions in English and Arabic: what each output shows for the column (header, hover text, Excel note, column comment). Descriptions cite thresholds as `{parameter}`. |
+| `itn_planning_exclusion` | locality and 2026 planning file | Households, people and nets in the planning file, and those the planners excluded, with their codes as written. Generated from the extracted planning files; the exclusion mark the DataRun import applied was measured against the DataRun lists (itn016). |
 | `itn_officer_team` | team | `team_uid`, `officer_code`. The file lists every supervisor, written from DataRun by `itn.py officer-list`; the operation room types an officer code next to each, and the load expands it to the supervisor's teams. A row may also name a team or warehouse. Rows still empty keep the supervisor as officer. A team with two officers fails the check. |
 
 **Past pace.** Each district's median people served per team per reported day
@@ -497,7 +498,8 @@ next to a recent refresh time.
 | `itn_locality_progress` | materialized view, unique index on `share_key`. As a view it measured slow under concurrent Excel load (B8.0, [itn011](provenance/itn011_itn_work_build_2026-11-24.md)). Every refresh run refreshes it, so dates are compared at refresh time. | route share |
 | `itn_household_pair` | materialized view, unique index on `pair_key` and `side`; refreshed with the facts | candidate pair of household rows, per follow-up side |
 | `itn_household_fact_v`, `itn_locality_progress_v`, `itn_team_progress_v`, `itn_household_pair_v` | views over the materialized views, so Excel's Power Query reaches them by navigation and its filters run in the database | as their materialized views |
-| `itn_parameter`, `itn_officer_team`, `itn_column_description` | tables, tracked inputs | parameter; team; output column |
+| `itn_parameter`, `itn_officer_team`, `itn_column_description`, `itn_planning_exclusion` | tables, tracked inputs | parameter; team; output column; locality and planning file |
+| `itn_exclusion_impact` (D3) | view: per locality, the planning households before and after the planners' exclusions, beside DataRun's list and the route plan | locality and planning file |
 | `itn_column_text` | view: each output column's label and description, thresholds filled in; published as column comments | output column |
 | `itn_distribution_day` | view | phase and distribution day |
 | `itn_refresh_log` | table | refresh run |

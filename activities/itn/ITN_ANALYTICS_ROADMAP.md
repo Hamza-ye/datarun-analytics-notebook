@@ -453,11 +453,11 @@ on the 2026 configuration, as the test-data guardrail sets out (owner,
 
 ### Phase D: after each phase and after the campaign
 
-| ID | Deliverable | Priority | Depends on | Acceptance criteria |
+| ID | Deliverable | Status | Depends on | Acceptance criteria |
 | --- | --- | --- | --- | --- |
 | D1 | **Review pass support:** flagged rows filtered from the facts, plus a review workbook via [data_submission_review](../../upstream/data_submission_review/README.md) | P1 | B4, B5 | Every flagged row is included with its lineage. There is no write-back. |
 | D2 | **Phase and campaign reports:** a bilingual deck and a dashboard page | P1 | B1–B5 | Plan against achieved, coverage and a quality summary. Late uploads keep changing the numbers, so each report is frozen with its "as of" time. Delivered within [7] days of each phase's end and [14] days of the campaign's. |
-| D3 | **Exclusion impact:** households and people before and after the planners' exclusions, by locality | P1 | A3; the 2026 planning files and their exclusions, already extracted ([itn003](provenance/itn003_legacy_sources_2026-11-20.md)) | The localities with the largest cuts are listed. |
+| D3 | **Exclusion impact:** households and people before and after the planners' exclusions, by locality | P1. Built 2026-11-26: `itn_exclusion_impact` on the live surface, from the extracted planning files ([itn016](provenance/itn016_planning_exclusions_2026-11-26.md)) | A3; the 2026 planning files and their exclusions, already extracted ([itn003](provenance/itn003_legacy_sources_2026-11-20.md)) | The localities with the largest cuts are listed. |
 | D4 | **Historical insights pass:** past campaigns' own metrics, as a focused pass of its own: history per locality, pace, name and list-matching issues, data-entry patterns by user (as codes). Read from the conformed histories (itn004–itn008) on each campaign's own structure; the replays mapped onto the 2026 route are test data, not this model. Presentation follows in the design pass (owner, 2026-11-26) | P2 | Owner go-ahead | Comparisons by locality code and aggregate only, never by household key across campaigns. |
 
 ### Order of work

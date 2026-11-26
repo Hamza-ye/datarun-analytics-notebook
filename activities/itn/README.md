@@ -20,6 +20,8 @@ configuration (to validate the analytics).
 - [Analytics roadmap](ITN_ANALYTICS_ROADMAP.md): the sequence, dependencies,
   deliverables and acceptance criteria for ITN 2026 analytics, dashboards, live
   Excel reports and presentations.
+- [Planning exclusions, 2026-11-26](provenance/itn016_planning_exclusions_2026-11-26.md): which exclusion mark
+  the DataRun lists applied, and the exclusion impact per 2026 locality.
 - [Past stock records, 2026-11-25](provenance/itn015_past_stock_records_2026-11-25.md): which past campaigns hold
   stock and supervision records, how they link, and what the stock analytics measure on Dec 2024 phase 3.
 - [Household matching, 2026-11-25](provenance/itn014_household_matching_2026-11-25.md): what each household check

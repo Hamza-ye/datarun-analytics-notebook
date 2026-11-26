@@ -16,6 +16,7 @@ install -m 0755 "${operations_directory}/refresh_itn.sh" /usr/local/libexec/data
 # The layer refresh_itn.sh rebuilds when a recreated source table dropped it; redeploy whenever these files change.
 install -m 0644 \
     "${scripts_directory}/20_build_itn_assignment_context.sql" \
+    "${scripts_directory}/24_build_itn_exclusion_impact.sql" \
     "${scripts_directory}/30_build_itn_visit_fact.sql" \
     "${scripts_directory}/31_build_itn_household_fact.sql" \
     "${scripts_directory}/32_build_itn_fact_check.sql" \
