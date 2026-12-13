@@ -23,3 +23,4 @@ below. Work-schema disposition is tracked by the
 - [Dashboards](dashboards/README.md): supply Superset assets and automation.
 - [Provenance](provenance/): dated assessments and validation evidence.
 - [Archive](archive/): superseded work retained only for historical evidence.
+- [Reports](reports/): one-off management reports outside the contracts.
