@@ -30,7 +30,7 @@ A source table recreated by the sync takes every view built on it.
   ITN's self-repair rebuilt everything at 16:20. The same sync brought `submission_revision`, the journal
   ([itn023](itn023_submission_journal_feasibility_2026-12-14.md)).
 
-**What is broken for readers.** Every Superset dataset was tried with a zero-row query: 80 work, and 42 fail besides the
+**What was broken for readers.** Every Superset dataset was tried with a zero-row query: 80 work, and 42 fail besides the
 5 of the review copy, which was being rebuilt at that moment.
 
 - **Published dashboards, from these drops:** dengue (202), LSM campaign performance (197), the LSM report (199), and one
@@ -39,5 +39,10 @@ A source table recreated by the sync takes every view built on it.
   views (22, 51, 58, 71, 188, 193). These broke for other reasons and are not repaired here.
 
 **Repair path:** [repair_surfaces.sh](../../../upstream/operations/repair_surfaces.sh). Each activity lists its
-relations with the file that builds each, and only the missing ones are rebuilt. Its `--check` run on 14 December found
-the shared reference layer whole, the dengue fact missing and seven LSM relations missing.
+relations with the file that builds each, and only the missing ones are rebuilt.
+
+- **First run, 14 December,** on the owner's go: the shared reference layer was whole; the dengue fact and seven LSM
+  relations were rebuilt in 1 min 53 s, and all five of their checks passed.
+- **Rows:** dengue 1,166; LSM field work 18,540, supervision 735, interventions 7,905, village days 54,798.
+- **Readers:** the datasets of dashboards 202, 197, 199 and 74 answer again (96 datasets work, 31 older ones fail).
+- **Not scheduled yet:** the timer waits for the owner's go, so until then a new drop needs a run by hand.
