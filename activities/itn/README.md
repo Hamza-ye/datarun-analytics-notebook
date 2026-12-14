@@ -20,6 +20,12 @@ configuration (to validate the analytics).
 - [Analytics roadmap](ITN_ANALYTICS_ROADMAP.md): the sequence, dependencies,
   deliverables and acceptance criteria for ITN 2026 analytics, dashboards, live
   Excel reports and presentations.
+- [Readiness run, 2026-12-14](provenance/itn021_readiness_run_2026-12-14.md): the whole chain run on past campaigns'
+  data, and the facts that syncs dropped, for every activity.
+- [Team and supervisor assessment, 2026-12-14](provenance/itn022_team_supervisor_assessment_2026-12-14.md): what each
+  supervisor form means, and which measures tell teams apart.
+- [Submission journal, 2026-12-14](provenance/itn023_submission_journal_feasibility_2026-12-14.md): what analytics can
+  use from DataRun's history of edits, and where the source could be switched.
 - [Locality lineage, 2026-11-26](provenance/itn016_locality_lineage_2026-11-26.md): each past campaign's plan,
   execution and review per locality, how the 2026 lists trace to them, and the localities the 2026 route left out.
 - [Past stock records, 2026-11-25](provenance/itn015_past_stock_records_2026-11-25.md): which past campaigns hold

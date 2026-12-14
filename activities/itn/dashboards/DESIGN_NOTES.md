@@ -1,4 +1,4 @@
-# ITN design notes: findings for the design pass (roadmap B10)
+# ITN design notes: findings for the design pass (roadmap W4)
 
 Findings that belong to presentation, noted when they turn up so the design pass starts from them. Each line points
 to its evidence; the rules stay in the [contract](../ITN_OPERATIONAL_ANALYTICS_CONTRACT.md), the figures in the
@@ -8,7 +8,9 @@ item when the design reaches it; delete it once the design has settled it.
 ## Overall
 
 - The drafts copy the legacy campaign reports. In other activities, management rejected the first designs and the
-  dashboards were reshaped completely: design with the stakeholders, management included (roadmap B10).
+  dashboards were reshaped completely: design with the stakeholders, management included (roadmap W4).
+- Management expects reporting that opens from the important figures down to the detail, across warehouse, district,
+  governorate, team, village and household, with levels filtering each other (owner, 2026-12-14; roadmap W3, W4).
 - Hover descriptions on every column and metric are approved; they come from
   [inputs/itn_column_descriptions.csv](../inputs/itn_column_descriptions.csv) and stay in any design (owner,
   2026-11-25).
@@ -22,6 +24,16 @@ item when the design reaches it; delete it once the design has settled it.
   rather than listing every flag alike.
 - A duplicate pair can belong to two officers (side B rows): count pairs, not rows, and show both households side by
   side.
+
+- "Father and son split" marks 17% of households on the review copy, about as many as all other checks together. At that rate it
+  is a property of the area, not a thing to check; show it as a rate or drop it from the list
+  ([itn021](../provenance/itn021_readiness_run_2026-12-14.md)).
+
+## Teams and supervisors
+
+- Supervisors' yes/no answers are 93% to 99.7% yes: never show them as a score. Compare teams within a district, and
+  show the parts (reporting, progress, data quality, stock), not one number
+  ([itn022](../provenance/itn022_team_supervisor_assessment_2026-12-14.md)).
 
 ## Stock
 
@@ -47,6 +59,9 @@ item when the design reaches it; delete it once the design has settled it.
 ## Deck and workbooks
 
 - The deck's slide design is provisional, its numbers are not. The workbooks keep the operation room's Excel format.
+- Lines that mix Arabic, English and numbers come out in a confusing order on the slides (behind plan, team pace): give
+  each language its own line.
+- The overview workbook cuts long district names when printed.
 
 ## From past campaigns
 

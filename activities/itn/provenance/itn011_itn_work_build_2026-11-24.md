@@ -359,8 +359,9 @@ activity, and anything that would be harder later should be handled now.
   leaves out columns the source no longer has.
   The new table's id (80,214,275) is far above every other source table's (76.6 million and below). The cascade
   dropped every relation built on it: the visit and household facts, the check
-  view, and both progress views. The configuration view survived. The other activities' materialized views (one in
-  `dengue_work`, one in `lsm_work`) survived.
+  view, and both progress views. The configuration view survived. Corrected on 2026-12-14: the LSM and
+  dengue facts were dropped too; the one view counted in each schema was a leftover
+  ([itn021](itn021_readiness_run_2026-12-14.md)).
 - **Repair:**
   - At 01:39 `itn.py build` restored the surface, and a forced refresh succeeded.
   - At 01:41 the timer's wrapper gained a self-repair step, deployed with the build files it needs

@@ -5,12 +5,10 @@ activity `xuWrotiHywD`). It covers what to build, in what order, what each piece
 depends on, and how to know it is done. It covers analytics only: dashboards,
 live Excel reports, presentations and the tools behind them.
 
-**Status, 2026-11-24.** This revision follows a review against standard practice
-and the A1 configuration profile
-([itn009](provenance/itn009_itns2026_synced_configuration_2026-11-24.md)). Day 1
-is probably Saturday 2026-11-28 but not confirmed. The date marks when real data
-starts to arrive. It changes neither scope nor priorities: those follow need,
-and dependencies set the order.
+**Status, 2026-12-14.** The base (phases A to C) is built and passed a full run on past campaigns' data
+([itn021](provenance/itn021_readiness_run_2026-12-14.md)). No real submission has been counted yet, and the start date
+is not known. Neither holds the work: the [current work](#current-work) below is designed, built and judged on past
+campaigns, and each phase starts itself from its first counted upload.
 
 - **Who it is for:** agents building ITN analytics in this repository, and the
   activity owner reviewing scope.
@@ -48,7 +46,7 @@ that, Kobo exports were pasted into raw sheets. The highlight rules broke
 - the stock and supervision forms;
 - household names for all four governorates.
 
-No submissions exist yet, and no ITN contract, SQL, dashboard or report exists.
+The analytics built on it are listed in the roadmap tables below.
 
 ## Goals
 
@@ -284,7 +282,7 @@ Works the post-phase review pass.
     information is used. Their layouts follow the legacy campaign reports and
     set no design direction (owner, 2026-11-25). The deck's slide design is
     provisional too; the workbooks keep the operation room's Excel format.
-  - Until the design pass (B10), presentation changes only keep the drafts
+  - Until the design pass (W4), presentation changes only keep the drafts
     working as the model changes: datasets, metrics and descriptions.
   - New insights, past campaigns' included, enter the model first; the design
     pass decides whether and how they are shown. Findings that belong to the
@@ -303,6 +301,33 @@ Priority follows need, not the calendar:
 
 Dependencies, not dates, set the order of work. Values in square brackets are
 proposed defaults for the owner or the operation room to confirm.
+
+### Current work
+
+Eight pieces of work (owner, 2026-12-14), to be ready and tested on past campaigns before the campaign starts. Phases A
+to D below stay the record of what was built and its acceptance criteria.
+
+| # | Work | State | Needs first | Next step |
+| --- | --- | --- | --- | --- |
+| W1 | **Repair after a sync, for every activity** | Built: [repair_surfaces.sh](../../upstream/operations/repair_surfaces.sh), with lists for the shared reference layer, LSM and dengue ([itn021](provenance/itn021_readiness_run_2026-12-14.md)) | — | Rebuild the LSM and dengue facts; install its timer on the owner's go; add other activities' lists as they need them |
+| W2 | **Household metrics,** a focused pass | Needs design | B4, B5, [itn014](provenance/itn014_household_matching_2026-11-25.md) | List the operational questions about households, rank them by what past reviews removed, then settle what is measured, how it is shown and how it adds up to higher levels |
+| W3 | **Metrics for each level:** warehouse, district, governorate, team, village, household | Needs design | W2 | One table of candidate metrics per level (nets, people, progress, reporting percentages and others), each with how it adds up from the level below. Contents stay open until then |
+| W4 | **Management reporting** that opens from the important figures down to the detail, replacing the drafts (takes over B10) | Needs design | W3, and W6 for the form it takes | Sketch the separate but connected views: campaign progress, warehouses, teams by day and village, team and warehouse metrics, households; levels as sections or tabs, each filtering the others |
+| W5 | **Team and supervisor assessment** | Feasible, measured on Dec 2024 ([itn022](provenance/itn022_team_supervisor_assessment_2026-12-14.md)) | W2 for data quality; C3 for two of the supervisor forms | Add users' first names to teams, comma-separated where there are several. Then design the team card and the supervisor's own duties, after Q15 |
+| W6 | **Ways to deliver reports** beside live Excel and the generated deck | Needs investigation | — | Compare a link that builds the latest workbook on each visit, richer web reports, better alternatives to generated PowerPoint, and tools we could host on one of the VMs, each with its upkeep |
+| W7 | **Edits and DataRun's submission journal** | Feasible; the journal is a moving pilot ([itn023](provenance/itn023_submission_journal_feasibility_2026-12-14.md)) | Q17 to Q19 for the history view | Treat a value cleared in DataRun as empty in our facts. Then the edit-history view. No migration |
+| W8 | **A switchable source of submitted values** | Place identified, not started (itn023) | W7; DataRun's notice before it stops filling `data_submission` | Two views in front of the four build files that read submitted values. Metrics and presentation already read only our own facts |
+
+**Order.** W1 and the first steps of W5 and W7 are small and wait for nothing. The main line is W2, W3, W4. W6 runs
+beside it and has to answer before W4 is built, because the tool shapes the design. W5's card follows W2. W8 waits for
+its trigger.
+
+**Ready means,** for each piece:
+
+- it gives right answers on the two test campaigns: Dec 2024 on its own configuration, whose outcome is known, and the
+  review copy, past campaigns on the 2026 route;
+- the people who will use it have tried it there;
+- moving to the campaign changes the schema it reads (`itn_review` to `itn_work`) and the inputs, nothing else.
 
 ### Phase A: foundations
 
@@ -442,7 +467,7 @@ and L5 then run phase by phase in start order, phase 1 first.
 | B8.0 | **Excel connection and load test** | Load part measured 2026-11-24; the WireGuard route and the read-only login tested from Linux 2026-11-25 ([itn011](provenance/itn011_itn_work_build_2026-11-24.md)). The Windows driver and the nginx route wait for the owner and IT | Owner and IT for the routes; A4 and A5 for the load part | Two routes are tested: the direct IP over WireGuard for the operation room, and nginx access limited to Yemeni IPs for the head's file. On one operation-room machine it confirms the PostgreSQL driver (Npgsql 4.0.x, which Microsoft's connector requires, or ODBC), the SSL prompt and the right to install the driver ([Power Query PostgreSQL](https://learn.microsoft.com/en-us/power-query/connectors/postgresql)). On rehearsal data at full volume it measures one workbook's refresh time, its file size and opening time, and the database load when every officer refreshes at once. Those measurements set the refresh interval and decide whether `itn_locality_progress` is materialized. If a route fails, choose another mechanism then; don't hold the rest. |
 | B8 | **Live Excel workbooks:** officer follow-up (localities, teams by day, candidates) and phase overview | Built 2026-11-25: `itn.py workbook` ([workbooks/](workbooks/README.md)); structure checked on Linux, waits for a first open in Excel on Windows | B1–B3, B5, B6, B8.0 | Listed after this table. |
 | B9 | **Daily briefing deck,** Arabic and English: coverage, behind plan, pace, quantities, candidate counts | Built 2026-11-25: `itn.py briefing` writes PowerPoint (PDF where LibreOffice is installed); tried on the review data; slide design provisional (B10) | B1–B3, B5 | Built from the same relations by a tracked script or template. No household names. Shows the "as of" time, and its numbers match the dashboard. |
-| B10 | **Dashboard design:** the operations dashboards, and the briefing deck's slides, designed as a focused task of their own | Not started. Can run at any time on past campaigns' data, which share the campaigns' patterns, and be reviewed at go-live (owner, 2026-11-26); it starts from [dashboards/DESIGN_NOTES.md](dashboards/DESIGN_NOTES.md). If the campaign starts first, the drafts serve as its day-1 tools | B1–B6; past campaigns' data; the design notes | Starts from the operational needs and the stakeholders, not from the drafts' layouts. The stakeholders, management included, accept it before it replaces the drafts: in other activities, management rejected the first designs and the dashboards were reshaped completely. |
+| B10 | **Dashboard design** | Now W4 in [current work](#current-work) | — | The stakeholders, management included, accept it before it replaces the drafts: in other activities, management rejected the first designs. It starts from the operational needs, not from the drafts' layouts, and from [dashboards/DESIGN_NOTES.md](dashboards/DESIGN_NOTES.md). |
 
 **B1, the view `itn_locality_progress`:**
 
@@ -519,20 +544,6 @@ on the 2026 configuration, as the test-data guardrail sets out (owner,
 | D3 | **Locality lineage and exclusion impact:** each past campaign's plan, households recorded and kept, how the 2026 lists trace to them, the exclusions' impact, and the past localities the 2026 route left out | P1. Built 2026-11-26: `itn_locality_lineage` on the live surface, from the extracts, the conformed histories and the candidate lists ([itn016](provenance/itn016_locality_lineage_2026-11-26.md)). Since A8 L6 its 2026 side reads the baseline `itn_list_household`, and the past side includes Oct 2022 | A3; the extracts ([itn003](provenance/itn003_legacy_sources_2026-11-20.md)) and conformed histories (itn004–itn008) | Each 2026 list traces to its source and base campaign; the localities with the largest cuts, and the past localities left off the route by district, are listed. A 2026 list row is traced to the past row it was copied from by that row's key; outputs stay aggregates by locality. |
 | D4 | **Historical insights pass:** past campaigns' own metrics, as a focused pass of its own: history per locality, pace, name and list-matching issues, data-entry patterns by user (as codes). Read from the conformed histories (itn004–itn008) on each campaign's own structure, starting from the locality lineage (D3); the replays mapped onto the 2026 route are test data, not this model. Presentation follows in the design pass (owner, 2026-11-26) | P2 | Owner go-ahead | Comparisons by locality code and aggregate only, never by household key across campaigns. |
 
-### Order of work
-
-The order follows dependencies only.
-
-```text
-0. A8 household lists, now: before users are linked to the teams, phase 1 first (owner, 2026-11-26)
-1. B8.0 Excel connection test on an operation-room machine (owner/IT; runs beside everything else)
-2. A2 contract (owner review)   ->  A3 interface view  ->  A4 facts, tested on A5;  A7 list health per phase
-3. A6 refresh command           ->  B1 progress view, B2/B3 metrics, B4/B5 flags, B6 officer list
-4. B7 dashboard drafts, B8 workbooks, B9 briefing
-5. C1/C2 as soon as the stock forms carry data;  C3 next;  Phase D after each phase
-6. B10 dashboard design, once the analytical model is final and the operational needs are understood
-```
-
 **Definition of done for P0:** real submissions reach the dashboard, the
 workbooks and the briefing within the latency target, every check passes, and
 every displayed total drills to its rows.
@@ -569,11 +580,20 @@ The targets are proposals for the owner to confirm.
 | Q12 | Who may see household names? | Owner | **Answered:** no restrictions for now, with one read-only login |
 | Q13 | What format should presentations take? | Owner | Default: PowerPoint and PDF, bilingual |
 
+**For the current work.** Open on purpose; none stops the step before it.
+
+| ID | Question | Who | Needed by | Default meanwhile |
+| --- | --- | --- | --- | --- |
+| Q14 | Who in management reads the report, on what (phone, laptop, printed), in which language, and what do they decide from it? | Owner, management | W4, W6 | None: it shapes the design |
+| Q15 | What is the assessment for: help during the campaign, an end-of-campaign evaluation, or choosing teams next time? Who sees it, and do supervisors see their own? | Owner | W5's card | Help during the campaign, seen by the operation room only |
+| Q16 | Which household questions does the operation room act on the same day, and which wait for the review? | Operation room | W2 | Ranked from past reviews' removals |
+| Q17 | Which DataRun version with editing screens is expected? The server repository shows none yet (itn023) | Owner | W7 | Plan the campaign without them |
+| Q18 | Does the journal's sync stay, and who may see who edited what? | Owner | W7's history view | It stays; readers get a derived view, not the documents |
+| Q19 | Where does staff record that a flagged household was checked and is fine? | Owner, operation room | W2, W7 | The officer's workbook |
+
 ## Timeline considerations
 
-- **Day 1.** Not known: on 2026-11-24 management did not expect the start the
-  following week, because of the security situation. It marks when real data
-  starts to arrive and does not cut scope. Phases run in sequence, each with six
+- **Day 1.** Not known (Q2). It marks when real data starts to arrive and does not cut scope. Each phase has six
   distribution days plus training, coordination and travel days.
 - **Effort is not measured,** so deliverables carry no dates. Measure the time
   each build takes as it happens, and record it in checkpoints.
