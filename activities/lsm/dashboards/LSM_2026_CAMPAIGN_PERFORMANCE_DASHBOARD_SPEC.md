@@ -2,8 +2,7 @@
 
 Date: 2026-07-18
 
-Status: selected design; implementation authority for one new draft Superset
-dashboard
+Status: the design of the first version, built as dashboard `197`
 
 ## Asset Boundary
 

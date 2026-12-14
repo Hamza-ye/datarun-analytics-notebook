@@ -3,7 +3,7 @@
 Date: 2026-07-14
 
 Status: implemented and technically validated on the isolated mirror and
-`postgresql.lab`; management dashboard remains unpublished for user review.
+`postgresql.lab`.
 
 ## Purpose
 
@@ -133,7 +133,7 @@ visible consequence of missing one comparison side, not a hidden exclusion.
 
 ## Dashboard Experience
 
-The unpublished dashboard is:
+The first version of the dashboard is:
 
 ```text
 Malaria Service and HF Stock Alignment

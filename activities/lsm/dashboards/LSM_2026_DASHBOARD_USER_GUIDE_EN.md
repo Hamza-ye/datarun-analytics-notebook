@@ -4,7 +4,8 @@ Use this guide with `LSM July 2026 - Daily Operations`. It explains the
 operational meaning of unfamiliar labels; it does not redefine the metrics or
 set performance thresholds.
 
-Applies to published dashboard `194`, accepted on 2026-07-17.
+Written for dashboard `194` as accepted on 2026-07-17. That dashboard has since
+been stopped; the meanings of the labels still hold for the data.
 
 ## Read The Dashboard First
 

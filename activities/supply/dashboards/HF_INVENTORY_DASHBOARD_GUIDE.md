@@ -2,7 +2,7 @@
 
 Date: 2026-07-14
 
-Status: unpublished management review draft.
+Status: guide to the first version, a management review draft.
 
 Dashboard:
 

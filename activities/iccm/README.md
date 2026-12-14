@@ -20,7 +20,8 @@ defines the accepted current ICCM analytical boundary.
   cleanup.
 - [Operations](operations/README.md): replayable refresh entry points and the
   optional scheduling playbook.
-- [Dashboards](dashboards/README.md): current ICCM Superset work.
+- [Dashboards](dashboards/README.md): dataset metadata, and the first
+  dashboards' documents.
 - [Provenance](provenance/README.md): dated evidence and investigation notes.
 - [Archive](archive/): superseded pre-contract work and retired surfaces.
 

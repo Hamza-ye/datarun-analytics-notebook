@@ -1,9 +1,12 @@
 # Supply Superset Dashboards
 
 This directory contains supply dashboard automation and user-facing guides.
-Exact Superset asset IDs and deployment status are maintained in the
-[BI asset registry](SUPPLY_BI_ASSET_REGISTRY.md). Business meaning and allowed
+Superset asset IDs are in the [BI asset registry](SUPPLY_BI_ASSET_REGISTRY.md).
+Business meaning and allowed
 inputs remain in the linked presentation contracts.
+
+The documents here describe first versions, on the dates they carry. Which dashboards exist today, and how they look,
+is known [only in Superset](../../../superset-lab/START_HERE.md#dashboards-superset-owns-them).
 
 | dashboard | contract | automation | guide |
 | --- | --- | --- | --- |

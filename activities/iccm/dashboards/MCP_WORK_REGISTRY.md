@@ -4,7 +4,7 @@ This registry records Superset assets created or updated for the current-path
 ICCM dashboard work.
 
 Preview-only charts are not listed here. Saved datasets, charts, dashboards,
-and saved SQL queries must be listed.
+and saved SQL queries must be listed. Each status is that of the entry's date.
 
 | date | action | asset type | Superset ID | title/name | source | status | note |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -30,5 +30,5 @@ and saved SQL queries must be listed.
 | 2026-07-06 | created | chart | 521 | `Direct Positive Cases` | dataset 169 | active | Compact KPI for direct CHV positive cases. |
 | 2026-07-06 | created | chart | 522 | `Difference Rate` | dataset 168 | active | Compact KPI for share of comparison rows with comparable value differences. |
 | 2026-07-06 | created | chart | 523 | `TFC Positive Cases` | dataset 170 | active | Compact KPI for TFC-reported confirmed positive cases. |
-| 2026-07-06 | created + polished | dashboard | 187 | `ICCM Reporting Visibility` | charts 507-512, 524 | active-unpublished | Current-path management visibility dashboard. Uses compact KPI strip with app-activity signal, district/TFC priority queue, reporting-flow trend, CHV follow-up queue, 7 native filters including App Activity, latest-completed-month default, and cross-filtering. |
-| 2026-07-06 | created + polished | dashboard | 188 | `ICCM Service And TFC Reconciliation` | charts 513-523 | active-unpublished | Current-path service/reconciliation dashboard. Uses compact KPI strip, source-reconciliation section, service-volume section, CHV/month difference queue, 6 native filters, latest-completed-month default, and cross-filtering. |
+| 2026-07-06 | created + polished | dashboard | 187 | `ICCM Reporting Visibility` | charts 507-512, 524 | created unpublished | Current-path management visibility dashboard. Uses compact KPI strip with app-activity signal, district/TFC priority queue, reporting-flow trend, CHV follow-up queue, 7 native filters including App Activity, latest-completed-month default, and cross-filtering. |
+| 2026-07-06 | created + polished | dashboard | 188 | `ICCM Service And TFC Reconciliation` | charts 513-523 | created unpublished | Current-path service/reconciliation dashboard. Uses compact KPI strip, source-reconciliation section, service-volume section, CHV/month difference queue, 6 native filters, latest-completed-month default, and cross-filtering. |

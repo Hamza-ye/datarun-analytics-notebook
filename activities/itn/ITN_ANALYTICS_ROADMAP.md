@@ -273,8 +273,10 @@ Works the post-phase review pass.
     dataset metadata workflow. Build with Python scripts in the Superset app
     context, not the MCP (owner, 2026-11-24; [dashboards/](dashboards/README.md)).
   - Preview before saving.
-  - Dashboards stay unpublished until the owner decides, and are user-managed
-    after creation.
+  - This repository owns the data sources; dashboards are owned in Superset once
+    they exist ([rule](../../superset-lab/START_HERE.md#dashboards-superset-owns-them)).
+    Once the campaign starts, the work here is mostly the data sources and the
+    database side (owner, 2026-12-14).
 - **Model and presentation.** The model (the `itn_work` relations, their
   checks and column texts) is the one place metrics are defined; dashboards,
   workbooks and the deck only read it (owner, 2026-11-26).
@@ -282,8 +284,8 @@ Works the post-phase review pass.
     information is used. Their layouts follow the legacy campaign reports and
     set no design direction (owner, 2026-11-25). The deck's slide design is
     provisional too; the workbooks keep the operation room's Excel format.
-  - Until the design pass (W4), presentation changes only keep the drafts
-    working as the model changes: datasets, metrics and descriptions.
+  - Until the design pass (W4), changes from here only keep the data sources
+    right as the model changes: datasets, metrics and descriptions.
   - New insights, past campaigns' included, enter the model first; the design
     pass decides whether and how they are shown. Findings that belong to the
     design are noted in [dashboards/DESIGN_NOTES.md](dashboards/DESIGN_NOTES.md)
@@ -309,10 +311,10 @@ to D below stay the record of what was built and its acceptance criteria.
 
 | # | Work | State | Needs first | Next step |
 | --- | --- | --- | --- | --- |
-| W1 | **Repair after a sync, for every activity** | Built, and used on 2026-12-14 to restore the LSM and dengue facts: [repair_surfaces.sh](../../upstream/operations/repair_surfaces.sh), with lists for the shared reference layer, LSM and dengue ([itn021](provenance/itn021_readiness_run_2026-12-14.md)) | — | Install its timer on the owner's go; add other activities' lists as they need them |
+| W1 | **Repair after a sync, for every activity** | Built, and used on 2026-12-14 to restore the LSM and dengue facts: [repair_surfaces.sh](../../upstream/operations/repair_surfaces.sh), with lists for the shared reference layer, LSM and dengue ([itn021](provenance/itn021_readiness_run_2026-12-14.md)) | — | Nothing scheduled: dashboards on the LSM and dengue facts are hardly opened (itn021), so run it by hand when one is needed, or before relying on them. ITN repairs itself |
 | W2 | **Household metrics,** a focused pass | Needs design | B4, B5, [itn014](provenance/itn014_household_matching_2026-11-25.md) | List the operational questions about households, rank them by what past reviews removed, then settle what is measured, how it is shown and how it adds up to higher levels |
 | W3 | **Metrics for each level:** warehouse, district, governorate, team, village, household | Needs design | W2 | One table of candidate metrics per level (nets, people, progress, reporting percentages and others), each with how it adds up from the level below. Contents stay open until then |
-| W4 | **Management reporting** that opens from the important figures down to the detail, replacing the drafts (takes over B10) | Needs design | W3, and W6 for the form it takes | Sketch the separate but connected views: campaign progress, warehouses, teams by day and village, team and warehouse metrics, households; levels as sections or tabs, each filtering the others |
+| W4 | **Management reporting** that opens from the important figures down to the detail (takes over B10). What lasts from here is the data sources it needs; the first version built on them is then edited in Superset | Needs design | W3, and W6 for the form it takes | Sketch the separate but connected views: campaign progress, warehouses, teams by day and village, team and warehouse metrics, households; levels as sections or tabs, each filtering the others |
 | W5 | **Team and supervisor assessment** | Feasible, measured on Dec 2024 ([itn022](provenance/itn022_team_supervisor_assessment_2026-12-14.md)) | W2 for data quality; C3 for two of the supervisor forms | Add users' first names to teams, comma-separated where there are several. Then design the team card and the supervisor's own duties, after Q15 |
 | W6 | **Ways to deliver reports** beside live Excel and the generated deck | Needs investigation | — | Compare a link that builds the latest workbook on each visit, richer web reports, better alternatives to generated PowerPoint, and tools we could host on one of the VMs, each with its upkeep |
 | W7 | **Edits and DataRun's submission journal** | Feasible; the journal is a moving pilot ([itn023](provenance/itn023_submission_journal_feasibility_2026-12-14.md)) | Q17 to Q19 for the history view | Treat a value cleared in DataRun as empty in our facts. Then the edit-history view. No migration |
@@ -463,7 +465,7 @@ and L5 then run phase by phase in start order, phase 1 first.
 | B4 | **Plausibility flags:** columns on `itn_household_fact` and `itn_locality_progress` | Built 2026-11-24 ([itn011](provenance/itn011_itn_work_build_2026-11-24.md)) | A4 | Covers people per net, household size, under-5, pregnant and female shares, zeros, and identical numbers. Thresholds are parameters [people per net 1.8–2.3, stronger below 1.5 or above 3, as the legacy workbooks used in the field]. |
 | B5 | **Household candidate flags:** columns and group keys on `itn_household_fact` | Built 2026-11-24 ([itn011](provenance/itn011_itn_work_build_2026-11-24.md)); matching strengthened and duplicate pairs scored 2026-11-25 ([itn014](provenance/itn014_household_matching_2026-11-25.md)) | A4, A7 | Listed after this table. The candidates are simply the flagged rows, each carrying its lineage. Identifiers are used only within ITNS2026. PostgreSQL has no `COUNT(DISTINCT …) OVER`, so group keys come from grouped subqueries. |
 | B6 | **Officer list:** `itn_officer_team` | Ready 2026-11-24: the supervisor list waits for officer codes ([inputs](inputs/README.md)) | A6 | One row per team uid with an officer code. A supervisor or warehouse list is expanded to its teams on load. A team with two officers fails the check. Until the operation room provides the list, grouping falls back to supervisor. |
-| B7 | **Superset operations dashboard** | Provisional working drafts since 2026-11-24, unpublished: dashboard 209, and its review copy 210 on past campaigns replayed on the 2026 route ([dashboards/](dashboards/README.md)). Used to learn how the information is used; hover descriptions approved by the owner 2026-11-25. Not the design (B10) | B1–B3, B5, B6 | Listed after this table. |
+| B7 | **Superset data sources and a first dashboard draft** | Built 2026-11-24: the datasets and their metrics, and first drafts, dashboard 209 and its review copy 210 on past campaigns replayed on the 2026 route ([dashboards/](dashboards/README.md)). Used to learn how the information is used; hover descriptions approved by the owner 2026-11-25. Not the design (W4) | B1–B3, B5, B6 | Listed after this table. |
 | B8.0 | **Excel connection and load test** | Load part measured 2026-11-24; the WireGuard route and the read-only login tested from Linux 2026-11-25 ([itn011](provenance/itn011_itn_work_build_2026-11-24.md)). The Windows driver and the nginx route wait for the owner and IT | Owner and IT for the routes; A4 and A5 for the load part | Two routes are tested: the direct IP over WireGuard for the operation room, and nginx access limited to Yemeni IPs for the head's file. On one operation-room machine it confirms the PostgreSQL driver (Npgsql 4.0.x, which Microsoft's connector requires, or ODBC), the SSL prompt and the right to install the driver ([Power Query PostgreSQL](https://learn.microsoft.com/en-us/power-query/connectors/postgresql)). On rehearsal data at full volume it measures one workbook's refresh time, its file size and opening time, and the database load when every officer refreshes at once. Those measurements set the refresh interval and decide whether `itn_locality_progress` is materialized. If a route fails, choose another mechanism then; don't hold the rest. |
 | B8 | **Live Excel workbooks:** officer follow-up (localities, teams by day, candidates) and phase overview | Built 2026-11-25: `itn.py workbook` ([workbooks/](workbooks/README.md)); structure checked on Linux, waits for a first open in Excel on Windows | B1–B3, B5, B6, B8.0 | Listed after this table. |
 | B9 | **Daily briefing deck,** Arabic and English: coverage, behind plan, pace, quantities, candidate counts | Built 2026-11-25: `itn.py briefing` writes PowerPoint (PDF where LibreOffice is installed); tried on the review data; slide design provisional (B10) | B1–B3, B5 | Built from the same relations by a tracked script or template. No household names. Shows the "as of" time, and its numbers match the dashboard. |
@@ -499,9 +501,8 @@ and L5 then run phase by phase in start order, phase 1 first.
   supervisor, team, planned day and officer, over identical column names, with
   Arabic and English labels.
 - **"As of" chart** from the refresh log.
-- **Registry:** the specification and saved-asset registry live under
-  `activities/itn/dashboards/`.
-- **Publication:** unpublished until the owner approves.
+- **After the first draft,** the datasets, metrics and descriptions are kept from
+  here; the dashboard itself is edited in Superset.
 
 **B8 conditions:**
 

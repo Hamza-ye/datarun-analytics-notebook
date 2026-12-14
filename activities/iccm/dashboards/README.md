@@ -1,6 +1,10 @@
 # ICCM Superset Dashboard Work
 
-This directory tracks current-path ICCM Superset dataset and dashboard work.
+This directory holds the ICCM datasets' metadata scripts and the documents of
+the first dashboards built on them.
+
+The documents here describe first versions, on the dates they carry. Which dashboards exist today, and how they look,
+is known [only in Superset](../../../superset-lab/START_HERE.md#dashboards-superset-owns-them).
 
 Use only accepted current-path database surfaces documented in:
 

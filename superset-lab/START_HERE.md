@@ -2,6 +2,25 @@
 
 This lab has Apache Superset MCP enabled for local agent use.
 
+## Dashboards: Superset Owns Them
+
+Owner, 2026-12-14.
+
+- A dashboard built from this repository is a first version. After that it is
+  edited, replaced or deleted in Superset. Which dashboards exist, are
+  published or are used is known only there: look it up, never quote it from
+  here.
+- This repository owns what dashboards read: the relations, their checks, and
+  the datasets' columns, descriptions and metrics.
+- Specifications, guides and asset registries under `activities/*/dashboards/`
+  describe a first version on the date they carry. They are not a current path
+  and are not updated when the dashboard changes.
+- A script that writes charts or layout is for creating a first version. On an
+  existing dashboard it erases people's edits, so run it there only when asked
+  to.
+- Before renaming or removing a relation, column or metric, look up in Superset
+  which charts use it.
+
 ## Current State
 
 - Superset image: `apache/superset:6.1.0`

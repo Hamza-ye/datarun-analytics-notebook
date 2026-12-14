@@ -52,7 +52,7 @@ when reassessing LSM configuration.
   saved-asset traceability contract for `LSM July 2026 - Daily Operations`.
 - Dashboard user guides: [English](dashboards/LSM_2026_DASHBOARD_USER_GUIDE_EN.md)
   and [العربية](dashboards/LSM_2026_DASHBOARD_USER_GUIDE_AR.md): concise
-  explanations of the live analytical visuals, filters, columns, units, time,
+  explanations of the first version's visuals, filters, columns, units, time,
   quality, and lineage terms for first-time users.
 - [First-production check](scripts/09_check_lsm_first_production_sync.sql):
   pending-safe blocking reconciliation for observed production that does not

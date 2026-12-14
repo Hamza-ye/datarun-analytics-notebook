@@ -32,7 +32,7 @@ operational source columns defined by the LSM contract.
 
 ## When A Surface Is Missing
 
-A DataRun sync can recreate a source table and drop every relation built on it; the refresh then fails with
+Run by hand when needed; it is not scheduled. A DataRun sync can recreate a source table and drop every relation built on it; the refresh then fails with
 `relation ... does not exist`. Rebuild what is missing with the shared
 [repair_surfaces.sh](../../../upstream/operations/repair_surfaces.sh), which reads [surfaces.tsv](surfaces.tsv).
 

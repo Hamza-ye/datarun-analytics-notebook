@@ -45,4 +45,5 @@ relations with the file that builds each, and only the missing ones are rebuilt.
   relations were rebuilt in 1 min 53 s, and all five of their checks passed.
 - **Rows:** dengue 1,166; LSM field work 18,540, supervision 735, interventions 7,905, village days 54,798.
 - **Readers:** the datasets of dashboards 202, 197, 199 and 74 answer again (96 datasets work, 31 older ones fail).
-- **Not scheduled yet:** the timer waits for the owner's go, so until then a new drop needs a run by hand.
+- **How much it matters:** little today. In the 90 days to 14 December, dashboards 197, 199 and 202 were opened on one
+  or two days each, and 74 on none (Superset's log). So the repair is run by hand, not scheduled.

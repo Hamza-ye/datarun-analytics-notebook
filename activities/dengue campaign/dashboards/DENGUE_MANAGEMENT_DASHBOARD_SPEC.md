@@ -2,8 +2,8 @@
 
 Date: 2026-07-27
 
-Status: implemented, user-managed, and unpublished; saved asset IDs are in
-[the Superset registry](MCP_WORK_REGISTRY.md)
+Status: first version as built on this date, with the asset IDs in
+[the registry](MCP_WORK_REGISTRY.md); not a description of today's dashboard
 
 ## Purpose
 

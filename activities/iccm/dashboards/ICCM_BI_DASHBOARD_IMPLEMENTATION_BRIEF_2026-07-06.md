@@ -1,8 +1,8 @@
 # ICCM BI Dashboard Implementation Brief
 
 Date: 2026-07-06
-Status: implementation brief for current-path Superset datasets and first
-dashboard build.
+Status: brief for the first dashboards, built on this date. The dashboards have
+since been changed in Superset.
 
 This is not a database-source contract. The database/source boundary is
 [../ICCM_DASHBOARD_DATABASE_SURFACE_CONTRACT.md](../ICCM_DASHBOARD_DATABASE_SURFACE_CONTRACT.md).
@@ -252,9 +252,9 @@ Implemented chart lane:
 
 Created on 2026-07-06:
 
-- Dashboard `187`: `ICCM Reporting Visibility`, unpublished.
+- Dashboard `187`: `ICCM Reporting Visibility`.
   - Charts: `507`, `508`, `509`, `510`, `511`, `512`, `524`.
-- Dashboard `188`: `ICCM Service And TFC Reconciliation`, unpublished.
+- Dashboard `188`: `ICCM Service And TFC Reconciliation`.
   - Charts: `513`, `514`, `515`, `516`, `517`, `518`, `519`, `520`,
     `521`, `522`, `523`.
 

@@ -3,6 +3,9 @@
 This folder owns the Superset-facing specification, query contracts, and saved
 asset registry for the Al Jawf dengue campaign.
 
+The documents here describe first versions, on the dates they carry. Which dashboards exist today, and how they look,
+is known [only in Superset](../../../superset-lab/START_HERE.md#dashboards-superset-owns-them).
+
 - [Management dashboard specification](DENGUE_MANAGEMENT_DASHBOARD_SPEC.md)
 - [Atomic event dataset SQL](dengue_campaign_event.sql)
 - [Indoor target-cycle dataset SQL](dengue_indoor_target_cycle.sql)
@@ -28,16 +31,6 @@ door. Settled scope/reference changes use its separate manual reference door.
 Superset reads the resulting relations without rebuilding its datasets or
 charts.
 
-Dashboard `202` is user-managed after its initial creation. Automation must
-not replay its layout, chart configuration, CSS, titles, or filter scopes.
-Later automated work should create unattached charts or apply only a
-specifically requested, fingerprint-checked patch. A chart may also be left
-unattached for the user to configure or place manually.
-
-Dashboard `202` is intentionally unpublished. There is no tracked publication
-script; publication is a separate management/user decision.
-
-Charts `800`–`802` are saved but deliberately unattached. They expose the
-known population protection target, the full campaign-target list, and only
-the targets with available coordinates. Attaching or positioning them remains
-a user-managed dashboard decision.
+Charts `800`–`802` were saved without a dashboard, for the user to place. They
+expose the known population protection target, the full campaign-target list,
+and only the targets with available coordinates.

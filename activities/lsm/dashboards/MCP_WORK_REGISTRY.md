@@ -7,7 +7,9 @@ Preview-only charts are not listed. Every saved virtual dataset, chart,
 dashboard, or saved SQL query must be added after Superset returns its ID or
 UUID.
 
-Current standing: Step 21 left the published daily-operations dashboard-owned
+The entries are states on their dates, not today's.
+
+Standing after Step 24 (July 2026): Step 21 left the published daily-operations dashboard-owned
 state unchanged. A separate unpublished campaign-performance dashboard uses
 its selected charts over virtual datasets 200–202 and is owned by `admin`
 and `adel`. Exact native query contexts preserve the gauge, `LAST_VALUE`,

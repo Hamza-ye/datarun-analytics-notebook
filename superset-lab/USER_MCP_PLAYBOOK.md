@@ -150,11 +150,9 @@ For those tasks, use the Superset UI, Superset REST API, database migrations, or
   `admin`.
 - Document saved Superset assets created or changed through MCP so they can be
   found and reverted later.
-- For ICCM/CHV dashboard work, treat repository documentation under
-  `activities/iccm/` and its work products under `upstream/` as the target
-  design authority. Legacy
-  Superset dashboards and charts are reference or migration inputs only unless
-  the user explicitly asks for migration.
+- For ICCM/CHV work, the meaning of data comes from the contracts under
+  `activities/iccm/` and `upstream/`. The dashboards themselves are owned in
+  Superset ([START_HERE.md](START_HERE.md#dashboards-superset-owns-them)).
 
 ## MCP Asset Traceability
 

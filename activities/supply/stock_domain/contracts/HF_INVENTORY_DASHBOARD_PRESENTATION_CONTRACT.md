@@ -2,8 +2,7 @@
 
 Date: 2026-07-14
 
-Status: Sequence 10 review contract. The dashboard remains an unpublished
-draft until user review.
+Status: Sequence 10 review contract, for the first version of the dashboard.
 
 ## Management Questions
 
@@ -110,7 +109,6 @@ HF Stock, Use & Reporting Coverage
 https://analytics.nmcpye.org/superset/dashboard/191/
 ```
 
-The draft remains unpublished. Automated validation owns exact dataset and
-metric definitions, denominator scope, chart filters, cross-filtering,
-drill-through fields, chart cleanup, and unpublished state. User review owns
-visual clarity and final terminology before publication.
+For the first version, automated validation owns exact dataset and metric
+definitions, denominator scope, chart filters, cross-filtering, drill-through
+fields and chart cleanup. Users own visual clarity and final terminology.

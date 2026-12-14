@@ -2,7 +2,8 @@
 
 Date: 2026-07-17
 
-Status: implemented on published Superset dashboard `194`. Ten target
+Status: first version as built on dashboard `194` on this date; that dashboard
+has since been stopped in Superset. Ten target
 datasets, 39 charts, the exact seven-tab composition, five role-safe native
 filters, chart query contexts, ownership, and metadata-only acceptance passed.
 All 30 changed or newly created charts passed sequential saved-query

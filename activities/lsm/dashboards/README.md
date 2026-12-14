@@ -1,7 +1,10 @@
 # LSM Superset Dashboard Work
 
-This directory owns the current July 2026 LSM Superset design and saved-asset
-traceability.
+This directory holds the July 2026 LSM Superset specifications, dataset
+definitions and saved-asset registry.
+
+The documents here describe first versions, on the dates they carry. Which dashboards exist today, and how they look,
+is known [only in Superset](../../../superset-lab/START_HERE.md#dashboards-superset-owns-them).
 
 Start with:
 

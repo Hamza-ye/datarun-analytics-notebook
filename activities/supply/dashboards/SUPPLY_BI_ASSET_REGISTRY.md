@@ -4,7 +4,7 @@ Date updated: 2026-07-15
 
 ## Malaria Service and HF Stock Alignment
 
-Status: unpublished, technically validated, pending user review.
+Status on that date: built unpublished, technically validated.
 
 | asset | ID | title or source |
 | --- | ---: | --- |
@@ -35,7 +35,7 @@ cross-filter.
 
 ## HF Stock, Use & Reporting Coverage
 
-Status: unpublished, technically validated, pending user review.
+Status on that date: built unpublished, technically validated.
 
 | asset | ID | title or source |
 | --- | ---: | --- |
@@ -66,7 +66,7 @@ Task36/Task37/Task39 reporting surfaces are not inputs.
 
 ## AMDD/Routine Boundary Investigation
 
-Status: live, validated, investigative.
+Status on that date: validated, investigative.
 
 | asset | ID | title or source |
 | --- | ---: | --- |
