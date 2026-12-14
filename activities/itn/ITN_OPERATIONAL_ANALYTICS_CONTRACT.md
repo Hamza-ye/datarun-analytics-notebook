@@ -208,6 +208,12 @@ Every 2026 district has a pace ([itn010](provenance/itn010_configuration_time_ba
      may change (owner, 2026-12-14).
 - **No date blocks the data.** Until a phase has a date, none of its uploads
   counts as before its start, and nothing is flagged behind plan.
+- **Tests before go-live stay out of the counts.** Operations test accounts
+  before the campaign, and DataRun holds those uploads (owner, 2026-12-14).
+  A released upload keeps its arrival time, and a phase's day 1 is no earlier
+  than the release. So an upload that arrived before go-live counts as before
+  its start: it stays visible, flagged, and outside every count. Only a test
+  made after go-live needs declaring.
 - **Go-live.** DataRun holds uploads until the go-live rule that applies to
   the locality. Analytics reads the same rules and picks one as `GoLivePolicy`
   does: the nearest area in the locality's org-unit path first, the
