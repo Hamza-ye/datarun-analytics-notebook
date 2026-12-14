@@ -135,6 +135,7 @@ can be replaced behind it; its columns, key and types stay fixed.
 | `past_pace_people`, `days_at_past_pace` | The district's past pace in people per team-day (`itn_parameter`), and planned people ÷ that pace |
 | `listed_households` | Count of the locality's `reference_entry` rows that existed before the campaign (no first activity), counted once per locality: on its first share, 0 on any other assignment there |
 | `officer_code` | `itn_officer_team`, falling back to `supervisor_team` until the list exists |
+| `team_user_names`, `supervisor_user_names` | First names (`app_user.first_name`) of the active users linked to the field team and to its supervisor team (`team_user`), comma-separated where there are several; empty while none is linked. Labels only, at management's request (2026-12-14): never a key, never in documents |
 | `start_date`, `expected_end_date` | The planned and expected end days dated by the [calendar](#calendar), moved later when uploads open later for the area |
 | `go_live_at`, `go_live_scope`, `uploads_open` | DataRun's go-live rule for the locality (`go_live_rule`), chosen as the platform chooses it (see [Calendar](#calendar)) |
 

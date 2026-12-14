@@ -123,7 +123,8 @@ days AS (
 ),
 team_label AS (  -- each field team's labels from its plan shares (the input interface)
     SELECT team_uid, min(team_code) AS team_code, min(phase) AS phase, min(supervisor_team) AS supervisor_team,
-           min(officer_code) AS officer_code, min(warehouse) AS warehouse,
+           min(officer_code) AS officer_code, min(warehouse) AS warehouse, min(team_user_names) AS team_user_names,
+           min(supervisor_user_names) AS supervisor_user_names,
            mode() WITHIN GROUP (ORDER BY district) AS district
     FROM :"tgt".itn_assignment_context
     GROUP BY team_uid
@@ -160,9 +161,11 @@ SELECT
     r.team_uid,
     r.workday,
     tl.team_code,
+    tl.team_user_names,
     tl.phase,
     tl.district,
     tl.supervisor_team,
+    tl.supervisor_user_names,
     tl.officer_code,
     tl.warehouse,
     r.received,
@@ -309,6 +312,7 @@ book AS (
 SELECT
     b.warehouse_uid,
     b.supervisor_team,
+    sn.supervisor_user_names,
     b.workday,
     b.phase,
     p.name AS district,
@@ -334,6 +338,8 @@ SELECT
     :'src'::text AS source_schema,
     now() AS built_at
 FROM book b
+LEFT JOIN (SELECT supervisor_team, min(supervisor_user_names) AS supervisor_user_names
+           FROM :"tgt".itn_assignment_context GROUP BY supervisor_team) sn ON sn.supervisor_team = b.supervisor_team
 LEFT JOIN :"src".org_unit wh ON wh.uid = b.warehouse_uid
 LEFT JOIN :"src".org_unit p ON p.id = wh.parent_id;
 

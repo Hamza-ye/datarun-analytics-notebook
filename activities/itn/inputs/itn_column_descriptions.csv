@@ -21,6 +21,8 @@ team_code,itn_locality_progress,Team,الفريق,Team the route assigns the sha
 team_code,itn_stock_movement_fact,Team,الفريق,Code of the field team the line concerns.,رمز الفريق الميداني الذي يخصه السطر.
 team_code,itn_visit_fact,Reporting team,الفريق المُبلّغ,Code of the team that sent the visit; the record is credited to it.,رمز الفريق الذي أرسل البلاغ، ويُنسب إليه.
 team_name,,Team name,اسم الفريق,Team name in DataRun.,اسم الفريق في داتا رن.
+team_user_names,,Team user,مستخدم الفريق,First name of the person whose account is linked to the team in DataRun; several are separated by commas. Empty until the team has an active account.,الاسم الأول لصاحب الحساب المرتبط بالفريق في داتا رن، وتفصل الفواصل بين الأسماء إن تعددت. يبقى فارغاً حتى يُربط حساب نشط بالفريق.
+supervisor_user_names,,Supervisor user,مستخدم المشرف,First name of the person whose account is linked to the supervisor team in DataRun; several are separated by commas. Empty until it has an active account.,الاسم الأول لصاحب الحساب المرتبط بفريق المشرف في داتا رن، وتفصل الفواصل بين الأسماء إن تعددت. يبقى فارغاً حتى يُربط به حساب نشط.
 team_uid,,Team id,معرف الفريق,Team identifier in DataRun.,معرف الفريق في داتا رن.
 team_uid,itn_household_fact,Reporting team id,معرف الفريق المُبلّغ,Identifier of the team that recorded the household.,معرف الفريق الذي سجّل المنزل.
 team_uid,itn_stock_movement_fact,Team id,معرف الفريق,"Field team the line concerns: the receiving team, or the team a ledger line names.",الفريق الميداني الذي يخصه السطر: الفريق المستلم، أو الفريق الذي يسميه سطر السجل.

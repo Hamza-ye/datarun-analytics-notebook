@@ -20,6 +20,8 @@ COMMENT ON SCHEMA :"tgt" IS
 CREATE VIEW :"tgt".activity AS SELECT * FROM :"src".activity;
 CREATE VIEW :"tgt".team AS SELECT * FROM :"src".team;
 CREATE VIEW :"tgt".team_managed_teams AS SELECT * FROM :"src".team_managed_teams;
+CREATE VIEW :"tgt".team_user AS SELECT team_id, user_id FROM :"src".team_user;
+CREATE VIEW :"tgt".app_user AS SELECT id, uid, first_name, activated FROM :"src".app_user;
 CREATE VIEW :"tgt".org_unit AS SELECT * FROM :"src".org_unit;
 CREATE VIEW :"tgt".canonical_element AS SELECT * FROM :"src".canonical_element;
 CREATE VIEW :"tgt".data_template_version AS SELECT * FROM :"src".data_template_version;

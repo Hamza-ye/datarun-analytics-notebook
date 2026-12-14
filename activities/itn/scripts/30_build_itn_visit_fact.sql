@@ -95,7 +95,8 @@ picked AS (  -- the submitting team's own share, else the locality's first share
     LEFT JOIN first_any fa ON fa.locality_uid = sub.org_unit_uid
 ),
 team_attr AS (  -- team-level labels of the submitting team
-    SELECT DISTINCT ON (team_uid) team_uid, team_code, supervisor_team, officer_code, warehouse
+    SELECT DISTINCT ON (team_uid) team_uid, team_code, supervisor_team, officer_code, warehouse, team_user_names,
+           supervisor_user_names
     FROM ctx
     ORDER BY team_uid, assignment_uid
 ),
@@ -119,7 +120,9 @@ SELECT
     pl.expected_end_day,
     picked.share_assignment_uid,
     coalesce(ta.team_code, sub.submitted_team_code) AS team_code,
+    ta.team_user_names,
     ta.supervisor_team,
+    ta.supervisor_user_names,
     ta.officer_code,
     ta.warehouse,
     root.status,

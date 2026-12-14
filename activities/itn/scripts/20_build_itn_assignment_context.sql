@@ -110,11 +110,19 @@ team_next AS (  -- each plan start day with the team's next one
 ),
 supervisor AS (
     SELECT DISTINCT ON (l.managed_team_id)
-           l.managed_team_id AS team_id, m.code AS supervisor_team, m.name AS supervisor_name
+           l.managed_team_id AS team_id, m.code AS supervisor_team, m.name AS supervisor_name,
+           m.id AS supervisor_team_id
     FROM :"src".team_managed_teams l
     JOIN :"src".team m ON m.id = l.team_id AND NOT coalesce(m.disabled, false)
     JOIN act ON act.activity_id = m.activity_id
     ORDER BY l.managed_team_id, m.code
+),
+team_user_name AS (  -- the first names of each team's active users: almost always one, comma-separated when several
+    SELECT tu.team_id, string_agg(DISTINCT btrim(u.first_name), ', ' ORDER BY btrim(u.first_name)) AS user_names
+    FROM :"src".team_user tu
+    JOIN :"src".app_user u ON u.id = tu.user_id
+    WHERE coalesce(u.activated, true) AND btrim(u.first_name) <> ''
+    GROUP BY tu.team_id
 ),
 warehouse AS (  -- the warehouse of the team's receipt-form assignment
     SELECT DISTINCT ON (team_id) team_id, org_unit_code AS warehouse, org_unit_name AS warehouse_name
@@ -173,7 +181,9 @@ SELECT
     p.created_date AS assignment_created_at,
     gl.go_live_at,
     gl.go_live_scope,
-    (gl.go_live_at IS NULL OR gl.go_live_at <= now()) AS uploads_open
+    (gl.go_live_at IS NULL OR gl.go_live_at <= now()) AS uploads_open,
+    tun.user_names AS team_user_names,
+    sun.user_names AS supervisor_user_names
 FROM ranked p
 JOIN :"src".team t ON t.id = p.team_id
 LEFT JOIN :"src".org_unit sd ON sd.id = p.parent_id
@@ -182,6 +192,8 @@ LEFT JOIN :"src".org_unit g ON g.id = d.parent_id
 LEFT JOIN team_phase tp ON tp.team_id = p.team_id
 LEFT JOIN supervisor sv ON sv.team_id = p.team_id
 LEFT JOIN warehouse wh ON wh.team_id = p.team_id
+LEFT JOIN team_user_name tun ON tun.team_id = p.team_id
+LEFT JOIN team_user_name sun ON sun.team_id = sv.supervisor_team_id
 LEFT JOIN :"tgt".itn_officer_team o ON o.team_uid = t.uid
 LEFT JOIN listed ls ON ls.org_unit_id = p.org_unit_id
 LEFT JOIN pace pc ON pc.district_code = d.code
@@ -226,7 +238,8 @@ CROSS JOIN LATERAL (  -- a share never starts before uploads open for its area: 
 COMMENT ON VIEW :"tgt".itn_assignment_context IS
   'ITN input interface: one row per active locality assignment of ITNS2026 (key assignment_uid). Plan values come '
   'from assignment.properties_map (plan_source); supervisor from team_managed_teams; warehouse from the team''s '
-  'receipt-form assignment; expected end from route spacing; past pace and officers from the tracked inputs; '
+  'receipt-form assignment; users'' first names from team_user; expected end from route spacing; past pace and '
+  'officers from the tracked inputs; '
   'go-live from DataRun''s go-live rules.';
 
 COMMIT;

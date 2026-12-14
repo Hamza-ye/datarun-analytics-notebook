@@ -27,6 +27,11 @@ UPDATE :"tgt".team SET activity_id = (SELECT id FROM :"tgt".activity);
 CREATE TABLE :"tgt".team_managed_teams AS
 SELECT l.* FROM :"src".team_managed_teams l WHERE l.managed_team_id IN (SELECT id FROM :"tgt".team);
 
+CREATE TABLE :"tgt".team_user AS
+SELECT tu.team_id, tu.user_id FROM :"src".team_user tu WHERE tu.team_id IN (SELECT id FROM :"tgt".team);
+CREATE TABLE :"tgt".app_user AS
+SELECT u.id, u.uid, u.first_name, u.activated FROM :"src".app_user u WHERE u.id IN (SELECT user_id FROM :"tgt".team_user);
+
 CREATE TABLE :"tgt".org_unit AS SELECT * FROM :"src".org_unit;
 -- the distribution form, and the stock forms its phase 3 recorded in their 2026 shape (itn015)
 CREATE TABLE :"tgt".canonical_element AS SELECT * FROM :"src".canonical_element

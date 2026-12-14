@@ -25,6 +25,7 @@ WITH share AS (  -- the team's own plan shares, with their progress
 plan AS (
     SELECT team_uid, min(team_code) AS team_code, min(team_name) AS team_name, min(phase) AS phase,
            min(supervisor_team) AS supervisor_team, min(officer_code) AS officer_code, min(warehouse) AS warehouse,
+           min(team_user_names) AS team_user_names, min(supervisor_user_names) AS supervisor_user_names,
            mode() WITHIN GROUP (ORDER BY governorate) AS governorate,
            mode() WITHIN GROUP (ORDER BY district) AS district,
            count(*) AS shares,
@@ -64,7 +65,8 @@ t AS (
     LEFT JOIN own o ON o.team_uid = p.team_uid
 )
 SELECT
-    team_uid, team_code, team_name, phase, governorate, district, warehouse, supervisor_team, officer_code,
+    team_uid, team_code, team_name, team_user_names, phase, governorate, district, warehouse, supervisor_team,
+    supervisor_user_names, officer_code,
     shares, shares_reported, shares_finished,
     planned_nets, planned_people, listed_households,
     first_day, last_day, (last_day - first_day + 1) AS route_days,

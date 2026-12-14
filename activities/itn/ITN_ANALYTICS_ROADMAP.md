@@ -247,7 +247,9 @@ Works the post-phase review pass.
   - There are no access restrictions for now (owner, 2026-11-24), and one
     read-only login serves everyone.
   - Household names never go into presentations or repository documents.
-  - Officers appear as codes, not staff names.
+  - Officers appear as codes, not staff names. Field and supervisor teams carry
+    their users' first names in the database and its outputs, as management asked
+    (owner, 2026-12-14); never in repository documents.
 - **Test and review data.** Before real uploads arrive, test and review on past
   campaigns' records replayed on the 2026 configuration (owner, 2026-11-25), so
   that findings are realistic and come before the start.

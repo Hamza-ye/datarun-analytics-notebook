@@ -46,6 +46,14 @@ SELECT 'teams without a warehouse', 'quality', count(DISTINCT team_code), string
 FROM ctx WHERE warehouse IS NULL;
 
 INSERT INTO itn_check
+SELECT 'teams without a linked user' || CASE kind WHEN 'f' THEN ' (field)' ELSE ' (supervisor)' END, 'quality',
+       count(*) FILTER (WHERE names IS NULL), format('of %s teams', count(*))
+FROM (SELECT DISTINCT 'f' AS kind, team_uid AS team, team_user_names AS names FROM ctx
+      UNION ALL
+      SELECT DISTINCT 's', supervisor_team, supervisor_user_names FROM ctx WHERE supervisor_team IS NOT NULL) x
+GROUP BY kind;
+
+INSERT INTO itn_check
 SELECT 'plan rows without a past pace', 'quality', count(*), string_agg(DISTINCT district_code, ', ')
 FROM ctx WHERE has_plan AND past_pace_people IS NULL;
 

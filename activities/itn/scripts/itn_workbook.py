@@ -38,11 +38,11 @@ RED, GREEN, AMBER = 'F8D7D7', 'D7F2D7', 'FDECC8'  # light tints of the status co
 # Columns per sheet, by name. Headers and header notes come from itn_column_text (inputs/itn_column_descriptions.csv);
 # a column the sheet computes itself takes its texts from the sheet's own entries below (local, counts, sums).
 LOCALITY_COLUMNS = ['phase', 'district', 'subdistrict', 'locality_code', 'locality_name', 'team_code',
-                    'supervisor_team', 'planned_day', 'expected_end_day', 'start_date', 'expected_end_date',
+                    'team_user_names', 'supervisor_team', 'planned_day', 'expected_end_day', 'start_date', 'expected_end_date',
                     'coverage_state', 'status', 'last_workday', 'last_report_at', 'households', 'planned_nets',
                     'nets_given', 'remaining_nets', 'planned_people', 'people_reached', 'late_start', 'overrunning',
                     'left_behind', 'finished', 'flag_nets_outside_band', 'flag_people_per_net', 'flag_done_empty']
-TEAM_COLUMNS = ['phase', 'district', 'supervisor_team', 'team_code', 'days_left', 'workdays', 'pace_people',
+TEAM_COLUMNS = ['phase', 'district', 'supervisor_team', 'team_code', 'team_user_names', 'days_left', 'workdays', 'pace_people',
                 'past_pace_people', 'pace_source', 'pace_against_past', 'remaining_people', 'days_needed_people',
                 'days_needed_nets', 'days_needed_households', 'spare_days', 'short_people', 'short_nets',
                 'short_households', 'planned_nets', 'nets_given', 'planned_people', 'people_reached']
@@ -57,7 +57,7 @@ CANDIDATE_COLUMNS = ['district', 'locality_name', 'locality_code', 'team_code', 
 DISTRICT_COLUMNS = ['phase', 'governorate', 'district', 'shares', 'done', 'in_progress', 'no_report', 'finished',
                     'late_start', 'overrunning', 'left_behind', 'planned_nets', 'nets_given', 'remaining_nets',
                     'planned_people', 'people_reached', 'households', 'listed_households']
-SUPERVISOR_COLUMNS = ['phase', 'supervisor_team', 'warehouse', 'teams', 'teams_short', 'spare_days', 'short_days',
+SUPERVISOR_COLUMNS = ['phase', 'supervisor_team', 'supervisor_user_names', 'warehouse', 'teams', 'teams_short', 'spare_days', 'short_days',
                       'remaining_people']
 PAIR_COLUMNS = ['district', 'locality_name', 'locality_code', 'team_code_a', 'team_code_b', 'household_name_a',
                 'household_name_b', 'card_a', 'card_b', 'people_a', 'people_b', 'nets_a', 'nets_b', 'agreement',
@@ -209,13 +209,13 @@ def queries(kind, schema, officer):
             'lead': ("Teams of the supervisor where:", 'فرق المشرف التي فيها:', "Total over the supervisor's teams.",
                      'المجموع لفرق المشرف.'),
             'm': 'let\n' + source(schema, 'itn_team_progress_v') +
-                 '    Grouped = Table.Group(Navigation, {"phase", "supervisor_team", "warehouse"}, {' +
+                 '    Grouped = Table.Group(Navigation, {"phase", "supervisor_team", "supervisor_user_names", "warehouse"}, {' +
                  ', '.join(f'{{{m_text(n)}, each {e}, {t}}}' for n, e, t in supervisor_aggs) + '}),\n'
                  '    Sorted = Table.Sort(Grouped, {{"short_days", Order.Ascending}, {"supervisor_team", Order.Ascending}})'
                  '\nin\n    Sorted',
-            'sql': f"""SELECT phase, supervisor_team, warehouse, count(*), count(*) FILTER (WHERE short_people),
+            'sql': f"""SELECT phase, supervisor_team, supervisor_user_names, warehouse, count(*), count(*) FILTER (WHERE short_people),
                 coalesce(sum(greatest(spare_days, 0)), 0), coalesce(sum(least(spare_days, 0)), 0), sum(remaining_people)
-                FROM "{schema}".itn_team_progress GROUP BY 1, 2, 3 ORDER BY 7, 2""",
+                FROM "{schema}".itn_team_progress GROUP BY 1, 2, 3, 4 ORDER BY 8, 2""",
             'formats': [('teams_short', 'number', RED)],
         }]
     candidate_test = ' or '.join(f'[{f}] = true' for f in CANDIDATE_FLAGS)

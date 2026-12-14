@@ -83,7 +83,9 @@ base AS (
         v.planned_team_code,
         v.planned_day,
         v.team_code,
+        v.team_user_names,
         v.supervisor_team,
+        v.supervisor_user_names,
         v.officer_code,
         v.warehouse,
         v.workday,
@@ -180,8 +182,8 @@ family_row AS (  -- one row per household: a middle generation can be both a son
 )
 SELECT
     n.household_row_id, n.submission_uid, n.phase, n.governorate, n.district, n.subdistrict, n.locality_code,
-    n.locality_name, n.locality_uid, n.planned_team_code, n.planned_day, n.team_code, n.supervisor_team,
-    n.officer_code, n.warehouse, n.workday, n.visit_status, n.visit_coverage_state, n.before_start, n.received_date,
+    n.locality_name, n.locality_uid, n.planned_team_code, n.planned_day, n.team_code,
+    n.team_user_names, n.supervisor_team, n.supervisor_user_names, n.officer_code, n.warehouse, n.workday, n.visit_status, n.visit_coverage_state, n.before_start, n.received_date,
     n.population, n.male_population, n.female_population, n.children_male, n.children_female, n.pregnant_women,
     n.displaced, n.nets, n.card_number, n.entry_uid, n.household_name, n.normalised_name, n.list_status,
     n.entry_locality_uid, n.instance_mismatch,
