@@ -30,6 +30,12 @@ The optional scheduled controller may use transport metadata only to detect
 and settle a source advance. Dashboard time, ordering, and tie-breaking use the
 operational source columns defined by the LSM contract.
 
+## When A Surface Is Missing
+
+A DataRun sync can recreate a source table and drop every relation built on it; the refresh then fails with
+`relation ... does not exist`. Rebuild what is missing with the shared
+[repair_surfaces.sh](../../../upstream/operations/repair_surfaces.sh), which reads [surfaces.tsv](surfaces.tsv).
+
 ## Configuration-Time Reference Refreshes
 
 After settled activity, assignment, permission, template, or canonical-field

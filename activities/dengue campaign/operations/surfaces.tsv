@@ -1,0 +1,4 @@
+# The dengue surface its dashboard reads: relation, then the file in ../scripts that builds it. Build order.
+# Read by upstream/operations/repair_surfaces.sh.
+dengue_work.dengue_event_fact	03_build_dengue_event_fact.sql
+check	04_check_dengue_event_fact.sql

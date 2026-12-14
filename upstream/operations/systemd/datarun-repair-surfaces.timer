@@ -1,0 +1,11 @@
+[Unit]
+Description=Check every half hour for analytics relations that a DataRun sync dropped
+
+[Timer]
+OnCalendar=*-*-* *:15,45:00
+AccuracySec=1min
+Persistent=false
+Unit=datarun-repair-surfaces.service
+
+[Install]
+WantedBy=timers.target

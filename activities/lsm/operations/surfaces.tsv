@@ -1,0 +1,14 @@
+# The LSM surface its dashboards read: relation, then the file in ../scripts that builds it. Build order.
+# Read by upstream/operations/repair_surfaces.sh.
+lsm_work.lsm_observed_submission	03_build_lsm_observed_and_readiness.sql
+lsm_work.lsm_observed_value	03_build_lsm_observed_and_readiness.sql
+lsm_work.lsm_field_work_observed_detail	03_build_lsm_observed_and_readiness.sql
+lsm_work.lsm_team_identity_rollup	35_build_lsm_team_identity_rollup.sql
+lsm_work.lsm_field_event_fact	22_build_lsm_field_event_fact.sql
+lsm_work.lsm_supervision_event_fact	33_build_lsm_supervision_event_fact.sql
+lsm_work.lsm_field_intervention_selection	26_build_lsm_field_intervention_selection.sql
+lsm_work.lsm_village_workday_status	24_build_lsm_village_workday_status.sql
+check	23_check_lsm_field_event_fact.sql
+check	34_check_lsm_supervision_event_fact.sql
+check	27_check_lsm_field_intervention_selection.sql
+check	25_check_lsm_village_workday_status.sql

@@ -1,0 +1,18 @@
+[Unit]
+Description=Rebuild analytics relations that a DataRun sync dropped
+After=postgresql@18-main.service
+Requires=postgresql@18-main.service
+
+[Service]
+Type=oneshot
+User=postgres
+Group=postgres
+Environment=PGDATABASE=datarun_meta
+Environment=PGHOST=/var/run/postgresql
+Environment=SURFACES_ROOT=/usr/local/share/datarun-analytics
+ExecStart=/usr/local/libexec/datarun-analytics/repair_surfaces.sh
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectHome=true
+ProtectSystem=strict
+TimeoutStartSec=45min

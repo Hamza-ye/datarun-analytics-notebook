@@ -100,6 +100,9 @@ SQL checks and builds:
   concurrent refresh of the generic activity/template scope and declared
   semantic-role family. Use this after settled activity/configuration changes;
   keep script `10` for installation or schema migration only.
+- [operations/repair_surfaces.sh](operations/repair_surfaces.sh): rebuilds the relations of `ref_core` and of each
+  activity that a sync dropped, from their `operations/surfaces.tsv` lists; `--check` only reports. Its timer is
+  installed by `operations/install_repair_surfaces_timer.sh`, on the owner's go.
 
 ## Working Boundary
 

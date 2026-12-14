@@ -54,6 +54,10 @@ Campaign-time auditing is outside the initial surface.
 
 ## Refresh
 
+If the event fact is missing after a sync recreated a source table, the refresh cannot restore it: run the shared
+[repair_surfaces.sh](../../upstream/operations/repair_surfaces.sh), which reads
+[operations/surfaces.tsv](operations/surfaces.tsv).
+
 After a source sync, the frequent campaign-time command is:
 
 ```bash

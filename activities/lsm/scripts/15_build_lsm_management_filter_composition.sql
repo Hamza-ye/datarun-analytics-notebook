@@ -1,5 +1,6 @@
 -- Add row-preserving, management-readable team identity and common filter
 -- columns over the checked LSM serving projections.
+-- Requires lsm_team_identity_rollup (35_build_lsm_team_identity_rollup.sql).
 
 BEGIN;
 
@@ -12,72 +13,6 @@ DROP VIEW IF EXISTS
     lsm_work.lsm_larvicide_reported_workday_dashboard,
     lsm_work.lsm_entomology_observation_summary_dashboard,
     lsm_work.lsm_data_quality_issue_dashboard;
-
-DO $drop_identity$
-DECLARE
-    relation_kind "char";
-BEGIN
-    SELECT relation.relkind
-    INTO relation_kind
-    FROM pg_catalog.pg_class relation
-    JOIN pg_catalog.pg_namespace namespace
-        ON namespace.oid = relation.relnamespace
-    WHERE namespace.nspname = 'lsm_work'
-      AND relation.relname = 'lsm_team_identity_rollup';
-
-    IF relation_kind = 'v' THEN
-        EXECUTE 'DROP VIEW lsm_work.lsm_team_identity_rollup';
-    ELSIF relation_kind = 'm' THEN
-        EXECUTE 'DROP MATERIALIZED VIEW lsm_work.lsm_team_identity_rollup';
-    END IF;
-END
-$drop_identity$;
-
-CREATE MATERIALIZED VIEW lsm_work.lsm_team_identity_rollup AS
-WITH occupant AS (
-    SELECT
-        occupancy.team_uid,
-        min(occupancy.team_code) AS team_code,
-        min(occupancy.team_name) AS team_name,
-        count(*) AS occupant_count,
-        string_agg(
-            occupancy.app_user_first_name,
-            ' / '
-            ORDER BY occupancy.app_user_uid
-        ) AS occupant_first_names,
-        string_agg(
-            occupancy.app_user_login,
-            ' / '
-            ORDER BY occupancy.app_user_uid
-        ) AS occupant_logins,
-        string_agg(
-            occupancy.app_user_uid,
-            ' / '
-            ORDER BY occupancy.app_user_uid
-        ) AS occupant_user_uids
-    FROM ref_core.team_user_occupancy occupancy
-    GROUP BY occupancy.team_uid
-)
-SELECT
-    occupant.team_uid,
-    occupant.team_code,
-    occupant.team_name,
-    occupant.occupant_count,
-    occupant.occupant_first_names,
-    occupant.occupant_logins,
-    occupant.occupant_user_uids,
-    COALESCE(
-        occupant.occupant_first_names || ' · ' || occupant.team_code,
-        occupant.occupant_first_names,
-        occupant.team_name,
-        occupant.team_code,
-        occupant.team_uid
-    ) AS person_filter_label
-FROM occupant;
-
-CREATE UNIQUE INDEX lsm_team_identity_rollup_team_uid_uidx
-    ON lsm_work.lsm_team_identity_rollup (team_uid);
-ANALYZE lsm_work.lsm_team_identity_rollup;
 
 CREATE OR REPLACE VIEW
 lsm_work.lsm_submission_status_workday_dashboard AS
