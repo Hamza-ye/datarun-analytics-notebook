@@ -83,3 +83,9 @@ awaiting GIS staff. L4 closes when the owner has decided each item.
     | Neither the district nor the locality (Jan 2022, Hudaydah) | 126 |
     | The district, not the locality (Dec 2023) | 26 |
     | Both (Oct 2022: 9; Dec 2023: 86; Mar 2024: 50) | 145 |
+- **The other L4 items (owner, 2026-12-14).** 235 users are now linked to ITNS2026 teams, so phones may hold the lists
+  and entries can no longer be removed safely.
+  - The 6 entries the 2026 target sheet excludes stay on DataRun, flagged in the baseline.
+  - The 5 entries with no reviewed record stay.
+  - The additions are loaded later by the data-run-api agent, with the parked L5 item. L4 is closed except the 12 GIS
+    places.
