@@ -69,3 +69,17 @@ awaiting GIS staff. L4 closes when the owner has decided each item.
   - DataRun production was set from that final route on the owner's go (data-run-api `.review/itn-2026/README.md`,
     "Final route from operations").
   - So the baseline is to follow the final route, not edition 7 ([itn019](itn019_route_and_locality_crosswalk_2026-11-26.md)).
+- **The 342 households missing from DataRun are to be added (owner, 2026-12-14).**
+  - [list_additions.py](../scripts/legacy/list_additions.py) writes 297 of them on 41 localities to
+    `lists_2026/additions_2026-12-14.csv` on the drive, in the reference loader's format, with uids no DataRun entry
+    holds.
+  - The other 45 are on 18152210905, which DataRun does not assign. The work follows the assignments, and route
+    differences are for operations (owner, 2026-12-14).
+  - Each addition is recorded, without names, in `inputs/itn_list_additions.csv`, with whether the planners worked its
+    district and its locality:
+
+    | Planners worked | Households |
+    | --- | --- |
+    | Neither the district nor the locality (Jan 2022, Hudaydah) | 126 |
+    | The district, not the locality (Dec 2023) | 26 |
+    | Both (Oct 2022: 9; Dec 2023: 86; Mar 2024: 50) | 145 |
