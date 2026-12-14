@@ -2,7 +2,7 @@
 -- "fact" in the limited meaning of upstream/REFERENCE_LIST_LAYERING_CONTRACT.md: observed source-grain rows, not final
 -- business truth. Plan values appear only as labels from the locality's share, never as measures.
 -- Contract: activities/itn/ITN_OPERATIONAL_ANALYTICS_CONTRACT.md (Accepted source path, Observed rules).
--- Psql variables: src, tgt, activity_uid. Materialized so readers keep data during a concurrent refresh; the unique
+-- Psql variables: src, tgt. Reads the source through step 15 only. Materialized so readers keep data during a concurrent refresh; the unique
 -- index is the grain test. The build drops and recreates it while nothing reads it; once Superset or Excel read it,
 -- a definition change becomes a planned migration (refreshes never drop it).
 -- Column labels and descriptions: inputs/itn_column_descriptions.csv, set as comments by step 48.
@@ -17,52 +17,27 @@ SET LOCAL enable_nestloop = off;
 DROP MATERIALIZED VIEW IF EXISTS :"tgt".itn_visit_fact CASCADE;
 CREATE MATERIALIZED VIEW :"tgt".itn_visit_fact AS
 WITH sub AS (  -- active distribution submissions of the activity
-    SELECT ds.uid AS submission_uid, ds.template_uid, ds.template_version_uid, ds.template_version_no,
-           ds.activity_uid, ds.assignment_uid, ds.team_uid, ds.team_code AS submitted_team_code, ds.org_unit_uid,
-           ds.start_entry_time AS entered_at, ds.finished_entry_time AS finished_at, ds.created_date
-    FROM :"src".data_submission ds
-    WHERE ds.activity_uid = :'activity_uid'
-      AND ds.template_uid = 'Tcf3Ks9ZRpB'
-      AND NOT coalesce(ds.deleted, false)
-      AND ds.deleted_at IS NULL
+    SELECT * FROM :"tgt".itn_submission WHERE template_uid = 'Tcf3Ks9ZRpB'
 ),
-root_field AS (  -- root fields by exact canonical path: equality keeps the planner's row estimates sound
-    SELECT ce.id, ce.canonical_path
-    FROM :"src".canonical_element ce
-    JOIN (VALUES ('status'), ('workday'), ('completionstatus'), ('completionpercentage'), ('notargetingreasons'),
-                 ('otherreasonfornotargeting'), ('rescheduledto'), ('mergedwithothervillage'),
-                 ('targetedbyotherteamnum'), ('targetedbyotherteamname'), ('settlement')) AS p(path)
-      ON ce.canonical_path = p.path
-    WHERE ce.template_uid = 'Tcf3Ks9ZRpB'
-),
-root AS (  -- root values from active events (platform contract's active value join)
-    SELECT tc.submission_uid,
-           max(tc.value_text) FILTER (WHERE f.canonical_path = 'status') AS status,
-           max(tc.value_text) FILTER (WHERE f.canonical_path = 'workday') AS workday_raw,
-           max(tc.value_text) FILTER (WHERE f.canonical_path = 'completionstatus') AS completion_status,
-           round(max(tc.value_number) FILTER (WHERE f.canonical_path = 'completionpercentage'))::int
-               AS completion_percentage,
-           max(tc.value_text) FILTER (WHERE f.canonical_path = 'notargetingreasons') AS notargeting_reason,
-           max(tc.value_text) FILTER (WHERE f.canonical_path = 'otherreasonfornotargeting') AS notargeting_other,
-           max(tc.value_text) FILTER (WHERE f.canonical_path = 'rescheduledto') AS rescheduled_to_raw,
-           max(tc.value_text) FILTER (WHERE f.canonical_path = 'mergedwithothervillage') AS merged_with,
-           max(tc.value_text) FILTER (WHERE f.canonical_path = 'targetedbyotherteamnum') AS other_team_num,
-           max(tc.value_text) FILTER (WHERE f.canonical_path = 'targetedbyotherteamname') AS other_team_name,
-           max(tc.value_text) FILTER (WHERE f.canonical_path = 'settlement') AS settlement
-    FROM :"src".tall_canonical tc
-    JOIN root_field f ON f.id = tc.canonical_element_id
-    JOIN :"src".events e
-      ON e.event_id = tc.instance_key AND e.submission_uid = tc.submission_uid AND e.deleted_at IS NULL
-    WHERE tc.template_uid = 'Tcf3Ks9ZRpB'
-      AND tc.activity_uid = :'activity_uid'
-      AND tc.submission_uid IN (SELECT submission_uid FROM sub)
-    GROUP BY tc.submission_uid
-),
-held AS (  -- a released upload is saved again at release; its arrival time stays on the held row (contract, Timings)
-    SELECT h.uid AS submission_uid, min(h.received_at AT TIME ZONE 'UTC') AS held_received_at
-    FROM :"src".held_submission h
-    WHERE h.activity_uid = :'activity_uid' AND h.state = 'RELEASED'
-    GROUP BY h.uid
+root AS (  -- the form's own values
+    SELECT submission_uid,
+           max(value_text) FILTER (WHERE field = 'status') AS status,
+           max(value_text) FILTER (WHERE field = 'workday') AS workday_raw,
+           max(value_text) FILTER (WHERE field = 'completionstatus') AS completion_status,
+           round(max(value_number) FILTER (WHERE field = 'completionpercentage'))::int AS completion_percentage,
+           max(value_text) FILTER (WHERE field = 'notargetingreasons') AS notargeting_reason,
+           max(value_text) FILTER (WHERE field = 'otherreasonfornotargeting') AS notargeting_other,
+           max(value_text) FILTER (WHERE field = 'rescheduledto') AS rescheduled_to_raw,
+           max(value_text) FILTER (WHERE field = 'mergedwithothervillage') AS merged_with,
+           max(value_text) FILTER (WHERE field = 'targetedbyotherteamnum') AS other_team_num,
+           max(value_text) FILTER (WHERE field = 'targetedbyotherteamname') AS other_team_name,
+           max(value_text) FILTER (WHERE field = 'settlement') AS settlement
+    FROM :"tgt".itn_submission_value
+    WHERE template_uid = 'Tcf3Ks9ZRpB'
+      AND field IN ('status', 'workday', 'completionstatus', 'completionpercentage', 'notargetingreasons',
+                    'otherreasonfornotargeting', 'rescheduledto', 'mergedwithothervillage', 'targetedbyotherteamnum',
+                    'targetedbyotherteamname', 'settlement')
+    GROUP BY submission_uid
 ),
 ctx AS (
     SELECT * FROM :"tgt".itn_assignment_context
@@ -119,7 +94,7 @@ SELECT
     pl.planned_day,
     pl.expected_end_day,
     picked.share_assignment_uid,
-    coalesce(ta.team_code, sub.submitted_team_code) AS team_code,
+    coalesce(ta.team_code, sub.team_code) AS team_code,
     ta.team_user_names,
     ta.supervisor_team,
     ta.supervisor_user_names,
@@ -153,7 +128,7 @@ SELECT
     (rv.received_at < sub.finished_at) AS clock_warning,
     (wd.workday IS DISTINCT FROM pl.planned_day) AS different_day,
     coalesce(dc.submission_uid IS NOT NULL OR rv.received_date < d1.distribution_date, false) AS before_start,
-    (held.submission_uid IS NOT NULL) AS released_from_hold,
+    (sub.held_received_at IS NOT NULL) AS released_from_hold,
     sub.template_uid,
     sub.template_version_uid,
     sub.template_version_no,
@@ -166,7 +141,6 @@ SELECT
     now() AS built_at
 FROM sub
 LEFT JOIN root ON root.submission_uid = sub.submission_uid
-LEFT JOIN held ON held.submission_uid = sub.submission_uid
 LEFT JOIN picked ON picked.submission_uid = sub.submission_uid
 LEFT JOIN ctx pl ON pl.assignment_uid = picked.share_assignment_uid
 LEFT JOIN team_attr ta ON ta.team_uid = sub.team_uid
@@ -176,8 +150,8 @@ CROSS JOIN LATERAL (
     SELECT CASE WHEN root.workday_raw ~ '^[1-6]$' THEN root.workday_raw::smallint END AS workday
 ) wd
 CROSS JOIN LATERAL (
-    SELECT coalesce(held.held_received_at, sub.created_date) AS received_at,
-           ((coalesce(held.held_received_at, sub.created_date) AT TIME ZONE 'UTC') AT TIME ZONE 'Asia/Aden')::date
+    SELECT coalesce(sub.held_received_at, sub.saved_at) AS received_at,
+           ((coalesce(sub.held_received_at, sub.saved_at) AT TIME ZONE 'UTC') AT TIME ZONE 'Asia/Aden')::date
                AS received_date
 ) rv;
 

@@ -21,67 +21,28 @@ DROP MATERIALIZED VIEW IF EXISTS :"tgt".itn_stock_movement_fact CASCADE;
 
 CREATE MATERIALIZED VIEW :"tgt".itn_stock_movement_fact AS
 WITH sub AS (
-    SELECT ds.uid AS submission_uid, ds.template_uid, ds.template_version_no, ds.team_uid, ds.org_unit_uid,
-           ds.created_date, ds.form_data
-    FROM :"src".data_submission ds
-    WHERE ds.activity_uid = :'activity_uid'
-      AND ds.template_uid IN ('oHpNiSgUOT4', 'A3Ao5Dsxyac')
-      AND NOT coalesce(ds.deleted, false)
-      AND ds.deleted_at IS NULL
+    SELECT * FROM :"tgt".itn_submission WHERE template_uid IN ('oHpNiSgUOT4', 'A3Ao5Dsxyac')
 ),
-current_rows AS MATERIALIZED (  -- repeat rows still in each current payload (the repeats sit at its root)
-    SELECT sub.submission_uid, r ->> '_id' AS line_id
-    FROM sub
-    CROSS JOIN LATERAL (SELECT sub.form_data::jsonb
-                               -> CASE sub.template_uid WHEN 'oHpNiSgUOT4' THEN 'transactions' ELSE 'dtsitnsledger' END
-                               AS rows) x
-    CROSS JOIN LATERAL jsonb_array_elements(CASE WHEN jsonb_typeof(x.rows) = 'array' THEN x.rows ELSE '[]' END) r
-),
-field AS (  -- fields by exact template and canonical path
-    SELECT ce.id, ce.canonical_path
-    FROM :"src".canonical_element ce
-    JOIN (VALUES ('oHpNiSgUOT4', 'workday'), ('oHpNiSgUOT4', 'transactions.barcode'),
-                 ('oHpNiSgUOT4', 'transactions.transactiontype'), ('oHpNiSgUOT4', 'transactions.uom'),
-                 ('A3Ao5Dsxyac', 'workday'), ('A3Ao5Dsxyac', 'dtsitnsledger.transaction'),
-                 ('A3Ao5Dsxyac', 'dtsitnsledger.from_to'), ('A3Ao5Dsxyac', 'dtsitnsledger.team'),
-                 ('A3Ao5Dsxyac', 'dtsitnsledger.othersideinfo'), ('A3Ao5Dsxyac', 'dtsitnsledger.itns_wh_quantity'))
-         AS p(template_uid, path)
-      ON ce.template_uid = p.template_uid AND ce.canonical_path = p.path
-),
-val AS (  -- active values (platform contract's active value join): the root on the root event, lines on repeat events
-    SELECT tc.submission_uid, tc.instance_key, f.canonical_path, tc.value_text, tc.value_number, tc.value_ref_uid,
-           (e.parent_event_id IS NOT NULL) AS in_repeat
-    FROM :"src".tall_canonical tc
-    JOIN field f ON f.id = tc.canonical_element_id
-    JOIN :"src".events e
-      ON e.event_id = tc.instance_key AND e.submission_uid = tc.submission_uid AND e.deleted_at IS NULL
-    WHERE tc.activity_uid = :'activity_uid'
-      AND tc.template_uid IN ('oHpNiSgUOT4', 'A3Ao5Dsxyac')
-      AND tc.submission_uid IN (SELECT submission_uid FROM sub)
+val AS (
+    SELECT * FROM :"tgt".itn_submission_value WHERE template_uid IN ('oHpNiSgUOT4', 'A3Ao5Dsxyac')
 ),
 root AS (
-    SELECT submission_uid, max(value_text) FILTER (WHERE canonical_path = 'workday') AS workday_raw
+    SELECT submission_uid, max(value_text) FILTER (WHERE field = 'workday') AS workday_raw
     FROM val WHERE NOT in_repeat
     GROUP BY submission_uid
 ),
 line AS (
-    SELECT submission_uid, instance_key AS line_id,
-           max(value_text) FILTER (WHERE canonical_path = 'transactions.barcode') AS barcode,
-           max(value_text) FILTER (WHERE canonical_path IN ('transactions.transactiontype',
-                                                            'dtsitnsledger.transaction')) AS line_type,
-           max(value_text) FILTER (WHERE canonical_path = 'transactions.uom') AS uom,
-           max(value_text) FILTER (WHERE canonical_path = 'dtsitnsledger.from_to') AS from_to,
-           max(value_ref_uid) FILTER (WHERE canonical_path = 'dtsitnsledger.team') AS line_team_uid,
-           max(value_text) FILTER (WHERE canonical_path = 'dtsitnsledger.othersideinfo') AS other_side_info,
-           round(max(value_number) FILTER (WHERE canonical_path = 'dtsitnsledger.itns_wh_quantity'))::int AS quantity
+    SELECT submission_uid, row_id AS line_id,
+           max(value_text) FILTER (WHERE field = 'transactions.barcode') AS barcode,
+           max(value_text) FILTER (WHERE field IN ('transactions.transactiontype',
+                                                   'dtsitnsledger.transaction')) AS line_type,
+           max(value_text) FILTER (WHERE field = 'transactions.uom') AS uom,
+           max(value_text) FILTER (WHERE field = 'dtsitnsledger.from_to') AS from_to,
+           max(value_ref_uid) FILTER (WHERE field = 'dtsitnsledger.team') AS line_team_uid,
+           max(value_text) FILTER (WHERE field = 'dtsitnsledger.othersideinfo') AS other_side_info,
+           round(max(value_number) FILTER (WHERE field = 'dtsitnsledger.itns_wh_quantity'))::int AS quantity
     FROM val WHERE in_repeat
-    GROUP BY submission_uid, instance_key
-),
-held AS (  -- a released upload's arrival time stays on its held row (contract, Timings)
-    SELECT h.uid AS submission_uid, min(h.received_at AT TIME ZONE 'UTC') AS held_received_at
-    FROM :"src".held_submission h
-    WHERE h.activity_uid = :'activity_uid' AND h.state = 'RELEASED'
-    GROUP BY h.uid
+    GROUP BY submission_uid, row_id
 ),
 team_label AS (  -- each field team's labels from its plan shares (the input interface)
     SELECT team_uid, min(team_code) AS team_code, min(phase) AS phase, min(supervisor_team) AS supervisor_team,
@@ -99,7 +60,7 @@ declared AS (
 ),
 lines AS (
     SELECT l.*, s.template_uid, s.template_version_no, s.team_uid AS reporter_team_uid, s.org_unit_uid,
-           s.created_date, r.workday_raw,
+           s.saved_at, s.held_received_at, r.workday_raw,
            CASE s.template_uid WHEN 'oHpNiSgUOT4' THEN s.team_uid
                                WHEN 'A3Ao5Dsxyac' THEN CASE WHEN l.from_to = 'team' THEN l.line_team_uid END
            END AS team_uid,
@@ -107,7 +68,6 @@ lines AS (
                 THEN CASE l.uom WHEN 'pale50itns' THEN 50 WHEN 'itn' THEN 1 END
                 ELSE l.quantity END AS nets
     FROM line l
-    JOIN current_rows cr ON cr.submission_uid = l.submission_uid AND cr.line_id = l.line_id
     JOIN sub s ON s.submission_uid = l.submission_uid
     LEFT JOIN root r ON r.submission_uid = l.submission_uid
 )
@@ -118,9 +78,9 @@ SELECT
     x.template_version_no,
     coalesce(tl.phase, rl.phase, sl.phase) AS phase,
     CASE WHEN x.workday_raw ~ '^[1-6]$' THEN x.workday_raw::smallint END AS workday,
-    coalesce(h.held_received_at, x.created_date) AS received_at,
-    (coalesce(h.held_received_at, x.created_date) AT TIME ZONE 'UTC' AT TIME ZONE 'Asia/Aden')::date AS received_date,
-    (h.submission_uid IS NOT NULL) AS released_from_hold,
+    coalesce(x.held_received_at, x.saved_at) AS received_at,
+    (coalesce(x.held_received_at, x.saved_at) AT TIME ZONE 'UTC' AT TIME ZONE 'Asia/Aden')::date AS received_date,
+    (x.held_received_at IS NOT NULL) AS released_from_hold,
     (d.submission_uid IS NOT NULL) AS declared_test,
     wh.code AS warehouse,
     wh.name AS warehouse_name,
@@ -152,7 +112,6 @@ SELECT
     :'src'::text AS source_schema,
     now() AS built_at
 FROM lines x
-LEFT JOIN held h ON h.submission_uid = x.submission_uid
 LEFT JOIN declared d ON d.submission_uid = x.submission_uid
 LEFT JOIN :"src".org_unit wh ON wh.uid = x.org_unit_uid
 LEFT JOIN :"src".team rt ON rt.uid = x.reporter_team_uid

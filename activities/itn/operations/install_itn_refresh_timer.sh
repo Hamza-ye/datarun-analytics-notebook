@@ -15,6 +15,7 @@ install -d -m 0755 /usr/local/libexec/datarun-analytics /usr/local/share/datarun
 install -m 0755 "${operations_directory}/refresh_itn.sh" /usr/local/libexec/datarun-analytics/refresh_itn.sh
 # The layer refresh_itn.sh rebuilds when a recreated source table dropped it; redeploy whenever these files change.
 install -m 0644 \
+    "${scripts_directory}/15_build_itn_submission.sql" \
     "${scripts_directory}/20_build_itn_assignment_context.sql" \
     "${scripts_directory}/30_build_itn_visit_fact.sql" \
     "${scripts_directory}/31_build_itn_household_fact.sql" \

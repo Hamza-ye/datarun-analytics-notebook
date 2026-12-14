@@ -28,7 +28,11 @@ row.
 
 ## Accepted source path
 
-Metadata first, then values, as the platform contract requires:
+Metadata first, then values, as the platform contract requires. All of it
+happens in one place, [step 15](scripts/15_build_itn_submission.sql): the views
+`itn_submission`, `itn_submission_row` and `itn_submission_value`. Nothing after
+them reads DataRun's submissions, events or values, so the source can change
+there without touching a metric.
 
 - **Fields:** selected by `canonical_element.canonical_path` within each
   template, never by pivot names.
@@ -42,6 +46,15 @@ Metadata first, then values, as the platform contract requires:
   (`households_information.householdnames[]._id`). The analytics transform
   leaves the rows of a removed household in `events` and `tall_canonical`
   ([itn001](provenance/itn001_orientation_checkpoint_2026-11-18.md) section 3).
+- **Values still in the submission.** In a submission changed after its first
+  save (`lock_version` above 0), a value counts only while the current
+  `form_data` still holds one at its path: a cleared value stays in
+  `tall_canonical` too ([itn023](provenance/itn023_submission_journal_feasibility_2026-12-14.md)).
+  A household whose values were all cleared stays a household row, without
+  values.
+- **Values still on their way.** The tables sync one by one. When a household's
+  document holds values and none has arrived, the refresh keeps the previous
+  data.
 - **Reference values:** a household's list entry arrives in
   `tall_canonical.value_text`, not in `value_ref_uid`.
 - **Lineage:** every fact row keeps the lineage columns the platform contract
@@ -503,6 +516,7 @@ next to a recent refresh time.
 
 | Object | Kind | One row per |
 | --- | --- | --- |
+| `itn_submission`, `itn_submission_row`, `itn_submission_value` | views: the one place the source's submissions are read | active submission; repeat row still in it; value still in it |
 | `itn_assignment_context` | view | locality assignment |
 | `itn_visit_fact` | materialized view, unique index on `submission_uid` | visit |
 | `itn_household_fact` | materialized view, unique index on `household_row_id` | household row |

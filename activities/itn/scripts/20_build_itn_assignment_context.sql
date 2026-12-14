@@ -30,18 +30,11 @@ first_day AS (
     FROM (
         SELECT CASE WHEN s.properties_map ~ '^\s*\{.*\S.*\}\s*$' AND (s.properties_map::jsonb ->> 'phase') ~ '^[1-3]$'
                     THEN (s.properties_map::jsonb ->> 'phase')::smallint END AS phase,
-               ((coalesce(h.released_at, ds.created_date) AT TIME ZONE 'UTC') AT TIME ZONE 'Asia/Aden')::date AS counted_from
-        FROM :"src".data_submission ds
-        JOIN :"src".assignment s ON s.uid = ds.assignment_uid
-        LEFT JOIN (SELECT uid, min(decided_at AT TIME ZONE 'UTC') AS released_at
-                   FROM :"src".held_submission
-                   WHERE activity_uid = :'activity_uid' AND state = 'RELEASED'
-                   GROUP BY uid) h ON h.uid = ds.uid
-        WHERE ds.activity_uid = :'activity_uid'
-          AND ds.template_uid = 'Tcf3Ks9ZRpB'
-          AND NOT coalesce(ds.deleted, false)
-          AND ds.deleted_at IS NULL
-          AND ds.uid NOT IN (SELECT scope FROM :"tgt".itn_parameter WHERE parameter = 'declared_test')
+               ((coalesce(sub.released_at, sub.saved_at) AT TIME ZONE 'UTC') AT TIME ZONE 'Asia/Aden')::date AS counted_from
+        FROM :"tgt".itn_submission sub
+        JOIN :"src".assignment s ON s.uid = sub.assignment_uid
+        WHERE sub.template_uid = 'Tcf3Ks9ZRpB'
+          AND sub.submission_uid NOT IN (SELECT scope FROM :"tgt".itn_parameter WHERE parameter = 'declared_test')
     ) u
     WHERE u.phase IS NOT NULL
       AND NOT EXISTS (SELECT 1 FROM :"tgt".itn_parameter p WHERE p.parameter = 'phase_start' AND p.phase = u.phase)

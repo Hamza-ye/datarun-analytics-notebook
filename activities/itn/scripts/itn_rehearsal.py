@@ -61,6 +61,7 @@ def lookups(fixture_org_units):
     sql = f"""
 SELECT 'activity', id FROM public.activity WHERE uid = :'activity_uid';
 SELECT 'path', canonical_path, id FROM public.canonical_element WHERE template_uid = '{TEMPLATE}';
+SELECT 'json', canonical_path, json_data_paths::jsonb ->> 0 FROM public.canonical_element WHERE template_uid = '{TEMPLATE}';
 SELECT 'version', version_number::text, uid FROM public.data_template_version WHERE template_uid = '{TEMPLATE}';
 WITH c AS (SELECT * FROM itn_work.itn_assignment_context WHERE phase = 1),
      loc AS (SELECT locality_uid, count(*) AS n FROM c GROUP BY 1)
@@ -79,12 +80,12 @@ WHERE re.rn <= 8 AND ou.uid IN (SELECT locality_uid FROM itn_work.itn_assignment
 ORDER BY ou.uid, re.uid;
 SELECT 'orgunit', uid, id FROM public.org_unit WHERE uid IN ({org_list});
 """
-    info = {'path': {}, 'version': {}, 'ctx': defaultdict(list), 'entry': defaultdict(list), 'orgunit': {}}
+    info = {'path': {}, 'json': {}, 'version': {}, 'ctx': defaultdict(list), 'entry': defaultdict(list), 'orgunit': {}}
     for line in itn.psql(sql, 'public', 'itn_work', tuples=True, readonly=True).splitlines():
         f = line.split('\t')
         if f[0] == 'activity':
             info['activity_id'] = f[1]
-        elif f[0] in ('path', 'version', 'orgunit'):
+        elif f[0] in ('path', 'json', 'version', 'orgunit'):
             info[f[0]][f[1]] = f[2]
         elif f[0] == 'ctx':
             keys = ('locality_uid', 'locality_code', 'assignment_uid', 'team_uid', 'team_code', 'planned_day',
@@ -265,7 +266,13 @@ class Generator:
                'team_uid': visitor['team_uid'], 'team_code': visitor['team_code'], 'org_unit_uid': loc_uid,
                'org_unit_code': first['locality_code'], 'start_entry_time': ts(finished - timedelta(minutes=10)),
                'finished_entry_time': ts(finished), 'created_date': ts(created), 'last_modified_date': ts(created),
-               'deleted': 'false', 'submission_version': 1, 'serial_number': 900_000 + idx}
+               'deleted': 'false', 'submission_version': 1, 'serial_number': 900_000 + idx,
+               'lock_version': 1 if 'edited' in extras else 0}
+        # An edit that clears a value leaves it in tall_canonical and takes it out of the document, which then omits
+        # the key, or holds null or an empty text: extras cleared (household fields), cleared_root, emptied (one row).
+        cleared = set(filter(None, extras.get('cleared', '').split('|')))
+        cleared_root = set(filter(None, extras.get('cleared_root', '').split('|')))
+        document = {}
         root_id = f'{uid}R'
         events = [{'event_id': root_id, 'submission_uid': uid, 'submission_id': uid, 'parent_event_id': None,
                    'template_uid': TEMPLATE, 'activity_uid': itn.ACTIVITY_UID, 'org_unit_uid': loc_uid,
@@ -280,6 +287,11 @@ class Generator:
             if v is not None:
                 path = ROOT[k]
                 self.add_tall(sub, root_id, path, float(v) if path in NUMERIC_ROOT else v)
+                *sections, key = self.info['json'][path].split('.')
+                place = document
+                for section in sections:
+                    place = place.setdefault(section, {})
+                place[key] = None if k in cleared_root else v
         n, removed = int(c.get('households') or 0), int(c.get('removed') or 0)
         entries = self.entries(loc_uid, c.get('entries') or 'none', n + removed, uid) if n + removed else []
         people = int(details.get('people', 5))
@@ -305,9 +317,16 @@ class Generator:
                 self.add_tall(sub, hid, 'householdnames.householdreference', entries[i], repeat=hid, index=i,
                               parent=root_id)
             if i < n:  # the removed rows exist in events and tall values but not in the current payload
-                payload.append({'_id': hid, '_index': i, '_parentId': root_id, '_submissionUid': uid,
-                                'householdreference': entries[i], 'householdheadserialnumber': card})
-        sub['form_data'] = json.dumps({'households_information': {'householdnames': payload}}, ensure_ascii=False)
+                item = {**values, 'householdreference': entries[i], 'householdheadserialnumber': card}
+                gone = set(item) if 'emptied' in extras and i == 0 else cleared
+                for n_gone, k in enumerate(sorted(gone)):
+                    if (i + n_gone) % 3 == 0:
+                        del item[k]
+                    else:
+                        item[k] = None if (i + n_gone) % 3 == 1 else ''
+                payload.append({'_id': hid, '_index': i, '_parentId': root_id, '_submissionUid': uid, **item})
+        document.setdefault('households_information', {})['householdnames'] = payload
+        sub['form_data'] = json.dumps(document, ensure_ascii=False)
         self.rows['data_submission'].append(sub)
         self.rows['events'].extend(events)
         if held:

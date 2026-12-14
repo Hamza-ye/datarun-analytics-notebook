@@ -12,6 +12,7 @@ set -euo pipefail
 database_name="${PGDATABASE:-datarun_meta}"
 sql_directory="${ITN_SQL_DIRECTORY:-/usr/local/share/datarun-analytics/activities/itn/scripts}"
 rebuild_files=(
+    15_build_itn_submission.sql
     20_build_itn_assignment_context.sql
     30_build_itn_visit_fact.sql
     31_build_itn_household_fact.sql
@@ -26,7 +27,8 @@ rebuild_files=(
 )
 
 missing="$(psql -XAtq -v ON_ERROR_STOP=1 -d "$database_name" -c \
-    "SELECT coalesce(string_agg(r, ', '), '') FROM unnest(ARRAY['itn_assignment_context', 'itn_distribution_day',
+    "SELECT coalesce(string_agg(r, ', '), '') FROM unnest(ARRAY['itn_submission', 'itn_submission_row', 'itn_submission_value',
+            'itn_assignment_context', 'itn_distribution_day',
             'itn_visit_fact', 'itn_household_fact', 'itn_fact_check', 'itn_locality_progress', 'itn_team_progress',
             'itn_household_fact_v', 'itn_locality_progress_v', 'itn_team_progress_v', 'itn_household_pair',
             'itn_household_pair_v', 'itn_stock_movement_fact', 'itn_stock_team_day',

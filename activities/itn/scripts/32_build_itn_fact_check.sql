@@ -1,6 +1,7 @@
 -- The ITN fact checks as one view (roadmap A4, A6): one row per check with its severity and failing count.
 -- The build check (33_check_itn_facts.sql) and the refresh procedure (itn_refresh) both read it, so they can never
 -- disagree. Integrity checks gate a build or a refresh; quality checks only list rows (contract, Checks).
+-- They read the source directly, not through step 15, so they also check that boundary.
 -- Psql variables: src, tgt, activity_uid.
 
 \set ON_ERROR_STOP on
@@ -14,8 +15,10 @@ WITH sub AS (
     WHERE ds.activity_uid = :'activity_uid' AND ds.template_uid = 'Tcf3Ks9ZRpB'
       AND NOT coalesce(ds.deleted, false) AND ds.deleted_at IS NULL
 ),
-cur AS MATERIALIZED (  -- household row ids still in each current payload, expanded once
-    SELECT s.submission_uid, r ->> '_id' AS household_row_id
+cur AS MATERIALIZED (  -- household rows still in each current document, expanded once
+    SELECT s.submission_uid, r ->> '_id' AS household_row_id,
+           r ->> 'population' AS document_people, r ->> 'itns' AS document_nets,
+           EXISTS (SELECT 1 FROM jsonb_each_text(r) k WHERE k.key !~ '^_' AND k.value <> '') AS document_has_values
     FROM sub s
     CROSS JOIN LATERAL (SELECT s.form_data::jsonb #> '{households_information,householdnames}' AS rows) x
     CROSS JOIN LATERAL jsonb_array_elements(CASE WHEN jsonb_typeof(x.rows) = 'array' THEN x.rows ELSE '[]' END) r
@@ -35,6 +38,24 @@ UNION ALL
 SELECT 'household rows equal active repeat events still in the payload', 'integrity',
        abs(repeat_events - household_rows), format('events %s, household rows %s', repeat_events, household_rows)
 FROM counts
+UNION ALL
+-- The tables sync one by one, so a household can arrive before its values. The refresh then keeps the previous data
+-- rather than show it with zeros. A row whose values an edit cleared has none in its document either, and passes.
+SELECT 'household rows have the values their document holds', 'integrity', count(*), string_agg(h.submission_uid, ', ')
+FROM cur
+JOIN :"tgt".itn_household_fact h
+  ON h.submission_uid = cur.submission_uid AND h.household_row_id = cur.household_row_id
+WHERE cur.document_has_values
+  AND num_nonnulls(h.population, h.male_population, h.female_population, h.children_male, h.children_female,
+                   h.pregnant_women, h.displaced, h.nets, h.card_number, h.entry_uid) = 0
+UNION ALL
+SELECT 'household rows whose people or nets differ from their document', 'quality', count(*),
+       string_agg(h.submission_uid, ', ')
+FROM cur
+JOIN :"tgt".itn_household_fact h
+  ON h.submission_uid = cur.submission_uid AND h.household_row_id = cur.household_row_id
+WHERE (cur.document_people ~ '^\d+(\.\d+)?$' AND round(cur.document_people::numeric) IS DISTINCT FROM h.population)
+   OR (cur.document_nets ~ '^\d+(\.\d+)?$' AND round(cur.document_nets::numeric) IS DISTINCT FROM h.nets)
 UNION ALL
 SELECT 'household rows belong to visits in the visit fact', 'integrity', count(*), string_agg(DISTINCT h.submission_uid, ', ')
 FROM :"tgt".itn_household_fact h

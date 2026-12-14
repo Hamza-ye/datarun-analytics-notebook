@@ -317,14 +317,13 @@ to D below stay the record of what was built and its acceptance criteria.
 | W2 | **Household metrics,** a focused pass | Needs design | B4, B5, [itn014](provenance/itn014_household_matching_2026-11-25.md) | List the operational questions about households, rank them by what past reviews removed, then settle what is measured, how it is shown and how it adds up to higher levels |
 | W3 | **Metrics for each level:** warehouse, district, governorate, team, village, household | Needs design | W2 | One table of candidate metrics per level (nets, people, progress, reporting percentages and others), each with how it adds up from the level below. Contents stay open until then |
 | W4 | **Management reporting** that opens from the important figures down to the detail (takes over B10). What lasts from here is the data sources it needs; the first version built on them is then edited in Superset | Needs design | W3, and W6 for the form it takes | Sketch the separate but connected views: campaign progress, warehouses, teams by day and village, team and warehouse metrics, households; levels as sections or tabs, each filtering the others |
-| W5 | **Team and supervisor assessment** | Feasible, measured on Dec 2024 ([itn022](provenance/itn022_team_supervisor_assessment_2026-12-14.md)) | W2 for data quality; C3 for two of the supervisor forms | Add users' first names to teams, comma-separated where there are several. Then design the team card and the supervisor's own duties, after Q15 |
+| W5 | **Team and supervisor assessment** | Feasible, measured on Dec 2024 ([itn022](provenance/itn022_team_supervisor_assessment_2026-12-14.md)). Users' first names on teams and supervisors: done 2026-12-14 | W2 for data quality; C3 for two of the supervisor forms | Design the team card and the supervisor's own duties, after Q15 |
 | W6 | **Ways to deliver reports** beside live Excel and the generated deck | Needs investigation | — | Compare a link that builds the latest workbook on each visit, richer web reports, better alternatives to generated PowerPoint, and tools we could host on one of the VMs, each with its upkeep |
-| W7 | **Edits and DataRun's submission journal** | Feasible; the journal is a moving pilot ([itn023](provenance/itn023_submission_journal_feasibility_2026-12-14.md)) | Q17 to Q19 for the history view | Treat a value cleared in DataRun as empty in our facts. Then the edit-history view. No migration |
-| W8 | **A switchable source of submitted values** | Place identified, not started (itn023) | W7; DataRun's notice before it stops filling `data_submission` | Two views in front of the four build files that read submitted values. Metrics and presentation already read only our own facts |
+| W7 | **Edits and DataRun's submission journal** | Cleared values handled 2026-12-15, with the rows edits removed. The journal is a moving pilot ([itn023](provenance/itn023_submission_journal_feasibility_2026-12-14.md)) | Q17 to Q19 for the history view | The edit-history view. No migration |
+| W8 | **A switchable source of submitted values** | Done 2026-12-15: [step 15](scripts/15_build_itn_submission.sql) is the only place the source is read; every fact is unchanged on both test campaigns (itn023) | — | When DataRun stops filling `data_submission`, rewrite that step on the source that replaces it |
 
-**Order.** W1 and the first steps of W5 and W7 are small and wait for nothing. The main line is W2, W3, W4. W6 runs
-beside it and has to answer before W4 is built, because the tool shapes the design. W5's card follows W2. W8 waits for
-its trigger.
+**Order.** The main line is W2, W3, W4. W6 runs beside it and has to answer before W4 is built, because the tool
+shapes the design. W5's card follows W2.
 
 **Ready means,** for each piece:
 

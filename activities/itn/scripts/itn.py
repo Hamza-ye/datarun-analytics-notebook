@@ -54,6 +54,7 @@ BUILD_STEPS = [
     '10_build_itn_work_inputs.sql',
     'load-inputs',
     '13_check_itn_inputs.sql',
+    '15_build_itn_submission.sql',
     '20_build_itn_assignment_context.sql',
     '21_check_itn_assignment_context.sql',
     '30_build_itn_visit_fact.sql',

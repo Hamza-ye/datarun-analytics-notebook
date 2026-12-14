@@ -51,56 +51,32 @@ given AS (  -- nets the team gave households that workday: its own counted house
     GROUP BY 1, 2
 ),
 msub AS (  -- the supervisor's daily matching reports
-    SELECT ds.uid AS submission_uid, ds.team_uid AS reporter_team_uid, ds.created_date, ds.form_data
-    FROM :"src".data_submission ds
-    WHERE ds.activity_uid = :'activity_uid' AND ds.template_uid = 'pBLU5LcKCVF'
-      AND NOT coalesce(ds.deleted, false) AND ds.deleted_at IS NULL
-      AND ds.uid NOT IN (SELECT scope FROM :"tgt".itn_parameter WHERE parameter = 'declared_test')
-),
-mrows AS MATERIALIZED (  -- report rows still in each current payload
-    SELECT msub.submission_uid, r ->> '_id' AS row_id
-    FROM msub
-    CROSS JOIN LATERAL (SELECT msub.form_data::jsonb -> 'dataReview' AS rows) x
-    CROSS JOIN LATERAL jsonb_array_elements(CASE WHEN jsonb_typeof(x.rows) = 'array' THEN x.rows ELSE '[]' END) r
-),
-mfield AS (
-    SELECT ce.id, ce.canonical_path
-    FROM :"src".canonical_element ce
-    JOIN (VALUES ('workday'), ('dataReview.teamnumber'), ('dataReview.itns_dispensed'), ('dataReview.itns_distributed'),
-                 ('dataReview.itns_remainingrecords'), ('dataReview.itns_remainingactual'),
-                 ('dataReview.itns_differences'), ('dataReview.instructionscompliance'),
-                 ('dataReview.recordscleanliness')) AS p(path)
-      ON ce.canonical_path = p.path
-    WHERE ce.template_uid = 'pBLU5LcKCVF'
+    SELECT submission_uid, team_uid AS reporter_team_uid, saved_at
+    FROM :"tgt".itn_submission
+    WHERE template_uid = 'pBLU5LcKCVF'
+      AND submission_uid NOT IN (SELECT scope FROM :"tgt".itn_parameter WHERE parameter = 'declared_test')
 ),
 mval AS (
-    SELECT tc.submission_uid, tc.instance_key, f.canonical_path, tc.value_text, tc.value_number, tc.value_ref_uid,
-           (e.parent_event_id IS NOT NULL) AS in_repeat
-    FROM :"src".tall_canonical tc
-    JOIN mfield f ON f.id = tc.canonical_element_id
-    JOIN :"src".events e
-      ON e.event_id = tc.instance_key AND e.submission_uid = tc.submission_uid AND e.deleted_at IS NULL
-    WHERE tc.activity_uid = :'activity_uid' AND tc.template_uid = 'pBLU5LcKCVF'
-      AND tc.submission_uid IN (SELECT submission_uid FROM msub)
+    SELECT * FROM :"tgt".itn_submission_value
+    WHERE template_uid = 'pBLU5LcKCVF' AND submission_uid IN (SELECT submission_uid FROM msub)
 ),
 mreport AS (  -- one row per report row: the team it is about and the figures the supervisor reported
-    SELECT v.submission_uid, v.instance_key AS row_id,
-           max(v.value_ref_uid) FILTER (WHERE v.canonical_path = 'dataReview.teamnumber') AS team_uid,
-           round(max(v.value_number) FILTER (WHERE v.canonical_path = 'dataReview.itns_dispensed'))::int AS reported_issued,
-           round(max(v.value_number) FILTER (WHERE v.canonical_path = 'dataReview.itns_distributed'))::int
+    SELECT v.submission_uid, v.row_id AS row_id,
+           max(v.value_ref_uid) FILTER (WHERE v.field = 'dataReview.teamnumber') AS team_uid,
+           round(max(v.value_number) FILTER (WHERE v.field = 'dataReview.itns_dispensed'))::int AS reported_issued,
+           round(max(v.value_number) FILTER (WHERE v.field = 'dataReview.itns_distributed'))::int
                AS reported_distributed,
-           round(max(v.value_number) FILTER (WHERE v.canonical_path = 'dataReview.itns_remainingrecords'))::int
+           round(max(v.value_number) FILTER (WHERE v.field = 'dataReview.itns_remainingrecords'))::int
                AS reported_remaining_records,
-           round(max(v.value_number) FILTER (WHERE v.canonical_path = 'dataReview.itns_remainingactual'))::int
+           round(max(v.value_number) FILTER (WHERE v.field = 'dataReview.itns_remainingactual'))::int
                AS reported_remaining_actual,
-           round(max(v.value_number) FILTER (WHERE v.canonical_path = 'dataReview.itns_differences'))::int
+           round(max(v.value_number) FILTER (WHERE v.field = 'dataReview.itns_differences'))::int
                AS reported_differences,
-           max(v.value_text) FILTER (WHERE v.canonical_path = 'dataReview.instructionscompliance') AS instructions,
-           max(v.value_text) FILTER (WHERE v.canonical_path = 'dataReview.recordscleanliness') AS cleanliness
+           max(v.value_text) FILTER (WHERE v.field = 'dataReview.instructionscompliance') AS instructions,
+           max(v.value_text) FILTER (WHERE v.field = 'dataReview.recordscleanliness') AS cleanliness
     FROM mval v
-    JOIN mrows r ON r.submission_uid = v.submission_uid AND r.row_id = v.instance_key
     WHERE v.in_repeat
-    GROUP BY v.submission_uid, v.instance_key
+    GROUP BY v.submission_uid, v.row_id
 ),
 matching AS (  -- the latest report row per team and workday
     SELECT DISTINCT ON (m.team_uid, w.workday) m.team_uid, w.workday, m.reported_issued, m.reported_distributed,
@@ -110,10 +86,10 @@ matching AS (  -- the latest report row per team and workday
     FROM mreport m
     JOIN msub s ON s.submission_uid = m.submission_uid
     JOIN (SELECT submission_uid, CASE WHEN max(value_text) ~ '^[1-6]$' THEN max(value_text)::smallint END AS workday
-          FROM mval WHERE NOT in_repeat AND canonical_path = 'workday' GROUP BY 1) w ON w.submission_uid = m.submission_uid
+          FROM mval WHERE NOT in_repeat AND field = 'workday' GROUP BY 1) w ON w.submission_uid = m.submission_uid
     LEFT JOIN :"src".team t ON t.uid = s.reporter_team_uid
     WHERE m.team_uid IS NOT NULL AND w.workday IS NOT NULL
-    ORDER BY m.team_uid, w.workday, s.created_date DESC, m.row_id DESC
+    ORDER BY m.team_uid, w.workday, s.saved_at DESC, m.row_id DESC
 ),
 days AS (
     SELECT team_uid, workday FROM team_side

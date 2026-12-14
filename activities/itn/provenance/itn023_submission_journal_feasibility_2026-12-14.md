@@ -30,7 +30,7 @@ re-send from the phone or by an admin, or delete and re-enter.
 | Value edited, submission moved | Correct: DataRun rewrites events and tall within about 30 seconds, then sync and refresh |
 | Submission deleted | Correct by reading the code; no real deletion since 25 November to test on |
 | Household row removed | Correct: we keep only rows still in the document |
-| **Value cleared** | **Wrong: the old value stays in tall** (DataRun's `TransformServiceRobust` skips empty values, and nothing deletes the old one) |
+| **Value cleared** | Was wrong, fixed below: the old value stays in tall (DataRun's `TransformServiceRobust` skips empty values, and nothing deletes the old one) |
 
 ## Options, least to most coupling
 
@@ -47,14 +47,22 @@ re-send from the phone or by an admin, or delete and re-enter.
 - **DataRun may come to own:** corrections, reasons, history, notes, releasing held uploads.
 - **Nobody owns yet:** recording that a flagged household was checked and is fine.
 
-## Where the source could be switched
+## The source in one place (done 2026-12-15)
 
-Submitted values enter ITN in four build files that repeat one pattern
-([30](../scripts/30_build_itn_visit_fact.sql), [31](../scripts/31_build_itn_household_fact.sql),
-[37](../scripts/37_build_itn_stock_movement_fact.sql), [38](../scripts/38_build_itn_stock_day.sql)), not one. Everything
-after them reads our own facts, so metrics and presentation are already independent of the source. Two views would make
-the switch one change: one row per live submission, and one row per live value. The trigger is DataRun stopping
-`data_submission`: our filter on the document would then freeze without any check noticing.
+Submitted values used to enter ITN in four build files that repeated one pattern. They now enter in one,
+[step 15](../scripts/15_build_itn_submission.sql): one view each for submissions, repeat rows and values. Option 0 is
+part of it.
+
+- **Nothing else moved.** All ten relations are identical, row by row, before and after on the review copy (96,474
+  households) and on Dec 2024 (410,572). The household build takes 81 s instead of 68 s on Dec 2024.
+- **The rule on real edits.** On DataRun's edited submissions of every activity (337), it keeps 8,137 values and drops
+  7 cleared ones and 2,201 of removed rows. No ITN submission has been edited yet.
+- **Rehearsed:** an edit that clears values, one that empties a row, and one that changes nothing it should
+  (three new cases; 56 cases, all met).
+- **A guard kept.** The first version let a household whose values had not synced yet appear with zeros. The rehearsal's
+  broken-source test caught it; the refresh now compares with the document and keeps the previous data.
+- **When to switch:** when DataRun stops filling `data_submission`. The document check would then freeze without any
+  check noticing.
 
 ## After the next DataRun version
 
