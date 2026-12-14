@@ -8,9 +8,13 @@
 BEGIN;
 SET LOCAL statement_timeout = '5min';
 
--- Each phase's distribution-day dates. Per phase, the first source that exists wins: distribution_date rows of
--- itn_parameter (one per day); a phase_start row (consecutive days from it); for phase 1 only, activity.start_date,
--- stored in UTC and dated in Yemen time (UTC+3). A phase with none of them has no dates yet.
+-- Each phase's distribution-day dates. Per phase, the first source that exists wins:
+--   distribution_date rows of itn_parameter (one per day);
+--   a phase_start row (consecutive days from it);
+--   the day its first counted upload came in (a held upload counts from its release; declared tests aside), dated in
+--   Yemen time. So a phase starts itself when its data arrives, in whatever order the phases run; the activity's own
+--   start date is not used, since it has held placeholders (owner, 2026-12-14).
+-- A phase with none of them has no dates yet, and none of its uploads counts as before its start.
 CREATE OR REPLACE VIEW :"tgt".itn_distribution_day AS
 WITH explicit AS (
     SELECT p.phase, p.day, p.value::date AS distribution_date, 'itn_parameter'::text AS date_source
@@ -22,11 +26,26 @@ first_day AS (
     FROM :"tgt".itn_parameter p
     WHERE p.parameter = 'phase_start'
     UNION ALL
-    SELECT 1::smallint, ((a.start_date AT TIME ZONE 'UTC') AT TIME ZONE 'Asia/Aden')::date, 'activity.start_date'
-    FROM :"src".activity a
-    WHERE a.uid = :'activity_uid'
-      AND a.start_date IS NOT NULL
-      AND NOT EXISTS (SELECT 1 FROM :"tgt".itn_parameter p WHERE p.parameter = 'phase_start' AND p.phase = 1)
+    SELECT u.phase, min(u.counted_from), 'first upload'
+    FROM (
+        SELECT CASE WHEN s.properties_map ~ '^\s*\{.*\S.*\}\s*$' AND (s.properties_map::jsonb ->> 'phase') ~ '^[1-3]$'
+                    THEN (s.properties_map::jsonb ->> 'phase')::smallint END AS phase,
+               ((coalesce(h.released_at, ds.created_date) AT TIME ZONE 'UTC') AT TIME ZONE 'Asia/Aden')::date AS counted_from
+        FROM :"src".data_submission ds
+        JOIN :"src".assignment s ON s.uid = ds.assignment_uid
+        LEFT JOIN (SELECT uid, min(decided_at AT TIME ZONE 'UTC') AS released_at
+                   FROM :"src".held_submission
+                   WHERE activity_uid = :'activity_uid' AND state = 'RELEASED'
+                   GROUP BY uid) h ON h.uid = ds.uid
+        WHERE ds.activity_uid = :'activity_uid'
+          AND ds.template_uid = 'Tcf3Ks9ZRpB'
+          AND NOT coalesce(ds.deleted, false)
+          AND ds.deleted_at IS NULL
+          AND ds.uid NOT IN (SELECT scope FROM :"tgt".itn_parameter WHERE parameter = 'declared_test')
+    ) u
+    WHERE u.phase IS NOT NULL
+      AND NOT EXISTS (SELECT 1 FROM :"tgt".itn_parameter p WHERE p.parameter = 'phase_start' AND p.phase = u.phase)
+    GROUP BY u.phase
 )
 SELECT phase, day, distribution_date, date_source FROM explicit
 UNION ALL
@@ -37,7 +56,7 @@ WHERE NOT EXISTS (SELECT 1 FROM explicit e WHERE e.phase = f.phase);
 
 COMMENT ON VIEW :"tgt".itn_distribution_day IS
   'ITN calendar: one row per phase and distribution day with its date. Per phase: distribution_date rows of '
-  'itn_parameter, else consecutive days from its phase_start row, else (phase 1 only) from activity.start_date '
+  'itn_parameter, else consecutive days from its phase_start row, else from the day its first counted upload came in '
   '(contract, Calendar). A phase without any has no dates yet.';
 
 CREATE OR REPLACE VIEW :"tgt".itn_assignment_context AS

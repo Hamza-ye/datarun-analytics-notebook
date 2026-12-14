@@ -390,8 +390,7 @@ and L5 then run phase by phase in start order, phase 1 first.
 
 - the grain and key of each object;
 - the input interface;
-- each phase's day-1 date: phase 1 from `activity.start_date`, phases 2 and 3
-  from `itn_parameter`;
+- each phase's day-1 date: from `itn_parameter`, else the day of its first counted upload;
 - the rule that sets a locality's current status;
 - the filter for household rows removed by edits;
 - the metric catalogue for the itn001 section 8 questions kept, with one home
@@ -557,7 +556,7 @@ The targets are proposals for the owner to confirm.
 | ID | Question | Who | Status or default |
 | --- | --- | --- | --- |
 | Q1 | Where do plan quantities live? | Owner | **Answered:** `assignment.properties_map` (`phase`, `itns`, `population`), read only through `itn_assignment_context` |
-| Q2 | Each phase's day-1 date | Owner | **Not known** (2026-11-24: the start is postponed by the security situation). Phase 1 follows the activity's start date and go-live in DataRun; phases 2 and 3 take a `phase_start` row or an area go-live rule (contract, Calendar) |
+| Q2 | Each phase's day-1 date | Owner | **Not blocking.** Not known yet: first execution possibly 18 or 20 Dec, and phase 2 may run before phase 1 (owner, 2026-12-14). Each phase starts itself from its first counted upload unless a `phase_start` row is entered (contract, Calendar) |
 | Q3 | Which stock and supervision forms are used? | Owner | **Answered:** configured (itn009). The owner is checking the permissions on the warehouse movement form. |
 | Q4 | Is the nets-per-household rule one net per two people, rounded down, minimum one? | Owner | Default: that rule with 2 nets for 3 people, as the 2026 target list gives them ([itn002](provenance/itn002_planning_documents_vs_datarun_2026-11-19.md), [itn012](provenance/itn012_past_campaign_replay_2026-11-25.md)) |
 | Q5 | Are coupon serials unique campaign-wide or per booklet? | Owner | **Answered:** campaign-wide on paper, but typed by hand with many errors, so a repeat is a lead, never proof ([operational context](ITN_OPERATIONAL_CONTEXT.md)). The card checks stay within a locality, plus the same team, card and name across localities |

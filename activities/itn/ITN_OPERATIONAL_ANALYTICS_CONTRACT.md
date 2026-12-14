@@ -201,8 +201,13 @@ Every 2026 district has a pace ([itn010](provenance/itn010_configuration_time_ba
   1. a date for each of its days (`distribution_date` rows of
      `itn_parameter`), for when distribution days are not consecutive;
   2. its first day (a `phase_start` row), followed by consecutive days;
-  3. for phase 1 only, `activity.start_date`. Phase 1 follows the activity
-     once its start date is set, and needs no row.
+  3. the day its first counted upload came in, counting a held upload from
+     its release and leaving declared tests aside. So each phase starts itself
+     when its data arrives, in whatever order the phases run. The activity's
+     own start date is not used: it has held placeholders, and the phase order
+     may change (owner, 2026-12-14).
+- **No date blocks the data.** Until a phase has a date, none of its uploads
+  counts as before its start, and nothing is flagged behind plan.
 - **Go-live.** DataRun holds uploads until the go-live rule that applies to
   the locality. Analytics reads the same rules and picks one as `GoLivePolicy`
   does: the nearest area in the locality's org-unit path first, the
