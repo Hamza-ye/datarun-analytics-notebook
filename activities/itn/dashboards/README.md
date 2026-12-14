@@ -1,27 +1,28 @@
-# ITN operations dashboards (roadmap B7): provisional drafts and asset registry
+# ITN in Superset: the data sources, and a first dashboard draft
 
-The Superset dashboards here are provisional working drafts, used to learn how the information is used while teams
-are in the field. Their layouts and charts follow the legacy campaign reports and are not the design, which is a later
-task of its own (roadmap guardrail "Model and presentation", W4). What carries forward is the analytical layer under them:
-the datasets, metrics, descriptions and filters, whose rules come from the
-[contract](../ITN_OPERATIONAL_ANALYTICS_CONTRACT.md). Findings for the design pass are collected in
+This folder keeps the ITN **data sources** in Superset current: six datasets on `itn_work`, their column texts and
+their metrics, whose rules come from the [contract](../ITN_OPERATIONAL_ANALYTICS_CONTRACT.md). That part stays ours
+through the campaign.
+
+Dashboards are edited and owned [in Superset](../../../superset-lab/START_HERE.md#dashboards-superset-owns-them). The
+one built here on 2026-11-24 is a first draft, used to learn how the information is used; its layout follows the
+legacy campaign reports and is not the design. Findings for the design (roadmap W4) are in
 [DESIGN_NOTES.md](DESIGN_NOTES.md).
 
-**Status:** unpublished drafts, created on 2026-11-24 by
-[apply_itn_operations_dashboard.py](apply_itn_operations_dashboard.py) and checked by
-[validate_itn_operations_dashboard.py](validate_itn_operations_dashboard.py).
-
-- **How it was built:** Python inside the Superset app context, like the other activities' dashboards. The owner
-  ruled out the Superset MCP, whose capabilities are incomplete.
-- **How to run it:**
+- **Keep the data sources current,** after a metric or a column text changes:
 
   ```bash
   ssh nmcp@k8s-api.lab "kubectl -n superset exec -i deploy/superset -- python -" < activities/itn/dashboards/apply_itn_operations_dashboard.py
   ssh nmcp@k8s-api.lab "kubectl -n superset exec -i deploy/superset -- python -" < activities/itn/dashboards/validate_itn_operations_dashboard.py
   ```
 
-- **Publication:** the dashboard stays unpublished until the owner approves it. Changes go through the scripts,
-  which are idempotent.
+  - Neither touches a dashboard or a chart. Metrics and calculated columns added in Superset are kept.
+  - The validator also lists which dashboards use the datasets. Look there before renaming or removing a column or a
+    metric.
+- **Build a first draft:** `--layout` after `python -`. It refuses when the dashboard exists; adding `--overwrite`
+  replaces it and loses what was edited in Superset.
+- **Why Python:** the scripts run inside the Superset app context. The owner ruled out the Superset MCP, whose
+  capabilities are incomplete.
 - **Review copy:** the same dashboard on past campaigns replayed on the 2026 route, so it can be reviewed before real
   uploads exist (roadmap guardrail "Test and review data").
   - `itn.py review-data` builds the `itn_review` schema from the conformed household histories on the external drive.
@@ -32,7 +33,7 @@ the datasets, metrics, descriptions and filters, whose rules come from the
   - The data is frozen when it is built; rerun it to move it to a new day. `--complete` keeps every upload (all phases
     as if finished); `--generated` builds hash-generated uploads when the drive is absent.
   - `--review` after `python -` makes both scripts work on that copy: its own datasets on `itn_review`, charts marked
-    `[review data]`, and the slug `itn-2026-operations-review`. Changes to the specification are applied to both.
+    `[review data]`, and the slug `itn-2026-operations-review`.
 
 ## Datasets
 
@@ -59,18 +60,15 @@ Column headers and the text shown when hovering a header come from `itn_column_t
 [inputs/itn_column_descriptions.csv](../inputs/README.md) (roadmap guardrail "Column and metric descriptions"). After
 the texts change, rerun the apply script; the validator reports any column whose description is out of date.
 
-## Native filters
+## The first draft, as built in November 2026
 
-The filters use the same column names on every dataset: phase, governorate, district, warehouse, supervisor_team,
+**Native filters** use the same column names on every dataset: phase, governorate, district, warehouse, supervisor_team,
 team_code, planned_day and officer_code. Their names and descriptions are the columns' texts, in English and Arabic.
 
 Training uploads and declared tests are left out by default: `before_start = false` on visits and households.
 Progress already leaves them out.
 
-## Charts in the drafts
-
-What the provisional layout shows today; not a design.
-
+**Charts:**
 
 1. **As of:** the newest submission time and the refresh finish time, from the refresh log, so a stalled sync shows
    as an old submission time beside a recent refresh (contract, As of). Beside it, **uploads open:** the go-live per
@@ -91,11 +89,11 @@ What the provisional layout shows today; not a design.
 7. **Household checks:** candidate and plausibility counts by flag, built on the households dataset so Drill to
    Detail reaches the rows. Group keys list each group together.
 
-## Assets
+## Assets as created
 
 | Asset | Superset id | Created | Notes |
 | --- | --- | --- | --- |
-| Dashboard `itn-2026-operations` | 209 | 2026-11-24 | Unpublished draft for review |
+| Dashboard `itn-2026-operations` | 209 | 2026-11-24 | First draft |
 | Dataset `itn_locality_progress` | 218 | 2026-11-24 | Progress per route share |
 | Dataset `itn_visit_fact` | 219 | 2026-11-24 | Visits |
 | Dataset `itn_household_fact` | 220 | 2026-11-24 | Household rows and their checks |
@@ -103,7 +101,7 @@ What the provisional layout shows today; not a design.
 | Dataset `itn_household_pair` | 229 | 2026-11-25 | Candidate duplicate pairs |
 | Dataset `itn_refresh_log` | 221 | 2026-11-24 | Refresh runs ("as of") |
 | Charts | 880–893, 908–910, 916–917 | 2026-11-24, 2026-11-25 | As of, uploads open, four KPIs, coverage, behind plan, quantities, expected and given by day, teams short of days, forecast by supervisor and by team, team pace, household checks, likely pairs, pairs to check, household candidates detail |
-| Review copy `itn-2026-operations-review` | 210 | 2026-11-24 | Unpublished; datasets 222–225, 227 and 228 on `itn_review`; charts 894–907 and 911–915 |
+| Review copy `itn-2026-operations-review` | 210 | 2026-11-24 | Datasets 222–225, 227 and 228 on `itn_review`; charts 894–907 and 911–915 |
 
-The live facts stay empty until uploads open, so the live draft shows the plan only; the review copy shows a phase in
-progress.
+The live facts stay empty until uploads open, so dashboards on them show the plan only; the review copy shows a phase
+in progress.

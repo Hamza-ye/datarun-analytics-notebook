@@ -60,6 +60,7 @@ labels and the database column comments.
 - Cite a threshold as `{parameter}`, or `{parameter:%}` for a ratio shown as a percentage, so the value in force
   shows; never copy its value.
 - `load-inputs` publishes the texts on the live surface; `itn.py describe --target review` publishes them on the review
-  copy without touching its calendar. Then rerun the dashboard apply script to carry them into Superset.
+  copy without touching its calendar. Then rerun the [Superset data-source script](../dashboards/README.md) to carry them into Superset; it
+  touches no dashboard.
 
 Rules: [ITN analytics contract](../ITN_OPERATIONAL_ANALYTICS_CONTRACT.md), Inputs.

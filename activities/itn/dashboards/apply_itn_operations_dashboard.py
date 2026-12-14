@@ -1,15 +1,22 @@
-"""Create or update the ITN 2026 operations dashboard draft in Superset (roadmap B7). Idempotent; never publishes.
+"""Keep the ITN 2026 data sources in Superset current; build a first dashboard draft from them when asked.
+
+By default it writes only the six datasets: their columns' labels and descriptions, and the metrics defined here.
+Metrics and calculated columns that someone added in Superset are kept. Dashboards and charts belong to whoever edits
+them in Superset (superset-lab/START_HERE.md), so they are never touched.
+
+`--layout` also creates the first draft's charts and dashboard, and refuses if that dashboard exists. `--layout
+--overwrite` replaces an existing draft's charts and layout, losing every edit made in Superset; it leaves the
+published state as it is.
 
 Runs inside the Superset app context, as the other activities' dashboard scripts do:
     ssh nmcp@k8s-api.lab "kubectl -n superset exec -i deploy/superset -- python -" \\
         < activities/itn/dashboards/apply_itn_operations_dashboard.py
-Add `--review` after `python -` to build the review copy instead: the same dashboard on the itn_review schema, whose
-generated data shows phase 1 halfway through (`itn.py review-data`), with its own datasets, charts and slug.
+Options go after `python -`. `--review` works on the review copy instead: the itn_review schema, whose data shows phase 1
+halfway through (`itn.py review-data`), with its own datasets, charts and slug.
 Specification: activities/itn/dashboards/README.md. Datasets are the itn_work relations themselves, so filters and
 Drill to Detail reach the rows; every metric lives once, on its dataset. Column labels and the descriptions shown when
 hovering a header come from itn_column_text (inputs/itn_column_descriptions.csv, published by `itn.py build` or
-`load-inputs`), so rerun this after those change. The dashboard stays unpublished until the owner approves it. Check it
-afterwards with validate_itn_operations_dashboard.py.
+`load-inputs`), so rerun this after those change. Check it afterwards with validate_itn_operations_dashboard.py.
 """
 import json
 import sys
@@ -18,6 +25,8 @@ from datetime import datetime
 from superset.app import create_app
 
 REVIEW = '--review' in sys.argv[1:]
+LAYOUT = '--layout' in sys.argv[1:]
+OVERWRITE = '--overwrite' in sys.argv[1:]
 DATABASE_ID = 1  # datarun_meta
 SCHEMA = 'itn_review' if REVIEW else 'itn_work'
 DASHBOARD_TITLE = 'ITN 2026 — Operations room / غرفة العمليات' + (' — REVIEW DATA / بيانات تجريبية' if REVIEW else '')
@@ -285,9 +294,12 @@ def upsert_dataset(db, key, spec, admin_id, texts):
     ds.is_sqllab_view = False
     ds.changed_by_fk = admin_id
     ds.changed_on = datetime.utcnow()
-    ds.fetch_metadata()
+    before = {m.metric_name for m in ds.metrics}
+    ds.fetch_metadata()  # also adds Superset's default metric, 'count', which is removed below unless it was there
     metrics = [(name, expression, about, humanize(name)) for name, expression, about in spec['metrics']]
     for col in ds.columns:
+        if col.expression:  # a calculated column someone added in Superset
+            continue
         col.is_dttm = col.column_name in ('received_at', 'finished_at', 'entered_at', 'started_at', 'last_report_at')
         t = texts.get(col.column_name)  # a column without texts keeps no description; the validator reports it
         col.verbose_name = t['label_en'] if t else humanize(col.column_name)
@@ -298,9 +310,11 @@ def upsert_dataset(db, key, spec, admin_id, texts):
                             f'Rows: {t["label_en"]}' if t else humanize(col.column_name)))
     wanted = {m[0] for m in metrics}
     existing = {m.metric_name: m for m in ds.metrics}
-    for name, m in existing.items():
-        if name not in wanted:
-            db.session.delete(m)
+    for name in set(existing) - wanted - before:
+        db.session.delete(existing[name])
+    added = sorted(before - wanted)
+    if added:
+        print(f'kept in {spec["table_name"]}, not defined here: {", ".join(added)}')
     for name, expression, about, verbose_name in metrics:
         m = existing.get(name)
         if m is None:
@@ -416,6 +430,17 @@ with app.app_context():
     texts = column_texts(db.session.query(Database).filter_by(id=DATABASE_ID).one())
     ds = {key: upsert_dataset(db, key, spec, admin_id, texts.get(spec['table_name'], {}))
           for key, spec in DATASETS.items()}
+    if not LAYOUT:
+        db.session.commit()
+        for key, d in ds.items():
+            print(f'dataset_{key}_id={d.id}|table={d.table_name}|metrics={len(d.metrics)}')
+        print('ITN data sources updated; no dashboard or chart touched.')
+        raise SystemExit(0)
+    dash = db.session.query(Dashboard).filter(Dashboard.slug == DASHBOARD_SLUG).first()
+    if dash is not None and not OVERWRITE:
+        db.session.rollback()
+        raise SystemExit(f'dashboard {dash.id} exists (last changed {dash.changed_on:%Y-%m-%d}); nothing written. '
+                         'Edit it in Superset, or add --overwrite to replace its charts and layout.')
     p, v, h, r, t = ds['progress'], ds['visits'], ds['households'], ds['refresh'], ds['teams']
     candidate_flags = ['rows_entry_repeated', 'rows_card_tier2', 'rows_name_and_counts', 'rows_name_tier3',
                        'rows_new_name_listed',
@@ -522,17 +547,15 @@ with app.app_context():
         [('kpi_likely_pairs', 3, 50), ('pairs_detail', 9, 50)],
         [('checks_detail', 12, 60)],
     ]
-    dash = db.session.query(Dashboard).filter(Dashboard.slug == DASHBOARD_SLUG).first()
     if dash is None:
         dash = Dashboard(dashboard_title=DASHBOARD_TITLE, slug=DASHBOARD_SLUG, published=False,
                          created_by_fk=admin_id, changed_by_fk=admin_id)
         db.session.add(dash)
         db.session.flush()
     dash.dashboard_title = DASHBOARD_TITLE
-    dash.published = False
     dash.description = ('Review copy of the ITN 2026 operations room dashboard on generated data (itn_review).'
                         if REVIEW else
-                        'Unpublished review draft of the ITN 2026 operations room dashboard (roadmap B7).')
+                        'First draft of the ITN 2026 operations room dashboard (roadmap B7).')
     dash.position_json = json.dumps(layout(rows, charts))
     dash.json_metadata = json.dumps(metadata(charts, ds, texts))
     dash.slices = list(charts.values())

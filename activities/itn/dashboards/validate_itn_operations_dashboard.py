@@ -1,13 +1,14 @@
-"""Validate the ITN 2026 operations dashboard draft in Superset (roadmap B7). Read-only.
+"""Validate the ITN 2026 data sources in Superset, and the first dashboard draft when asked. Read-only.
 
     ssh nmcp@k8s-api.lab "kubectl -n superset exec -i deploy/superset -- python -" \\
         < activities/itn/dashboards/validate_itn_operations_dashboard.py
 
-Checks: the dashboard exists and is unpublished; the six datasets exist on itn_work with a 10-minute cache; every
-saved metric runs against its dataset and has a description; every column carries the label and description now in
-itn_column_text (a difference means the apply script must be rerun); every chart is attached, points at an ITN
-dataset and parses; the eight shared native filters target the operational datasets and have descriptions. With
-`--review` after `python -`, it checks the review copy on itn_review instead.
+Checks: the six datasets exist on itn_work with a 10-minute cache; every saved metric runs, those added in Superset
+included; every column carries the label and description now in itn_column_text (a difference means the apply script
+must be rerun). It lists the dashboards that use the datasets, whoever made them, without judging them.
+
+Options go after `python -`: `--review` checks the review copy on itn_review instead; `--layout` also checks that the
+first draft is as the apply script built it, which stops being true once someone edits it in Superset.
 """
 import json
 import sys
@@ -16,6 +17,7 @@ from sqlalchemy import text
 from superset.app import create_app
 
 REVIEW = '--review' in sys.argv[1:]
+LAYOUT = '--layout' in sys.argv[1:]
 SCHEMA = 'itn_review' if REVIEW else 'itn_work'
 SLUG = 'itn-2026-operations' + ('-review' if REVIEW else '')
 TABLES = {'itn_locality_progress', 'itn_visit_fact', 'itn_household_fact', 'itn_team_progress', 'itn_household_pair',
@@ -30,11 +32,6 @@ with app.app_context():
     from superset.models.dashboard import Dashboard
 
     problems = []
-    dash = db.session.query(Dashboard).filter(Dashboard.slug == SLUG).first()
-    if dash is None:
-        raise SystemExit('missing ITN operations dashboard draft')
-    if dash.published:
-        problems.append('dashboard must stay unpublished until the owner approves it')
 
     datasets = {d.table_name: d for d in db.session.query(SqlaTable)
                 .filter(SqlaTable.schema == SCHEMA, SqlaTable.table_name.in_(TABLES))}
@@ -58,7 +55,7 @@ with app.app_context():
                                     f'(rerun the apply script): {", ".join(stale[:8])}')
                 undescribed = [m.metric_name for m in d.metrics if not (m.description or '').strip()]
                 if undescribed:
-                    problems.append(f'{name}: metrics without a description: {", ".join(undescribed)}')
+                    print(f'note: {name} has metrics without a description: {", ".join(undescribed)}')
                 for m in d.metrics:
                     metric_count += 1
                     try:
@@ -68,27 +65,37 @@ with app.app_context():
         print(f'dataset {name}: id {d.id}, {rows} rows, {len(d.metrics)} metrics')
 
     ids = {d.id for d in datasets.values()}
-    for chart in dash.slices:
-        if chart.datasource_id not in ids:
-            problems.append(f'chart {chart.slice_name} points outside the ITN datasets')
-        try:
-            json.loads(chart.params)
-        except ValueError:
-            problems.append(f'chart {chart.slice_name} has unreadable params')
-    print(f'charts attached: {len(dash.slices)}; metrics run: {metric_count}')
+    print(f'metrics run: {metric_count}')
+    for d in db.session.query(Dashboard).order_by(Dashboard.id):
+        ours = sum(chart.datasource_id in ids for chart in d.slices)
+        if ours:
+            print(f'used by dashboard {d.id} ({"published" if d.published else "draft"}): {ours} charts')
 
-    meta = json.loads(dash.json_metadata or '{}')
-    filters = meta.get('native_filter_configuration', [])
-    names = [f['targets'][0]['column']['name'] for f in filters if f.get('targets')]
-    if names != FILTER_COLUMNS:
-        problems.append(f'native filters {names} != {FILTER_COLUMNS}')
-    for f in filters:
-        if len(f.get('targets', [])) < 3:
-            problems.append(f"filter {f['name']} does not target the operational datasets")
-        if not (f.get('description') or '').strip():
-            problems.append(f"filter {f['name']} has no description")
+    if LAYOUT:
+        dash = db.session.query(Dashboard).filter(Dashboard.slug == SLUG).first()
+        if dash is None:
+            raise SystemExit('missing ITN operations dashboard draft')
+        for chart in dash.slices:
+            if chart.datasource_id not in ids:
+                problems.append(f'chart {chart.slice_name} points outside the ITN datasets')
+            try:
+                json.loads(chart.params)
+            except ValueError:
+                problems.append(f'chart {chart.slice_name} has unreadable params')
+        print(f'charts attached: {len(dash.slices)}')
+
+        meta = json.loads(dash.json_metadata or '{}')
+        filters = meta.get('native_filter_configuration', [])
+        names = [f['targets'][0]['column']['name'] for f in filters if f.get('targets')]
+        if names != FILTER_COLUMNS:
+            problems.append(f'native filters {names} != {FILTER_COLUMNS}')
+        for f in filters:
+            if len(f.get('targets', [])) < 3:
+                problems.append(f"filter {f['name']} does not target the operational datasets")
+            if not (f.get('description') or '').strip():
+                problems.append(f"filter {f['name']} has no description")
 
     for p in problems:
         print(f'PROBLEM {p}')
-    print('ITN dashboard draft valid.' if not problems else f'{len(problems)} problem(s).')
+    print('ITN data sources valid.' if not problems else f'{len(problems)} problem(s).')
     raise SystemExit(1 if problems else 0)
