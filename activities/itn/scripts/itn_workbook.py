@@ -50,10 +50,13 @@ TEAM_DAY_COLUMNS = ['supervisor_team', 'team_code', 'workday', 'households', 'ne
 CANDIDATE_FLAGS = ['flag_entry_repeated', 'flag_card_tier2', 'flag_name_tier3', 'flag_new_name_listed',
                    'flag_family_split', 'flag_nonsense_name']
 CANDIDATE_COLUMNS = ['district', 'locality_name', 'locality_code', 'team_code', 'workday', 'household_name',
-                     'card_number', 'list_status', 'population', 'nets', 'flag_entry_repeated', 'flag_card_tier2',
+                     'to_check', 'check_reasons', 'card_number', 'list_status', 'population', 'nets', 'flag_entry_repeated', 'flag_card_tier2',
                      'flag_name_and_counts', 'flag_name_tier3', 'flag_new_name_listed', 'flag_family_split',
                      'flag_family_split_son_new', 'flag_nonsense_name', 'card_group', 'name_group', 'family_group',
                      'entry_uid', 'submission_uid']
+# Listed households not served in a village reported done: without record, or with a similar new name to compare
+LIST_COLUMNS = ['district', 'locality_name', 'locality_code', 'team_code', 'team_user_names', 'household_name',
+                'without_record', 'similar_new_name', 'similar_kind', 'entry_uid']
 DISTRICT_COLUMNS = ['phase', 'governorate', 'district', 'shares', 'done', 'in_progress', 'no_report', 'finished',
                     'late_start', 'overrunning', 'left_behind', 'planned_nets', 'nets_given', 'remaining_nets',
                     'planned_people', 'people_reached', 'households', 'listed_households']
@@ -218,7 +221,7 @@ def queries(kind, schema, officer):
                 FROM "{schema}".itn_team_progress GROUP BY 1, 2, 3, 4 ORDER BY 8, 2""",
             'formats': [('teams_short', 'number', RED)],
         }]
-    candidate_test = ' or '.join(f'[{f}] = true' for f in CANDIDATE_FLAGS)
+    candidate_test = ' or '.join(f'[{f}] = true' for f in ['to_check'] + CANDIDATE_FLAGS)
     return [as_of, {
         'name': 'itn_localities', 'sheet': 'القرى', 'columns': LOCALITY_COLUMNS, 'relation': 'itn_locality_progress',
         'm': 'let\n' + source(schema, 'itn_locality_progress_v') +
@@ -259,12 +262,25 @@ def queries(kind, schema, officer):
              f'    Candidates = Table.SelectRows(Navigation, each {who} and [before_start] = false and '
              f'({candidate_test})),\n'
              f'    Columns = Table.SelectColumns(Candidates, {m_list(CANDIDATE_COLUMNS)}),\n'
-             '    Sorted = Table.Sort(Columns, {{"card_group", Order.Ascending}, {"name_group", Order.Ascending}, '
+             '    Sorted = Table.Sort(Columns, {{"to_check", Order.Descending}, {"card_group", Order.Ascending}, '
+             '{"name_group", Order.Ascending}, '
              '{"family_group", Order.Ascending}})\nin\n    Sorted',
         'sql': f"""SELECT {', '.join(CANDIDATE_COLUMNS)} FROM "{schema}".itn_household_fact
-            WHERE {sql_who} AND NOT before_start AND ({' OR '.join(CANDIDATE_FLAGS)})
-            ORDER BY card_group, name_group, family_group""",
-        'formats': [(f, 'cell', AMBER) for f in CANDIDATE_FLAGS + ['flag_family_split_son_new']],
+            WHERE {sql_who} AND NOT before_start AND ({' OR '.join(['to_check'] + CANDIDATE_FLAGS)})
+            ORDER BY to_check DESC, card_group, name_group, family_group""",
+        'formats': [('to_check', 'row', AMBER)] + [(f, 'cell', AMBER)
+                                                   for f in CANDIDATE_FLAGS + ['flag_family_split_son_new']],
+    }, {
+        'name': 'itn_list_missed', 'sheet': 'من القائمة بلا سجل', 'columns': LIST_COLUMNS,
+        'relation': 'itn_list_entry',
+        'm': 'let\n' + source(schema, 'itn_list_entry_v') +
+             f'    Missed = Table.SelectRows(Navigation, each {who} and [village_done] = true and [served] = false),\n'
+             f'    Columns = Table.SelectColumns(Missed, {m_list(LIST_COLUMNS)}),\n'
+             '    Sorted = Table.Sort(Columns, {{"locality_code", Order.Ascending}, {"without_record", Order.Descending}, '
+             '{"household_name", Order.Ascending}})\nin\n    Sorted',
+        'sql': f"""SELECT {', '.join(LIST_COLUMNS)} FROM "{schema}".itn_list_entry
+            WHERE {sql_who} AND village_done AND NOT served ORDER BY locality_code, without_record DESC, household_name""",
+        'formats': [('without_record', 'row', AMBER)],
     }, {
         'name': 'itn_pairs', 'sheet': 'أزواج للمراجعة', 'columns': PAIR_COLUMNS, 'relation': 'itn_household_pair',
         'm': 'let\n' + source(schema, 'itn_household_pair_v') +

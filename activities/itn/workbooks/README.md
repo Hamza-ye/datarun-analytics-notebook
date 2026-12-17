@@ -8,14 +8,14 @@ structure the operation room's earlier monitoring workbooks used, with PostgreSQ
 
 | Workbook | Sheets |
 | --- | --- |
-| Officer (`--officer CODE`) | Read me and "as of"; villages; team forecast; team by day; household candidates; duplicate pairs to check |
+| Officer (`--officer CODE`) | Read me and "as of"; villages; team forecast; team by day; household candidates, those to check first (with their reasons); listed households not served in villages reported done, without record or beside a similar new name; duplicate pairs to check |
 | Overview (`--overview`) | Read me and "as of"; districts; supervisors |
 
 - **Officers:** an officer's workbook holds only that officer's teams. Until officers are set, a supervisor code
   works, since teams without an officer keep their supervisor's code.
 - **Layout:** headers are Arabic, and hovering a header shows what the column means (from
   [inputs/itn_column_descriptions.csv](../inputs/README.md)). Sheets read right to left. Red marks late or short rows,
-  green finished villages, amber candidates to look at.
+  green finished villages, amber candidates to look at: households to check, and listed households without record.
 - **Pre-filled:** each file holds the rows its queries returned when it was written, so it reads before its first
   refresh.
 
