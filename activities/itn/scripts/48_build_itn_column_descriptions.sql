@@ -33,7 +33,7 @@ WITH described(relation) AS (
     VALUES ('itn_assignment_context'), ('itn_visit_fact'), ('itn_household_fact'), ('itn_household_pair'),
            ('itn_locality_progress'), ('itn_team_progress'), ('itn_refresh_log'), ('itn_stock_movement_fact'),
            ('itn_stock_team_day'), ('itn_stock_warehouse_day'), ('itn_stock_transfer'), ('itn_locality_lineage'),
-           ('itn_list_entry')
+           ('itn_list_entry'), ('itn_stock_pile')
 ), parameters AS (
     SELECT jsonb_object_agg(parameter, value) AS p
     FROM :"tgt".itn_parameter WHERE phase = 0 AND day = 0 AND scope = ''

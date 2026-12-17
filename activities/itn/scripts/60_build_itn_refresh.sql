@@ -89,6 +89,7 @@ BEGIN
         REFRESH MATERIALIZED VIEW CONCURRENTLY itn_locality_progress;
         REFRESH MATERIALIZED VIEW CONCURRENTLY itn_team_progress;
         REFRESH MATERIALIZED VIEW CONCURRENTLY itn_list_entry;
+        REFRESH MATERIALIZED VIEW CONCURRENTLY itn_stock_pile;
         SELECT jsonb_object_agg(check_name, failing ORDER BY check_name),
                coalesce(bool_or(severity = 'integrity' AND failing > 0), false)
         INTO v_checks, v_failed

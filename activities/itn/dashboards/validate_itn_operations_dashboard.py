@@ -21,7 +21,7 @@ LAYOUT = '--layout' in sys.argv[1:]
 SCHEMA = 'itn_review' if REVIEW else 'itn_work'
 SLUG = 'itn-2026-operations' + ('-review' if REVIEW else '')
 TABLES = {'itn_locality_progress', 'itn_visit_fact', 'itn_household_fact', 'itn_team_progress', 'itn_household_pair',
-          'itn_refresh_log', 'itn_list_entry'}
+          'itn_refresh_log', 'itn_list_entry', 'itn_stock_pile'}
 FILTER_COLUMNS = ['phase', 'governorate', 'district', 'warehouse', 'supervisor_team', 'team_code', 'planned_day',
                   'officer_code']
 

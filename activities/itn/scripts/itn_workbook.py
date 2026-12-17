@@ -40,7 +40,9 @@ RED, GREEN, AMBER = 'F8D7D7', 'D7F2D7', 'FDECC8'  # light tints of the status co
 LOCALITY_COLUMNS = ['phase', 'district', 'locality_name', 'locality_code', 'team_code', 'team_user_names',
                     'planned_day', 'coverage_state', 'days_reported', 'last_workday', 'attention', 'households',
                     'nets_given', 'nets_of_plan', 'people_reached', 'people_of_plan', 'people_per_net',
-                    'listed_served_of_list', 'households_short', 'remaining_nets', 'team_reached_of_plan',
+                    'listed_served_of_list', 'households_short', 'households_listed', 'households_new',
+                    'new_of_households', 'households_to_check', 'family_split_households', 'likely_pairs',
+                    'possible_pairs', 'remaining_nets', 'team_reached_of_plan',
                     'team_expected_of_plan', 'planned_nets', 'planned_people', 'listed_households']
 # One row per report, as the past coverage summaries kept them: a village repeats while work goes on
 REPORT_COLUMNS = ['district', 'locality_name', 'locality_code', 'team_code', 'team_user_names', 'planned_day',
@@ -49,7 +51,9 @@ REPORT_COLUMNS = ['district', 'locality_name', 'locality_code', 'team_code', 'te
                   'received_at']
 TEAM_COLUMNS = ['phase', 'district', 'supervisor_team', 'team_code', 'team_user_names', 'shares', 'shares_finished',
                 'reached_of_plan', 'expected_of_plan', 'days_left', 'days_needed_people', 'spare_days',
-                'remaining_people', 'planned_people', 'people_reached', 'planned_nets', 'nets_given']
+                'remaining_people', 'households', 'households_new', 'new_of_households', 'listed_served_of_list',
+                'households_to_check', 'to_check_of_households', 'family_split_households', 'likely_pairs',
+                'possible_pairs', 'planned_people', 'people_reached', 'planned_nets', 'nets_given']
 TEAM_DAY_COLUMNS = ['supervisor_team', 'team_code', 'workday', 'households', 'nets', 'people']
 CANDIDATE_COLUMNS = ['district', 'locality_name', 'locality_code', 'team_code', 'workday', 'household_name',
                      'check_reasons', 'other_checks', 'card_number', 'list_status', 'population', 'nets', 'card_group',
@@ -59,17 +63,23 @@ LIST_COLUMNS = ['district', 'locality_name', 'locality_code', 'team_code', 'team
                 'similar_new_name', 'similar_kind', 'entry_uid']
 DISTRICT_COLUMNS = ['phase', 'governorate', 'district', 'shares', 'done', 'done_of_shares', 'attention',
                     'planned_nets', 'nets_given', 'nets_of_plan', 'planned_people', 'people_reached', 'people_of_plan',
-                    'listed_households', 'listed_served', 'listed_served_of_list', 'households_short', 'remaining_nets']
+                    'listed_households', 'listed_served', 'listed_served_of_list', 'households_short', 'households',
+                    'households_new', 'new_of_households', 'households_to_check', 'family_split_households',
+                    'likely_pairs', 'remaining_nets']
 SUPERVISOR_COLUMNS = ['phase', 'supervisor_team', 'supervisor_user_names', 'warehouse', 'teams', 'teams_behind',
                       'planned_people', 'people_reached', 'reached_of_plan', 'spare_days', 'short_days',
                       'remaining_people']
+# One row per supervisor's pile in a warehouse: nets still to give against the stock held
+PILE_COLUMNS = ['phase', 'district', 'warehouse', 'warehouse_name', 'supervisor_team', 'supervisor_user_names', 'teams',
+                'planned_nets', 'nets_given', 'nets_to_give', 'warehouse_stock', 'warehouse_stock_day', 'team_stock',
+                'stock_held', 'stock_after_need', 'stock_source']
 PAIR_COLUMNS = ['district', 'locality_name', 'locality_code', 'team_code_a', 'team_code_b', 'household_name_a',
                 'household_name_b', 'card_a', 'card_b', 'people_a', 'people_b', 'nets_a', 'nets_b', 'agreement',
                 'score', 'side', 'pair_key']
 AS_OF_COLUMNS = ['newest_upload_yemen', 'refreshed_yemen']
 PERCENT_COLUMNS = {'nets_of_plan', 'people_of_plan', 'listed_served_of_list', 'team_reached_of_plan',
                    'team_expected_of_plan', 'so_far_nets_of_plan', 'reached_of_plan', 'expected_of_plan',
-                   'done_of_shares'}
+                   'done_of_shares', 'new_of_households', 'to_check_of_households'}
 TEXT_COLUMNS = {'locality_code', 'team_code', 'supervisor_team', 'officer_code', 'warehouse', 'card_number',
                 'card_a', 'card_b', 'team_code_a', 'team_code_b', 'pair_key',
                 'entry_uid', 'submission_uid', 'card_group', 'name_group', 'family_group'}  # codes stay text
@@ -101,6 +111,8 @@ DISTRICT_TEXTS = {
                        'الأفراد الذين وُصل إليهم ÷ المخططون، على حصص المديرية.'),
     'listed_served_of_list': ('المستلم من القائمة', 'Listed households served ÷ listed households.',
                               'منازل القائمة المستلمة ÷ منازل القائمة.'),
+    'new_of_households': ('الجديدة من المنازل', "Households registered new ÷ households recorded, over the district.",
+                          'المنازل المسجلة جديدة ÷ المنازل المسجلة، على المديرية.'),
 }
 SUPERVISOR_TEXTS = {
     'teams': ('الفرق', 'Field teams of the supervisor with a plan share.', 'فرق المشرف الميدانية التي لها حصة في الخطة.'),
@@ -190,7 +202,8 @@ def queries(kind, schema, officer):
                          ('attention', 'List.Count(List.Select([attention], each _ <> null))', 'Int64.Type')] + [
             (n, f'List.Sum([{n}])', 'type nullable number')
             for n in ('planned_nets', 'nets_given', 'planned_people', 'people_reached', 'listed_households',
-                      'listed_served', 'households_short', 'remaining_nets')]
+                      'listed_served', 'households_short', 'households', 'households_new', 'households_to_check',
+                      'family_split_households', 'likely_pairs', 'remaining_nets')]
         supervisor_aggs = [('teams', 'Table.RowCount(_)', 'Int64.Type'),
                            ('teams_behind', 'List.Count(List.Select([behind], each _ = true))', 'Int64.Type'),
                            ('planned_people', 'List.Sum([planned_people])', 'type nullable number'),
@@ -205,7 +218,8 @@ def queries(kind, schema, officer):
             'relation': 'itn_locality_progress', 'local': DISTRICT_TEXTS,
             'counts': {'attention': ('attention', 'تحتاج متابعة')},
             'sums': {'planned_nets', 'nets_given', 'remaining_nets', 'planned_people', 'people_reached',
-                     'listed_households', 'listed_served', 'households_short'},
+                     'listed_households', 'listed_served', 'households_short', 'households', 'households_new',
+                     'households_to_check', 'family_split_households', 'likely_pairs'},
             'lead': ("Shares of the district where:", 'حصص المديرية التي فيها:', "Total over the district's shares.",
                      'المجموع لحصص المديرية.'),
             'm': 'let\n' + source(schema, 'itn_locality_progress_v') +
@@ -215,7 +229,8 @@ def queries(kind, schema, officer):
                  f'    R2 = Table.AddColumn(R1, "nets_of_plan", {ratio("nets_given", "planned_nets")}),\n'
                  f'    R3 = Table.AddColumn(R2, "people_of_plan", {ratio("people_reached", "planned_people")}),\n'
                  f'    R4 = Table.AddColumn(R3, "listed_served_of_list", {ratio("listed_served", "listed_households")}),\n'
-                 f'    Columns = Table.SelectColumns(R4, {m_list(DISTRICT_COLUMNS)}),\n'
+                 f'    R5 = Table.AddColumn(R4, "new_of_households", {ratio("households_new", "households")}),\n'
+                 f'    Columns = Table.SelectColumns(R5, {m_list(DISTRICT_COLUMNS)}),\n'
                  '    Sorted = Table.Sort(Columns, {{"phase", Order.Ascending}, {"governorate", Order.Ascending}, '
                  '{"district", Order.Ascending}})\nin\n    Sorted',
             'sql': f"""SELECT phase, governorate, district, count(*), count(*) FILTER (WHERE coverage_state = 'done'),
@@ -224,7 +239,9 @@ def queries(kind, schema, officer):
                 round(sum(nets_given) / nullif(sum(planned_nets), 0), 3), sum(planned_people), sum(people_reached),
                 round(sum(people_reached) / nullif(sum(planned_people), 0), 3), sum(listed_households),
                 sum(listed_served), round(sum(listed_served)::numeric / nullif(sum(listed_households), 0), 3),
-                sum(households_short), sum(remaining_nets)
+                sum(households_short), sum(households), sum(households_new),
+                round(sum(households_new)::numeric / nullif(sum(households), 0), 3), sum(households_to_check),
+                sum(family_split_households), sum(likely_pairs), sum(remaining_nets)
                 FROM "{schema}".itn_locality_progress GROUP BY 1, 2, 3 ORDER BY 1, 2, 3""",
             'formats': [('attention', 'cell', AMBER, '{attention}>0'), ('households_short', 'cell', AMBER, '{households_short}>0')],
         }, {
@@ -246,6 +263,15 @@ def queries(kind, schema, officer):
                 coalesce(sum(greatest(spare_days, 0)), 0), coalesce(sum(least(spare_days, 0)), 0), sum(remaining_people)
                 FROM "{schema}".itn_team_progress GROUP BY 1, 2, 3, 4 ORDER BY 11, 2""",
             'formats': [('teams_behind', 'cell', RED, '{teams_behind}>0'), ('short_days', 'cell', RED, '{short_days}<0')],
+        }, {
+            'name': 'itn_piles', 'sheet': 'المخازن', 'columns': PILE_COLUMNS, 'relation': 'itn_stock_pile',
+            'm': 'let\n' + source(schema, 'itn_stock_pile_v') +
+                 f'    Officer = Table.SelectRows(Navigation, each {who}),\n'
+                 f'    Columns = Table.SelectColumns(Officer, {m_list(PILE_COLUMNS)}),\n'
+                 '    Sorted = Table.Sort(Columns, {{"stock_after_need", Order.Ascending}})\nin\n    Sorted',
+            'sql': f"""SELECT {', '.join(PILE_COLUMNS)} FROM "{schema}".itn_stock_pile
+                WHERE {sql_who} ORDER BY stock_after_need NULLS LAST""",
+            'formats': [('stock_after_need', 'row', RED, 'AND(ISNUMBER({stock_after_need}), {stock_after_need}<0)')],
         }]
     behind = f'AND(ISNUMBER({{c}}), {{c}}<{{expected}}-{par["team_behind_points"]})'
     return [as_of, {
@@ -285,6 +311,15 @@ def queries(kind, schema, officer):
                      .replace('{expected}', '{expected_of_plan}')),
                     ('spare_days', 'cell', RED, 'AND(ISNUMBER({spare_days}), {spare_days}<0)')],
     }, {
+        'name': 'itn_piles', 'sheet': 'المخازن', 'columns': PILE_COLUMNS, 'relation': 'itn_stock_pile',
+        'm': 'let\n' + source(schema, 'itn_stock_pile_v') +
+             f'    Officer = Table.SelectRows(Navigation, each {who}),\n'
+             f'    Columns = Table.SelectColumns(Officer, {m_list(PILE_COLUMNS)}),\n'
+             '    Sorted = Table.Sort(Columns, {{"stock_after_need", Order.Ascending}})\nin\n    Sorted',
+        'sql': f"""SELECT {', '.join(PILE_COLUMNS)} FROM "{schema}".itn_stock_pile
+            WHERE {sql_who} ORDER BY stock_after_need NULLS LAST""",
+        'formats': [('stock_after_need', 'row', RED, 'AND(ISNUMBER({stock_after_need}), {stock_after_need}<0)')],
+        }, {
         'name': 'itn_team_day', 'sheet': 'الفرق يومياً', 'columns': TEAM_DAY_COLUMNS,
         'relation': 'itn_household_fact', 'local': TEAM_DAY_TEXTS,
         'm': 'let\n' + source(schema, 'itn_household_fact_v') +

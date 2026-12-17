@@ -32,7 +32,7 @@ plan AS (
            count(*) FILTER (WHERE coverage_state <> 'no report') AS shares_reported,
            count(*) FILTER (WHERE finished) AS shares_finished,
            sum(planned_nets) AS planned_nets, sum(planned_people) AS planned_people,
-           sum(listed_households) AS listed_households,
+           sum(listed_households) AS listed_households, sum(listed_served) AS listed_served,
            min(planned_day) AS first_day, max(expected_end_day) AS last_day,
            sum(days_at_past_pace) AS days_at_past_pace,
            sum(remaining_nets) AS remaining_nets,
@@ -48,14 +48,27 @@ plan AS (
 ),
 own AS (  -- what the team itself reported, wherever: counted household rows only
     SELECT team_uid, count(DISTINCT workday) AS workdays, max(workday) AS last_workday, count(*) AS households,
-           sum(population) AS people, sum(nets) AS nets
+           sum(population) AS people, sum(nets) AS nets,
+           count(*) FILTER (WHERE list_status = 'new') AS households_new,
+           count(*) FILTER (WHERE to_check) AS households_to_check,
+           count(*) FILTER (WHERE flag_family_split) AS family_split_households
     FROM :"tgt".itn_household_fact
     WHERE NOT before_start
     GROUP BY team_uid
 ),
+team_pairs AS (  -- duplicate pairs whose first household the team recorded
+    SELECT h.team_uid, count(DISTINCT p.pair_key) FILTER (WHERE p.likely_duplicate) AS likely_pairs,
+           count(DISTINCT p.pair_key) FILTER (WHERE p.possible_duplicate) AS possible_pairs
+    FROM :"tgt".itn_household_pair p
+    JOIN :"tgt".itn_household_fact h ON h.household_row_id = p.household_row_id_a
+    GROUP BY h.team_uid
+),
 t AS (
     SELECT p.*, coalesce(o.workdays, 0) AS workdays, o.last_workday, coalesce(o.households, 0) AS households,
            coalesce(o.people, 0) AS people_reached, coalesce(o.nets, 0) AS nets_given,
+           coalesce(o.households_new, 0) AS households_new, coalesce(o.households_to_check, 0) AS households_to_check,
+           coalesce(o.family_split_households, 0) AS family_split_households,
+           coalesce(tp.likely_pairs, 0) AS likely_pairs, coalesce(tp.possible_pairs, 0) AS possible_pairs,
            p.planned_people / nullif(p.days_at_past_pace, 0) AS past_pace_people,
            CASE WHEN p.day1_date IS NOT NULL
                 THEN 6 - least(greatest((now() AT TIME ZONE 'Asia/Aden')::date - p.day1_date, 0), 6)
@@ -65,18 +78,23 @@ t AS (
            o.households::numeric / nullif(o.workdays, 0) AS pace_households
     FROM plan p
     LEFT JOIN own o ON o.team_uid = p.team_uid
+    LEFT JOIN team_pairs tp ON tp.team_uid = p.team_uid
 )
 SELECT
     team_uid, team_code, team_name, team_user_names, phase, governorate, district, warehouse, supervisor_team,
     supervisor_user_names, officer_code,
     shares, shares_reported, shares_finished,
-    planned_nets, planned_people, listed_households,
+    planned_nets, planned_people, listed_households, listed_served,
     first_day, last_day, (last_day - first_day + 1) AS route_days,
     round(days_at_past_pace, 1) AS days_at_past_pace,
     round(planned_nets / nullif(last_day - first_day + 1, 0)) AS daily_target_nets,
     round(planned_people / nullif(last_day - first_day + 1, 0)) AS daily_target_people,
     uploads_open, day1_date, days_left, reached_of_plan, expected_of_plan, behind,
     workdays, last_workday, households, people_reached, nets_given,
+    households_new, round(households_new::numeric / nullif(households, 0), 3) AS new_of_households,
+    round(listed_served::numeric / nullif(listed_households, 0), 3) AS listed_served_of_list,
+    households_to_check, round(households_to_check::numeric / nullif(households, 0), 3) AS to_check_of_households,
+    family_split_households, likely_pairs, possible_pairs,
     remaining_nets, remaining_people, remaining_households,
     round(pace_people, 1) AS pace_people, round(pace_nets, 1) AS pace_nets, round(pace_households, 1) AS pace_households,
     round(past_pace_people, 1) AS past_pace_people,

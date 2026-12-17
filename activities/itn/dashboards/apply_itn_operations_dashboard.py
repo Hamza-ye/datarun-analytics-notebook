@@ -175,6 +175,18 @@ DATASETS = {
               'في القرى المُبلغ بإنجازها: منازل القائمة بلا سجل ÷ منازل القائمة.')),
         ],
     },
+    'piles': {
+        'table_name': 'itn_stock_pile',
+        'main_dttm_col': None,
+        'description': 'ITN 2026 warehouse piles: one row per supervisor\'s pile in a warehouse, with the planned nets '
+                       'its teams still have to give against the stock it holds (itn025).',
+        'metrics': [
+            ('piles', 'COUNT(*)', ('Warehouse piles.', 'أرصدة المخازن.')),
+            ('piles_short', count_if('stock_after_need < 0'), FromColumn('stock_after_need', *COUNT_OF)),
+            ('nets_to_give', 'SUM(nets_to_give)', FromColumn('nets_to_give', 'Sum of:', 'مجموع:')),
+            ('stock_held', 'SUM(stock_held)', FromColumn('stock_held', 'Sum of:', 'مجموع:')),
+        ],
+    },
     'teams': {
         'table_name': 'itn_team_progress',
         'main_dttm_col': None,

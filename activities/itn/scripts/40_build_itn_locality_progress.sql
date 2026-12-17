@@ -63,10 +63,21 @@ qty AS (  -- quantities of every counted visit mapped to the share, whichever te
            sum(h.population) AS people_reached,
            count(*) FILTER (WHERE h.list_status = 'listed') AS households_listed,
            count(*) FILTER (WHERE h.list_status = 'new') AS households_new,
+           count(*) FILTER (WHERE h.to_check) AS households_to_check,
+           count(*) FILTER (WHERE h.flag_family_split) AS family_split_households,
+           count(*) FILTER (WHERE h.flag_family_split_son_new) AS son_new_households,
            sum(coalesce(h.children_male, 0) + coalesce(h.children_female, 0)) AS children,
            sum(h.female_population) AS females
     FROM v
     JOIN :"tgt".itn_household_fact h ON h.submission_uid = v.submission_uid
+    GROUP BY v.share_assignment_uid
+),
+pairs AS (  -- duplicate pairs, counted on the share of the pair's first household
+    SELECT v.share_assignment_uid AS share_key,
+           count(DISTINCT p.pair_key) FILTER (WHERE p.likely_duplicate) AS likely_pairs,
+           count(DISTINCT p.pair_key) FILTER (WHERE p.possible_duplicate) AS possible_pairs
+    FROM :"tgt".itn_household_pair p
+    JOIN v ON v.submission_uid = p.submission_uid_a
     GROUP BY v.share_assignment_uid
 ),
 village AS (  -- the village as a whole, for its list: households recorded on any of its shares, and whether all are done
@@ -159,6 +170,12 @@ SELECT
     coalesce(q.people_reached, 0) AS people_reached,
     coalesce(q.households_listed, 0) AS households_listed,
     coalesce(q.households_new, 0) AS households_new,
+    round(q.households_new::numeric / nullif(q.households, 0), 3) AS new_of_households,
+    coalesce(q.households_to_check, 0) AS households_to_check,
+    coalesce(q.family_split_households, 0) AS family_split_households,
+    coalesce(q.son_new_households, 0) AS son_new_households,
+    coalesce(pr.likely_pairs, 0) AS likely_pairs,
+    coalesce(pr.possible_pairs, 0) AS possible_pairs,
     round(q.nets_given / nullif(s.planned_nets, 0), 3) AS nets_of_plan,
     round(q.people_reached / nullif(s.planned_people, 0), 3) AS people_of_plan,
     round(q.people_reached::numeric / nullif(q.nets_given, 0), 2) AS people_per_net,
@@ -231,6 +248,7 @@ LEFT JOIN reporting r ON r.share_key = s.assignment_uid
 LEFT JOIN qty q ON q.share_key = s.assignment_uid
 LEFT JOIN team_last tl ON tl.team_uid = s.team_uid
 LEFT JOIN village vl ON vl.locality_uid = s.locality_uid
+LEFT JOIN pairs pr ON pr.share_key = s.assignment_uid
 LEFT JOIN team_run tr ON tr.team_uid = s.team_uid
 CROSS JOIN LATERAL (
     SELECT coalesce(s.uploads_open AND tr.days_gone >= 1
