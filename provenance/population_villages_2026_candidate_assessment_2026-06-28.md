@@ -8,7 +8,7 @@ Source raw table:
 
 Assessment script:
 
-- [assess_population_villages_2026_candidates.sql](/home/hamza/datarun_analytics/provenance/assess_population_villages_2026_candidates.sql)
+- [assess_population_villages_2026_candidates.sql](assess_population_villages_2026_candidates.sql)
 
 Purpose:
 

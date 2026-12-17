@@ -9,7 +9,7 @@ future work which layer owns a surface and what a column means.
 ## Reserved Terms
 
 Follow the upstream naming rule in
-`upstream/REFERENCE_LIST_LAYERING_CONTRACT.md`:
+[`upstream/REFERENCE_LIST_LAYERING_CONTRACT.md`](../../../upstream/REFERENCE_LIST_LAYERING_CONTRACT.md):
 
 - Use `canonical` only for platform canonical-projection lineage or a
   source-faithful normalized row shape.
@@ -20,16 +20,16 @@ Follow the upstream naming rule in
 
 Current legacy compatibility exceptions:
 
-- `02_refresh_surveillance_canonical.sql`
-- `03_check_surveillance_canonical.sql`
-- `refresh_surveillance_canonical.sh`
-- `CANONICAL_LAYER_GUIDE.md`
+- [`02_refresh_surveillance_canonical.sql`](../scripts/02_refresh_surveillance_canonical.sql)
+- [`03_check_surveillance_canonical.sql`](../scripts/03_check_surveillance_canonical.sql)
+- [`refresh_surveillance_canonical.sh`](../refresh_surveillance_canonical.sh)
+- [`CANONICAL_LAYER_GUIDE.md`](../CANONICAL_LAYER_GUIDE.md)
 
 These names are compatibility-retained. New docs and operational use should
 prefer:
 
-- `refresh_surveillance_surfaces.sh`
-- `SURVEILLANCE_LAYER_GUIDE.md`
+- [`refresh_surveillance_surfaces.sh`](../refresh_surveillance_surfaces.sh)
+- [`SURVEILLANCE_LAYER_GUIDE.md`](../SURVEILLANCE_LAYER_GUIDE.md)
 
 Rename the remaining compatibility exceptions only in a dedicated compatibility
 migration that updates SQL comments, docs, scripts, Superset references, and

@@ -24,8 +24,8 @@ District/year population MV:
 
 Scripts:
 
-- [build_population_hf_district_year.sql](/home/hamza/datarun_analytics/provenance/build_population_hf_district_year.sql)
-- [check_population_hf_district_year.sql](/home/hamza/datarun_analytics/provenance/check_population_hf_district_year.sql)
+- [build_population_hf_district_year.sql](build_population_hf_district_year.sql)
+- [check_population_hf_district_year.sql](check_population_hf_district_year.sql)
 
 ## Allocation Policy
 

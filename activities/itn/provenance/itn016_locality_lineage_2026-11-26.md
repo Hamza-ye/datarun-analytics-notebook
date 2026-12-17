@@ -21,7 +21,7 @@ uv run --with openpyxl python scripts/legacy/locality_lineage.py <drive>/itns-ca
 ## Past campaigns: plan, execution, review
 
 The execution and review are the conformed histories ([itn004](itn004_household_history_plan_and_dec2024_lineage_2026-11-21.md)
-to itn008). The plans are the ones the validations used. "On a 2026 list" counts the kept households that reached the
+to [itn008](itn008_dec2021_validation_2026-11-21.md)). The plans are the ones the validations used. "On a 2026 list" counts the kept households that reached the
 DataRun list of a 2026 route locality.
 
 | Campaign | Phase | Planned localities | Planned nets | Localities with kept households | Recorded | Kept | Kept nets | On a 2026 list | Excluded by the 2026 planners |

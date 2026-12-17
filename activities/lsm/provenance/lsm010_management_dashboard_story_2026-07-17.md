@@ -12,7 +12,7 @@ resources, timeout/cache/async settings, or automated refresh scheduling.
 
 ## Source And Serving Result
 
-`18_profile_lsm_management_story.sql` passed against remote `datarun_meta`:
+[`18_profile_lsm_management_story.sql`](../scripts/18_profile_lsm_management_story.sql) passed against remote `datarun_meta`:
 
 - 2,482 production field-detail rows, all unique at detail-event grain;
 - no missing workday, supervisor, field team, target, or breeding-source type;
@@ -24,7 +24,7 @@ resources, timeout/cache/async settings, or automated refresh scheduling.
 - 1,180 growth-regulator-applied details / 25,282 g, with no negative product
   quantity.
 
-`19_build_lsm_management_story.sql` installed:
+[`19_build_lsm_management_story.sql`](../scripts/19_build_lsm_management_story.sql) installed:
 
 - the source and materialized field-risk/response projection at workday +
   supervisor + field team + target + geography + breeding-source type;
@@ -34,7 +34,7 @@ resources, timeout/cache/async settings, or automated refresh scheduling.
 - a campaign-pulse composition that retains every field-progress denominator
   row before marking observed campaign workdays and reporting coverage.
 
-`20_check_lsm_management_story.sql` passed uniqueness, source conservation,
+[`20_check_lsm_management_story.sql`](../scripts/20_check_lsm_management_story.sql) passed uniqueness, source conservation,
 count bounds, thin-companion conservation, unit separation, filter-label
 completeness, and workday-date reconciliation. The sequential manual refresh
 then completed with row counts:
@@ -116,7 +116,7 @@ Supervisor is global, Team retains field-team semantics, and Entomology remains
 outside the false Workday/Team axes. Cross-filter scope is global only where
 the same conformed dataset dimension exists. Refresh frequency remains zero.
 
-`validate_lsm_superset_dashboard.py` passed the nine target dataset contracts,
+[`validate_lsm_superset_dashboard.py`](../dashboards/validate_lsm_superset_dashboard.py) passed the nine target dataset contracts,
 29 chart identities and semantic controls, exact tab order, chart uniqueness,
 full-width tables, filter targets/cascades/chart+tab scopes, ownership,
 publication, cross-filter configuration, and absence of dashboard markdown.

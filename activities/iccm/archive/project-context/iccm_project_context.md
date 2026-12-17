@@ -4,8 +4,8 @@ Date: 2026-06-25
 
 Status note, 2026-06-29: this file is historical bootstrap context. The active
 ICCM/CHV working context is now under
-[scripts/iccm](/home/hamza/datarun_analytics/activities/iccm/README.md). Use
-[CHV_CONTEXT.md](/home/hamza/datarun_analytics/scripts/iccm/CHV_CONTEXT.md) for
+[scripts/iccm](../../README.md). Use
+[CHV_CONTEXT.md](../../provenance/CHV_CONTEXT.md) for
 the current modeling stance: CHV-submitted awareness, case register, and stock
 consumption work are the canonical source lane; supervision and district/monthly
 reports are supporting lanes.
@@ -231,7 +231,7 @@ reusable CTE + QA query set) and then connect it to a single merge artifact.
 
 Implementation prepared:
 
-- [provenance/build_iccm_chv_monthly_surface.sql](/home/hamza/datarun_analytics/provenance/build_iccm_chv_monthly_surface.sql)
+- [provenance/build_iccm_chv_monthly_surface.sql](../../../../provenance/build_iccm_chv_monthly_surface.sql)
   - builds `analytics.mv_iccm_chv_name_by_team_code`
   - builds `analytics.mv_iccm_chv_monthly_surface`
   - normalizes CHV code from `assigned_team_code` then `assigned_org_unit_code`

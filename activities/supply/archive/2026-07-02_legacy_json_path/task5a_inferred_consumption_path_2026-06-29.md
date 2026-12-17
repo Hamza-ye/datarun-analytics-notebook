@@ -8,7 +8,7 @@ this note as active source authority.
 
 Script:
 
-- [11_profile_supply_inferred_consumption_path.sql](/home/hamza/datarun_analytics/scripts/supply/11_profile_supply_inferred_consumption_path.sql)
+- [11_profile_supply_inferred_consumption_path.sql](11_profile_supply_inferred_consumption_path.sql)
 
 No database objects were created.
 

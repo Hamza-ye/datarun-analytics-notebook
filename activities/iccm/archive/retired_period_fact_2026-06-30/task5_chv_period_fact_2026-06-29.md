@@ -8,8 +8,8 @@ Database object created:
 
 Scripts:
 
-- [07_build_chv_period_fact.sql](/home/hamza/datarun_analytics/scripts/iccm/07_build_chv_period_fact.sql)
-- [08_check_chv_period_fact.sql](/home/hamza/datarun_analytics/scripts/iccm/08_check_chv_period_fact.sql)
+- [07_build_chv_period_fact.sql](07_build_chv_period_fact.sql)
+- [08_check_chv_period_fact.sql](08_check_chv_period_fact.sql)
 
 ## Build Decision
 

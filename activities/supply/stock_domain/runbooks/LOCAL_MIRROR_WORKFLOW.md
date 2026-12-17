@@ -117,4 +117,4 @@ materialization times; keep any sync diagnostics explicitly non-domain.
 
 Superset changes remain separate from database deployment. Before any Superset
 work, follow the repository MCP enablement/playbook documents required by
-`AGENTS.md`.
+[`AGENTS.md`](../../../../AGENTS.md).

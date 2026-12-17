@@ -99,5 +99,5 @@ tables, HF-level BI-facing facts, HF alert signal surface, Dashboard V2
 presentation cache, and schema split checks. It skips and drops paused
 district/EPI hard tables.
 
-`refresh_surveillance_canonical.sh` remains only as a compatibility wrapper for
+[`refresh_surveillance_canonical.sh`](refresh_surveillance_canonical.sh) remains only as a compatibility wrapper for
 older operational habits.

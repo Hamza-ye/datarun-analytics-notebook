@@ -8,7 +8,7 @@
 في Superset. يعتمد العرض الافتراضي على بيانات أسبوعية من المرافق الصحية
 الواقعة ضمن النطاق التشغيلي الحالي للبرنامج الوطني.
 لشرح إداري أقصر، استخدم
-`malaria_dashboard_v2_management_note_ar_2026-07-07.md`.
+[`malaria_dashboard_v2_management_note_ar_2026-07-07.md`](malaria_dashboard_v2_management_note_ar_2026-07-07.md).
 
 ## كيف تقرأ اللوحة
 

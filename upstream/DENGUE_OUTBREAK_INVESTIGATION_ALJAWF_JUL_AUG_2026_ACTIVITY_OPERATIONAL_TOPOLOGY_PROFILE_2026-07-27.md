@@ -18,11 +18,11 @@ activity_code     = dengue_outbreak_investigation_aljawf_jul_aug_2026
 
 Shared source and reference semantics remain governed by:
 
-- `PLATFORM_CANONICAL_SOURCE_CONTRACT.md`;
-- `REFERENCE_LIST_LAYERING_CONTRACT.md`; and
-- `ACTIVITY_OPERATIONAL_TOPOLOGY_DISCOVERY_PLAYBOOK.md`.
+- [`PLATFORM_CANONICAL_SOURCE_CONTRACT.md`](PLATFORM_CANONICAL_SOURCE_CONTRACT.md);
+- [`REFERENCE_LIST_LAYERING_CONTRACT.md`](REFERENCE_LIST_LAYERING_CONTRACT.md); and
+- [`ACTIVITY_OPERATIONAL_TOPOLOGY_DISCOVERY_PLAYBOOK.md`](ACTIVITY_OPERATIONAL_TOPOLOGY_DISCOVERY_PLAYBOOK.md).
 
-The management-provided `dashboard_data.html` is presentation intent with
+The management-provided [`dashboard_data.html`](../activities/dengue%20campaign/suggested%20initial%20bi%20facing%20by%20managment/dashboard_data.html) is presentation intent with
 synthetic data. It prioritizes the initial BI story, but its values, teams,
 targets, thresholds, coordinates, and formulas are not source authority.
 

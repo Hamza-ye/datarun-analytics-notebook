@@ -137,7 +137,7 @@ through `receipt_window_status` instead of treating them as source proof.
 
 Profile:
 
-- [46_profile_supply_routine_inventory_period_inference.sql](/home/hamza/datarun_analytics/activities/supply/scripts/46_profile_supply_routine_inventory_period_inference.sql)
+- [46_profile_supply_routine_inventory_period_inference.sql](../scripts/46_profile_supply_routine_inventory_period_inference.sql)
 
 Executed on 2026-07-03 against `datarun_meta`.
 
@@ -199,11 +199,11 @@ No open question blocks the standard closed-consecutive period inference build.
 
 Build:
 
-- [47_build_supply_routine_inventory_period_inference.sql](/home/hamza/datarun_analytics/activities/supply/scripts/47_build_supply_routine_inventory_period_inference.sql)
+- [47_build_supply_routine_inventory_period_inference.sql](../scripts/47_build_supply_routine_inventory_period_inference.sql)
 
 Check:
 
-- [48_check_supply_routine_inventory_period_inference.sql](/home/hamza/datarun_analytics/activities/supply/scripts/48_check_supply_routine_inventory_period_inference.sql)
+- [48_check_supply_routine_inventory_period_inference.sql](../scripts/48_check_supply_routine_inventory_period_inference.sql)
 
 Database table:
 

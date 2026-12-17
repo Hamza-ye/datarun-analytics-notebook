@@ -23,7 +23,7 @@ quality assumptions.
 
 Accepted upstream/lower-layer standing:
 
-- `SUPPLY_ROUTINE_INVENTORY_LEDGER_HANDOFF_CONTRACT.md` is accepted.
+- [`SUPPLY_ROUTINE_INVENTORY_LEDGER_HANDOFF_CONTRACT.md`](../contracts/SUPPLY_ROUTINE_INVENTORY_LEDGER_HANDOFF_CONTRACT.md) is accepted.
 - `supply_routine_inventory_period_inference` is built and checked.
 - The inference surface uses only checked routine movement handoff rows.
 - It excludes open periods.

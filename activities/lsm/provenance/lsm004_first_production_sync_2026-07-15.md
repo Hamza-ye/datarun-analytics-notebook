@@ -34,7 +34,7 @@ movements.
 
 ## Remote Check Result
 
-`09_check_lsm_first_production_sync.sql` reported:
+[`09_check_lsm_first_production_sync.sql`](../scripts/09_check_lsm_first_production_sync.sql) reported:
 
 ```text
 first_production_status             operational_production_present
@@ -99,7 +99,7 @@ GB service peak. All 14 issue keys remained unique and the exact Q02 raw-column
 query then returned all 14 rows in 261 ms without a measurable memory increase.
 
 The quality projection is refreshed concurrently through tracked script
-`11_refresh_lsm_serving_projections.sql`, retaining the last successful rows
+[`11_refresh_lsm_serving_projections.sql`](../scripts/11_refresh_lsm_serving_projections.sql), retaining the last successful rows
 until the replacement completes. No dataset column, grain, semantic, chart
 type, Superset/PostgreSQL resource, timeout, cache, or async setting changed.
 The tracked dashboard layout now defers inactive sections through native tabs;

@@ -16,7 +16,7 @@ Do not drop unmatched/synthetic facility rows in joins. Keep them in the primary
 
 Use the scripted build so it is reproducible:
 
-- [provenance/create_superset_views.sql](/home/hamza/datarun_analytics/provenance/create_superset_views.sql)
+- [provenance/create_superset_views.sql](create_superset_views.sql)
 - run:
   - `cat provenance/create_superset_views.sql | ssh -o StrictHostKeyChecking=no nmcp@192.168.1.210 "sudo -u postgres psql -d datarun_meta -v ON_ERROR_STOP=1"`
 
@@ -100,7 +100,7 @@ Source periodicity:
 - post-2023: currently weekly
 
 Automated refresh entrypoint:
-- `provenance/refresh_malaria_superset_surface.sh`
+- [`provenance/refresh_malaria_superset_surface.sh`](refresh_malaria_superset_surface.sh)
 - optional environment overrides:
   - `SSH_HOST` (default `nmcp@192.168.1.210`)
   - `DB_NAME` (default `datarun_meta`)
@@ -108,17 +108,17 @@ Automated refresh entrypoint:
   - `SSH_OPTS` (default `-o StrictHostKeyChecking=no`)
   - `LOG_DIR` (default `/tmp/datarun_analytics_refresh_logs`)
 - run:
-  - `./provenance/refresh_malaria_superset_surface.sh`
+  - [`./provenance/refresh_malaria_superset_surface.sh`](refresh_malaria_superset_surface.sh)
 - output:
   - step-by-step logs with start/complete checkpoints
   - per-step duration
   - post-step row-count checks for source + fact + BI views
 
 Refresh chain (minimal and safe):
-1) Re-run `provenance/merge_malaria_post_pre_2023.sql` when raw source tables change.
-2) Re-run `provenance/build_malaria_analytics_fact_surface.sql` to rebuild
+1) Re-run [`provenance/merge_malaria_post_pre_2023.sql`](merge_malaria_post_pre_2023.sql) when raw source tables change.
+2) Re-run [`provenance/build_malaria_analytics_fact_surface.sql`](build_malaria_analytics_fact_surface.sql) to rebuild
    `mv_malaria_case_facts_enriched` and facility surface dependents.
-3) Re-run `provenance/create_superset_views.sql` (cheap and repeatable) to refresh BI view schema.
+3) Re-run [`provenance/create_superset_views.sql`](create_superset_views.sql) (cheap and repeatable) to refresh BI view schema.
 
 Notes for minimizing model drift:
 - Keep only these required production MVs:

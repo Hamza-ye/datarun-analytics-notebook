@@ -4,7 +4,7 @@ Date: 2026-07-02
 
 Profile script:
 
-- [../26_profile_iccm_tfc_chv_reference_slice.sql](/home/hamza/datarun_analytics/activities/iccm/scripts/26_profile_iccm_tfc_chv_reference_slice.sql)
+- [../26_profile_iccm_tfc_chv_reference_slice.sql](../scripts/26_profile_iccm_tfc_chv_reference_slice.sql)
 
 ## Purpose
 

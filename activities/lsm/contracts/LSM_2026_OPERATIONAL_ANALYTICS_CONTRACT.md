@@ -573,7 +573,7 @@ the complete target export does not require a separate composition.
 The public names retain their contracted columns, grains, stable keys, metric
 semantics, and Superset mappings. Refresh them sequentially after each
 operator-selected settled source state with
-`11_refresh_lsm_serving_projections.sql`. Concurrent refresh keeps the last
+[`11_refresh_lsm_serving_projections.sql`](../scripts/11_refresh_lsm_serving_projections.sql). Concurrent refresh keeps the last
 successful result for each surface readable until its replacement is complete;
 a failed refresh must not expose partial rows.
 

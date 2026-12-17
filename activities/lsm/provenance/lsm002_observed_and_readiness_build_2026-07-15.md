@@ -14,8 +14,8 @@ metric aggregates, remote deployment, or Superset assets.
 
 The implementation is commit `c938d30` and consists of:
 
-- `activities/lsm/scripts/03_build_lsm_observed_and_readiness.sql`; and
-- `activities/lsm/scripts/04_check_lsm_observed_and_readiness.sql`.
+- [`activities/lsm/scripts/03_build_lsm_observed_and_readiness.sql`](../scripts/03_build_lsm_observed_and_readiness.sql); and
+- [`activities/lsm/scripts/04_check_lsm_observed_and_readiness.sql`](../scripts/04_check_lsm_observed_and_readiness.sql).
 
 ## Execution
 

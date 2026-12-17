@@ -71,15 +71,15 @@ continue with landing work.
 
 ## Authority And Artifact Homes
 
-- Durable LSM analytical rules: `activities/lsm/contracts/`.
-- Dated evidence and execution results: `activities/lsm/provenance/`.
-- Replayable profile/build/check SQL: `activities/lsm/scripts/`.
+- Durable LSM analytical rules: [`activities/lsm/contracts/`](contracts/).
+- Dated evidence and execution results: [`activities/lsm/provenance/`](provenance/).
+- Replayable profile/build/check SQL: [`activities/lsm/scripts/`](scripts/).
 - Dashboard specification and saved-asset traceability:
-  `activities/lsm/dashboards/`.
-- Concise activity routing: `activities/lsm/README.md`.
+  [`activities/lsm/dashboards/`](dashboards/).
+- Concise activity routing: [`activities/lsm/README.md`](README.md).
 - Work-schema disposition:
-  `upstream/WORK_SCHEMA_DISPOSITION_AUDIT.md` and
-  `upstream/03_check_work_schema_disposition.sql`.
+  [`upstream/WORK_SCHEMA_DISPOSITION_AUDIT.md`](../../upstream/WORK_SCHEMA_DISPOSITION_AUDIT.md) and
+  [`upstream/03_check_work_schema_disposition.sql`](../../upstream/03_check_work_schema_disposition.sql).
 - Shared reference behavior: the owning upstream contract, build, check, and
   checkpoint files.
 
@@ -1529,7 +1529,7 @@ against a later inactive assignment remain available from the field fact.
 
 ### 21B - Slim and correct the field event fact
 
-Patch `22_build_lsm_field_event_fact.sql` and its contract/checks as one bounded
+Patch [`22_build_lsm_field_event_fact.sql`](scripts/22_build_lsm_field_event_fact.sql) and its contract/checks as one bounded
 slice:
 
 1. keep one row per active field submission UID + active event ID and preserve
@@ -1558,7 +1558,7 @@ yes-without-detail submissions is evidence, not an expected constant.
 
 ### 21C - Make assignment and location measures explicit
 
-Patch `24_build_lsm_village_workday_status.sql` and its checks without creating
+Patch [`24_build_lsm_village_workday_status.sql`](scripts/24_build_lsm_village_workday_status.sql) and its checks without creating
 another target composition:
 
 1. declare and uniquely index the functional grain as assignment UID +
@@ -1698,7 +1698,7 @@ fingerprints.
 
 Only after the final SQL names, Superset metrics, and two summaries pass,
 create a concise standalone
-`activities/lsm/LSM_VILLAGE_WORKDAY_STATUS_USAGE_GUIDE.md`. It stays outside
+[`activities/lsm/LSM_VILLAGE_WORKDAY_STATUS_USAGE_GUIDE.md`](LSM_VILLAGE_WORKDAY_STATUS_USAGE_GUIDE.md). It stays outside
 the Superset dashboard and is suitable for the user to distribute or retain
 separately.
 

@@ -83,6 +83,6 @@ or other values that become stale.
 - Save a small draft chart set first, then create the draft dashboard. Expand
   only after review confirms the composition.
 - Register saved assets immediately in
-  [MCP_WORK_REGISTRY.md](/home/hamza/datarun_analytics/activities/iccm/dashboards/MCP_WORK_REGISTRY.md).
+  [MCP_WORK_REGISTRY.md](../../../dashboards/MCP_WORK_REGISTRY.md).
 - Re-read broad source docs only when changing source semantics, time logic, or
   durable `iccm_work` requirements.

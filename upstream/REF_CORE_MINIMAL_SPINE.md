@@ -3,12 +3,12 @@
 Date: 2026-07-02
 
 Status: candidate implementation checkpoint under
-[REFERENCE_LIST_LAYERING_CONTRACT.md](/home/hamza/datarun_analytics/upstream/REFERENCE_LIST_LAYERING_CONTRACT.md).
+[REFERENCE_LIST_LAYERING_CONTRACT.md](REFERENCE_LIST_LAYERING_CONTRACT.md).
 
 Build/check scripts:
 
-- [04_build_ref_core_minimal_spine.sql](/home/hamza/datarun_analytics/upstream/04_build_ref_core_minimal_spine.sql)
-- [05_check_ref_core_minimal_spine.sql](/home/hamza/datarun_analytics/upstream/05_check_ref_core_minimal_spine.sql)
+- [04_build_ref_core_minimal_spine.sql](04_build_ref_core_minimal_spine.sql)
+- [05_check_ref_core_minimal_spine.sql](05_check_ref_core_minimal_spine.sql)
 
 ## Goal
 

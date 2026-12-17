@@ -74,7 +74,7 @@ This supersedes two items in
 - Owner clarification: coupon numbers are serials, new each campaign, like
   bank cheques, and households are selected mainly by name. A coupon serial
   identifies a coupon within one campaign, not a household across campaigns;
-  itn001's listing of `couponid` under household identity is superseded.
+  [itn001](itn001_orientation_checkpoint_2026-11-18.md)'s listing of `couponid` under household identity is superseded.
 
 ## Nets per household
 
@@ -114,6 +114,6 @@ Open:
 1. Whether the observed nets-per-household rule is the 2026 rule.
 2. Whether coupon serials are unique across the campaign or only within a
    team's booklet; this sets the scope of a reused-coupon check.
-3. Carried from itn001: the intended team movement form (`Jzlm1xHlzO6` or
+3. Carried from [itn001](itn001_orientation_checkpoint_2026-11-18.md): the intended team movement form (`Jzlm1xHlzO6` or
    `oHpNiSgUOT4`) and other forms; reuse of template `Tcf3Ks9ZRpB`; whether
    "children" means under-5; how strict name matching should be.

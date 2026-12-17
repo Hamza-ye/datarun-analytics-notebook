@@ -17,7 +17,7 @@ python3 activities/itn/scripts/itn.py refresh [--force]
 ```
 
 **Schedule.** The owner chose a server-side timer on `postgresql.lab`, which needs no database restart. It runs
-`refresh_itn.sh` as `postgres` over the local socket every 10 minutes. It is the same pattern as LSM's timer.
+[`refresh_itn.sh`](refresh_itn.sh) as `postgres` over the local socket every 10 minutes. It is the same pattern as LSM's timer.
 **Install it only on the owner's go,** from a repository checkout on the server:
 
 ```bash
@@ -36,7 +36,7 @@ psql -d datarun_meta -c "SELECT run_id, outcome, finished_at, newest_source_at, 
 
 **Self-repair.** A sync can recreate a source table with `DROP … CASCADE`, which drops every view built on it, as
 happened on 2026-11-25 ([itn011](../provenance/itn011_itn_work_build_2026-11-24.md)). So before each run,
-`refresh_itn.sh` checks that every ITN relation exists. If any is missing, it rebuilds that layer from the build files
+[`refresh_itn.sh`](refresh_itn.sh) checks that every ITN relation exists. If any is missing, it rebuilds that layer from the build files
 the installer deploys to `/usr/local/share/datarun-analytics/activities/itn/scripts/`, logs a `rebuilt` row, and
 forces a refresh. **Rerun the installer whenever a build file it lists changes**, so a repair never brings back an old
 definition. To deploy from this machine (each deploy overwrites the staging folder `~/datarun-analytics-deploy` on

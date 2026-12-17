@@ -663,7 +663,7 @@ it.
 
 Current candidate implementation checkpoint:
 
-- [REF_CORE_MINIMAL_SPINE.md](/home/hamza/datarun_analytics/upstream/REF_CORE_MINIMAL_SPINE.md)
+- [REF_CORE_MINIMAL_SPINE.md](REF_CORE_MINIMAL_SPINE.md)
 
 | surface | grain | purpose |
 | --- | --- | --- |

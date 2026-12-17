@@ -155,5 +155,5 @@ Pause these before implementation:
    removal-bound objects.
 2. Review whether the remaining supply candidates should collapse into
    accepted `ref_core`/observed-overlay surfaces or stay as MVP candidates.
-3. Only after that, update `REFERENCE_LIST_LAYERING_CONTRACT.md` if the proven
+3. Only after that, update [`REFERENCE_LIST_LAYERING_CONTRACT.md`](../upstream/REFERENCE_LIST_LAYERING_CONTRACT.md) if the proven
    reusable pattern needs sharper contract language.

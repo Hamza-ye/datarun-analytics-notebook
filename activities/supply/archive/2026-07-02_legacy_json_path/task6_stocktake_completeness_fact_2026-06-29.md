@@ -6,7 +6,7 @@ Status: superseded historical note. The active
 `supply_work.supply_stocktake_completeness_fact` was rebuilt from canonical
 observed work on 2026-07-02 and no longer carries old current-payload columns.
 Use
-[task14_close_legacy_json_path_2026-07-02.md](/home/hamza/datarun_analytics/activities/supply/provenance/task14_close_legacy_json_path_2026-07-02.md)
+[task14_close_legacy_json_path_2026-07-02.md](../../provenance/task14_close_legacy_json_path_2026-07-02.md)
 for current row counts and source disposition.
 
 Created object:
@@ -15,8 +15,8 @@ Created object:
 
 Scripts:
 
-- [12_build_supply_stocktake_completeness_fact.sql](/home/hamza/datarun_analytics/scripts/supply/12_build_supply_stocktake_completeness_fact.sql)
-- [13_check_supply_stocktake_completeness_fact.sql](/home/hamza/datarun_analytics/scripts/supply/13_check_supply_stocktake_completeness_fact.sql)
+- [12_build_supply_stocktake_completeness_fact.sql](../2026-07-02_downstream_marts_retired/12_build_supply_stocktake_completeness_fact.sql)
+- [13_check_supply_stocktake_completeness_fact.sql](../2026-07-02_downstream_marts_retired/13_check_supply_stocktake_completeness_fact.sql)
 
 ## Contract
 

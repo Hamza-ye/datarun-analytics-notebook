@@ -18,13 +18,13 @@ lsm_village_workday_status
 
 The four owning build scripts remain installation/schema-migration paths.
 Routine operation uses in-place concurrent refresh through
-`scripts/11_refresh_lsm_serving_projections.sql`. Other installed LSM
+[`scripts/11_refresh_lsm_serving_projections.sql`](../scripts/11_refresh_lsm_serving_projections.sql). Other installed LSM
 materialized views and regular views were not rebuilt or removed.
 
 ## Remote Result
 
 The current LSM target list was first refreshed concurrently through
-`upstream/12_refresh_ref_core_target_list.sql`. Its current-live membership
+[`upstream/12_refresh_ref_core_target_list.sql`](../../../upstream/12_refresh_ref_core_target_list.sql). Its current-live membership
 became 9,133 eligible assignments across 8,971 target locations.
 
 The four-surface refresh then completed with:

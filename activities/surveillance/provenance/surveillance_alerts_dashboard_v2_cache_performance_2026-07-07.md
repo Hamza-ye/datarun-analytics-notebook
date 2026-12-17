@@ -16,9 +16,9 @@ SELECT * FROM surveillance.malaria_hf_period_dashboard_v2_cache
 
 The cache is built by:
 
-- `19_build_malaria_hf_period_dashboard_v2_cache.sql`
-- `20_check_malaria_hf_period_dashboard_v2_cache.sql`
-- `refresh_surveillance_surfaces.sh`
+- [`19_build_malaria_hf_period_dashboard_v2_cache.sql`](../scripts/19_build_malaria_hf_period_dashboard_v2_cache.sql)
+- [`20_check_malaria_hf_period_dashboard_v2_cache.sql`](../scripts/20_check_malaria_hf_period_dashboard_v2_cache.sql)
+- [`refresh_surveillance_surfaces.sh`](../refresh_surveillance_surfaces.sh)
 
 This is a presentation/performance surface only. The accepted analytical inputs
 remain `surveillance.malaria_hf_period_fact` and

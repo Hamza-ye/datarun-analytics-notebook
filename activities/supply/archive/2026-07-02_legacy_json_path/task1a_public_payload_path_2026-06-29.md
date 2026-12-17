@@ -4,7 +4,7 @@ Date: 2026-06-29
 
 Script:
 
-- [03_profile_supply_public_payload_path.sql](/home/hamza/datarun_analytics/scripts/supply/03_profile_supply_public_payload_path.sql)
+- [03_profile_supply_public_payload_path.sql](03_profile_supply_public_payload_path.sql)
 
 No database objects were created.
 

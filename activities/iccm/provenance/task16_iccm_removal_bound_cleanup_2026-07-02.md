@@ -19,13 +19,13 @@ The cleanup keeps the current four ICCM candidates separate:
 ## Actions
 
 - Added a read-only dependency gate:
-  [37_check_iccm_legacy_removal_dependencies.sql](/home/hamza/datarun_analytics/activities/iccm/scripts/37_check_iccm_legacy_removal_dependencies.sql)
+  [37_check_iccm_legacy_removal_dependencies.sql](../scripts/37_check_iccm_legacy_removal_dependencies.sql)
 - Added a non-cascading drop script:
-  [38_drop_iccm_removal_bound_objects.sql](/home/hamza/datarun_analytics/activities/iccm/scripts/38_drop_iccm_removal_bound_objects.sql)
+  [38_drop_iccm_removal_bound_objects.sql](../scripts/38_drop_iccm_removal_bound_objects.sql)
 - Moved old pre-contract build scripts and old dashboard/lineage guides to:
-  [archive/2026-07-02_pre_upstream_contract_work/](/home/hamza/datarun_analytics/activities/iccm/archive/2026-07-02_pre_upstream_contract_work)
+  [archive/2026-07-02_pre_upstream_contract_work/](../archive/2026-07-02_pre_upstream_contract_work/)
 - Replaced the old comparison section in
-  [26_profile_iccm_tfc_chv_reference_slice.sql](/home/hamza/datarun_analytics/activities/iccm/scripts/26_profile_iccm_tfc_chv_reference_slice.sql)
+  [26_profile_iccm_tfc_chv_reference_slice.sql](../scripts/26_profile_iccm_tfc_chv_reference_slice.sql)
   with a removal-bound absence gate.
 
 ## Remote DB Result

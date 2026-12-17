@@ -27,7 +27,7 @@ trace. So it is a list of villages to call, then of names to ask about.
 
 The answer depends on a rule that is not settled for odd sizes of five and more (Q4).
 
-- **Our check rounds down** (5 people, 2 nets), as the 2026 target list does per household (itn002).
+- **Our check rounds down** (5 people, 2 nets), as the 2026 target list does per household ([itn002](itn002_planning_documents_vs_datarun_2026-11-19.md)).
 - **The 2026 plan fits rounding up.** On the 324,859 households of the 2026 baseline, rounding up gives 0.5224 nets per
   person and rounding down 0.4866. The plan has 0.5221. The difference is about 99,000 nets.
 - **Past teams did both:** up for 82% of such households in Dec 2024 and 4% in Mar 2024.

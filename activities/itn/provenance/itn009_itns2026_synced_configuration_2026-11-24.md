@@ -94,7 +94,7 @@ teams hold permission to submit it.
 | Al Hudaydah | 1,860 | 1,759 | 107,590 |
 | Taizz | 945 | 930 | 28,306 |
 
-## Changes since itn002 (2026-11-19)
+## Changes since [itn002](itn002_planning_documents_vs_datarun_2026-11-19.md) (2026-11-19)
 
 - **Plan quantities.** Phase, nets and people are now in `properties_map` on
   the locality assignments; on 2026-11-19 there were none.

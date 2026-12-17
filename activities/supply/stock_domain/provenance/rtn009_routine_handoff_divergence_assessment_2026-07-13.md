@@ -233,7 +233,7 @@ in the disposition.
 
 ## Current Contract Disposition
 
-`SUPPLY_ROUTINE_INVENTORY_LEDGER_HANDOFF_CONTRACT.md` remains historical
+[`SUPPLY_ROUTINE_INVENTORY_LEDGER_HANDOFF_CONTRACT.md`](../../contracts/SUPPLY_ROUTINE_INVENTORY_LEDGER_HANDOFF_CONTRACT.md) remains historical
 accepted evidence for the July 3 implementation. It is not the Sequence 1 exit
 handoff because its duplicate aggregation, latest-modified selection,
 primaquine unit conversion, open/closed treatment, and negative interpretation are

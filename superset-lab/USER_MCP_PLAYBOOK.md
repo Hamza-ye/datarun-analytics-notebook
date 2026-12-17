@@ -25,7 +25,7 @@ That means MCP operations run as Superset `admin`.
 
 ## How Agents Should Start
 
-1. Check `superset-lab/MCP_ENABLEMENT_STATUS.md`.
+1. Check [`superset-lab/MCP_ENABLEMENT_STATUS.md`](MCP_ENABLEMENT_STATUS.md).
 2. Verify `http://127.0.0.1:5008/mcp` health.
 3. Use `tools/list`; expect only the compact front door.
 4. Use `search_tools` to find task-specific tools.
@@ -93,7 +93,7 @@ Virtual datasets:
 - "Create a virtual dataset from this SELECT after checking the database ID."
 - "Use the returned dataset ID to preview charts, but do not save charts yet."
 - For column descriptions and reusable metrics, follow
-  `superset-lab/DATASET_METADATA_WORKFLOW.md`; the current MCP catalog creates
+  [`superset-lab/DATASET_METADATA_WORKFLOW.md`](DATASET_METADATA_WORKFLOW.md); the current MCP catalog creates
   virtual datasets but does not expose direct column/metric editing tools.
 
 Charts:
@@ -151,7 +151,7 @@ For those tasks, use the Superset UI, Superset REST API, database migrations, or
 - Document saved Superset assets created or changed through MCP so they can be
   found and reverted later.
 - For ICCM/CHV work, the meaning of data comes from the contracts under
-  `activities/iccm/` and `upstream/`. The dashboards themselves are owned in
+  [`activities/iccm/`](../activities/iccm/) and [`upstream/`](../upstream/). The dashboards themselves are owned in
   Superset ([START_HERE.md](START_HERE.md#dashboards-superset-owns-them)).
 
 ## MCP Asset Traceability

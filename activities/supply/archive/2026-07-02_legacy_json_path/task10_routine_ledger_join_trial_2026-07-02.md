@@ -12,8 +12,8 @@ Created object:
 
 Scripts:
 
-- [20_build_supply_routine_ledger_join_trial.sql](/home/hamza/datarun_analytics/scripts/supply/20_build_supply_routine_ledger_join_trial.sql)
-- [21_check_supply_routine_ledger_join_trial.sql](/home/hamza/datarun_analytics/scripts/supply/21_check_supply_routine_ledger_join_trial.sql)
+- [20_build_supply_routine_ledger_join_trial.sql](20_build_supply_routine_ledger_join_trial.sql)
+- [21_check_supply_routine_ledger_join_trial.sql](21_check_supply_routine_ledger_join_trial.sql)
 
 ## Purpose
 

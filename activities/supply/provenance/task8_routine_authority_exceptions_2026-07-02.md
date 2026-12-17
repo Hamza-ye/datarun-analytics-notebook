@@ -9,8 +9,8 @@ Created objects:
 
 Scripts:
 
-- [16_create_supply_routine_authority_exceptions.sql](/home/hamza/datarun_analytics/activities/supply/scripts/16_create_supply_routine_authority_exceptions.sql)
-- [17_check_supply_routine_authority_exceptions.sql](/home/hamza/datarun_analytics/activities/supply/scripts/17_check_supply_routine_authority_exceptions.sql)
+- [16_create_supply_routine_authority_exceptions.sql](../scripts/16_create_supply_routine_authority_exceptions.sql)
+- [17_check_supply_routine_authority_exceptions.sql](../scripts/17_check_supply_routine_authority_exceptions.sql)
 
 ## Purpose
 

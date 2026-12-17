@@ -9,8 +9,8 @@ Created object:
 
 Scripts:
 
-- [14_build_supply_routine_mu_authority_input.sql](/home/hamza/datarun_analytics/scripts/supply/14_build_supply_routine_mu_authority_input.sql)
-- [15_check_supply_routine_mu_authority_input.sql](/home/hamza/datarun_analytics/scripts/supply/15_check_supply_routine_mu_authority_input.sql)
+- [14_build_supply_routine_mu_authority_input.sql](14_build_supply_routine_mu_authority_input.sql)
+- [15_check_supply_routine_mu_authority_input.sql](15_check_supply_routine_mu_authority_input.sql)
 
 ## Purpose
 

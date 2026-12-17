@@ -4,7 +4,7 @@ Date: 2026-07-02
 
 Probe script:
 
-- [../31_profile_iccm_unresolved_tfc_chv_targets.sql](/home/hamza/datarun_analytics/activities/iccm/scripts/31_profile_iccm_unresolved_tfc_chv_targets.sql)
+- [../31_profile_iccm_unresolved_tfc_chv_targets.sql](../scripts/31_profile_iccm_unresolved_tfc_chv_targets.sql)
 
 ## Purpose
 

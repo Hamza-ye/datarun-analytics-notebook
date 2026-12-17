@@ -3,7 +3,7 @@
 Date: 2026-07-01
 
 Status: evidence-only research note. The model-first contract is
-[REFERENCE_LIST_LAYERING_CONTRACT.md](/home/hamza/datarun_analytics/upstream/REFERENCE_LIST_LAYERING_CONTRACT.md).
+[REFERENCE_LIST_LAYERING_CONTRACT.md](REFERENCE_LIST_LAYERING_CONTRACT.md).
 
 This is a strategy research note for reference lists, target lists, rosters,
 profiles, and administrative rollups in the data collection platform. It is
@@ -56,19 +56,19 @@ References:
 
 Profile script:
 
-- [02_profile_reference_list_contracts.sql](/home/hamza/datarun_analytics/upstream/02_profile_reference_list_contracts.sql)
+- [02_profile_reference_list_contracts.sql](02_profile_reference_list_contracts.sql)
 
 Existing domain evidence used:
 
-- [task0_source_profile_2026-06-29.md](/home/hamza/datarun_analytics/activities/supply/archive/2026-07-02_legacy_json_path/task0_source_profile_2026-06-29.md)
+- [task0_source_profile_2026-06-29.md](../activities/supply/archive/2026-07-02_legacy_json_path/task0_source_profile_2026-06-29.md)
   shows supply routine lanes resolving through `activity`, `team`,
   `assignment`, and `org_unit`.
-- [task3_regular_assignment_roster_2026-06-29.md](/home/hamza/datarun_analytics/activities/supply/archive/2026-07-02_assignment_roster_retired/task3_regular_assignment_roster_2026-06-29.md)
+- [task3_regular_assignment_roster_2026-06-29.md](../activities/supply/archive/2026-07-02_assignment_roster_retired/task3_regular_assignment_roster_2026-06-29.md)
   shows supply target context built at assignment grain.
-- [CHV_CONTEXT.md](/home/hamza/datarun_analytics/activities/iccm/provenance/CHV_CONTEXT.md)
+- [CHV_CONTEXT.md](../activities/iccm/provenance/CHV_CONTEXT.md)
   documents that CHV teams, TFC target org units, catchments, and support lanes
   have different role semantics.
-- [task3_chv_assignment_roster_2026-06-29.md](/home/hamza/datarun_analytics/activities/iccm/provenance/task3_chv_assignment_roster_2026-06-29.md)
+- [task3_chv_assignment_roster_2026-06-29.md](../activities/iccm/provenance/task3_chv_assignment_roster_2026-06-29.md)
   shows why configured teams without submissions must be represented separately
   from submitted-work facts.
 

@@ -10,23 +10,23 @@ Remove routine assignment-scope reference context from the observed extraction
 surface without creating a new routine table family.
 
 This subwave corrects only the routine leak identified in
-[../../upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md](/home/hamza/datarun_analytics/upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md).
+[../../upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md](../../../upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md).
 AMDD embedded observed extraction and ICCM observed-overlay reference joins
 remain separate cleanup targets.
 
 ## SQL Changes
 
-- `22_build_supply_routine_stock_movement_observed_detail.sql`
+- [`22_build_supply_routine_stock_movement_observed_detail.sql`](../scripts/22_build_supply_routine_stock_movement_observed_detail.sql)
   - removed the `ref_core.relationship` assignment-scope join;
   - removed actor-team, stock org-unit authority context,
     district/governorate rollups, and roster-match columns from the observed
     event fact;
   - kept event/submission/tall lineage, source values, parsed quantities, and
     source-quality flags.
-- `24_build_supply_routine_stock_movement_authority_projection.sql`
+- [`24_build_supply_routine_stock_movement_authority_projection.sql`](../scripts/24_build_supply_routine_stock_movement_authority_projection.sql)
   - now reads routine assignment-scope context from `ref_core.relationship`;
   - preserves existing authority output columns used downstream.
-- `38_build_supply_routine_stock_product_quantity_projection.sql`
+- [`38_build_supply_routine_stock_product_quantity_projection.sql`](../scripts/38_build_supply_routine_stock_product_quantity_projection.sql)
   - now gets stock/team context through the authority projection.
 - `00_profile_rdt_product_source_quantity_context_assumptions.sql`
   - now joins the authority projection when it needs stock org-unit context.
@@ -51,13 +51,13 @@ No new observed table was added for this correction.
 
 Executed against `datarun_meta` on 2026-07-03:
 
-- `22_build_supply_routine_stock_movement_observed_detail.sql`
-- `23_check_supply_routine_stock_movement_observed_detail.sql`
-- `24_build_supply_routine_stock_movement_authority_projection.sql`
-- `25_check_supply_routine_stock_movement_authority_projection.sql`
-- `38_build_supply_routine_stock_product_quantity_projection.sql`
-- `39_check_supply_routine_stock_product_quantity_projection.sql`
-- `35_profile_supply_product_unit_conventions.sql`
+- [`22_build_supply_routine_stock_movement_observed_detail.sql`](../scripts/22_build_supply_routine_stock_movement_observed_detail.sql)
+- [`23_check_supply_routine_stock_movement_observed_detail.sql`](../scripts/23_check_supply_routine_stock_movement_observed_detail.sql)
+- [`24_build_supply_routine_stock_movement_authority_projection.sql`](../scripts/24_build_supply_routine_stock_movement_authority_projection.sql)
+- [`25_check_supply_routine_stock_movement_authority_projection.sql`](../scripts/25_check_supply_routine_stock_movement_authority_projection.sql)
+- [`38_build_supply_routine_stock_product_quantity_projection.sql`](../scripts/38_build_supply_routine_stock_product_quantity_projection.sql)
+- [`39_check_supply_routine_stock_product_quantity_projection.sql`](../scripts/39_check_supply_routine_stock_product_quantity_projection.sql)
+- [`35_profile_supply_product_unit_conventions.sql`](../scripts/35_profile_supply_product_unit_conventions.sql)
 
 Observed detail:
 

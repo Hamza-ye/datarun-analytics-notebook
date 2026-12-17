@@ -25,7 +25,7 @@ affects multiple contracts, put the detailed rule in the owning contract and
 link to it from the others.
 
 Keep dated profiles, validation counts, investigations, and historical notes in
-`../provenance/`, not in these contract files.
+[`../provenance/`](../provenance/), not in these contract files.
 
 ## Metric Boundary Note
 

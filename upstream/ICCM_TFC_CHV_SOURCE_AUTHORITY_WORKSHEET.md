@@ -3,7 +3,7 @@
 Date: 2026-07-02
 
 Status: second-slice stress-test worksheet under
-[REFERENCE_LIST_LAYERING_CONTRACT.md](/home/hamza/datarun_analytics/upstream/REFERENCE_LIST_LAYERING_CONTRACT.md).
+[REFERENCE_LIST_LAYERING_CONTRACT.md](REFERENCE_LIST_LAYERING_CONTRACT.md).
 
 This document applies the generic reference-layer mechanism to the ICCM
 CHV/TFC/admin situation. It is evidence for the reusable DataRun
@@ -56,15 +56,15 @@ authority decision.
 
 Profile:
 
-- [../iccm/26_profile_iccm_tfc_chv_reference_slice.sql](/home/hamza/datarun_analytics/activities/iccm/scripts/26_profile_iccm_tfc_chv_reference_slice.sql)
-- [../iccm/provenance/task10_tfc_chv_reference_slice_profile_2026-07-02.md](/home/hamza/datarun_analytics/activities/iccm/provenance/task10_tfc_chv_reference_slice_profile_2026-07-02.md)
+- [../iccm/26_profile_iccm_tfc_chv_reference_slice.sql](../activities/iccm/scripts/26_profile_iccm_tfc_chv_reference_slice.sql)
+- [../iccm/provenance/task10_tfc_chv_reference_slice_profile_2026-07-02.md](../activities/iccm/provenance/task10_tfc_chv_reference_slice_profile_2026-07-02.md)
 
 Generated candidate inputs:
 
-- [../iccm/27_build_iccm_chv_scope_input.sql](/home/hamza/datarun_analytics/activities/iccm/scripts/27_build_iccm_chv_scope_input.sql)
-- [../iccm/29_build_iccm_tfc_chv_authority_input.sql](/home/hamza/datarun_analytics/activities/iccm/scripts/29_build_iccm_tfc_chv_authority_input.sql)
-- [../iccm/33_build_iccm_chv_admin_district_input.sql](/home/hamza/datarun_analytics/activities/iccm/scripts/33_build_iccm_chv_admin_district_input.sql)
-- [../iccm/35_build_iccm_observed_work_overlay.sql](/home/hamza/datarun_analytics/activities/iccm/scripts/35_build_iccm_observed_work_overlay.sql)
+- [../iccm/27_build_iccm_chv_scope_input.sql](../activities/iccm/scripts/27_build_iccm_chv_scope_input.sql)
+- [../iccm/29_build_iccm_tfc_chv_authority_input.sql](../activities/iccm/scripts/29_build_iccm_tfc_chv_authority_input.sql)
+- [../iccm/33_build_iccm_chv_admin_district_input.sql](../activities/iccm/scripts/33_build_iccm_chv_admin_district_input.sql)
+- [../iccm/35_build_iccm_observed_work_overlay.sql](../activities/iccm/scripts/35_build_iccm_observed_work_overlay.sql)
 
 Key counts:
 
@@ -174,7 +174,7 @@ Candidate authorities for `chv_admin_district`:
 6. Built observed overlay from active `events` / `tall_canonical`, not pivots;
    direct CHV observed work joins only through current CHV actor identity.
 7. Compare this second slice to the supply stress test and update
-   `REFERENCE_LIST_LAYERING_CONTRACT.md` only where both slices prove reusable
+   [`REFERENCE_LIST_LAYERING_CONTRACT.md`](REFERENCE_LIST_LAYERING_CONTRACT.md) only where both slices prove reusable
    patterns.
 
 ## Current Reconciliation Note
@@ -185,7 +185,7 @@ stress-test evidence, but it is not the durable observed-extraction contract.
 
 Before downstream ICCM analytics or stock/product work, reconcile observed
 extraction, reference candidates, and projection boundaries under
-[LAYER_SURFACE_RECONCILIATION_2026-07-03.md](/home/hamza/datarun_analytics/upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md).
+[LAYER_SURFACE_RECONCILIATION_2026-07-03.md](LAYER_SURFACE_RECONCILIATION_2026-07-03.md).
 
 ## Questions for Hamza
 

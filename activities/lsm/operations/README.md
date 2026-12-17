@@ -1,7 +1,7 @@
 # LSM Operational Refresh Control
 
 The single operational refresh door is
-`scripts/11_refresh_lsm_serving_projections.sql`. It refreshes exactly four
+[`scripts/11_refresh_lsm_serving_projections.sql`](../scripts/11_refresh_lsm_serving_projections.sql). It refreshes exactly four
 active, finalized materialized surfaces:
 
 ```text
@@ -154,10 +154,10 @@ the service is accepted and dashboard query pressure has stopped.
 The optional source-signature wrapper checks hourly from 06:00 through 19:00
 Asia/Aden time, skips unchanged source state, waits for its configured settle
 window, runs the same four-surface refresh, and accepts it with
-`23_check_lsm_field_event_fact.sql`,
-`34_check_lsm_supervision_event_fact.sql`,
-`27_check_lsm_field_intervention_selection.sql`, and
-`25_check_lsm_village_workday_status.sql` before saving the source signature.
+[`23_check_lsm_field_event_fact.sql`](../scripts/23_check_lsm_field_event_fact.sql),
+[`34_check_lsm_supervision_event_fact.sql`](../scripts/34_check_lsm_supervision_event_fact.sql),
+[`27_check_lsm_field_intervention_selection.sql`](../scripts/27_check_lsm_field_intervention_selection.sql), and
+[`25_check_lsm_village_workday_status.sql`](../scripts/25_check_lsm_village_workday_status.sql) before saving the source signature.
 A refresh that overlaps advancing source fails acceptance without acknowledging
 that signature and is retried on a later timer run. This gives one controlled
 refresh per settled hourly source advance without coupling dashboard time

@@ -48,8 +48,8 @@ Superset-facing checkpoint.
 
 Scripts:
 
-- `activities/lsm/scripts/01_profile_lsm_2026_observed_source.sql`
-- `activities/lsm/scripts/02_profile_lsm_2026_metric_candidates.sql`
+- [`activities/lsm/scripts/01_profile_lsm_2026_observed_source.sql`](../scripts/01_profile_lsm_2026_observed_source.sql)
+- [`activities/lsm/scripts/02_profile_lsm_2026_metric_candidates.sql`](../scripts/02_profile_lsm_2026_metric_candidates.sql)
 
 Both scripts completed with `ON_ERROR_STOP=1` in a read-only transaction.
 

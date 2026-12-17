@@ -15,14 +15,14 @@ All counts below were measured on the extracts. Nothing here names a person.
   - The external drive: `/media/hamza/69BF-4A2F/windows-d-files/recovered/nmcp-files-snt-and-db/` (here `<drive>`).
   - The workbooks in `.review/legacy/` in this repository (git-ignored).
 - **Extracts.** `<drive>/itns-campaign-legacy-dbs/extracted/` holds:
-  - `README.md` with the file conventions and lineage columns;
+  - [`README.md`](../README.md) with the file conventions and lineage columns;
   - `manifest_db.tsv` and `manifest_xlsx.tsv`, with one row per extracted file;
   - `inventory_xlsx.tsv`, listing every workbook sheet with the decision to extract or skip it;
   - `relations/review_rows_links.tsv`.
 
   The extracts contain names and phone numbers, so they stay on the drive.
 - **Scripts.**
-  - [scripts/legacy/](../scripts/legacy/) holds `extract_db_access.py`, `relate_review_rows.py`, the shared writer `legacy_tsv.py` and `Dockerfile.legacy-tools` (mdbtools and unar). Postgres dumps are read with the `postgres:16-alpine` image.
+  - [scripts/legacy/](../scripts/legacy/) holds [`extract_db_access.py`](../scripts/legacy/extract_db_access.py), [`relate_review_rows.py`](../scripts/legacy/relate_review_rows.py), the shared writer [`legacy_tsv.py`](../scripts/legacy/legacy_tsv.py) and [`Dockerfile.legacy-tools`](../scripts/legacy/Dockerfile.legacy-tools) (mdbtools and unar). Postgres dumps are read with the `postgres:16-alpine` image.
   - The workbook extraction scripts are in `extracted/xlsx/_scripts/` on the drive, with a README giving the run order. They stay with the data because they refer to source sheets whose names include people's names.
 
 ## Sources

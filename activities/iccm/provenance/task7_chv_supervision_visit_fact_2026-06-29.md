@@ -8,8 +8,8 @@ Database object created:
 
 Scripts:
 
-- [11_build_chv_supervision_visit_fact.sql](/home/hamza/datarun_analytics/scripts/iccm/11_build_chv_supervision_visit_fact.sql)
-- [12_check_chv_supervision_visit_fact.sql](/home/hamza/datarun_analytics/scripts/iccm/12_check_chv_supervision_visit_fact.sql)
+- [11_build_chv_supervision_visit_fact.sql](../archive/2026-07-02_pre_upstream_contract_work/11_build_chv_supervision_visit_fact.sql)
+- [12_check_chv_supervision_visit_fact.sql](../archive/2026-07-02_pre_upstream_contract_work/12_check_chv_supervision_visit_fact.sql)
 
 ## Build Decision
 

@@ -25,8 +25,8 @@ Effective denominator MV:
 
 Scripts:
 
-- [build_population_village_year_canonical.sql](/home/hamza/datarun_analytics/provenance/build_population_village_year_canonical.sql)
-- [check_population_village_year_canonical.sql](/home/hamza/datarun_analytics/provenance/check_population_village_year_canonical.sql)
+- [build_population_village_year_canonical.sql](build_population_village_year_canonical.sql)
+- [check_population_village_year_canonical.sql](check_population_village_year_canonical.sql)
 
 ## Build Result
 

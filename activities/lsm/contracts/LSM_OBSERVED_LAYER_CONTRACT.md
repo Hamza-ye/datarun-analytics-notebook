@@ -248,7 +248,7 @@ an unexpected version creates a quality issue; it is not silently deleted.
 ## Classification
 
 The observed layer implements the production and entomology rules in
-`LSM_2026_OPERATIONAL_ANALYTICS_CONTRACT.md`:
+[`LSM_2026_OPERATIONAL_ANALYTICS_CONTRACT.md`](LSM_2026_OPERATIONAL_ANALYTICS_CONTRACT.md):
 
 - field/supervision operational date before `activity.start_date::date`:
   `training_test`;

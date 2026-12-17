@@ -8,13 +8,13 @@ Created object:
 
 Scripts:
 
-- [../35_build_iccm_observed_work_overlay.sql](/home/hamza/datarun_analytics/activities/iccm/scripts/35_build_iccm_observed_work_overlay.sql)
-- [../36_check_iccm_observed_work_overlay.sql](/home/hamza/datarun_analytics/activities/iccm/scripts/36_check_iccm_observed_work_overlay.sql)
+- [../35_build_iccm_observed_work_overlay.sql](../scripts/35_build_iccm_observed_work_overlay.sql)
+- [../36_check_iccm_observed_work_overlay.sql](../scripts/36_check_iccm_observed_work_overlay.sql)
 
 ## Purpose
 
 Build the ICCM second-slice observed-work overlay under
-[PLATFORM_CANONICAL_SOURCE_CONTRACT.md](/home/hamza/datarun_analytics/upstream/PLATFORM_CANONICAL_SOURCE_CONTRACT.md).
+[PLATFORM_CANONICAL_SOURCE_CONTRACT.md](../../../upstream/PLATFORM_CANONICAL_SOURCE_CONTRACT.md).
 
 The overlay uses:
 

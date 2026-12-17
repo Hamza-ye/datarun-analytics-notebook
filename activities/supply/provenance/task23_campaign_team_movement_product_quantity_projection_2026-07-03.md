@@ -26,11 +26,11 @@ promotion.
 
 Build:
 
-[40_build_supply_campaign_team_movement_product_quantity_projection.sql](/home/hamza/datarun_analytics/activities/supply/scripts/40_build_supply_campaign_team_movement_product_quantity_projection.sql)
+[40_build_supply_campaign_team_movement_product_quantity_projection.sql](../scripts/40_build_supply_campaign_team_movement_product_quantity_projection.sql)
 
 Check:
 
-[41_check_supply_campaign_team_movement_product_quantity_projection.sql](/home/hamza/datarun_analytics/activities/supply/scripts/41_check_supply_campaign_team_movement_product_quantity_projection.sql)
+[41_check_supply_campaign_team_movement_product_quantity_projection.sql](../scripts/41_check_supply_campaign_team_movement_product_quantity_projection.sql)
 
 Database table:
 

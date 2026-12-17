@@ -5,7 +5,7 @@ Date: 2026-06-28
 Current status: this note is historical build context. Its parity checks prove
 the June build was internally consistent with inherited behavior; they do not
 prove the pre-2023 source metric extraction rule. Use
-`malaria_source_semantics_profile_2026-07-05.md` for current source-semantics
+[`malaria_source_semantics_profile_2026-07-05.md`](malaria_source_semantics_profile_2026-07-05.md) for current source-semantics
 evidence.
 The population allocation range noted here was also historical; the accepted
 denominator range was expanded to `2018-2026` on 2026-07-07.
@@ -46,7 +46,7 @@ The downstream `surveillance.malaria_hf_period_fact` was rebuilt from
 
 ## Historical Validation
 
-`08_check_malaria_period_source.sql`:
+[`08_check_malaria_period_source.sql`](../scripts/08_check_malaria_period_source.sql):
 
 - duplicate source grain: PASS, `0`.
 - post external parity for 2024, 2025, and 2026: PASS.
@@ -56,7 +56,7 @@ The downstream `surveillance.malaria_hf_period_fact` was rebuilt from
   - `7,863` synthetic rows.
 - current 2026 imported coverage: weeks `1..24`, `40,209` rows.
 
-`03_check_surveillance_canonical.sql`:
+[`03_check_surveillance_canonical.sql`](../scripts/03_check_surveillance_canonical.sql):
 
 - `surveillance_audit.malaria_period_source`: `479,751` rows.
 - `surveillance.malaria_hf_period_fact`: `479,751` rows.

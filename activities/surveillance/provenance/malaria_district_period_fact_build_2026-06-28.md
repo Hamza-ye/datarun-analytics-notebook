@@ -55,7 +55,7 @@ Confirmed from historical SQL:
 
 Validation script:
 
-- `activities/surveillance/scripts/10_check_malaria_district_period_fact.sql`
+- [`activities/surveillance/scripts/10_check_malaria_district_period_fact.sql`](../scripts/10_check_malaria_district_period_fact.sql)
 
 Expected checks:
 

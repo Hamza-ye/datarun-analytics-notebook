@@ -5,12 +5,12 @@ reviewing existing DataRun submissions.
 
 ## Files
 
-- `submission_review.py`: the command to generate a review workbook. This is
+- [`submission_review.py`](submission_review.py): the command to generate a review workbook. This is
   the only user-facing entry point.
-- `export_source.sql`: the read-only source extract executed internally by the
+- [`export_source.sql`](export_source.sql): the read-only source extract executed internally by the
   Python command. It does not generate a second workbook or provide an
   alternative export path.
-- `IMPORT_HANDOFF.md`: the minimal validated starting contract for building
+- [`IMPORT_HANDOFF.md`](IMPORT_HANDOFF.md): the minimal validated starting contract for building
   the importer after workbook auditing finishes.
 - `.gitignore`: keeps generated workbooks and temporary files out of Git
   because they can contain submitted personal data.

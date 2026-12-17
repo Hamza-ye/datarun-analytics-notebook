@@ -8,8 +8,8 @@ Created object:
 
 Scripts:
 
-- [07_build_supply_regular_stock_event_fact.sql](/home/hamza/datarun_analytics/scripts/supply/07_build_supply_regular_stock_event_fact.sql)
-- [08_check_supply_regular_stock_event_fact.sql](/home/hamza/datarun_analytics/scripts/supply/08_check_supply_regular_stock_event_fact.sql)
+- [07_build_supply_regular_stock_event_fact.sql](07_build_supply_regular_stock_event_fact.sql)
+- [08_check_supply_regular_stock_event_fact.sql](08_check_supply_regular_stock_event_fact.sql)
 
 ## Result
 

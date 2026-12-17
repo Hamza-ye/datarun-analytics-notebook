@@ -78,11 +78,11 @@ aggregation is reaccepted.
 
 For `Surveillance Dashboard V2`, use one Superset presentation dataset. It
 reads from the physical dashboard cache built by
-`19_build_malaria_hf_period_dashboard_v2_cache.sql`, which joins accepted
+[`19_build_malaria_hf_period_dashboard_v2_cache.sql`](../scripts/19_build_malaria_hf_period_dashboard_v2_cache.sql), which joins accepted
 HF-period facts to accepted HF-period alert signals at the same grain and
 materializes Dashboard V2 flags for performance. The cache does not replace the
 accepted facts; it is refreshed after those accepted surfaces by
-`refresh_surveillance_surfaces.sh`.
+[`refresh_surveillance_surfaces.sh`](../refresh_surveillance_surfaces.sh).
 
 Dataset name:
 
@@ -489,7 +489,7 @@ When Superset work starts, use this sequence:
 3. Add or verify dataset descriptions, time columns, column descriptions, and
    reusable metrics. If MCP cannot do this directly, use the Superset UI or the
    scoped app-context script pattern documented in
-   `superset-lab/DATASET_METADATA_WORKFLOW.md`.
+   [`superset-lab/DATASET_METADATA_WORKFLOW.md`](../../../superset-lab/DATASET_METADATA_WORKFLOW.md).
 4. Preview charts section by section. Do not save charts until the chart title,
    dataset, metric, filters, and warning/status behavior match this brief.
 5. Save approved charts.

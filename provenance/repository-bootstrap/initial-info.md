@@ -107,6 +107,6 @@ Caveats:
 - There is naming collision risk in prior scans around `public.chv_malaria_data` references; verify target table object before building future CHV joins.
 
 - Script scaffold for this CHV model:
-  - `provenance/build_iccm_chv_monthly_surface.sql`
+  - [`provenance/build_iccm_chv_monthly_surface.sql`](../build_iccm_chv_monthly_surface.sql)
 
 ---

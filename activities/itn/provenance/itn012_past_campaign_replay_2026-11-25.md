@@ -8,7 +8,7 @@ review data"). This checkpoint records the replay built for the dashboard review
 
 - **Conformed household histories** on the external drive (`itns-campaign-legacy-dbs/history/<campaign>/`,
   `households.tsv` and `visits.tsv`; method in [itn004](itn004_household_history_plan_and_dec2024_lineage_2026-11-21.md),
-  validations itn005–itn008). Household rows keep their review marks.
+  validations [itn005](itn005_dec2024_validation_2026-11-21.md)–[itn008](itn008_dec2021_validation_2026-11-21.md)). Household rows keep their review marks.
 - **DataRun** holds only configuration for earlier campaigns (owner, and checked read-only):
   - the Dec 2024 activities have 39–338 teams each and up to 7,526 assignments;
   - none of them has plan values or synced submissions;
@@ -107,7 +107,7 @@ At their district's past pace, 209 of 604 teams have more planned people than si
 | 2 | 54 | 215 |
 | 3 | 61 | 154 |
 
-The past pace is a median, and the median team needs about 5.5 days at it (itn010), so this is a guide. Once a team
+The past pace is a median, and the median team needs about 5.5 days at it ([itn010](itn010_configuration_time_basis_and_past_pace_2026-11-24.md)), so this is a guide. Once a team
 reports, its own pace replaces the median.
 
 ## Phase-1 snapshot for the review (`review-data`)

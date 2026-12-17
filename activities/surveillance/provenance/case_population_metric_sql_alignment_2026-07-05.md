@@ -3,7 +3,7 @@
 Date: 2026-07-05
 
 Status: superseded SQL alignment evidence for
-`../contracts/MALARIA_CASE_POPULATION_METRIC_BOUNDARY_CONTRACT.md`.
+[`../contracts/MALARIA_CASE_POPULATION_METRIC_BOUNDARY_CONTRACT.md`](../contracts/MALARIA_CASE_POPULATION_METRIC_BOUNDARY_CONTRACT.md).
 
 Superseded by the 2026-07-07 denominator coverage and surface-demotion passes.
 The accepted warning status is now `eligible_with_warning`, not

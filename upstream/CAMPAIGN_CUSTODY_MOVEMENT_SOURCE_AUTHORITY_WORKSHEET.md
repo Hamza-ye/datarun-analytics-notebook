@@ -3,13 +3,13 @@
 Date: 2026-07-02
 
 Status: boundary/probe worksheet under
-[REFERENCE_LIST_LAYERING_CONTRACT.md](/home/hamza/datarun_analytics/upstream/REFERENCE_LIST_LAYERING_CONTRACT.md).
+[REFERENCE_LIST_LAYERING_CONTRACT.md](REFERENCE_LIST_LAYERING_CONTRACT.md).
 
 Read-only profile:
-[06_profile_campaign_custody_boundary.sql](/home/hamza/datarun_analytics/upstream/06_profile_campaign_custody_boundary.sql).
+[06_profile_campaign_custody_boundary.sql](06_profile_campaign_custody_boundary.sql).
 
 Current AMDD source-authority work starts from
-[AMDD_CAMPAIGN_SOURCE_AUTHORITY_WORKSHEET.md](/home/hamza/datarun_analytics/upstream/AMDD_CAMPAIGN_SOURCE_AUTHORITY_WORKSHEET.md).
+[AMDD_CAMPAIGN_SOURCE_AUTHORITY_WORKSHEET.md](AMDD_CAMPAIGN_SOURCE_AUTHORITY_WORKSHEET.md).
 The cross-campaign comparison material in this older worksheet is provenance
 only and must not gate or shape AMDD-specific reference work.
 
@@ -330,8 +330,8 @@ status semantics without claiming a generic campaign model.
 
 Implemented AMDD projection:
 
-- [../supply/31_build_supply_campaign_team_movement_authority_projection.sql](/home/hamza/datarun_analytics/activities/supply/scripts/31_build_supply_campaign_team_movement_authority_projection.sql)
-- [../supply/32_check_supply_campaign_team_movement_authority_projection.sql](/home/hamza/datarun_analytics/activities/supply/scripts/32_check_supply_campaign_team_movement_authority_projection.sql)
+- [../supply/31_build_supply_campaign_team_movement_authority_projection.sql](../activities/supply/scripts/31_build_supply_campaign_team_movement_authority_projection.sql)
+- [../supply/32_check_supply_campaign_team_movement_authority_projection.sql](../activities/supply/scripts/32_check_supply_campaign_team_movement_authority_projection.sql)
 - `supply_work.supply_campaign_team_movement_authority_projection`
 
 The current object is a `domain_projection_candidate`. It is AMDD-only and uses
@@ -342,8 +342,8 @@ managed-team relation as separate columns.
 
 Implemented ITN planned-scope profile:
 
-- [../supply/33_profile_itn_phase3_campaign_planned_scope.sql](/home/hamza/datarun_analytics/activities/supply/scripts/33_profile_itn_phase3_campaign_planned_scope.sql)
-- [../supply/provenance/task19_itn_phase3_campaign_planned_scope_2026-07-03.md](/home/hamza/datarun_analytics/activities/supply/provenance/task19_itn_phase3_campaign_planned_scope_2026-07-03.md)
+- [../supply/33_profile_itn_phase3_campaign_planned_scope.sql](../activities/supply/scripts/33_profile_itn_phase3_campaign_planned_scope.sql)
+- [../supply/provenance/task19_itn_phase3_campaign_planned_scope_2026-07-03.md](../activities/supply/provenance/task19_itn_phase3_campaign_planned_scope_2026-07-03.md)
 
 Do not promote a generic campaign relationship into `ref_core` yet. AMDD plus
 ITN now support a candidate campaign relationship shape, but ITN still lacks
@@ -363,21 +363,21 @@ as review labels and diagnostic evidence only.
 ## Movement Value Lane Pressure Test
 
 Read-only profile:
-[../supply/34_profile_campaign_movement_value_lanes.sql](/home/hamza/datarun_analytics/activities/supply/scripts/34_profile_campaign_movement_value_lanes.sql).
+[../supply/34_profile_campaign_movement_value_lanes.sql](../activities/supply/scripts/34_profile_campaign_movement_value_lanes.sql).
 
 Task note:
-[../supply/provenance/task20_campaign_movement_value_lanes_2026-07-03.md](/home/hamza/datarun_analytics/activities/supply/provenance/task20_campaign_movement_value_lanes_2026-07-03.md).
+[../supply/provenance/task20_campaign_movement_value_lanes_2026-07-03.md](../activities/supply/provenance/task20_campaign_movement_value_lanes_2026-07-03.md).
 
 Related product/unit convention profile:
-[../supply/provenance/task21_supply_product_unit_conventions_2026-07-03.md](/home/hamza/datarun_analytics/activities/supply/provenance/task21_supply_product_unit_conventions_2026-07-03.md).
+[../supply/provenance/task21_supply_product_unit_conventions_2026-07-03.md](../activities/supply/provenance/task21_supply_product_unit_conventions_2026-07-03.md).
 
 Active product/unit bridge:
-[SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md](/home/hamza/datarun_analytics/activities/supply/contracts/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md).
+[SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md](../activities/supply/contracts/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md).
 
 Implemented AMDD product quantity projection:
 
-- [../supply/40_build_supply_campaign_team_movement_product_quantity_projection.sql](/home/hamza/datarun_analytics/activities/supply/scripts/40_build_supply_campaign_team_movement_product_quantity_projection.sql)
-- [../supply/41_check_supply_campaign_team_movement_product_quantity_projection.sql](/home/hamza/datarun_analytics/activities/supply/scripts/41_check_supply_campaign_team_movement_product_quantity_projection.sql)
+- [../supply/40_build_supply_campaign_team_movement_product_quantity_projection.sql](../activities/supply/scripts/40_build_supply_campaign_team_movement_product_quantity_projection.sql)
+- [../supply/41_check_supply_campaign_team_movement_product_quantity_projection.sql](../activities/supply/scripts/41_check_supply_campaign_team_movement_product_quantity_projection.sql)
 - `supply_work.supply_campaign_team_movement_product_quantity_projection`
 
 Current result:

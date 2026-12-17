@@ -10,7 +10,7 @@ This pass inspected live Superset metadata and did not change live Superset
 objects.
 
 Follow-up: the live migration was applied later on 2026-07-07 and is documented
-in `surveillance_alerts_dashboard_v2_live_migration_2026-07-07.md`. Treat this
+in [`surveillance_alerts_dashboard_v2_live_migration_2026-07-07.md`](surveillance_alerts_dashboard_v2_live_migration_2026-07-07.md). Treat this
 file as the pre-migration assessment and decision record.
 
 Later correction: the post-migration dashboard scope was further corrected so
@@ -175,8 +175,8 @@ incidence and alert signals use only rows with eligible denominator context.
 
 Concise management-facing wording is documented in:
 
-- `malaria_dashboard_v2_management_note_2026-07-07.md`
-- `malaria_dashboard_v2_management_note_ar_2026-07-07.md`
+- [`malaria_dashboard_v2_management_note_2026-07-07.md`](malaria_dashboard_v2_management_note_2026-07-07.md)
+- [`malaria_dashboard_v2_management_note_ar_2026-07-07.md`](malaria_dashboard_v2_management_note_ar_2026-07-07.md)
 
 ## User Clicks Or Small Manual Actions
 

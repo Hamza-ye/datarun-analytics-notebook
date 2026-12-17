@@ -17,7 +17,7 @@ The repo-level MCP client config is:
 .mcp.json
 ```
 
-Current `.mcp.json` entry:
+Current [`.mcp.json`](../.mcp.json) entry:
 
 ```json
 {
@@ -133,7 +133,7 @@ Wheelhouse state observed on 2026-06-29:
 - `call_tool`
 
 Use `search_tools` to discover the real Superset operations, then call them via
-`call_tool`. See `USER_MCP_PLAYBOOK.md` for the current live catalog.
+`call_tool`. See [`USER_MCP_PLAYBOOK.md`](USER_MCP_PLAYBOOK.md) for the current live catalog.
 
 ## Rollback
 

@@ -7,7 +7,7 @@ Status: complete. Profile ran against the checked Task33 AMDD handoff on
 to consume `ref_core.activity_semantic_role` and
 `ref_core.activity_template_semantic_role`.
 Policy draft is in
-[../contracts/SUPPLY_AMDD_STOCKTAKE_SNAPSHOT_SELECTION_CONTRACT.md](/home/hamza/datarun_analytics/activities/supply/contracts/SUPPLY_AMDD_STOCKTAKE_SNAPSHOT_SELECTION_CONTRACT.md).
+[../contracts/SUPPLY_AMDD_STOCKTAKE_SNAPSHOT_SELECTION_CONTRACT.md](../contracts/SUPPLY_AMDD_STOCKTAKE_SNAPSHOT_SELECTION_CONTRACT.md).
 
 ## Purpose
 

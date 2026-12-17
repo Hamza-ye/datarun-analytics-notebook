@@ -12,7 +12,7 @@ input.
 `surveillance.malaria_district_year_fact` is the annual district analytical
 fact for annual summaries. Current dashboard use is governed by the BI
 presentation boundary in
-`../contracts/MALARIA_BI_PRESENTATION_CONTRACT.md`.
+[`../contracts/MALARIA_BI_PRESENTATION_CONTRACT.md`](../contracts/MALARIA_BI_PRESENTATION_CONTRACT.md).
 
 It is built from:
 
@@ -87,7 +87,7 @@ annual rows that include unresolved post facility burden.
 
 Validation script:
 
-- `activities/surveillance/scripts/12_check_malaria_district_year_fact.sql`
+- [`activities/surveillance/scripts/12_check_malaria_district_year_fact.sql`](../scripts/12_check_malaria_district_year_fact.sql)
 
 Checks performed:
 

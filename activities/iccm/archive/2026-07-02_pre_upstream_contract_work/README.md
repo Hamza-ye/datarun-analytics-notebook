@@ -12,4 +12,4 @@ Use these files only as historical context. They are not active build scripts,
 BI instructions, source-authority declarations, or downstream contracts.
 
 Current ICCM work starts from the active files in
-[../../README.md](/home/hamza/datarun_analytics/activities/iccm/README.md).
+[../../README.md](../../README.md).

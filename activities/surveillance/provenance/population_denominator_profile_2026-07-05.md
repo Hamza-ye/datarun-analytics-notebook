@@ -3,13 +3,13 @@
 Date: 2026-07-05
 
 Status: profiling evidence for
-`../contracts/POPULATION_DENOMINATOR_CONTRACT.md`. This file records observed
+[`../contracts/POPULATION_DENOMINATOR_CONTRACT.md`](../contracts/POPULATION_DENOMINATOR_CONTRACT.md). This file records observed
 counts and assumptions; the contract remains the current authority.
 
 Superseded range note: this profile was produced when the denominator surface
 covered `2020-2026`. On 2026-07-07 the accepted denominator range was expanded
 to `2018-2026`; see
-`population_denominator_range_expansion_2026-07-07.md` for the current range
+[`population_denominator_range_expansion_2026-07-07.md`](population_denominator_range_expansion_2026-07-07.md) for the current range
 decision and validation record.
 
 ## Scope

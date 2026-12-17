@@ -1,8 +1,8 @@
 # Surveillance Contracts
 
 This folder is the durable working surface for malaria surveillance analytics.
-It keeps executable refresh/check SQL in `scripts/`, focused durable contracts
-in `contracts/`, and dated build notes or investigations in `provenance/`.
+It keeps executable refresh/check SQL in [`scripts/`](scripts/), focused durable contracts
+in [`contracts/`](contracts/), and dated build notes or investigations in [`provenance/`](provenance/).
 
 Historical files under
 [provenance/repository-bootstrap/](../../provenance/repository-bootstrap/) are
@@ -70,8 +70,8 @@ normalized, patched, allocated, or checked belong in `surveillance_audit`.
 
 Keep executable refresh/check entry-point scripts at this root:
 
-- `refresh_surveillance_surfaces.sh`
-- `refresh_surveillance_canonical.sh` compatibility wrapper for older usage
+- [`refresh_surveillance_surfaces.sh`](refresh_surveillance_surfaces.sh)
+- [`refresh_surveillance_canonical.sh`](refresh_surveillance_canonical.sh) compatibility wrapper for older usage
 
 Keep numbered SQL scripts in:
 
@@ -106,11 +106,11 @@ psql -d datarun_meta -v ON_ERROR_STOP=1 -f activities/surveillance/scripts/03_ch
 ```
 
 The surface refresh wrapper is the normal entry point. The old
-`refresh_surveillance_canonical.sh` name remains as a compatibility wrapper
-only. The numbered SQL scripts remain in `scripts/` as explicit rebuild/check
+[`refresh_surveillance_canonical.sh`](refresh_surveillance_canonical.sh) name remains as a compatibility wrapper
+only. The numbered SQL scripts remain in [`scripts/`](scripts/) as explicit rebuild/check
 components.
 
-Do not rerun `01_adopt_population_raw.sql` as a normal refresh. It is a
+Do not rerun [`01_adopt_population_raw.sql`](scripts/01_adopt_population_raw.sql) as a normal refresh. It is a
 one-time migration from the old bootstrap location. Do not rerun
-`04_drop_legacy_canonical_duplicates.sql` unless duplicate bootstrap objects are
+[`04_drop_legacy_canonical_duplicates.sql`](scripts/04_drop_legacy_canonical_duplicates.sql) unless duplicate bootstrap objects are
 intentionally recreated and need to be removed again.

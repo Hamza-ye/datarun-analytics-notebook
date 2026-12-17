@@ -8,7 +8,7 @@ Created object:
 
 Script:
 
-- [35_profile_supply_product_unit_conventions.sql](/home/hamza/datarun_analytics/activities/supply/scripts/35_profile_supply_product_unit_conventions.sql)
+- [35_profile_supply_product_unit_conventions.sql](../scripts/35_profile_supply_product_unit_conventions.sql)
 
 ## Purpose
 

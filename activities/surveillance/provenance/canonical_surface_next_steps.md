@@ -5,7 +5,7 @@ Date: 2026-06-29
 Current status: this note is historical context. It does not define the current
 next step. Source metric extraction is now accepted, rebuilt, and validated.
 The BI consumer presentation boundary is now defined in
-`../contracts/MALARIA_BI_PRESENTATION_CONTRACT.md`. EPI status is not a
+[`../contracts/MALARIA_BI_PRESENTATION_CONTRACT.md`](../contracts/MALARIA_BI_PRESENTATION_CONTRACT.md). EPI status is not a
 decision-facing dashboard input.
 
 ## Start Here
@@ -43,7 +43,7 @@ Current BI-facing surface:
 Current audit/rebuild support:
 
 - 13 tables in `surveillance_audit`, validated by
-  `activities/surveillance/scripts/16_check_surveillance_schema_split.sql`.
+  [`activities/surveillance/scripts/16_check_surveillance_schema_split.sql`](../scripts/16_check_surveillance_schema_split.sql).
 
 ## Historical Ordered Tasks
 

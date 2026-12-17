@@ -4,7 +4,7 @@ Date: 2026-06-29
 
 Script run:
 
-- [01_profile_iccm_context.sql](/home/hamza/datarun_analytics/activities/iccm/scripts/01_profile_iccm_context.sql)
+- [01_profile_iccm_context.sql](../scripts/01_profile_iccm_context.sql)
 
 No database objects were created.
 

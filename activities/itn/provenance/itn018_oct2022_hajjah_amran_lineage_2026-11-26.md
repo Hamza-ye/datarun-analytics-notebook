@@ -102,4 +102,4 @@ copies.
 ## Where this lands
 
 - **Roadmap A8, L3:** Oct 2022 is the reviewed base of the 3,310 route localities that the Amran and Hajjah file covers.
-- **The D3 locality lineage:** `locality_lineage.py` gains campaign 2022-10, with A8's L6.
+- **The D3 locality lineage:** [`locality_lineage.py`](../scripts/legacy/locality_lineage.py) gains campaign 2022-10, with A8's L6.

@@ -8,8 +8,8 @@ Created object:
 
 Scripts:
 
-- [../33_build_iccm_chv_admin_district_input.sql](/home/hamza/datarun_analytics/activities/iccm/scripts/33_build_iccm_chv_admin_district_input.sql)
-- [../34_check_iccm_chv_admin_district_input.sql](/home/hamza/datarun_analytics/activities/iccm/scripts/34_check_iccm_chv_admin_district_input.sql)
+- [../33_build_iccm_chv_admin_district_input.sql](../scripts/33_build_iccm_chv_admin_district_input.sql)
+- [../34_check_iccm_chv_admin_district_input.sql](../scripts/34_check_iccm_chv_admin_district_input.sql)
 
 ## Purpose
 

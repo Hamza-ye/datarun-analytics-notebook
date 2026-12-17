@@ -3,13 +3,13 @@
 Date: 2026-07-09
 
 Status: problem definition and source-authority worksheet under
-[REFERENCE_LIST_LAYERING_CONTRACT.md](/home/hamza/datarun_analytics/upstream/REFERENCE_LIST_LAYERING_CONTRACT.md).
+[REFERENCE_LIST_LAYERING_CONTRACT.md](REFERENCE_LIST_LAYERING_CONTRACT.md).
 
 Read-only profile:
-[07_profile_amdd_campaign_source_authority.sql](/home/hamza/datarun_analytics/upstream/07_profile_amdd_campaign_source_authority.sql).
+[07_profile_amdd_campaign_source_authority.sql](07_profile_amdd_campaign_source_authority.sql).
 
 Reference candidate-shape profile:
-[08_profile_amdd_reference_candidate_shapes.sql](/home/hamza/datarun_analytics/upstream/08_profile_amdd_reference_candidate_shapes.sql).
+[08_profile_amdd_reference_candidate_shapes.sql](08_profile_amdd_reference_candidate_shapes.sql).
 
 This document is the AMDD reference-first handoff. It replaces the need to
 infer AMDD holder/custody meaning from downstream supply projections. Existing
@@ -221,7 +221,7 @@ Follow-up profile findings on 2026-07-09:
   `public.org_unit_group` rows, not generated assignment authority. They were
   created by `hamza` (`hfs`: 2026-01-05, 1,229 members; `chvs`:
   2026-01-07, 105 members). Per
-  [REFERENCE_LIST_LAYERING_CONTRACT.md](/home/hamza/datarun_analytics/upstream/REFERENCE_LIST_LAYERING_CONTRACT.md),
+  [REFERENCE_LIST_LAYERING_CONTRACT.md](REFERENCE_LIST_LAYERING_CONTRACT.md),
   org-unit groups are optional curated/classification overlays unless a
   target-list contract declares freshness owner, maintenance process, and
   failure policy.
@@ -481,7 +481,7 @@ Current issue work items:
 ## Observed Consumption Profile
 
 The read-only observed-consumption profile
-[52_profile_supply_amdd_observed_reference_consumption.sql](/home/hamza/datarun_analytics/activities/supply/scripts/52_profile_supply_amdd_observed_reference_consumption.sql)
+[52_profile_supply_amdd_observed_reference_consumption.sql](../activities/supply/scripts/52_profile_supply_amdd_observed_reference_consumption.sql)
 ran against `datarun_meta` on 2026-07-09. It consumes the reference candidate
 statuses above and does not create persistent objects.
 
@@ -572,7 +572,7 @@ units, patch only those warning-gated rows and re-run the profile.
 ## Pivot Compatibility Preflight
 
 The read-only pivot-context profile
-[09_profile_amdd_campaign_pivot_context.sql](/home/hamza/datarun_analytics/upstream/09_profile_amdd_campaign_pivot_context.sql)
+[09_profile_amdd_campaign_pivot_context.sql](09_profile_amdd_campaign_pivot_context.sql)
 ran against `datarun_meta` on 2026-07-09 before AMDD
 inventory/accountability input profiling.
 
@@ -626,9 +626,9 @@ The pivot profile strengthened, but did not change, current assumptions:
 
 Persistent observed/status candidate:
 
-[53_build_supply_amdd_campaign_observed_detail.sql](/home/hamza/datarun_analytics/activities/supply/scripts/53_build_supply_amdd_campaign_observed_detail.sql)
+[53_build_supply_amdd_campaign_observed_detail.sql](../activities/supply/scripts/53_build_supply_amdd_campaign_observed_detail.sql)
 and
-[54_check_supply_amdd_campaign_observed_detail.sql](/home/hamza/datarun_analytics/activities/supply/scripts/54_check_supply_amdd_campaign_observed_detail.sql)
+[54_check_supply_amdd_campaign_observed_detail.sql](../activities/supply/scripts/54_check_supply_amdd_campaign_observed_detail.sql)
 now persist the accepted observed/status shape:
 
 | surface | grain | rows | role |

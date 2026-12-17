@@ -58,7 +58,7 @@ awaiting GIS staff. L4 closes when the owner has decided each item.
 | DataRun entries on households the 2026 target sheet marks excluded (loaded from teamhouses) | 6 |
 | DataRun entries with no reviewed record: Hajjah planning rows only | 5 |
 | A route locality DataRun has not assigned (18152210905, held by operations), with baseline households | 45 |
-| Places awaiting GIS staff (itn019), off the lists until answered | 954 |
+| Places awaiting GIS staff ([itn019](itn019_route_and_locality_crosswalk_2026-11-26.md)), off the lists until answered | 954 |
 | Route localities with no past record, where teams add every household as new | 495 |
 
 ## Decisions
@@ -75,7 +75,7 @@ awaiting GIS staff. L4 closes when the owner has decided each item.
     holds.
   - The other 45 are on 18152210905, which DataRun does not assign. The work follows the assignments, and route
     differences are for operations (owner, 2026-12-14).
-  - Each addition is recorded, without names, in `inputs/itn_list_additions.csv`, with whether the planners worked its
+  - Each addition is recorded, without names, in [`inputs/itn_list_additions.csv`](../inputs/itn_list_additions.csv), with whether the planners worked its
     district and its locality:
 
     | Planners worked | Households |

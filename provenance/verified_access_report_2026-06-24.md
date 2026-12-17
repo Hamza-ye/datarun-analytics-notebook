@@ -62,9 +62,9 @@ Command style used:
 
 ## FK edges found
 
-- No FK constraints were confirmed among the tables listed in `provenance/repository-bootstrap/initial-info.md` during this run.
+- No FK constraints were confirmed among the tables listed in [`provenance/repository-bootstrap/initial-info.md`](repository-bootstrap/initial-info.md) during this run.
 
 ## Note
 
 - This run used superuser access for metadata discovery due `dbverify` TCP auth prompting for password in this environment.
-- This report is scoped to tables in `provenance/repository-bootstrap/initial-info.md`; other schema objects are intentionally excluded from docs output.
+- This report is scoped to tables in [`provenance/repository-bootstrap/initial-info.md`](repository-bootstrap/initial-info.md); other schema objects are intentionally excluded from docs output.

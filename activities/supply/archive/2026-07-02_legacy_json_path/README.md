@@ -8,8 +8,8 @@ and closed JSON-backed build/check scripts.
 Use these files only as historical evidence. They are not active source
 authority and must not be copied into new MVP work where they conflict with:
 
-- [../../../upstream/PLATFORM_CANONICAL_SOURCE_CONTRACT.md](/home/hamza/datarun_analytics/upstream/PLATFORM_CANONICAL_SOURCE_CONTRACT.md)
-- [../../../upstream/REFERENCE_LIST_LAYERING_CONTRACT.md](/home/hamza/datarun_analytics/upstream/REFERENCE_LIST_LAYERING_CONTRACT.md)
+- [../../../upstream/PLATFORM_CANONICAL_SOURCE_CONTRACT.md](../../../../upstream/PLATFORM_CANONICAL_SOURCE_CONTRACT.md)
+- [../../../upstream/REFERENCE_LIST_LAYERING_CONTRACT.md](../../../../upstream/REFERENCE_LIST_LAYERING_CONTRACT.md)
 
 Closed path:
 
@@ -17,4 +17,4 @@ Closed path:
 - `supply_work.supply_regular_stock_event_fact`.
 - `supply_work.supply_routine_ledger_join_trial`.
 
-Active path lives one directory up in [../README.md](/home/hamza/datarun_analytics/activities/supply/README.md).
+Active path lives one directory up in [../README.md](../../README.md).

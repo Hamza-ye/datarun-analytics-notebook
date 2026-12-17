@@ -8,8 +8,8 @@ Created object:
 
 Scripts:
 
-- [18_build_supply_routine_hf_bridge_review.sql](/home/hamza/datarun_analytics/scripts/supply/18_build_supply_routine_hf_bridge_review.sql)
-- [19_check_supply_routine_hf_bridge_review.sql](/home/hamza/datarun_analytics/scripts/supply/19_check_supply_routine_hf_bridge_review.sql)
+- [18_build_supply_routine_hf_bridge_review.sql](18_build_supply_routine_hf_bridge_review.sql)
+- [19_check_supply_routine_hf_bridge_review.sql](19_check_supply_routine_hf_bridge_review.sql)
 
 ## Purpose
 

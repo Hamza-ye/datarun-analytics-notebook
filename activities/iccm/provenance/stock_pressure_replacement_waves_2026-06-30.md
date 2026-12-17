@@ -22,7 +22,7 @@ Scope:
 
 - remove `chv_completeness_fact` from current dashboard and BI guidance.
 - remove the saved Superset completeness dataset from the local registry.
-- leave historical task notes and `WORK_STRATEGY_AND_PLAN.md` untouched unless
+- leave historical task notes and [`WORK_STRATEGY_AND_PLAN.md`](WORK_STRATEGY_AND_PLAN.md) untouched unless
   explicitly approved later.
 - make no database changes.
 - make no Superset API/MCP changes.
@@ -55,8 +55,8 @@ Rules:
 
 Implementation target:
 
-- add `18_build_chv_stock_pressure_month_fact.sql`.
-- add `19_check_chv_stock_pressure_month_fact.sql`.
+- add [`18_build_chv_stock_pressure_month_fact.sql`](../archive/2026-07-02_pre_upstream_contract_work/18_build_chv_stock_pressure_month_fact.sql).
+- add [`19_check_chv_stock_pressure_month_fact.sql`](../archive/2026-07-02_pre_upstream_contract_work/19_check_chv_stock_pressure_month_fact.sql).
 - do not run the build in this wave.
 
 ### Wave 3: Build And Validate Replacement
@@ -80,7 +80,7 @@ Scope:
   level.
 - remove reusable current guidance for the stale `iccm_chv_period_metrics`
   Superset dataset.
-- keep historical task notes and `WORK_STRATEGY_AND_PLAN.md` untouched.
+- keep historical task notes and [`WORK_STRATEGY_AND_PLAN.md`](WORK_STRATEGY_AND_PLAN.md) untouched.
 
 ### Wave 5: Remove Database Leak
 
@@ -132,7 +132,7 @@ Actions:
   stock pressure, not expected-period completeness.
 - updated the period fact comment so it no longer points to completeness as the
   companion surface.
-- left historical task notes and `WORK_STRATEGY_AND_PLAN.md` untouched.
+- left historical task notes and [`WORK_STRATEGY_AND_PLAN.md`](WORK_STRATEGY_AND_PLAN.md) untouched.
 - made no database changes.
 - made no Superset API/MCP changes.
 
@@ -146,8 +146,8 @@ Findings:
 
 Next wave inputs:
 
-- add `18_build_chv_stock_pressure_month_fact.sql`.
-- add `19_check_chv_stock_pressure_month_fact.sql`.
+- add [`18_build_chv_stock_pressure_month_fact.sql`](../archive/2026-07-02_pre_upstream_contract_work/18_build_chv_stock_pressure_month_fact.sql).
+- add [`19_check_chv_stock_pressure_month_fact.sql`](../archive/2026-07-02_pre_upstream_contract_work/19_check_chv_stock_pressure_month_fact.sql).
 - decide in Wave 4 whether old completeness build/check scripts are archived,
   deleted, or replaced with hard-fail stubs.
 
@@ -182,8 +182,8 @@ Validation notes:
 
 Next wave inputs:
 
-- run `18_build_chv_stock_pressure_month_fact.sql`.
-- run `19_check_chv_stock_pressure_month_fact.sql`.
+- run [`18_build_chv_stock_pressure_month_fact.sql`](../archive/2026-07-02_pre_upstream_contract_work/18_build_chv_stock_pressure_month_fact.sql).
+- run [`19_check_chv_stock_pressure_month_fact.sql`](../archive/2026-07-02_pre_upstream_contract_work/19_check_chv_stock_pressure_month_fact.sql).
 - review row counts, reconciliation deltas, latest-stock age bands, and
   cross-assignment carry-forward counts.
 - separately assess whether `chv_period_fact` has any residual contract leak
@@ -195,8 +195,8 @@ Status: build/check completed; service-volume surface decision pending
 
 Actions:
 
-- ran `18_build_chv_stock_pressure_month_fact.sql` against `datarun_meta`.
-- ran `19_check_chv_stock_pressure_month_fact.sql`.
+- ran [`18_build_chv_stock_pressure_month_fact.sql`](../archive/2026-07-02_pre_upstream_contract_work/18_build_chv_stock_pressure_month_fact.sql) against `datarun_meta`.
+- ran [`19_check_chv_stock_pressure_month_fact.sql`](../archive/2026-07-02_pre_upstream_contract_work/19_check_chv_stock_pressure_month_fact.sql).
 - profiled service-volume grain needs directly from
   `iccm_work.chv_submitted_work_fact`.
 - compared the existing `iccm_work.chv_period_fact` to direct submitted-work
@@ -274,8 +274,8 @@ Status: completed
 
 Actions:
 
-- added `20_build_chv_service_volume_month_fact.sql`.
-- added `21_check_chv_service_volume_month_fact.sql`.
+- added [`20_build_chv_service_volume_month_fact.sql`](../archive/2026-07-02_pre_upstream_contract_work/20_build_chv_service_volume_month_fact.sql).
+- added [`21_check_chv_service_volume_month_fact.sql`](../archive/2026-07-02_pre_upstream_contract_work/21_check_chv_service_volume_month_fact.sql).
 - ran the build and check scripts against `datarun_meta`.
 - updated current-facing contract docs and dashboard briefs to use
   `chv_service_volume_month_fact` and `chv_stock_pressure_month_fact`.
@@ -283,11 +283,11 @@ Actions:
 - renamed stock-pressure ACT position fields from `incomplete_*` to
   `partial_*` and renamed the stock payload QA count away from `missing_*`
   vocabulary.
-- marked `07_build_chv_period_fact.sql` and `08_check_chv_period_fact.sql` as
+- marked [`07_build_chv_period_fact.sql`](../archive/retired_period_fact_2026-06-30/07_build_chv_period_fact.sql) and [`08_check_chv_period_fact.sql`](../archive/retired_period_fact_2026-06-30/08_check_chv_period_fact.sql) as
   removal-bound old-design scripts.
 - updated database comments on `iccm_work.chv_period_fact` and
   `iccm_work.chv_completeness_fact` to `MARKED FOR REMOVAL`.
-- left historical task notes and `WORK_STRATEGY_AND_PLAN.md` untouched.
+- left historical task notes and [`WORK_STRATEGY_AND_PLAN.md`](WORK_STRATEGY_AND_PLAN.md) untouched.
 
 Service-volume validation results:
 
@@ -337,12 +337,12 @@ Status: completed
 
 Actions:
 
-- archived `09_build_chv_completeness_fact.sql`,
-  `10_check_chv_completeness_fact.sql`, and
-  `task6_chv_completeness_fact_2026-06-29.md` under
+- archived [`09_build_chv_completeness_fact.sql`](../archive/removed_completeness_2026-06-30/09_build_chv_completeness_fact.sql),
+  [`10_check_chv_completeness_fact.sql`](../archive/removed_completeness_2026-06-30/10_check_chv_completeness_fact.sql), and
+  [`task6_chv_completeness_fact_2026-06-29.md`](../archive/removed_completeness_2026-06-30/task6_chv_completeness_fact_2026-06-29.md) under
   `scripts/iccm/archive/removed_completeness_2026-06-30/`.
 - dropped `iccm_work.chv_completeness_fact` from `datarun_meta`.
-- rewrote `SURFACE_GUIDE.md` as a current analytics guide centered on
+- rewrote [`SURFACE_GUIDE.md`](../archive/2026-07-02_pre_upstream_contract_work/SURFACE_GUIDE.md) as a current analytics guide centered on
   `chv_service_volume_month_fact`, `chv_stock_pressure_month_fact`, and
   `chv_submitted_work_fact`.
 - removed active README and dashboard-brief language that carried the removed
@@ -371,8 +371,8 @@ Status: completed
 
 Actions:
 
-- archived `07_build_chv_period_fact.sql`, `08_check_chv_period_fact.sql`, and
-  `task5_chv_period_fact_2026-06-29.md` under
+- archived [`07_build_chv_period_fact.sql`](../archive/retired_period_fact_2026-06-30/07_build_chv_period_fact.sql), [`08_check_chv_period_fact.sql`](../archive/retired_period_fact_2026-06-30/08_check_chv_period_fact.sql), and
+  [`task5_chv_period_fact_2026-06-29.md`](../archive/retired_period_fact_2026-06-30/task5_chv_period_fact_2026-06-29.md) under
   `scripts/iccm/archive/retired_period_fact_2026-06-30/`.
 - left the database table in place until an explicit drop wave is approved.
 - kept historical strategy documents untouched.
@@ -405,7 +405,7 @@ Actions:
 - verified both datasets use `period_start_date` as their main Superset time
   column.
 - registered both datasets in
-  `activities/iccm/dashboards/MCP_WORK_REGISTRY.md`.
+  [`activities/iccm/dashboards/MCP_WORK_REGISTRY.md`](../dashboards/MCP_WORK_REGISTRY.md).
 - rewrote the dashboard folder README and numbered dashboard briefs around the
   active monthly surfaces and source drilldown.
 - restored and sharpened dashboard goal, primary audience, and
@@ -421,7 +421,7 @@ Actions:
   2. Stock Pressure & CHV Follow-up.
   3. ICCM Executive Overview.
   4. Stock / Support / Data Quality.
-- updated `dashboard_work_sequence_2026-06-29.md` with the current dataset IDs
+- updated [`dashboard_work_sequence_2026-06-29.md`](dashboard_work_sequence_2026-06-29.md) with the current dataset IDs
   and build order.
 
 Current Superset datasets:

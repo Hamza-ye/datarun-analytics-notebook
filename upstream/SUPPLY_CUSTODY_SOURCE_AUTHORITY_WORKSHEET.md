@@ -4,7 +4,7 @@ Date: 2026-07-01
 Last updated: 2026-07-02
 
 Status: fillable worksheet under
-[REFERENCE_LIST_LAYERING_CONTRACT.md](/home/hamza/datarun_analytics/upstream/REFERENCE_LIST_LAYERING_CONTRACT.md).
+[REFERENCE_LIST_LAYERING_CONTRACT.md](REFERENCE_LIST_LAYERING_CONTRACT.md).
 
 This document applies the generic reference-layer mechanism to the routine
 malaria-unit-to-health-facility supply situation. It records the routine

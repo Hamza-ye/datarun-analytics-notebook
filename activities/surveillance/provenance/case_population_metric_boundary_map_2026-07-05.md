@@ -9,19 +9,19 @@ Post-alignment evidence is in
 ## Evidence Sources
 
 - SQL:
-  - `activities/surveillance/scripts/02_refresh_surveillance_canonical.sql`
-  - `activities/surveillance/scripts/09_build_malaria_district_period_fact.sql`
-  - `activities/surveillance/scripts/11_build_malaria_district_year_fact.sql`
-  - `activities/surveillance/scripts/13_build_malaria_epi_status.sql`
+  - [`activities/surveillance/scripts/02_refresh_surveillance_canonical.sql`](../scripts/02_refresh_surveillance_canonical.sql)
+  - [`activities/surveillance/scripts/09_build_malaria_district_period_fact.sql`](../scripts/09_build_malaria_district_period_fact.sql)
+  - [`activities/surveillance/scripts/11_build_malaria_district_year_fact.sql`](../scripts/11_build_malaria_district_year_fact.sql)
+  - [`activities/surveillance/scripts/13_build_malaria_epi_status.sql`](../scripts/13_build_malaria_epi_status.sql)
 - Contracts and guides:
-  - `activities/surveillance/contracts/README.md`
-  - `activities/surveillance/contracts/MALARIA_FACT_GRAIN_CONTRACT.md`
-  - `activities/surveillance/contracts/MALARIA_BI_PRESENTATION_CONTRACT.md`
-  - `activities/surveillance/contracts/MALARIA_CASE_POPULATION_METRIC_BOUNDARY_CONTRACT.md`
-  - `activities/surveillance/contracts/POPULATION_DENOMINATOR_CONTRACT.md`
-  - `activities/surveillance/contracts/MALARIA_EPI_STATUS_BOUNDARY_CONTRACT.md`
-  - `activities/surveillance/SURFACE_GUIDE.md`
-  - `activities/surveillance/CANONICAL_LAYER_GUIDE.md`
+  - [`activities/surveillance/contracts/README.md`](../contracts/README.md)
+  - [`activities/surveillance/contracts/MALARIA_FACT_GRAIN_CONTRACT.md`](../contracts/MALARIA_FACT_GRAIN_CONTRACT.md)
+  - [`activities/surveillance/contracts/MALARIA_BI_PRESENTATION_CONTRACT.md`](../contracts/MALARIA_BI_PRESENTATION_CONTRACT.md)
+  - [`activities/surveillance/contracts/MALARIA_CASE_POPULATION_METRIC_BOUNDARY_CONTRACT.md`](../contracts/MALARIA_CASE_POPULATION_METRIC_BOUNDARY_CONTRACT.md)
+  - [`activities/surveillance/contracts/POPULATION_DENOMINATOR_CONTRACT.md`](../contracts/POPULATION_DENOMINATOR_CONTRACT.md)
+  - [`activities/surveillance/contracts/MALARIA_EPI_STATUS_BOUNDARY_CONTRACT.md`](../contracts/MALARIA_EPI_STATUS_BOUNDARY_CONTRACT.md)
+  - [`activities/surveillance/SURFACE_GUIDE.md`](../SURFACE_GUIDE.md)
+  - [`activities/surveillance/CANONICAL_LAYER_GUIDE.md`](../CANONICAL_LAYER_GUIDE.md)
 - Live database metadata and counts from `datarun_meta`.
 
 ## Current Object Map
@@ -127,10 +127,10 @@ should not erase observed case counts, but they must control rate eligibility.
 1. The previous `MALARIA_CASE_POPULATION_RATE_CONTRACT.md` named period facts
    as rate inputs. It has been replaced by a broader proposed metric boundary
    contract that still requires review before SQL shape changes.
-2. `MALARIA_BI_PRESENTATION_CONTRACT.md` now pauses rate datasets, but its final
+2. [`MALARIA_BI_PRESENTATION_CONTRACT.md`](../contracts/MALARIA_BI_PRESENTATION_CONTRACT.md) now pauses rate datasets, but its final
    metric section still needs alignment after the replacement metric boundary
    is accepted.
-3. `MALARIA_FACT_GRAIN_CONTRACT.md` now guards against treating annual
+3. [`MALARIA_FACT_GRAIN_CONTRACT.md`](../contracts/MALARIA_FACT_GRAIN_CONTRACT.md) now guards against treating annual
    denominators as additive across period rows, but it needs final alignment
    once the year-grain metric surfaces are settled.
 4. `surveillance.malaria_district_period_fact` materializes scaled

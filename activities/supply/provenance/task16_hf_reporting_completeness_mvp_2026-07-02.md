@@ -17,15 +17,15 @@ Historical note: the first pass created
 `supply_work.supply_hf_reporting_scope_input`. It has been replaced by
 `ref_core.target_list` and is removal-bound.
 
-Current build note: `28_build_supply_hf_reporting_completeness_mvp.sql` drops
+Current build note: [`28_build_supply_hf_reporting_completeness_mvp.sql`](../scripts/28_build_supply_hf_reporting_completeness_mvp.sql) drops
 `supply_work.supply_hf_reporting_scope_input`; the check confirms the table no
 longer exists.
 
 Scripts:
 
-- [27_profile_supply_hf_reporting_completeness_slice.sql](/home/hamza/datarun_analytics/activities/supply/scripts/27_profile_supply_hf_reporting_completeness_slice.sql)
-- [28_build_supply_hf_reporting_completeness_mvp.sql](/home/hamza/datarun_analytics/activities/supply/scripts/28_build_supply_hf_reporting_completeness_mvp.sql)
-- [29_check_supply_hf_reporting_completeness_mvp.sql](/home/hamza/datarun_analytics/activities/supply/scripts/29_check_supply_hf_reporting_completeness_mvp.sql)
+- [27_profile_supply_hf_reporting_completeness_slice.sql](../scripts/27_profile_supply_hf_reporting_completeness_slice.sql)
+- [28_build_supply_hf_reporting_completeness_mvp.sql](../scripts/28_build_supply_hf_reporting_completeness_mvp.sql)
+- [29_check_supply_hf_reporting_completeness_mvp.sql](../scripts/29_check_supply_hf_reporting_completeness_mvp.sql)
 
 ## Purpose
 
@@ -46,7 +46,7 @@ through assignment scope; future supply inclusion should appear as assignment
 rows.
 
 The build follows
-[PLATFORM_CANONICAL_SOURCE_CONTRACT.md](/home/hamza/datarun_analytics/upstream/PLATFORM_CANONICAL_SOURCE_CONTRACT.md):
+[PLATFORM_CANONICAL_SOURCE_CONTRACT.md](../../../upstream/PLATFORM_CANONICAL_SOURCE_CONTRACT.md):
 no pivots and no raw `data_submission.form_data`.
 
 The stocktake form `DateOnly` value is treated as the reporting month after

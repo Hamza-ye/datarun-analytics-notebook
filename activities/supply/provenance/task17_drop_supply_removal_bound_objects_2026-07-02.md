@@ -10,7 +10,7 @@ downstream inputs.
 
 ## Script
 
-- [30_drop_supply_removal_bound_objects.sql](/home/hamza/datarun_analytics/activities/supply/scripts/30_drop_supply_removal_bound_objects.sql)
+- [30_drop_supply_removal_bound_objects.sql](../scripts/30_drop_supply_removal_bound_objects.sql)
 
 The script uses `DROP TABLE IF EXISTS` without `CASCADE`. A remaining database
 dependency would block the drop.

@@ -10,14 +10,14 @@ first campaign-day serving build.
 
 ## Evidence
 
-`13_profile_lsm_metric_field_compatibility.sql` passed remotely across every
+[`13_profile_lsm_metric_field_compatibility.sql`](../scripts/13_profile_lsm_metric_field_compatibility.sql) passed remotely across every
 observed version used by active LSM submissions, including field-work version
 37. Required selectors had no ambiguity, semantic change, unexpected event
 placement, source-to-observed conservation loss, or unavailable required field.
 Supervision and larvicide workday are expected platform-emitted canonical root
 values outside the template-version JSON.
 
-`14_profile_lsm_filter_and_team_identity_composition.sql` found:
+[`14_profile_lsm_filter_and_team_identity_composition.sql`](../scripts/14_profile_lsm_filter_and_team_identity_composition.sql) found:
 
 - one consistent workday/date mapping;
 - no District-to-Governorate or Field-Team-to-Supervisor conflict;
@@ -28,14 +28,14 @@ values outside the template-version JSON.
 
 ## Landed Composition
 
-`15_build_lsm_management_filter_composition.sql` materializes the small current
+[`15_build_lsm_management_filter_composition.sql`](../scripts/15_build_lsm_management_filter_composition.sql) materializes the small current
 team-identity dimension once and exposes thin management views over the six
 checked metric projections. The views retain stable team keys, add ordered
 delimiter-joined first names, logins, and app-user UIDs, and use a person-first
 filter label with team-code disambiguation. They do not change metric formulas,
 keys, grains, or row counts.
 
-`16_check_lsm_management_filter_composition.sql` passed remotely. Applicable
+[`16_check_lsm_management_filter_composition.sql`](../scripts/16_check_lsm_management_filter_composition.sql) passed remotely. Applicable
 identity coverage was complete and every management view retained its base
 row count. Materializing the identity rollup reduced the bounded seven-dataset
 Superset live-count acceptance from roughly two minutes to about twenty seconds
@@ -66,7 +66,7 @@ dataset metadata, chart identities/types, and absence of dashboard markdown.
 
 The timer remains parked. The manual repository refresh completed all six
 metric projections and the supporting identity dimension sequentially.
-`17_report_lsm_campaign_progress.sql` then reported:
+[`17_report_lsm_campaign_progress.sql`](../scripts/17_report_lsm_campaign_progress.sql) then reported:
 
 - Day 1 field work: 1,381 submissions, 79 of 87 reporting teams, 1,253 daily
   targets, and 13.97% cumulative snapshot progress;

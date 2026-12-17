@@ -8,8 +8,8 @@ Database object created:
 
 Scripts:
 
-- [13_build_chv_monthly_tfc_support_fact.sql](/home/hamza/datarun_analytics/scripts/iccm/13_build_chv_monthly_tfc_support_fact.sql)
-- [14_check_chv_monthly_tfc_support_fact.sql](/home/hamza/datarun_analytics/scripts/iccm/14_check_chv_monthly_tfc_support_fact.sql)
+- [13_build_chv_monthly_tfc_support_fact.sql](../archive/2026-07-02_pre_upstream_contract_work/13_build_chv_monthly_tfc_support_fact.sql)
+- [14_check_chv_monthly_tfc_support_fact.sql](../archive/2026-07-02_pre_upstream_contract_work/14_check_chv_monthly_tfc_support_fact.sql)
 
 ## Build Decision
 

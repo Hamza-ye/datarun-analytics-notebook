@@ -21,9 +21,9 @@ Objects and scripts that depended on the JSON-backed fact were found and handled
 | `supply_work.supply_routine_ledger_join_trial` | Marked removal-bound historical artifact. |
 | `supply_work.supply_facility_commodity_period_fact` | Rebuilt during the closure pass, then marked removal-bound as a downstream mart. |
 | `supply_work.supply_stocktake_completeness_fact` | Rebuilt during the closure pass, then marked removal-bound as a downstream mart. |
-| `11_profile_supply_inferred_consumption_path.sql` | Switched to observed work built from the platform source contract, validated, then archived outside the active surface. |
+| [`11_profile_supply_inferred_consumption_path.sql`](../archive/2026-07-02_legacy_json_path/11_profile_supply_inferred_consumption_path.sql) | Switched to observed work built from the platform source contract, validated, then archived outside the active surface. |
 | Source-contract check scripts | Removed old-table parity joins from active validation. |
-| Pre-contract profiles and notes | Moved to `archive/2026-07-02_legacy_json_path/`. |
+| Pre-contract profiles and notes | Moved to [`archive/2026-07-02_legacy_json_path/`](../archive/2026-07-02_legacy_json_path/). |
 
 ## Completed Evidence Checks From 2026-07-02 Legacy Closure
 
@@ -68,10 +68,10 @@ Do not use these as active inputs:
 
 - `supply_work.supply_regular_stock_event_fact`
 - `supply_work.supply_routine_ledger_join_trial`
-- `07_build_supply_regular_stock_event_fact.sql`
-- `08_check_supply_regular_stock_event_fact.sql`
-- `20_build_supply_routine_ledger_join_trial.sql`
-- `21_check_supply_routine_ledger_join_trial.sql`
+- [`07_build_supply_regular_stock_event_fact.sql`](../archive/2026-07-02_legacy_json_path/07_build_supply_regular_stock_event_fact.sql)
+- [`08_check_supply_regular_stock_event_fact.sql`](../archive/2026-07-02_legacy_json_path/08_check_supply_regular_stock_event_fact.sql)
+- [`20_build_supply_routine_ledger_join_trial.sql`](../archive/2026-07-02_legacy_json_path/20_build_supply_routine_ledger_join_trial.sql)
+- [`21_check_supply_routine_ledger_join_trial.sql`](../archive/2026-07-02_legacy_json_path/21_check_supply_routine_ledger_join_trial.sql)
 
 Use these for active routine work:
 
@@ -83,7 +83,7 @@ downstream artifacts and are now removal-bound until rebuilt from accepted
 durable surfaces.
 
 Historical notes and old profiles under `scripts/supply/` are context only.
-They now live under `archive/2026-07-02_legacy_json_path/` and are not
+They now live under [`archive/2026-07-02_legacy_json_path/`](../archive/2026-07-02_legacy_json_path/) and are not
 authority where they conflict with `scripts/upstream/`.
 
 ## Questions for Hamza

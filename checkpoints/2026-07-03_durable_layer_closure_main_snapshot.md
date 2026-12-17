@@ -32,10 +32,10 @@ layer.
 
 Current authoritative strategy:
 
-- `upstream/PLATFORM_CANONICAL_SOURCE_CONTRACT.md`
-- `upstream/REFERENCE_LIST_LAYERING_CONTRACT.md`
-- `upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md`
-- `upstream/WORK_SCHEMA_DISPOSITION_AUDIT.md`
+- [`upstream/PLATFORM_CANONICAL_SOURCE_CONTRACT.md`](../upstream/PLATFORM_CANONICAL_SOURCE_CONTRACT.md)
+- [`upstream/REFERENCE_LIST_LAYERING_CONTRACT.md`](../upstream/REFERENCE_LIST_LAYERING_CONTRACT.md)
+- [`upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md`](../upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md)
+- [`upstream/WORK_SCHEMA_DISPOSITION_AUDIT.md`](../upstream/WORK_SCHEMA_DISPOSITION_AUDIT.md)
 
 Current source/layer rules now say:
 
@@ -53,9 +53,9 @@ There is no active `scripts/product` folder and no live `product_work` schema.
 
 Current supply product/unit bridge:
 
-- `activities/supply/contracts/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md`
-- `activities/supply/scripts/36_build_supply_product_unit_bridge.sql`
-- `activities/supply/scripts/37_check_supply_product_unit_bridge.sql`
+- [`activities/supply/contracts/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md`](../activities/supply/contracts/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md)
+- [`activities/supply/scripts/36_build_supply_product_unit_bridge.sql`](../activities/supply/scripts/36_build_supply_product_unit_bridge.sql)
+- [`activities/supply/scripts/37_check_supply_product_unit_bridge.sql`](../activities/supply/scripts/37_check_supply_product_unit_bridge.sql)
 - `supply_work.supply_product_unit_bridge`
 
 Current routine supply path:

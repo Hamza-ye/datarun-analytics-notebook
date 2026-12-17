@@ -4,13 +4,13 @@ Date: 2026-06-28
 
 Current status: this note is historical build context. It does not establish
 current dashboard readiness or source metric acceptance. Use the current
-contracts and `malaria_source_semantics_profile_2026-07-05.md` for the current
+contracts and [`malaria_source_semantics_profile_2026-07-05.md`](malaria_source_semantics_profile_2026-07-05.md) for the current
 standing: source metric extraction is accepted, rebuilt, and validated; EPI
 status remains provisional and is not a decision-facing dashboard input.
 Population row counts and denominator year-range evidence in this note are also
 historical. The accepted denominator range was expanded to `2018-2026` on
 2026-07-07; see
-`population_denominator_range_expansion_2026-07-07.md`.
+[`population_denominator_range_expansion_2026-07-07.md`](population_denominator_range_expansion_2026-07-07.md).
 
 ## Decision
 
@@ -135,5 +135,5 @@ Duplicate bootstrap objects removed from `analytics/gis`:
 The 2026-06-28 next step was to build final BI views and datasets. That is no
 longer the current next step. Source metrics are now accepted and rebuilt, and
 the BI presentation boundary is defined in
-`../contracts/MALARIA_BI_PRESENTATION_CONTRACT.md`. EPI/status remains a
+[`../contracts/MALARIA_BI_PRESENTATION_CONTRACT.md`](../contracts/MALARIA_BI_PRESENTATION_CONTRACT.md). EPI/status remains a
 separate provisional slice.

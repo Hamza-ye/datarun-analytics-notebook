@@ -38,7 +38,7 @@ village/workday status slice, not hardcoded counts or thresholds.
 
 ## Acceptance
 
-`23_check_lsm_field_event_fact.sql` snapshots the active field source once into
+[`23_check_lsm_field_event_fact.sql`](../scripts/23_check_lsm_field_event_fact.sql) snapshots the active field source once into
 temporary indexed tables. It does not repeatedly expand the live observed
 views. The materialization query completed in 18.1 seconds and the full
 acceptance completed in approximately 11 seconds.

@@ -197,11 +197,11 @@ No open question blocks the selected stocktake snapshot build.
 
 Build:
 
-- [42_build_supply_routine_stocktake_snapshot_selection.sql](/home/hamza/datarun_analytics/activities/supply/scripts/42_build_supply_routine_stocktake_snapshot_selection.sql)
+- [42_build_supply_routine_stocktake_snapshot_selection.sql](../scripts/42_build_supply_routine_stocktake_snapshot_selection.sql)
 
 Check:
 
-- [43_check_supply_routine_stocktake_snapshot_selection.sql](/home/hamza/datarun_analytics/activities/supply/scripts/43_check_supply_routine_stocktake_snapshot_selection.sql)
+- [43_check_supply_routine_stocktake_snapshot_selection.sql](../scripts/43_check_supply_routine_stocktake_snapshot_selection.sql)
 
 Database table:
 

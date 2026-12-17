@@ -26,7 +26,7 @@ The first strategy was exact matching after a basic normalisation, within one vi
 | Same card and same name (tier 1) | 49%, 44%, 50% by phase | 88–100% |
 | Same 4-part name with the same people and nets | 2,420 of 5,167 (47%) | about 94% |
 | Same name, other people or nets | 139 of 1,603 (9%) | about 18% |
-| Same card, different names (tier 2) | 22%, 31%, 25% by phase | 45–60%; mostly mistyped card numbers (itn005) |
+| Same card, different names (tier 2) | 22%, 31%, 25% by phase | 45–60%; mostly mistyped card numbers ([itn005](itn005_dec2024_validation_2026-11-21.md)) |
 | New name already on the list (real picks) | 5% (phase 2), 2% (phase 3) | low |
 | Name reused by one team across villages | 45 of 380 (12%), on the 2026 route replay | low |
 

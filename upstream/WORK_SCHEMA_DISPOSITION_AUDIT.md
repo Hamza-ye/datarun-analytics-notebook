@@ -3,10 +3,10 @@
 Date: 2026-07-15
 
 Status: hard disposition audit under
-[REFERENCE_LIST_LAYERING_CONTRACT.md](/home/hamza/datarun_analytics/upstream/REFERENCE_LIST_LAYERING_CONTRACT.md).
+[REFERENCE_LIST_LAYERING_CONTRACT.md](REFERENCE_LIST_LAYERING_CONTRACT.md).
 
 Read-only check:
-[03_check_work_schema_disposition.sql](/home/hamza/datarun_analytics/upstream/03_check_work_schema_disposition.sql).
+[03_check_work_schema_disposition.sql](03_check_work_schema_disposition.sql).
 
 Latest local-mirror standing: all 17 live LSM objects are registered and there
 are no database dependencies on removal-bound objects. The same check reports
@@ -176,7 +176,7 @@ ICCM stop conditions:
   path is incomplete.
 - If the current dashboard still needs `chv_*` tables, that is a migration gap,
   not a reason to promote those tables.
-- `activities/iccm/scripts/26_profile_iccm_tfc_chv_reference_slice.sql` now checks that
+- [`activities/iccm/scripts/26_profile_iccm_tfc_chv_reference_slice.sql`](../activities/iccm/scripts/26_profile_iccm_tfc_chv_reference_slice.sql) now checks that
   removal-bound `chv_*` objects are absent instead of querying them.
 
 Current ICCM reconciliation notes:
@@ -265,7 +265,7 @@ All registered supply and ICCM removal-bound objects are absent from
 
 Do not add more work-schema objects without an explicit slice boundary and
 disposition update. The cross-domain reconciliation note is
-[LAYER_SURFACE_RECONCILIATION_2026-07-03.md](/home/hamza/datarun_analytics/upstream/LAYER_SURFACE_RECONCILIATION_2026-07-03.md).
+[LAYER_SURFACE_RECONCILIATION_2026-07-03.md](LAYER_SURFACE_RECONCILIATION_2026-07-03.md).
 `ref_core.target_list` and `ref_core.relationship` now cover
 the routine receipt target-HF, source-MU, and target-HF route/group authority
 questions, plus routine assignment-scope evidence now carried by the routine

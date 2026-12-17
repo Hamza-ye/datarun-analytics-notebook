@@ -130,7 +130,7 @@ cleared for charts `496`, `497`, `498`, `499`, `500`, `502`, `503`, `504`,
 `505`, `506`, and `525`.
 
 See
-`surveillance_alerts_dashboard_v2_cache_performance_2026-07-07.md` for the
+[`surveillance_alerts_dashboard_v2_cache_performance_2026-07-07.md`](surveillance_alerts_dashboard_v2_cache_performance_2026-07-07.md) for the
 validation counts and timing profile.
 
 ## Follow-Up Action Triage Refinement

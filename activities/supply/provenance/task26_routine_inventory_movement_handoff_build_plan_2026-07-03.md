@@ -194,11 +194,11 @@ No open question blocks the movement handoff build.
 
 Build:
 
-- [44_build_supply_routine_inventory_movement_handoff.sql](/home/hamza/datarun_analytics/activities/supply/scripts/44_build_supply_routine_inventory_movement_handoff.sql)
+- [44_build_supply_routine_inventory_movement_handoff.sql](../scripts/44_build_supply_routine_inventory_movement_handoff.sql)
 
 Check:
 
-- [45_check_supply_routine_inventory_movement_handoff.sql](/home/hamza/datarun_analytics/activities/supply/scripts/45_check_supply_routine_inventory_movement_handoff.sql)
+- [45_check_supply_routine_inventory_movement_handoff.sql](../scripts/45_check_supply_routine_inventory_movement_handoff.sql)
 
 Database table:
 

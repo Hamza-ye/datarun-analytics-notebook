@@ -96,4 +96,4 @@ ssh -o BatchMode=yes nmcp@k8s-api.lab \
 ```
 
 After application, run the same script without the apply variable and replay
-`create_lsm_geospatial_charts_once.py` to validate the saved final state.
+[`create_lsm_geospatial_charts_once.py`](../dashboards/create_lsm_geospatial_charts_once.py) to validate the saved final state.

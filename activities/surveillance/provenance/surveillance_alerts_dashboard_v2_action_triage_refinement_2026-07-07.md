@@ -22,14 +22,14 @@ was classified as action. That made action-row counts misleading.
 
 ## Fix
 
-`17_build_malaria_hf_period_alert_signal.sql` now classifies alert/action rows
+[`17_build_malaria_hf_period_alert_signal.sql`](../scripts/17_build_malaria_hf_period_alert_signal.sql) now classifies alert/action rows
 only when current incidence is strictly above the accepted threshold:
 
 ```text
 current incidence > threshold
 ```
 
-`18_check_malaria_hf_period_alert_signal.sql` now validates that zero-case rows
+[`18_check_malaria_hf_period_alert_signal.sql`](../scripts/18_check_malaria_hf_period_alert_signal.sql) now validates that zero-case rows
 cannot be classified as alert/action.
 
 After rebuilding `surveillance.malaria_hf_period_alert_signal` and

@@ -3,7 +3,7 @@
 Date: 2026-07-02
 
 Question: does `supply_work.supply_regular_stock_event_fact` respect
-[PLATFORM_CANONICAL_SOURCE_CONTRACT.md](/home/hamza/datarun_analytics/upstream/PLATFORM_CANONICAL_SOURCE_CONTRACT.md)?
+[PLATFORM_CANONICAL_SOURCE_CONTRACT.md](../../../../upstream/PLATFORM_CANONICAL_SOURCE_CONTRACT.md)?
 
 Answer: not fully. It is a useful MVP/evidence surface, but it is not a
 durable upstream-contract-compliant fact.

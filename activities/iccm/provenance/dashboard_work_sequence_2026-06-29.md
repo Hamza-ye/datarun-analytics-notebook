@@ -3,7 +3,7 @@
 Date: 2026-06-30
 Status: Wave 6 current sequence
 
-Use repository contracts under `scripts/` as the target design source. Legacy
+Use repository contracts under [`scripts/`](../scripts/) as the target design source. Legacy
 Superset dashboards and charts are reference or migration inputs only when the
 user explicitly asks for migration.
 

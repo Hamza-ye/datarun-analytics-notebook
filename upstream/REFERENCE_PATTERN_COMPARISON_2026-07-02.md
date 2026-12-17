@@ -4,14 +4,14 @@ Date: 2026-07-02
 
 Status: historical comparison note. The reusable activity/layer naming and
 onboarding convention has been promoted into
-[REFERENCE_LIST_LAYERING_CONTRACT.md](/home/hamza/datarun_analytics/upstream/REFERENCE_LIST_LAYERING_CONTRACT.md);
+[REFERENCE_LIST_LAYERING_CONTRACT.md](REFERENCE_LIST_LAYERING_CONTRACT.md);
 use this note as evidence, not as the active rule.
 
 This note compares the routine supply stress test, the ICCM/TFC/CHV stress
 test, and the HF reporting completeness denominator candidate after they have active source-authority
 inputs and observed overlays. It is intended to
 support forward thinking before changing
-[REFERENCE_LIST_LAYERING_CONTRACT.md](/home/hamza/datarun_analytics/upstream/REFERENCE_LIST_LAYERING_CONTRACT.md).
+[REFERENCE_LIST_LAYERING_CONTRACT.md](REFERENCE_LIST_LAYERING_CONTRACT.md).
 
 ## Slices Compared
 
@@ -180,7 +180,7 @@ village/catchment boundary mapping stay outside that first spine until a slice
 proves the exact reusable grain.
 
 The first checkpoint is
-[REF_CORE_MINIMAL_SPINE.md](/home/hamza/datarun_analytics/upstream/REF_CORE_MINIMAL_SPINE.md).
+[REF_CORE_MINIMAL_SPINE.md](REF_CORE_MINIMAL_SPINE.md).
 
 Future slices should expand or revise the spine only where they prove reusable
 identity, bridge, target-list, source-authority, or relationship behavior. They

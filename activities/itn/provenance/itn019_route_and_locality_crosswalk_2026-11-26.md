@@ -11,16 +11,16 @@ onto its localities. All counts were measured on 2026-11-26.
     villages, with nothing removed.
   - The rule table below is on edition 7. Edition 8 moves the 8 villages' past households from not targeted to same
     code; the status table is on edition 8.
-- **Route:** [route_input.py](../scripts/legacy/route_input.py) writes `inputs/itn_route.csv`.
+- **Route:** [route_input.py](../scripts/legacy/route_input.py) writes [`inputs/itn_route.csv`](../inputs/itn_route.csv).
   - 13,870 rows; 13,864 are targeted, on 13,854 localities (10 localities are split between teams), and 6 are
     excluded.
   - It holds no names or coordinates.
   - Another edition adds its own rows beside these.
 - **Crosswalk:** [locality_crosswalk.py](../scripts/legacy/locality_crosswalk.py) writes
-  `inputs/itn_locality_crosswalk.csv` from three inputs:
+  [`inputs/itn_locality_crosswalk.csv`](../inputs/itn_locality_crosswalk.csv) from three inputs:
   - the five conformed histories (Jan 2022, Oct 2022, Dec 2023, Mar 2024, Dec 2024);
   - the route;
-  - `inputs/itn_code_decisions.csv`: seven documented re-codes covering 437 households. Three are locality-level. Four
+  - [`inputs/itn_code_decisions.csv`](../inputs/itn_code_decisions.csv): seven documented re-codes covering 437 households. Three are locality-level. Four
     are household-level, applied in L3: a Mar 2024 code split by sub-village, and the owner's two re-codes.
 
 ## Kept households in the route's districts, by rule
@@ -87,8 +87,8 @@ route alone splits the two. A match is graded by how strongly the names say the 
 - **The three exact matches** are المقابيل, المحابيب and الغوانم: the same village and locality under two DataRun
   codes. They go to the route's code (rule `name match` in the crosswalk).
 - **Where the outputs go.** The row-by-row output, with names, stays on the drive (`lists_2026/name_matches.tsv`).
-  `inputs/itn_name_matches.csv` keeps codes and keys only.
-- **Run order:** the crosswalk, then `name_match.py`, then the crosswalk again with the matches.
+  [`inputs/itn_name_matches.csv`](../inputs/itn_name_matches.csv) keeps codes and keys only.
+- **Run order:** the crosswalk, then [`name_match.py`](../scripts/legacy/name_match.py), then the crosswalk again with the matches.
 - **The twelve owner places await GIS staff (owner, 2026-11-26).** The village and the locality look swapped: a
   village's own settlement in one record and a locality of that name under another village in the other, both in
   DataRun. The owner has not met this before. Usually, when a subdistrict is targeted in 2026, all its villages are,

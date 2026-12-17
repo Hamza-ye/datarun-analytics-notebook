@@ -9,9 +9,9 @@ write approval.
 
 Scripts:
 
-- [49_profile_supply_amdd_hf_holder_source_lanes.sql](/home/hamza/datarun_analytics/activities/supply/scripts/49_profile_supply_amdd_hf_holder_source_lanes.sql)
-- [50_build_supply_amdd_hf_holder_observed_detail.sql](/home/hamza/datarun_analytics/activities/supply/scripts/50_build_supply_amdd_hf_holder_observed_detail.sql)
-- [51_check_supply_amdd_hf_holder_observed_detail.sql](/home/hamza/datarun_analytics/activities/supply/scripts/51_check_supply_amdd_hf_holder_observed_detail.sql)
+- [49_profile_supply_amdd_hf_holder_source_lanes.sql](../scripts/49_profile_supply_amdd_hf_holder_source_lanes.sql)
+- [50_build_supply_amdd_hf_holder_observed_detail.sql](../scripts/50_build_supply_amdd_hf_holder_observed_detail.sql)
+- [51_check_supply_amdd_hf_holder_observed_detail.sql](../scripts/51_check_supply_amdd_hf_holder_observed_detail.sql)
 
 ## Purpose
 
@@ -197,8 +197,8 @@ It must not carry:
 
 The following scripts are prepared locally:
 
-- `50_build_supply_amdd_hf_holder_observed_detail.sql`
-- `51_check_supply_amdd_hf_holder_observed_detail.sql`
+- [`50_build_supply_amdd_hf_holder_observed_detail.sql`](../scripts/50_build_supply_amdd_hf_holder_observed_detail.sql)
+- [`51_check_supply_amdd_hf_holder_observed_detail.sql`](../scripts/51_check_supply_amdd_hf_holder_observed_detail.sql)
 
 They were not executed because they create/check a persistent `supply_work`
 table in the remote lab database. Run them only after explicit approval for the

@@ -13,12 +13,12 @@ Built on `datarun_meta` (postgresql.lab) from repository SQL with
 - function `itn_normalise_name()`;
 - views `itn_distribution_day` and `itn_assignment_context`.
 
-All five are registered as candidates in `upstream/03_check_work_schema_disposition.sql`.
+All five are registered as candidates in [`upstream/03_check_work_schema_disposition.sql`](../../../upstream/03_check_work_schema_disposition.sql).
 
 **Inputs** come from [inputs/](../inputs/README.md):
 
 - 8 thresholds;
-- 43 district paces (`itn_district_pace.csv`, from `scripts/legacy/district_pace.py`);
+- 43 district paces ([`itn_district_pace.csv`](../inputs/itn_district_pace.csv), from [`scripts/legacy/district_pace.py`](../scripts/legacy/district_pace.py));
 - no declared tests and no officer list yet.
 
 The loader validates before writing anything. On test files it refused each of these and wrote nothing:
@@ -31,7 +31,7 @@ The loader validates before writing anything. On test files it refused each of t
 
 Reloading unchanged files changed no row.
 
-**Checks (`21_check_itn_assignment_context.sql`).**
+**Checks ([`21_check_itn_assignment_context.sql`](../scripts/21_check_itn_assignment_context.sql)).**
 
 - **Integrity, all passed:**
   - the assignment uid is unique;
@@ -60,13 +60,13 @@ Reloading unchanged files changed no row.
   - 260 run 1 extra day, 29 run 2, 31 run 3, 16 run 4 and 10 run 5.
 - **Dates:** phase 1 takes consecutive days from `activity.start_date`, which still holds 2026-11-08, so day 1 shows
   as 2026-11-08. Phase 1's dates are right once the activity's start date is set to the real day 1, or once
-  `distribution_date` rows are added to `inputs/itn_parameter.csv`.
+  `distribution_date` rows are added to [`inputs/itn_parameter.csv`](../inputs/itn_parameter.csv).
 - **Speed:** the view's first version took 49 s to compute, because the expected-end lookup scanned the team's start
   days for every row. A window function brought it to 0.36 s, with identical results.
 
 ## A7: household list health
 
-`itn.py list-health` runs `01_profile_itn_household_list_health.sql`, a read-only query. It writes an Excel file with
+`itn.py list-health` runs [`01_profile_itn_household_list_health.sql`](../scripts/01_profile_itn_household_list_health.sql), a read-only query. It writes an Excel file with
 names, as the owner chose, to the external drive (`itns-2026-outputs/list_health/`), never to the repository. The
 first run covered all phases, on lists synced by 2026-11-24.
 
@@ -129,7 +129,7 @@ SQL files and checks every expected answer.
 
 ## A6: one refresh command
 
-`itn_refresh()` (`60_build_itn_refresh.sql`) reads the `itn_fact_check` view, which the build check reads too. It is
+`itn_refresh()` ([`60_build_itn_refresh.sql`](../scripts/60_build_itn_refresh.sql)) reads the `itn_fact_check` view, which the build check reads too. It is
 run by `itn.py refresh`, or by the server timer in [operations/](../operations/README.md), which waits for the
 owner's go.
 
@@ -162,7 +162,7 @@ The table includes the 55 case and fixture submissions.
   - values are filtered by template and activity, both indexed in public;
   - each payload is expanded once;
   - the fact builds and `itn_refresh()` use hash joins only (`enable_nestloop = off`);
-  - the rehearsal source gets public's indexes and fresh statistics (`51_index_itn_rehearsal_source.sql`), so its
+  - the rehearsal source gets public's indexes and fresh statistics ([`51_index_itn_rehearsal_source.sql`](../scripts/51_index_itn_rehearsal_source.sql)), so its
     timings stand for the live build.
 - **After the fix:**
   - the visit fact builds in 23 s and the household fact in 48 s;
@@ -173,7 +173,7 @@ The table includes the 55 case and fixture submissions.
 
 ## B1: progress per route share
 
-`itn_locality_progress` (`40_build_itn_locality_progress.sql`) is a view with one row per route share: each
+`itn_locality_progress` ([`40_build_itn_locality_progress.sql`](../scripts/40_build_itn_locality_progress.sql)) is a view with one row per route share: each
 plan-carrying assignment, plus one row for each assigned locality that has none. Each row carries:
 
 - **Plan:** plan, listed households, past pace, and nets and people expected by each day.
@@ -225,7 +225,7 @@ The flags are columns, with group keys, on `itn_household_fact`. They use identi
   - the reviewers' tiers: card and name in a locality, card in a locality, name in a locality, and card, name and
     team in another locality;
   - a new household whose name is already listed;
-  - the father–son pattern (itn001);
+  - the father–son pattern ([itn001](itn001_orientation_checkpoint_2026-11-18.md));
   - nonsense names;
   - a name reused by a team.
 - **Village level (B4)** on `itn_locality_progress`, for shares reported DONE:
@@ -251,7 +251,7 @@ shows that the nets rule is not raised when it should not be.
 **Fixes found at full volume.**
 
 - **Family flag:** real list names include three generations, so one household could be both a son and a father and
-  get two rows, and the unique index refused the build. The flag now keeps one row per household. Following itn001's
+  get two rows, and the unique index refused the build. The flag now keeps one row per household. Following [itn001](itn001_orientation_checkpoint_2026-11-18.md)'s
   "small sizes, extra nets", it also counts a pair only when one household is new or has 3 people or fewer.
 - **Identical numbers:** on legacy visits, the first proposal (4+ people, groups of 3+) would flag 10.08% of kept
   households. The other settings tried:
@@ -294,7 +294,7 @@ connection routes and Excel's own refresh still need the owner's and IT's test o
 
 The owner gave the go for every waiting step not blocked by an open question.
 
-- **Refresh timer:** `datarun-itn-refresh.timer` is installed on postgresql.lab and runs every 10 minutes. Its first run
+- **Refresh timer:** [`datarun-itn-refresh.timer`](../operations/systemd/datarun-itn-refresh.timer) is installed on postgresql.lab and runs every 10 minutes. Its first run
   logged `no_change` and refreshed progress.
 - **Read-only login `itn_reader`:**
   - Settings: read-only sessions, 60-second statement timeout, 60 connections.
@@ -399,7 +399,7 @@ activity, and anything that would be harder later should be handled now.
   - **Team forecast (B3):** `day1_date` and `days_left` assume consecutive days, though the calendar allows skipped
     dates; the team's latest workday has two definitions (progress: any counted visit; team: its own household rows).
 - **Outside ITN (observed, not acted on):** the one existing pg_cron job, an iccm refresh, fails every run.
-  `upstream/03_check_work_schema_disposition.sql` lists 44 unclassified objects in other activities' schemas.
+  [`upstream/03_check_work_schema_disposition.sql`](../../../upstream/03_check_work_schema_disposition.sql) lists 44 unclassified objects in other activities' schemas.
 
 ## Owner settings seen at 2026-11-24 06:00 UTC
 

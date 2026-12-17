@@ -8,9 +8,9 @@ Database object created:
 
 Scripts:
 
-- [15_assess_chv_hf_catchment_path.sql](/home/hamza/datarun_analytics/scripts/iccm/15_assess_chv_hf_catchment_path.sql)
-- [16_build_chv_hf_catchment_support_slice.sql](/home/hamza/datarun_analytics/scripts/iccm/16_build_chv_hf_catchment_support_slice.sql)
-- [17_check_chv_hf_catchment_support_slice.sql](/home/hamza/datarun_analytics/scripts/iccm/17_check_chv_hf_catchment_support_slice.sql)
+- [15_assess_chv_hf_catchment_path.sql](../archive/2026-07-02_pre_upstream_contract_work/15_assess_chv_hf_catchment_path.sql)
+- [16_build_chv_hf_catchment_support_slice.sql](../archive/2026-07-02_pre_upstream_contract_work/16_build_chv_hf_catchment_support_slice.sql)
+- [17_check_chv_hf_catchment_support_slice.sql](../archive/2026-07-02_pre_upstream_contract_work/17_check_chv_hf_catchment_support_slice.sql)
 
 ## Build Decision
 

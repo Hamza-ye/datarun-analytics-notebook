@@ -2,10 +2,10 @@
 
 ## Working Rules
 
-- Start with `README.md`. Inspect `git status` and preserve unrelated changes.
+- Start with [`README.md`](README.md). Inspect `git status` and preserve unrelated changes.
 - Keep changes scoped, review the diff, and stage explicit paths.
 - Do not treat a file as authority only because it is current or under
-  `activities/`. Keep activity-specific routing inside its activity folder, not in this file.
+  [`activities/`](activities/). Keep activity-specific routing inside its activity folder, not in this file.
 
 ## Documentation Maintenance
 
@@ -19,10 +19,10 @@
 
 ## DataRun Authority
 
-`upstream/` defines the shared DataRun source and reference boundary. Follow the authority order in `upstream/README.md`, beginning with:
+[`upstream/`](upstream/) defines the shared DataRun source and reference boundary. Follow the authority order in [`upstream/README.md`](upstream/README.md), beginning with:
 
-- `upstream/PLATFORM_CANONICAL_SOURCE_CONTRACT.md`
-- `upstream/REFERENCE_LIST_LAYERING_CONTRACT.md`
+- [`upstream/PLATFORM_CANONICAL_SOURCE_CONTRACT.md`](upstream/PLATFORM_CANONICAL_SOURCE_CONTRACT.md)
+- [`upstream/REFERENCE_LIST_LAYERING_CONTRACT.md`](upstream/REFERENCE_LIST_LAYERING_CONTRACT.md)
 
 Contracts override checkpoints, provenance, and archived material unless a contract is deliberately patched. Treat those historical areas as evidence, not active authority.
 
@@ -50,8 +50,8 @@ against the intended remote environment when it is available.
 
 Before dashboard, chart, SQL Lab, or dataset work, read:
 
-- `superset-lab/START_HERE.md`
-- `superset-lab/MCP_ENABLEMENT_STATUS.md`
-- `superset-lab/USER_MCP_PLAYBOOK.md`
+- [`superset-lab/START_HERE.md`](superset-lab/START_HERE.md)
+- [`superset-lab/MCP_ENABLEMENT_STATUS.md`](superset-lab/MCP_ENABLEMENT_STATUS.md)
+- [`superset-lab/USER_MCP_PLAYBOOK.md`](superset-lab/USER_MCP_PLAYBOOK.md)
 
-Use the repository MCP configuration in `.mcp.json`; the local endpoint is `http://127.0.0.1:5008/mcp`. Keep deployment state and other volatile Superset details in `superset-lab/`, not in this file.
+Use the repository MCP configuration in [`.mcp.json`](.mcp.json); the local endpoint is `http://127.0.0.1:5008/mcp`. Keep deployment state and other volatile Superset details in [`superset-lab/`](superset-lab/), not in this file.

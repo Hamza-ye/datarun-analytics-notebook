@@ -40,7 +40,7 @@ after completion.
 
 ## Refresh Acceptance
 
-`11_refresh_lsm_serving_projections.sql` refreshes the six projections
+[`11_refresh_lsm_serving_projections.sql`](../scripts/11_refresh_lsm_serving_projections.sql) refreshes the six projections
 concurrently and sequentially, so readers retain the last successful rows and
 only one layered calculation consumes memory at a time. The controlled refresh
 completed in 118 seconds with a 1.46 GB peak and approximately 715 MiB after

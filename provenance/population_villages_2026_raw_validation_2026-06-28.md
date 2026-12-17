@@ -13,8 +13,8 @@ Raw DB table:
 
 Scripts:
 
-- [create_population_villages_2026_raw.sql](/home/hamza/datarun_analytics/provenance/create_population_villages_2026_raw.sql)
-- [validate_population_villages_2026_raw.sql](/home/hamza/datarun_analytics/provenance/validate_population_villages_2026_raw.sql)
+- [create_population_villages_2026_raw.sql](create_population_villages_2026_raw.sql)
+- [validate_population_villages_2026_raw.sql](validate_population_villages_2026_raw.sql)
 
 ## Import Result
 

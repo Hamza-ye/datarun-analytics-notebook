@@ -352,14 +352,14 @@ Last recorded Task37 review classes include:
 These are `F1` documentation/status findings unless later evidence shows a
 deeper problem:
 
-1. `upstream/DECISION_GATE_REGISTER.md` still marks
+1. [`upstream/DECISION_GATE_REGISTER.md`](../../../../upstream/DECISION_GATE_REGISTER.md) still marks
    `amdd_stocktake_unit_confirmation` open, while Task40 and the product bridge
    record it closed for the active AMDD HF-boundary path.
 2. Task31 retains older counts for 1,627 warning-gated stocktake rows; the last
    replay count is zero.
-3. The early standing section of `activities/supply/README.md` contains an older
+3. The early standing section of [`activities/supply/README.md`](../../README.md) contains an older
    pause-before-Task36 statement although Task36-Task39 are complete.
-4. `upstream/WORK_SCHEMA_DISPOSITION_AUDIT.md` classifies supply objects
+4. [`upstream/WORK_SCHEMA_DISPOSITION_AUDIT.md`](../../../../upstream/WORK_SCHEMA_DISPOSITION_AUDIT.md) classifies supply objects
    only through Task35; Task36-Task39 objects are not yet recorded there.
 5. Scripts 49-52 and the old HF-only Task50/51 surface are parked evidence, not
    active AMDD inventory inputs.

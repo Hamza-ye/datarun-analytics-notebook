@@ -4,7 +4,7 @@ Date: 2026-06-29
 
 Script:
 
-- [04_profile_supply_commodity_uom.sql](/home/hamza/datarun_analytics/scripts/supply/04_profile_supply_commodity_uom.sql)
+- [04_profile_supply_commodity_uom.sql](04_profile_supply_commodity_uom.sql)
 
 No database objects were created.
 

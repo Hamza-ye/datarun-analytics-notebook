@@ -8,8 +8,8 @@ Database object created:
 
 Scripts:
 
-- [03_build_chv_assignment_roster.sql](/home/hamza/datarun_analytics/scripts/iccm/03_build_chv_assignment_roster.sql)
-- [04_check_chv_assignment_roster.sql](/home/hamza/datarun_analytics/scripts/iccm/04_check_chv_assignment_roster.sql)
+- [03_build_chv_assignment_roster.sql](../archive/2026-07-02_pre_upstream_contract_work/03_build_chv_assignment_roster.sql)
+- [04_check_chv_assignment_roster.sql](../archive/2026-07-02_pre_upstream_contract_work/04_check_chv_assignment_roster.sql)
 
 ## Build Decision
 

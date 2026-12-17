@@ -4,7 +4,7 @@ Date: 2026-07-02
 
 Profile script:
 
-- [../32_profile_iccm_chv_admin_district_candidate.sql](/home/hamza/datarun_analytics/activities/iccm/scripts/32_profile_iccm_chv_admin_district_candidate.sql)
+- [../32_profile_iccm_chv_admin_district_candidate.sql](../scripts/32_profile_iccm_chv_admin_district_candidate.sql)
 
 ## Purpose
 

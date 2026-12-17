@@ -632,12 +632,12 @@ Phase 2: Population spine
   - `analytics.population_village_year_canonical`
   - `analytics.population_village_year_patch`
   - `analytics.mv_population_village_year_effective`
-  - see [population_village_year_canonical_build_2026-06-28.md](/home/hamza/datarun_analytics/provenance/population_village_year_canonical_build_2026-06-28.md)
+  - see [population_village_year_canonical_build_2026-06-28.md](population_village_year_canonical_build_2026-06-28.md)
 - HF/year and district/year denominator closure is now implemented by:
   - `analytics.mv_ppc_hf_population_year`
   - `analytics.mv_hf_population_year`
   - `analytics.mv_district_population_year`
-  - see [population_hf_district_year_build_2026-06-28.md](/home/hamza/datarun_analytics/provenance/population_hf_district_year_build_2026-06-28.md)
+  - see [population_hf_district_year_build_2026-06-28.md](population_hf_district_year_build_2026-06-28.md)
 
 Phase 3: Canonical facts
 
@@ -647,7 +647,7 @@ Phase 3: Canonical facts
 - use existing MVs only as parity references during migration, not as permanent upstream dependencies unless explicitly accepted.
 - first HF-period canonical fact is now implemented by:
   - `analytics.mv_malaria_hf_period_facts`
-  - see [malaria_hf_period_facts_build_2026-06-28.md](/home/hamza/datarun_analytics/provenance/malaria_hf_period_facts_build_2026-06-28.md)
+  - see [malaria_hf_period_facts_build_2026-06-28.md](malaria_hf_period_facts_build_2026-06-28.md)
 
 Phase 4: EPI status
 
@@ -734,7 +734,7 @@ Do not:
 
 Current assessment artifact:
 
-- [malaria_population_2026_import_assessment.md](/home/hamza/datarun_analytics/provenance/malaria_population_2026_import_assessment.md)
+- [malaria_population_2026_import_assessment.md](malaria_population_2026_import_assessment.md)
 
 ### Task 3: Build The Population-Year Spine
 

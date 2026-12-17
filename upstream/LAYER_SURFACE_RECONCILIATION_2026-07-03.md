@@ -5,7 +5,7 @@ Date: 2026-07-03
 Status: final standing record after the durable-layer closure pass.
 
 The durable rules now live in
-[REFERENCE_LIST_LAYERING_CONTRACT.md](/home/hamza/datarun_analytics/upstream/REFERENCE_LIST_LAYERING_CONTRACT.md).
+[REFERENCE_LIST_LAYERING_CONTRACT.md](REFERENCE_LIST_LAYERING_CONTRACT.md).
 Use this dated note only to understand how the current supply, product, ICCM,
 AMDD, and HF surfaces were conformed, parked, or excluded from inventory input
 at the 2026-07-03 standing point.
@@ -44,7 +44,7 @@ Then add meaning by layer:
 ## Naming Rules
 
 The durable naming convention is now part of
-[REFERENCE_LIST_LAYERING_CONTRACT.md](/home/hamza/datarun_analytics/upstream/REFERENCE_LIST_LAYERING_CONTRACT.md).
+[REFERENCE_LIST_LAYERING_CONTRACT.md](REFERENCE_LIST_LAYERING_CONTRACT.md).
 
 Names are not a documentation haircut. They are part of the contract because
 they tell future work which layer owns a surface. They must not overstate
@@ -85,7 +85,7 @@ Naming rules for future work:
 ## Future Activity Onboarding Rule
 
 The authoritative checklist and definition of done are in
-`REFERENCE_LIST_LAYERING_CONTRACT.md`. Every upcoming activity or template must
+[`REFERENCE_LIST_LAYERING_CONTRACT.md`](REFERENCE_LIST_LAYERING_CONTRACT.md). Every upcoming activity or template must
 still start with the same layer sequence:
 
 ```text

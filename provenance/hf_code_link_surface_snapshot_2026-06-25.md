@@ -39,10 +39,10 @@ Decision enforced: **`hf_code_link` only** as the facility key for catchment fac
 - `1510`: `911`
 
 ## Files updated by this pass
-- `provenance/hf_catchments_analytics_surface.sql` (policy in current DB)
-- `provenance/catchment_integrity_check_2026-06-25.md`
-- `provenance/catchment_integrity_check_2026-06-25_mv-present.md`
-- `provenance/malaria_analytics_fact_surface_build_2026-06-25.md`
+- [`provenance/hf_catchments_analytics_surface.sql`](hf_catchments_analytics_surface.sql) (policy in current DB)
+- [`provenance/catchment_integrity_check_2026-06-25.md`](catchment_integrity_check_2026-06-25.md)
+- [`provenance/catchment_integrity_check_2026-06-25_mv-present.md`](catchment_integrity_check_2026-06-25_mv-present.md)
+- [`provenance/malaria_analytics_fact_surface_build_2026-06-25.md`](malaria_analytics_fact_surface_build_2026-06-25.md)
 
 ## Command that produced this snapshot
 - `ssh -o StrictHostKeyChecking=no nmcp@192.168.1.210 "sudo -u postgres psql -d datarun_meta -f -"` with the local SQL probes stored under `/tmp/*_validation*.sql` in this session.

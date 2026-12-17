@@ -5,7 +5,7 @@ Date: 2026-06-29
 Status: superseded historical note. The active
 `supply_work.supply_facility_commodity_period_fact` was rebuilt from canonical
 observed work on 2026-07-02. Use
-[task14_close_legacy_json_path_2026-07-02.md](/home/hamza/datarun_analytics/activities/supply/provenance/task14_close_legacy_json_path_2026-07-02.md)
+[task14_close_legacy_json_path_2026-07-02.md](../../provenance/task14_close_legacy_json_path_2026-07-02.md)
 for current row counts and source disposition.
 
 Created object:
@@ -14,8 +14,8 @@ Created object:
 
 Scripts:
 
-- [09_build_supply_facility_commodity_period_fact.sql](/home/hamza/datarun_analytics/scripts/supply/09_build_supply_facility_commodity_period_fact.sql)
-- [10_check_supply_facility_commodity_period_fact.sql](/home/hamza/datarun_analytics/scripts/supply/10_check_supply_facility_commodity_period_fact.sql)
+- [09_build_supply_facility_commodity_period_fact.sql](../2026-07-02_downstream_marts_retired/09_build_supply_facility_commodity_period_fact.sql)
+- [10_check_supply_facility_commodity_period_fact.sql](../2026-07-02_downstream_marts_retired/10_check_supply_facility_commodity_period_fact.sql)
 
 ## Result
 

@@ -106,7 +106,7 @@ The main supply README now routes readers to this program.
 
 Added under `scripts/supply/stock_domain/`:
 
-- `README.md`;
+- [`README.md`](../../README.md);
 - `charter/STOCK_DOMAIN_MODELING_CHARTER.md`;
 - `charter/STOCK_DOMAIN_SCOPE_AND_CONSUMERS.md`;
 - `discovery/STOCK_DOMAIN_BASELINE_2026_07.md`;
@@ -118,7 +118,7 @@ Added under `scripts/supply/stock_domain/`:
 
 Patched:
 
-- `activities/supply/README.md` with a routing link only.
+- [`activities/supply/README.md`](../../README.md) with a routing link only.
 
 ## Exit Gate
 

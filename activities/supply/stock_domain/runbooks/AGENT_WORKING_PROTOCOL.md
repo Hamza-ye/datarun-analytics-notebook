@@ -100,9 +100,9 @@ The agent must:
 
 Before any Superset dashboard, chart, SQL Lab, or dataset activity, also read:
 
-- `superset-lab/START_HERE.md`;
-- `superset-lab/MCP_ENABLEMENT_STATUS.md`; and
-- `superset-lab/USER_MCP_PLAYBOOK.md`.
+- [`superset-lab/START_HERE.md`](../../../../superset-lab/START_HERE.md);
+- [`superset-lab/MCP_ENABLEMENT_STATUS.md`](../../../../superset-lab/MCP_ENABLEMENT_STATUS.md); and
+- [`superset-lab/USER_MCP_PLAYBOOK.md`](../../../../superset-lab/USER_MCP_PLAYBOOK.md).
 
 Use the repository's local Superset MCP flow. Do not substitute the previously
 discussed public API host.

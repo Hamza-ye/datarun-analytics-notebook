@@ -9,11 +9,11 @@ copy of this test round.
 
 | File | Content |
 | --- | --- |
-| `data_submission.json` | The 13 submissions, all columns, including `form_data` |
-| `data_template_version.json` | The form version they used (v30) |
-| `tall_canonical.csv`, `events.csv` | The same submissions as staging's analytics transform stored them |
-| `submission_keys.csv` | Header only; the transform wrote no keys for these |
-| `reference_entry.csv` | The 6 household entries they reference, without names |
+| [`data_submission.json`](data_submission.json) | The 13 submissions, all columns, including `form_data` |
+| [`data_template_version.json`](data_template_version.json) | The form version they used (v30) |
+| [`tall_canonical.csv`](tall_canonical.csv), [`events.csv`](events.csv) | The same submissions as staging's analytics transform stored them |
+| [`submission_keys.csv`](submission_keys.csv) | Header only; the transform wrote no keys for these |
+| [`reference_entry.csv`](reference_entry.csv) | The 6 household entries they reference, without names |
 
 What the round covers:
 

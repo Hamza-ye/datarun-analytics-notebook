@@ -9,10 +9,10 @@ Created objects:
 
 Scripts:
 
-- [../27_build_iccm_chv_scope_input.sql](/home/hamza/datarun_analytics/activities/iccm/scripts/27_build_iccm_chv_scope_input.sql)
-- [../28_check_iccm_chv_scope_input.sql](/home/hamza/datarun_analytics/activities/iccm/scripts/28_check_iccm_chv_scope_input.sql)
-- [../29_build_iccm_tfc_chv_authority_input.sql](/home/hamza/datarun_analytics/activities/iccm/scripts/29_build_iccm_tfc_chv_authority_input.sql)
-- [../30_check_iccm_tfc_chv_authority_input.sql](/home/hamza/datarun_analytics/activities/iccm/scripts/30_check_iccm_tfc_chv_authority_input.sql)
+- [../27_build_iccm_chv_scope_input.sql](../scripts/27_build_iccm_chv_scope_input.sql)
+- [../28_check_iccm_chv_scope_input.sql](../scripts/28_check_iccm_chv_scope_input.sql)
+- [../29_build_iccm_tfc_chv_authority_input.sql](../scripts/29_build_iccm_tfc_chv_authority_input.sql)
+- [../30_check_iccm_tfc_chv_authority_input.sql](../scripts/30_check_iccm_tfc_chv_authority_input.sql)
 
 ## Purpose
 

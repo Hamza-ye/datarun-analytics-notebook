@@ -248,7 +248,7 @@ Every 2026 district has a pace ([itn010](provenance/itn010_configuration_time_ba
 - **Until dates are set,** analytics works in planned days, and "behind plan"
   compares planned day with reported workday.
 - **Time basis.** Stored times are UTC: the phone sends UTC and the server
-  stores UTC (itn010). Dates and calendar days are compared in Yemen time
+  stores UTC ([itn010](provenance/itn010_configuration_time_basis_and_past_pace_2026-11-24.md)). Dates and calendar days are compared in Yemen time
   (UTC+3).
 
 ## Observed rules
@@ -590,7 +590,7 @@ observation refresh.
     and issued − taken back − given, through the day; below zero is a lead.
 - **Supervisor matching** (`pBLU5LcKCVF`). Its figures sit beside the team day
   they describe; the latest report per team and workday counts. As Dec 2024
-  used them (itn015), reported issued is set against the warehouse's issue,
+  used them ([itn015](provenance/itn015_past_stock_records_2026-11-25.md)), reported issued is set against the warehouse's issue,
   distributed against nets given, and remaining by records against the stock
   by issue; the counted remaining is set against the remaining by records.
 - **Warehouse days** (`itn_stock_warehouse_day`). Per supervisor's pile and
@@ -615,7 +615,7 @@ observation refresh.
 - **Bales.** A bale is named by its GS1 code: its SSCC, or its product code with
   a serial. A bale received twice is listed: a re-scan, a re-sent form, or a
   mislabelled bale. A scan of product and batch alone names no
-  single bale and is listed too (itn015).
+  single bale and is listed too ([itn015](provenance/itn015_past_stock_records_2026-11-25.md)).
 
 The build scripts install or migrate objects. Refreshes never drop or recreate a
 relation that Superset or Excel reads, and replacing a view keeps its column

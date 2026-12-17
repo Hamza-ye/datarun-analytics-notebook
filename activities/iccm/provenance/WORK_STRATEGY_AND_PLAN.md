@@ -166,7 +166,7 @@ Purpose: make sure the current pivot facts are suitable for a build.
 
 Inputs:
 
-- [01_profile_iccm_context.sql](/home/hamza/datarun_analytics/activities/iccm/scripts/01_profile_iccm_context.sql)
+- [01_profile_iccm_context.sql](../scripts/01_profile_iccm_context.sql)
 - `public.events`
 - selected `pivot` facts
 
@@ -595,45 +595,45 @@ Short notes:
 - 2026-06-29: Task 9 built `iccm_work.chv_hf_catchment_support_slice`
   through the validated `catchment_org_unit_code = ppc_code` path after
   deduplicating raw HF bridge rows. Build notes are in
-  [task9_chv_hf_catchment_support_slice_2026-06-29.md](/home/hamza/datarun_analytics/activities/iccm/provenance/task9_chv_hf_catchment_support_slice_2026-06-29.md).
+  [task9_chv_hf_catchment_support_slice_2026-06-29.md](task9_chv_hf_catchment_support_slice_2026-06-29.md).
 - 2026-06-29: Task 8 built `iccm_work.chv_monthly_tfc_support_fact`
-  using [13_build_chv_monthly_tfc_support_fact.sql](/home/hamza/datarun_analytics/scripts/iccm/13_build_chv_monthly_tfc_support_fact.sql)
-  and checked it with [14_check_chv_monthly_tfc_support_fact.sql](/home/hamza/datarun_analytics/scripts/iccm/14_check_chv_monthly_tfc_support_fact.sql).
+  using [13_build_chv_monthly_tfc_support_fact.sql](../archive/2026-07-02_pre_upstream_contract_work/13_build_chv_monthly_tfc_support_fact.sql)
+  and checked it with [14_check_chv_monthly_tfc_support_fact.sql](../archive/2026-07-02_pre_upstream_contract_work/14_check_chv_monthly_tfc_support_fact.sql).
   Build notes are in
-  [task8_chv_monthly_tfc_support_fact_2026-06-29.md](/home/hamza/datarun_analytics/activities/iccm/provenance/task8_chv_monthly_tfc_support_fact_2026-06-29.md).
+  [task8_chv_monthly_tfc_support_fact_2026-06-29.md](task8_chv_monthly_tfc_support_fact_2026-06-29.md).
 - 2026-06-29: Task 9 HF/catchment path was first assessed with
-  [15_assess_chv_hf_catchment_path.sql](/home/hamza/datarun_analytics/scripts/iccm/15_assess_chv_hf_catchment_path.sql).
+  [15_assess_chv_hf_catchment_path.sql](../archive/2026-07-02_pre_upstream_contract_work/15_assess_chv_hf_catchment_path.sql).
   One CHV catchment was found unmatched before the build. Assessment notes are in
-  [task9_hf_catchment_path_assessment_2026-06-29.md](/home/hamza/datarun_analytics/activities/iccm/provenance/task9_hf_catchment_path_assessment_2026-06-29.md).
+  [task9_hf_catchment_path_assessment_2026-06-29.md](task9_hf_catchment_path_assessment_2026-06-29.md).
 - 2026-06-29: Task 7 built `iccm_work.chv_supervision_visit_fact`
-  using [11_build_chv_supervision_visit_fact.sql](/home/hamza/datarun_analytics/scripts/iccm/11_build_chv_supervision_visit_fact.sql)
-  and checked it with [12_check_chv_supervision_visit_fact.sql](/home/hamza/datarun_analytics/scripts/iccm/12_check_chv_supervision_visit_fact.sql).
+  using [11_build_chv_supervision_visit_fact.sql](../archive/2026-07-02_pre_upstream_contract_work/11_build_chv_supervision_visit_fact.sql)
+  and checked it with [12_check_chv_supervision_visit_fact.sql](../archive/2026-07-02_pre_upstream_contract_work/12_check_chv_supervision_visit_fact.sql).
   Build notes are in
-  [task7_chv_supervision_visit_fact_2026-06-29.md](/home/hamza/datarun_analytics/activities/iccm/provenance/task7_chv_supervision_visit_fact_2026-06-29.md).
+  [task7_chv_supervision_visit_fact_2026-06-29.md](task7_chv_supervision_visit_fact_2026-06-29.md).
 - 2026-06-29: Task 6 built `iccm_work.chv_completeness_fact`
-  using [09_build_chv_completeness_fact.sql](/home/hamza/datarun_analytics/scripts/iccm/09_build_chv_completeness_fact.sql)
-  and checked it with [10_check_chv_completeness_fact.sql](/home/hamza/datarun_analytics/scripts/iccm/10_check_chv_completeness_fact.sql).
+  using [09_build_chv_completeness_fact.sql](../archive/removed_completeness_2026-06-30/09_build_chv_completeness_fact.sql)
+  and checked it with [10_check_chv_completeness_fact.sql](../archive/removed_completeness_2026-06-30/10_check_chv_completeness_fact.sql).
   Build notes are in
-  [task6_chv_completeness_fact_2026-06-29.md](/home/hamza/datarun_analytics/scripts/iccm/provenance/task6_chv_completeness_fact_2026-06-29.md).
+  [task6_chv_completeness_fact_2026-06-29.md](../archive/removed_completeness_2026-06-30/task6_chv_completeness_fact_2026-06-29.md).
 - 2026-06-29: Task 5 built `iccm_work.chv_period_fact`
-  using [07_build_chv_period_fact.sql](/home/hamza/datarun_analytics/scripts/iccm/07_build_chv_period_fact.sql)
-  and checked it with [08_check_chv_period_fact.sql](/home/hamza/datarun_analytics/scripts/iccm/08_check_chv_period_fact.sql).
+  using [07_build_chv_period_fact.sql](../archive/retired_period_fact_2026-06-30/07_build_chv_period_fact.sql)
+  and checked it with [08_check_chv_period_fact.sql](../archive/retired_period_fact_2026-06-30/08_check_chv_period_fact.sql).
   Build notes are in
-  [task5_chv_period_fact_2026-06-29.md](/home/hamza/datarun_analytics/scripts/iccm/provenance/task5_chv_period_fact_2026-06-29.md).
+  [task5_chv_period_fact_2026-06-29.md](../archive/retired_period_fact_2026-06-30/task5_chv_period_fact_2026-06-29.md).
 - 2026-06-29: Task 4 built `iccm_work.chv_submitted_work_fact`
-  using [05_build_chv_submitted_work_fact.sql](/home/hamza/datarun_analytics/scripts/iccm/05_build_chv_submitted_work_fact.sql)
-  and checked it with [06_check_chv_submitted_work_fact.sql](/home/hamza/datarun_analytics/scripts/iccm/06_check_chv_submitted_work_fact.sql).
+  using [05_build_chv_submitted_work_fact.sql](../archive/2026-07-02_pre_upstream_contract_work/05_build_chv_submitted_work_fact.sql)
+  and checked it with [06_check_chv_submitted_work_fact.sql](../archive/2026-07-02_pre_upstream_contract_work/06_check_chv_submitted_work_fact.sql).
   Build notes are in
-  [task4_chv_submitted_work_fact_2026-06-29.md](/home/hamza/datarun_analytics/activities/iccm/provenance/task4_chv_submitted_work_fact_2026-06-29.md).
+  [task4_chv_submitted_work_fact_2026-06-29.md](task4_chv_submitted_work_fact_2026-06-29.md).
 - 2026-06-29: Task 3 built `iccm_work.chv_assignment_roster`
-  using [03_build_chv_assignment_roster.sql](/home/hamza/datarun_analytics/scripts/iccm/03_build_chv_assignment_roster.sql)
-  and checked it with [04_check_chv_assignment_roster.sql](/home/hamza/datarun_analytics/scripts/iccm/04_check_chv_assignment_roster.sql).
+  using [03_build_chv_assignment_roster.sql](../archive/2026-07-02_pre_upstream_contract_work/03_build_chv_assignment_roster.sql)
+  and checked it with [04_check_chv_assignment_roster.sql](../archive/2026-07-02_pre_upstream_contract_work/04_check_chv_assignment_roster.sql).
   Build notes are in
-  [task3_chv_assignment_roster_2026-06-29.md](/home/hamza/datarun_analytics/activities/iccm/provenance/task3_chv_assignment_roster_2026-06-29.md).
+  [task3_chv_assignment_roster_2026-06-29.md](task3_chv_assignment_roster_2026-06-29.md).
 - 2026-06-29: Task 2 metric/date/option mapping written in
-  [task2_metric_form_mapping_2026-06-29.md](/home/hamza/datarun_analytics/activities/iccm/provenance/task2_metric_form_mapping_2026-06-29.md).
+  [task2_metric_form_mapping_2026-06-29.md](task2_metric_form_mapping_2026-06-29.md).
 - 2026-06-29: Task 1 contracts written in
-  [task1_surface_contracts_2026-06-29.md](/home/hamza/datarun_analytics/activities/iccm/provenance/task1_surface_contracts_2026-06-29.md).
+  [task1_surface_contracts_2026-06-29.md](task1_surface_contracts_2026-06-29.md).
 - 2026-06-29: Task 0 completed as a readiness assessment. Final submitted-work
   facts should wait for pivot refresh or an explicitly approved exception
   strategy because `public.events` is fresher than CHV-submitted pivot facts.

@@ -57,7 +57,7 @@ growth regulator remains grams.
 
 ## Acceptance
 
-`25_check_lsm_village_workday_status.sql` completed in approximately five
+[`25_check_lsm_village_workday_status.sql`](../scripts/25_check_lsm_village_workday_status.sql) completed in approximately five
 seconds. All 14 blocking checks returned zero:
 
 - active field event and canonical-value source/fact conservation;

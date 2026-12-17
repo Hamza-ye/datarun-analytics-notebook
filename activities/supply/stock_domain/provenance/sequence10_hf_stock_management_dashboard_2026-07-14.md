@@ -41,7 +41,7 @@ The latest-month follow-up list carries the data refresh timestamp and precise
 technical reason. Detailed stock tables sit below the management visuals and
 are used only when a result needs explanation. A concise Arabic explanation is
 embedded in the dashboard; the full controlled Arabic guide is
-`HF_STOCK_DASHBOARD_GLOSSARY_AR.md`.
+[`HF_STOCK_DASHBOARD_GLOSSARY_AR.md`](../../dashboards/HF_STOCK_DASHBOARD_GLOSSARY_AR.md).
 
 ## Validated Reporting Standing
 

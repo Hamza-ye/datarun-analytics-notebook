@@ -21,7 +21,7 @@ This document covers the current local workflow only.
 - MCP deployment: `superset-mcp`
 - MCP service: `superset-mcp`, type `ClusterIP`, port `5008`
 - Local agent endpoint: `http://127.0.0.1:5008/mcp`
-- Local client config: `.mcp.json`
+- Local client config: [`.mcp.json`](../.mcp.json)
 
 The MCP server is a separate pod. The existing Superset web and worker
 deployments remain separate.
@@ -67,10 +67,10 @@ Kubernetes objects added:
 
 Local docs/manifests:
 
-- `superset-lab/superset-mcp.yaml`
-- `superset-lab/MCP_ENABLEMENT_STATUS.md`
-- `superset-lab/SUPERSET_MCP_K8S_CONTEXT.md`
-- `superset-lab/USER_MCP_PLAYBOOK.md`
+- [`superset-lab/superset-mcp.yaml`](superset-mcp.yaml)
+- [`superset-lab/MCP_ENABLEMENT_STATUS.md`](MCP_ENABLEMENT_STATUS.md)
+- [`superset-lab/SUPERSET_MCP_K8S_CONTEXT.md`](SUPERSET_MCP_K8S_CONTEXT.md)
+- [`superset-lab/USER_MCP_PLAYBOOK.md`](USER_MCP_PLAYBOOK.md)
 
 ## Runtime Config
 

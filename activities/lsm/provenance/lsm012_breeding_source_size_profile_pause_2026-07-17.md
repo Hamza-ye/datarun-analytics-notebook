@@ -42,14 +42,14 @@ Tracked plan commit `32af80b` owns the accepted sequence.
 
 The repository work at this checkpoint adds:
 
-- `21_build_lsm_breeding_source_size_profile.sql`, producing one narrow
+- [`21_build_lsm_breeding_source_size_profile.sql`](../scripts/21_build_lsm_breeding_source_size_profile.sql), producing one narrow
   materialized row per size-applicable inspection plus the row-preserving
   dashboard identity composition;
 - size applicability and conservation evidence in
-  `18_profile_lsm_management_story.sql`;
+  [`18_profile_lsm_management_story.sql`](../scripts/18_profile_lsm_management_story.sql);
 - the new projection in the sequential manual refresh; and
 - key, applicability, conservation, filter-label, workday, and unrelated-
-  measure checks in `20_check_lsm_management_story.sql`.
+  measure checks in [`20_check_lsm_management_story.sql`](../scripts/20_check_lsm_management_story.sql).
 
 The rollback-only DDL build passed. An abandoned rollback-test backend left
 after an SSH client cancellation was identified explicitly and cancelled; a
@@ -86,7 +86,7 @@ layout edits remain untouched.
 
 When connectivity returns, resume in this exact order:
 
-1. run `20_check_lsm_management_story.sql`;
+1. run [`20_check_lsm_management_story.sql`](../scripts/20_check_lsm_management_story.sql);
 2. if it passes, create one Superset dataset over
    `lsm_work.lsm_breeding_source_size_detail_dashboard`;
 3. create and query-validate the specified native heatmap;

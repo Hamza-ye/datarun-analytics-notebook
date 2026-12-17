@@ -539,13 +539,13 @@ When remote access returns:
 5. Apply scoped Superset app-context metadata, requiring expected dataset ID +
    name, complete column descriptions, datetime flags, readable labels, and the
    metric expressions in this specification, using
-   `apply_lsm_superset_dataset_metadata.py` with the complete confirmed
+   [`apply_lsm_superset_dataset_metadata.py`](apply_lsm_superset_dataset_metadata.py) with the complete confirmed
    database/dataset ID environment map.
 6. For the accepted management completion, run the bounded chain in this exact
-   order: `apply_lsm_management_story_dataset_metadata.py`,
-   `migrate_lsm_management_completion_once.py`,
-   `patch_lsm_management_chart_labels_once.py`, then
-   `repair_lsm_heatmap_metric_labels_once.py`. Each one-time mutation checks
+   order: [`apply_lsm_management_story_dataset_metadata.py`](apply_lsm_management_story_dataset_metadata.py),
+   [`migrate_lsm_management_completion_once.py`](migrate_lsm_management_completion_once.py),
+   [`patch_lsm_management_chart_labels_once.py`](patch_lsm_management_chart_labels_once.py), then
+   [`repair_lsm_heatmap_metric_labels_once.py`](repair_lsm_heatmap_metric_labels_once.py). Each one-time mutation checks
    its exact predecessor and refuses replay after success.
 7. Validate each dataset through `get_dataset_info` and a limited SQL aggregate
    reconciled to the repository SQL checks.
@@ -556,9 +556,9 @@ When remote access returns:
 10. Save the dashboard, arrange the native deferred tabs, configure chart and
    tab scopes for every native filter, and verify cross-filter role mapping.
 11. Reconcile saved chart data to checked SQL at the same filters and grains.
-12. Run `validate_lsm_superset_dashboard.py`, then validate the 30 changed/new
+12. Run [`validate_lsm_superset_dashboard.py`](validate_lsm_superset_dashboard.py), then validate the 30 changed/new
    saved queries sequentially with
-   `validate_lsm_management_story_chart_data.py`.
+   [`validate_lsm_management_story_chart_data.py`](validate_lsm_management_story_chart_data.py).
 13. Add every saved asset ID/UUID to the registry in the same change.
 
 No separate metric-approval gate is required. A source ambiguity discovered in
@@ -601,7 +601,7 @@ exactly once under its owning tab, compatible native-filter chart/tab scope,
 full-row principal tables, Q02's raw-column/query-context contract, and no
 dashboard markdown.
 
-`validate_lsm_superset_dashboard.py` defaults to metadata, ownership, chart,
+[`validate_lsm_superset_dashboard.py`](validate_lsm_superset_dashboard.py) defaults to metadata, ownership, chart,
 layout, and filter validation. Set `LSM_VALIDATE_LIVE_COUNTS=1` only for an
 intentional live-count sweep; representative chart-data checks and the SQL
 acceptance suites remain the safer routine freshness path.

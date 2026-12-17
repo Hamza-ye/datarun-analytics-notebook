@@ -41,20 +41,20 @@ item when the design reaches it; delete it once the design has settled it.
   more than 24 hours on a third of team days ([itn015](../provenance/itn015_past_stock_records_2026-11-25.md)). Show it
   as pending, not as a problem.
 - A stock view per phase: opening counts, inflows from other parties, transfers out, issues to teams and returns,
-  against planned nets. Dec 2024 phase 3 opened with more nets than its plan (itn015).
-- A warehouse can hold two or three supervisors' piles: show piles per supervisor within a warehouse (itn015).
+  against planned nets. Dec 2024 phase 3 opened with more nets than its plan ([itn015](../provenance/itn015_past_stock_records_2026-11-25.md)).
+- A warehouse can hold two or three supervisors' piles: show piles per supervisor within a warehouse ([itn015](../provenance/itn015_past_stock_records_2026-11-25.md)).
 - Supervisor report gaps by type (issued, distributed, remaining) rather than one mismatch: in Dec 2024 issued agreed
-  far more often than remaining (itn015).
+  far more often than remaining ([itn015](../provenance/itn015_past_stock_records_2026-11-25.md)).
 - Returns before a team's last day are possible exceptions, not errors (contract, Issues and returns).
 - Most bale scans carry an SSCC, which names one bale; product-and-batch scans name none. Worth a field instruction:
-  scan the bale's SSCC label (itn015).
+  scan the bale's SSCC label ([itn015](../provenance/itn015_past_stock_records_2026-11-25.md)).
 
 ## Planning
 
 - Exclusion impact (D3): cuts concentrate in some phase 2 and 3 districts, up to 96% of a locality's households; show
   the largest cuts beside the route plan and DataRun's list ([itn016](../provenance/itn016_locality_lineage_2026-11-26.md)).
 - Locality lineage: a 2026 locality's past campaigns (plan, recorded, kept) beside its 2026 plan, list and progress;
-  and per district, the past localities the route left out, with their households (itn016).
+  and per district, the past localities the route left out, with their households ([itn016](../provenance/itn016_locality_lineage_2026-11-26.md)).
 
 ## Deck and workbooks
 

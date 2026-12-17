@@ -1,7 +1,7 @@
 # Analytics Surface Context (session-safe, no re-scan)
 
 Last updated: `2026-06-25`
-Scope: only tables from `provenance/repository-bootstrap/initial-info.md` plus `analytics.mv_malaria_pre_2023_wide`.
+Scope: only tables from [`provenance/repository-bootstrap/initial-info.md`](initial-info.md) plus `analytics.mv_malaria_pre_2023_wide`.
 
 ## 1) `analytics.mv_malaria_pre_2023_wide` reality check
 
@@ -30,7 +30,7 @@ Scope: only tables from `provenance/repository-bootstrap/initial-info.md` plus `
 
 ## 2) FK surface and join safety
 
-- No foreign key constraints are defined in-schema for the scope set when restricted to `provenance/repository-bootstrap/initial-info.md` tables plus `analytics.mv_malaria_pre_2023_wide`.
+- No foreign key constraints are defined in-schema for the scope set when restricted to [`provenance/repository-bootstrap/initial-info.md`](initial-info.md) tables plus `analytics.mv_malaria_pre_2023_wide`.
 - Joins in the MV are type-normalized by text casts.
 - Join integrity checks (current snapshot):
   - `district_id_nmcp` joined to `district_code_nmcp`: `0` unresolved keys out of `780,471`
@@ -94,7 +94,7 @@ Scope: only tables from `provenance/repository-bootstrap/initial-info.md` plus `
   - then join to dims/classes.
 - For a fresh session, start by reusing this file and rerun only targeted checks when needed.
 
-## 6) Cross-table pre/post merge target (`provenance/merge_malaria_post_pre_2023.sql`)
+## 6) Cross-table pre/post merge target ([`provenance/merge_malaria_post_pre_2023.sql`](../merge_malaria_post_pre_2023.sql))
 
 - Target artifact: `analytics.mv_malaria_post_pre_2023_wide`
 - Merge grain:
@@ -150,10 +150,10 @@ Surface query artifacts now are the source of truth for unresolved rows:
 
 Artifacts generated from prior explorations are kept for history only:
 
-- [activities/surveillance/provenance/source-analysis/post_unresolved_district_summary_districtsafe.csv](/home/hamza/datarun_analytics/activities/surveillance/provenance/source-analysis/post_unresolved_district_summary_districtsafe.csv)
-- [activities/surveillance/provenance/source-analysis/post_unresolved_facility_list_districtsafe.csv](/home/hamza/datarun_analytics/activities/surveillance/provenance/source-analysis/post_unresolved_facility_list_districtsafe.csv)
-- [activities/surveillance/provenance/source-analysis/post_unresolved_district_summary.csv](/home/hamza/datarun_analytics/activities/surveillance/provenance/source-analysis/post_unresolved_district_summary.csv)
-- [activities/surveillance/provenance/source-analysis/post_unresolved_facility_list.csv](/home/hamza/datarun_analytics/activities/surveillance/provenance/source-analysis/post_unresolved_facility_list.csv)
+- [activities/surveillance/provenance/source-analysis/post_unresolved_district_summary_districtsafe.csv](../../activities/surveillance/provenance/source-analysis/post_unresolved_district_summary_districtsafe.csv)
+- [activities/surveillance/provenance/source-analysis/post_unresolved_facility_list_districtsafe.csv](../../activities/surveillance/provenance/source-analysis/post_unresolved_facility_list_districtsafe.csv)
+- [activities/surveillance/provenance/source-analysis/post_unresolved_district_summary.csv](../../activities/surveillance/provenance/source-analysis/post_unresolved_district_summary.csv)
+- [activities/surveillance/provenance/source-analysis/post_unresolved_facility_list.csv](../../activities/surveillance/provenance/source-analysis/post_unresolved_facility_list.csv)
 
 Suggested next curation flow:
 
@@ -163,7 +163,7 @@ Suggested next curation flow:
 
 ## 9) Sanity run (2026-06-25) — merge integrity after script refresh
 
-Executed `provenance/merge_malaria_post_pre_2023.sql` and ran parity checks against source tables.
+Executed [`provenance/merge_malaria_post_pre_2023.sql`](../merge_malaria_post_pre_2023.sql) and ran parity checks against source tables.
 
 - Base counts:
   - `external.malaria_data_pre_2023`: `780,471`
@@ -264,7 +264,7 @@ GIS/stratification surface quality:
 Minimal analytics contract (implemented):
 
 - One MV only: `analytics.mv_hf_catchments_surface`
-  - built by: `provenance/hf_catchments_analytics_surface.sql`
+  - built by: [`provenance/hf_catchments_analytics_surface.sql`](../hf_catchments_analytics_surface.sql)
   - one row per `catchment_id` (keeps source row grain)
   - deterministic facility resolution:
     - primary: `hf_code`
@@ -311,16 +311,16 @@ Minimal analytics contract (implemented):
   - Potentially non-matching key domains (`uid` vs `code` vs numeric `id`) mean join safety must be validated by coverage/duplicate checks.
   - This pass is intentionally **not materialized**; context is persisted as documentation only.
 - Immediate reuse rule:
-  - CHV modeling context is now routed through `provenance/repository-bootstrap/initial-info.md` + `activities/iccm/archive/project-context/iccm_project_context.md`, but this section remains as source-structure fallback.
+  - CHV modeling context is now routed through [`provenance/repository-bootstrap/initial-info.md`](initial-info.md) + [`activities/iccm/archive/project-context/iccm_project_context.md`](../../activities/iccm/archive/project-context/iccm_project_context.md), but this section remains as source-structure fallback.
   - Reuse this section instead of re-running metadata scans before operational/supervision split modeling.
 
 ## 12) Catchment integrity pass artifact (no-MV)
 
 - Script used:
-  - [`provenance/check_catchment_surface_integrity.sql`](/home/hamza/datarun_analytics/provenance/check_catchment_surface_integrity.sql)
+  - [`provenance/check_catchment_surface_integrity.sql`](../check_catchment_surface_integrity.sql)
 - Run result snapshot:
-  - [catchment_integrity_check_2026-06-25.md](/home/hamza/datarun_analytics/provenance/catchment_integrity_check_2026-06-25.md) (historical run before MV build)
-  - [catchment_integrity_check_2026-06-25_mv-present.md](/home/hamza/datarun_analytics/provenance/catchment_integrity_check_2026-06-25_mv-present.md)
+  - [catchment_integrity_check_2026-06-25.md](../catchment_integrity_check_2026-06-25.md) (historical run before MV build)
+  - [catchment_integrity_check_2026-06-25_mv-present.md](../catchment_integrity_check_2026-06-25_mv-present.md)
 - Latest run highlights:
   - `C02 catchment_id_unique`: PASS (`120,982` rows, unique catchment_id).
   - `C10 source_resolved_deterministic`: PASS (`110,898` resolved).
@@ -332,9 +332,9 @@ Minimal analytics contract (implemented):
 ## 13) First BI metric surface (malaria + catchments)
 
 - Script used:
-  - [`provenance/build_malaria_analytics_fact_surface.sql`](/home/hamza/datarun_analytics/provenance/build_malaria_analytics_fact_surface.sql)
+  - [`provenance/build_malaria_analytics_fact_surface.sql`](../build_malaria_analytics_fact_surface.sql)
 - Run snapshot:
-  - [malaria_analytics_fact_surface_build_2026-06-25.md](/home/hamza/datarun_analytics/provenance/malaria_analytics_fact_surface_build_2026-06-25.md)
+  - [malaria_analytics_fact_surface_build_2026-06-25.md](../malaria_analytics_fact_surface_build_2026-06-25.md)
 - New production MVs:
   - `analytics.mv_hf_facility_surface`
     - one row per resolved facility code from catchments surface

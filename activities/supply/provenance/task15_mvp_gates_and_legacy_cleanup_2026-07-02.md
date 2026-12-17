@@ -53,8 +53,8 @@ Historical object:
 
 Archived scripts:
 
-- [18_build_supply_routine_hf_bridge_review.sql](/home/hamza/datarun_analytics/activities/supply/archive/2026-07-02_combined_authority_input_retired/18_build_supply_routine_hf_bridge_review.sql)
-- [19_check_supply_routine_hf_bridge_review.sql](/home/hamza/datarun_analytics/activities/supply/archive/2026-07-02_combined_authority_input_retired/19_check_supply_routine_hf_bridge_review.sql)
+- [18_build_supply_routine_hf_bridge_review.sql](../archive/2026-07-02_combined_authority_input_retired/18_build_supply_routine_hf_bridge_review.sql)
+- [19_check_supply_routine_hf_bridge_review.sql](../archive/2026-07-02_combined_authority_input_retired/19_check_supply_routine_hf_bridge_review.sql)
 
 The review table is removal-bound. Current bridge evidence comes from
 `ref_core.target_list` plus `ref_core.identifier_bridge` checks. It does not
@@ -90,8 +90,8 @@ Interpretation:
 
 Added script:
 
-- [26_check_supply_legacy_removal_dependencies.sql](/home/hamza/datarun_analytics/activities/supply/scripts/26_check_supply_legacy_removal_dependencies.sql)
-- [30_drop_supply_removal_bound_objects.sql](/home/hamza/datarun_analytics/activities/supply/scripts/30_drop_supply_removal_bound_objects.sql)
+- [26_check_supply_legacy_removal_dependencies.sql](../scripts/26_check_supply_legacy_removal_dependencies.sql)
+- [30_drop_supply_removal_bound_objects.sql](../scripts/30_drop_supply_removal_bound_objects.sql)
 
 Removal-bound objects dropped from `datarun_meta`:
 

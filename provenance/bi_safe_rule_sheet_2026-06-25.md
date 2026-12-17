@@ -70,7 +70,7 @@ Population methodology for continuity:
 
 ## 6) Superset handoff reference
 
-Use [`provenance/malaria_superset_handoff_2026-06-25.md`](/home/hamza/datarun_analytics/provenance/malaria_superset_handoff_2026-06-25.md) as the execution playbook for moving this surface into Superset.
+Use [`provenance/malaria_superset_handoff_2026-06-25.md`](malaria_superset_handoff_2026-06-25.md) as the execution playbook for moving this surface into Superset.
 
 - Build order:
   - create BI-safe views

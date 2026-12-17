@@ -164,8 +164,8 @@ Refresh in this order after accepted supply and surveillance inputs are ready:
 
 1. build/rebuild the HF inventory layers and semantic products;
 2. refresh `surveillance.malaria_hf_period_fact`;
-3. run `74_build_supply_hf_malaria_service_alignment.sql`;
-4. run `75_check_supply_hf_malaria_service_alignment.sql`; and
+3. run [`74_build_supply_hf_malaria_service_alignment.sql`](../../scripts/74_build_supply_hf_malaria_service_alignment.sql);
+4. run [`75_check_supply_hf_malaria_service_alignment.sql`](../../scripts/75_check_supply_hf_malaria_service_alignment.sql); and
 5. refresh Superset metadata only when the projection schema or metrics change.
 
 The build is idempotent and the check script raises an exception on invariant

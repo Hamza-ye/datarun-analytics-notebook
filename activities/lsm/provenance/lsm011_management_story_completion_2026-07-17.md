@@ -117,7 +117,7 @@ the completed source advance and replayed the full repository-owned sequential
 refresh. Record-count equality alone is therefore not treated as proof that an
 Airbyte job has finished applying its values.
 
-The accepted replay then passed `20_check_lsm_management_story.sql` with 1,445
+The accepted replay then passed [`20_check_lsm_management_story.sql`](../scripts/20_check_lsm_management_story.sql) with 1,445
 field-risk rows conserving 2,506 inspections, 427 larval-positive inspections,
 420 positive inspections with intervention, 127 mL Temphos, and 25,282 g growth
 regulator. Current campaign progress is:

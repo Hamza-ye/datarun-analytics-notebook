@@ -64,12 +64,12 @@ being rerun.
 
 | fact | current source |
 | --- | --- |
-| AMDD must be reference-first: planned DataRun context comes before observed rows. | [AMDD_CAMPAIGN_SOURCE_AUTHORITY_WORKSHEET.md](/home/hamza/datarun_analytics/upstream/AMDD_CAMPAIGN_SOURCE_AUTHORITY_WORKSHEET.md) |
-| Inventory/ledger work requires a separate contract for signs, stocktake selection, windows, reconciliation, and accepted input projections. | [REFERENCE_LIST_LAYERING_CONTRACT.md](/home/hamza/datarun_analytics/upstream/REFERENCE_LIST_LAYERING_CONTRACT.md) |
-| Current AMDD observed/status path is the 53/54 pair. | [53_build_supply_amdd_campaign_observed_detail.sql](/home/hamza/datarun_analytics/activities/supply/scripts/53_build_supply_amdd_campaign_observed_detail.sql), [54_check_supply_amdd_campaign_observed_detail.sql](/home/hamza/datarun_analytics/activities/supply/scripts/54_check_supply_amdd_campaign_observed_detail.sql) |
-| Product/base-unit meaning comes from the current supply product/unit bridge. | [SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md](/home/hamza/datarun_analytics/activities/supply/contracts/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md) |
-| Routine inventory is accepted only for routine surfaces and must not consume AMDD/campaign projections. Its shape is precedent only. | [SUPPLY_ROUTINE_INVENTORY_LEDGER_HANDOFF_CONTRACT.md](/home/hamza/datarun_analytics/activities/supply/contracts/SUPPLY_ROUTINE_INVENTORY_LEDGER_HANDOFF_CONTRACT.md) |
-| Old AMDD source-lane and product projections are evidence until explicitly reused or superseded. | [WORK_SCHEMA_DISPOSITION_AUDIT.md](/home/hamza/datarun_analytics/upstream/WORK_SCHEMA_DISPOSITION_AUDIT.md) |
+| AMDD must be reference-first: planned DataRun context comes before observed rows. | [AMDD_CAMPAIGN_SOURCE_AUTHORITY_WORKSHEET.md](../../../upstream/AMDD_CAMPAIGN_SOURCE_AUTHORITY_WORKSHEET.md) |
+| Inventory/ledger work requires a separate contract for signs, stocktake selection, windows, reconciliation, and accepted input projections. | [REFERENCE_LIST_LAYERING_CONTRACT.md](../../../upstream/REFERENCE_LIST_LAYERING_CONTRACT.md) |
+| Current AMDD observed/status path is the 53/54 pair. | [53_build_supply_amdd_campaign_observed_detail.sql](../scripts/53_build_supply_amdd_campaign_observed_detail.sql), [54_check_supply_amdd_campaign_observed_detail.sql](../scripts/54_check_supply_amdd_campaign_observed_detail.sql) |
+| Product/base-unit meaning comes from the current supply product/unit bridge. | [SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md](../contracts/SUPPLY_PRODUCT_UNIT_BRIDGE_CONTRACT.md) |
+| Routine inventory is accepted only for routine surfaces and must not consume AMDD/campaign projections. Its shape is precedent only. | [SUPPLY_ROUTINE_INVENTORY_LEDGER_HANDOFF_CONTRACT.md](../contracts/SUPPLY_ROUTINE_INVENTORY_LEDGER_HANDOFF_CONTRACT.md) |
+| Old AMDD source-lane and product projections are evidence until explicitly reused or superseded. | [WORK_SCHEMA_DISPOSITION_AUDIT.md](../../../upstream/WORK_SCHEMA_DISPOSITION_AUDIT.md) |
 
 Current 53/54 database outputs:
 
@@ -107,9 +107,9 @@ These must not become active inventory inputs by accident:
 
 | artifact | current handling |
 | --- | --- |
-| `49_profile_supply_amdd_hf_holder_source_lanes.sql` | Evidence/profile only. |
-| `50_build_supply_amdd_hf_holder_observed_detail.sql` and `51_check_supply_amdd_hf_holder_observed_detail.sql` | Parked HF-holder-only build/check pair; predates mixed stocktake holder classification. Do not execute for new inventory work. |
-| `52_profile_supply_amdd_observed_reference_consumption.sql` | Evidence/profile for the current 53/54 path. |
+| [`49_profile_supply_amdd_hf_holder_source_lanes.sql`](../scripts/49_profile_supply_amdd_hf_holder_source_lanes.sql) | Evidence/profile only. |
+| [`50_build_supply_amdd_hf_holder_observed_detail.sql`](../scripts/50_build_supply_amdd_hf_holder_observed_detail.sql) and [`51_check_supply_amdd_hf_holder_observed_detail.sql`](../scripts/51_check_supply_amdd_hf_holder_observed_detail.sql) | Parked HF-holder-only build/check pair; predates mixed stocktake holder classification. Do not execute for new inventory work. |
+| [`52_profile_supply_amdd_observed_reference_consumption.sql`](../scripts/52_profile_supply_amdd_observed_reference_consumption.sql) | Evidence/profile for the current 53/54 path. |
 | `supply_work.supply_campaign_team_movement_authority_projection` | Checked domain candidate and evidence. Not a ledger, stock balance, closeout, or final custody policy. |
 | `supply_work.supply_campaign_team_movement_product_quantity_projection` | Checked product-aware campaign movement candidate. Do not use as the primary AMDD inventory input unless the new contract explicitly reconciles it with 53/54. |
 | `disbursement_invoice_903`, `inbound_receipt_902`, `stock_transfer_905` | Parked middle/first chain templates until target-holder, store-point, and selectable-team relationships are accepted for that slice. |
@@ -235,14 +235,14 @@ Wave 4: Stocktake policy acceptance.
 
 Status as of 2026-07-12: accepted. Task34 profile was rerun against the
 ref-aware surface and the current product bridge. The accepted contract is
-[SUPPLY_AMDD_STOCKTAKE_SNAPSHOT_SELECTION_CONTRACT.md](/home/hamza/datarun_analytics/activities/supply/contracts/SUPPLY_AMDD_STOCKTAKE_SNAPSHOT_SELECTION_CONTRACT.md).
+[SUPPLY_AMDD_STOCKTAKE_SNAPSHOT_SELECTION_CONTRACT.md](../contracts/SUPPLY_AMDD_STOCKTAKE_SNAPSHOT_SELECTION_CONTRACT.md).
 
 Wave 5: Selected stocktake build and checks.
 
 Status as of 2026-07-12: complete. The build/check pair is
-[59_build_supply_amdd_stocktake_snapshot_selection.sql](/home/hamza/datarun_analytics/activities/supply/scripts/59_build_supply_amdd_stocktake_snapshot_selection.sql)
+[59_build_supply_amdd_stocktake_snapshot_selection.sql](../scripts/59_build_supply_amdd_stocktake_snapshot_selection.sql)
 and
-[60_check_supply_amdd_stocktake_snapshot_selection.sql](/home/hamza/datarun_analytics/activities/supply/scripts/60_check_supply_amdd_stocktake_snapshot_selection.sql).
+[60_check_supply_amdd_stocktake_snapshot_selection.sql](../scripts/60_check_supply_amdd_stocktake_snapshot_selection.sql).
 The persistent outputs are:
 
 ```text
@@ -307,7 +307,7 @@ layers.
 ### Task 32: AMDD Inventory Input Profile
 
 Status: complete. See
-[task32_amdd_inventory_accountability_input_profile_2026-07-09.md](/home/hamza/datarun_analytics/activities/supply/provenance/task32_amdd_inventory_accountability_input_profile_2026-07-09.md).
+[task32_amdd_inventory_accountability_input_profile_2026-07-09.md](task32_amdd_inventory_accountability_input_profile_2026-07-09.md).
 
 Create:
 
@@ -333,7 +333,7 @@ cases surface as issue/status rows or upstream patch work.
 ### Task 33: AMDD Inventory/Accountability Candidate Build
 
 Status: complete. See
-[task33_amdd_inventory_accountability_handoff_2026-07-10.md](/home/hamza/datarun_analytics/activities/supply/provenance/task33_amdd_inventory_accountability_handoff_2026-07-10.md).
+[task33_amdd_inventory_accountability_handoff_2026-07-10.md](task33_amdd_inventory_accountability_handoff_2026-07-10.md).
 
 Create:
 
@@ -371,9 +371,9 @@ reconciliation or stocktake-selection work.
 
 Status: complete. Profile complete, policy contract accepted, build/check
 passed. See
-[task34_amdd_stocktake_snapshot_policy_profile_2026-07-10.md](/home/hamza/datarun_analytics/activities/supply/provenance/task34_amdd_stocktake_snapshot_policy_profile_2026-07-10.md).
+[task34_amdd_stocktake_snapshot_policy_profile_2026-07-10.md](task34_amdd_stocktake_snapshot_policy_profile_2026-07-10.md).
 The build note is
-[task34_amdd_stocktake_snapshot_selection_build_2026-07-12.md](/home/hamza/datarun_analytics/activities/supply/provenance/task34_amdd_stocktake_snapshot_selection_build_2026-07-12.md).
+[task34_amdd_stocktake_snapshot_selection_build_2026-07-12.md](task34_amdd_stocktake_snapshot_selection_build_2026-07-12.md).
 
 Accepted decision: AMDD stocktake selection chooses one submission-level
 snapshot per `stocktake_holder_role + stocktake_holder_uid + product_key +
@@ -403,9 +403,9 @@ supply_work.supply_amdd_stocktake_snapshot_selection_source
 ### Task 35: AMDD Accountability/Reconciliation Candidate
 
 Status: complete. Contract accepted and build/check passed. See
-[SUPPLY_AMDD_RECONCILIATION_ACCOUNTABILITY_CANDIDATE_CONTRACT.md](/home/hamza/datarun_analytics/activities/supply/contracts/SUPPLY_AMDD_RECONCILIATION_ACCOUNTABILITY_CANDIDATE_CONTRACT.md).
+[SUPPLY_AMDD_RECONCILIATION_ACCOUNTABILITY_CANDIDATE_CONTRACT.md](../contracts/SUPPLY_AMDD_RECONCILIATION_ACCOUNTABILITY_CANDIDATE_CONTRACT.md).
 Build note:
-[task35_amdd_reconciliation_accountability_candidate_2026-07-12.md](/home/hamza/datarun_analytics/activities/supply/provenance/task35_amdd_reconciliation_accountability_candidate_2026-07-12.md).
+[task35_amdd_reconciliation_accountability_candidate_2026-07-12.md](task35_amdd_reconciliation_accountability_candidate_2026-07-12.md).
 
 Created:
 
@@ -490,8 +490,8 @@ balances or overwrite routine inferred values.
 
 After the AMDD inventory/accountability candidate lands, update:
 
-- `activities/supply/README.md`;
-- `upstream/WORK_SCHEMA_DISPOSITION_AUDIT.md`;
+- [`activities/supply/README.md`](../README.md);
+- [`upstream/WORK_SCHEMA_DISPOSITION_AUDIT.md`](../../../upstream/WORK_SCHEMA_DISPOSITION_AUDIT.md);
 - relevant provenance notes, especially the task29 handoff list status;
 - contract references;
 - comments on any old SQL that remains parked/evidence-only.

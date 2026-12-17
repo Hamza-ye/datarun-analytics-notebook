@@ -8,8 +8,8 @@ Created object:
 
 Scripts:
 
-- [05_build_supply_regular_assignment_roster.sql](/home/hamza/datarun_analytics/scripts/supply/05_build_supply_regular_assignment_roster.sql)
-- [06_check_supply_regular_assignment_roster.sql](/home/hamza/datarun_analytics/scripts/supply/06_check_supply_regular_assignment_roster.sql)
+- [05_build_supply_regular_assignment_roster.sql](05_build_supply_regular_assignment_roster.sql)
+- [06_check_supply_regular_assignment_roster.sql](06_check_supply_regular_assignment_roster.sql)
 
 ## Result
 

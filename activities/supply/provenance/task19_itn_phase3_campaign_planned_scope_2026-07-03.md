@@ -8,7 +8,7 @@ Created object:
 
 Script:
 
-- [33_profile_itn_phase3_campaign_planned_scope.sql](/home/hamza/datarun_analytics/activities/supply/scripts/33_profile_itn_phase3_campaign_planned_scope.sql)
+- [33_profile_itn_phase3_campaign_planned_scope.sql](../scripts/33_profile_itn_phase3_campaign_planned_scope.sql)
 
 ## Purpose
 

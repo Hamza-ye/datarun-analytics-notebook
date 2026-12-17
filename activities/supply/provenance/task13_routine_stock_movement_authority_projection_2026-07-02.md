@@ -8,8 +8,8 @@ Created object:
 
 Scripts:
 
-- [24_build_supply_routine_stock_movement_authority_projection.sql](/home/hamza/datarun_analytics/activities/supply/scripts/24_build_supply_routine_stock_movement_authority_projection.sql)
-- [25_check_supply_routine_stock_movement_authority_projection.sql](/home/hamza/datarun_analytics/activities/supply/scripts/25_check_supply_routine_stock_movement_authority_projection.sql)
+- [24_build_supply_routine_stock_movement_authority_projection.sql](../scripts/24_build_supply_routine_stock_movement_authority_projection.sql)
+- [25_check_supply_routine_stock_movement_authority_projection.sql](../scripts/25_check_supply_routine_stock_movement_authority_projection.sql)
 
 ## Purpose
 

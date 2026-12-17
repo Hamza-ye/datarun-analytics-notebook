@@ -16,8 +16,8 @@ Materialized view:
 
 Scripts:
 
-- [build_malaria_hf_period_facts.sql](/home/hamza/datarun_analytics/provenance/build_malaria_hf_period_facts.sql)
-- [check_malaria_hf_period_facts.sql](/home/hamza/datarun_analytics/provenance/check_malaria_hf_period_facts.sql)
+- [build_malaria_hf_period_facts.sql](build_malaria_hf_period_facts.sql)
+- [check_malaria_hf_period_facts.sql](check_malaria_hf_period_facts.sql)
 
 Source-normalized input:
 

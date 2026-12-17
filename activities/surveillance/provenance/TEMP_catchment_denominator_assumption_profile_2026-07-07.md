@@ -10,7 +10,7 @@ durable contract.
 Superseded range note: this temporary profile describes the then-current
 `2020-2026` denominator surface. Later on 2026-07-07, the accepted denominator
 range was expanded to `2018-2026`; see
-`population_denominator_range_expansion_2026-07-07.md`.
+[`population_denominator_range_expansion_2026-07-07.md`](population_denominator_range_expansion_2026-07-07.md).
 
 ## Main Instruction
 

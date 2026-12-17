@@ -4,7 +4,7 @@ Date: 2026-06-29
 
 Script:
 
-- [01_profile_supply_context.sql](/home/hamza/datarun_analytics/scripts/supply/01_profile_supply_context.sql)
+- [01_profile_supply_context.sql](01_profile_supply_context.sql)
 
 No database objects were created.
 

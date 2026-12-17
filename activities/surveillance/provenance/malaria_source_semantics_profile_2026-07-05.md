@@ -7,7 +7,7 @@ Status: evidence profile with review outcome recorded; not an active contract.
 Purpose: profile the malaria source tables before accepting or encoding the
 metric extraction rule for `surveillance_audit.malaria_period_source`.
 
-This profile is intentionally kept in `provenance/`. The active surveillance
+This profile is intentionally kept in [`provenance/`](./). The active surveillance
 guide is the source for the accepted rule; SQL implementation should conform to
 that active rule, not to this profile directly.
 
@@ -22,9 +22,9 @@ Review outcome recorded on 2026-07-05:
 
 Implementation outcome recorded on 2026-07-05:
 
-- `07_build_malaria_period_source.sql` carries source-normalized
+- [`07_build_malaria_period_source.sql`](../scripts/07_build_malaria_period_source.sql) carries source-normalized
   `confirmed_cases`, `rdt_examined_total`, and `mic_examined_total`.
-- `02_refresh_surveillance_canonical.sql` projects those core fields directly
+- [`02_refresh_surveillance_canonical.sql`](../scripts/02_refresh_surveillance_canonical.sql) projects those core fields directly
   into `surveillance.malaria_hf_period_fact`.
 - The 2026-07-05 refresh validated pre source-shape parity, post external
   parity, source-to-HF fact parity, district aggregate parity, and schema split
@@ -44,15 +44,15 @@ Build surface checked during the profile:
 
 SQL evidence:
 
-- `activities/surveillance/scripts/07_build_malaria_period_source.sql`
-- `activities/surveillance/scripts/08_check_malaria_period_source.sql`
+- [`activities/surveillance/scripts/07_build_malaria_period_source.sql`](../scripts/07_build_malaria_period_source.sql)
+- [`activities/surveillance/scripts/08_check_malaria_period_source.sql`](../scripts/08_check_malaria_period_source.sql)
 
 The profile queries were read-only against `datarun_meta`; the implementation
 outcome above was appended after the repair and refresh.
 
 ## Pre-Repair Extraction Behavior
 
-At profile time, `07_build_malaria_period_source.sql` built pre-2023 core totals
+At profile time, [`07_build_malaria_period_source.sql`](../scripts/07_build_malaria_period_source.sql) built pre-2023 core totals
 from only class IDs `1, 3, 4, 6`.
 
 Those classes are:
@@ -264,7 +264,7 @@ The source repair needs to include the HF-period fact projection, not only
 `surveillance_audit.malaria_period_source`.
 
 Before repair, fact projection behavior in
-`02_refresh_surveillance_canonical.sql` derived:
+[`02_refresh_surveillance_canonical.sql`](../scripts/02_refresh_surveillance_canonical.sql) derived:
 
 ```text
 rdt_positive_total =
@@ -473,7 +473,7 @@ district context is not fully resolved.
 ## Non-Decisions
 
 This profile does not replace the active source rule in
-`activities/surveillance/contracts/MALARIA_SOURCE_METRIC_CONTRACT.md`.
+[`activities/surveillance/contracts/MALARIA_SOURCE_METRIC_CONTRACT.md`](../contracts/MALARIA_SOURCE_METRIC_CONTRACT.md).
 
 This profile does not change the unresolved post-facility policy.
 

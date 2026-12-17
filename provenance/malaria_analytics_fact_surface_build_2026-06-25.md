@@ -4,7 +4,7 @@ Date: 2026-06-25
 
 Source script:
 
-- `provenance/build_malaria_analytics_fact_surface.sql`
+- [`provenance/build_malaria_analytics_fact_surface.sql`](build_malaria_analytics_fact_surface.sql)
 
 Execution command:
 

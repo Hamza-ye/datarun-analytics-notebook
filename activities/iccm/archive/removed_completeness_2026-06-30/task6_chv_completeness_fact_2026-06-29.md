@@ -8,8 +8,8 @@ Database object created:
 
 Scripts:
 
-- [09_build_chv_completeness_fact.sql](/home/hamza/datarun_analytics/scripts/iccm/09_build_chv_completeness_fact.sql)
-- [10_check_chv_completeness_fact.sql](/home/hamza/datarun_analytics/scripts/iccm/10_check_chv_completeness_fact.sql)
+- [09_build_chv_completeness_fact.sql](09_build_chv_completeness_fact.sql)
+- [10_check_chv_completeness_fact.sql](10_check_chv_completeness_fact.sql)
 
 ## Build Decision
 

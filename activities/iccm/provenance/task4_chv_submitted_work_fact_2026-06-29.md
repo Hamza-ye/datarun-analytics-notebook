@@ -8,8 +8,8 @@ Database object created:
 
 Scripts:
 
-- [05_build_chv_submitted_work_fact.sql](/home/hamza/datarun_analytics/scripts/iccm/05_build_chv_submitted_work_fact.sql)
-- [06_check_chv_submitted_work_fact.sql](/home/hamza/datarun_analytics/scripts/iccm/06_check_chv_submitted_work_fact.sql)
+- [05_build_chv_submitted_work_fact.sql](../archive/2026-07-02_pre_upstream_contract_work/05_build_chv_submitted_work_fact.sql)
+- [06_check_chv_submitted_work_fact.sql](../archive/2026-07-02_pre_upstream_contract_work/06_check_chv_submitted_work_fact.sql)
 
 ## Build Decision
 

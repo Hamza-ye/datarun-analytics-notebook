@@ -71,7 +71,7 @@ Task36 must not consume:
 ## Required Input Standing
 
 The current profiled standing from
-`63_profile_supply_amdd_routine_negative_interface.sql` is evidence, not a
+[`63_profile_supply_amdd_routine_negative_interface.sql`](../scripts/63_profile_supply_amdd_routine_negative_interface.sql) is evidence, not a
 permanent threshold:
 
 | evidence | count |

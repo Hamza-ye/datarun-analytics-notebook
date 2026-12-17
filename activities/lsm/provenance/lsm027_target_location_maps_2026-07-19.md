@@ -83,4 +83,4 @@ ssh -o BatchMode=yes nmcp@k8s-api.lab \
 
 The chart creator validates existing accepted charts on replay and does not
 change dashboards. The one-time base-map repair is retained separately in
-`repair_lsm_geospatial_base_map_once.py`.
+[`repair_lsm_geospatial_base_map_once.py`](../dashboards/repair_lsm_geospatial_base_map_once.py).

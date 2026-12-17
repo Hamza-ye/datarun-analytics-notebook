@@ -51,7 +51,7 @@ So the comparison is the campaign-time raw view against the reviewed record. It 
 | 2 | 128,256 | 124,295 | 480,995 | 921,693 |
 | 3 | 179,348 | 176,128 | 721,247 | 1,387,154 |
 
-Every figure equals itn004's conformed totals.
+Every figure equals [itn004](itn004_household_history_plan_and_dec2024_lineage_2026-11-21.md)'s conformed totals.
 
 ## Phase 1 against the operation room
 
@@ -64,7 +64,7 @@ Every figure equals itn004's conformed totals.
 | Villages with nets within one of the room's | | 6,815 of 7,301 (93%) |
 
 The kept nets on target villages (398,607) plus the 923 kept nets on household localities that are not targets (42
-of them, itn005) give the record's 399,530.
+of them, [itn005](itn005_dec2024_validation_2026-11-21.md)) give the record's 399,530.
 
 **Last status against our current state** (phase 1):
 
@@ -83,7 +83,7 @@ of them, itn005) give the record's 399,530.
 
 - **The 50 "full" villages that stay "in progress"** have no DONE visit anywhere in the reviewed record. The
   snapshot's "full" came from a report the record does not hold. The review concentrated on quantities, duplicates and
-  unsent reports, not statuses (itn004).
+  unsent reports, not statuses ([itn004](itn004_household_history_plan_and_dec2024_lineage_2026-11-21.md)).
 - **"notargeting" covers our REASSIGNED and MERGED** ("closed elsewhere"), as the record's status mapping does.
 - **The 50 "done" villages without a room status** fit reports that arrived after the snapshot.
 
@@ -102,7 +102,7 @@ Measured with the family rule then in force (the son's household new beside a fa
 | 3 | 179,348 | 3,220 | 2,783 (86%) | 12,773 (7.3%) |
 
 Candidate flags only, without the plausibility flags. The card and name checks carry the catch, as the Dec 2024
-review's own flags followed card numbers (itn005).
+review's own flags followed card numbers ([itn005](itn005_dec2024_validation_2026-11-21.md)).
 
 - **Family split, tightened.** On the first run, "the son's household new" flagged 15,019 phase-1 households (15%),
   because every phase-1 household was new. "The son's household new beside a father on the list" names the split the
@@ -120,6 +120,6 @@ review's own flags followed card numbers (itn005).
   shown apart (`flag_family_split_son_new`). Not every pre-loaded list had the planners' exclusion pass, and the
   split rule is new in 2026, so the count is a metric in any campaign (contract, Household candidate flags). The
   counts above remain as evidence of how many rows each reading flags.
-- **Nets rule:** Dec 2024 mostly rounded odd sizes up (itn005). The 2026 rule follows the 2026 target list (itn002).
+- **Nets rule:** Dec 2024 mostly rounded odd sizes up ([itn005](itn005_dec2024_validation_2026-11-21.md)). The 2026 rule follows the 2026 target list ([itn002](itn002_planning_documents_vs_datarun_2026-11-19.md)).
 
 **Run time:** about 18 minutes, mostly the upload. `--from-build` rebuilds the analytics alone in about 4.

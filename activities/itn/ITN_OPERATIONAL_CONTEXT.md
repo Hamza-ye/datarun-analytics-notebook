@@ -183,7 +183,7 @@ team–warehouse links. (owner)
   district code + number (owner). In 2026, from route edition 7 on, it is the
   team code itself. Supervisor teams are coded `S`, the phase digit and the
   route's supervisor number, and their names carry the number (`مشرف 125`).
-  Earlier editions numbered teams differently (itn002). (owner; DataRun,
+  Earlier editions numbered teams differently ([itn002](provenance/itn002_planning_documents_vs_datarun_2026-11-19.md)). (owner; DataRun,
   measured 2026-11-24)
 - DataRun is the operational authority. Route editions are snapshots; when
   operations change the plan they update assignments or

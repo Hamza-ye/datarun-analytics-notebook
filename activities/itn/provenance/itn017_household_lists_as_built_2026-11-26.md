@@ -57,7 +57,7 @@ The match covers all 324,541 entries. The row table, with keys and no names, is
 
 - **Every entry matches a known source row.** No entry is unexplained.
 - **No entry traces to a household its campaign's review removed.**
-  - 5 come from Hajjah planning rows with no past household: households the Dec 2023 record lacks (itn004).
+  - 5 come from Hajjah planning rows with no past household: households the Dec 2023 record lacks ([itn004](itn004_household_history_plan_and_dec2024_lineage_2026-11-21.md)).
   - 659 Amran and Hajjah entries are households recorded twice in the source. DataRun holds each once, and the Oct 2022
     review kept one copy.
 - **49 entries sit on a locality other than their source row's,** each a documented re-code:

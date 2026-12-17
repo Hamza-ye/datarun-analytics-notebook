@@ -60,9 +60,9 @@ enough prior denominator-qualified observations. Rows still remain
 
 After rebuilding the surveillance surfaces:
 
-- `03_check_surveillance_canonical.sql`
-- `18_check_malaria_hf_period_alert_signal.sql`
-- `20_check_malaria_hf_period_dashboard_v2_cache.sql`
+- [`03_check_surveillance_canonical.sql`](../scripts/03_check_surveillance_canonical.sql)
+- [`18_check_malaria_hf_period_alert_signal.sql`](../scripts/18_check_malaria_hf_period_alert_signal.sql)
+- [`20_check_malaria_hf_period_dashboard_v2_cache.sql`](../scripts/20_check_malaria_hf_period_dashboard_v2_cache.sql)
 - baseline profile by year, especially 2021 and 2022
 - Dashboard V2 chart filter inspection for source/year hard filters
 
@@ -80,10 +80,10 @@ split cleanup/check path.
 
 Key validation checks passed:
 
-- `03_check_surveillance_canonical.sql`
-- `18_check_malaria_hf_period_alert_signal.sql`
-- `20_check_malaria_hf_period_dashboard_v2_cache.sql`
-- `16_check_surveillance_schema_split.sql`
+- [`03_check_surveillance_canonical.sql`](../scripts/03_check_surveillance_canonical.sql)
+- [`18_check_malaria_hf_period_alert_signal.sql`](../scripts/18_check_malaria_hf_period_alert_signal.sql)
+- [`20_check_malaria_hf_period_dashboard_v2_cache.sql`](../scripts/20_check_malaria_hf_period_dashboard_v2_cache.sql)
+- [`16_check_surveillance_schema_split.sql`](../scripts/16_check_surveillance_schema_split.sql)
 
 Rebuilt denominator layer counts:
 

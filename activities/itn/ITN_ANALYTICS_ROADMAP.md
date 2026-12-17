@@ -157,7 +157,7 @@ and nothing is stored that a sibling relation can compute.
 - **No real-time streaming.** "Live" means as of the last sync plus the refresh
   cycle.
 - **No write-back from Excel.** The review workbook's import path stays future
-  work in `upstream/data_submission_review/`.
+  work in [`upstream/data_submission_review/`](../../upstream/data_submission_review/).
 - **No platform bug fixes.** Mobile and server issues go to the platform agents.
 
 ## Users and user stories
@@ -206,7 +206,7 @@ Works the post-phase review pass.
 ### Edge cases the design must survive
 
 - **Repeat visits.** A locality can have several reports (IN_PROGRESS then
-  DONE). Because no team can edit after sync (itn009), a later visit arrives as
+  DONE). Because no team can edit after sync ([itn009](provenance/itn009_itns2026_synced_configuration_2026-11-24.md)), a later visit arrives as
   a new submission.
 - **Other statuses.** REASSIGNED to another team, MERGED, CANCELLED with a
   reason, RESCHEDULED.
@@ -313,14 +313,14 @@ to D below stay the record of what was built and its acceptance criteria.
 
 | # | Work | State | Needs first | Next step |
 | --- | --- | --- | --- | --- |
-| W1 | **Repair after a sync, for every activity** | Built, and used on 2026-12-14 to restore the LSM and dengue facts: [repair_surfaces.sh](../../upstream/operations/repair_surfaces.sh), with lists for the shared reference layer, LSM and dengue ([itn021](provenance/itn021_readiness_run_2026-12-14.md)) | — | Nothing scheduled: dashboards on the LSM and dengue facts are hardly opened (itn021), so run it by hand when one is needed, or before relying on them. ITN repairs itself |
+| W1 | **Repair after a sync, for every activity** | Built, and used on 2026-12-14 to restore the LSM and dengue facts: [repair_surfaces.sh](../../upstream/operations/repair_surfaces.sh), with lists for the shared reference layer, LSM and dengue ([itn021](provenance/itn021_readiness_run_2026-12-14.md)) | — | Nothing scheduled: dashboards on the LSM and dengue facts are hardly opened ([itn021](provenance/itn021_readiness_run_2026-12-14.md)), so run it by hand when one is needed, or before relying on them. ITN repairs itself |
 | W2 | **Household metrics,** a focused pass | Questions ranked from past campaigns ([itn024](provenance/itn024_household_metrics_questions_2026-12-15.md)). Built 2026-12-17: listed households served or without record (`itn_list_entry`), households fewer than listed, nets above and below the rule, one mark for households to check | — | Try them on the review copy and Dec 2024 with the operation room; then W3 |
 | W3 | **Metrics for each level:** warehouse, district, governorate, team, village, household | Needs design | W2 | One table of candidate metrics per level (nets, people, progress, reporting percentages and others), each with how it adds up from the level below. Contents stay open until then |
 | W4 | **Management reporting** that opens from the important figures down to the detail (takes over B10). What lasts from here is the data sources it needs; the first version built on them is then edited in Superset | Needs design | W3, and W6 for the form it takes | Sketch the separate but connected views: campaign progress, warehouses, teams by day and village, team and warehouse metrics, households; levels as sections or tabs, each filtering the others |
 | W5 | **Team and supervisor assessment** | Feasible, measured on Dec 2024 ([itn022](provenance/itn022_team_supervisor_assessment_2026-12-14.md)). Users' first names on teams and supervisors: done 2026-12-14 | W2 for data quality; C3 for two of the supervisor forms | Design the team card and the supervisor's own duties, after Q15 |
 | W6 | **Ways to deliver reports** beside live Excel and the generated deck | Needs investigation | — | Compare a link that builds the latest workbook on each visit, richer web reports, better alternatives to generated PowerPoint, and tools we could host on one of the VMs, each with its upkeep |
 | W7 | **Edits and DataRun's submission journal** | Cleared values handled 2026-12-15, with the rows edits removed. The journal is a moving pilot ([itn023](provenance/itn023_submission_journal_feasibility_2026-12-14.md)) | Q17 to Q19 for the history view | The edit-history view. No migration |
-| W8 | **A switchable source of submitted values** | Done 2026-12-15: [step 15](scripts/15_build_itn_submission.sql) is the only place the source is read; every fact is unchanged on both test campaigns (itn023) | — | When DataRun stops filling `data_submission`, rewrite that step on the source that replaces it |
+| W8 | **A switchable source of submitted values** | Done 2026-12-15: [step 15](scripts/15_build_itn_submission.sql) is the only place the source is read; every fact is unchanged on both test campaigns ([itn023](provenance/itn023_submission_journal_feasibility_2026-12-14.md)) | — | When DataRun stops filling `data_submission`, rewrite that step on the source that replaces it |
 | W9 | **Our own 2026 list replaces the uploaded one** (backlog) | Not started. Starts from the baseline (A8, `itn_list_household`), not the planners' files | The planners' exclusion criteria, read from their marks in the planning files | Mark exclusions by those criteria. On this list only, two rules from management: exclude a son's household where the father's is listed in the same village, and mark names repeated within a team. Then the data-run-api agent replaces DataRun's list with it. Users are already linked, so entries may be on phones: how to retire them is that agent's design (owner, 2026-12-17) |
 
 **Order.** The main line is W2, W3, W4. W6 runs beside it and has to answer before W4 is built, because the tool
@@ -339,7 +339,7 @@ shapes the design. W5's card follows W2.
 | --- | --- | --- | --- | --- |
 | A1 | **Synced configuration profile:** [00_profile_itns2026_topology.sql](scripts/00_profile_itns2026_topology.sql) and [itn009](provenance/itn009_itns2026_synced_configuration_2026-11-24.md) | Done for configuration | — | Re-run after the owner's production fixes and once day 1 is set. When submissions arrive, add the grain counts: assignments per locality, visits per assignment, household rows per visit. |
 | A2 | **ITN analytics contract,** [ITN_OPERATIONAL_ANALYTICS_CONTRACT.md](ITN_OPERATIONAL_ANALYTICS_CONTRACT.md) | Done: accepted 2026-11-24 | A1 | It fixes the points listed after this table. |
-| A3 | **Input interface and context,** `itn_assignment_context` | Done: built 2026-11-24 ([itn011](provenance/itn011_itn_work_build_2026-11-24.md)) | A2 | One row per active locality assignment, unique on the assignment uid. Phase, planned nets and planned people come from `properties_map`. Per-phase totals match itn009. The 2 assignments without plan fields are listed. Supervisor comes through `team_managed_teams` and warehouse through the level-4 assignments. Officer code and phase dates come from the tracked inputs. `plan_source` is recorded. |
+| A3 | **Input interface and context,** `itn_assignment_context` | Done: built 2026-11-24 ([itn011](provenance/itn011_itn_work_build_2026-11-24.md)) | A2 | One row per active locality assignment, unique on the assignment uid. Phase, planned nets and planned people come from `properties_map`. Per-phase totals match [itn009](provenance/itn009_itns2026_synced_configuration_2026-11-24.md). The 2 assignments without plan fields are listed. Supervisor comes through `team_managed_teams` and warehouse through the level-4 assignments. Officer code and phase dates come from the tracked inputs. `plan_source` is recorded. |
 | A4 | **Two facts:** `itn_visit_fact` and `itn_household_fact` | Done 2026-11-24: passes A5 ([itn011](provenance/itn011_itn_work_build_2026-11-24.md)) | A2, A3 | See the A4 conditions after this table. |
 | A5 | **Rehearsal set:** a generator that writes contract-shaped rows into a rehearsal schema, never `public`, plus the 13 staging fixtures | Built 2026-11-24 (`itn.py rehearsal`); B-level cases added with B1. Past campaigns replayed on the 2026 route since 2026-11-25 ([itn012](provenance/itn012_past_campaign_replay_2026-11-25.md)); Dec 2024 replayed on its own configuration is compared with the operation room's summaries ([itn013](provenance/itn013_dec2024_replay_validation_2026-11-25.md)) | A2 | The cases are listed after this table. Every metric has at least one case with a known answer. A cross-grain check confirms that campaign, locality and household sums agree. An officer list with a duplicated team must fail its check. |
 | A6 | **One refresh command and its schedule** | Done 2026-11-24: `itn_refresh()`, timer installed on postgresql.lab, every 10 minutes ([itn011](provenance/itn011_itn_work_build_2026-11-24.md)) | A4 | See the A6 conditions after this table. |
@@ -422,7 +422,7 @@ and L5 then run phase by phase in start order, phase 1 first.
 - each phase's day-1 date: from `itn_parameter`, else the day of its first counted upload;
 - the rule that sets a locality's current status;
 - the filter for household rows removed by edits;
-- the metric catalogue for the itn001 section 8 questions kept, with one home
+- the metric catalogue for the [itn001](provenance/itn001_orientation_checkpoint_2026-11-18.md) section 8 questions kept, with one home
   per metric;
 - pace in localities, households and nets side by side;
 - the definition of "as of";
@@ -525,8 +525,8 @@ and L5 then run phase by phase in start order, phase 1 first.
 
 ### Phase C: stock and supervision (once the forms carry data)
 
-The forms are configured (itn009). Team nets by day and warehouse balances were
-followed in the field in earlier campaigns (itn001 section 5), so C1 and C2 are
+The forms are configured ([itn009](provenance/itn009_itns2026_synced_configuration_2026-11-24.md)). Team nets by day and warehouse balances were
+followed in the field in earlier campaigns ([itn001](provenance/itn001_orientation_checkpoint_2026-11-18.md) section 5), so C1 and C2 are
 used while teams are in the field. Until data arrives in the forms, they are
 built and tested on earlier campaigns' stock and supervision records replayed
 on the 2026 configuration, as the test-data guardrail sets out (owner,
@@ -544,8 +544,8 @@ on the 2026 configuration, as the test-data guardrail sets out (owner,
 | --- | --- | --- | --- | --- |
 | D1 | **Review pass support:** flagged rows filtered from the facts, plus a review workbook via [data_submission_review](../../upstream/data_submission_review/README.md) | P1 | B4, B5 | Every flagged row is included with its lineage. There is no write-back. |
 | D2 | **Phase and campaign reports:** a bilingual deck and a dashboard page | P1 | B1–B5 | Plan against achieved, coverage and a quality summary. Late uploads keep changing the numbers, so each report is frozen with its "as of" time. Delivered within [7] days of each phase's end and [14] days of the campaign's. |
-| D3 | **Locality lineage and exclusion impact:** each past campaign's plan, households recorded and kept, how the 2026 lists trace to them, the exclusions' impact, and the past localities the 2026 route left out | P1. Built 2026-11-26: `itn_locality_lineage` on the live surface, from the extracts, the conformed histories and the candidate lists ([itn016](provenance/itn016_locality_lineage_2026-11-26.md)). Since A8 L6 its 2026 side reads the baseline `itn_list_household`, and the past side includes Oct 2022 | A3; the extracts ([itn003](provenance/itn003_legacy_sources_2026-11-20.md)) and conformed histories (itn004–itn008) | Each 2026 list traces to its source and base campaign; the localities with the largest cuts, and the past localities left off the route by district, are listed. A 2026 list row is traced to the past row it was copied from by that row's key; outputs stay aggregates by locality. |
-| D4 | **Historical insights pass:** past campaigns' own metrics, as a focused pass of its own: history per locality, pace, name and list-matching issues, data-entry patterns by user (as codes). Read from the conformed histories (itn004–itn008) on each campaign's own structure, starting from the locality lineage (D3); the replays mapped onto the 2026 route are test data, not this model. Presentation follows in the design pass (owner, 2026-11-26) | P2 | Owner go-ahead | Comparisons by locality code and aggregate only, never by household key across campaigns. |
+| D3 | **Locality lineage and exclusion impact:** each past campaign's plan, households recorded and kept, how the 2026 lists trace to them, the exclusions' impact, and the past localities the 2026 route left out | P1. Built 2026-11-26: `itn_locality_lineage` on the live surface, from the extracts, the conformed histories and the candidate lists ([itn016](provenance/itn016_locality_lineage_2026-11-26.md)). Since A8 L6 its 2026 side reads the baseline `itn_list_household`, and the past side includes Oct 2022 | A3; the extracts ([itn003](provenance/itn003_legacy_sources_2026-11-20.md)) and conformed histories ([itn004](provenance/itn004_household_history_plan_and_dec2024_lineage_2026-11-21.md)–[itn008](provenance/itn008_dec2021_validation_2026-11-21.md)) | Each 2026 list traces to its source and base campaign; the localities with the largest cuts, and the past localities left off the route by district, are listed. A 2026 list row is traced to the past row it was copied from by that row's key; outputs stay aggregates by locality. |
+| D4 | **Historical insights pass:** past campaigns' own metrics, as a focused pass of its own: history per locality, pace, name and list-matching issues, data-entry patterns by user (as codes). Read from the conformed histories ([itn004](provenance/itn004_household_history_plan_and_dec2024_lineage_2026-11-21.md)–[itn008](provenance/itn008_dec2021_validation_2026-11-21.md)) on each campaign's own structure, starting from the locality lineage (D3); the replays mapped onto the 2026 route are test data, not this model. Presentation follows in the design pass (owner, 2026-11-26) | P2 | Owner go-ahead | Comparisons by locality code and aggregate only, never by household key across campaigns. |
 
 **Definition of done for P0:** real submissions reach the dashboard, the
 workbooks and the briefing within the latency target, every check passes, and
@@ -571,7 +571,7 @@ The targets are proposals for the owner to confirm.
 | --- | --- | --- | --- |
 | Q1 | Where do plan quantities live? | Owner | **Answered:** `assignment.properties_map` (`phase`, `itns`, `population`), read only through `itn_assignment_context` |
 | Q2 | Each phase's day-1 date | Owner | **Not blocking.** Not known yet: first execution possibly 18 or 20 Dec, and phase 2 may run before phase 1 (owner, 2026-12-14). Each phase starts itself from its first counted upload unless a `phase_start` row is entered (contract, Calendar) |
-| Q3 | Which stock and supervision forms are used? | Owner | **Answered:** configured (itn009). The owner is checking the permissions on the warehouse movement form. |
+| Q3 | Which stock and supervision forms are used? | Owner | **Answered:** configured ([itn009](provenance/itn009_itns2026_synced_configuration_2026-11-24.md)). The owner is checking the permissions on the warehouse movement form. |
 | Q4 | How many nets for odd household sizes of five and more? | Owner | **Answered:** half the people rounded up (5 people, 3 nets), which the 2026 plan's totals fit, until the owner says otherwise (owner, 2026-12-17; [itn024](provenance/itn024_household_metrics_questions_2026-12-15.md)) |
 | Q5 | Are coupon serials unique campaign-wide or per booklet? | Owner | **Answered:** campaign-wide on paper, but typed by hand with many errors, so a repeat is a lead, never proof ([operational context](ITN_OPERATIONAL_CONTEXT.md)). The card checks stay within a locality, plus the same team, card and name across localities |
 | Q6 | Do the "children" fields mean under 5? | Owner | **Answered:** yes, under five (owner, 2026-11-25) |
@@ -589,8 +589,8 @@ The targets are proposals for the owner to confirm.
 | --- | --- | --- | --- | --- |
 | Q14 | Who in management reads the report, on what (phone, laptop, printed), in which language, and what do they decide from it? | Owner, management | W4, W6 | None: it shapes the design |
 | Q15 | What is the assessment for: help during the campaign, an end-of-campaign evaluation, or choosing teams next time? Who sees it, and do supervisors see their own? | Owner | W5's card | Help during the campaign, seen by the operation room only |
-| Q16 | Which household questions does the operation room act on the same day, and which wait for the review? | Operation room | W2 | Same day: listed households without a record in finished villages, and the strong duplicate checks. Review: the rest (itn024) |
-| Q17 | Which DataRun version with editing screens is expected? The server repository shows none yet (itn023) | Owner | W7 | Plan the campaign without them |
+| Q16 | Which household questions does the operation room act on the same day, and which wait for the review? | Operation room | W2 | Same day: listed households without a record in finished villages, and the strong duplicate checks. Review: the rest ([itn024](provenance/itn024_household_metrics_questions_2026-12-15.md)) |
+| Q17 | Which DataRun version with editing screens is expected? The server repository shows none yet ([itn023](provenance/itn023_submission_journal_feasibility_2026-12-14.md)) | Owner | W7 | Plan the campaign without them |
 | Q18 | Does the journal's sync stay, and who may see who edited what? | Owner | W7's history view | It stays; readers get a derived view, not the documents |
 | Q19 | Where does staff record that a flagged household was checked and is fine? | Owner, operation room | W2, W7 | The officer's workbook |
 

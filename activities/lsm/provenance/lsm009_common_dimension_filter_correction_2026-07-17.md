@@ -10,7 +10,7 @@ serving grains, charts, and dashboard layout were outside the change.
 
 ## Database Evidence
 
-`15_build_lsm_management_filter_composition.sql` now exposes an explicit field
+[`15_build_lsm_management_filter_composition.sql`](../scripts/15_build_lsm_management_filter_composition.sql) now exposes an explicit field
 team only on `field_work` rows of the submission-status dashboard composition.
 All 523 current field-work rows resolve that field-team label; supervisor and
 larvicide reporting rows do not receive a false field-team identity.
@@ -18,7 +18,7 @@ larvicide reporting rows do not receive a false field-team identity.
 The quality dashboard composition derives `workday_date` from the configured
 activity start date and current metadata workday order. Current quality rows
 reconcile as 539 on 2026-07-15, 24 on 2026-07-16, and 17 with no applicable
-workday. `16_check_lsm_management_filter_composition.sql` passed remotely with
+workday. [`16_check_lsm_management_filter_composition.sql`](../scripts/16_check_lsm_management_filter_composition.sql) passed remotely with
 all six dashboard compositions preserving their base serving row counts.
 
 ## Superset Result

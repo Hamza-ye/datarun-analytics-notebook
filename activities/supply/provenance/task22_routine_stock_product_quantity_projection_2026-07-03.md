@@ -24,11 +24,11 @@ mart, campaign closeout rule, or stock-balance reconciliation.
 
 Build:
 
-[38_build_supply_routine_stock_product_quantity_projection.sql](/home/hamza/datarun_analytics/activities/supply/scripts/38_build_supply_routine_stock_product_quantity_projection.sql)
+[38_build_supply_routine_stock_product_quantity_projection.sql](../scripts/38_build_supply_routine_stock_product_quantity_projection.sql)
 
 Check:
 
-[39_check_supply_routine_stock_product_quantity_projection.sql](/home/hamza/datarun_analytics/activities/supply/scripts/39_check_supply_routine_stock_product_quantity_projection.sql)
+[39_check_supply_routine_stock_product_quantity_projection.sql](../scripts/39_check_supply_routine_stock_product_quantity_projection.sql)
 
 Database table:
 

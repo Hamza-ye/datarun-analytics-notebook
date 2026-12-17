@@ -3,7 +3,7 @@
 Date: 2026-07-02
 
 Status: parked third-slice downstream-candidate worksheet under
-[REFERENCE_LIST_LAYERING_CONTRACT.md](/home/hamza/datarun_analytics/upstream/REFERENCE_LIST_LAYERING_CONTRACT.md).
+[REFERENCE_LIST_LAYERING_CONTRACT.md](REFERENCE_LIST_LAYERING_CONTRACT.md).
 
 This document applies the generic reference-layer mechanism to expected monthly
 HF stocktake reporting. It is evidence for the reusable
@@ -74,9 +74,9 @@ It does not answer:
 
 ## Generated Candidate Inputs
 
-- [../supply/27_profile_supply_hf_reporting_completeness_slice.sql](/home/hamza/datarun_analytics/activities/supply/scripts/27_profile_supply_hf_reporting_completeness_slice.sql)
-- [../supply/28_build_supply_hf_reporting_completeness_mvp.sql](/home/hamza/datarun_analytics/activities/supply/scripts/28_build_supply_hf_reporting_completeness_mvp.sql)
-- [../supply/29_check_supply_hf_reporting_completeness_mvp.sql](/home/hamza/datarun_analytics/activities/supply/scripts/29_check_supply_hf_reporting_completeness_mvp.sql)
+- [../supply/27_profile_supply_hf_reporting_completeness_slice.sql](../activities/supply/scripts/27_profile_supply_hf_reporting_completeness_slice.sql)
+- [../supply/28_build_supply_hf_reporting_completeness_mvp.sql](../activities/supply/scripts/28_build_supply_hf_reporting_completeness_mvp.sql)
+- [../supply/29_check_supply_hf_reporting_completeness_mvp.sql](../activities/supply/scripts/29_check_supply_hf_reporting_completeness_mvp.sql)
 
 Generated objects:
 
