@@ -299,7 +299,7 @@ class Generator:
                   'childrenmalecount': int(details.get('children_male', 1 if people >= 3 else 0)),
                   'childrenfemalecount': int(details.get('children_female', 1 if people >= 4 else 0)),
                   'pregnantwomen': int(details.get('pregnant', 0)), 'displacedresidentscount': 0,
-                  'itns': int(details.get('nets', (people + 1) // 2))}  # the rule: half, rounded up
+                  'itns': int(details.get('nets', 2 if people == 3 else max(1, people // 2)))}  # the planners' rule
         payload = []
         for i in range(n + removed):
             hid = f'{uid}H{i:03d}'

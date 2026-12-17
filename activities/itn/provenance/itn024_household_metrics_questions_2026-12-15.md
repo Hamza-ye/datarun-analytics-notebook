@@ -25,15 +25,18 @@ trace. So it is a list of villages to call, then of names to ask about.
 
 ### 2. Did each household get the right number of nets?
 
-The answer depends on a rule that is not settled for odd sizes of five and more (Q4).
+It depends on the rule for odd sizes of five and more, now settled as the planners' (Q4):
 
-- **Our check rounds down** (5 people, 2 nets), as the 2026 target list does per household ([itn002](itn002_planning_documents_vs_datarun_2026-11-19.md)).
-- **The 2026 plan fits rounding up.** On the 324,859 households of the 2026 baseline, rounding up gives 0.5224 nets per
-  person and rounding down 0.4866. The plan has 0.5221. The difference is about 99,000 nets.
-- **Past teams did both:** up for 82% of such households in Dec 2024 and 4% in Mar 2024.
+- **The planners' 2026 target list rounds down** per household: 5 people get 2 nets in 95% of households, 7 get 3 in
+  97% ([itn002](itn002_planning_documents_vs_datarun_2026-11-19.md#L80)). This is the rule (owner, 2026-12-17).
+- **Past teams did both:** they gave the higher number to 82% of such households in Dec 2024 (all governorates but
+  Al Jawf) and to 4% in Mar 2024.
+- **The plan in DataRun does not settle it.** Its overall nets per person (0.522) is closer to rounding up the 2026
+  households (0.522) than down (0.487), but it counts more people than our lists hold, and village by village it fits
+  neither rule. An earlier version of this note read it as the plan rounding up; that was wrong.
 
-So the check raised 31% of Dec 2024's households for following another rule. Nets above and below the rule, counted in
-nets, say more than flagged households, and add up at every level.
+So in Dec 2024 the check raised 31% of households for following the other rounding. Nets above and below the rule,
+counted in nets, say more than flagged households, and add up at every level.
 
 ### 3. Was a household recorded twice, or made up?
 
@@ -48,7 +51,7 @@ The share of flagged rows the review removed separates the checks. The base rate
 | Same name, people and nets | 5,701 | 47% |
 | Same name | 7,372 | 38% |
 | Name reused by the team | 600 | 37% |
-| Same card | 17,683 | 29%, and 61% of all removals |
+| Same card | 17,683 | 29%, and 61% of all removals; with different names mostly a mistyped card ([itn014](itn014_household_matching_2026-11-25.md#L29)), so it stays out of the one mark to check (owner) |
 | Very large; identical numbers | 6,963 | 4 to 5% |
 | Nets off the rule; father and son; one person; high under-5 or pregnant share; no or all female; new but listed | 0.1 to 31% of rows each | about 2%, the base rate |
 
@@ -58,9 +61,13 @@ Half of a true duplicate pair is kept, so 50% is close to perfect. The last line
 
 People by group: under five (12.8% in Dec 2024), pregnant (2.3%), displaced (0.5%), male and female. Sums at every level.
 
-### 5. Do the numbers look real?
+### 5. Do a household's numbers look believable?
 
-The checks of the last line above describe an area or a team, not a household: rates to compare, never a list to call.
+One person, a very large household, many under-fives or pregnant women, no women or only women, identical numbers in
+one report. In Dec 2024 the review removed these households no more often than any other (2%), so on its own such a
+mark is mostly a false alarm; across a team or a village, a share far above its neighbours' can still point at a
+problem. The reviewers may not have checked these at all. All of them are kept: households are now followed during
+distribution, not only in the review afterwards (owner, 2026-12-17).
 
 ## What to measure, and how it adds up
 
@@ -91,16 +98,16 @@ and "recorded, to check".
 
 ## Built (2026-12-17)
 
-The three data sources above, with the nets rule rounded up (owner, 2026-12-17). Measured as built:
+The three data sources above, with the planners' nets rule and without the same card alone in the one mark (owner,
+2026-12-17). Measured as built:
 
 | Dec 2024 | Value |
 | --- | --- |
 | Listed households without record, in villages reported done | 31,939, in 3,479 villages |
 | Households fewer than listed, in villages reported done | 14,982 |
-| Households to check | 23,810 (5.8% of rows), holding 83% of the rows the review removed; 29% of them were removed |
-| Households off the nets rule, rounded up | 8.4% (31% when rounded down); 5,353 nets above it, 33,250 below |
+| Households to check | 13,284 (3.2% of rows), holding 69% of the rows the review removed; 44% of them were removed |
+| Households off the nets rule | 30.7%: 122,497 nets above it, mostly one more net for an odd size, and 6,965 below |
 
 Villages count as done here only when every share reports DONE, which is why the first figure differs slightly from
 the evidence above. On the review copy the households are matched to the list by name, so few are without record
 (1,673) by construction. The rehearsal has 56 cases and 180 expectations, all met.
-

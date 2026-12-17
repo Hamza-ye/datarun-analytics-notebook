@@ -155,11 +155,12 @@ family_row AS (  -- one row per household: a middle generation can be both a son
 )
 SELECT x.*,
        -- nets against the rule, in nets, so they add up at every level
-       CASE WHEN x.population > 0 THEN (x.population + 1) / 2 END AS nets_by_rule,
-       CASE WHEN x.population > 0 THEN greatest(x.nets - (x.population + 1) / 2, 0) END AS nets_above_rule,
-       CASE WHEN x.population > 0 THEN greatest((x.population + 1) / 2 - x.nets, 0) END AS nets_below_rule,
-       -- one mark from the checks that point at a household: of the rows each raised in Dec 2024, 29% to 86% were
-       -- removed by the review, against 2% of all rows (itn024). The others describe an area or a team.
+       CASE WHEN x.population > 0 THEN CASE WHEN x.population = 3 THEN 2 ELSE greatest(1, x.population / 2) END END AS nets_by_rule,
+       CASE WHEN x.population > 0 THEN greatest(x.nets - CASE WHEN x.population = 3 THEN 2 ELSE greatest(1, x.population / 2) END, 0) END AS nets_above_rule,
+       CASE WHEN x.population > 0 THEN greatest(CASE WHEN x.population = 3 THEN 2 ELSE greatest(1, x.population / 2) END - x.nets, 0) END AS nets_below_rule,
+       -- one mark from the checks that point at a household: of the rows each raised in Dec 2024, 37% to 86% were
+       -- removed by the review, against 2% of all rows (itn024). The same card alone is left out: with different
+       -- names it is mostly a mistyped card (owner, 2026-12-17). Every check stays a column of its own.
        (cardinality(r.reasons) > 0) AS to_check,
        array_to_string(r.reasons, ', ') AS check_reasons
 FROM (
@@ -174,8 +175,10 @@ SELECT
     (coalesce(n.population, 0) = 0 OR coalesce(n.nets, 0) = 0) AS flag_zero,
     (n.population = 1) AS flag_one_person,
     coalesce(n.population > p.size_large, false) AS flag_large,
-    -- the 2026 rule: half the people rounded up, which the plan's totals fit (owner, 2026-12-15; itn024)
-    (n.population > 0 AND n.nets IS DISTINCT FROM (n.population + 1) / 2) AS flag_nets_rule,
+    -- the planners' 2026 rule: half the people rounded down, at least one, 2 for 3 people (owner, 2026-12-17; itn002)
+    (n.population > 0
+     AND n.nets IS DISTINCT FROM CASE WHEN n.population = 3 THEN 2 ELSE greatest(1, n.population / 2) END)
+        AS flag_nets_rule,
     coalesce(n.population > 0 AND (coalesce(n.children_male, 0) + coalesce(n.children_female, 0))::numeric
              / n.population > p.under5_high, false) AS flag_under5_high,
     coalesce(n.population > 0 AND coalesce(n.pregnant_women, 0)::numeric / n.population > p.pregnant_high, false)
@@ -239,8 +242,7 @@ CROSS JOIN LATERAL (
                CASE WHEN x.flag_card_name_tier1 THEN 'card_name_tier1' END,
                CASE WHEN x.flag_name_and_counts THEN 'name_and_counts' END,
                CASE WHEN x.flag_name_tier3 THEN 'name_tier3' END,
-               CASE WHEN x.flag_name_reused_by_team THEN 'name_reused_by_team' END,
-               CASE WHEN x.flag_card_tier2 THEN 'card_tier2' END], NULL) AS reasons
+               CASE WHEN x.flag_name_reused_by_team THEN 'name_reused_by_team' END], NULL) AS reasons
 ) r;
 
 CREATE UNIQUE INDEX itn_household_fact_row_key ON :"tgt".itn_household_fact (household_row_id);
