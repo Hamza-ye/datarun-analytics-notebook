@@ -158,9 +158,7 @@ SELECT x.*,
        CASE WHEN x.population > 0 THEN CASE WHEN x.population = 3 THEN 2 ELSE greatest(1, x.population / 2) END END AS nets_by_rule,
        CASE WHEN x.population > 0 THEN greatest(x.nets - CASE WHEN x.population = 3 THEN 2 ELSE greatest(1, x.population / 2) END, 0) END AS nets_above_rule,
        CASE WHEN x.population > 0 THEN greatest(CASE WHEN x.population = 3 THEN 2 ELSE greatest(1, x.population / 2) END - x.nets, 0) END AS nets_below_rule,
-       -- one mark from the checks that point at a household: of the rows each raised in Dec 2024, 37% to 86% were
-       -- removed by the review, against 2% of all rows (itn024). The same card alone is left out: with different
-       -- names it is mostly a mistyped card (owner, 2026-12-17). Every check stays a column of its own.
+       -- one mark from the checks listed in the contract (Households to check)
        (cardinality(r.reasons) > 0) AS to_check,
        array_to_string(r.reasons, ', ') AS check_reasons
 FROM (
@@ -175,7 +173,7 @@ SELECT
     (coalesce(n.population, 0) = 0 OR coalesce(n.nets, 0) = 0) AS flag_zero,
     (n.population = 1) AS flag_one_person,
     coalesce(n.population > p.size_large, false) AS flag_large,
-    -- the planners' 2026 rule: half the people rounded down, at least one, 2 for 3 people (owner, 2026-12-17; itn002)
+    -- the nets rule (contract, Nets per household in 2026)
     (n.population > 0
      AND n.nets IS DISTINCT FROM CASE WHEN n.population = 3 THEN 2 ELSE greatest(1, n.population / 2) END)
         AS flag_nets_rule,
