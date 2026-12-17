@@ -262,7 +262,7 @@ def queries(kind, schema, officer):
                 sum(planned_people), sum(people_reached), round(sum(people_reached) / nullif(sum(planned_people), 0), 3),
                 coalesce(sum(greatest(spare_days, 0)), 0), coalesce(sum(least(spare_days, 0)), 0), sum(remaining_people)
                 FROM "{schema}".itn_team_progress GROUP BY 1, 2, 3, 4 ORDER BY 11, 2""",
-            'formats': [('teams_behind', 'cell', RED, '{teams_behind}>0'), ('short_days', 'cell', RED, '{short_days}<0')],
+            'formats': [('teams_behind', 'cell', RED, '{teams_behind}>0')],
         }, {
             'name': 'itn_piles', 'sheet': 'المخازن', 'columns': PILE_COLUMNS, 'relation': 'itn_stock_pile',
             'm': 'let\n' + source(schema, 'itn_stock_pile_v') +
@@ -308,8 +308,7 @@ def queries(kind, schema, officer):
         'sql': f"""SELECT {', '.join(TEAM_COLUMNS)} FROM "{schema}".itn_team_progress
             WHERE {sql_who} ORDER BY spare_days NULLS LAST""",
         'formats': [('reached_of_plan', 'cell', RED, behind.replace('{c}', '{reached_of_plan}')
-                     .replace('{expected}', '{expected_of_plan}')),
-                    ('spare_days', 'cell', RED, 'AND(ISNUMBER({spare_days}), {spare_days}<0)')],
+                     .replace('{expected}', '{expected_of_plan}'))],  # spare days stay a plain number (itn025)
     }, {
         'name': 'itn_piles', 'sheet': 'المخازن', 'columns': PILE_COLUMNS, 'relation': 'itn_stock_pile',
         'm': 'let\n' + source(schema, 'itn_stock_pile_v') +

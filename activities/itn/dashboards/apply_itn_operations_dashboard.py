@@ -82,6 +82,7 @@ DATASETS = {
               'الحصص التي لا يقبل داتا رن بلاغات منطقتها بعد (قاعدة بدء الاستقبال)؛ ولا يُحتسب فيها تأخر.')),
             ('overrunning', count_if('overrunning'), FromColumn('overrunning', *COUNT_OF)),
             ('left_behind', count_if('left_behind'), FromColumn('left_behind', *COUNT_OF)),
+            ('villages_attention', count_if('attention IS NOT NULL'), FromColumn('attention', *COUNT_OF)),
             ('planned_nets', 'SUM(planned_nets)', ('Planned nets of the shares (route plan).',
                                                    'الناموسيات المخططة للحصص (خطة خط السير).')),
             ('nets_given', 'SUM(nets_given)', ("Nets given on the shares, from their counted household rows.",
@@ -196,6 +197,7 @@ DATASETS = {
         'metrics': [
             ('teams', 'COUNT(*)', ('Field teams with a plan share.', 'الفرق الميدانية التي لها حصة في الخطة.')),
             ('teams_short', count_if('short_people'), FromColumn('short_people', *COUNT_OF)),
+            ('teams_behind', count_if('behind'), FromColumn('behind', *COUNT_OF)),
             ('teams_short_nets', count_if('short_nets'), FromColumn('short_nets', *COUNT_OF)),
             ('spare_days', 'SUM(GREATEST(spare_days, 0))',
              ('Days teams can spare, the sum of positive spare days: room to cover others.',

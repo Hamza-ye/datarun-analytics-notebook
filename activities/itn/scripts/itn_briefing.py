@@ -72,26 +72,30 @@ def load(src, tgt, phase):
         WHERE parameter LIKE 'plan_ratio%';""", src, tgt)}
     k = query(f"""SELECT count(*), count(*) FILTER (WHERE coverage_state = 'done'), count(*) FILTER (WHERE finished),
         count(*) FILTER (WHERE coverage_state = 'in progress'), count(*) FILTER (WHERE coverage_state = 'no report'),
-        count(*) FILTER (WHERE late_start), count(*) FILTER (WHERE overrunning), count(*) FILTER (WHERE left_behind),
+        count(*) FILTER (WHERE attention = 'left unfinished'), count(*) FILTER (WHERE attention = 'not reached, route over'),
+        count(*) FILTER (WHERE attention = 'done without households'),
         coalesce(sum(planned_nets), 0), coalesce(sum(nets_given), 0), coalesce(sum(planned_people), 0),
         coalesce(sum(people_reached), 0), coalesce(sum(households), 0), coalesce(sum(remaining_nets), 0),
         bool_and(uploads_open), coalesce(to_char(min(go_live_at) AT TIME ZONE 'Asia/Aden', 'YYYY-MM-DD HH24:MI'), '–')
         FROM "{tgt}".itn_locality_progress WHERE phase = {phase};""", src, tgt)[0]
-    keys = ['shares', 'done', 'finished', 'in_progress', 'no_report', 'late_start', 'overrunning', 'left_behind',
+    keys = ['shares', 'done', 'finished', 'in_progress', 'no_report', 'left_unfinished', 'not_reached', 'done_empty',
             'planned_nets', 'nets_given', 'planned_people', 'people_reached', 'households', 'remaining_nets']
     d['kpi'] = {key: num(v) for key, v in zip(keys, k)}
     d['kpi']['uploads_open'], d['kpi']['go_live'] = k[14] == 't', k[15]
     d['coverage'] = query(f"""SELECT district, coverage_state, count(*) FROM "{tgt}".itn_locality_progress
         WHERE phase = {phase} GROUP BY 1, 2 ORDER BY 1;""", src, tgt)
-    d['behind'] = query(f"""SELECT p.supervisor_team, coalesce(min(c.supervisor_name), ''), min(p.district),
-        count(*) FILTER (WHERE p.late_start), count(*) FILTER (WHERE p.overrunning),
-        count(*) FILTER (WHERE p.left_behind), coalesce(sum(p.remaining_nets) FILTER (WHERE p.late_start OR p.overrunning
-        OR p.left_behind), 0)
-        FROM "{tgt}".itn_locality_progress p
-        LEFT JOIN "{tgt}".itn_assignment_context c ON c.assignment_uid = p.share_key
-        WHERE p.phase = {phase} GROUP BY 1
-        HAVING count(*) FILTER (WHERE p.late_start OR p.overrunning OR p.left_behind) > 0
-        ORDER BY count(*) FILTER (WHERE p.late_start OR p.overrunning OR p.left_behind) DESC, 1 LIMIT 12;""", src, tgt)
+    # lateness belongs to the team: its running total against its route (itn025); a village only for its own reason
+    d['behind'] = query(f"""SELECT t.supervisor_team, coalesce(min(c.supervisor_name), ''), min(t.district),
+        count(DISTINCT t.team_uid), count(DISTINCT t.team_uid) FILTER (WHERE t.behind),
+        round(sum(t.people_reached) / nullif(sum(t.planned_people), 0), 3),
+        round(avg(t.expected_of_plan), 3), coalesce(max(v.villages), 0), coalesce(sum(t.remaining_nets), 0)
+        FROM "{tgt}".itn_team_progress t
+        LEFT JOIN (SELECT DISTINCT team_uid, supervisor_name FROM "{tgt}".itn_assignment_context) c USING (team_uid)
+        LEFT JOIN (SELECT supervisor_team, count(attention) AS villages FROM "{tgt}".itn_locality_progress
+                   WHERE phase = {phase} GROUP BY 1) v ON v.supervisor_team = t.supervisor_team
+        WHERE t.phase = {phase} GROUP BY 1
+        HAVING count(*) FILTER (WHERE t.behind) > 0 OR coalesce(max(v.villages), 0) > 0
+        ORDER BY count(*) FILTER (WHERE t.behind) DESC, coalesce(max(v.villages), 0) DESC, 1 LIMIT 12;""", src, tgt)
     d['quantities'] = query(f"""SELECT district, coalesce(sum(planned_nets), 0), coalesce(sum(nets_given), 0),
         coalesce(sum(planned_nets) FILTER (WHERE coverage_state = 'done'), 0),
         coalesce(sum(nets_given) FILTER (WHERE coverage_state = 'done'), 0),
@@ -101,14 +105,14 @@ def load(src, tgt, phase):
     d['teams'] = query(f"""SELECT count(*), count(*) FILTER (WHERE short_people), count(*) FILTER (WHERE short_nets),
         coalesce(sum(greatest(spare_days, 0)), 0), coalesce(sum(least(spare_days, 0)), 0),
         coalesce(sum(people_reached), 0), coalesce(sum(workdays), 0),
-        coalesce(percentile_cont(0.5) WITHIN GROUP (ORDER BY pace_against_past), 0),
+        count(*) FILTER (WHERE behind),
         coalesce(round(avg(days_left), 1), 0)
         FROM "{tgt}".itn_team_progress WHERE phase = {phase};""", src, tgt)[0]
-    d['short'] = query(f"""SELECT supervisor_team, count(*), count(*) FILTER (WHERE short_people),
+    d['short'] = query(f"""SELECT supervisor_team, count(*), count(*) FILTER (WHERE behind),
         coalesce(sum(greatest(spare_days, 0)), 0), coalesce(sum(least(spare_days, 0)), 0),
         coalesce(sum(remaining_people), 0)
         FROM "{tgt}".itn_team_progress WHERE phase = {phase} GROUP BY 1
-        ORDER BY sum(least(spare_days, 0)), 1 LIMIT 12;""", src, tgt)
+        ORDER BY count(*) FILTER (WHERE behind) DESC, sum(least(spare_days, 0)), 1 LIMIT 12;""", src, tgt)
     # The household flags and their labels, from itn_column_text (inputs/itn_column_descriptions.csv).
     d['flag_labels'] = {r[0]: (r[1], r[2]) for r in query(f"""SELECT column_name, label_en, label_ar
         FROM "{tgt}".itn_column_text WHERE relation = 'itn_household_fact' AND column_name LIKE 'flag\\_%'
@@ -261,16 +265,21 @@ def build(d, label):
                    swatches={(i, 0): c for i, (_, c) in enumerate(states)})
 
     s = deck.slide('Behind plan', 'المتأخرة عن الخطة')
-    deck.text(s, f'Late start / لم تبدأ في موعدها: {fmt(k["late_start"])}    ·    Overrunning / تجاوزت نهايتها: '
-                 f'{fmt(k["overrunning"])}    ·    Left behind / تُركت قبل إكمالها: {fmt(k["left_behind"])}',
-              Inches(0.5), Inches(1.1), Inches(12.3), Pt(16), bold=True)
+    t = [num(x) for x in d['teams']]
+    deck.text(s, f'Teams behind on their route / فرق متأخرة في مسارها: {fmt(t[7])} of {fmt(t[0])}    ·    '
+                 f'villages left unfinished / قرى تُركت: {fmt(k["left_unfinished"])}    ·    not reached, route over / '
+                 f'لم يُوصل إليها: {fmt(k["not_reached"])}    ·    done without households / منجزة بلا منازل: '
+                 f'{fmt(k["done_empty"])}',
+              Inches(0.5), Inches(1.1), Inches(12.3), Pt(15), bold=True, h=Inches(0.9))
     if not k['uploads_open']:
         deck.text(s, 'Uploads are not open yet, so nothing counts as late. / لم يبدأ استقبال البيانات بعد.',
                   Inches(0.5), Inches(1.7), Inches(12.3), Pt(14), colour=INK_SECONDARY)
     if d['behind']:
-        rows = [[r[0], r[1], r[2], fmt(num(r[3])), fmt(num(r[4])), fmt(num(r[5])), fmt(num(r[6]))] for r in d['behind']]
-        deck.table(s, ['Supervisor\nالمشرف', 'Name\nالاسم', 'District\nالمديرية', 'Late start\nلم تبدأ',
-                       'Overrunning\nتجاوزت', 'Left behind\nتُركت', 'Remaining nets\nالمتبقي'],
+        rows = [[r[0], r[1], r[2], fmt(num(r[3])), fmt(num(r[4])), fmt(num(r[5]), True), fmt(num(r[6]), True),
+                 fmt(num(r[7])), fmt(num(r[8]))] for r in d['behind']]
+        deck.table(s, ['Supervisor\nالمشرف', 'Name\nالاسم', 'District\nالمديرية', 'Teams\nالفرق', 'Behind\nمتأخرة',
+                       'Reached\nالمنجز', 'Expected\nالمتوقع', 'Villages to call\nقرى للاتصال',
+                       'Nets to give\nالمتبقي'],
                    rows, Inches(0.5), Inches(2.2), Inches(12.3), Inches(0.32), size=11)
 
     s = deck.slide('Quantities against plan', 'الكميات مقابل الخطة')
@@ -295,14 +304,14 @@ def build(d, label):
 
     s = deck.slide('Team pace and forecast', 'وتيرة الفرق والتوقع')
     t = [num(x) for x in d['teams']]
-    deck.text(s, f'Teams short of days / فرق لن تكمل: {fmt(t[1])} of {fmt(t[0])} (by nets: {fmt(t[2])})    ·    '
+    deck.text(s, f'Teams behind on their route / فرق متأخرة في مسارها: {fmt(t[7])} of {fmt(t[0])}    ·    '
                  f'spare days {t[3]:,.1f} · short days {t[4]:,.1f}    ·    people per team-day {fmt(ratio(t[5], t[6]))}'
-                 f' · median pace against past pace {t[7]:.2f} · average days left {t[8]:.1f}',
+                 f' · average days left {t[8]:.1f}',
               Inches(0.5), Inches(1.05), Inches(12.3), Pt(14), bold=True, h=Inches(0.9))
     if d['short']:
         rows = [[r[0], fmt(num(r[1])), fmt(num(r[2])), f'{num(r[3]):.1f}', f'{num(r[4]):.1f}', fmt(num(r[5]))]
                 for r in d['short']]
-        deck.table(s, ['Supervisor\nالمشرف', 'Teams\nالفرق', 'Short\nلن تكمل', 'Spare days\nأيام فائضة',
+        deck.table(s, ['Supervisor\nالمشرف', 'Teams\nالفرق', 'Behind\nمتأخرة', 'Spare days\nأيام فائضة',
                        'Short days\nأيام ناقصة', 'Remaining people\nالأفراد المتبقون'],
                    rows, Inches(0.5), Inches(2.2), Inches(12.3), Inches(0.32), size=11)
 
