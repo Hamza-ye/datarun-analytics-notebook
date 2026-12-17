@@ -46,8 +46,9 @@ People kept against people planned:
 - **Built on what the last campaign kept:** per village, the 2026 plan is a median 1.08 times the people the latest past
   campaign kept (10th to 90th percentile 0.90 to 1.09; correlation 0.98, against 0.89 with that campaign's plan). Its
   villages should be closer than past plans were.
-- **Still, 468 of 13,350 such villages are planned a third or more below** what the last campaign kept, and 43 half
-  or more above.
+- **468 of 13,350 such villages are planned a third or more below** what the last campaign kept, and 43 half or more
+  above. The planners' exclusions explain 210 of the 468 fully and 139 in part
+  ([lineage](itn016_locality_lineage_2026-11-26.md)); 119, about 14,500 people, have no exclusion.
 
 ## The villages sheet against the past coverage summaries
 
