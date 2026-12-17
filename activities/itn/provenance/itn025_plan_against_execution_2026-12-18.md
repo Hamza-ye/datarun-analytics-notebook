@@ -49,10 +49,40 @@ People kept against people planned:
 - **Still, 468 of 13,350 such villages are planned a third or more below** what the last campaign kept, and 43 half
   or more above.
 
+## The villages sheet against the past coverage summaries
+
+The past operation rooms kept one row per target village, in sheets named "خلاصة التغطية على مستوى المحلة" and
+"Facts" (Mar 2024: `.review/legacy/legacy-manual-summarize-ملف متابعة الناموسيات مارس 2024.xlsx`, kept outside the
+repository; earlier campaigns under other names). Their purpose holds: plan, what was done, status, days taken, who
+covered the village, quantities against plan, people by group, nets still needed or left over. Their files may be
+broken, colours included, and their formulas were pasted over as values, so they show what was wanted, not how to
+compute it. Tested on Dec 2024, as each evening's sheet would have shown it:
+
+| Evening of day | Late start | of which finished anyway | Overrunning | of which finished anyway |
+| --- | --- | --- | --- | --- |
+| 1 | 528 | 81% | 659 | 66% |
+| 2 | 769 | 83% | 1,015 | 64% |
+| 3 | 956 | 83% | 1,257 | 63% |
+| 4 | 1,065 | 79% | 1,474 | 59% |
+| 5 | 981 | 69%, all on day 6 | 1,414 | 48%, all on day 6 |
+| 6 | 395 never started | | 938 unfinished | |
+
+- **Lateness per village is mostly the team's order, until the last days.** About half of the villages flagged on
+  days 1 to 4 were done the next day.
+- **Plan bands per village mark the plan:** 79% of finished villages fall outside 90–105% of planned nets, 57% outside
+  80–120%.
+- **Villages taking more than one day are few:** 626 of 19,867 (3.2%), 498 of them given one day by the route.
+- **Report days:** uploads rarely come late (median 20 minutes, 2% over a day); a workday other than planned is common
+  (30%), mostly the team's order ([itn022](itn022_team_supervisor_assessment_2026-12-14.md)).
+
 ## What follows
 
 - **Measure:** a route's running total against its plan by day, in people and villages done; people reached against
   plan in finished villages, beside listed households without record ([itn024](itn024_household_metrics_questions_2026-12-15.md));
   each warehouse's nets given and still to give against its stock.
-- **Do not measure:** a team's single-day target; a team's pace as a judgement of the team; the route's day spacing.
+- **Do not measure:** a team's single-day target, or a village's; a team's pace as a judgement of the team; the
+  route's day spacing.
+- **Show numbers, not true or false:** percentages of plan and of list, days behind, so a follow-up officer reads the
+  size of a gap at a glance. Village lateness follows the team's running total; a village alone is flagged when its
+  team has moved on and left it, or at the end of the route. Plan bands colour only extreme villages.
 - **Limits:** most of the route evidence is Dec 2024; tolerances should be set again on 2026 phase 1.
