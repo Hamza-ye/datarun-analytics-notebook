@@ -299,7 +299,7 @@ class Generator:
                   'childrenmalecount': int(details.get('children_male', 1 if people >= 3 else 0)),
                   'childrenfemalecount': int(details.get('children_female', 1 if people >= 4 else 0)),
                   'pregnantwomen': int(details.get('pregnant', 0)), 'displacedresidentscount': 0,
-                  'itns': int(details.get('nets', 2 if people == 3 else max(1, people // 2)))}
+                  'itns': int(details.get('nets', (people + 1) // 2))}  # the rule: half, rounded up
         payload = []
         for i in range(n + removed):
             hid = f'{uid}H{i:03d}'
@@ -336,7 +336,11 @@ class Generator:
                 'assignment_uid': asg, 'received_at': ts(received) + '+00', 'started_at': ts(finished) + '+00'})
         if 'declared_test' in extras:
             self.declared.append(uid)
-        self.expect.append({'case': c['case'], 'uid': uid, 'expect': kv(c.get('expect')),
+        expect = kv(c.get('expect'))  # 'listed-N': the village's list size less N, known only once a village is taken
+        for k, w in expect.items():
+            if w.startswith('listed-'):
+                expect[k] = str(int(first['listed']) - int(w.split('-', 1)[1]))
+        self.expect.append({'case': c['case'], 'uid': uid, 'expect': expect, 'locality': loc_uid,
                             'planned_team': first['team_code'], 'visitor': visitor['team_code']})
 
     def fixtures(self):
@@ -552,12 +556,15 @@ FROM "{RTGT}".itn_visit_fact v JOIN "{RTGT}".itn_locality_progress p ON p.share_
 SELECT 'h', submission_uid, list_status, count(*)::text,
        count(*) FILTER (WHERE entry_locality_uid IS NOT NULL AND entry_locality_uid <> locality_uid)::text
 FROM "{RTGT}".itn_household_fact GROUP BY 1, 2, 3;
+SELECT 'e', locality_uid, count(*) FILTER (WHERE without_record)::text,
+       count(*) FILTER (WHERE similar_new_row_id IS NOT NULL)::text, count(*) FILTER (WHERE served)::text
+FROM "{RTGT}".itn_list_entry GROUP BY 2;
 SELECT 'p', h.submission_uid, count(DISTINCT p.side)::text
 FROM "{RTGT}".itn_household_pair p
 JOIN "{RTGT}".itn_household_fact h ON h.household_row_id IN (p.household_row_id_a, p.household_row_id_b)
 GROUP BY 1, 2;
 """
-    visits, households, shares, flags, pair_sides = {}, defaultdict(dict), {}, defaultdict(dict), {}
+    visits, households, shares, flags, pair_sides, entries = {}, defaultdict(dict), {}, defaultdict(dict), {}, {}
     cols = itn.psql(f"""SELECT string_agg(attname, ',' ORDER BY attnum) FROM pg_attribute
         WHERE attrelid = '"{RTGT}".itn_household_fact'::regclass AND attname LIKE 'flag\\_%' AND attnum > 0
           AND NOT attisdropped;""", RSRC, RTGT, tuples=True, readonly=True).strip().split(',')
@@ -573,6 +580,8 @@ GROUP BY 1, 2;
             shares[f[1]] = json.loads(f[2])
         elif f[0] == 'p':
             pair_sides[f[1]] = int(f[2])
+        elif f[0] == 'e':
+            entries[f[1]] = dict(zip(('without_record', 'similar_new', 'served'), map(int, f[2:])))
         elif f[0] == 'v':
             visits[f[1]] = dict(zip(('coverage', 'before_start', 'different_day', 'late_hours', 'clock_warning',
                                      'version_mapped', 'released', 'planned_team', 'team', 'rescheduled_to'), f[2:]))
@@ -608,6 +617,8 @@ GROUP BY 1, 2;
                 want = yes.get(want, want)
             elif key.startswith('flag_'):
                 got, want = flags.get(e['uid'], {}).get(key, 0), int(want)
+            elif key.startswith('entries_'):  # the village's listed households
+                got, want = entries.get(e['locality'], {}).get(key[len('entries_'):], 0), int(want)
             elif key == 'pair_sides':  # follow-up sides of the pairs its households are in
                 got, want = pair_sides.get(e['uid'], 0), int(want)
             elif key == 'planned_team':

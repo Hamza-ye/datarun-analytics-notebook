@@ -2,7 +2,7 @@
 
 Roadmap W2. Which questions about households matter, what past campaigns say about each, and what to measure. Evidence:
 Dec 2024 replayed on its own configuration (410,572 households, 8,381 removed by its review, own lists for 134,463
-households in finished villages), and the 2026 baseline. Counts only. What is proposed here is not built yet.
+households in finished villages), and the 2026 baseline. Counts only. Built on 2026-12-17: see the last section.
 
 ## The questions, in order of what they are worth
 
@@ -88,3 +88,19 @@ and "recorded, to check".
 - Dec 2024's lists were not reviewed as the 2026 ones were, so 2026's share without a record should be lower.
 - The review removed mostly duplicates and false names. Father and son splits are a 2026 rule it did not apply, so its
   removals say nothing about them.
+
+## Built (2026-12-17)
+
+The three data sources above, with the nets rule rounded up (owner, 2026-12-17). Measured as built:
+
+| Dec 2024 | Value |
+| --- | --- |
+| Listed households without record, in villages reported done | 31,939, in 3,479 villages |
+| Households fewer than listed, in villages reported done | 14,982 |
+| Households to check | 23,810 (5.8% of rows), holding 83% of the rows the review removed; 29% of them were removed |
+| Households off the nets rule, rounded up | 8.4% (31% when rounded down); 5,353 nets above it, 33,250 below |
+
+Villages count as done here only when every share reports DONE, which is why the first figure differs slightly from
+the evidence above. On the review copy the households are matched to the list by name, so few are without record
+(1,673) by construction. The rehearsal has 56 cases and 180 expectations, all met.
+

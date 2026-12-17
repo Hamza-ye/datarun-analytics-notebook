@@ -25,6 +25,7 @@ install -m 0644 \
     "${scripts_directory}/38_build_itn_stock_day.sql" \
     "${scripts_directory}/40_build_itn_locality_progress.sql" \
     "${scripts_directory}/42_build_itn_team_progress.sql" \
+    "${scripts_directory}/44_build_itn_list_entry.sql" \
     "${scripts_directory}/46_build_itn_locality_lineage.sql" \
     "${scripts_directory}/48_build_itn_column_descriptions.sql" \
     /usr/local/share/datarun-analytics/activities/itn/scripts/

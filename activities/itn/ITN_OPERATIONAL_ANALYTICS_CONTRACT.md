@@ -363,7 +363,10 @@ the relation named. Ratios divide sums.
 | Nets given, people reached | sum of household `itns`, `population` | `itn_household_fact` | Superset metric |
 | Households reached; from the list; new | count of household rows; by `listed` / `new` | `itn_household_fact` | Superset metric |
 | Nets, people against plan | sum given ÷ sum planned | `itn_locality_progress` (household sums and plan on one locality row) | Superset metric |
-| Households against list | households reached ÷ `listed_households` | `itn_locality_progress` | Superset metric |
+| Households against list | households reached ÷ `listed_households`; new households count too, so it can reach 100% while listed ones were missed | `itn_locality_progress` | Superset metric |
+| Listed households served; without record | per listed household: served when a counted row picked it; without record when its village is reported done and neither a record nor a similar new name exists (same normalised name, or two letters apart sharing the first name). Without record is the most that can have been missed; households fewer than listed, per done village, is the least ([itn024](provenance/itn024_household_metrics_questions_2026-12-15.md)) | `itn_list_entry`; `listed_served` and `households_short` on `itn_locality_progress` | Superset metric |
+| Nets above and below the rule | per household, nets given minus nets by the rule, split into above and below, summed | `itn_household_fact` | Superset metric |
+| Households to check | households raising a check that past reviews confirmed (29% to 86% of their rows removed, against 2% of all rows): same list entry twice, zero people or nets, nonsense name, same team card and name elsewhere, same card and name, same name and numbers, same name, name reused by the team, same card. The other flags describe an area or a team | `itn_household_fact` (`to_check`, `check_reasons`) | Superset metric |
 | Remaining need | planned nets − nets given, localities not done | `itn_locality_progress` | Column |
 | Team pace | Localities done, households, people and nets per team per workday | `itn_visit_fact`, `itn_household_fact` | Query time (group by team, workday) |
 | Forecast | People, nets and households still expected on the team's unfinished shares, divided by its pace so far, against days left in the phase; a team short of days is flagged by each unit | `itn_team_progress` | Columns |
@@ -384,8 +387,7 @@ the relation named. Ratios divide sums.
 **Plausibility flags:**
 
 - people per net outside the thresholds, per locality; per household, nets that
-  differ from the nets rule (half the people rounded down, at least one, and 2
-  for 3 people);
+  differ from the nets rule (half the people rounded up);
 - one-person and very large households;
 - under-5, pregnant or female share too high or zero;
 - zero quantities;
@@ -522,6 +524,7 @@ next to a recent refresh time.
 | `itn_household_fact` | materialized view, unique index on `household_row_id` | household row |
 | `itn_team_progress` | materialized view, unique index on `team_uid`. The forecast aggregates per team before any grouping, so it is a relation rather than query-time metrics; refreshed with progress on every run. | field team with a plan share |
 | `itn_locality_progress` | materialized view, unique index on `share_key`. As a view it measured slow under concurrent Excel load (B8.0, [itn011](provenance/itn011_itn_work_build_2026-11-24.md)). Every refresh run refreshes it, so dates are compared at refresh time. | route share |
+| `itn_list_entry` | materialized view, unique index on `entry_uid`; refreshed after the progress views, whose shares say whether a village is done | household on a campaign village's pre-campaign list |
 | `itn_household_pair` | materialized view, unique index on `pair_key` and `side`; refreshed with the facts | candidate pair of household rows, per follow-up side |
 | `itn_household_fact_v`, `itn_locality_progress_v`, `itn_team_progress_v`, `itn_household_pair_v` | views over the materialized views, so Excel's Power Query reaches them by navigation and its filters run in the database | as their materialized views |
 | `itn_parameter`, `itn_officer_team`, `itn_column_description`, `itn_past_locality` | tables, tracked inputs | parameter; team; output column; past campaign, phase and locality |
@@ -652,7 +655,7 @@ operations settle it differently.
 
 | Item | Default |
 | --- | --- |
-| Nets per household in 2026 | One net per two people, rounded down, minimum one, and 2 for 3 people: the 2026 target list's practice (households of three get 2 in 78%, [itn002](provenance/itn002_planning_documents_vs_datarun_2026-11-19.md)); Mar 2024 did the same ([itn012](provenance/itn012_past_campaign_replay_2026-11-25.md)) |
+| Nets per household in 2026 | Half the people, rounded up (5 people, 3 nets): the 2026 plan's totals fit it, though the target list rounds down per household (owner, 2026-12-17; [itn024](provenance/itn024_household_metrics_questions_2026-12-15.md)). Past teams did both (Dec 2024 mostly up, Mar 2024 down) |
 | Scope of the card-number check | Within a locality (reviewers' tiers) |
 | "Children" fields | Reported as recorded |
 | Name matching | `itn_normalise_name()` as Household candidate checks describe it, exact or within two letters for duplicate pairs |

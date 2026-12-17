@@ -46,6 +46,7 @@ Each dataset is a bare `SELECT *`, so filters and drill-down reach the rows. Eac
 | ITN households | `SELECT * FROM itn_work.itn_household_fact` | household row |
 | ITN teams | `SELECT * FROM itn_work.itn_team_progress` | field team with a plan share |
 | ITN duplicate pairs | `SELECT * FROM itn_work.itn_household_pair` | candidate pair of household rows |
+| ITN listed households | `SELECT * FROM itn_work.itn_list_entry` | household on a village's pre-campaign list |
 | ITN refresh log | `SELECT * FROM itn_work.itn_refresh_log` | refresh run |
 
 **Cache timeout:** 600 s, no longer than the refresh interval.
@@ -99,6 +100,7 @@ Progress already leaves them out.
 | Dataset `itn_household_fact` | 220 | 2026-11-24 | Household rows and their checks |
 | Dataset `itn_team_progress` | 226 | 2026-11-25 | Team pace and forecast |
 | Dataset `itn_household_pair` | 229 | 2026-11-25 | Candidate duplicate pairs |
+| Dataset `itn_list_entry` | 230 | 2026-12-17 | Listed households served or without record; review copy 231 |
 | Dataset `itn_refresh_log` | 221 | 2026-11-24 | Refresh runs ("as of") |
 | Charts | 880–893, 908–910, 916–917 | 2026-11-24, 2026-11-25 | As of, uploads open, four KPIs, coverage, behind plan, quantities, expected and given by day, teams short of days, forecast by supervisor and by team, team pace, household checks, likely pairs, pairs to check, household candidates detail |
 | Review copy `itn-2026-operations-review` | 210 | 2026-11-24 | Datasets 222–225, 227 and 228 on `itn_review`; charts 894–907 and 911–915 |

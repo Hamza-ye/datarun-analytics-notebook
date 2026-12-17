@@ -98,7 +98,14 @@ DATASETS = {
             ('listed_households', 'SUM(listed_households)', ('Households on the pre-campaign lists.',
                                                              'المنازل في القوائم المسبقة.')),
             ('households_vs_list', ratio('SUM(households)', 'SUM(listed_households)'),
-             ('Households ÷ listed households.', 'المنازل ÷ منازل القوائم.')),
+             ('Households ÷ listed households. New households count too, so it can reach 100% while listed '
+              'households were missed: see listed served.',
+              'المنازل ÷ منازل القوائم. تُحسب المنازل الجديدة أيضاً، فقد يبلغ 100% مع أن منازل من القائمة فاتت: انظر '
+              'المستلمة من القائمة.')),
+            ('listed_served', 'SUM(listed_served)', FromColumn('listed_served', 'Sum of:', 'مجموع:')),
+            ('listed_served_share', ratio('SUM(listed_served)', 'SUM(listed_households)'),
+             ('Listed households served ÷ listed households.', 'منازل القائمة المستلمة ÷ منازل القائمة.')),
+            ('households_short', 'SUM(households_short)', FromColumn('households_short', 'Sum of:', 'مجموع:')),
             ('remaining_nets', 'SUM(remaining_nets)', ('Planned minus given nets, over shares not finished.',
                                                        'الناموسيات المخططة ناقص الموزعة في الحصص غير المنتهية.')),
         ] + [(f'expected_nets_day_{d}', f'SUM(expected_nets_d{d})',
@@ -144,7 +151,29 @@ DATASETS = {
                                                                                   'الإناث ÷ الأفراد.')),
             ('new_household_share', ratio(count_if("list_status = 'new'"), 'COUNT(*)'),
              ('New households ÷ household rows.', 'المنازل الجديدة ÷ صفوف المنازل.')),
+            ('households_to_check', count_if('to_check'), FromColumn('to_check', *COUNT_OF)),
+            ('nets_above_rule', 'SUM(nets_above_rule)', FromColumn('nets_above_rule', 'Sum of:', 'مجموع:')),
+            ('nets_below_rule', 'SUM(nets_below_rule)', FromColumn('nets_below_rule', 'Sum of:', 'مجموع:')),
         ],  # one count per flag column is added from the table's columns (rows_<flag>)
+    },
+    'list': {
+        'table_name': 'itn_list_entry',
+        'main_dttm_col': None,
+        'description': 'ITN 2026 listed households: one row per household on a campaign village\'s pre-campaign list, '
+                       'served or not, with a similar new name if one was recorded, and "without record" when the '
+                       'village is done and neither exists (itn024).',
+        'metrics': [
+            ('listed', 'COUNT(*)', ('Households on the pre-campaign lists.', 'المنازل في القوائم المسبقة.')),
+            ('listed_served', count_if('served'), FromColumn('served', *COUNT_OF)),
+            ('listed_without_record', count_if('without_record'), FromColumn('without_record', *COUNT_OF)),
+            ('listed_similar_new', count_if('similar_new_row_id IS NOT NULL'),
+             FromColumn('similar_new_row_id', *COUNT_OF)),
+            ('served_share', ratio(count_if('served'), 'COUNT(*)'),
+             ('Listed households served ÷ listed households.', 'منازل القائمة المستلمة ÷ منازل القائمة.')),
+            ('without_record_share_done', ratio(count_if('without_record'), count_if('village_done')),
+             ('In villages reported done: listed households without record ÷ listed households.',
+              'في القرى المُبلغ بإنجازها: منازل القائمة بلا سجل ÷ منازل القائمة.')),
+        ],
     },
     'teams': {
         'table_name': 'itn_team_progress',

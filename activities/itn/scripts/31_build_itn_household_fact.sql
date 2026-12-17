@@ -153,8 +153,18 @@ family_row AS (  -- one row per household: a middle generation can be both a son
           SELECT father_row, father_row, son_new FROM family) x
     GROUP BY household_row_id
 )
+SELECT x.*,
+       -- nets against the rule, in nets, so they add up at every level
+       CASE WHEN x.population > 0 THEN (x.population + 1) / 2 END AS nets_by_rule,
+       CASE WHEN x.population > 0 THEN greatest(x.nets - (x.population + 1) / 2, 0) END AS nets_above_rule,
+       CASE WHEN x.population > 0 THEN greatest((x.population + 1) / 2 - x.nets, 0) END AS nets_below_rule,
+       -- one mark from the checks that point at a household: of the rows each raised in Dec 2024, 29% to 86% were
+       -- removed by the review, against 2% of all rows (itn024). The others describe an area or a team.
+       (cardinality(r.reasons) > 0) AS to_check,
+       array_to_string(r.reasons, ', ') AS check_reasons
+FROM (
 SELECT
-    n.household_row_id, n.submission_uid, n.phase, n.governorate, n.district, n.subdistrict, n.locality_code,
+        n.household_row_id, n.submission_uid, n.phase, n.governorate, n.district, n.subdistrict, n.locality_code,
     n.locality_name, n.locality_uid, n.planned_team_code, n.planned_day, n.team_code,
     n.team_user_names, n.supervisor_team, n.supervisor_user_names, n.officer_code, n.warehouse, n.workday, n.visit_status, n.visit_coverage_state, n.before_start, n.received_date,
     n.population, n.male_population, n.female_population, n.children_male, n.children_female, n.pregnant_women,
@@ -164,10 +174,8 @@ SELECT
     (coalesce(n.population, 0) = 0 OR coalesce(n.nets, 0) = 0) AS flag_zero,
     (n.population = 1) AS flag_one_person,
     coalesce(n.population > p.size_large, false) AS flag_large,
-    (n.population > 0
-     -- the 2026 rule as the target list gives it (itn002); Mar 2024 did the same (itn012)
-     AND n.nets IS DISTINCT FROM CASE WHEN n.population = 3 THEN 2 ELSE greatest(1, n.population / 2) END)
-        AS flag_nets_rule,
+    -- the 2026 rule: half the people rounded up, which the plan's totals fit (owner, 2026-12-15; itn024)
+    (n.population > 0 AND n.nets IS DISTINCT FROM (n.population + 1) / 2) AS flag_nets_rule,
     coalesce(n.population > 0 AND (coalesce(n.children_male, 0) + coalesce(n.children_female, 0))::numeric
              / n.population > p.under5_high, false) AS flag_under5_high,
     coalesce(n.population > 0 AND coalesce(n.pregnant_women, 0)::numeric / n.population > p.pregnant_high, false)
@@ -220,7 +228,20 @@ LEFT JOIN team_name tn
        ON tn.before_start = n.before_start AND tn.team_code = n.team_code AND tn.normalised_name = n.normalised_name
 LEFT JOIN family_row fr ON fr.household_row_id = n.household_row_id
 WINDOW identical AS (PARTITION BY n.submission_uid, n.population, n.male_population, n.female_population,
-                     n.children_male, n.children_female, n.pregnant_women, n.displaced, n.nets);
+                     n.children_male, n.children_female, n.pregnant_women, n.displaced, n.nets)
+) x
+CROSS JOIN LATERAL (
+    SELECT array_remove(ARRAY[
+               CASE WHEN x.flag_entry_repeated THEN 'entry_repeated' END,
+               CASE WHEN x.flag_zero THEN 'zero' END,
+               CASE WHEN x.flag_nonsense_name THEN 'nonsense_name' END,
+               CASE WHEN x.flag_team_card_name_tier4 THEN 'team_card_name_tier4' END,
+               CASE WHEN x.flag_card_name_tier1 THEN 'card_name_tier1' END,
+               CASE WHEN x.flag_name_and_counts THEN 'name_and_counts' END,
+               CASE WHEN x.flag_name_tier3 THEN 'name_tier3' END,
+               CASE WHEN x.flag_name_reused_by_team THEN 'name_reused_by_team' END,
+               CASE WHEN x.flag_card_tier2 THEN 'card_tier2' END], NULL) AS reasons
+) r;
 
 CREATE UNIQUE INDEX itn_household_fact_row_key ON :"tgt".itn_household_fact (household_row_id);
 CREATE INDEX itn_household_fact_submission_idx ON :"tgt".itn_household_fact (submission_uid);

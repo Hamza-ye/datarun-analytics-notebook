@@ -69,6 +69,18 @@ qty AS (  -- quantities of every counted visit mapped to the share, whichever te
     JOIN :"tgt".itn_household_fact h ON h.submission_uid = v.submission_uid
     GROUP BY v.share_assignment_uid
 ),
+village AS (  -- the village as a whole, for its list: households recorded on any of its shares, and whether all are done
+    SELECT s.locality_uid, sum(coalesce(q.households, 0)) AS households, bool_and(l.coverage_state = 'done') AS done,
+           coalesce(min(ls.listed_served), 0) AS listed_served
+    FROM share s
+    LEFT JOIN qty q ON q.share_key = s.assignment_uid
+    LEFT JOIN latest l ON l.share_key = s.assignment_uid
+    LEFT JOIN (SELECT entry_locality_uid AS locality_uid, count(DISTINCT entry_uid) AS listed_served
+               FROM :"tgt".itn_household_fact
+               WHERE NOT before_start AND list_status = 'listed'
+               GROUP BY 1) ls ON ls.locality_uid = s.locality_uid
+    GROUP BY s.locality_uid
+),
 team_last AS (  -- each team's latest counted report anywhere: "left behind" and the workday fallback before dates
     SELECT team_uid, max(finished_at) AS last_report_at, max(workday) AS last_workday
     FROM v
@@ -124,6 +136,10 @@ SELECT
     coalesce(q.people_reached, 0) AS people_reached,
     coalesce(q.households_listed, 0) AS households_listed,
     coalesce(q.households_new, 0) AS households_new,
+    -- the village's list, on its first share only, as listed_households (itn024)
+    CASE WHEN s.listed_households > 0 THEN vl.listed_served ELSE 0 END AS listed_served,
+    CASE WHEN s.listed_households > 0 AND vl.done THEN greatest(s.listed_households - vl.households, 0) ELSE 0 END
+        AS households_short,
     l.status,
     coalesce(l.coverage_state, 'no report') AS coverage_state,
     st.finished,
@@ -176,6 +192,7 @@ LEFT JOIN latest l ON l.share_key = s.assignment_uid
 LEFT JOIN reporting r ON r.share_key = s.assignment_uid
 LEFT JOIN qty q ON q.share_key = s.assignment_uid
 LEFT JOIN team_last tl ON tl.team_uid = s.team_uid
+LEFT JOIN village vl ON vl.locality_uid = s.locality_uid
 CROSS JOIN par p
 CROSS JOIN LATERAL (SELECT nullif(s.expected_end_day - s.planned_day + 1, 0)::numeric AS span) sp
 CROSS JOIN LATERAL (SELECT coalesce(l.coverage_state = 'done', false) AS done) dn

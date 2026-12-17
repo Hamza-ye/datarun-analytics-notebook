@@ -70,6 +70,8 @@ BUILD_STEPS = [
     '41_check_itn_locality_progress.sql',
     '42_build_itn_team_progress.sql',
     '43_check_itn_team_progress.sql',
+    '44_build_itn_list_entry.sql',
+    '45_check_itn_list_entry.sql',
     '46_build_itn_locality_lineage.sql',
     '47_check_itn_locality_lineage.sql',
     '48_build_itn_column_descriptions.sql',

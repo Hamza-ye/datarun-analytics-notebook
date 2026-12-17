@@ -22,6 +22,7 @@ rebuild_files=(
     38_build_itn_stock_day.sql
     40_build_itn_locality_progress.sql
     42_build_itn_team_progress.sql
+    44_build_itn_list_entry.sql
     46_build_itn_locality_lineage.sql
     48_build_itn_column_descriptions.sql
 )
@@ -32,7 +33,8 @@ missing="$(psql -XAtq -v ON_ERROR_STOP=1 -d "$database_name" -c \
             'itn_visit_fact', 'itn_household_fact', 'itn_fact_check', 'itn_locality_progress', 'itn_team_progress',
             'itn_household_fact_v', 'itn_locality_progress_v', 'itn_team_progress_v', 'itn_household_pair',
             'itn_household_pair_v', 'itn_stock_movement_fact', 'itn_stock_team_day',
-            'itn_stock_warehouse_day', 'itn_stock_transfer', 'itn_locality_lineage']) AS r
+            'itn_stock_warehouse_day', 'itn_stock_transfer', 'itn_locality_lineage', 'itn_list_entry',
+            'itn_list_entry_v']) AS r
      WHERE to_regclass('itn_work.' || r) IS NULL")"
 
 if [[ -n "$missing" ]]; then
