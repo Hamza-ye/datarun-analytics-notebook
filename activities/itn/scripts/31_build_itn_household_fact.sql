@@ -160,7 +160,8 @@ SELECT x.*,
        CASE WHEN x.population > 0 THEN greatest(CASE WHEN x.population = 3 THEN 2 ELSE greatest(1, x.population / 2) END - x.nets, 0) END AS nets_below_rule,
        -- one mark from the checks listed in the contract (Households to check)
        (cardinality(r.reasons) > 0) AS to_check,
-       array_to_string(r.reasons, ', ') AS check_reasons
+       array_to_string(r.reasons, ', ') AS check_reasons,
+       nullif(array_to_string(r.others, ', '), '') AS other_checks
 FROM (
 SELECT
         n.household_row_id, n.submission_uid, n.phase, n.governorate, n.district, n.subdistrict, n.locality_code,
@@ -233,14 +234,20 @@ WINDOW identical AS (PARTITION BY n.submission_uid, n.population, n.male_populat
 ) x
 CROSS JOIN LATERAL (
     SELECT array_remove(ARRAY[
-               CASE WHEN x.flag_entry_repeated THEN 'entry_repeated' END,
-               CASE WHEN x.flag_zero THEN 'zero' END,
-               CASE WHEN x.flag_nonsense_name THEN 'nonsense_name' END,
-               CASE WHEN x.flag_team_card_name_tier4 THEN 'team_card_name_tier4' END,
-               CASE WHEN x.flag_card_name_tier1 THEN 'card_name_tier1' END,
-               CASE WHEN x.flag_name_and_counts THEN 'name_and_counts' END,
-               CASE WHEN x.flag_name_tier3 THEN 'name_tier3' END,
-               CASE WHEN x.flag_name_reused_by_team THEN 'name_reused_by_team' END], NULL) AS reasons
+               CASE WHEN x.flag_entry_repeated THEN 'same list entry twice' END,
+               CASE WHEN x.flag_zero THEN 'zero people or nets' END,
+               CASE WHEN x.flag_nonsense_name THEN 'nonsense name' END,
+               CASE WHEN x.flag_team_card_name_tier4 THEN 'same team, card and name elsewhere' END,
+               CASE WHEN x.flag_card_name_tier1 THEN 'same card and name' END,
+               CASE WHEN x.flag_name_and_counts THEN 'same name and numbers' END,
+               CASE WHEN x.flag_name_tier3 THEN 'same name' END,
+               CASE WHEN x.flag_name_reused_by_team THEN 'name reused by the team' END], NULL) AS reasons,
+           -- the other household candidates, kept as checks of their own (contract, Household candidate checks)
+           array_remove(ARRAY[
+               CASE WHEN x.flag_card_tier2 AND NOT x.flag_card_name_tier1 THEN 'same card' END,
+               CASE WHEN x.flag_new_name_listed THEN 'new, name on the list' END,
+               CASE WHEN x.flag_family_split_son_new THEN 'father and son, son new'
+                    WHEN x.flag_family_split THEN 'father and son' END], NULL) AS others
 ) r;
 
 CREATE UNIQUE INDEX itn_household_fact_row_key ON :"tgt".itn_household_fact (household_row_id);

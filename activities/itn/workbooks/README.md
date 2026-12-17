@@ -8,14 +8,15 @@ structure the operation room's earlier monitoring workbooks used, with PostgreSQ
 
 | Workbook | Sheets |
 | --- | --- |
-| Officer (`--officer CODE`) | Read me and "as of"; villages; team forecast; team by day; household candidates, those to check first (with their reasons); listed households not served in villages reported done, without record or beside a similar new name; duplicate pairs to check |
-| Overview (`--overview`) | Read me and "as of"; districts; supervisors |
+| Officer (`--officer CODE`) | Read me and "as of"; villages, one row each, with percentages of plan and of the list and a reason when the village itself needs a call; reports, one row per report, a village repeating while work goes on; team forecast, the running total against what the route expects by now; team by day; households to check and other checks, as reasons in words; listed households not served in villages reported done; duplicate pairs by score |
+| Overview (`--overview`) | Read me and "as of"; districts and supervisors, with counts and their percentages |
 
 - **Officers:** an officer's workbook holds only that officer's teams. Until officers are set, a supervisor code
   works, since teams without an officer keep their supervisor's code.
 - **Layout:** headers are Arabic, and hovering a header shows what the column means (from
-  [inputs/itn_column_descriptions.csv](../inputs/README.md)). Sheets read right to left. Red marks late or short rows,
-  green finished villages, amber candidates to look at: households to check, and listed households without record.
+  [inputs/itn_column_descriptions.csv](../inputs/README.md)). Sheets read right to left. Red marks a team behind on its route or short of days;
+  far-off percentages and reasons to call are amber. Numbers carry the size of a gap; thresholds come from
+  [inputs/itn_parameter.csv](../inputs/itn_parameter.csv).
 - **Pre-filled:** each file holds the rows its queries returned when it was written, so it reads before its first
   refresh.
 

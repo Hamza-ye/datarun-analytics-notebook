@@ -57,6 +57,12 @@ JOIN :"tgt".itn_household_fact h
 WHERE (cur.document_people ~ '^\d+(\.\d+)?$' AND round(cur.document_people::numeric) IS DISTINCT FROM h.population)
    OR (cur.document_nets ~ '^\d+(\.\d+)?$' AND round(cur.document_nets::numeric) IS DISTINCT FROM h.nets)
 UNION ALL
+SELECT 'report households add up to the household rows', 'integrity',
+       abs((SELECT coalesce(sum(report_households), 0) FROM :"tgt".itn_visit_fact)
+           - (SELECT count(*) FROM :"tgt".itn_household_fact)),
+       format('reports %s, household rows %s', (SELECT coalesce(sum(report_households), 0) FROM :"tgt".itn_visit_fact),
+              (SELECT count(*) FROM :"tgt".itn_household_fact))
+UNION ALL
 SELECT 'household rows belong to visits in the visit fact', 'integrity', count(*), string_agg(DISTINCT h.submission_uid, ', ')
 FROM :"tgt".itn_household_fact h
 WHERE NOT EXISTS (SELECT 1 FROM :"tgt".itn_visit_fact v WHERE v.submission_uid = h.submission_uid)

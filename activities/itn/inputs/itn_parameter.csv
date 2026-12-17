@@ -36,3 +36,6 @@ dup_w_entry_same,,,2.24,"Duplicate-pair score, calibrated 2026-11-25 on the revi
 dup_w_entry_different,,,-0.0,"Duplicate-pair score, calibrated 2026-11-25 on the reviewed Dec 2024 and Mar 2024, Dec 2023, 2021-22 records (itn014)"
 dup_score_likely,,,7.24,"Duplicate-pair score, calibrated 2026-11-25 on the reviewed Dec 2024 and Mar 2024, Dec 2023, 2021-22 records (itn014)"
 dup_score_possible,,,-2.8,"Duplicate-pair score, calibrated 2026-11-25 on the reviewed Dec 2024 and Mar 2024, Dec 2023, 2021-22 records (itn014)"
+team_behind_points,,,0.15,"A team is behind when its running total is this far below an even split of its route by that evening (itn025); set again after phase 1"
+plan_extreme_low,,,0.5,"A village's nets or people of plan below this is coloured: village plans are rough, so only far-off values say much (itn025)"
+plan_extreme_high,,,2,"A village's nets or people of plan above this is coloured"

@@ -40,6 +40,8 @@ plan AS (
                AS remaining_people,
            sum(CASE WHEN finished THEN 0 ELSE greatest(listed_households - households, 0) END) AS remaining_households,
            min(start_date - (planned_day - 1)) AS day1_date,  -- the team's day 1, after any go-live shift
+           min(team_reached_of_plan) AS reached_of_plan, min(team_expected_of_plan) AS expected_of_plan,
+           bool_or(team_behind) AS behind,
            bool_or(uploads_open) AS uploads_open
     FROM share
     GROUP BY team_uid
@@ -73,7 +75,7 @@ SELECT
     round(days_at_past_pace, 1) AS days_at_past_pace,
     round(planned_nets / nullif(last_day - first_day + 1, 0)) AS daily_target_nets,
     round(planned_people / nullif(last_day - first_day + 1, 0)) AS daily_target_people,
-    uploads_open, day1_date, days_left,
+    uploads_open, day1_date, days_left, reached_of_plan, expected_of_plan, behind,
     workdays, last_workday, households, people_reached, nets_given,
     remaining_nets, remaining_people, remaining_households,
     round(pace_people, 1) AS pace_people, round(pace_nets, 1) AS pace_nets, round(pace_households, 1) AS pace_households,

@@ -95,8 +95,31 @@ par AS (  -- thresholds (contract, Thresholds)
            max(value::numeric) FILTER (WHERE parameter = 'people_per_net_high') AS ppn_high,
            max(value::numeric) FILTER (WHERE parameter = 'people_per_net_strong_low') AS ppn_strong_low,
            max(value::numeric) FILTER (WHERE parameter = 'people_per_net_strong_high') AS ppn_strong_high,
-           max(value::numeric) FILTER (WHERE parameter = 'village_check_min_households') AS village_min
+           max(value::numeric) FILTER (WHERE parameter = 'village_check_min_households') AS village_min,
+           max(value::numeric) FILTER (WHERE parameter = 'team_behind_points') AS behind_points
     FROM :"tgt".itn_parameter
+),
+team_route AS (  -- each team's route as a whole: its plan, people reached on its shares, and days gone by
+    SELECT s.team_uid, sum(s.planned_people) AS plan_people, sum(coalesce(q.people_reached, 0)) AS reached_people,
+           min(s.planned_day) AS first_day, max(s.expected_end_day) AS last_day,
+           min(s.start_date - (s.planned_day - 1)) AS day1_date
+    FROM share s
+    LEFT JOIN qty q ON q.share_key = s.assignment_uid
+    WHERE s.has_plan
+    GROUP BY s.team_uid
+),
+team_run AS (  -- the running total against an even split of the route over its days (itn025): by the evening of a
+               -- day, that many sixths of the plan. Before dates exist, the team's latest reported workday counts.
+    SELECT r.team_uid, r.reached_people / nullif(r.plan_people, 0) AS reached_of_plan,
+           least(e.days_gone::numeric / nullif(r.last_day - r.first_day + 1, 0), 1) AS expected_of_plan,
+           e.days_gone, (r.last_day - r.first_day + 1) AS route_days
+    FROM team_route r
+    LEFT JOIN team_last tl ON tl.team_uid = r.team_uid
+    CROSS JOIN LATERAL (
+        SELECT CASE WHEN r.day1_date IS NOT NULL
+                    THEN least(greatest((now() AT TIME ZONE 'Asia/Aden')::date - r.day1_date, 0), 6)
+                    ELSE least(coalesce(tl.last_workday, 0), 6) END AS days_gone
+    ) e
 )
 SELECT
     s.assignment_uid AS share_key,
@@ -136,10 +159,25 @@ SELECT
     coalesce(q.people_reached, 0) AS people_reached,
     coalesce(q.households_listed, 0) AS households_listed,
     coalesce(q.households_new, 0) AS households_new,
+    round(q.nets_given / nullif(s.planned_nets, 0), 3) AS nets_of_plan,
+    round(q.people_reached / nullif(s.planned_people, 0), 3) AS people_of_plan,
+    round(q.people_reached::numeric / nullif(q.nets_given, 0), 2) AS people_per_net,
     -- the village's list, on its first share only, as listed_households (itn024)
     CASE WHEN s.listed_households > 0 THEN vl.listed_served ELSE 0 END AS listed_served,
     CASE WHEN s.listed_households > 0 AND vl.done THEN greatest(s.listed_households - vl.households, 0) ELSE 0 END
         AS households_short,
+    CASE WHEN s.listed_households > 0 THEN round(vl.listed_served::numeric / s.listed_households, 3) END
+        AS listed_served_of_list,
+    round(tr.reached_of_plan, 3) AS team_reached_of_plan,
+    round(tr.expected_of_plan, 3) AS team_expected_of_plan,
+    tb.team_behind,
+    -- a reason in words that holds for the village itself (itn025). Lateness belongs to the team (team_behind): before
+    -- the route is over, a village not yet reached is mostly the team's order of work.
+    CASE WHEN coalesce(s.uploads_open AND upper(l.status) = 'IN_PROGRESS' AND st.end_passed
+                       AND tl.last_report_at > l.last_report_at, false) THEN 'left unfinished'
+         WHEN dn.done AND coalesce(q.households, 0) = 0 THEN 'done without households'
+         WHEN s.uploads_open AND NOT st.finished AND tb.route_over THEN 'not reached, route over'
+    END AS attention,
     l.status,
     coalesce(l.coverage_state, 'no report') AS coverage_state,
     st.finished,
@@ -193,6 +231,12 @@ LEFT JOIN reporting r ON r.share_key = s.assignment_uid
 LEFT JOIN qty q ON q.share_key = s.assignment_uid
 LEFT JOIN team_last tl ON tl.team_uid = s.team_uid
 LEFT JOIN village vl ON vl.locality_uid = s.locality_uid
+LEFT JOIN team_run tr ON tr.team_uid = s.team_uid
+CROSS JOIN LATERAL (
+    SELECT coalesce(s.uploads_open AND tr.days_gone >= 1
+                    AND tr.reached_of_plan < tr.expected_of_plan - (SELECT behind_points FROM par), false) AS team_behind,
+           coalesce(tr.days_gone >= tr.route_days, false) AS route_over
+) tb
 CROSS JOIN par p
 CROSS JOIN LATERAL (SELECT nullif(s.expected_end_day - s.planned_day + 1, 0)::numeric AS span) sp
 CROSS JOIN LATERAL (SELECT coalesce(l.coverage_state = 'done', false) AS done) dn

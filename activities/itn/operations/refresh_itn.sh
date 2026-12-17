@@ -34,7 +34,7 @@ missing="$(psql -XAtq -v ON_ERROR_STOP=1 -d "$database_name" -c \
             'itn_household_fact_v', 'itn_locality_progress_v', 'itn_team_progress_v', 'itn_household_pair',
             'itn_household_pair_v', 'itn_stock_movement_fact', 'itn_stock_team_day',
             'itn_stock_warehouse_day', 'itn_stock_transfer', 'itn_locality_lineage', 'itn_list_entry',
-            'itn_list_entry_v']) AS r
+            'itn_list_entry_v', 'itn_visit_fact_v']) AS r
      WHERE to_regclass('itn_work.' || r) IS NULL")"
 
 if [[ -n "$missing" ]]; then

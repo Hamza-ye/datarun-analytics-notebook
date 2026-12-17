@@ -37,35 +37,39 @@ RED, GREEN, AMBER = 'F8D7D7', 'D7F2D7', 'FDECC8'  # light tints of the status co
 
 # Columns per sheet, by name. Headers and header notes come from itn_column_text (inputs/itn_column_descriptions.csv);
 # a column the sheet computes itself takes its texts from the sheet's own entries below (local, counts, sums).
-LOCALITY_COLUMNS = ['phase', 'district', 'subdistrict', 'locality_code', 'locality_name', 'team_code',
-                    'team_user_names', 'supervisor_team', 'planned_day', 'expected_end_day', 'start_date', 'expected_end_date',
-                    'coverage_state', 'status', 'last_workday', 'last_report_at', 'households', 'planned_nets',
-                    'nets_given', 'remaining_nets', 'planned_people', 'people_reached', 'late_start', 'overrunning',
-                    'left_behind', 'finished', 'flag_nets_outside_band', 'flag_people_per_net', 'flag_done_empty']
-TEAM_COLUMNS = ['phase', 'district', 'supervisor_team', 'team_code', 'team_user_names', 'days_left', 'workdays', 'pace_people',
-                'past_pace_people', 'pace_source', 'pace_against_past', 'remaining_people', 'days_needed_people',
-                'days_needed_nets', 'days_needed_households', 'spare_days', 'short_people', 'short_nets',
-                'short_households', 'planned_nets', 'nets_given', 'planned_people', 'people_reached']
+LOCALITY_COLUMNS = ['phase', 'district', 'locality_name', 'locality_code', 'team_code', 'team_user_names',
+                    'planned_day', 'coverage_state', 'days_reported', 'last_workday', 'attention', 'households',
+                    'nets_given', 'nets_of_plan', 'people_reached', 'people_of_plan', 'people_per_net',
+                    'listed_served_of_list', 'households_short', 'remaining_nets', 'team_reached_of_plan',
+                    'team_expected_of_plan', 'planned_nets', 'planned_people', 'listed_households']
+# One row per report, as the past coverage summaries kept them: a village repeats while work goes on
+REPORT_COLUMNS = ['district', 'locality_name', 'locality_code', 'team_code', 'team_user_names', 'planned_day',
+                  'workday', 'report_no', 'coverage_state', 'completion_percentage', 'report_households',
+                  'report_people', 'report_nets', 'so_far_households', 'so_far_nets', 'so_far_nets_of_plan',
+                  'received_at']
+TEAM_COLUMNS = ['phase', 'district', 'supervisor_team', 'team_code', 'team_user_names', 'shares', 'shares_finished',
+                'reached_of_plan', 'expected_of_plan', 'days_left', 'days_needed_people', 'spare_days',
+                'remaining_people', 'planned_people', 'people_reached', 'planned_nets', 'nets_given']
 TEAM_DAY_COLUMNS = ['supervisor_team', 'team_code', 'workday', 'households', 'nets', 'people']
-CANDIDATE_FLAGS = ['flag_entry_repeated', 'flag_card_tier2', 'flag_name_tier3', 'flag_new_name_listed',
-                   'flag_family_split', 'flag_nonsense_name']
 CANDIDATE_COLUMNS = ['district', 'locality_name', 'locality_code', 'team_code', 'workday', 'household_name',
-                     'to_check', 'check_reasons', 'card_number', 'list_status', 'population', 'nets', 'flag_entry_repeated', 'flag_card_tier2',
-                     'flag_name_and_counts', 'flag_name_tier3', 'flag_new_name_listed', 'flag_family_split',
-                     'flag_family_split_son_new', 'flag_nonsense_name', 'card_group', 'name_group', 'family_group',
-                     'entry_uid', 'submission_uid']
+                     'check_reasons', 'other_checks', 'card_number', 'list_status', 'population', 'nets', 'card_group',
+                     'name_group', 'family_group', 'entry_uid', 'submission_uid']
 # Listed households not served in a village reported done: without record, or with a similar new name to compare
 LIST_COLUMNS = ['district', 'locality_name', 'locality_code', 'team_code', 'team_user_names', 'household_name',
-                'without_record', 'similar_new_name', 'similar_kind', 'entry_uid']
-DISTRICT_COLUMNS = ['phase', 'governorate', 'district', 'shares', 'done', 'in_progress', 'no_report', 'finished',
-                    'late_start', 'overrunning', 'left_behind', 'planned_nets', 'nets_given', 'remaining_nets',
-                    'planned_people', 'people_reached', 'households', 'listed_households']
-SUPERVISOR_COLUMNS = ['phase', 'supervisor_team', 'supervisor_user_names', 'warehouse', 'teams', 'teams_short', 'spare_days', 'short_days',
+                'similar_new_name', 'similar_kind', 'entry_uid']
+DISTRICT_COLUMNS = ['phase', 'governorate', 'district', 'shares', 'done', 'done_of_shares', 'attention',
+                    'planned_nets', 'nets_given', 'nets_of_plan', 'planned_people', 'people_reached', 'people_of_plan',
+                    'listed_households', 'listed_served', 'listed_served_of_list', 'households_short', 'remaining_nets']
+SUPERVISOR_COLUMNS = ['phase', 'supervisor_team', 'supervisor_user_names', 'warehouse', 'teams', 'teams_behind',
+                      'planned_people', 'people_reached', 'reached_of_plan', 'spare_days', 'short_days',
                       'remaining_people']
 PAIR_COLUMNS = ['district', 'locality_name', 'locality_code', 'team_code_a', 'team_code_b', 'household_name_a',
                 'household_name_b', 'card_a', 'card_b', 'people_a', 'people_b', 'nets_a', 'nets_b', 'agreement',
-                'score', 'likely_duplicate', 'possible_duplicate', 'side', 'pair_key']
+                'score', 'side', 'pair_key']
 AS_OF_COLUMNS = ['newest_upload_yemen', 'refreshed_yemen']
+PERCENT_COLUMNS = {'nets_of_plan', 'people_of_plan', 'listed_served_of_list', 'team_reached_of_plan',
+                   'team_expected_of_plan', 'so_far_nets_of_plan', 'reached_of_plan', 'expected_of_plan',
+                   'done_of_shares'}
 TEXT_COLUMNS = {'locality_code', 'team_code', 'supervisor_team', 'officer_code', 'warehouse', 'card_number',
                 'card_a', 'card_b', 'team_code_a', 'team_code_b', 'pair_key',
                 'entry_uid', 'submission_uid', 'card_group', 'name_group', 'family_group'}  # codes stay text
@@ -90,9 +94,18 @@ DISTRICT_TEXTS = {
     'in_progress': ('قيد التنفيذ', 'Shares whose current status is IN_PROGRESS.',
                     'الحصص التي حالتها الحالية قيد التنفيذ.'),
     'no_report': ('لا بلاغ', 'Shares with no counted visit yet.', 'الحصص التي لم تُحتسب لها أي زيارة بعد.'),
+    'done_of_shares': ('المنجز من القرى', 'Shares done ÷ shares.', 'الحصص المنجزة ÷ الحصص.'),
+    'nets_of_plan': ('الناموسيات من الخطة', "Nets given ÷ planned nets, over the district's shares.",
+                     'الناموسيات الموزعة ÷ المخططة، على حصص المديرية.'),
+    'people_of_plan': ('الأفراد من الخطة', "People reached ÷ planned people, over the district's shares.",
+                       'الأفراد الذين وُصل إليهم ÷ المخططون، على حصص المديرية.'),
+    'listed_served_of_list': ('المستلم من القائمة', 'Listed households served ÷ listed households.',
+                              'منازل القائمة المستلمة ÷ منازل القائمة.'),
 }
 SUPERVISOR_TEXTS = {
     'teams': ('الفرق', 'Field teams of the supervisor with a plan share.', 'فرق المشرف الميدانية التي لها حصة في الخطة.'),
+    'reached_of_plan': ('ما أُنجز من الخطة', "People reached ÷ planned people, over the supervisor's teams.",
+                        'الأفراد الذين وُصل إليهم ÷ المخططون، على فرق المشرف.'),
     'spare_days': ('أيام فائضة', "Days the supervisor's teams can spare, the sum of their positive spare days.",
                    'الأيام الفائضة لدى فرق المشرف، مجموع أيامها الموجبة.'),
     'short_days': ('أيام ناقصة', "Days the supervisor's teams are short, the sum of their negative spare days.",
@@ -168,17 +181,20 @@ def queries(kind, schema, officer):
             FROM "{schema}".itn_refresh_log WHERE outcome IN ('succeeded', 'no_change') ORDER BY run_id DESC LIMIT 1""",
         'formats': [],
     }
+    par = parameters(schema)
+    far = (f'AND(ISNUMBER({{c}}), OR({{c}}<{par["plan_extreme_low"]}, {{c}}>{par["plan_extreme_high"]}))')
     if kind == 'overview':
-        district_aggs = [('shares', 'Table.RowCount(_)', 'Int64.Type')] + [
-            (n, f'List.Count(List.Select([coverage_state], each _ = {m_text(s)}))', 'Int64.Type')
-            for n, s in (('done', 'done'), ('in_progress', 'in progress'), ('no_report', 'no report'))] + [
-            (n, f'List.Count(List.Select([{n}], each _ = true))', 'Int64.Type')
-            for n in ('finished', 'late_start', 'overrunning', 'left_behind')] + [
+        ratio = lambda n, d: f'each if [{d}] = null or [{d}] = 0 then null else [{n}] / [{d}], type nullable number'
+        district_aggs = [('shares', 'Table.RowCount(_)', 'Int64.Type'),
+                         ('done', 'List.Count(List.Select([coverage_state], each _ = "done"))', 'Int64.Type'),
+                         ('attention', 'List.Count(List.Select([attention], each _ <> null))', 'Int64.Type')] + [
             (n, f'List.Sum([{n}])', 'type nullable number')
-            for n in ('planned_nets', 'nets_given', 'remaining_nets', 'planned_people', 'people_reached', 'households',
-                      'listed_households')]
+            for n in ('planned_nets', 'nets_given', 'planned_people', 'people_reached', 'listed_households',
+                      'listed_served', 'households_short', 'remaining_nets')]
         supervisor_aggs = [('teams', 'Table.RowCount(_)', 'Int64.Type'),
-                           ('teams_short', 'List.Count(List.Select([short_people], each _ = true))', 'Int64.Type'),
+                           ('teams_behind', 'List.Count(List.Select([behind], each _ = true))', 'Int64.Type'),
+                           ('planned_people', 'List.Sum([planned_people])', 'type nullable number'),
+                           ('people_reached', 'List.Sum([people_reached])', 'type nullable number'),
                            ('spare_days', 'List.Sum(List.Transform([spare_days], each if _ = null then 0 else '
                                           'List.Max({_, 0})))', 'type number'),
                            ('short_days', 'List.Sum(List.Transform([spare_days], each if _ = null then 0 else '
@@ -187,41 +203,51 @@ def queries(kind, schema, officer):
         return [as_of, {
             'name': 'itn_districts', 'sheet': 'المديريات', 'columns': DISTRICT_COLUMNS,
             'relation': 'itn_locality_progress', 'local': DISTRICT_TEXTS,
-            'counts': {'finished': ('finished', 'منتهية'), 'late_start': ('late_start', 'لم تبدأ في موعدها'),
-                       'overrunning': ('overrunning', 'تجاوزت نهايتها'), 'left_behind': ('left_behind', 'تُركت قبل إكمالها')},
-            'sums': {'planned_nets', 'nets_given', 'remaining_nets', 'planned_people', 'people_reached', 'households',
-                     'listed_households'},
+            'counts': {'attention': ('attention', 'تحتاج متابعة')},
+            'sums': {'planned_nets', 'nets_given', 'remaining_nets', 'planned_people', 'people_reached',
+                     'listed_households', 'listed_served', 'households_short'},
             'lead': ("Shares of the district where:", 'حصص المديرية التي فيها:', "Total over the district's shares.",
                      'المجموع لحصص المديرية.'),
             'm': 'let\n' + source(schema, 'itn_locality_progress_v') +
                  '    Grouped = Table.Group(Navigation, {"phase", "governorate", "district"}, {' +
                  ', '.join(f'{{{m_text(n)}, each {e}, {t}}}' for n, e, t in district_aggs) + '}),\n'
-                 '    Sorted = Table.Sort(Grouped, {{"phase", Order.Ascending}, {"governorate", Order.Ascending}, '
+                 f'    R1 = Table.AddColumn(Grouped, "done_of_shares", {ratio("done", "shares")}),\n'
+                 f'    R2 = Table.AddColumn(R1, "nets_of_plan", {ratio("nets_given", "planned_nets")}),\n'
+                 f'    R3 = Table.AddColumn(R2, "people_of_plan", {ratio("people_reached", "planned_people")}),\n'
+                 f'    R4 = Table.AddColumn(R3, "listed_served_of_list", {ratio("listed_served", "listed_households")}),\n'
+                 f'    Columns = Table.SelectColumns(R4, {m_list(DISTRICT_COLUMNS)}),\n'
+                 '    Sorted = Table.Sort(Columns, {{"phase", Order.Ascending}, {"governorate", Order.Ascending}, '
                  '{"district", Order.Ascending}})\nin\n    Sorted',
             'sql': f"""SELECT phase, governorate, district, count(*), count(*) FILTER (WHERE coverage_state = 'done'),
-                count(*) FILTER (WHERE coverage_state = 'in progress'), count(*) FILTER (WHERE coverage_state = 'no report'),
-                count(*) FILTER (WHERE finished), count(*) FILTER (WHERE late_start), count(*) FILTER (WHERE overrunning),
-                count(*) FILTER (WHERE left_behind), sum(planned_nets), sum(nets_given), sum(remaining_nets),
-                sum(planned_people), sum(people_reached), sum(households), sum(listed_households)
+                round(count(*) FILTER (WHERE coverage_state = 'done')::numeric / count(*), 3),
+                count(attention), sum(planned_nets), sum(nets_given),
+                round(sum(nets_given) / nullif(sum(planned_nets), 0), 3), sum(planned_people), sum(people_reached),
+                round(sum(people_reached) / nullif(sum(planned_people), 0), 3), sum(listed_households),
+                sum(listed_served), round(sum(listed_served)::numeric / nullif(sum(listed_households), 0), 3),
+                sum(households_short), sum(remaining_nets)
                 FROM "{schema}".itn_locality_progress GROUP BY 1, 2, 3 ORDER BY 1, 2, 3""",
-            'formats': [('late_start', 'number', RED), ('overrunning', 'number', RED)],
+            'formats': [('attention', 'cell', AMBER, '{attention}>0'), ('households_short', 'cell', AMBER, '{households_short}>0')],
         }, {
             'name': 'itn_supervisors', 'sheet': 'المشرفون', 'columns': SUPERVISOR_COLUMNS,
             'relation': 'itn_team_progress', 'local': SUPERVISOR_TEXTS,
-            'counts': {'teams_short': ('short_people', 'فرق لن تكمل')}, 'sums': {'remaining_people'},
+            'counts': {'teams_behind': ('behind', 'فرق متأخرة')}, 'sums': {'remaining_people', 'planned_people',
+                                                                         'people_reached'},
             'lead': ("Teams of the supervisor where:", 'فرق المشرف التي فيها:', "Total over the supervisor's teams.",
                      'المجموع لفرق المشرف.'),
             'm': 'let\n' + source(schema, 'itn_team_progress_v') +
                  '    Grouped = Table.Group(Navigation, {"phase", "supervisor_team", "supervisor_user_names", "warehouse"}, {' +
                  ', '.join(f'{{{m_text(n)}, each {e}, {t}}}' for n, e, t in supervisor_aggs) + '}),\n'
-                 '    Sorted = Table.Sort(Grouped, {{"short_days", Order.Ascending}, {"supervisor_team", Order.Ascending}})'
+                 f'    R1 = Table.AddColumn(Grouped, "reached_of_plan", {ratio("people_reached", "planned_people")}),\n'
+                 f'    Columns = Table.SelectColumns(R1, {m_list(SUPERVISOR_COLUMNS)}),\n'
+                 '    Sorted = Table.Sort(Columns, {{"short_days", Order.Ascending}, {"supervisor_team", Order.Ascending}})'
                  '\nin\n    Sorted',
-            'sql': f"""SELECT phase, supervisor_team, supervisor_user_names, warehouse, count(*), count(*) FILTER (WHERE short_people),
+            'sql': f"""SELECT phase, supervisor_team, supervisor_user_names, warehouse, count(*), count(*) FILTER (WHERE behind),
+                sum(planned_people), sum(people_reached), round(sum(people_reached) / nullif(sum(planned_people), 0), 3),
                 coalesce(sum(greatest(spare_days, 0)), 0), coalesce(sum(least(spare_days, 0)), 0), sum(remaining_people)
-                FROM "{schema}".itn_team_progress GROUP BY 1, 2, 3, 4 ORDER BY 8, 2""",
-            'formats': [('teams_short', 'number', RED)],
+                FROM "{schema}".itn_team_progress GROUP BY 1, 2, 3, 4 ORDER BY 11, 2""",
+            'formats': [('teams_behind', 'cell', RED, '{teams_behind}>0'), ('short_days', 'cell', RED, '{short_days}<0')],
         }]
-    candidate_test = ' or '.join(f'[{f}] = true' for f in ['to_check'] + CANDIDATE_FLAGS)
+    behind = f'AND(ISNUMBER({{c}}), {{c}}<{{expected}}-{par["team_behind_points"]})'
     return [as_of, {
         'name': 'itn_localities', 'sheet': 'القرى', 'columns': LOCALITY_COLUMNS, 'relation': 'itn_locality_progress',
         'm': 'let\n' + source(schema, 'itn_locality_progress_v') +
@@ -231,8 +257,22 @@ def queries(kind, schema, officer):
              '{"team_code", Order.Ascending}})\nin\n    Sorted',
         'sql': f"""SELECT {', '.join(LOCALITY_COLUMNS)} FROM "{schema}".itn_locality_progress
             WHERE {sql_who} ORDER BY phase, planned_day, team_code""",
-        'formats': [('late_start', 'row', RED), ('overrunning', 'row', RED), ('left_behind', 'row', RED),
-                    ('finished', 'cell', GREEN)],
+        'formats': [('attention', 'row', AMBER, 'LEN({attention})>0'),
+                    ('nets_of_plan', 'cell', AMBER, far.replace('{c}', '{nets_of_plan}')),
+                    ('people_of_plan', 'cell', AMBER, far.replace('{c}', '{people_of_plan}')),
+                    ('households_short', 'cell', AMBER, '{households_short}>0'),
+                    ('team_reached_of_plan', 'cell', RED, behind.replace('{c}', '{team_reached_of_plan}')
+                     .replace('{expected}', '{team_expected_of_plan}'))],
+    }, {
+        'name': 'itn_reports', 'sheet': 'تقارير القرى', 'columns': REPORT_COLUMNS, 'relation': 'itn_visit_fact',
+        'm': 'let\n' + source(schema, 'itn_visit_fact_v') +
+             f'    Officer = Table.SelectRows(Navigation, each {who} and [before_start] = false),\n'
+             f'    Columns = Table.SelectColumns(Officer, {m_list(REPORT_COLUMNS)}),\n'
+             '    Sorted = Table.Sort(Columns, {{"locality_code", Order.Ascending}, {"report_no", Order.Ascending}})'
+             '\nin\n    Sorted',
+        'sql': f"""SELECT {', '.join(REPORT_COLUMNS)} FROM "{schema}".itn_visit_fact
+            WHERE {sql_who} AND NOT before_start ORDER BY locality_code, report_no""",
+        'formats': [('so_far_nets_of_plan', 'cell', AMBER, far.replace('{c}', '{so_far_nets_of_plan}'))],
     }, {
         'name': 'itn_teams', 'sheet': 'توقع الفرق', 'columns': TEAM_COLUMNS, 'relation': 'itn_team_progress',
         'm': 'let\n' + source(schema, 'itn_team_progress_v') +
@@ -241,7 +281,9 @@ def queries(kind, schema, officer):
              '    Sorted = Table.Sort(Columns, {{"spare_days", Order.Ascending}})\nin\n    Sorted',
         'sql': f"""SELECT {', '.join(TEAM_COLUMNS)} FROM "{schema}".itn_team_progress
             WHERE {sql_who} ORDER BY spare_days NULLS LAST""",
-        'formats': [('short_people', 'row', RED), ('short_nets', 'cell', AMBER), ('short_households', 'cell', AMBER)],
+        'formats': [('reached_of_plan', 'cell', RED, behind.replace('{c}', '{reached_of_plan}')
+                     .replace('{expected}', '{expected_of_plan}')),
+                    ('spare_days', 'cell', RED, 'AND(ISNUMBER({spare_days}), {spare_days}<0)')],
     }, {
         'name': 'itn_team_day', 'sheet': 'الفرق يومياً', 'columns': TEAM_DAY_COLUMNS,
         'relation': 'itn_household_fact', 'local': TEAM_DAY_TEXTS,
@@ -260,27 +302,25 @@ def queries(kind, schema, officer):
         'relation': 'itn_household_fact',
         'm': 'let\n' + source(schema, 'itn_household_fact_v') +
              f'    Candidates = Table.SelectRows(Navigation, each {who} and [before_start] = false and '
-             f'({candidate_test})),\n'
-             f'    Columns = Table.SelectColumns(Candidates, {m_list(CANDIDATE_COLUMNS)}),\n'
-             '    Sorted = Table.Sort(Columns, {{"to_check", Order.Descending}, {"card_group", Order.Ascending}, '
-             '{"name_group", Order.Ascending}, '
-             '{"family_group", Order.Ascending}})\nin\n    Sorted',
+             '([to_check] = true or [other_checks] <> null)),\n'
+             '    Ordered = Table.Sort(Candidates, {{"to_check", Order.Descending}, {"card_group", Order.Ascending}, '
+             '{"name_group", Order.Ascending}, {"family_group", Order.Ascending}}),\n'
+             f'    Columns = Table.SelectColumns(Ordered, {m_list(CANDIDATE_COLUMNS)})\nin\n    Columns',
         'sql': f"""SELECT {', '.join(CANDIDATE_COLUMNS)} FROM "{schema}".itn_household_fact
-            WHERE {sql_who} AND NOT before_start AND ({' OR '.join(['to_check'] + CANDIDATE_FLAGS)})
+            WHERE {sql_who} AND NOT before_start AND (to_check OR other_checks IS NOT NULL)
             ORDER BY to_check DESC, card_group, name_group, family_group""",
-        'formats': [('to_check', 'row', AMBER)] + [(f, 'cell', AMBER)
-                                                   for f in CANDIDATE_FLAGS + ['flag_family_split_son_new']],
+        'formats': [('check_reasons', 'row', AMBER, 'LEN({check_reasons})>0')],
     }, {
         'name': 'itn_list_missed', 'sheet': 'من القائمة بلا سجل', 'columns': LIST_COLUMNS,
         'relation': 'itn_list_entry',
         'm': 'let\n' + source(schema, 'itn_list_entry_v') +
              f'    Missed = Table.SelectRows(Navigation, each {who} and [village_done] = true and [served] = false),\n'
-             f'    Columns = Table.SelectColumns(Missed, {m_list(LIST_COLUMNS)}),\n'
-             '    Sorted = Table.Sort(Columns, {{"locality_code", Order.Ascending}, {"without_record", Order.Descending}, '
-             '{"household_name", Order.Ascending}})\nin\n    Sorted',
+             '    Ordered = Table.Sort(Missed, {{"locality_code", Order.Ascending}, {"without_record", Order.Descending}, '
+             '{"household_name", Order.Ascending}}),\n'
+             f'    Columns = Table.SelectColumns(Ordered, {m_list(LIST_COLUMNS)})\nin\n    Columns',
         'sql': f"""SELECT {', '.join(LIST_COLUMNS)} FROM "{schema}".itn_list_entry
             WHERE {sql_who} AND village_done AND NOT served ORDER BY locality_code, without_record DESC, household_name""",
-        'formats': [('without_record', 'row', AMBER)],
+        'formats': [('similar_kind', 'row', AMBER, 'LEN({similar_kind})=0')],  # no similar name: without record
     }, {
         'name': 'itn_pairs', 'sheet': 'أزواج للمراجعة', 'columns': PAIR_COLUMNS, 'relation': 'itn_household_pair',
         'm': 'let\n' + source(schema, 'itn_household_pair_v') +
@@ -290,8 +330,15 @@ def queries(kind, schema, officer):
              '    Sorted = Table.Sort(Columns, {{"score", Order.Descending}})\nin\n    Sorted',
         'sql': f"""SELECT {', '.join(PAIR_COLUMNS)} FROM "{schema}".itn_household_pair
             WHERE {sql_who} AND (likely_duplicate OR possible_duplicate) ORDER BY score DESC""",
-        'formats': [('likely_duplicate', 'row', RED), ('possible_duplicate', 'row', AMBER)],
+        'formats': [('score', 'row', RED, f'{{score}}>={par["dup_score_likely"]}'),
+                    ('score', 'row', AMBER, f'AND({{score}}<{par["dup_score_likely"]}, {{score}}>={par["dup_score_possible"]})')],
     }]
+
+def parameters(schema):
+    """The thresholds the colours use, from itn_parameter (inputs/itn_parameter.csv), so a rule has one home."""
+    out = itn.psql("SELECT parameter, value FROM \"%s\".itn_parameter WHERE phase = 0 AND day = 0 AND scope = '';" % schema,
+                   'public', schema, tuples=True, readonly=True)
+    return dict(line.split('\t') for line in out.splitlines() if line)
 
 
 def prefill(q, schema):
@@ -373,10 +420,14 @@ def base_workbook(kind, officer, schema, qs, data):
         if q['name'] != 'itn_as_of':
             ws.freeze_panes = ws.cell(row=row0 + 1, column=1)
         names = [c for c, _ in cols]
-        for col, scope, colour in q['formats']:  # keyed on the flag columns' values, never on formulas in cells
-            k = names.index(col) + 1
-            letter = get_column_letter(k)
-            test = f'${letter}{row0 + 1}=TRUE' if scope != 'number' else f'${letter}{row0 + 1}>0'
+        for j, name in enumerate(names, start=1):  # ratios read as percentages, people per net with two decimals
+            fmt = '0%' if name in PERCENT_COLUMNS else '0.00' if name == 'people_per_net' else None
+            if fmt:  # as far as the colour rules reach, so rows a refresh adds keep it
+                for i in range(row0 + 1, 5001):
+                    ws.cell(row=i, column=j).number_format = fmt
+        for col, scope, colour, rule in q['formats']:  # rules on the sheet's own values, never formulas in cells
+            letter = get_column_letter(names.index(col) + 1)
+            test = re.sub(r'\{(\w+)\}', lambda m: f'${get_column_letter(names.index(m.group(1)) + 1)}{row0 + 1}', rule)
             target = f'A{row0 + 1}:{last}5000' if scope == 'row' else f'{letter}{row0 + 1}:{letter}5000'
             ws.conditional_formatting.add(target, FormulaRule(formula=[test], fill=PatternFill('solid', fgColor=colour)))
     buf = io.BytesIO()

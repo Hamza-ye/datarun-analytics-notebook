@@ -39,6 +39,17 @@ root AS (  -- the form's own values
                     'targetedbyotherteamname', 'settlement')
     GROUP BY submission_uid
 ),
+report AS (  -- what each report itself recorded: its household rows, people and nets (the household fact's rows)
+    SELECT r.submission_uid, count(DISTINCT r.row_id) AS households,
+           sum(round(v.value_number)) FILTER (WHERE v.field = 'householdnames.population') AS people,
+           sum(round(v.value_number)) FILTER (WHERE v.field = 'householdnames.itns') AS nets
+    FROM :"tgt".itn_submission_row r
+    LEFT JOIN :"tgt".itn_submission_value v
+      ON v.submission_uid = r.submission_uid AND v.row_id = r.row_id AND v.template_uid = 'Tcf3Ks9ZRpB'
+     AND v.field IN ('householdnames.population', 'householdnames.itns')
+    WHERE r.template_uid = 'Tcf3Ks9ZRpB'
+    GROUP BY r.submission_uid
+),
 ctx AS (
     SELECT * FROM :"tgt".itn_assignment_context
 ),
@@ -100,6 +111,16 @@ SELECT
     ta.supervisor_user_names,
     ta.officer_code,
     ta.warehouse,
+    -- the report's own numbers, then its place among the village's reports and the village's running total after it
+    -- (counted reports only; training and tests keep their own sequence)
+    coalesce(rp.households, 0) AS report_households,
+    coalesce(rp.people, 0) AS report_people,
+    coalesce(rp.nets, 0) AS report_nets,
+    row_number() OVER village_reports AS report_no,
+    sum(coalesce(rp.households, 0)) OVER village_reports AS so_far_households,
+    sum(coalesce(rp.people, 0)) OVER village_reports AS so_far_people,
+    sum(coalesce(rp.nets, 0)) OVER village_reports AS so_far_nets,
+    round(sum(coalesce(rp.nets, 0)) OVER village_reports / nullif(pl.planned_nets, 0), 3) AS so_far_nets_of_plan,
     root.status,
     CASE upper(root.status)
         WHEN 'DONE' THEN 'done'
@@ -141,6 +162,7 @@ SELECT
     now() AS built_at
 FROM sub
 LEFT JOIN root ON root.submission_uid = sub.submission_uid
+LEFT JOIN report rp ON rp.submission_uid = sub.submission_uid
 LEFT JOIN picked ON picked.submission_uid = sub.submission_uid
 LEFT JOIN ctx pl ON pl.assignment_uid = picked.share_assignment_uid
 LEFT JOIN team_attr ta ON ta.team_uid = sub.team_uid
@@ -153,7 +175,11 @@ CROSS JOIN LATERAL (
     SELECT coalesce(sub.held_received_at, sub.saved_at) AS received_at,
            ((coalesce(sub.held_received_at, sub.saved_at) AT TIME ZONE 'UTC') AT TIME ZONE 'Asia/Aden')::date
                AS received_date
-) rv;
+) rv
+WINDOW village_reports AS (
+    PARTITION BY picked.share_assignment_uid,
+                 coalesce(dc.submission_uid IS NOT NULL OR rv.received_date < d1.distribution_date, false)
+    ORDER BY wd.workday NULLS LAST, sub.finished_at, sub.submission_uid ROWS UNBOUNDED PRECEDING);
 
 CREATE UNIQUE INDEX itn_visit_fact_submission_uid_key ON :"tgt".itn_visit_fact (submission_uid);
 CREATE INDEX itn_visit_fact_locality_idx ON :"tgt".itn_visit_fact (locality_uid);
@@ -166,5 +192,10 @@ COMMENT ON MATERIALIZED VIEW :"tgt".itn_visit_fact IS
   'ITN visit fact: one row per active ITNS2026 distribution submission (key submission_uid). "Fact" means observed '
   'source-grain rows, not final truth. Team columns are the submitting team (credit follows the record); place and '
   'plan columns are labels from the locality''s share (the submitting team''s own share, else the first one).';
+
+-- A plain view over the materialized view, for Excel's Power Query (as for the other materialized views).
+CREATE VIEW :"tgt".itn_visit_fact_v AS SELECT * FROM :"tgt".itn_visit_fact;
+COMMENT ON VIEW :"tgt".itn_visit_fact_v IS
+  'The rows of itn_visit_fact (one per report), as a plain view for Excel''s Power Query (roadmap B8).';
 
 COMMIT;

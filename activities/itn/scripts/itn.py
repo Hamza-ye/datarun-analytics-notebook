@@ -87,6 +87,7 @@ THRESHOLDS = {'plan_ratio_low', 'plan_ratio_high', 'plan_ratio_wide_low', 'plan_
               'people_per_net_low', 'people_per_net_high', 'people_per_net_strong_low', 'people_per_net_strong_high',
               'household_size_large', 'under5_share_high', 'pregnant_share_high', 'female_check_min_people',
               'identical_min_people', 'identical_group_min', 'village_check_min_households', 'name_reuse_min_rows',
+              'team_behind_points', 'plan_extreme_low', 'plan_extreme_high',
               # the duplicate-pair score's weights and thresholds, written by calibrate-duplicates (itn014)
               'dup_w_name_exact',
               'dup_w_name_one_edit',
