@@ -27,7 +27,7 @@ Each rate was computed on odd and on even workdays. A measure that says somethin
 | Nets off the rule | 0.86 | 44% |
 | Work on a different day than planned | 0.74 | not measured |
 | Identical numbers | 0.56 | not measured |
-| People reached per day | 0.53 | 35% |
+| People reached per day: the route's, not the team's, since help comes in under the team leader ([itn025](itn025_plan_against_execution_2026-12-18.md)) | 0.53 | 35% |
 | Duplicate checks | 0.42 | 16% |
 
 - **They point at real problems.** The tenth of teams with most duplicate flags held 65% of all rows the reviewers later
@@ -40,9 +40,10 @@ Each rate was computed on odd and on even workdays. A measure that says somethin
 
 ## What follows
 
-1. **No single score.** A short card per team with separate parts: reporting, progress against its plan and past pace,
-   data quality, stock. One number would hide which part to act on.
-2. **Compare within the district,** or with the district's past pace. A third or more of the difference is the place.
+1. **No single score.** A short card per team with separate parts: reporting, data quality, stock, and whether its
+   route keeps to plan. One number would hide which part to act on. Pace is not a part: it carries hidden help and
+   the route's load ([itn025](itn025_plan_against_execution_2026-12-18.md)).
+2. **Compare within the district.** A third or more of the difference is the place.
 3. **A minimum amount of work** before a team is compared at all (the figures above use teams with 200 households or
    more).
 4. **Assess supervisors on their own duties:** matching reports sent on each day, teams visited, ledger kept, and how
