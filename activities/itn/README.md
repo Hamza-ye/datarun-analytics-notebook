@@ -26,6 +26,8 @@ configuration (to validate the analytics).
   supervisor form means, and which measures tell teams apart.
 - [Submission journal, 2026-12-14](provenance/itn023_submission_journal_feasibility_2026-12-14.md): what analytics can
   use from DataRun's history of edits, and where the source could be switched.
+- [Ways to deliver reports, 2026-12-18](provenance/itn026_delivery_options_2026-12-18.md): what the servers offer
+  and the options beside live Excel, with a recommendation.
 - [Plans against execution, 2026-12-18](provenance/itn025_plan_against_execution_2026-12-18.md): how accurate past
   plans were by village, route and day, what a route's running total shows early, and the 2026 plan against the past.
 - [Household metrics from the questions, 2026-12-15](provenance/itn024_household_metrics_questions_2026-12-15.md): what
