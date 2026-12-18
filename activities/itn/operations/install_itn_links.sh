@@ -17,6 +17,7 @@ venv=/opt/datarun-itn-links/venv
 # LibreOffice turns the deck into PDF. Noto has the Arabic letters, and Carlito has Calibri's widths, so the slides
 # keep the layout PowerPoint gives them.
 export DEBIAN_FRONTEND=noninteractive
+export NEEDRESTART_SUSPEND=1  # an install here must never restart PostgreSQL or any other service
 apt-get update -qq
 apt-get install -y -qq --no-install-recommends \
     python3-venv libreoffice-impress-nogui fonts-noto-core fonts-crosextra-carlito
