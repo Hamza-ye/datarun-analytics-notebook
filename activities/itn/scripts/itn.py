@@ -3,6 +3,8 @@
 
 Everything runs against datarun_meta as postgres through psql over ssh, the repository's usual path:
     ssh nmcp@postgresql.lab "sudo -u postgres psql -X -d datarun_meta -v ON_ERROR_STOP=1 ..."
+With ITN_PSQL_LOCAL=1, psql runs on this machine as the current user instead: the report link service does so on the
+server, as the read-only itn_reader (../operations/README.md).
 The SQL files beside this script define the database objects and their checks; this script runs them in order
 and loads the plain-file inputs in ../inputs (see ../inputs/README.md). No database password is used.
 
@@ -23,13 +25,16 @@ Usage:
     python3 activities/itn/scripts/itn.py briefing [--target live|review] [--phase 1|2|3] [--out DIR]
     python3 activities/itn/scripts/itn.py workbook (--officer CODE | --overview) [--target live|review] [--out DIR]
     python3 activities/itn/scripts/itn.py refresh [--target live|rehearsal|review] [--force]
+    python3 activities/itn/scripts/itn.py links [--target live|review] [--bind ADDRESS] [--port N]
     python3 activities/itn/scripts/itn.py load-baseline [--file PATH]
 
-Requires only the Python standard library, plus openpyxl for list-health and workbook, and python-pptx for briefing.
+Requires only the Python standard library, plus openpyxl for list-health, workbook and links, and python-pptx for
+briefing and links.
 """
 import argparse
 import csv
 import io
+import os
 import re
 import shlex
 import subprocess
@@ -41,6 +46,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 INPUTS = HERE.parent / 'inputs'  # --inputs overrides it, for testing files elsewhere
 HOSTS = ['postgresql.lab', '192.168.1.210']
+LOCAL = os.environ.get('ITN_PSQL_LOCAL') == '1'  # psql on this machine as the current user, not over ssh
 ACTIVITY_UID = 'xuWrotiHywD'
 TARGETS = {'live': ('public', 'itn_work'), 'rehearsal': ('itn_rehearsal_src', 'itn_rehearsal'),
            'review': ('itn_review_src', 'itn_review')}
@@ -81,6 +87,7 @@ BUILD_STEPS = [
     '60_build_itn_refresh.sql',
 ]
 CHECKS = [s for s in BUILD_STEPS if '_check_' in s]
+BRIEFING_LABELS = {'live': 'live', 'review': 'review data: past campaigns replayed', 'rehearsal': 'rehearsal'}
 DESCRIBE_STEP = '48_build_itn_column_descriptions.sql'  # rerun after every input load: texts cite thresholds
 DESCRIPTION_COLUMNS = ['column', 'relation', 'label_en', 'label_ar', 'description_en', 'description_ar']
 PLACEHOLDER = re.compile(r'\{[^{}]*\}')
@@ -131,6 +138,12 @@ def psql(sql, src, tgt, tuples=False, readonly=False, unaligned=False, variables
         args += ['-A', '-F', '\t']
     if readonly:
         sql = 'SET default_transaction_read_only = on;\n' + sql
+    if LOCAL:
+        result = subprocess.run(['psql'] + args, input=sql, capture_output=True, text=True)
+        if result.returncode != 0:
+            sys.stderr.write(result.stdout + result.stderr)
+            sys.exit(f'psql failed (exit {result.returncode})')
+        return result.stdout
     remote = 'sudo -u postgres psql ' + ' '.join(shlex.quote(a) for a in args)
     result = None
     # Large uploads (rehearsal and review rows) are mostly text: compress them, since the link, not the server, is slow.
@@ -698,6 +711,11 @@ def main():
     p.add_argument('--target', choices=TARGETS, default='live')
     p.add_argument('--phase', type=int, choices=(1, 2, 3), help='default: the latest phase with counted visits')
     p.add_argument('--out', type=Path, help='output folder (default: the external drive, else ~/itn_outputs)')
+    p = sub.add_parser('links', help='serve report links: the deck and workbooks without household names, built '
+                                     'once per refresh (itn_links.py)')
+    p.add_argument('--target', choices=('live', 'review'), default='live')
+    p.add_argument('--bind', default='127.0.0.1', help='address to listen on (default: this machine only)')
+    p.add_argument('--port', type=int, default=8090)
     p = sub.add_parser('refresh', help='run itn_refresh() once and show its log row')
     p.add_argument('--target', choices=TARGETS, default='live')
     p.add_argument('--force', action='store_true', help='refresh even without newer source rows or while a sync settles')
@@ -745,12 +763,15 @@ def main():
     elif args.command == 'workbook':
         import itn_workbook
         itn_workbook.itn = sys.modules[__name__]
-        itn_workbook.workbook('overview' if args.overview else 'officer', args.officer, tgt, args.out)
+        itn_workbook.workbook(args.officer, tgt, args.out)
+    elif args.command == 'links':
+        import itn_links
+        itn_links.itn = itn_links.itn_workbook.itn = itn_links.itn_briefing.itn = sys.modules[__name__]
+        itn_links.serve(src, tgt, BRIEFING_LABELS[args.target], args.bind, args.port)
     elif args.command == 'briefing':
         import itn_briefing
         itn_briefing.itn = sys.modules[__name__]
-        label = {'live': 'live', 'review': 'review data: past campaigns replayed', 'rehearsal': 'rehearsal'}[args.target]
-        itn_briefing.briefing(src, tgt, args.phase, args.out, label)
+        itn_briefing.briefing(src, tgt, args.phase, args.out, BRIEFING_LABELS[args.target])
     elif args.command == 'refresh':
         print(refresh(src, tgt, args.force))
     elif args.command == 'describe':

@@ -353,7 +353,7 @@ def briefing(src, tgt, phase, out_dir, label):
     soffice = shutil.which('soffice') or shutil.which('libreoffice')
     if soffice:
         subprocess.run([soffice, '--headless', '--convert-to', 'pdf', '--outdir', str(out_dir), str(path)],
-                       check=False, capture_output=True)
+                       check=False, capture_output=True, timeout=300)
         print(f'{path.with_suffix(".pdf")} (PDF)')
     else:
         print('No LibreOffice here: open the deck in PowerPoint and save it as PDF.')

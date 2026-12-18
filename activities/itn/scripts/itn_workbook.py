@@ -18,6 +18,10 @@ Two kinds:
 
 Saved outside the repository, since the candidates sheet holds household names: on the external drive
 (itns-2026-outputs/workbooks), else in ~/itn_outputs/workbooks. Requires openpyxl.
+
+The report links (itn_links.py) serve the public kind, from `build(..., public=True)`: the same sheets for a district,
+warehouse, supervisor or team, filled when built, without live queries (so no database address) and without the
+sheets that hold household names (roadmap, Personal data).
 """
 import base64
 import io
@@ -33,7 +37,11 @@ import itn
 SERVER = '192.168.1.210:5432'  # the analytics server, reached over WireGuard (roadmap B8.0)
 DATABASE = 'datarun_meta'
 REFRESH_MINUTES = 10
-RED, GREEN, AMBER = 'F8D7D7', 'D7F2D7', 'FDECC8'  # light tints of the status colours; the TRUE/FALSE text stays
+RED, AMBER = 'F8D7D7', 'FDECC8'  # light tints of the status colours, behind the numbers
+# What a workbook covers: link parameter -> (column every relation it reads carries, Arabic and English label)
+SCOPES = {'officer': ('officer_code', 'مسؤول المتابعة', 'officer'), 'district': ('district', 'المديرية', 'district'),
+          'warehouse': ('warehouse', 'المخزن', 'warehouse'), 'supervisor': ('supervisor_team', 'المشرف', 'supervisor'),
+          'team': ('team_code', 'الفريق', 'team')}
 
 # Columns per sheet, by name. Headers and header notes come from itn_column_text (inputs/itn_column_descriptions.csv);
 # a column the sheet computes itself takes its texts from the sheet's own entries below (local, counts, sums).
@@ -174,10 +182,15 @@ def source(schema, relation):
             f'    Navigation = Source{{[Schema = {m_text(schema)}, Item = {m_text(relation)}]}}[Data],\n')
 
 
-def queries(kind, schema, officer):
-    """The workbook's queries: name, sheet, M code, prefill SQL, columns, conditional formats."""
-    who = f'[officer_code] = {m_text(officer)}' if officer else 'true'
-    sql_who = f"officer_code = '{officer}'" if officer else 'true'
+def queries(schema, scope=None, public=False):
+    """The workbook's queries: name, sheet, M code, prefill SQL, columns, conditional formats. Without a scope, the
+    overview; with one, (parameter, value) as in SCOPES, the sheets of that officer, district, warehouse, supervisor or
+    team. Public leaves out the sheets that hold household names (marked 'names')."""
+    if scope:
+        column, value = SCOPES[scope[0]][0], scope[1]
+        who, sql_who = f'[{column}] = {m_text(value)}', f"{column} = '" + value.replace("'", "''") + "'"
+    else:
+        who = sql_who = 'true'
     as_of = {
         'name': 'itn_as_of', 'sheet': 'اقرأني', 'columns': AS_OF_COLUMNS, 'local': AS_OF_TEXTS, 'start_row': 10,
         'm': 'let\n' + source(schema, 'itn_refresh_log') +
@@ -195,7 +208,7 @@ def queries(kind, schema, officer):
     }
     par = parameters(schema)
     far = (f'AND(ISNUMBER({{c}}), OR({{c}}<{par["plan_extreme_low"]}, {{c}}>{par["plan_extreme_high"]}))')
-    if kind == 'overview':
+    if not scope:
         ratio = lambda n, d: f'each if [{d}] = null or [{d}] = 0 then null else [{n}] / [{d}], type nullable number'
         district_aggs = [('shares', 'Table.RowCount(_)', 'Int64.Type'),
                          ('done', 'List.Count(List.Select([coverage_state], each _ = "done"))', 'Int64.Type'),
@@ -274,7 +287,7 @@ def queries(kind, schema, officer):
             'formats': [('stock_after_need', 'row', RED, 'AND(ISNUMBER({stock_after_need}), {stock_after_need}<0)')],
         }]
     behind = f'AND(ISNUMBER({{c}}), {{c}}<{{expected}}-{par["team_behind_points"]})'
-    return [as_of, {
+    qs = [as_of, {
         'name': 'itn_localities', 'sheet': 'القرى', 'columns': LOCALITY_COLUMNS, 'relation': 'itn_locality_progress',
         'm': 'let\n' + source(schema, 'itn_locality_progress_v') +
              f'    Officer = Table.SelectRows(Navigation, each {who}),\n'
@@ -333,7 +346,7 @@ def queries(kind, schema, officer):
         'formats': [],
     }, {
         'name': 'itn_candidates', 'sheet': 'حالات المنازل', 'columns': CANDIDATE_COLUMNS,
-        'relation': 'itn_household_fact',
+        'relation': 'itn_household_fact', 'names': True,
         'm': 'let\n' + source(schema, 'itn_household_fact_v') +
              f'    Candidates = Table.SelectRows(Navigation, each {who} and [before_start] = false and '
              '([to_check] = true or [other_checks] <> null)),\n'
@@ -346,7 +359,7 @@ def queries(kind, schema, officer):
         'formats': [('check_reasons', 'row', AMBER, 'LEN({check_reasons})>0')],
     }, {
         'name': 'itn_list_missed', 'sheet': 'من القائمة بلا سجل', 'columns': LIST_COLUMNS,
-        'relation': 'itn_list_entry',
+        'relation': 'itn_list_entry', 'names': True,
         'm': 'let\n' + source(schema, 'itn_list_entry_v') +
              f'    Missed = Table.SelectRows(Navigation, each {who} and [village_done] = true and [served] = false),\n'
              '    Ordered = Table.Sort(Missed, {{"locality_code", Order.Ascending}, {"without_record", Order.Descending}, '
@@ -357,6 +370,7 @@ def queries(kind, schema, officer):
         'formats': [('similar_kind', 'row', AMBER, 'LEN({similar_kind})=0')],  # no similar name: without record
     }, {
         'name': 'itn_pairs', 'sheet': 'أزواج للمراجعة', 'columns': PAIR_COLUMNS, 'relation': 'itn_household_pair',
+        'names': True,
         'm': 'let\n' + source(schema, 'itn_household_pair_v') +
              f'    Pairs = Table.SelectRows(Navigation, each {who} and ([likely_duplicate] = true or '
              '[possible_duplicate] = true)),\n'
@@ -367,6 +381,8 @@ def queries(kind, schema, officer):
         'formats': [('score', 'row', RED, f'{{score}}>={par["dup_score_likely"]}'),
                     ('score', 'row', AMBER, f'AND({{score}}<{par["dup_score_likely"]}, {{score}}>={par["dup_score_possible"]})')],
     }]
+    team_scope = scope and scope[0] == 'team'  # a pile is a supervisor's in a warehouse: it has no team
+    return [q for q in qs if not (public and q.get('names')) and not (team_scope and q.get('relation') == 'itn_stock_pile')]
 
 def parameters(schema):
     """The thresholds the colours use, from itn_parameter (inputs/itn_parameter.csv), so a rule has one home."""
@@ -402,7 +418,7 @@ def prefill(q, schema):
     return rows
 
 
-def base_workbook(kind, officer, schema, qs, data):
+def base_workbook(schema, scope, public, qs):
     from openpyxl import Workbook
     from openpyxl.comments import Comment
     from openpyxl.formatting.rule import FormulaRule
@@ -416,16 +432,22 @@ def base_workbook(kind, officer, schema, qs, data):
         ws.sheet_view.rightToLeft = True
         row0 = q.get('start_row', 1)
         if q['name'] == 'itn_as_of':
-            title = ('حملة توزيع الناموسيات 2026: متابعة ' + (f'مسؤول المتابعة {officer}' if officer else 'غرفة العمليات')
+            who_ar, who_en = ((f'{SCOPES[scope[0]][1]} {scope[1]}', f'{SCOPES[scope[0]][2]} {scope[1]}') if scope
+                              else ('غرفة العمليات', 'overview'))
+            title = ('حملة توزيع الناموسيات 2026: متابعة ' + who_ar
                      + (' — بيانات مراجعة من حملات سابقة' if schema != 'itn_work' else ''))
-            lines = [title,
-                     'ITN 2026 operation room workbook' + (f' · officer {officer}' if officer else ' · overview'),
-                     'التحديث تلقائي عند فتح الملف وكل 10 دقائق. أول مرة: اختر قاعدة البيانات واكتب اسم المستخدم '
-                     'وكلمة المرور (للقراءة فقط) إذا طلبها Excel.',
-                     'Data > Refresh All refreshes now. The first time, Excel asks for the database user and password '
-                     '(read-only); it keeps them on this computer, not in the file.',
-                     'الخلايا الملونة: أحمر = متأخر أو لن يكمل، أخضر = منتهية، برتقالي = حالة تحتاج مراجعة (ليست خطأ).',
-                     f'Built {datetime.now(timezone.utc):%Y-%m-%d %H:%M} UTC from {schema}; tables refill on refresh.']
+            how = (['نسخة ثابتة من البيانات كما كانت عند آخر تحديث أدناه؛ افتح الرابط مرة أخرى لبيانات أحدث. '
+                    'لا يحتوي الملف أسماء المنازل.',
+                    'A snapshot as of the refresh below; open the link again for newer data. Household names are not '
+                    'in this file.'] if public else
+                   ['التحديث تلقائي عند فتح الملف وكل 10 دقائق. أول مرة: اختر قاعدة البيانات واكتب اسم المستخدم '
+                    'وكلمة المرور (للقراءة فقط) إذا طلبها Excel.',
+                    'Data > Refresh All refreshes now. The first time, Excel asks for the database user and password '
+                    '(read-only); it keeps them on this computer, not in the file.'])
+            built = f'Built {datetime.now(timezone.utc):%Y-%m-%d %H:%M} UTC from {schema}'
+            lines = [title, f'ITN 2026 operation room workbook · {who_en}'] + how + [
+                'الخلايا الملونة: أحمر = متأخر أو لن يكمل، برتقالي = حالة تحتاج مراجعة (ليست خطأ).',
+                built + ('.' if public else '; tables refill on refresh.')]
             for i, text in enumerate(lines, start=1):
                 ws.cell(row=i, column=1, value=text).font = Font(bold=(i == 1), size=14 if i == 1 else 11)
             ws.column_dimensions['A'].width = 34
@@ -439,7 +461,7 @@ def base_workbook(kind, officer, schema, qs, data):
             c.comment.width, c.comment.height = 320, 140
             if q['name'] != 'itn_as_of':
                 ws.column_dimensions[get_column_letter(j)].width = max(10, min(28, len(header) + 4))
-        rows = data[q['name']] or [[None] * len(cols)]
+        rows = q['rows'] or [[None] * len(cols)]
         for i, r in enumerate(rows, start=row0 + 1):
             for j, v in enumerate(r, start=1):
                 cell = ws.cell(row=i, column=j, value=v)
@@ -598,21 +620,26 @@ def wire(xlsx, qs, now):
     return out.getvalue()
 
 
-def workbook(kind, officer, schema, out_dir):
-    """Write one workbook; return its path."""
+def build(schema, scope=None, public=False):
+    """One workbook as bytes, with its queries and their rows. Live, it carries the queries Excel refreshes; public,
+    it is a snapshot without them and without the sheets that hold household names."""
     try:
         import openpyxl  # noqa: F401
     except ImportError:
         raise SystemExit('workbook needs openpyxl: pip install openpyxl')
     now = datetime.now(timezone.utc).replace(microsecond=0, tzinfo=None)
-    qs = queries(kind, schema, officer)
+    qs = queries(schema, scope, public)
     texts = column_texts(schema)
     for q in qs:
         resolve(q, texts)
-    data = {q['name']: prefill(q, schema) for q in qs}
-    for q in qs:
-        q['rows'] = data[q['name']]
-    xlsx = wire(base_workbook(kind, officer, schema, qs, data), qs, now)
+        q['rows'] = prefill(q, schema)
+    xlsx = base_workbook(schema, scope, public, qs)
+    return (xlsx if public else wire(xlsx, qs, now)), qs
+
+
+def workbook(officer, schema, out_dir):
+    """Write one live workbook, an officer's or (without one) the overview; return its path."""
+    xlsx, qs = build(schema, ('officer', officer) if officer else None)
     out_dir = Path(out_dir) if out_dir else ((itn.DRIVE / 'itns-2026-outputs' / 'workbooks') if itn.DRIVE.exists()
                                              else (Path.home() / 'itn_outputs' / 'workbooks'))
     out_dir.mkdir(parents=True, exist_ok=True)

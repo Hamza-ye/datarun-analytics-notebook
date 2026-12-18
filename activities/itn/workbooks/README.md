@@ -8,15 +8,15 @@ structure the operation room's earlier monitoring workbooks used, with PostgreSQ
 
 | Workbook | Sheets |
 | --- | --- |
-| Officer (`--officer CODE`) | Read me and "as of"; villages, one row each, with percentages of plan and of the list and a reason when the village itself needs a call; reports, one row per report, a village repeating while work goes on; team forecast, the running total against what the route expects by now; team by day; households to check and other checks, as reasons in words; listed households not served in villages reported done; duplicate pairs by score |
-| Overview (`--overview`) | Read me and "as of"; districts and supervisors, with counts and their percentages |
+| Officer (`--officer CODE`) | Read me and "as of"; villages, one row each, with percentages of plan and of the list and a reason when the village itself needs a call; reports, one row per report, a village repeating while work goes on; team forecast, the running total against what the route expects by now; warehouse piles; team by day; households to check and other checks, as reasons in words; listed households not served in villages reported done; duplicate pairs by score |
+| Overview (`--overview`) | Read me and "as of"; districts and supervisors, with counts and their percentages; warehouse piles |
 
 - **Officers:** an officer's workbook holds only that officer's teams. Until officers are set, a supervisor code
   works, since teams without an officer keep their supervisor's code.
 - **Layout:** headers are Arabic, and hovering a header shows what the column means (from
-  [inputs/itn_column_descriptions.csv](../inputs/README.md)). Sheets read right to left. Red marks a team behind on its route or short of days;
-  far-off percentages and reasons to call are amber. Numbers carry the size of a gap; thresholds come from
-  [inputs/itn_parameter.csv](../inputs/itn_parameter.csv).
+  [inputs/itn_column_descriptions.csv](../inputs/README.md)). Sheets read right to left. Red marks a team behind on
+  its route, a pile short of nets and a likely duplicate pair; far-off percentages and reasons to call are amber.
+  Numbers carry the size of a gap; thresholds come from [inputs/itn_parameter.csv](../inputs/itn_parameter.csv).
 - **Pre-filled:** each file holds the rows its queries returned when it was written, so it reads before its first
   refresh.
 
@@ -33,6 +33,16 @@ python3 activities/itn/scripts/itn.py workbook --overview
   rejects the generated file.
 - **Review copies:** `--target review` writes them from the replayed review data (`itn_review`), for a look only.
   The read-only login cannot read that schema, so those copies do not refresh.
+
+## At a link
+
+The [report links](../operations/README.md#report-links-w6) serve the same workbooks, for a district, warehouse,
+supervisor or team, and the overview. They differ from the live files in three ways:
+
+- each is a snapshot of the latest refresh, with no queries, so it carries no database address and needs no driver;
+- it leaves out the three sheets that hold household names: households to check, listed households not served, and
+  duplicate pairs;
+- a team's file has no piles sheet, since a pile is its supervisor's.
 
 ## On the Windows machine
 

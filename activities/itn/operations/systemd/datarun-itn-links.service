@@ -1,0 +1,30 @@
+# ITN report links (roadmap W6): activities/itn/scripts/itn_links.py, installed by install_itn_links.sh.
+# Runs as the OS user itn_reader, which the local peer rule logs in as the read-only role of that name.
+[Unit]
+Description=DataRun ITN report links
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=itn_reader
+Group=itn_reader
+Environment=ITN_PSQL_LOCAL=1
+Environment=PYTHONUNBUFFERED=1
+# LibreOffice keeps its profile under HOME
+Environment=HOME=/var/lib/datarun-itn-links
+StateDirectory=datarun-itn-links
+ExecStart=/opt/datarun-itn-links/venv/bin/python /usr/local/share/datarun-analytics/activities/itn/scripts/itn.py links --bind 0.0.0.0 --port 8090
+Restart=on-failure
+RestartSec=10
+# Leave PostgreSQL one of the server's two cores and most of its memory
+CPUQuota=100%
+MemoryMax=1G
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+
+[Install]
+WantedBy=multi-user.target

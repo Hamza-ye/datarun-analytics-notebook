@@ -32,3 +32,38 @@ Read-only checks; nothing was set up.
    the login (per officer, or one per room), and the route through nginx from IT.
 2. **Superset for the interactive management view** (W4).
 3. **Not now:** scheduled email reports and a second BI tool; their upkeep buys little over the two above.
+
+## Decided and built, 2026-12-18
+
+- **Decided (owner):**
+  - no scheduled reports;
+  - a link builds a report live for its audience, scoped by a code in the link;
+  - no logins, so links without household names are public;
+  - files that hold household names stay with the operation room, which decides later how to secure them.
+- **Step 1 built:** the [report links](../operations/README.md#report-links-w6) serve the deck (PDF and PowerPoint), the
+  overview, and workbooks for a district, warehouse, supervisor or team. They are snapshots without the household-name
+  sheets. The service runs on the analytics server, since the cluster has no image registry or ingress.
+- **Tried on the review copy:**
+  - The service ran on this machine, reading through ssh.
+  - Each scope's village and report counts equal a direct count:
+    - district 1826: 103 villages and 61 reports;
+    - its one warehouse: 103 villages;
+    - supervisor S1001: 29 villages;
+    - team 1: 10 villages.
+  - No file holds a query, a database address or a household-name sheet.
+  - Unknown codes and phases get 404 without a build.
+  - Two readers asking for the deck at once got one build.
+  - The live officer and overview workbooks are unchanged, except the colour legend, which no longer names green,
+    since nothing is green.
+
+| Link | First opening | Size |
+| --- | --- | --- |
+| overview.xlsx | 8 s | 132 KB |
+| district.xlsx | 13 s | 234 KB |
+| warehouse.xlsx | 11 s | 234 KB |
+| supervisor.xlsx | 10 s | 217 KB |
+| team.xlsx | 11 s | 209 KB |
+| deck.pdf (6 pages, with the PowerPoint) | 14 s | 205 KB |
+
+After the first opening, a link answers in under a second until the next refresh. That second is the refresh lookup
+over ssh.

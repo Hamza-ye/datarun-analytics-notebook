@@ -6,8 +6,9 @@ activity `xuWrotiHywD` (`ITNS2026`).
 The `itn_work` surface is built from [scripts/](scripts/) by [scripts/itn.py](scripts/itn.py), whose docstring
 lists its commands. It reads the tracked inputs in [inputs/](inputs/README.md); the refresh schedule and self-repair
 are in [operations/](operations/README.md). Its outputs are the dashboard draft and review copy
-([dashboards/](dashboards/README.md)), the live Excel workbooks ([workbooks/](workbooks/README.md)) and the daily deck;
-files holding names are written outside the repository.
+([dashboards/](dashboards/README.md)), the live Excel workbooks ([workbooks/](workbooks/README.md)), the daily deck,
+and the report links to the deck and workbooks without household names
+([operations/](operations/README.md#report-links-w6)); files holding names are written outside the repository.
 
 Besides `itn_work`, the database holds test and review copies built by the same SQL: `itn_rehearsal_src` and
 `itn_rehearsal` for the rehearsal tests, `itn_review_src` and `itn_review` for past campaigns replayed on the 2026
